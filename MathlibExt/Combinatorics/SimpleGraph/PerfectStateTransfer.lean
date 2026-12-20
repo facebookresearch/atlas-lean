@@ -40,14 +40,17 @@ private abbrev CMat (V : Type*) := Matrix V V ℂ
 of the matrix with eigenvalues given by `d`. Multiplicities are retained, and an ordering
 of the distinct eigenvalues is not required.
 
-Source: Coutinho, [*Spectrally extremal vertices, strong cospectrality and state transfer*, §2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3), spectral resolution. -/
+Source: Coutinho, [*Spectrally extremal vertices, strong cospectrality and state transfer*,
+arXiv:1501.04398v1 (2015), §2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3), spectral
+resolution. -/
 @[expose] public def Resolves (A Q : Matrix V V ℝ) (d : V → ℝ) :=
     Qᵀ * Q = 1 ∧ A = Q * diagonal d * Qᵀ
 
 /-- **Adjacency has a real spectral resolution.** The spectral theorem supplies the data
 needed in the criteria for every finite simple graph, without an eigenbasis assumption.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3).
+-/
 public theorem adjacency_resolves (G : SimpleGraph V) [DecidableRel G.Adj] : ∃ (Q :
     Matrix V V ℝ) (d : V → ℝ), Resolves (G.adjMatrix ℝ) Q d := by
   let h : (G.adjMatrix ℝ).IsHermitian := G.isSymm_adjMatrix
@@ -56,7 +59,8 @@ public theorem adjacency_resolves (G : SimpleGraph V) [DecidableRel G.Adj] : ∃
 /-- **Continuous-time evolution.** The transition operator is the complex matrix exponential
 of `itA`. Row `b`, column `a` is the amplitude for a walk launched at `a` to arrive at `b`.
 
-Source: Coutinho, [§1, pp. 1–2](https://arxiv.org/pdf/1501.04398v1#page=1). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§1, pp.
+1–2](https://arxiv.org/pdf/1501.04398v1#page=1). -/
 @[expose] public noncomputable def evolution (A : Matrix V V ℝ) (t : ℝ) : Matrix V V ℂ :=
     NormedSpace.exp (((t : ℂ) * I) • A.map Complex.ofRealHom)
 
@@ -64,13 +68,15 @@ Source: Coutinho, [§1, pp. 1–2](https://arxiv.org/pdf/1501.04398v1#page=1). -
 one. This convention permits any real evaluation time; minimum-time statements explicitly
 require positive time and distinct vertices.
 
-Source: Coutinho, [§1, p. 2](https://arxiv.org/pdf/1501.04398v1#page=2). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§1, p. 2](https://arxiv.org/pdf/1501.04398v1#page=2).
+-/
 @[expose] public def AtTime (A : Matrix V V ℝ) (a b : V) (t : ℝ) := ‖evolution A t b a‖ = 1
 
 /-- **Phase of an eigenvalue.** Evolution for time `t` on the eigenspace of `θ` acts by
 the scalar `exp(itθ)`, of modulus one.
 
-Source: Coutinho, [§4, proof of Thm. 4.1, pp. 10–11](https://arxiv.org/pdf/1501.04398v1#page=10). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§4, proof of Thm. 4.1, pp.
+10–11](https://arxiv.org/pdf/1501.04398v1#page=10). -/
 @[expose] public noncomputable def phase (t θ : ℝ) := Complex.exp (((t * θ : ℝ) : ℂ) * I)
 
 private lemma phase_norm (t x : ℝ) : ‖phase t x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
@@ -88,7 +94,8 @@ private lemma rightC {A Q : Mat V} {d : V → ℝ} (h : Resolves A Q d) : cx Q *
 matrix of eigenvalue phases by the real eigenbasis gives the transition operator, also
 at repeated or zero eigenvalues.
 
-Source: Coutinho, [§2, p. 3 and §4, p. 10](https://arxiv.org/pdf/1501.04398v1#page=10). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3 and §4, p.
+10](https://arxiv.org/pdf/1501.04398v1#page=10). -/
 public theorem evolution_eq {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d) (t : ℝ) :
     evolution A t = Q.map Complex.ofRealHom * diagonal (fun i => phase t (d i)) *
       (Q.map Complex.ofRealHom)ᵀ := by
@@ -171,7 +178,8 @@ private lemma coord_iff {A Q : Mat V} {d : V → ℝ} (h : Resolves A Q d) (a b 
 to `θ` and return the resulting vector in vertex coordinates. A repeated eigenvalue is one
 space; its basis vectors are not independent choices of transfer signs.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3).
+-/
 @[expose] public noncomputable def projection (Q : Matrix V V ℝ) (d : V → ℝ) (θ : ℝ) (a : V) :
     V → ℝ := Q *ᵥ (fun i => if d i = θ then Q a i else 0)
 
@@ -179,7 +187,8 @@ Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
 coordinate of the vertex in the given eigenbasis is nonzero. Equivalently its full projection
 there is nonzero.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3), eigenvalue support. -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3),
+eigenvalue support. -/
 @[expose] public noncomputable def support (Q : Matrix V V ℝ) (d : V → ℝ) (a : V) : Finset ℝ :=
     (univ.filter (fun i => Q a i ≠ 0)).image d
 
@@ -191,7 +200,8 @@ private lemma mem_sup {Q : Mat V} {d : V → ℝ} {a : V} {x : ℝ} :
 /-- **Support is detected by the whole vertex projection.** Membership does not mean
 nonzero overlap with every individual eigenvector of the eigenspace.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3).
+-/
 public theorem mem_support_iff {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d) (θ : ℝ) (a :
     V) : θ ∈ support Q d a ↔ projection Q d θ a ≠ 0 := by
   rw [mem_sup]; constructor
@@ -207,21 +217,24 @@ public theorem mem_support_iff {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resol
 /-- **Real sign attached to a spectral block.** False represents agreement (`+1`), true
 represents opposition (`−1`). The sign on an unsupported eigenspace is immaterial.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3).
+-/
 @[expose] public def sign (b : Bool) : ℝ := if b then - 1 else 1
 
 /-- **Strong cospectrality with a specified choice of signs.** The entire projected unit
 vectors agree or are negatives at each distinct eigenvalue, in contrast to equality only of
 their lengths for ordinary cospectral vertices.
 
-Source: Coutinho, [§2, p. 3 and Lemma 2.5, p. 5](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3 and Lemma 2.5, p.
+5](https://arxiv.org/pdf/1501.04398v1#page=3). -/
 @[expose] public def Signed (Q : Matrix V V ℝ) (d : V → ℝ) (a b : V) (minus : ℝ → Bool) :=
     ∀ θ, projection Q d θ b = sign (minus θ) • projection Q d θ a
 /-- **Check eigenspace signs in a resolving basis.** The sign of each eigenvalue must
 hold in every coordinate of its eigenspace. Choosing a separate sign per basis vector
 would not be strong cospectrality when eigenvalues repeat.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3).
+-/
 public theorem signed_iff_coordinates {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d)
     {a b : V} {s : ℝ → Bool} : Signed Q d a b s ↔ ∀ i, Q b i = sign (s (d i)) * Q a i := by
   constructor
@@ -250,7 +263,9 @@ modulus one exactly when the vertices are strongly cospectral and all supported 
 acquire their prescribed signs with one common unit phase. Unsupported eigenvalues impose
 no phase condition. The same sign must work throughout each repeated eigenspace.
 
-Source: Coutinho, [§1–2, pp. 1–3, Lemma 2.5 and the phase argument on pp. 10–11](https://arxiv.org/pdf/1501.04398v1#page=10); Coutinho–Godsil–Guo–Vanhove, [§2, pp. 3–4](https://arxiv.org/pdf/1401.1745v1#page=3), spectral expansion. -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§1–2, pp. 1–3, Lemma 2.5 and the phase argument on pp.
+10–11](https://arxiv.org/pdf/1501.04398v1#page=10); Coutinho–Godsil–Guo–Vanhove, arXiv:1401.1745v1
+(2014), [§2, pp. 3–4](https://arxiv.org/pdf/1401.1745v1#page=3), spectral expansion. -/
 public theorem transfer_iff_phase {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d) (a b :
     V) (t : ℝ) :
     AtTime A a b t ↔ ∃ (s : ℝ → Bool) (γ : ℂ), Signed Q d a b s ∧ ‖γ‖ = 1 ∧
@@ -278,7 +293,8 @@ public theorem transfer_iff_phase {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Re
 /-- **Phase matching with known strong-cospectral signs.** Once eigenspace agreement or
 opposition is known, only the common phase on the source support remains to be tested.
 
-Source: Coutinho, [phase comparison, §4, pp. 10–11](https://arxiv.org/pdf/1501.04398v1#page=11). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [phase comparison, §4, pp.
+10–11](https://arxiv.org/pdf/1501.04398v1#page=11). -/
 public theorem transfer_iff_given_signs {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d)
     {a b : V} {s : ℝ → Bool} (sc : Signed Q d a b s) (t : ℝ) : AtTime A a b t ↔ ∃ γ : ℂ, ‖γ‖ = 1 ∧
       ∀ θ ∈ support Q d a, phase t θ = γ * (sign (s θ) : ℝ) := by
@@ -400,7 +416,10 @@ private lemma relative (p q : ℂ) (nq : q ≠ 0) (b r : Bool) : p / q = (sign (
 index, and a supported reference index `i₀`. Only indices on which the source vertex has
 nonzero coordinate enter the gcd; either sign of each gap is allowed.
 
-Source: Coutinho, Godsil, Guo and Vanhove, [*Perfect state transfer on distance-regular graphs and association schemes*, Thm. 4.3 and proof, pp. 9–10](https://arxiv.org/pdf/1401.1745v1#page=9), gcd of gaps; here restricted to the vertex support. -/
+Source: Coutinho, Godsil, Guo and Vanhove, [*Perfect state transfer on distance-regular graphs and
+association schemes*, arXiv:1401.1745v1 (2014), Thm. 4.3 and proof, pp.
+9–10](https://arxiv.org/pdf/1401.1745v1#page=9), gcd of gaps; here restricted to the vertex support.
+-/
 @[expose] public noncomputable def gapGcd (Q : Matrix V V ℝ) (a : V) (z : V → ℤ) (i₀ : V) : ℕ :=
     (univ.filter (fun i => Q a i ≠ 0)).gcd (fun i => (z i - z i₀).natAbs)
 
@@ -408,7 +427,9 @@ Source: Coutinho, Godsil, Guo and Vanhove, [*Perfect state transfer on distance-
 gap must be odd exactly on the opposite-sign spaces, and even on spaces of the same sign.
 Neither a specific ordering of the eigenvalues nor positivity of the signed gaps is needed.
 
-Source: Coutinho–Godsil–Guo–Vanhove, [Thm. 4.3, pp. 9–10](https://arxiv.org/pdf/1401.1745v1#page=9); compare Coutinho, [Thm. 4.1, pp. 10–11](https://arxiv.org/pdf/1501.04398v1#page=10), parity of the phase gaps. -/
+Source: Coutinho–Godsil–Guo–Vanhove, arXiv:1401.1745v1 (2014), [Thm. 4.3, pp.
+9–10](https://arxiv.org/pdf/1401.1745v1#page=9); compare Coutinho, arXiv:1501.04398v1 (2015), [Thm.
+4.1, pp. 10–11](https://arxiv.org/pdf/1501.04398v1#page=10), parity of the phase gaps. -/
 @[expose] public def GapParity (Q : Matrix V V ℝ) (d : V → ℝ) (a : V) (z : V → ℤ) (i₀ : V) (s :
     ℝ → Bool) : Prop := ∀ i, Q a i ≠ 0 → (Odd ((z i - z i₀) / (gapGcd Q a z i₀ : ℤ)) ↔
       s (d i) ≠ s (d i₀))
@@ -428,7 +449,9 @@ when the normalized gap parities fit the eigenspace signs and time is an odd int
 multiple of `π/g`. The ambient graph need not have an integral spectrum. No quadratic
 classification is asserted for nonintegral support.
 
-Source: Coutinho–Godsil–Guo–Vanhove, [Thm. 4.3 and proof, pp. 9–10](https://arxiv.org/pdf/1401.1745v1#page=9), integral association-scheme case; the proof here applies the phase argument on arbitrary vertex support. -/
+Source: Coutinho–Godsil–Guo–Vanhove, arXiv:1401.1745v1 (2014), [Thm. 4.3 and proof, pp.
+9–10](https://arxiv.org/pdf/1401.1745v1#page=9), integral association-scheme case; the proof here
+applies the phase argument on arbitrary vertex support. -/
 public theorem integral_transfer_iff {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d) {a b :
     V} (ne : a ≠ b) {s : ℝ → Bool} (sc : Signed Q d a b s) (z : V → ℤ) (ints : ∀ i, Q a i ≠ 0 →
       d i = (z i : ℝ)) (i₀ : V) (base : Q a i₀ ≠ 0) (t : ℝ) :
@@ -457,7 +480,9 @@ public theorem integral_transfer_iff {A Q : Matrix V V ℝ} {d : V → ℝ} (h :
 `π/g` is attained and no smaller positive time attains perfect transfer. A nonpositive time
 or a repeated label need not satisfy such a minimum-time statement.
 
-Source: Coutinho–Godsil–Guo–Vanhove, [Thm. 4.3, pp. 9–10](https://arxiv.org/pdf/1401.1745v1#page=10); vertex-support version of the minimum-time conclusion. -/
+Source: Coutinho–Godsil–Guo–Vanhove, arXiv:1401.1745v1 (2014), [Thm. 4.3, pp.
+9–10](https://arxiv.org/pdf/1401.1745v1#page=10); vertex-support version of the minimum-time
+conclusion. -/
 public theorem first_integral_time {A Q : Matrix V V ℝ} {d : V → ℝ} (h : Resolves A Q d) {a b :
     V} (ne : a ≠ b) {s : ℝ → Bool} (sc : Signed Q d a b s) (z : V → ℤ) (ints : ∀ i, Q a i ≠ 0 →
       d i = (z i : ℝ)) (i₀ : V) (base : Q a i₀ ≠ 0) (pass : GapParity Q d a z i₀ s) :
@@ -478,7 +503,9 @@ public theorem first_integral_time {A Q : Matrix V V ℝ} {d : V → ℝ} (h : R
 time exists exactly when a single choice of strong-cospectral signs passes the normalized
 gap-parity test. The input integers need agree with the spectrum only on the source support.
 
-Source: Coutinho–Godsil–Guo–Vanhove, [Thm. 4.3, pp. 9–10](https://arxiv.org/pdf/1401.1745v1#page=9), gcd/parity rule; the support-local statement follows here from the fixed-time criterion. -/
+Source: Coutinho–Godsil–Guo–Vanhove, arXiv:1401.1745v1 (2014), [Thm. 4.3, pp.
+9–10](https://arxiv.org/pdf/1401.1745v1#page=9), gcd/parity rule; the support-local statement
+follows here from the fixed-time criterion. -/
 public theorem exists_integral_transfer_iff {A Q : Matrix V V ℝ} {d : V → ℝ} (h :
     Resolves A Q d) {a b : V} (ne : a ≠ b) (z : V → ℤ) (ints : ∀ i, Q a i ≠ 0 → d i =
       (z i : ℝ)) (i₀ : V) (base : Q a i₀ ≠ 0) :
@@ -493,7 +520,8 @@ public theorem exists_integral_transfer_iff {A Q : Matrix V V ℝ} {d : V → �
 equivalent to the existence of an orthonormal spectral resolution and a consistent supported
 sign/phase assignment. The fixed-resolution criterion lets one use any proposed resolution.
 
-Source: Coutinho, [§1–2, pp. 1–3 and phase argument, p. 11](https://arxiv.org/pdf/1501.04398v1#page=11). -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§1–2, pp. 1–3 and phase argument, p.
+11](https://arxiv.org/pdf/1501.04398v1#page=11). -/
 public theorem adjacency_iff (G : SimpleGraph V) [DecidableRel G.Adj] (a b : V) (t : ℝ) :
     AtTime (G.adjMatrix ℝ) a b t ↔ ∃ (Q : Matrix V V ℝ) (d : V → ℝ) (s : ℝ →
       Bool) (γ : ℂ), Resolves (G.adjMatrix ℝ) Q d ∧ Signed Q d a b s ∧ ‖γ‖ = 1 ∧
@@ -539,7 +567,8 @@ private lemma proj_dot {A Q : Mat V} {d : V → ℝ} (h : Resolves A Q d) (a : V
 eigenvalue is repeated, the vertex vector projected onto its full eigenspace is intrinsic.
 Changing the eigenbasis can change individual coordinates, but not this vector.
 
-Source: Coutinho, [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3), spectral idempotents. -/
+Source: Coutinho, arXiv:1501.04398v1 (2015), [§2, p. 3](https://arxiv.org/pdf/1501.04398v1#page=3),
+spectral idempotents. -/
 public theorem projection_independent {A Q R : Matrix V V ℝ} {d e : V → ℝ} (h : Resolves A Q d)
     (g : Resolves A R e) (θ : ℝ) (a : V) : projection Q d θ a = projection R e θ a := by
   let p := projection Q d θ a; let r := projection R e θ a
