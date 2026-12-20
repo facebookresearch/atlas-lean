@@ -18,9 +18,7 @@ public import MathlibExt.Computability.Complexity
 /-!
 # SPANNING TREE WITH AT MOST K BRANCH VERTICES: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.SpanningTreeFewBranchVerticesWanted` use, moved here unchanged so
-that their proofs can import them.
+A vertex counts towards the bound `K` when its degree in the chosen spanning tree exceeds two.
 
 Source:
 L. Gargano, M. Hammar, P. Hell, L. Stacho and U. Vaccaro, "Spanning spiders and
