@@ -88,12 +88,11 @@ private theorem products {U V W : ℝ} (ord : W < V ∧ V < U) :
     · field_simp
     · field_simp [ap.ne',nw] at aa ⊢; linarith only [aa]
 
-/-- **A censored four-label table leaves two separated bands for the anchor diagonal.**
+/-- **A censored four-label table leaves two bands for the anchor diagonal.**
 Suppose the three normalized nonanchor readings satisfy $0<u<v<w$. A positive fit
 exists for a given missing anchor diagonal $t$ exactly on the union of two open
 intervals: from zero to $(u+v-w)/(uv)$, and from $(u+w-v)/(uw)$ to $(v+w-u)/(vw)$.
-When $u+v≤w$ both are empty. When $u+v>w$ both are nonempty and separated. These are
-actual positive two-source fits, not merely completions by signed rank-two matrices.
+These are actual positive two-source fits, not merely completions by signed rank-two matrices.
 
 Source: the main result, the two-band ambiguity for a missing anchor diagonal after censoring, is
 derived here. -/

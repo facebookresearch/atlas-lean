@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Separated anchor-diagonal bands for censored four-label sources
 
-Source: the positive four-label completion region after anonymizing unequal pairs is derived here. -/
+Source: the positive four-label completion region after anonymizing unequal pairs is derived
+here. -/
 
 namespace FourLabelAnchorBandsTest
 open MathlibExt.Probability.FourLabelAnchorBands
