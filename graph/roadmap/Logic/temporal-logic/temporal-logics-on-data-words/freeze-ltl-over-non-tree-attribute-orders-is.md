@@ -10,7 +10,7 @@ So satisfiability of $\mathrm{LTL}^{\downarrow}_A$ is decidable iff $(A, \sqsubs
 
 - [Finite-word satisfiability](satisfiable.md)
 - [Tree-quasi-ordering](is-tree-quasi-order.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

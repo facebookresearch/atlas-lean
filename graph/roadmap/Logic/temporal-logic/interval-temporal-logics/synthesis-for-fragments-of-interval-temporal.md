@@ -16,7 +16,7 @@ The input is a formula together with the set of letters and temporal requests co
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

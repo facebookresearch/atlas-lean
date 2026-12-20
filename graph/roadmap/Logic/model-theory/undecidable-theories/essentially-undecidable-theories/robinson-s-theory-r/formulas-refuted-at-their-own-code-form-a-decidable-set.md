@@ -22,7 +22,7 @@ The source's claims beyond the statement above. The source states this as the fi
 ## Proof depends on
 
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
-- [Computable predicates are closed under computable precomposition](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-pred-comp.md)
+- [Computable predicates are closed under computable precomposition](../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/computable-pred-comp.md)
 - [Decidable predicates are closed under conjunction](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/and-3.md)
 
 ## Sources

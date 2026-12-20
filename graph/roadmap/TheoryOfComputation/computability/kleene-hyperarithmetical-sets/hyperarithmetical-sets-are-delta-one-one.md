@@ -17,7 +17,7 @@ For the reverse implication, see [lightface $\Delta^1_1$ sets are hyperarithmeti
 
 - [Implicitly definable sets are lightface $\Delta^1_1$](implicitly-definable-sets-are-delta-one-one.md)
 - [Jump hierarchy along Kleene notations](jump-hierarchy-along-kleene-notations.md)
-- [Evaluation of oracle codes](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/oracle-eval.md)
+- [Evaluation of oracle codes](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/oracle-eval.md)
 
 ## Sources
 

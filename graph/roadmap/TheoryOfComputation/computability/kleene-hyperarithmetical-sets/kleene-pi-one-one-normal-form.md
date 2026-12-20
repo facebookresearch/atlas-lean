@@ -17,11 +17,11 @@ functions, not just computable ones.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 
-- [A set is decidable iff its characteristic function is partial recursive](../../degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
+- [A set is decidable iff its characteristic function is partial recursive](../degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
 
 ## Sources
 

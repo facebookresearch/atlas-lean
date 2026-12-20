@@ -42,7 +42,7 @@ this simulation, not an inference from obliviousness alone.
 
 ## Proof depends on
 
-- [Oblivious simulation of a Turing machine in quadratic time](../../../turing-machines/multi-tape-and-multi-stack/oblivious-simulation-in-quadratic-time.md)
+- [Oblivious simulation of a Turing machine in quadratic time](../../../computability/turing-machines/multi-tape-and-multi-stack/oblivious-simulation-in-quadratic-time.md)
 
 ## Sources
 

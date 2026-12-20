@@ -14,11 +14,11 @@ The arXiv version states more precisely that finite satisfiability is $\Sigma^0_
 - [Discrete-time Markov chains](../discrete-time-markov-chains.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [The arithmetical class $\Sigma_n$](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

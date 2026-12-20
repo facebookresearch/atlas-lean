@@ -16,7 +16,7 @@ Over finite data words, nonemptiness of 1ARA$_1$ is decidable but not primitive 
 
 - [Register automata on data words](register-automata-on-data-words.md)
 - [Alternating Büchi automata](../../../../../omega-automata-and-games/alternating-automata/alternating-buchi-automata.md)
-- [The arithmetical class $\Pi_n$](../../../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Pi_n$](../../../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Formulas of linear temporal logic](../../../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
 - [Decidability by multi-stack machines](../../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

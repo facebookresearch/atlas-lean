@@ -2,14 +2,14 @@
 
 Whether two automatic presentations describe isomorphic equivalence structures is a co-recursively-enumerable-complete problem, so it is undecidable.
 
-**Theorem.** An *equivalence structure* is a structure $(D; E)$ with $E$ an equivalence relation on $D$. The isomorphism problem for [automatic](automatic-structure.md) equivalence structures, which asks, given automatic presentations $P_1, P_2$ of equivalence structures, whether $S(P_1) \cong S(P_2)$, is complete for the class [$\Pi^0_1$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) of the arithmetical hierarchy. In fact there is a single automatic equivalence structure $E_{\mathrm{Good}}$ such that the set of automatic presentations $P$ with $S(P) \cong E_{\mathrm{Good}}$ is $\Pi^0_1$-hard (Proposition 4 of the source).
+**Theorem.** An *equivalence structure* is a structure $(D; E)$ with $E$ an equivalence relation on $D$. The isomorphism problem for [automatic](automatic-structure.md) equivalence structures, which asks, given automatic presentations $P_1, P_2$ of equivalence structures, whether $S(P_1) \cong S(P_2)$, is complete for the class [$\Pi^0_1$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) of the arithmetical hierarchy. In fact there is a single automatic equivalence structure $E_{\mathrm{Good}}$ such that the set of automatic presentations $P$ with $S(P) \cong E_{\mathrm{Good}}$ is $\Pi^0_1$-hard (Proposition 4 of the source).
 
 The construction turns an equivalence structure into a tree of height $2$ (a root, one child per class, and the elements of each class below it), so the isomorphism problem for automatic trees of height at most $2$ is $\Pi^0_1$-hard as well (Corollary 6).
 
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
-- [Arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)

@@ -23,7 +23,7 @@ The source's claims beyond the statement above. Kurahashi and Visser credit Tars
 - [A decidable predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
 - [A theory that represents every recursive set of naturals is essentially undecidable](representing-every-recursive-set-gives-essential-undecidability.md)
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
-- [A set is decidable iff its characteristic function is partial recursive](../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
+- [A set is decidable iff its characteristic function is partial recursive](../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
 
 ## Sources
 

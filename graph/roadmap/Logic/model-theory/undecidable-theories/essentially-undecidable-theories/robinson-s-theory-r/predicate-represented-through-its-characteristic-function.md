@@ -1,6 +1,6 @@
 # A decidable predicate is represented when its characteristic function is
 
-Let $T$ be a [theory](../essentially-undecidable-theory.md) in a first-order language $L$, let $\sigma = (t_n)_{n \in \mathbb N}$ be a [sequence of numerals](sequence-of-numerals-of-a-theory.md) of $T$, let $k \in \mathbb N$, and let $P \subseteq \mathbb N^k$ be a predicate on $k$-tuples of natural numbers that is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). Let $\chi_P : \mathbb N^k \to \mathbb N$ be the characteristic function of $P$, with $\chi_P(\overline n) = 1$ for $\overline n \in P$ and $\chi_P(\overline n) = 0$ for $\overline n \notin P$; for $k = 1$ it is the [characteristic function of a set of naturals](../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/char-fun.md). If $\chi_P$ is [represented](function-represented-in-a-theory.md) in $T$ with respect to $\sigma$, then $P$ is [represented](predicate-represented-in-a-theory.md) in $T$ with respect to $\sigma$.
+Let $T$ be a [theory](../essentially-undecidable-theory.md) in a first-order language $L$, let $\sigma = (t_n)_{n \in \mathbb N}$ be a [sequence of numerals](sequence-of-numerals-of-a-theory.md) of $T$, let $k \in \mathbb N$, and let $P \subseteq \mathbb N^k$ be a predicate on $k$-tuples of natural numbers that is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). Let $\chi_P : \mathbb N^k \to \mathbb N$ be the characteristic function of $P$, with $\chi_P(\overline n) = 1$ for $\overline n \in P$ and $\chi_P(\overline n) = 0$ for $\overline n \notin P$; for $k = 1$ it is the [characteristic function of a set of naturals](../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/turing-reducibility/char-fun.md). If $\chi_P$ is [represented](function-represented-in-a-theory.md) in $T$ with respect to $\sigma$, then $P$ is [represented](predicate-represented-in-a-theory.md) in $T$ with respect to $\sigma$.
 
 ## Remarks
 
@@ -12,7 +12,7 @@ The source's claims beyond the statement above. The source notes that, for a rec
 - [Sequence of numerals of a theory](sequence-of-numerals-of-a-theory.md)
 - [Function represented in a theory](function-represented-in-a-theory.md)
 - [Predicate represented in a theory](predicate-represented-in-a-theory.md)
-- [Characteristic function of a set of naturals](../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/char-fun.md)
+- [Characteristic function of a set of naturals](../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/turing-reducibility/char-fun.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -18,7 +18,7 @@ The source's claims beyond the statement above. The source notes that a variant 
 ## Proof depends on
 
 - [The non-termination problem for counter machines](counter-machine-non-termination.md)
-- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Grid generation in δ-products](grid-generation-in-delta-products.md)
 - [A model of the grid and run formulas yields lossy and insertion-error runs along one instruction sequence](run-emulation-in-delta-product-models.md)
 - [A reliable run along an instruction sequence exists if and only if lossy and insertion-error runs along it exist](faulty-approximation-of-reliable-runs.md)

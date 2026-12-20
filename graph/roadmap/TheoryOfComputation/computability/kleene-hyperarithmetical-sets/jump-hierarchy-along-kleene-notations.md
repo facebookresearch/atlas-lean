@@ -6,7 +6,7 @@ The family of sets $H_a\subseteq\mathbb N$, indexed by $a\in O$, is defined by
 recursion on $|a|_O$:
 
 - $H_1=\varnothing$.
-- For $2^b\in O$, $H_{2^b}$ is the [Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+- For $2^b\in O$, $H_{2^b}$ is the [Turing jump](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
   of $H_b$.
 - For $3\cdot5^e\in O$, $H_{3\cdot5^e}=\{\langle x,n\rangle : n\in\mathbb N,\ x\in H_{\varphi_e(n)}\}$,
   where $\varphi_e$ is the total increasing sequence of notations specified
@@ -19,7 +19,7 @@ agree for different notations of the same ordinal.
 ## Depends on
 
 - [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
-- [The Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+- [The Turing jump](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
 
 ## Sources
 

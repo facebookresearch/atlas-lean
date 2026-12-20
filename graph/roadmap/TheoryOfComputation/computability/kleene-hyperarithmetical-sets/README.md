@@ -32,8 +32,8 @@ well-ordering proof of the harder direction.
 
 ## Related topics
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/README.md)
-- [Turing degrees and the Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/README.md)
+- [Analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/README.md)
+- [Turing degrees and the Turing jump](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/README.md)
 
 ## Sources
 

@@ -22,7 +22,7 @@ For HyperLTL, single-trace satisfiability coincides with LTL satisfiability and 
 ## Proof depends on
 
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Segment code for a two-counter configuration](counter-machine-configuration-segment.md)
 - [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
 - [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)

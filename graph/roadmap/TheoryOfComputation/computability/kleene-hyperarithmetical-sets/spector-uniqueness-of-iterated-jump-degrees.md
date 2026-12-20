@@ -10,7 +10,7 @@ not assert equality of the two sets.
 
 - [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
 - [Jump hierarchy along Kleene notations](jump-hierarchy-along-kleene-notations.md)
-- [Turing equivalence of predicates](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
+- [Turing equivalence of predicates](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
 
 ## Proof depends on
 

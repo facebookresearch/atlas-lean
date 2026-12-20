@@ -6,7 +6,7 @@ $$
 \mathbf{L}(\mathbb{Q}, \leq),\ \mathbf{L}_c(\mathbb{Q}, \leq),\ \mathbf{L}(\mathbb{Q}, <),\ \mathbf{L}_c(\mathbb{Q}, <),\ \mathbf{L}(\mathbb{R}, \leq),\ \mathbf{L}_c(\mathbb{R}, \leq),\ \mathbf{L}(\mathbb{R}, <),\ \mathbf{L}_c(\mathbb{R}, <),
 $$
 
-is $\Sigma^0_1$-hard in the [two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md): every set of natural numbers in the class [$\Sigma_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) is many-one reducible, by a total computable function, to the set of formulas of that language that belong to the logic. In the source the corollary follows from Theorem 5.2 (Section 6, p. 21), whose printed proof has a gap at the elimination of the binary letter (proof of Lemma 3.2, p. 12), for the element of Lemma 3.1's model that bears no tile (p. 10).
+is $\Sigma^0_1$-hard in the [two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md): every set of natural numbers in the class [$\Sigma_1$](../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) is many-one reducible, by a total computable function, to the set of formulas of that language that belong to the logic. In the source the corollary follows from Theorem 5.2 (Section 6, p. 21), whose printed proof has a gap at the elimination of the binary letter (proof of Lemma 3.2, p. 12), for the element of Lemma 3.1's model that bears no tile (p. 10).
 
 ## Remarks
 
@@ -16,7 +16,7 @@ The source's claims beyond the statement above. The page reads hardness with man
 
 - [First-order modal logics of single Kripke frames](../first-order-modal-logics-of-linear-frames.md)
 - [The two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md)
-- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
 ## Proof depends on
 

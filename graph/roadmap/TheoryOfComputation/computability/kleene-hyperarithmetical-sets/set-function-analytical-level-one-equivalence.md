@@ -2,7 +2,7 @@
 
 For $A\subseteq\mathbb N$, the [parameter-free set-quantifier definition](lightface-analytical-definability-level-one.md)
 of lightface $\Sigma^1_1$ agrees with membership in $\Sigma^1_1$ in the
-[function-oracle analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
+[function-oracle analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
 The corresponding definitions of lightface $\Pi^1_1$ also agree, and so do the
 intersections $\Delta^1_1$. Set variables range over all subsets of $\mathbb N$,
 function variables over all total functions $\mathbb N\to\mathbb N$, and neither
@@ -11,11 +11,11 @@ presentation allows free set or function parameters.
 ## Depends on
 
 - [Lightface analytical definability at level one](lightface-analytical-definability-level-one.md)
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 
-- [The pairing function is computable](../../degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
+- [The pairing function is computable](../degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
 
 ## Sources
 

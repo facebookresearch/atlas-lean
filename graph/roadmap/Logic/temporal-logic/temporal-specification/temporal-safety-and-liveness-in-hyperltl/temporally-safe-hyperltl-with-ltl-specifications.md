@@ -17,7 +17,7 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 ## Proof depends on
 
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Recurring two-counter computations reduce to single-globally specifications](recurring-machines-to-single-globally.md)
 
 ## Expansion

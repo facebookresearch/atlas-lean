@@ -11,7 +11,7 @@ This library's maintainers checked the cited formal development independently on
 ## Depends on
 
 - The nonempty simple bipartite translation game and finite-alphabet machine reduction on framed three-slot inputs defined above.
-- [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../../computability/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # The recurring tiling problem for the quadrant is Σ¹₁-complete
 
-An instance of the *recurring tiling problem* is a finite set $T$ of [Wang tiles](../wang-tiles-and-valid-tilings.md) with a designated tile $d \in T$. A *tiling of the quadrant* by $T$ is a function $f : \mathbb N \times \mathbb N \to T$ whose adjacent edges match: $f(i, j)_N = f(i, j + 1)_S$ and $f(i, j)_E = f(i + 1, j)_W$ for all $(i, j) \in \mathbb N \times \mathbb N$, where $t_N, t_E, t_S, t_W$ are the north, east, south and west colours of a tile $t$. The instance $(T, d)$ is a yes-instance when some tiling $f$ of the quadrant by $T$ has $f(0, j) = d$ for infinitely many $j \in \mathbb N$, that is, $d$ occurs infinitely often in the first column. The set of codes of yes-instances is [$\Sigma^1_1$-complete under many-one reductions](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md): it is in $\Sigma^1_1$, and every problem in $\Sigma^1_1$ many-one reduces to it.
+An instance of the *recurring tiling problem* is a finite set $T$ of [Wang tiles](../wang-tiles-and-valid-tilings.md) with a designated tile $d \in T$. A *tiling of the quadrant* by $T$ is a function $f : \mathbb N \times \mathbb N \to T$ whose adjacent edges match: $f(i, j)_N = f(i, j + 1)_S$ and $f(i, j)_E = f(i + 1, j)_W$ for all $(i, j) \in \mathbb N \times \mathbb N$, where $t_N, t_E, t_S, t_W$ are the north, east, south and west colours of a tile $t$. The instance $(T, d)$ is a yes-instance when some tiling $f$ of the quadrant by $T$ has $f(0, j) = d$ for infinitely many $j \in \mathbb N$, that is, $d$ occurs infinitely often in the first column. The set of codes of yes-instances is [$\Sigma^1_1$-complete under many-one reductions](../../../computability/degrees-and-hierarchies/analytical-class-sigma-1-1.md): it is in $\Sigma^1_1$, and every problem in $\Sigma^1_1$ many-one reduces to it.
 
 The page assumes that colours are natural numbers and that instances $(T, d)$ are coded by natural numbers through a coding computable in both directions: from a number one can compute whether it codes an instance and, if so, the colours of its tiles and which tile is designated, and the code of an instance is computable from these data.
 
@@ -13,7 +13,7 @@ The statement is Theorem 6.4 of the source for its problem R5, whether $T$ can t
 ## Depends on
 
 - [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../computability/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ The source proves Theorem 6.4 by pointing to the proof of Theorem 6.3, with one 
 - Membership in $\Sigma^1_1$: a nondeterministic machine that tiles the positions one by one in a spiral, rejects on a colour mismatch and returns to $q_0$ whenever it places $d$, which reduces the tiling problem to C1 (first paragraph of the proof of Theorem 6.3, p. 234).
 - Hardness: the $\Sigma^1_1$-hardness of the machine problem C2, whether, on some tape and from some state and head position, a machine has an infinite computation in which it enters $q_0$ infinitely often, each time stepping leftward onto a blank cell, which the source obtains by changing the machines of Lemma 6.1 so that nothing they do before they first enter $q_0$ matters (p. 235); and the domino construction of Claim 2, which reduces C2 to tilings of $G^+$ with $d$ infinitely often (pp. 235–236), modified for R5 as above. Claim 1, with problem C1′ and its own domino construction (pp. 234–235), gives the version with a boundary condition.
 
-Leads: the page on [recurring computations of two-counter machines](../../../equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) names the same statement on Turing machines as C1, crediting it to D. Harel, A. Pnueli and J. Stavi, *Journal of Computer and System Sciences* 26 (1983); and the source's survey of these problems (D. Harel, *Recurring dominoes: making the highly undecidable highly understandable*, *Annals of Discrete Mathematics* 24, 1985, pp. 51–72) states R5 as its problem R2 (p. 54) and its $\Sigma^1_1$-completeness as Fact (v) (p. 55), citing its reference [H2].
+Leads: the page on [recurring computations of two-counter machines](../../../computability/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) names the same statement on Turing machines as C1, crediting it to D. Harel, A. Pnueli and J. Stavi, *Journal of Computer and System Sciences* 26 (1983); and the source's survey of these problems (D. Harel, *Recurring dominoes: making the highly undecidable highly understandable*, *Annals of Discrete Mathematics* 24, 1985, pp. 51–72) states R5 as its problem R2 (p. 54) and its $\Sigma^1_1$-completeness as Fact (v) (p. 55), citing its reference [H2].
 
 ## Sources
 

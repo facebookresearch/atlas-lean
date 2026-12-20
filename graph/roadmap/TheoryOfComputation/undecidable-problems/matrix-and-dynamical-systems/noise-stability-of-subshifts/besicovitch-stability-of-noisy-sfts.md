@@ -21,13 +21,13 @@ The SFTs produced by the reductions are two-dimensional. A further reduction giv
 ## Depends on
 
 - [Subshifts of finite type, sofic and effective subshifts](../../wang-tiles/aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
 
 ## Expansion
 

@@ -4,7 +4,7 @@ For automatic trees, each additional level of height raises the complexity of is
 
 **Theorem.** A *tree* is a structure $(V; \le)$ where $\le$ is a partial order with a least element and the set of ancestors of every node is a finite linear order; its height is the supremum of the levels $|\{y : y < x\}|$ of its nodes. Let $\mathcal T_n$ be the class of [automatic](automatic-structure.md) trees of height at most $n$.
 
-1. For every $n \ge 2$, the isomorphism problem for $\mathcal T_n$ is complete for the class [$\Pi^0_{2n-3}$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) of the arithmetical hierarchy.
+1. For every $n \ge 2$, the isomorphism problem for $\mathcal T_n$ is complete for the class [$\Pi^0_{2n-3}$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) of the arithmetical hierarchy.
 2. The isomorphism problem for automatic trees of finite height is recursively equivalent to the first-order theory of $(\mathbb N; +, \times)$ (true arithmetic).
 
 For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursive trees, given by Turing machines, the isomorphism problem for trees of height at most $n$ is $\Pi^0_{2n}$-complete (Theorem 19), three levels higher in the arithmetical hierarchy at every height $n \ge 2$.
@@ -12,9 +12,9 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
-- [Arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
-- [Turing equivalence of predicates](../../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
+- [Turing equivalence of predicates](../../../computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
 - [Complete theory of a first-order structure](../../../../Logic/first-order-logic/theory-of-structure.md)
 
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)

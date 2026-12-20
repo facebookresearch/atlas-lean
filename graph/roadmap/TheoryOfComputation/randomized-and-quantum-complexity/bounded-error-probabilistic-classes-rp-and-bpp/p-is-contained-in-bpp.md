@@ -13,7 +13,7 @@ $\mathsf{P} \subseteq \mathsf{BPP}$.
 - [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
-- [Polynomial-time functions are closed under composition](../../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
+- [Polynomial-time functions are closed under composition](../../computability/turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
 - [The first projection takes polynomial time](../../complexity-classes/the-classes-p-np-and-conp/polynomial-time-first-projection-of-bitstring-pa/is-poly-time-fst.md)
 
 ## Proof outline

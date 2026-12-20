@@ -1,6 +1,6 @@
 # Satisfiability of APALC, GALC and CALC with three agents is Σ¹₁-hard
 
-Take the logics APALC, GALC and CALC of the page on [quantified public announcement logics with common knowledge](../quantified-announcement-logics-with-common.md) ([APALC](../apalc.md), [GALC](../galc.md) and [CALC](../calc.md)) over a set of three agents and the propositional variables $x_0, x_1, x_2, \dots$, one for each natural number. For each of the three logics, the set of codes of its satisfiable formulas, those true at some state of some model in which every agent's relation is an equivalence relation, is [$\Sigma^1_1$-hard under many-one reductions](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md): every problem in $\Sigma^1_1$ many-one reduces to it.
+Take the logics APALC, GALC and CALC of the page on [quantified public announcement logics with common knowledge](../quantified-announcement-logics-with-common.md) ([APALC](../apalc.md), [GALC](../galc.md) and [CALC](../calc.md)) over a set of three agents and the propositional variables $x_0, x_1, x_2, \dots$, one for each natural number. For each of the three logics, the set of codes of its satisfiable formulas, those true at some state of some model in which every agent's relation is an equivalence relation, is [$\Sigma^1_1$-hard under many-one reductions](../../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/analytical-class-sigma-1-1.md): every problem in $\Sigma^1_1$ many-one reduces to it.
 
 The page assumes that the set of agents has exactly three elements, the agents $h$, $v$ and $s$ of the source's construction, and that formulas are coded by natural numbers through a Gödel numbering that is computable in both directions: the code of $x_i$ is computable from $i$; the code of a formula is computable from its main connective, with its agent or group, and the codes of its parts; and from a number one can compute whether it codes a formula and, if so, its main connective, with its agent or group, or which variable it is, and the codes of its parts.
 
@@ -14,7 +14,7 @@ The statement is Theorem 2 of the source, which says that satisfiability is $\Si
 - [APALC](../apalc.md)
 - [GALC](../galc.md)
 - [CALC](../calc.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../TheoryOfComputation/computability/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
 

@@ -24,7 +24,7 @@ Rozenberg), and the source leaves the cases of three and four pairs open.
 
 ## Proof depends on
 
-- [The halting problem for binary tag systems is undecidable](../../equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
+- [The halting problem for binary tag systems is undecidable](../../computability/equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
 
 ## Expansion
 

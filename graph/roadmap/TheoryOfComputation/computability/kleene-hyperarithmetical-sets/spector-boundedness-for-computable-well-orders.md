@@ -9,7 +9,7 @@ index $e$. The assertion also includes $B=\varnothing$.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Indices of computable well-orders](computable-well-order-indices.md)
 - [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
 

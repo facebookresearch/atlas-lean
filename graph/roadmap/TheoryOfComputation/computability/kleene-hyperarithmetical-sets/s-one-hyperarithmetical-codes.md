@@ -30,8 +30,8 @@ the set of inputs $x$ for which $\{e\}^{K_a}(x)=1$.
 ## Depends on
 
 - [Moschovakis's finite-sequence coding](moschovakis-finite-sequence-coding.md)
-- [The Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
-- [Evaluation of oracle codes](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/oracle-eval.md)
+- [The Turing jump](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+- [Evaluation of oracle codes](../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/oracle-eval.md)
 
 ## Sources
 

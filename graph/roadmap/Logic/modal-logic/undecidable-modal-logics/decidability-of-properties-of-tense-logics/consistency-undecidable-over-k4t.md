@@ -20,7 +20,7 @@ On p. 191 the source defines a tense logic as a normal bimodal logic containing 
 ## Proof depends on
 
 - [A sufficient condition for a property to be undecidable in NExt K4ₜ](criterion-for-undecidable-properties-over-k4t.md)
-- [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
+- [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
 - [The general frame of the configurations a Minsky program reaches](general-frame-of-minsky-reachability.md)
 - [General frames for tense logic](general-frames-for-tense-logic.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)

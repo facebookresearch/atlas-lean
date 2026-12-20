@@ -2,7 +2,7 @@
 
 Theory of computation asks three related questions: **What can be computed at all? What can a given kind of machine recognize? What resources does a computation need?**
 
-**Computability and models of computation** asks what an algorithm can do, without imposing a time or space bound. [Turing machines](turing-machines/README.md) give one precise model; [equivalence of models](equivalence-of-models/README.md) explains why the choice of model need not change what is computable. The [halting problem](computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/README.md) marks a limit: no algorithm can take an arbitrary machine and input and always decide whether the machine halts on that input.
+**Computability and models of computation** asks what an algorithm can do, without imposing a time or space bound. [Turing machines](computability/turing-machines/README.md) give one precise model; [equivalence of models](computability/equivalence-of-models/README.md) explains why the choice of model need not change what is computable. The [halting problem](computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/README.md) marks a limit: no algorithm can take an arbitrary machine and input and always decide whether the machine halts on that input.
 
 **Automata and formal languages** asks which sets of strings a model can recognize and how grammars describe those sets. [Finite automata](automata-and-formal-languages/regular-languages-and-finite-automata/README.md) recognize the regular languages; [nondeterministic pushdown automata](automata-and-formal-languages/context-free-grammars-and-parsing/README.md) use a stack to recognize the context-free languages. The [Chomsky hierarchy](automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/README.md) connects these models to [linear-bounded automata](automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/README.md) and unrestricted Turing machines. It also gives a way into [decision procedures](decision-procedures/README.md), such as testing whether an automaton accepts any string.
 
@@ -10,10 +10,7 @@ Theory of computation asks three related questions: **What can be computed at al
 
 The boundaries are about the question, not the machine. A Turing-machine simulation can show that two models compute the same things; measuring the simulation's overhead turns it into a complexity result. Reductions serve both areas: they can transfer [undecidability](undecidable-problems/README.md), or transfer hardness under a resource bound. [Descriptive complexity](computational-complexity/descriptive-complexity/README.md) makes another connection: it characterizes complexity classes by what logical languages can express.
 
-- [Turing machines](turing-machines/README.md)
-- [Equivalence of models of computation](equivalence-of-models/README.md)
-- [Computability and undecidability](computability/README.md)
-- [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
+- [Computability and models of computation](computability/README.md)
 - [Undecidable problems](undecidable-problems/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Automata and formal languages](automata-and-formal-languages/README.md)

@@ -14,7 +14,7 @@ There is no requirement that the two relations agree at $s\notin W$.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Indices of computable well-orders](computable-well-order-indices.md)
 
 ## Sources
