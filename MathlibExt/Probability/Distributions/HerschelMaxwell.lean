@@ -189,11 +189,11 @@ Sources:
   determines Gaussianity of the elliptical vector, and under diagonal scatter its components are
   independent exactly in the Gaussian case. Their standing assumptions are positive-definite
   scatter and a finite, positive second radial moment.
-- S. Mukherjee,
+- S. Mukherjee, [§1, p. 1](https://arxiv.org/pdf/1701.02228v1#page=1), for the statement with
+  any number of independent components, and
   [§§2–3, Theorems 2.1, 2.2 and 3.2, pp. 2–3](https://arxiv.org/pdf/1701.02228v1#page=2), for
   equality of the spherical marginals, their radial characteristic function and the planar
-  moment-free characterization, including variance zero. Here both directions are proved for the
-  finite product measure, with no assumption that its factors start out equal.
+  moment-free characterization, including variance zero.
 - Historical density arguments: J. F. W. Herschel, *Quetelet on Probabilities* (1850),
   [1857 reprint, pp. 398–399](https://archive.org/details/essaysfromedinbu00hersiala/page/398/mode/2up),
   for planar errors; J. C. Maxwell, *Illustrations of the Dynamical Theory of Gases* (1860),
