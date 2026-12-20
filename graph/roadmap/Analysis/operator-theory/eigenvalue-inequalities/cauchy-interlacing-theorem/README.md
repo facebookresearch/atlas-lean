@@ -8,3 +8,4 @@
 - [Cauchy interlacing, upper half](eigenvalue-compression-le-eigenvalue.md)
 - [Cauchy interlacing, lower half](eigenvalue-le-eigenvalue-compression.md)
 - [Cauchy interlacing](cauchy-interlacing.md)
+- [Relative heat traces after deleting one direction](relative-heat-traces-after-deleting-one-direction.md)
