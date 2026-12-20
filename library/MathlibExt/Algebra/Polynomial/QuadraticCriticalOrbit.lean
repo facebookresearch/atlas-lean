@@ -70,7 +70,9 @@ def quadraticCriticalRepeatIndex : ℕ :=
 
 /-- Let $f(X)=aX^2+bX+c$ with $a\ne 0$ over a finite field of odd order. Among the
 images $x_n=f^{\circ n}(-b/(2a))$ with $n\ge 1$, some pair $x_s=x_t$ has $s<t$,
-and $t_f$ is the least possible later index $t$. -/
+and $t_f$ is the least possible later index $t$.
+
+This is a corollary of `Nat.isLeast_find` for the positive-index collision predicate. -/
 theorem isLeast_quadraticCriticalRepeatIndex :
     IsLeast {t : ℕ | 2 ≤ t ∧ ∃ s, 1 ≤ s ∧ s < t ∧
       quadraticCriticalImage a b c ha h₂ t = quadraticCriticalImage a b c ha h₂ s}
