@@ -21,12 +21,15 @@ Theorem 7.19, Corollary 7.20, Corollary 7.64 (1) and Section 7.9.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Classes
-
+public import CSLibExt.Complexity.KeyTheorems.NisanWigderson.Assembly
+public import CSLibExt.Computability.Complexity.PolyTimeCircuits
+public import CSLibExt.Computability.Complexity.ETruthTable
+public import CSLibExt.Computability.Complexity.NisanWigderson.Reconstruction
+public import CSLibExt.Computability.Complexity.NisanWigderson.SeedMajority
+public import CSLibExt.Computability.Complexity.PSubsetBPP
+public import CSLibExt.Computability.Complexity.NisanWigderson.SeedList
+public import CSLibExt.Computability.Complexity.NisanWigdersonDesignSpec
+public import CSLibExt.Computability.Complexity.NisanWigderson.Amplification
 
 @[expose] public section
 
@@ -34,6 +37,7 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.NisanWigderson
 
 open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
+open Cslib.Complexity.NisanWigderson
 
 /-!
 # Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP
@@ -45,6 +49,11 @@ function into one that is hard on average, which feeds the Nisan-Wigderson pseud
 Nisan and Wigderson (1994) had derived `BPP = P` from exponential *average-case* hardness. Hardness
 is stated for well-formed mod-free flat circuits computing the function on `n`-bit inputs. The
 declaration keeps its original name `nisan_wigderson`.
+
+## References
+
+* [S. Vadhan, *Pseudorandomness* (§7.4.2, Corollary 7.20; §7.6.4, Corollary 7.64; §7.9, pp. 279
+  and 282)][vadhan2012pseudorandomness]
 -/
 
 /-- **Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP.** Suppose there are
@@ -60,12 +69,21 @@ Science 7 (2012), Corollary 7.64 (1), attributed to Impagliazzo and Wigderson in
 proof builds the Nisan-Wigderson generator (N. Nisan and A. Wigderson, "Hardness vs randomness",
 Journal of Computer and System Sciences 49 (1994), 149-167), which yields `BPP = P` from exponential
 average-case hardness (Vadhan, Theorem 7.19 and Corollary 7.20). -/
-public theorem_wanted nisan_wigderson :
+public theorem nisan_wigderson :
     (∃ f : List Bool → Bool, f ∈ E ∧ ∃ c : ℕ, 0 < c ∧
       ∀ n : ℕ, ∀ C : List (ACGate n), WellFormedCircuit C → IsModFree C →
         (∀ x : List Bool, x.length = n →
           (circuitEval C (fun i => x.getD (i : ℕ) false)).getLast? = some (f x)) →
             C.length ^ c ≥ 2 ^ n) →
-      BPP = MetaMathlibExt.ComplexityTheory.P
+      BPP = MetaMathlibExt.ComplexityTheory.P :=
+  nisan_wigderson_of_components
+    (fun hR => Cslib.Complexity.PolyTimeCircuits.exists_circuit_of_isPolyTime hR)
+    (fun hf K K₀ => Cslib.Complexity.ETruthTable.isPolyTime_truthTable_of_mem_E hf K K₀)
+    nw_reconstruction
+    (@fun _ _ hR _ hgen hL => mem_P_of_seedMajority hR hgen hL)
+    Cslib.Complexity.Classes.p_subset_bpp
+    isPolyTime_seedList
+    (fun hn ha han hb => Cslib.NisanWigdersonDesign.greedyDesign_spec hn ha han hb)
+    hardness_amplification
 
 end MetaMathlibExt.Complexity.KeyTheorems.NisanWigderson
