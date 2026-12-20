@@ -24,6 +24,17 @@ where the right side is zero for $d=+\infty$. Thus convergence to $P_a$ is in op
 - [Norm of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- the [multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md);
+- the spectrum of a multiplication operator by a real measurable $h$ equals the [essential range](../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md) of $h$, and $h$ takes values in its essential range almost everywhere;
+- the resolvent and the eigenspace projection $P_a$ in the model, as multiplication by $1/(h-z)$ and by the indicator of $\{h=a\}$;
+- the [norm of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md);
+- the error multiplier, of modulus $\varepsilon/\sqrt{(h-a)^2+\varepsilon^2}$ off $\{h=a\}$ and $0$ on it;
+- convergence on each fixed vector by [dominated convergence along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=144), AMS Graduate Studies in Mathematics 157 (2014), §4.1, printed p. 132, for the spectral projection of a single point. The main result is derived here.
