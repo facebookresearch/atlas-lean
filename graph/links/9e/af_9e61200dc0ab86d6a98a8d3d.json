@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/recursive-independence-testing/assigned-scores.md"}], "id": "af_9e61200dc0ab86d6a98a8d3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RecursiveIndependence.assignedScores"}}]}

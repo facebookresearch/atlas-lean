@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/char-vec.md"}], "id": "af_32c3fbfd4d77c19e51690f70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.charVec"}}]}

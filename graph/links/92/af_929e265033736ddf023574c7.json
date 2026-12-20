@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/generated/coe-generated-by.md"}], "id": "af_929e265033736ddf023574c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "VonNeumannAlgebra.coe_generatedBy"}}]}

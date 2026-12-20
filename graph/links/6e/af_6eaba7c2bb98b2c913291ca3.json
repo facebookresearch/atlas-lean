@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/one-sub-exp-neg-q-sub-le.md"}], "id": "af_6eaba7c2bb98b2c913291ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.one_sub_exp_neg_Q_sub_le"}}]}

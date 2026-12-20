@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/backtracking-with-forward-checking-enumerating-a/to-finset-enumerate-fc.md"}], "id": "af_3afdd0f3b2d5c62f4d5c9b14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CSPBacktracking.toFinset_enumerateFC"}}]}

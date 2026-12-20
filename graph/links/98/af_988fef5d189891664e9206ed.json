@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/flip/isometry-flip-to-bcf.md"}], "id": "af_988fef5d189891664e9206ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.isometry_flipToBCF"}}]}

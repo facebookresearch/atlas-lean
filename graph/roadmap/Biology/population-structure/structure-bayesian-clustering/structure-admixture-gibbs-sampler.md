@@ -27,7 +27,7 @@ As in the no-admixture case, each conditional is read off the joint density: the
 
 ## Proof depends on
 
-- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
+- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 - [STRUCTURE no-admixture model and its Gibbs sampler](structure-no-admixture-gibbs-sampler.md)
 
 ## Sources

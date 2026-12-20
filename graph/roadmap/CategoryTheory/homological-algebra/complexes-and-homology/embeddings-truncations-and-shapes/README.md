@@ -1,0 +1,28 @@
+# Embeddings of shapes, extensions and truncations of complexes
+
+Shapes of chain complexes, embeddings of shapes with extension by zero and restriction, augmentation, stupid and good truncations and their homology, splicing, initial segments of shapes, and bounded below cochain complexes.
+
+- [Inverse naturality for stupid-truncation component isomorphisms](stupid-trunc-xiso-inv-naturality.md)
+- [Composition of shape embeddings and native zero extensions](composition-of-shape-embeddings-and-native-zero/README.md)
+- [Down Nat To Int](down-nat-to-int/README.md)
+- [Down Nat To Int Exact](down-nat-to-int-exact/README.md)
+- [Functorial homology comparisons for extension by zero](functorial-homology-comparisons-for-extension-by/README.md)
+- [Inclusion of a lower-closed stupid truncation](inclusion-of-a-lower-closed-stupid-truncation/README.md)
+- [Inverse naturality for shifted-extension homology](inverse-naturality-for-shifted-extension-homolog/README.md)
+- [Map Extend](map-extend/README.md)
+- [Maps between nested stupid truncations](maps-between-nested-stupid-truncations/README.md)
+- [Noncyclic initial segments of the natural chain-complex shape](noncyclic-initial-segments-of-the-natural-chain/README.md)
+- [Reconstructing strictly supported homological complexes](reconstructing-strictly-supported-homological-co/README.md)
+- [Shifted embeddings of nonnegative chain complexes into integer degrees](shifted-embeddings-of-nonnegative-chain-complexe/README.md)
+- [Short exact sequences under extension of complex shapes](short-exact-sequences-under-extension-of-complex/README.md)
+- [Good truncation of homological complexes along shape embeddings](homology-embedding-trunc-le/README.md)
+- [Lax monoidal structure of good truncation of cochain complexes of modules](homology-monoidal-trunc-le/README.md)
+- [Extending a complex by zero along a shape embedding](extending-a-complex-by-zero-along-a-shape-embedd/README.md)
+- [Restricting a complex to an embedded shape](restricting-a-complex-to-an-embedded-shape/README.md)
+- [Canonical upper and lower cochain truncations](canonical-upper-and-lower-cochain-truncations/README.md)
+- [Embeddings of complex shapes](embeddings-of-complex-shapes/README.md)
+- [Shapes of homological complexes](shapes-of-homological-complexes/README.md)
+- [Augmenting a nonnegative chain complex](augmenting-a-nonnegative-chain-complex/README.md)
+- [Bounded-below cochain complexes](bounded-below-cochain-complexes/README.md)
+- [Brutal truncation by a shape embedding](brutal-truncation-by-a-shape-embedding/README.md)
+- [Splicing a chain and a cochain complex](splicing-a-chain-and-a-cochain-complex/README.md)

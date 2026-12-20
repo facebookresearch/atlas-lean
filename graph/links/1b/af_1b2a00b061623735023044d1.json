@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/accepted-ranks.md"}], "id": "af_1b2a00b061623735023044d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.PrefixRule.acceptedRanks"}}]}

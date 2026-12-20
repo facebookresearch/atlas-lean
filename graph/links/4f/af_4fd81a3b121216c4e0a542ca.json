@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/mean-ergodic-theorem-for-measure-preserving-flows.md"}], "id": "af_4fd81a3b121216c4e0a542ca", "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.MeanErgodicFlow.MeasurePreservingFlow.mean_ergodic_flow"}}]}

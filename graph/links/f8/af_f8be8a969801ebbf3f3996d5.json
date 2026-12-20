@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/set-part.md"}], "id": "af_f8be8a969801ebbf3f3996d5", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.State.setPart"}}]}

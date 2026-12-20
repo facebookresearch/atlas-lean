@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/is-finite-measure-irwin-measure-of-summa.md"}], "id": "af_455ee1cad52183aa56d95e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isFiniteMeasure_irwinMeasure_of_summable"}}]}

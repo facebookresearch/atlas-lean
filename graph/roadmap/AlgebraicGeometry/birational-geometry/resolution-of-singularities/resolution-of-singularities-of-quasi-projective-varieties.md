@@ -49,7 +49,7 @@ and Aside 46).
 ## Depends on
 
 - [Simple normal crossing divisor](../simple-normal-crossing-divisor.md)
-- [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety over a field, which the statement takes integral and quasi-projective
 
 ## Proof depends on

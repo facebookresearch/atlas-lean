@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/circular-convolution-equivariance/conv-layer.md"}], "id": "af_4cd9914dfee65d6c880aee28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Convolution.convLayer"}}]}

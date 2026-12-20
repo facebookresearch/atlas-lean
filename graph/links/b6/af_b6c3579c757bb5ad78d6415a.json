@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/negative-tensor-normalizations/normalized-alexander-whitney.md"}], "id": "af_b6c3579c757bb5ad78d6415a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.NegativeTensorNormalizations.normalizedAlexanderWhitney"}}]}

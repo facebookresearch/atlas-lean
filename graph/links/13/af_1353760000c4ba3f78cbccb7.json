@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/seven-adic-one-fifth-digits.md"}], "id": "af_1353760000c4ba3f78cbccb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PadicInt.seven_adic_one_fifth_digits"}}]}

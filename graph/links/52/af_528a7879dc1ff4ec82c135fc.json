@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/peierls-argument-for-the-ising-model/the-peierls-bound-on-the-square-lattice/peierls-prob-origin-minus-le-uniform.md"}], "id": "af_528a7879dc1ff4ec82c135fc", "object": [{"location": {"declaration": "StatMech.Ising.peierls_probOriginMinus_le_uniform"}}]}
