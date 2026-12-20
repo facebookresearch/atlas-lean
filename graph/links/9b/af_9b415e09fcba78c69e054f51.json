@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pencil-puzzles-and-latin-square-completion/pencil-puzzles/piece.md"}], "id": "af_9b415e09fcba78c69e054f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PipeLink.piece"}}]}

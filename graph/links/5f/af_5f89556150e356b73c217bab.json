@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/stem-cell-lineage-branching/lineage-count.md"}], "id": "af_5f89556150e356b73c217bab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.StemCellDivisionWanted.lineageCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/eq-one-of-pow-eq-one-of-sub-one-mem-maxi.md"}], "id": "af_f8fa06c4eabc09cc2c3a7425", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.eq_one_of_pow_eq_one_of_sub_one_mem_maximalIdeal"}}]}

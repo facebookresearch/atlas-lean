@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-polynomial-coeff.md"}], "id": "af_d74b8687366d8f040fb3013a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPolynomial_coeff"}}]}

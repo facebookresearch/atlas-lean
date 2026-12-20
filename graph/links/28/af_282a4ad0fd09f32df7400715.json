@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/integer-points.md"}], "id": "af_282a4ad0fd09f32df7400715", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.integerPoints"}}]}

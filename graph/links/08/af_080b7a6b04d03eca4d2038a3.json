@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/jet-arc-functors/thickening.md"}], "id": "af_080b7a6b04d03eca4d2038a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.JetArcFunctors.thickening"}}]}

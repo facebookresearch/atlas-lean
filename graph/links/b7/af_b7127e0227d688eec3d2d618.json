@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion/fontaine-s-lemma-on-log-1/eval-power-series-range.md"}], "id": "af_b7127e0227d688eec3d2d618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdicCompletion.evalPowerSeriesRange"}}]}

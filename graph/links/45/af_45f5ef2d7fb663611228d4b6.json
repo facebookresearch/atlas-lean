@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/six-dof-plant-iff.md"}], "id": "af_45f5ef2d7fb663611228d4b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.sixDofPlant_iff"}}]}

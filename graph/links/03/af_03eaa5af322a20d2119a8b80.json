@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/resistance-dim-mul-capacitance-dim.md"}], "id": "af_03eaa5af322a20d2119a8b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.resistanceDim_mul_capacitanceDim"}}]}

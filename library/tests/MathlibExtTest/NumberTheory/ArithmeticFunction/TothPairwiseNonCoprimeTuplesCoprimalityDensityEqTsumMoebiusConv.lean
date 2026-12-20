@@ -14,6 +14,15 @@ open Finset MetaMathlibExt
 
 namespace MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv
 
+-- The graph series also converges for the empty tuple, with its single term equal to one.
+example : HasSum (fun n : Fin 0 → ℕ =>
+      (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+          (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+            (coprimalityIndicator ∅ (fun i => (n i + 1) / d i) : ℝ)) /
+        ∏ i, ((n i : ℝ) + 1)) 1 := by
+  simpa only [coprimalityDensity_empty] using
+    hasSum_moebius_conv_coprimalityIndicator (k := 0) ∅ (by simp)
+
 -- Single edge on two vertices: the Möbius-convolution series sums to `∏_p (1 - 1/p²)`.
 example : (∑' n : Fin 2 → ℕ,
       (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),

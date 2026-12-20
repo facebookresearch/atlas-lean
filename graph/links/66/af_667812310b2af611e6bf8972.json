@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/friedgut-junta-theorem.md"}], "id": "af_667812310b2af611e6bf8972", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.friedgut_junta_theorem"}}]}

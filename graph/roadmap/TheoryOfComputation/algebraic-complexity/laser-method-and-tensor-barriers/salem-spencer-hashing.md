@@ -12,7 +12,7 @@ If $(I,J,K)$ is a block triple, then $h_X(I) + h_Y(J) = 2h_Z(K)$ by the constrai
 
 ## Proof depends on
 
-- [Behrend's lemma: some sphere contains many lattice points of a cube](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/behrend-large-sphere.md)
+- [Behrend's lemma: some sphere contains many lattice points of a cube](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/behrend-large-sphere.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/compact-base-cofibration-arrows-essentia.md"}], "id": "af_56ff8e8422eec26fd4ab0552", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.compactBaseCofibrationArrows_essentiallySmall"}}]}

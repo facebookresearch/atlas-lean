@@ -21,7 +21,7 @@ The exponential case reruns the Gale–Stewart argument with multiclass online l
 ## Proof depends on
 
 - [Combinatorial characterization of the three universal rates](universal-rate-characterization.md)
-- [DS dimension characterizes multiclass PAC learnability](../../../ds-dimension-characterizes-multiclass-pac-learnability.md)
+- [DS dimension characterizes multiclass PAC learnability](../../../sample-complexity-dimensions-compression-and-occam-bounds/ds-dimension-characterizes-multiclass-pac-learnability.md)
 
 ## Sources
 

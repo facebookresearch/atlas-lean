@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/to-nat.md"}], "id": "af_684ad61d30a2627960d03a4e", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Var.toNat"}}]}

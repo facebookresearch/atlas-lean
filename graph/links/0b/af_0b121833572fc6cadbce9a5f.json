@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/fouriermotzkin-elimination.md"}], "id": "af_0b121833572fc6cadbce9a5f", "object": [{"location": {"declaration": "MathlibExt.Geometry.LinearProgramming.exists_coordinate_extension_iff_fourier_motzkin"}}]}
