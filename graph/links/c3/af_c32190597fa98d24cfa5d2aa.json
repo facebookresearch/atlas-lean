@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/sub-le-norm-sq-div-of-strong-convex-on.md"}], "id": "af_c32190597fa98d24cfa5d2aa", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.GradientDescentStronglyConvex.sub_le_norm_sq_div_of_strongConvexOn"}}]}

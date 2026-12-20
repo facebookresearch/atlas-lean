@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/obs-path-eq-obs-chain-of-le-of-lt.md"}], "id": "af_15edb6ade9bb0966df2ed8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.obs_path_eq_obs_chain_of_le_of_lt"}}]}

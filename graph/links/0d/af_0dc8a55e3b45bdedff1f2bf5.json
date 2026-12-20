@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/monad-bar-resolution/resolution-bar-map-op.md"}], "id": "af_0dc8a55e3b45bdedff1f2bf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.resolutionBar_map_δ_op"}}]}

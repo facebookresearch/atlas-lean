@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/representations-of-groups/semisimple-representations/residue-rep.md"}], "id": "af_5bae552f7b7d61e22a4adcdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.residueRep"}}]}

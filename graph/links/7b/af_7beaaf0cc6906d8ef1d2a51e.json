@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/rigid-eunification-dec.md"}], "id": "af_7beaaf0cc6906d8ef1d2a51e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RigidEUnification.rigidEUnificationDec"}}]}

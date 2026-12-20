@@ -19,7 +19,7 @@ In (A) $i$ updates its view of $j$ by asking every $k$ what $k$ thinks of $j$; i
 
 ## Proof depends on
 
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 
 ## Expansion
 

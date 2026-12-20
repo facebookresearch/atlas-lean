@@ -23,7 +23,7 @@ the jump hierarchy starts at $\mathbb N$.
 - [Computable well-order types have Kleene notations](computable-well-orders-have-kleene-notations.md)
 - [Effective Borel codes for sets of natural numbers](effective-borel-codes-on-naturals.md)
 - [Effective Borel and S-one hyperarithmetical codes are equivalent](effective-borel-s-one-code-equivalence.md)
-- [Rogers's fixed-point theorem for acceptable numberings](../rice-s-theorem-for-acceptable-numberings/acceptable-numbering-fixed-point.md)
+- [Rogers's fixed-point theorem for acceptable numberings](../undecidable-properties-of-programs/rice-s-theorem-for-acceptable-numberings/acceptable-numbering-fixed-point.md)
 - [Parametrized s-m-n theorem](../exists-computable-code.md)
 
 ## Sources

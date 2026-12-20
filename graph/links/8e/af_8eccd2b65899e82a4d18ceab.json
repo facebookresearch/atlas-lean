@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/compactness-in-p/is-compact-closure-iff-bounded-and-unifo.md"}], "id": "af_8eccd2b65899e82a4d18ceab", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.Compactness.isCompact_closure_iff_bounded_and_uniformTailVanishing"}}]}

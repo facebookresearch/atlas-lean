@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/inf-surv.md"}], "id": "af_8e88835f3bda1ae2cc2fff11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WaningImmunityRecurrentVaccination.Model.infSurv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/inf-dist-le-norm-of-mem-spectrum-add.md"}], "id": "af_eafb7c585700b998f4db9a0c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BauerFike.infDist_le_norm_of_mem_spectrum_add"}}]}

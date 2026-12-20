@@ -11,7 +11,7 @@ and if $S$ denotes the decreasing rearrangement of the frequencies of the blocks
 ## Proof depends on
 
 - [De Finetti theorem for exchangeable sequences in a standard Borel space](../exchangeable-sequences/de-finetti-theorem-for-exchangeable-sequences-in.md)
-- Finite set partitions and the [multinomial distribution](../../distributions/discrete/multinomial-distribution/multinomial.md)
+- Finite set partitions and the [multinomial distribution](../../distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Expansion
 

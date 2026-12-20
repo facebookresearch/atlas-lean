@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/exists-optimal-of-checks-zero.md"}], "id": "af_6b188b4cf8fa3164d9c18d46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.Revenue.exists_optimal_of_checks_zero"}}]}

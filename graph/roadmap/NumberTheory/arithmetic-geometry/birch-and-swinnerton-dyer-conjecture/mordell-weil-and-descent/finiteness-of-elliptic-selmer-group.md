@@ -19,13 +19,13 @@ Choose a finite set $S$ of places of $K$ containing all archimedean places, all 
 
 ## Depends on
 
-- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the definition of $\operatorname{Sel}^{(n)}(E/K)$
+- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the definition of $\operatorname{Sel}^{(n)}(E/K)$
 
 ## Proof depends on
 
 - [Unramifiedness of the n-Selmer group outside bad places and n](unramified-selmer-inclusion.md), for the inclusion $\operatorname{Sel}^{(n)}(E/K) \subseteq H^1(G_K, E[n]; S)$
-- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for the reduction of Lemma X.4.3 to trivial action
-- [Selmer Group](../../../../RingTheory/not-yet-classified/finite-selmer-group.md), for the finiteness of $K(S, m)$ behind Proposition VIII.1.6
+- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for the reduction of Lemma X.4.3 to trivial action
+- [Selmer Group](../../../../RingTheory/dedekind-domains/finite-selmer-group.md), for the finiteness of $K(S, m)$ behind Proposition VIII.1.6
 
 ## Sources
 

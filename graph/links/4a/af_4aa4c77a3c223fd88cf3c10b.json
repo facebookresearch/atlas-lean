@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/value-iteration/abs-policy-bellman-sub-le.md"}], "id": "af_4aa4c77a3c223fd88cf3c10b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.abs_policyBellman_sub_le"}}]}

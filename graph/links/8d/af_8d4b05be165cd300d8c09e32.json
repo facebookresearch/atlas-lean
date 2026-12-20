@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/wasserstein-map-smul.md"}], "id": "af_8d4b05be165cd300d8c09e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_map_smul"}}]}

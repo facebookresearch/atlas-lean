@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/the-formal-cole-hopf-transformation/pderiv-cole-hopf-of-heat.md"}], "id": "af_c30a05beca4a9c466989492b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.pderiv_coleHopf_of_heat"}}]}

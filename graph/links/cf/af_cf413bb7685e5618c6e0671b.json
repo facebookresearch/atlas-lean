@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/recognizes-transition-morphism.md"}], "id": "af_cf413bb7685e5618c6e0671b", "object": [{"location": {"declaration": "Cslib.Language.recognizes_transitionMorphism"}}]}

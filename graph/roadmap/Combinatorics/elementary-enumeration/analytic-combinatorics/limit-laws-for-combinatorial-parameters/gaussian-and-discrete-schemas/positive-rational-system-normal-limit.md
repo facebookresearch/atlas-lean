@@ -18,7 +18,7 @@ Missing: the sized-graph determinant and pole noncancellation steps for the posi
 
 - [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
 ## Sources
 
