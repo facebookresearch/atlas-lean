@@ -8,6 +8,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
 - [The least ideal defining a Frobenius root](least-root.md)
+- [Critical exponents of maximal ideal powers](critical-exponents-of-maximal-ideal-powers/README.md)
 
 ## Operations on roots
 
