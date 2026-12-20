@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Rat
@@ -16,18 +17,8 @@ import Mathlib.Tactic
 
 @[expose] public section
 namespace CrossSplit
-open Finset
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-/-- **Compatible splits leave at least one of their four intersections empty.**
-Each split is recorded by one of its two sides on the common finite leaf roster. The
-condition does not depend on the chosen side and allows both pendant and unresolved splits.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies binary parse branches. The unrooted split representation is local. Defined here. -/
-def compatible (X Y : Finset I) := X ⊆ Y ∨ X ⊆ Yᶜ ∨ Xᶜ ⊆ Y ∨ Xᶜ ⊆ Yᶜ
+open Finset Cslib.Bioinformatics.Phylogenetics
+variable {I : Type} [Fintype I] [DecidableEq I]
 
 /-- **A cross-color distance bill counts separating branches and both terminal charges.**
 A finite roster of named leaves has a family of split sides with rational length contributions.
@@ -40,6 +31,16 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 supplies parse branch structure. The colored distance survey is local. Defined here. -/
 def bill (F : Finset (Finset I)) (w : Finset I → ℚ) (row col : I → ℚ) (a b : I) :=
   row a + col b+∑ X ∈ F, if (a ∈ X ↔ b ∈ X) then 0 else w X
+
+/-- The subset form of `Splits.Compatible` used in the proofs below. -/
+private theorem subsets_iff {X Y : Finset I} :
+    Splits.Compatible X Y ↔ X ⊆ Y ∨ X ⊆ Yᶜ ∨ Xᶜ ⊆ Y ∨ Xᶜ ⊆ Yᶜ := by
+  unfold Splits.Compatible
+  simp only [← subset_compl_iff_disjoint_right, compl_compl]
+  tauto
+
+private theorem subsets {X Y : Finset I} (h : Splits.Compatible X Y) :
+    X ⊆ Y ∨ X ⊆ Yᶜ ∨ Xᶜ ⊆ Y ∨ Xᶜ ⊆ Yᶜ := subsets_iff.mp h
 
 private abbrev joins (X : Finset I) (a b c d : I) := a ∈ X ∧ b ∈ X ∧ c ∉ X ∧ d ∉ X
 private def delta (X : Finset I) (a b c d : I) : ℚ :=
@@ -58,9 +59,9 @@ private theorem nonpos (X : Finset I) (a b c d : I) (l : ¬joins X a b c d) (r :
   simp only [joins,mem_compl,not_not] at l r; unfold delta
   by_cases a ∈ X <;> by_cases b ∈ X <;> by_cases c ∈ X <;> by_cases d ∈ X <;> simp_all
 
-private theorem nonneg {X A : Finset I} (ok : compatible X A) {a b c d : I}
+private theorem nonneg {X A : Finset I} (ok : Splits.Compatible X A) {a b c d : I}
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∉ A) (hd : d ∉ A) : 0 ≤ delta X a b c d := by
-  rcases ok with h|h|h|h
+  rcases subsets ok with h|h|h|h
   · have u : c ∉ X := fun cc => hc (h cc); have v : d ∉ X := fun dd => hd (h dd)
     by_cases a ∈ X <;> by_cases b ∈ X <;> simp_all [delta]
   · have u : a ∉ X := fun aa => (mem_compl.mp (h aa)) ha
@@ -78,7 +79,7 @@ private def mixed (red : I → Bool) (A : Finset I) :=
   ∃ a ∈ A, ∃ b ∈ A, red a = true ∧ red b = false
 
 private theorem anchorPair (red : I → Bool) (A : Finset I) (mix : mixed red A) (out : Aᶜ.Nonempty)
-    (F : Finset (Finset I)) (lam : ∀ X ∈ F, ∀ Y ∈ F, compatible X Y) :
+    (F : Finset (Finset I)) (lam : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y) :
     ∃ a ∈ A, ∃ b ∈ A, red a = true ∧ red b = false ∧
       ∀ X ∈ F, X ⊂ A → ¬(a ∈ X ∧ b ∈ X) := by
   classical
@@ -89,7 +90,7 @@ private theorem anchorPair (red : I → Bool) (A : Finset I) (mix : mixed red A)
     obtain ⟨xf,xs,ax,bx⟩:=mem_filter.mp xx; obtain ⟨y,ya,yx⟩:=exists_of_ssubset xs
     have separate {u} (ux : u ∈ X) {Z} (zf : Z ∈ F) (zs : Z ⊂ A) (uz : u ∈ Z)
         (yz : y ∈ Z) : False := by
-      have cuts:=lam X xf Z zf
+      have cuts:=subsets (lam X xf Z zf)
       rcases cuts with le|apart|cover|rev
       · have lt:=card_lt_card ((ssubset_iff_of_subset le).mpr ⟨y,yz,yx⟩)
         have q:=maxi Z (mem_filter.mpr ⟨zf,zs,le ax,le bx⟩); omega
@@ -119,18 +120,18 @@ private theorem separated (red : I → Bool) {A X : Finset I} (mix : mixed red A
   · exact ⟨a,aa,b,bb,ar,br,diff⟩
 
 private theorem upper (F : Finset (Finset I)) (sym : ∀ X ∈ F, Xᶜ ∈ F)
-    (ok : ∀ X ∈ F, ∀ Y ∈ F, compatible X Y) (A : Finset I) (red : I → Bool)
+    (ok : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y) (A : Finset I) (red : I → Bool)
     (ma : mixed red A) (mb : mixed red Aᶜ) :
     ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ Aᶜ, ∃ d ∈ Aᶜ,
       red a = true ∧ red b = false ∧ red c = true ∧ red d = false ∧
       ∀ X ∈ F, X ≠ A → X ≠ Aᶜ → delta X a b c d ≤ 0 := by
   classical
-  by_cases all : ∀ X ∈ F, compatible X A
+  by_cases all : ∀ X ∈ F, Splits.Compatible X A
   · obtain ⟨a,aa,b,bb,ar,br,inside⟩:=anchorPair red A ma (by obtain ⟨i,h,_⟩:=mb; exact ⟨i,h⟩) F ok
     obtain ⟨c,cc,d,dd,cr,dr,outside⟩:=anchorPair red Aᶜ mb
       (by obtain ⟨i,h,_⟩:=ma; exact ⟨i,by simpa using h⟩) F ok
     have no X (xf : X ∈ F) (xa : X ≠ A) (xb : X ≠ Aᶜ) : ¬joins X a b c d := by
-      rintro ⟨ax,bx,cx,dx⟩; rcases all X xf with h|h|h|h
+      rintro ⟨ax,bx,cx,dx⟩; rcases subsets (all X xf) with h|h|h|h
       · exact inside _ xf (Finset.ssubset_iff_subset_ne.mpr ⟨h,xa⟩) ⟨ax,bx⟩
       · exact (mem_compl.mp (h ax)) aa
       · exact (mem_compl.mp cc) (h (mem_compl.mpr cx))
@@ -140,7 +141,8 @@ private theorem upper (F : Finset (Finset I)) (sym : ∀ X ∈ F, Xᶜ ∈ F)
     exact ⟨a,aa,b,bb,c,cc,d,dd,ar,br,cr,dr,fun X xf xa xb => nonpos _ _ _ _ _ (no _ xf xa xb)
       (no _ (sym _ xf) (fun e => xb (by simpa using congrArg Compl.compl e))
         (fun e => xa (compl_injective e)))⟩
-  · push Not at all; obtain ⟨X,xf,cut⟩:=all
+  · push Not at all; obtain ⟨X,xf,cut'⟩:=all
+    have cut : ¬(X ⊆ A ∨ X ⊆ Aᶜ ∨ Xᶜ ⊆ A ∨ Xᶜ ⊆ Aᶜ) := fun h => cut' (subsets_iff.mpr h)
     have h1 : ¬A ⊆ X := fun e => cut (.inr (.inr (.inr (compl_subset_compl.mpr e))))
     have h2 : ¬A ⊆ Xᶜ := fun e => cut (.inr (.inl (by
       intro i hi; apply mem_compl.mpr; intro ia; exact (mem_compl.mp (e ia)) hi)))
@@ -150,7 +152,7 @@ private theorem upper (F : Finset (Finset I)) (sym : ∀ X ∈ F, Xᶜ ∈ F)
     have h4 : ¬Aᶜ ⊆ Xᶜ := fun e => cut (.inl (compl_subset_compl.mp e))
     obtain ⟨c,cc,d,dd,cr,dr,cd⟩:=separated red mb h3 h4
     have no Y (yf : Y ∈ F) : ¬joins Y a b c d := by
-      rintro ⟨ay,by',cy,dy⟩; rcases ok Y yf X xf with h|h|h|h
+      rintro ⟨ay,by',cy,dy⟩; rcases subsets (ok Y yf X xf) with h|h|h|h
       · exact ab (iff_of_true (h ay) (h by'))
       · exact ab (iff_of_false (mem_compl.mp (h ay)) (mem_compl.mp (h by')))
       · exact cd (iff_of_true (h (mem_compl.mpr cy)) (h (mem_compl.mpr dy)))
@@ -173,7 +175,8 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies binary parse structure. The cross-color isolation criterion is local. Proved here. -/
 theorem isolate (F : Finset (Finset I)) (w : Finset I → ℚ) (row col : I → ℚ) (red : I → Bool)
-    (sym : ∀ X ∈ F, Xᶜ ∈ F) (ok : ∀ X ∈ F, ∀ Y ∈ F, compatible X Y) (pos : ∀ X ∈ F, 0 ≤ w X)
+    (sym : ∀ X ∈ F, Xᶜ ∈ F) (ok : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y)
+    (pos : ∀ X ∈ F, 0 ≤ w X)
     (A : Finset I) (ma : ∃ a ∈ A, ∃ b ∈ A, red a = true ∧ red b = false)
     (mb : ∃ c ∈ Aᶜ, ∃ d ∈ Aᶜ, red c = true ∧ red d = false) :
     let read:=bill F w row col
@@ -251,7 +254,8 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 supplies binary parse trees. The unknown-hierarchy fee equivalence is local. Proved here. -/
 theorem fibers (F G : Finset (Finset I)) (v w : Finset I → ℚ) (red : I → Bool)
     (sf : ∀ X ∈ F, Xᶜ ∈ F) (sg : ∀ X ∈ G, Xᶜ ∈ G)
-    (cf : ∀ X ∈ F, ∀ Y ∈ F, compatible X Y) (cg : ∀ X ∈ G, ∀ Y ∈ G, compatible X Y)
+    (cf : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y)
+    (cg : ∀ X ∈ G, ∀ Y ∈ G, Splits.Compatible X Y)
     (pf : ∀ X ∈ F, 0 ≤ v X) (pg : ∀ X ∈ G, 0 ≤ w X)
     (r b : I) (rr : red r = true) (bb : red b = false) :
     (∃ row col : I → ℚ, ∀ a d, red a = true → red d = false →
