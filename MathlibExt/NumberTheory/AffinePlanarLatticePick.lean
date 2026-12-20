@@ -123,9 +123,8 @@ For the closed region between the squares $\max(|x|,|y|)\le2t$ and $\max(|x|,|y|
 Z^2$, the area is $12t^2$, the boundary count is $24t$, and the area equals $I+B/2$.
 
 Source: posed as an exercise in P. L. Clark, *Number Theory: A Contemporary Introduction*,
-Chapter 13 §1.5, Exercise 13.4, p. 169, and the concentric-square example on pp. 168–169,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=169>.
-The affine transport and the dilated annulus counts are derived. -/
+Chapter 13 §1.5, Exercise 13.4, p. 169, and the concentric-square example on pp. 168–169
+(not read; unverified). The affine transport and the dilated annulus counts are derived. -/
 public theorem affine_planar_lattice_pick_and_square_annulus (A : (Fin 2 → ℝ) ≃L[ℝ] Fin 2 → ℝ)
     (b : Fin 2 → ℝ) :
     let T (x : Fin 2 → ℝ) := b+A x
