@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/lattice-pairing.md"}], "id": "af_2c3221bfc0a42e2a6cfe2f23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.K3IntegralLattice.latticePairing"}}]}

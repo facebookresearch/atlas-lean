@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/coord-state.md"}], "id": "af_98f94019a5c11f8698a55966", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.CoordState"}}]}

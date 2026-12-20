@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/antitone-boolean-function-dual.md"}], "id": "af_d9b90cbad4d0f7acba276c1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.antitone_booleanFunctionDual"}}]}

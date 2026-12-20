@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/excess-change.md"}], "id": "af_63a4c40a4251d26c22028af4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.SurfaceExcessAdsorption.excess_change"}}]}

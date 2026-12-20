@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/tendsto-rest-of-basin.md"}], "id": "af_4758811e37181351c9283afc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.IsSolution.tendsto_rest_of_basin"}}]}

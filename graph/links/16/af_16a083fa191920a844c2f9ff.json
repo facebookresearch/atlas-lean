@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/refl.md"}], "id": "af_16a083fa191920a844c2f9ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PolyManyOneRed.refl"}}]}

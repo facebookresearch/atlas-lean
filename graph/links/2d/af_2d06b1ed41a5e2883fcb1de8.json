@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/schur-siegel-smyth-trace-problem/schur-siegel-smyth-constant-le-iff.md"}], "id": "af_2d06b1ed41a5e2883fcb1de8", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SchurSiegelSmyth.schurSiegelSmythConstant_le_iff"}}]}

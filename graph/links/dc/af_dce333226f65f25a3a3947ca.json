@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-nonneg-of-monotone.md"}], "id": "af_dce333226f65f25a3a3947ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SimpleGame.shapleyFormula_nonneg_of_monotone"}}]}

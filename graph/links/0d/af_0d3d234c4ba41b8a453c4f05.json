@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/chi-square-ratio-measure-le.md"}], "id": "af_0d3d234c4ba41b8a453c4f05", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.chiSquareRatio_measure_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/reciprocal-vector-eq-phys-smul.md"}], "id": "af_a9915266e6cbf6c523d81f04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.reciprocalVector_eq_phys_smul"}}]}

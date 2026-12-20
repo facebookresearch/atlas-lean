@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-on-cslib-s-single-tape-machines/max-action.md"}], "id": "af_deefc56f082486313272fd5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.maxAction"}}]}

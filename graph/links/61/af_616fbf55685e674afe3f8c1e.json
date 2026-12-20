@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/motivic-finite-permutation-models/act-point-projection.md"}], "id": "af_616fbf55685e674afe3f8c1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicFinitePermutationModels.FreeQuotient.actPoint_projection"}}]}

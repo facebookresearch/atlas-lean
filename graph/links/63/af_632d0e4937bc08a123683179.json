@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/normalized-comultiplication-coassoc.md"}], "id": "af_632d0e4937bc08a123683179", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.normalizedComultiplication_coassoc"}}]}

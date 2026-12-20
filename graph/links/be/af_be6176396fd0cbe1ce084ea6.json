@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-butterfly-mono-refute/refute-tail-mem-box.md"}], "id": "af_be6176396fd0cbe1ce084ea6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.refuteTail_mem_box"}}]}

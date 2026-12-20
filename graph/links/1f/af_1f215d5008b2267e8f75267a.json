@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/coresets-for-directional-width/self.md"}], "id": "af_1f215d5008b2267e8f75267a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.IsDirectionalWidthCoreset.self"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/cyclic-quadrilaterals/brahmagupta-theorem-orthodiagonal.md"}], "id": "af_c98eea55be6b1f17d9a8c18f", "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.inner_midpoint_vsub_side_eq_zero_of_orthodiagonal"}}]}

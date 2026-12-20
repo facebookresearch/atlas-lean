@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/rejects.md"}], "id": "af_c726815b94e927543b56589b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.HomomorphismTest.rejects"}}]}

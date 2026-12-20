@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/weight.md"}], "id": "af_4938609e8d64d3e37c987e8f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.Forest.weight"}}]}

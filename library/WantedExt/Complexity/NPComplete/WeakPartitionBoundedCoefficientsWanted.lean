@@ -56,9 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+This module states the membership half of NP-completeness: membership in `Cslib.Complexity.NP`.
+The polynomial-time many-one reduction from PARTITION is proved in
+`CSLibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficientsHardness`.
 -/
 
 /-- **WEAK PARTITION with coefficients bounded by `K` belongs to NP for every fixed positive
@@ -66,17 +66,5 @@ integer `K`.** A yes-instance has a polynomially bounded certificate checkable i
 -/
 public theorem_wanted weakPartitionBoundedCoefficients_mem_NP (K : ℕ) (hK : 1 ≤ K) :
     weakPartitionBoundedCoefficientsDec K ∈ Cslib.Complexity.NP
-
-/-- **PARTITION reduces to WEAK PARTITION with coefficients bounded by `K` for every fixed
-positive integer `K`.** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [9],
-comment; van Emde Boas (1981), Theorem 1. -/
-public theorem_wanted partitionDec_polyManyOneRed_weakPartitionBoundedCoefficients (K : ℕ)
-    (hK : 1 ≤ K) :
-    Cslib.Complexity.PolyManyOneRed
-      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
-      (weakPartitionBoundedCoefficientsDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficients

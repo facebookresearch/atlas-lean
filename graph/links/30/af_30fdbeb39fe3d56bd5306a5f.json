@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-orbit-reachable-of-compl-reachable.md"}], "id": "af_30fdbeb39fe3d56bd5306a5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_orbitReachable_of_complReachable"}}]}

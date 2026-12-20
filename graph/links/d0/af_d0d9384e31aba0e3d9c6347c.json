@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/sum-range-ceil-logb-two-lt.md"}], "id": "af_d0d9384e31aba0e3d9c6347c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.sum_range_ceil_logb_two_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/diagonalization/exists-eigenbasis-of-is-semisimple-of-sp.md"}], "id": "af_266d4a6bce5c76a1a05900cf", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.DiagonalizationWanted.exists_eigenbasis_of_isSemisimple_of_splits"}}]}

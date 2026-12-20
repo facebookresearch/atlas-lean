@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/g-del-s-incompleteness-theorems/paconsistent.md"}], "id": "af_088e61327188dcc1eddc7c23", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Logic.GodelSecondWanted.PAConsistent"]}}, "object": [{"location": {"declaration": "Cslib.Logic.GodelFirstWanted.PAConsistent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/forall-maps-to-mul-shift-iff.md"}], "id": "af_f3d604b0631a027f398ffe56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.TreeShift.forall_mapsTo_mulShift_iff"}}]}
