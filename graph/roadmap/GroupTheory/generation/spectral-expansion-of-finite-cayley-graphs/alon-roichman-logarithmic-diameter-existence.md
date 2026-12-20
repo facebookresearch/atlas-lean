@@ -15,7 +15,7 @@ $$\mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr) \le C_2 \log_2 n.$$
 - [Diameter and uniform eccentricity of a finite Cayley graph](../finite-cayley-and-schreier-graphs/cayley-graph-distance-and-word-length.md)
 - [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 - [Spectral expanders have logarithmic diameter](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/logarithmic-diameter.md)
-- [Alon–Roichman theorem on random Cayley graph expanders](alon-roichman-random-cayley-expanders.md)
+- [Alon–Roichman theorem on random Cayley graph expanders](alon-roichman-expected-eigenvalue-bound.md)
 
 ## Sources
 
