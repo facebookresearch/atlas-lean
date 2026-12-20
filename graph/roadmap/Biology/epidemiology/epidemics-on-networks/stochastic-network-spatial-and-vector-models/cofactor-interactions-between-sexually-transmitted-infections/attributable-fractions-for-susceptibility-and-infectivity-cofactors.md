@@ -11,7 +11,7 @@ $$\mathrm{PAF}_{\mathrm{Sus}} = 1 - \frac{\Lambda_{\neg a}}{\Lambda}, \qquad \ma
 
 $$\mathrm{PAF}_{\mathrm{Sus}} + \mathrm{PAF}_{\mathrm{Inf}} - \mathrm{PAF}_{\mathrm{Sus+Inf}} = \frac{1}{\Lambda}\sum_\tau n_\tau\, \beta_\tau\, (a_\tau - 1)(c_\tau - 1) \ge 0,$$
 
-the share of incidence from acts in which both cofactors operate; equality holds if and only if no act type with $n_\tau > 0$ has both $a_\tau > 1$ and $c_\tau > 1$.
+the incidence that both $\mathrm{PAF}_{\mathrm{Sus}}$ and $\mathrm{PAF}_{\mathrm{Inf}}$ count, the interaction part $n_\tau\beta_\tau(a_\tau-1)(c_\tau-1)$ of the act types in which both cofactors operate, as a share of $\Lambda$, and at most the share of incidence from those act types; equality in the display holds if and only if no act type with $n_\tau > 0$ has both $a_\tau > 1$ and $c_\tau > 1$.
 3. (Time-averaged relative risk) If the susceptibility cofactor $a > 1$ applies during a fraction $f$ of acts of an otherwise homogeneous group, the average per-act relative risk is $1 + f(a - 1)$, at most the per-exposure cofactor $a$, and smaller than $a$ when $f < 1$.
 4. These fractions count only direct effects at the given time; infections caused by the cofactor go on to cause further infections regardless of it, which is measured instead by the excess prevalence: prevalence with the interaction minus prevalence in the counterfactual without it.
 
