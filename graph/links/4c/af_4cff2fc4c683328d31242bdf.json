@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/forward-feasible-extents.md"}], "id": "af_4cff2fc4c683328d31242bdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.forwardFeasibleExtents"}}]}

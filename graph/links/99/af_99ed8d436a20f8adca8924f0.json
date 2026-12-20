@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-laws-with-a-fixed-mean-constraint/zero-scale.md"}], "id": "af_99ed8d436a20f8adca8924f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FixedLogMean.zero_scale"}}]}

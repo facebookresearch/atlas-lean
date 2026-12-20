@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/stieltjes-product-integrals/grid-prod-pair.md"}], "id": "af_e953ec1d53e54791b94ff77f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.StieltjesProductIntegral.gridProd_pair"}}]}

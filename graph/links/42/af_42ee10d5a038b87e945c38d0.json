@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/arch-flow-chart/arch-flow-matrix.md"}], "id": "af_42ee10d5a038b87e945c38d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.archFlowMatrix"}}]}

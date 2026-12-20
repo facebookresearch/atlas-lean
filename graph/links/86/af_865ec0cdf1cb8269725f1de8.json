@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/permissions-mono.md"}], "id": "af_865ec0cdf1cb8269725f1de8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.RBAC0.permissions_mono"}}]}

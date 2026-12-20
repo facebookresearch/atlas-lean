@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/sum-pair-separate-prob-div-choose.md"}], "id": "af_82da7812989be2125e0532bc", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.sum_pairSeparateProb_div_choose"}}]}

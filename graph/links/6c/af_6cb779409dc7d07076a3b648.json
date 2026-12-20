@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/safe-backward-rules-for-heap-imp/while-loop.md"}], "id": "af_6cb779409dc7d07076a3b648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.safePre.whileLoop"}}]}

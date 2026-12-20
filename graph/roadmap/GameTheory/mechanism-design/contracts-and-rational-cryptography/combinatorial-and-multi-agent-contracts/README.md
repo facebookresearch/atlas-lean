@@ -1,6 +1,6 @@
 # Combinatorial and Multi-Agent Contracts
 
-- [XOS set functions, demand queries and value queries](xos-functions-demand-and-value-queries.md)
+- [XOS valuations](xos-functions-demand-and-value-queries.md)
 - [Combinatorial-actions contract with a binary outcome](combinatorial-actions-binary-outcome-contract.md)
 - [With a binary outcome, contracts paying only on success are without loss](binary-outcome-pay-on-success.md)
 - [Multi-agent binary-action contract with a team reward function](multi-agent-binary-action-contract.md)

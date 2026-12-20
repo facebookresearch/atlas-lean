@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/quiver-hom-dictionary/from-hom-dictionary.md"}], "id": "af_a2be910d43e7e29cbaa04f0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FixedLabelPathMaps.fromHomDictionary"}}]}

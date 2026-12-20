@@ -16,7 +16,7 @@ The proof has two independent parts: [CHINESE POSTMAN FOR MIXED GRAPHS belongs t
 - [CHINESE POSTMAN FOR MIXED GRAPHS belongs to NP](chinese-postman-mixed-graphs-mem-np.md)
 - [SAT reduces to CHINESE POSTMAN FOR MIXED GRAPHS](sat-dec-poly-many-one-red-chinese-postma.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

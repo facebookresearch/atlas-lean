@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/nilpotent-augmentations-of-dual-numbers/augmentation-along.md"}], "id": "af_66696888461e2769329aef69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DualNumber.augmentationAlong"}}]}

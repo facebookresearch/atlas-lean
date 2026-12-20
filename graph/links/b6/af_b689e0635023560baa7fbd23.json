@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/periodic-residue-counts/card-filter-periodic.md"}], "id": "af_b689e0635023560baa7fbd23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_filter_periodic"}}]}

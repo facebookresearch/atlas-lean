@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/denominators-of-bernoulli-polynomials/le-digit-sum-of-last-digit.md"}], "id": "af_8da4f83cdd58a53326d599fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_digit_sum_of_last_digit"}}]}

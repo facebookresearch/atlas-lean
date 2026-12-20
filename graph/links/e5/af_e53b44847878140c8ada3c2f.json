@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-same-orbit-of-orbit-edge-boundary.md"}], "id": "af_e53b44847878140c8ada3c2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_sameOrbit_of_orbitEdge_boundary"}}]}

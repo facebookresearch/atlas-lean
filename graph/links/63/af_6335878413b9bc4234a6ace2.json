@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/ribosome-flow-model-with-random-rates/inv-sqrt-ess-sup.md"}], "id": "af_6335878413b9bc4234a6ace2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RibosomeFlowUniversalityWanted.invSqrtEssSup"}}]}

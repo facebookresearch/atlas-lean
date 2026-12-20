@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/ideal-diode-as-a-network-port/diode-branch.md"}], "id": "af_47dd2c1b908a427583738428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.CanonicalDiodePort.DiodeBranch"}}]}

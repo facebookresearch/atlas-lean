@@ -1,20 +1,29 @@
 # One-half EFX exists for subadditive valuations
 
-Let every agent have a monotone subadditive valuation ($v_i(S \cup T) \le v_i(S) + v_i(T)$). Then a complete $\tfrac12$-EFX allocation exists: an allocation $X$ with $v_i(X_i) \ge \tfrac12\, v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$.
+Let there be a finite nonempty set of agents and a finite set of indivisible goods. Each agent has a monotone valuation $v_i$ with $v_i(\varnothing)=0$ and $v_i(S\cup T)\le v_i(S)+v_i(T)$. There is an allocation $X$ that assigns every good and satisfies $v_i(X_i)\ge \tfrac12 v_i(X_j\setminus\{g\})$ for all agents $i,j$ and every $g\in X_j$.
 
 ## Proof sketch
 
-Process the goods one at a time, keeping a partial $\tfrac12$-EFX allocation with an acyclic envy graph. Give the next good $g$ to an unenvied agent $j$. If some agent $i$ now violates $\tfrac12$-EFX towards $j$, return $i$'s bundle to the pool and give $i$ the single good $g$ instead. Since $i$ did not violate $\tfrac12$-EFX before, adding $g$ must have at least doubled $i$'s value for a subset of $X_j$, so subadditivity gives $v_i(\{g\}) > v_i(X_i)$; any envy towards $i$ is then fully EFX because $i$ holds one good. Envy cycles are eliminated by rotation. Each round either shrinks the pool or strictly increases $\sum_i v_i(X_i)$, so the process terminates with a complete $\tfrac12$-EFX allocation.
+Keep a partial $\tfrac12$-EFX allocation and eliminate envy cycles by rotating bundles. Rotations do not lower anyone's value for their own bundle or change the collection of bundles, so the $\tfrac12$-EFX inequalities persist (Lemma 6.1). Tentatively give a pool good $g$ to an unenvied agent $j$. If this causes agent $i$ to violate $\tfrac12$-EFX towards $j$, then $v_i(X_j)\le v_i(X_i)$ before the move. By monotonicity and subadditivity, $2v_i(X_i)<v_i(X_j\cup\{g\})\le v_i(X_j)+v_i(\{g\})$, so $v_i(\{g\})>v_i(X_i)$. Give $g$ to $i$ alone instead and put $i$'s old bundle back in the pool. Comparisons made by $i$ cannot worsen, and removing the only good from $i$'s new bundle leaves value zero.
+
+The sum of own-bundle values never falls. A round that leaves that sum unchanged removes a good from the pool without returning a bundle. There are only finitely many partial allocations, so this lexicographic progress forces the pool to become empty.
 
 ## Depends on
 
-- [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
+- [Is Approx EFX](is-approx-efx.md)
+- [Is Complete](is-complete.md)
+- [Valuation Profile](valuation-profile.md)
+- [Partial Allocation](partial-allocation.md)
 
 ## Proof depends on
 
+- [Exists clears](../../envy-free-division-protocols/exists-clears.md)
+- [Value le](../../envy-free-division-protocols/value-le.md)
+
+## Informally uses
+
 - [Envy-cycle rotation preserves EFX and weakly improves every agent](envy-cycle-rotation-preserves-efx.md)
-- [Envy graph and most envious agent of a partial allocation](envy-graph-most-envious-agent.md)
 
 ## Sources
 
-- B. Plaut, T. Roughgarden, "Almost Envy-Freeness with General Valuations", SODA 2018; SIAM Journal on Discrete Mathematics 34(2) (2020).
+- B. Plaut, T. Roughgarden, "Almost Envy-Freeness with General Valuations", SODA 2018; SIAM Journal on Discrete Mathematics 34(2) (2020); numbering of arXiv:1707.04769v3: §2, and §6, Lemma 6.1, Algorithm 3 and Theorem 6.1 (pp. 22–24).

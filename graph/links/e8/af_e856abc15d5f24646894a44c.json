@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/comap-order-quotient-ring-equiv-zmod-and.md"}], "id": "af_e856abc15d5f24646894a44c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.RingOfIntegers.comap_order_quotient_ringEquiv_zmod_and_mul_eq_span"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/scan.md"}], "id": "af_b01543b48be80e072b1e9efd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.PatienceInv.scan"}}]}
