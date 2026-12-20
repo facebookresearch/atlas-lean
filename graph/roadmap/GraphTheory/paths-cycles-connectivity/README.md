@@ -19,3 +19,4 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Walecki's Hamiltonian decompositions of complete graphs](walecki/README.md)
 - [Edge connectivity under deletion](edge-connectivity-under-deletion/README.md)
 - [Extended girth of a simple graph](extended-girth-of-a-simple-graph/README.md)
+- [Ends of a simple graph](ends-of-a-simple-graph/README.md)
