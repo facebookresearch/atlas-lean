@@ -3,6 +3,8 @@
 Mixed formal derivatives give more than one possible Wronskian for a family of series in several variables. The row number limits how many differentiations may be used; the nonvanishing criterion asks whether at least one permitted determinant detects independence over the constants.
 
 - [Generalized Wronskian for a choice of mixed partial derivatives](determinant-of-iterated-partials.md)
+- [Reduction to distinct leading monomials](reduction-to-distinct-leading-monomials.md)
+- [A nonzero generalized Wronskian for monomials with distinct exponents](nonzero-wronskian-of-distinct-monomials.md)
 - [An independent family of formal power series has a nonzero generalized Wronskian](independence-gives-a-nonzero-wronskian.md)
 
 ## Related results
