@@ -17,7 +17,7 @@ The constant one hypothesis is included even when $W_j$ is empty.
 
 ## Depends on
 
-- [Halting of a code on an input](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
+- [Halting of a code on an input](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/halts.md)
 
 ## Proof depends on
 

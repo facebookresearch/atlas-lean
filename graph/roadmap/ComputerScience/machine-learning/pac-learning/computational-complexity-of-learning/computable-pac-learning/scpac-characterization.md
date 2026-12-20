@@ -1,6 +1,6 @@
 # Characterization of proper SCPAC learnability
 
-For a nonempty class $\mathcal H$ of total computable functions $\mathbb N\to\{0,1\}$, the following are equivalent:
+For a class $\mathcal H$ of total computable functions $\mathbb N\to\{0,1\}$, the following are equivalent:
 
 1. $\mathcal H$ is properly and agnostically SCPAC learnable: both the learner with outputs in $\mathcal H$ and its sample size bound are computable.
 2. $\mathcal H$ has finite VC dimension and admits a computable implementation of empirical risk minimization for 0-1 loss.
@@ -10,13 +10,13 @@ Finite VC dimension means that the sizes of finite sets on which $\mathcal H$ re
 ## Depends on
 
 - [SCPAC learnability](scpac-learnability.md)
-- [Realizing every trace is shattering](../../sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
+- [Realizing every trace is shattering](../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
 - [Computable empirical risk minimization](computable-erm.md)
 
 ## Proof depends on
 
 - [Fundamental theorem of statistical learning (binary, 0-1 loss)](../../../generalization-bounds-and-concentration/vc-and-natarajan-classes/fundamental-theorem-of-statistical-learning.md)
-- [Sauer-Shelah bound on traces](../../sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/card-trace-family-le-sum-vc-dim.md)
+- [Sauer-Shelah bound on traces](../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/card-trace-family-le-sum-vc-dim.md)
 - [VC classes have uniform convergence (upper half of the quantitative fundamental theorem)](../../../generalization-bounds-and-concentration/vc-and-natarajan-classes/vc-classes-have-uniform-convergence.md)
 - [Uniform convergence implies ERM is an agnostic PAC learner](../../agnostic-pac-learning-and-uniform-convergence/uniform-convergence-implies-erm-is-an-agnostic-pac-learner.md)
 
