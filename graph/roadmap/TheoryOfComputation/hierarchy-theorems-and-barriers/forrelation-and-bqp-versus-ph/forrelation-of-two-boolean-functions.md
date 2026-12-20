@@ -6,7 +6,7 @@ $$
 \Phi(f, g) = \frac{1}{\sqrt N}\sum_{y \in \{0,1\}^n} \hat f(y)\, g(y), \qquad \hat f(y) = \frac{1}{N}\sum_{x \in \{0,1\}^n} f(x)(-1)^{x\cdot y} .
 $$
 
-This is the correlation of $g$ with the Fourier transform of $f$. A Boolean output is read as $+1$ for true and $-1$ for false, and for $n = 0$ the only input is the empty string.
+This is the correlation of $g$ with the Fourier transform of $f$. Each bit string in $\{0,1\}^n$ is identified with the set of its $1$-coordinates. A Boolean output is read as $+1$ for true and $-1$ for false, and for $n = 0$ the only input is the empty string.
 
 ## Remarks
 

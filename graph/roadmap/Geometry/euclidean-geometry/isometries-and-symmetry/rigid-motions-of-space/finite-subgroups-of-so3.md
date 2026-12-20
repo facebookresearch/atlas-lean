@@ -8,9 +8,9 @@ Let $\mathrm{SO}(3)$ be the group of real $3 \times 3$ orthogonal matrices of de
 - The octahedral group $O$, of order $24$: the rotations preserving a fixed regular octahedron centered at the origin.
 - The icosahedral group $I$, of order $60$: the rotations preserving a fixed regular icosahedron centered at the origin.
 
-Every finite subgroup of $\mathrm{SO}(3)$ is conjugate in $\mathrm{SO}(3)$ to exactly one of $C_n$ ($n \ge 1$), $D_n$ ($n \ge 2$), $T$, $O$ and $I$. As abstract groups $T$, $O$ and $I$ are isomorphic to the alternating group $A_4$, the symmetric group $S_4$ and the alternating group $A_5$, and $D_2$ is the Klein four-group.
+Every finite subgroup of $\mathrm{SO}(3)$ is conjugate in $\mathrm{SO}(3)$ to one of $C_n$ ($n \ge 1$), $D_n$ ($n \ge 2$), $T$, $O$ and $I$. As abstract groups $T$, $O$ and $I$ are isomorphic to the alternating group $A_4$, the symmetric group $S_4$ and the alternating group $A_5$, and $D_2$ is $C_2 \times C_2$.
 
-Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$, where the sum runs over the orbits of $G$ on its poles and $n_i$ is the order of the stabilizer of any pole in the $i$-th orbit; the solutions of this equation give the five types.
+Each non-identity element $g$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$, where the sum runs over the orbits of $G$ on its poles and $n_i$ is the order of the stabilizer of any pole in the $i$-th orbit; the solutions of this equation give the five types.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined in the statement.
 
 ## Proof depends on
 
-- [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md): each element $g \ne I$ is a rotation about an axis.
+- [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md): each non-identity element $g$ is a rotation about an axis.
 
 ## Sources
 
