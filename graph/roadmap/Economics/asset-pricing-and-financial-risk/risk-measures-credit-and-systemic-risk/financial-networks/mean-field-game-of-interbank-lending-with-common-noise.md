@@ -22,15 +22,17 @@ subject to $dX_t$ $= [a (m_t - X_t) + \alpha_t] \, dt$ $+ \sigma (\rho \, dW^0_t
 
 ## Proof depends on
 
+
 - [Riccati equations of the interbank lending game have explicit solutions](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md): existence of $\eta$, $\eta^{(N)}$ and $\varphi^{(N)}$ and their explicit form (part 2).
 - Parts 1 and 3 use the prerequisites listed under Expansion.
+- [An affine interbank adjoint solves the common-noise system at a consistent mean](affine-interbank-adjoint-solution.md)
+- [Pointwise limit of the finite-bank closed-loop lending feedback](interbank-closed-loop-feedback-limit.md)
 
 ## Expansion
 
-A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
-
-- The stochastic maximum principle for the conditional (common-noise) linear-quadratic control problem and the existence of a solution of the adjoint forward-backward system, which the source takes from Carmona, Delarue and Lachapelle (2013); with it, the affine ansatz $Y_t = -\eta_t (m_t - X_t)$ and the conditional means give part 1.
-- The Pontryagin principle for McKean–Vlasov control (Carmona and Delarue, 2012), with which the vanishing mean of the adjoint process removes the correction to the mean-field game adjoint equation (part 3).
+- Part 1: The [common-noise adjoint system](common-noise-interbank-adjoint-system.md) and its [affine solution](affine-interbank-adjoint-solution.md) exhibit a solution at the proposed conditional mean, including the affine adjoint and the conditional-mean fixed point. The stochastic maximum principle for the conditional linear-quadratic control problem, including the sufficiency step that makes the candidate feedback optimal for the fixed mean, remains a prerequisite for the standalone equilibrium result. The adjoint solvability result invoked in Section 5.1 from Carmona, Delarue and Lachapelle (2013) is distinct from the explicit construction at this particular consistent input.
+- Part 2: The [closed-loop feedback limit](interbank-closed-loop-feedback-limit.md) gives both pointwise Riccati convergence and convergence of the feedback maps at fixed reserve inputs. It makes no claim about convergence along the controlled state processes.
+- Part 3: The standalone coincidence result for $\rho=0$ still requires the McKean–Vlasov Pontryagin principle cited to Carmona and Delarue (2012). The model-specific argument must establish that the McKean–Vlasov adjoint has zero mean, that the correction to the mean-field game adjoint driver vanishes, and that the resulting feedback is optimal for the McKean–Vlasov problem.
 
 ## Sources
 
