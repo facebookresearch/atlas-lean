@@ -13,3 +13,5 @@ Dirichlet density, PNT for progressions, Siegel–Walfisz, Bombieri–Vinogradov
 - [Prime sums of Dirichlet characters near `s = 1`](prime-sums-near-one.md)
 - [Quantitative Linnik theorem for primes in arithmetic progressions](quantitative-linnik-theorem.md)
 - [Window bounds for weighted Chebyshev sums of cyclic families of characters](chebyshev-window-bounds-for-cyclic-character-families.md)
+- [Brun Titchmarsh Short Interval](brun-titchmarsh-short-interval.md)
+- [Uniform joint residue discrepancy](joint-residue-discrepancy.md)
