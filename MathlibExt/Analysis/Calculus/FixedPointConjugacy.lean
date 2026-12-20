@@ -37,7 +37,9 @@ isomorphism whose inverse is the derivative of $e^{-1}$ at $e(p)$.
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §8.3, Exercise 8.3.7(a), p. 45, for a Euclidean self-bijection differentiable in both directions
 everywhere. The chain-rule argument follows the exercise's hint to compose the map with its
-inverse. The pointwise assumptions and the formulation between normed spaces are derived here. -/
+inverse. The exercise assumes differentiability everywhere. The hinted argument uses the chain rule
+(Theorem 8.3.7, p. 38), which needs only differentiability of the map at $p$ and of its inverse at
+$e(p)$. The formulation between real normed spaces is derived here. -/
 theorem exists_inverse_differentials (e : E ≃ F) {p : E} (he : DifferentiableAt ℝ e p)
     (hi : DifferentiableAt ℝ e.symm (e p)) : ∃ A : E ≃L[ℝ] F,
       (A : E →L[ℝ] F) = fderiv ℝ e p ∧ (A.symm : F →L[ℝ] E) = fderiv ℝ e.symm (e p) := by
