@@ -18,7 +18,9 @@ import Mathlib.Tactic
 /-!
 # Two simultaneous restart-inflow limits on a hidden ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport on regular
 walks. Counting insertion histories of hidden cyclic orders with two restart-inflow limits
 is local.
@@ -35,7 +37,9 @@ the chosen existing label $h_i≤i$. Swap their two predecessor entries. Positio
 beyond the constructed directory are left fixed. The choices $h_0,\dots,h_{n-1}$ form the
 insertion history; results below count insertion histories.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan uses regular walks on labeled vertices.
 This insertion representation of a cyclic directory is local. -/
 noncomputable def predecessor : ℕ → (ℕ → ℕ) → Equiv.Perm ℕ
@@ -127,7 +131,9 @@ both strict inflow bounds is $M(∅)-M(\{x\})-M(\{y\})+M(\{x,y\})$. This counts 
 histories, not independent single-site fits; different histories may use different restart
 laws. The same law is used on all departures.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport in regular
 walks. The simultaneous restart-inflow count over insertion histories is proved here. -/
 theorem multiplicity (n k x y : ℕ) (xy : x < y) (yk : y ≤ k) (room : k + 2 ≤ n) (w : ℕ → ℝ)
