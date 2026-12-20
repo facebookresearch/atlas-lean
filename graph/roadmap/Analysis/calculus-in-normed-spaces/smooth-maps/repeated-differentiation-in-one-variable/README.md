@@ -1,6 +1,6 @@
 # Repeated differentiation in one variable
 
-Let $K$ be a nontrivially normed field, $E$ a normed $K$-space, and $f:K→E$. For a natural number $n$, the $n$th iterated derivative at $x∈K$ is the $n$th Fréchet derivative of $f$ at $x$, evaluated on $n$ copies of the scalar $1$. At order zero this gives $f(x)$. Mathlib uses the total Fréchet derivative, with value zero when no derivative exists; the definition does not assume that $f$ is smooth.
+Let $K$ be a nontrivially normed field, $E$ a normed $K$-space, and $f:K→E$. For a natural number $n$, the $n$th iterated derivative at $x∈K$ is the $n$th Fréchet derivative of $f$ at $x$, evaluated on $n$ copies of the scalar $1$. At order zero this gives $f(x)$. Each differentiation step uses the total derivative: at a point where the previous stage is not differentiable, that step returns zero. For $n≥2$ the final value can nevertheless be nonzero at a point where $f$ itself is not differentiable.
 
 ## Idea
 
