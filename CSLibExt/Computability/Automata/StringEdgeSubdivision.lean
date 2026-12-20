@@ -41,28 +41,29 @@ inductive Run {Q A : Type*} (E : List (Q × List A × Q)) : Q ⊕ (List A × Q) 
   | read {a l q w z} : Run E (.inr (l,q)) w z → Run E (.inr (a::l,q)) (a::w) z
   | finish {q w z} : Run E (.inl q) w z → Run E (.inr ([],q)) w z
 
-/-- **List all intermediate suffix-and-destination states supplied by the edges.**
-The inventory includes the full label at dispatch and the empty suffix before exit.
-Shared suffixes with the same destination may occur repeatedly; the inventory size is
-therefore an upper bound on distinct intermediate states, not necessarily their count.
+/-- **List the suffix-and-destination pairs of every edge.**
+For each edge, the inventory lists every suffix of its label, from the full label to the
+empty suffix, paired with the edge's destination. A pair shared by several edges appears
+once per edge.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-§4.8, p. 11, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
-enumerates the extra states for the explicit silent-entry convention. -/
+§4.8, p. 11, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
+lecture has no such list. -/
 def inventory {Q A : Type*} (E : List (Q × List A × Q)) : List (List A × Q) :=
   E.flatMap (fun e => e.2.1.tails.map (fun l => (l,e.2.2)))
 
 /-- **Subdivision preserves exactly the words read between original vertices.**
 For any finite edge table, an original-to-original run of the one-letter simulation
 exists exactly when there is a whole-edge path on the same word. The inventory has one
-entry per suffix at each edge and contains every suffix that can remain while traversing
-that edge. Empty labels consume no input, and no prefix from another edge can be spliced
+entry per suffix of each label, so its length is the sum of the label lengths plus the number
+of edges, and it contains every suffix of an edge's label paired with that edge's destination.
+Empty labels consume no input, and no prefix from another edge can be spliced
 onto an unfinished edge.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.8, p. 11, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-text sketches splitting word edges. The pending-suffix invariant, silent entry and exit
-convention, and inventory bound are proved here. -/
+text sketches splitting word edges. The pending-suffix invariant and the silent entry and exit
+convention are proved here, with the length and membership facts about the inventory. -/
 theorem subdivision {Q A : Type*} (E : List (Q × List A × Q)) :
     (∀ p w q, Run E (.inl p) w q ↔ Path E p w q) ∧
     (inventory E).length=(E.map (fun e => e.2.1.length+1)).sum ∧
