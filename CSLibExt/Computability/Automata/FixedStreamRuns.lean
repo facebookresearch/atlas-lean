@@ -59,7 +59,8 @@ a case effectively from a description of the stream.
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 7, §7.2, p. 2,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This formalizes the
-bounded/unbounded argument without assuming which case holds for pi. -/
+bounded/unbounded argument without assuming which case holds for pi. The source concludes that
+the length language is decidable; its regularity is derived here. -/
 theorem classification {A : Type*} (s : Nat → Bool) :
     ((∀ n, occurs s n) ∨ ∃ k, ∀ n, occurs s n ↔ n ≤ k) ∧
     Language.IsRegular {w : List A | occurs s w.length} := by
