@@ -25,8 +25,11 @@ import Mathlib.Tactic.Ring
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1 and Definition 6.1, pp. 167–168; §2.5, Problem 2.2, p. 41. Vadhan presents pairwise
 fair-bit extraction from iid biased flips and asks a robustness question about uniform range
-queries. The bounded-budget characterization for generally bias-dependent output is proved here,
-not a claim about computational complexity classes.
+queries. The bounded-budget characterization `randomized` and its sufficiency construction are
+due to V. Goyal and K. Sigman, *On simulating a class of Bernstein polynomials*, ACM
+Transactions on Modeling and Computer Simulation (2012), doi:10.1145/2133390.2133396,
+abstract, §1 and §2 (not read; unverified).
+None of the results here is a claim about computational complexity classes.
 -/
 
 set_option linter.style.whitespace true
@@ -89,9 +92,12 @@ degree-$n$ Bernstein representation with coefficients in $[0,1]$. Necessity aver
 table within each type. Sufficiency accepts at the tabulated probability for the head count;
 the latter randomness is independent of the flips and not charged to their cap.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.2, p. 41, asks about uniform integer randomness. It does not supply arbitrary
-real-probability coins or this fixed-budget equivalence. -/
+Sources: V. Goyal and K. Sigman, *On simulating a class of Bernstein polynomials*, ACM
+Transactions on Modeling and Computer Simulation (2012), doi:10.1145/2133390.2133396,
+abstract, §1 and §2 (not read; unverified), state this equivalence and its sufficiency
+construction. Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.5, Problem 2.2, p. 41, asks about uniform integer
+randomness. -/
 theorem randomized (n : ℕ) (f : ℝ → ℝ) :
     (∃ h : Finset ℕ → ℝ, (∀ s ⊆ range n, h s ∈ Set.Icc 0 1) ∧ Set.EqOn f (response n h)
       (Set.Icc 0 1)) ↔ ∃ c : ℕ → ℝ, (∀ j ≤ n, c j ∈ Set.Icc 0 1) ∧ Set.EqOn f (curve n c)
@@ -139,8 +145,7 @@ theorem unique (n : ℕ) (c e : ℕ → ℝ) (h : Set.EqOn (curve n c) (curve n 
 /-- **Deterministic grid of coefficients.** Without auxiliary randomness, a total Boolean
 rule gives exactly the curves with integer acceptance counts $0\le k_j\le\binom nj$ and
 normalized coefficients $k_j/\binom nj$. Conversely one can select that many accepting
-words independently in each weight class. Since the coefficients are unique, this grid is
-a genuine obstruction, not merely one way to represent a deterministic response.
+words independently in each weight class.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Definition 6.1, p. 168, considers deterministic maps. The integer grid for parameter-dependent,
@@ -195,8 +200,7 @@ private lemma split_response (n : ℕ) (h : Finset ℕ → ℝ) (p : ℝ) :
 
 /-- **Padding and a last-flip branch.** A rule that stops before the cap may ignore the unused
 flips: deleting the final position from the word table preserves its whole curve. More
-generally the response of a branch is $(1-p)f_0+p f_1$; constant leaves can ignore any
-number of padded flips by iteration. These identities do not depend on the bias.
+generally the response of a branch is $(1-p)f_0+p f_1$. These identities do not depend on the bias.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.2, p. 41, concerns randomized computation. The finite-word branch and padding
@@ -212,10 +216,11 @@ theorem padding (n : ℕ) (h : Finset ℕ → ℝ) (p : ℝ) :
   rw [sum_congr rfl (fun s hs ↦ congrArg (fun u ↦ h u * wordMass n s.card p) (e s hs)),
     sum_congr rfl (fun s hs ↦ congrArg (fun u ↦ h u * wordMass n s.card p) (e' s hs))]; ring
 
-/-- **Degree elevation by retaining the old rule.** With one additional unused flip, the unique
-new coefficient at $j$ has numerator $\binom nj c_j+\binom n{j-1}c_{j-1}$, omitting the second
-term at zero, and denominator $\binom{n+1}j$. The endpoints copy the old endpoints and all
-new coefficients stay in $[0,1]$ whenever the original ones do.
+/-- **Degree elevation by retaining the old rule.** With one additional unused flip, take the
+new coefficient at $j$ with numerator $\binom nj c_j+\binom n{j-1}c_{j-1}$, omitting the second
+term at zero, and denominator $\binom{n+1}j$. These coefficients give the same degree-$(n+1)$
+curve as $c$ at degree $n$, and for $j\le n+1$ they lie in $[0,1]$ whenever $c_j\in[0,1]$ for
+all $j\le n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, pp. 167–168, discusses varying input lengths. This exact coefficient update by
@@ -295,8 +300,7 @@ theorem rigid (n : ℕ) (h : Finset ℕ → ℝ) (hh : ∀ s ⊆ range n, h s �
 
 /-- **A single independent auxiliary tape.** For any finite family of prescribed probabilities
 in $[0,1]$, there is a normalized nonnegative law on Boolean tapes whose $j$th flag has
-probability $c_j$. For $j$ a head count the cap-$n$ rule simply reads this flag: the tape law
-does not involve $p$ and can be sampled independently beforehand. It need not be uniform.
+probability $c_j$. It need not be uniform.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.2, p. 41, considers uniform integer draws. This auxiliary product law permits
