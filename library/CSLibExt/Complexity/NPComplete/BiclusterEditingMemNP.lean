@@ -43,7 +43,8 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### A local test for the connected-component condition -/
 
-private theorem bicluster_iff_corners {p q : ℕ} (G : Finset (Fin p × Fin q)) :
+-- Source: derived here by induction on reachability, also used to count edits by row.
+public theorem bicluster_iff_corners {p q : ℕ} (G : Finset (Fin p × Fin q)) :
     IsBiclusterGraph G ↔ ∀ u v s t, (u, v) ∈ G → (s, t) ∈ G → (s, v) ∈ G → (u, t) ∈ G := by
   have cross (u : Fin p) (v : Fin q) :
       (bipartiteGraph G).Adj (.inl u) (.inr v) ↔ (u, v) ∈ G := by
