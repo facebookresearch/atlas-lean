@@ -15,18 +15,26 @@ Thus there are $f,g\in R$ with $\sqrt{(f,g)}=I$, and one polynomial cannot suffi
 - The coefficient [Field](../../../../Algebra/rings-and-fields/field.md) need not be algebraically closed. The equality in the definition is an equality of ideals in $R$, using the [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md).
 - The height of $I$ is the minimum of the [Height of a prime ideal](../../../local-rings/krull-dimension/height-of-prime-ideal.md) among primes of $R$ containing $I$.
 - [Cohen–Macaulay local ring](../../../local-rings/depth-and-regular-sequences/cohen-macaulay-local-ring.md) gives the local condition: at each prime of $R/I$, the local ring has depth equal to its Krull dimension.
+- [Monomial ideals in a polynomial ring](../../gr-bner-bases/monomial-ideals/monomial-ideal.md): $I$ is a monomial ideal, squarefree meaning that every generator $x^a$ has $a\in\{0,1\}^n$.
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md) gives the ring $R/I$, viewed as an $R$-module for $\operatorname{pd}_R$.
 - [Projective dimension of an object](../../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md) applies in the category of $R$-modules: the object here is the quotient $R/I$, not the ideal $I$.
 
 ## Proof depends on
 
-- The proof starts with $\operatorname{pd}_R(R/I)=2$ by Cohen–Macaulayness, handles a linear generator directly and uses the result of Kimura–Terai–Yoshida cited there when at most three minimal monomial generators occur.
+- The proof starts with $\operatorname{pd}_R(R/I)=\operatorname{height}I=2$ by Cohen–Macaulayness, through the [Auslander–Buchsbaum formula](../../../syzygies-and-resolutions/projective-and-global-dimension/auslander-buchsbaum-formula.md) applied to the localizations, handles a linear generator directly and uses the result of Kimura–Terai–Yoshida cited there when at most three minimal monomial generators occur.
 - In the remaining case, the Eagon–Reiner criterion recalled in §2 gives a linear resolution for the Alexander dual ideal, whose initial degree is two because $I$ has height two.
 - Lemma 4.2, credited to Barile–Terai, identifies the simplicial complex of that dual ideal as a generalized tree, obtained from a simplex by adjoining cones over faces one new vertex at a time.
-- Proposition 3.2 supplies the inductive step: after removing the last cone, the equality at two for the smaller Alexander dual ideal passes to the ideal obtained when the cone is restored.
+- Proposition 3.2 supplies the inductive step: after removing the last cone, the equality at two for the smaller Alexander dual ideal passes to the ideal obtained when the cone is restored. This drives an induction on the number of variables, with base case $(x_1x_2,x_1x_3,x_2x_3)$; when the smaller dual ideal has height one, the argument falls back to the three-generator case (p. 6).
+- The lower bound $\operatorname{ara}(I)\ge2$ comes from [A prime of a Noetherian ring has height at most r exactly when it is minimal over an ideal with r generators](../../../local-rings/krull-dimension/height-at-most-r-iff-minimal-over-r-generators.md): if $\sqrt{(f_1,\ldots,f_r)}=I$, every minimal prime of $I$ is minimal over $(f_1,\ldots,f_r)$ and so has height at most $r$ (p. 1).
 
 ## Expansion
 
-Track the two equations through the cone step on the dual complex, keeping the arithmetical rank of $I$ distinct from the projective dimension of the quotient module.
+A good expansion adds pages for:
+
+- the result $\mu(I)\le\operatorname{pd}_R(R/I)+1$ of Kimura, Terai and Yoshida, J. Algebraic Combin. 29 (2009), Theorem 2.1 (not read; unverified);
+- the Eagon–Reiner criterion, J. Pure Appl. Algebra 130 (1998), Theorem 3 (not read; unverified);
+- the 2-linear generalized-tree lemma (Lemma 4.2 of the source, credited there to Barile and Terai);
+- the cone step, Proposition 3.2 of the source (pp. 4–5), tracking the two equations while keeping the arithmetical rank of $I$ distinct from the projective dimension of the quotient module.
 
 ## Related results
 
