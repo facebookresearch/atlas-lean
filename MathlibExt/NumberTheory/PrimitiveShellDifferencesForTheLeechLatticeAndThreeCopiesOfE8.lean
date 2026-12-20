@@ -595,9 +595,10 @@ at 16, 48, 80, and 112. Primitive means not divisible in the lattice by an integ
 than one. Thus one removes contributions from smaller norms indexed by square divisors.
 The ordinary counts are the coefficients of $E_4^3$ and $(7E_4^3+5E_6^2)/12$.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=18),
-§6, (6.1) on p. 18 and the two lattice identities after (6.2) on p. 19. The sign comparison
-and sharp ratio bounds are derived here from those identities. -/
+Source: Henry Cohn,
+[A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685v1#page=18),
+arXiv:1611.01685v1 (2016), §6, (6.1) on p. 18 and the two lattice identities after (6.2) on
+p. 19. The sign comparison and sharp ratio bounds are derived here from those identities. -/
 public theorem primitive_shell_differences_for_the_leech_lattice_and_three_copies_of_e8 :
     let e4 (n : ℕ) : ℤ := if n = 0 then 1 else 240 * (ArithmeticFunction.sigma 3 n : ℤ)
     let e6 (n : ℕ) : ℤ := if n = 0 then 1 else -504 * (ArithmeticFunction.sigma 5 n : ℤ)
