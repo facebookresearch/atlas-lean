@@ -16,9 +16,14 @@ import Mathlib.Tactic
 # Removing a state from a finite walk
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite transition rows, pp. 35–36 and Definition 2.50, p. 37. Vadhan develops finite walk
-matrices and stationary laws. The geometric excursion kernel and the stationary extension from its
-visible part are derived here.
+§2.4.2, p. 36, gives the row-vector transition rule and notes that the
+uniform law is stationary for a regular digraph. The general block calculation (eliminating
+one hidden state from arbitrary finite real data, and the stationary lift) is derived here.
+
+Interpretation: for a finite walk whose hidden state is entered from visible state $i$ with
+probability $u_i$, held with probability $s$ and left towards $j$ with probability $v_j$, with
+$0\le s<1$, the trace kernel `traceRow` is the law of the next visible state after any number of
+consecutive hidden steps, and `kernel` bounds what is lost by truncating after $n$ hidden visits.
 -/
 
 @[expose] public section
@@ -26,26 +31,28 @@ namespace MathlibExt.Probability.SingleStateTraceKernel
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Visible transition after a hidden excursion.** On a finite visible state space,
-let $A$ be the direct transition block, $u$ the column entering the hidden state, $v$ its
-exit row, and $s$ its holding probability. For $s<1$, a departure from the hidden state
-chooses visible destination $j$ with mass $v_j/(1-s)$.
+/-- **Visible transition after a hidden excursion.** For a finite index type, real matrices
+$A$, real vectors $u$, $v$ and a real number $s$, the trace kernel is
+$T_{ij} = A_{ij} + u_i v_j/(1-s)$. The entries are arbitrary reals, with no sign or probability
+assumptions; at $s = 1$, Lean's convention $x/0 = 0$ gives $T = A$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite transition rows, pp. 35–36 and Definition 2.50, p. 37. The source specifies
-one-step transition rows. This collapsed kernel sums returns through one additional holding
-state. -/
+§2.4.2, p. 36, gives the row-vector transition rule and notes that the uniform law is
+stationary for a regular digraph. This collapsed kernel is derived here. -/
 noncomputable def traceRow (A : I → I → ℝ) (u v : I → ℝ) (s : ℝ) (i j : I) :=
   A i j+u i*(v j/(1-s))
 
-/-- **Rows and finite excursion remainder.** For nonnegative stochastic rows with one
-hidden state and holding probability strictly below one, the collapsed visible rows are
-stochastic. Truncating after $n$ possible visits leaves exactly $s^n$ times the original
-excursion contribution. This finite identity also covers $s=0$ without a special case.
+/-- **Rows and finite excursion remainder.** Let $A$ be a real matrix and $u$, $v$ real
+vectors on a finite index type, all with nonnegative entries, and let $s<1$ be real, with
+$\sum_j A_{ij} + u_i = 1$ for every $i$ and $\sum_j v_j + s = 1$. Then every entry of the trace
+kernel $T$ is nonnegative, every row of $T$ sums to $1$, and for all $i$, $j$ and every natural
+number $n$,
+$T_{ij} - (A_{ij} + u_i (\sum_{k<n} s^k) v_j) = s^n (T_{ij} - A_{ij})$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite transition rows, pp. 35–36 and Definition 2.50, p. 37. Vadhan iterates the
-transition matrix. The geometric truncation and normalization of this trace are derived here. -/
+§2.4.2, p. 36, gives the row-vector transition rule and notes that the uniform law is
+stationary for a regular digraph. The geometric truncation and normalization of this trace are
+derived here. -/
 theorem kernel (A : I → I → ℝ) (u v : I → ℝ) (s : ℝ) (ha : ∀ i j, 0 ≤ A i j)
     (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i) (hs : s < 1)
     (rows : ∀ i, (∑ j, A i j) + u i = 1) (exit : (∑ j, v j) + s = 1) :
@@ -62,16 +69,15 @@ theorem kernel (A : I → I → ℝ) (u v : I → ℝ) (s : ℝ) (ha : ∀ i j, 
     | zero => simp
     | succ n ih => rw [sum_range_succ,pow_succ]; field_simp at ih ⊢; linear_combination ih
 
-/-- **Restriction and unique stationary lift.** For finite visible coordinates, fix
-visible masses $w$ and an unknown hidden mass $h$. The full invariant-measure equations are
-equivalent to invariance under the collapsed kernel together with one explicit value of $h$.
-Thus a stationary probability restricts to a possibly unnormalized stationary measure, and
-for a fixed visible measure there is at most one lift. The algebraic equivalence only needs
-$s\ne1$; nonnegative stochastic data are needed for the Markov interpretation.
+/-- **Restriction and unique stationary lift.** Let $A$ be a real matrix, $u$, $v$, $w$ real
+vectors on a finite index type, and $s$, $h$ real numbers with $s\ne 1$. Then the equations
+$\sum_i w_i A_{ij} + h v_j = w_j$ for every $j$ together with $\sum_i w_i u_i + h s = h$ hold
+if and only if $\sum_i w_i T_{ij} = w_j$ for every $j$, where $T$ is the trace kernel, and
+$h = (\sum_i w_i u_i)/(1-s)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite transition rows, pp. 35–36 and Definition 2.50, p. 37. Definition 2.50 concerns
-stationary distributions. This two-way elimination of the hidden mass is a finite trace
+§2.4.2, p. 36, gives the row-vector transition rule and notes that the uniform law is
+stationary for a regular digraph. This two-way elimination of the hidden mass is a finite trace
 calculation. -/
 theorem lift (A : I → I → ℝ) (u v w : I → ℝ) (s h : ℝ) (nonzero : 1 - s ≠ 0) :
     ((∀ j,(∑ i,w i*A i j)+h*v j=w j) ∧ (∑ i,w i*u i)+h*s=h) ↔
