@@ -37,9 +37,11 @@ per bucket if there are no collisions. This chaining cost for successful queries
 def probes (rank : Equiv.Perm I) (h : I → B) (i : I) :=
   1 + #{j | rank j < rank i ∧ h j=h i}
 
-/-- **Weighted search work.** Choose a hash table from a finite seed distribution, then
-charge the comparison count for each queried key with its prescribed nonnegative frequency.
-The algebraic expression also makes sense for unnormalized seed and query weights.
+/-- **Weighted search work.** For arbitrary real seed weights `p`, hash functions `H r`,
+real key weights `w` and a traversal order `rank`, this is the sum over seeds `r` of `p r` times
+the sum over keys `i` of `w i` times the comparison count `probes rank (H r) i`. When `p` is a
+probability law on the seeds and `w` is nonnegative, it is the expected weighted comparison
+count of successful lookups.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. The source gives an
@@ -47,11 +49,12 @@ upper bound for collision-free hashing. This workload charges search along colli
 noncomputable def work (p : R → ℝ) (H : R → I → B) (w : I → ℝ) (rank : Equiv.Perm I) :=
   ∑ r, p r*∑ i, w i*probes rank (H r) i
 
-/-- **Exact inversion penalty.** For finitely many ordered keys, assume their original
-order has nonincreasing query frequencies. Under any nonnegative unit-mass hash seed law,
-this order minimizes expected successful lookup work over all permutations. Every inverted
-pair contributes exactly its collision probability times its frequency difference to the
-excess. Equality permits ties or pairs that never collide. The proof requires no independence
+/-- **Exact inversion penalty.** For finitely many ordered keys, assume real key weights `w`
+that are nonincreasing in the key order (they may be negative). Under any nonnegative seed
+weights summing to one, the original order minimizes `work` over all permutations. Every inverted
+pair contributes exactly its collision probability times its weight difference to the
+excess. The two works are equal exactly when every inverted pair with positive collision
+probability has equal weights. The proof requires no independence
 between collisions of different pairs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
