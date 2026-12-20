@@ -82,7 +82,7 @@ public theorem josephus_eq_mul_sub_iterate_maximumNimH_zero (k n : ℕ)
       have he := step (cross 1 - 1)
       rw [Nat.sub_add_cancel hp, Nat.div_eq_of_lt hb, Nat.add_zero] at he
       have hr : d ≤ a (cross 1) := by simpa using reaches 1
-      rw [josephus_one k hk, Nat.one_mul]
+      rw [josephus_one k, Nat.one_mul]
       omega
     | succ m hm ih =>
       let p := cross m
