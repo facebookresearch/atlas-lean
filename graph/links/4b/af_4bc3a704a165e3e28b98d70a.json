@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/advanced-type-systems/asub-iff-asub-fuel.md"}], "id": "af_4bc3a704a165e3e28b98d70a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Fsub.Kernel.asub_iff_asubFuel"}}]}

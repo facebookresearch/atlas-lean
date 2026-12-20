@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/tendsto-immigration-death-law.md"}], "id": "af_1f6f9c4a1c1c3535819ea45d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_immigrationDeathLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/insert-admissible.md"}], "id": "af_6dd3e3830665bbc77f7a8a8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.insert_admissible"}}]}

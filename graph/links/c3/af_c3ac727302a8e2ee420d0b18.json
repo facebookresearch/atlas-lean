@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-interior-descent/kif-king-down-link.md"}], "id": "af_c3ac727302a8e2ee420d0b18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.kif_KingDownLink"}}]}

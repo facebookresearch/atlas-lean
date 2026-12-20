@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/scan-statistic-nonneg.md"}], "id": "af_eecc93af40fbe4b75955dec9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCTADBoundaryScan.scanStatistic_nonneg"}}]}

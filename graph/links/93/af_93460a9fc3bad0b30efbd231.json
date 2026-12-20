@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/polygonal-torus/norm-sq-of-mem-regular-polygonal-torus.md"}], "id": "af_93460a9fc3bad0b30efbd231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.norm_sq_of_mem_regularPolygonalTorus"}}]}

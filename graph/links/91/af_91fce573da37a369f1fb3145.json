@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/perturbed-identity-rank/perturbed-identity-rank.md"}], "id": "af_91fce573da37a369f1fb3145", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.perturbedIdentity_rank"}}]}

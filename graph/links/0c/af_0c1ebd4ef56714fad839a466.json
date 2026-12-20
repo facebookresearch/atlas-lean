@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/hold-rate.md"}], "id": "af_0c1ebd4ef56714fad839a466", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.holdRate"}}]}

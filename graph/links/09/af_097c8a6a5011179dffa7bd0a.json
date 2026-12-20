@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/emission-resources.md"}], "id": "af_097c8a6a5011179dffa7bd0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch.emission_resources"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/conservation-genetics/estimating-squared-linkage-disequilibrium/split-weight.md"}], "id": "af_f5daaad0f37b03fd12bc632b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.UnphasedLD.splitWeight"}}]}

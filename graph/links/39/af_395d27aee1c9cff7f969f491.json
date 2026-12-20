@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/overlap-and-string-graphs-of-reads/reduce-arcs.md"}], "id": "af_395d27aee1c9cff7f969f491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.StringGraphConstruction.reduceArcs"}}]}

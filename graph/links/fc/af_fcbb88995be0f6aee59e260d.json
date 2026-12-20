@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-finite-cocone/occurrence-attaching.md"}], "id": "af_fcbb88995be0f6aee59e260d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.occurrenceAttaching"}}]}

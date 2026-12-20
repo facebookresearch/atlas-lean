@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/decode.md"}], "id": "af_1f7d7ba3701e5d11e6af2235", "object": [{"location": {"declaration": "Cslib.Language.Substitution.decode"}}]}

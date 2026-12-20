@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/language-to-buchi.md"}], "id": "af_ae896dcb9e024c1c70ffe6cb", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.language_toBuchi"}}]}

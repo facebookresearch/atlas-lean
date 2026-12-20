@@ -24,8 +24,8 @@ assumptions, not conclusions about observed production data.
 
 - [Product σ-algebra of a family of measurable spaces](../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-space-pi.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/bernoulli-and-two-point-distributions/bernoulli-measure.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Strongly measurable function](../../../MeasureTheory/measurable-spaces/strongly-measurable-functions/strongly-measurable.md)
 - [Natural filtration of a family of functions](../../stochastic-processes/filtrations/filtration-natural.md)
 - [Bernoulli likelihood-ratio process](anytime-valid-confidence-sequences/bernoulli-null-lr.md)
@@ -34,8 +34,8 @@ assumptions, not conclusions about observed production data.
 
 ## Proof depends on
 
-- [Coordinates of a product of probability spaces are independent](../../foundations/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
-- [Bernoulli random variable](../../distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md)
+- [Coordinates of a product of probability spaces are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Bernoulli random variable](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md)
 - [Bernoulli likelihood-ratio e-process](anytime-valid-confidence-sequences/bernoulli-null-lr-e-process.md)
 - [Ville's maximal inequality](anytime-valid-confidence-sequences/ville/ville-maximal-ineq.md)
 - [Likelihood-ratio change of measure on the first $n$ observations](infinite-pi-apply-eq-set-lintegral-prod.md)

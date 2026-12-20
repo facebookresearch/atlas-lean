@@ -14,18 +14,24 @@ Ostafe and Shparlinski prove that $t_f=O(q^{3/4})$. In other words, there is an 
 
 ## Depends on
 
+
 - [The Galois field with pⁿ elements](../../../../../FieldTheory/finite-fields/finite-field-existence.md) supplies the finite coefficient field, and [Polynomials in one variable over a semiring](../../polynomial-ring.md) gives the polynomial ring over it.
 - [Composition of regular functions](../../../polynomial-maps-between-affine-spaces/comp.md) describes substitution, here in one variable; [Irreducible elements in a monoid](../../../../divisibility-and-gcd/irreducible-elements.md) gives the factorization condition on each iterate in the multiplicative monoid of $\mathbb F_q[X]$.
 - [Finitely many critical values](../finite-set-of-critical-value.md) describes a critical value as the image of a zero of the derivative; for this quadratic the derivative is $2aX+b$, so the first value is $f(\gamma)$.
+- [Polynomial stability under iteration](stability-under-iteration.md)
+- [First repeat of a positive-index critical image](positive-index-critical-repeat.md)
 
 ## Proof depends on
 
+
 - The square-class criterion of Jones and Boston, as recalled in v3 on pp. 2–3, supplies the successive quadratic-character tests used in (1)–(2) to bound $t_f-1$ by a count of field elements.
 - The Weil bound for multiplicative character sums, as applied by the authors in (3)–(5) on pp. 3–4 of v3, bounds each nontrivial sum for a product of distinct irreducible iterates by $O(2^K\sqrt q)$, where $K$ is the number of consecutive tests.
+- [Bounding the number of critical images by consecutive nonsquare tests](critical-images-pass-nonsquare-tests.md)
+- [Character-product formula for consecutive nonsquare tests](nonsquare-test-count-identity.md)
 
 ## Expansion
 
-Formalize stability under composition, the first repeat with a positive earlier index, and the uniform bound for odd-order finite fields.
+Stability under composition and the first repeat with a positive earlier index are covered by the linked definitions. For the uniform bound over odd-order finite fields, justify the square-class input from the Jones–Boston criterion, accounting for an arbitrary nonzero leading coefficient before applying the consecutive-test reduction. Expand the character product into the trivial sum and sums indexed by nonempty subsets of the iterate indices. Use the distinct degrees and irreducibility of the iterates to show that each nonempty product is not a constant times a square, and apply the Weil bound to obtain the uniform estimate $|T_K|=q/2^K+O(2^K\sqrt q)$. Choose $K$ so that $2^K\le q^{1/4}<2^{K+1}$, using the trivial bound for the small fields where this gives $K=0$, and combine the estimate with the orbit count to bound $t_f$ itself.
 
 ## Sources
 

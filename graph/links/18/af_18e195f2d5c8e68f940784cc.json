@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle-product/circle-prod.md"}], "id": "af_18e195f2d5c8e68f940784cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.CWComplex.circleProd"}}]}

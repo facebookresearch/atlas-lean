@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-delete-size.md"}], "id": "af_c78c4e9c44b75b34d254837c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableDelete_size"}}]}

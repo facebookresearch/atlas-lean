@@ -88,9 +88,10 @@ private theorem firstLine_projected :
   apply top_unique
   intro y _
   have hrow : rowOne ∈ firstLine.projectedColumnSpace := by
-    have h := Submodule.column_mem_projectedColumnSpace
-      (Submodule.subset_span (Set.mem_singleton
-        (LinearMap.columnInsert (0 : Fin 2) rowOne))) (0 : Fin 2)
+    have h : (fun k : Fin 1 => LinearMap.columnInsert (0 : Fin 2) rowOne (k, 0)) ∈
+        firstLine.projectedColumnSpace :=
+      Submodule.mem_iSup_of_mem (0 : Fin 2) (Submodule.mem_map_of_mem
+        (Submodule.subset_span (Set.mem_singleton (LinearMap.columnInsert (0 : Fin 2) rowOne))))
     simpa [firstLine, LinearMap.columnInsert_apply] using h
   have hy : y = y 0 • rowOne := by
     funext i

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/simultaneous-minimum-and-maximum/min-max-eq-some-iff.md"}], "id": "af_42ce3f3e093aea2ec760f739", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.minMax_eq_some_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/data-for-planted-clique-experiments/alternative-law-apply.md"}], "id": "af_d73ab843687f3eca8e37700a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PlantedCliqueData.alternativeLaw_apply"}}]}

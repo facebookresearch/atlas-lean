@@ -19,7 +19,7 @@ By contrast, under a strong bottleneck ($w \equiv 1$) the solutions can be count
 
 ## Proof depends on
 
-- [1-IN-3-SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/1-in-3-sat/one-in-three-sat-np-complete.md)
+- [1-IN-3-SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/1-in-3-sat/one-in-three-sat-np-complete.md)
 
 ## Expansion
 

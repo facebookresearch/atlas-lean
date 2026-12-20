@@ -2056,10 +2056,7 @@ end
 namespace MetaMathlibExt
 
 open PowerSeries in
-/-- The square theta series is reciprocal to the overpartition generating function at `-X`. -/
-public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
-    squareThetaSeries * rescale (-1 : ℤ) (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))) = 1 := by
-  suffices h : squareThetaSeries = opcTheta by rw [h, opc_theta_mul_rescale_genFun]
+private theorem squareThetaSeries_eq_opcTheta : squareThetaSeries = opcTheta := by
   ext n
   rw [opc_theta_coeff_eq_card, squareThetaSeries, coeff_mk, ← Nat.card_eq_finsetCard]
   apply congrArg (Nat.cast : ℕ → ℤ)
@@ -2075,6 +2072,21 @@ public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
     rw [neg_sq, h] at this
     omega
   · simpa [h] using Int.le_self_sq x
+
+open PowerSeries in
+/-- The coefficient of degree `n` in the square of the square theta series counts ordered
+pairs of integers whose squares sum to `n`. -/
+public theorem coeff_squareThetaSeries_sq (n : ℕ) :
+    coeff n (squareThetaSeries ^ 2) =
+      (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = (n : ℤ)} : ℤ) := by
+  rw [squareThetaSeries_eq_opcTheta, sq, opcTheta, opc_coeff_mul_thetaOn]
+  simp only [opcSq, true_and]
+
+open PowerSeries in
+/-- The square theta series is reciprocal to the overpartition generating function at `-X`. -/
+public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
+    squareThetaSeries * rescale (-1 : ℤ) (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))) = 1 := by
+  rw [squareThetaSeries_eq_opcTheta, opc_theta_mul_rescale_genFun]
 
 set_option linter.unusedVariables false in
 /--

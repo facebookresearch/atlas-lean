@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/poisson-zero-eq-wait-tail.md"}], "id": "af_3cc3f0da5d875a93f1e9292d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.poisson_zero_eq_wait_tail"}}]}

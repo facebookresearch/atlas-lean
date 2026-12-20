@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/is-lba-of-stays-on-blank.md"}], "id": "af_b4f58ac4bd61566aea8ec098", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.isLBA_of_stays_on_blank"}}]}

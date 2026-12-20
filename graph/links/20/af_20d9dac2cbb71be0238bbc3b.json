@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/mean-div-sqrt-ge.md"}], "id": "af_20d9dac2cbb71be0238bbc3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PairedScores.mean_div_sqrt_ge"}}]}

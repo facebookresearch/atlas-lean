@@ -24,7 +24,7 @@ At $c=c_2$, the two smaller roots coincide at $\phi-r$ and the simple root is $\
 ## Proof depends on
 
 - Prodanov, Lemma 2 (arXiv v2, pp. 3–4), for the real-root criterion obtained by treating the cubic discriminant as a quadratic in $c$.
-- [Derivative of a cubic polynomial](../../../Analysis/not-yet-classified/hermite-cubic/deriv-cubic.md) and [Double root criterion in divisibility form](../taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md), for the double roots of the two endpoint cubics.
+- [Derivative of a cubic polynomial](../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/hermite-cubic/deriv-cubic.md) and [Double root criterion in divisibility form](../taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md), for the double roots of the two endpoint cubics.
 - [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), applied to the quadratic coefficient of the product of the three monic linear factors. This gives the sum of roots used to locate the simple root at each endpoint (Prodanov, v2, pp. 5–6).
 - The equilateral-triangle construction recalled by Prodanov (v2, §2, pp. 2–3) realizes the ordered roots as projections of the vertices. Lemma 3 (pp. 4–5) bounds their separation by the side length; the proof of Theorem 1 compares the projections with those for the balanced cubic and the two endpoint cubics.
 

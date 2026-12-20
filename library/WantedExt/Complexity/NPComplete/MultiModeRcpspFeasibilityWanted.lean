@@ -18,7 +18,6 @@ Operations Research 102 (2001), 111-135, doi:10.1023/A:1010902015091, Sections 2
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityDefs
 
@@ -27,7 +26,7 @@ public import CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityDefs
 namespace MetaMathlibExt.Complexity.NPComplete.MultiModeRcpspFeasibility
 
 /-!
-# MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) is NP-complete
+# MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP
 
 INSTANCE: `K ≥ 2` nonrenewable resources with availabilities `R_1, …, R_K`, and activities
 `1, …, J`, each with a nonempty finite set of execution modes; mode `m` of activity `j`
@@ -49,22 +48,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+from SAT, `satDec_polyManyOneRed_multiModeRcpspFeasibility`, is proved in
+`CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityHardness`.
 -/
 
 /-- **MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted multiModeRcpspFeasibility_mem_NP :
     multiModeRcpspFeasibilityDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Kolisch and Drexl (1997); Hartmann (2001). -/
-public theorem_wanted satDec_polyManyOneRed_multiModeRcpspFeasibility :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiModeRcpspFeasibilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiModeRcpspFeasibility

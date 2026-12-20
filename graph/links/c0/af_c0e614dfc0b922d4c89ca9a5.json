@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/is-closed-singleton-cone-point.md"}], "id": "af_c0e614dfc0b922d4c89ca9a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isClosed_singleton_conePoint"}}]}

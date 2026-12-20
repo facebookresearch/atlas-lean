@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/eval-extrema-nodal-cos.md"}], "id": "af_3ee59555f9a70c729d7a4b61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.Chebyshev.eval_extremaNodal_cos"}}]}
