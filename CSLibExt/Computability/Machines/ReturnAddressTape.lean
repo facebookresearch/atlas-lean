@@ -44,10 +44,16 @@ def source {Q : Type*} (program : Q → Option (Instr Q)) (x : Q × List Q) : Op
   | .ret => match x.2 with | [] => none | q::rs => some (q,rs)
 
 /-- **One physical action on a blank-ended address tape.**
-The normal control holds a program location and the head scans the first blank beyond the
-stack. Cells to the left are listed nearest first; cells at and to the right of the head
-have implicit trailing blanks. A return moves left first and uses a second, pending phase
-to read and erase the continuation and leave the head on that newly blank cell.
+A state is a control (`some q` for a program location, `none` for the pending phase of a
+return), the cells left of the head ordered nearest first, and the cells at and right of the
+head, followed by implicit blanks. On a normal state `(some q, l, [])`, whose head scans the
+first blank beyond the stack: a jump to `s` gives `(some s, l, [])`; a call with entry `s`
+and continuation `c` gives `(some s, c :: l, [])`; a return with `l = c :: ls` moves left to
+the pending state `(none, ls, [c])`; a return with `l = []` or a missing instruction has no
+successor. On a pending state `(none, l, c :: r)` the result is `(some c, l, r)`; for the
+pending states `(none, ls, [c])` that returns produce, this reads and erases `c` and leaves
+the head on that newly blank cell. Every other state (a normal state with cells at or right
+of the head, or a pending state with none) has no successor.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.7.1, p. 13,
