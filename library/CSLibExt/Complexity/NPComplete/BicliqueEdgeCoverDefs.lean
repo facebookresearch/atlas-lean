@@ -14,8 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # BICLIQUE EDGE COVER: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.BicliqueEdgeCoverWanted`
-use, moved here unchanged so that their proofs can import them.
+The encoding and predicates here are shared by the membership proof in
+`BicliqueEdgeCoverMemNP` and the reduction from SAT in `BicliqueEdgeCoverHardness`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BICLIQUE COVER.
