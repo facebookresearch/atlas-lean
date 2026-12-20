@@ -14,6 +14,7 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [At most deg H / k irreducible factors of degree k](card-filter-dvd-mul-le-nat-degree.md)
 - [Binomial factors of roots of unity](binomial-factors-of-roots-of-unity/README.md)
 - [The fingerprint error count](card-filter-exists-dvd-mul-le-sum-nat-de.md)
+- [Noncyclic symmetries of irreducible polynomials](noncyclic-symmetries-of-irreducible-polynomials/README.md)
 - [Irreducibility after a cubic substitution](irreducibility-after-a-cubic-substitution/README.md)
 
 ## Polynomial composition
