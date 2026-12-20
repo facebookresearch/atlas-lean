@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/free-monoids-and-words/card-mul-antidiagonal.md"}], "id": "af_626020e18fefccfde0d057da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeMonoid.card_mulAntidiagonal"}}]}

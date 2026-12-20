@@ -8,7 +8,7 @@ An admissible Frey conductor level is a positive squarefree $N$ whose prime divi
 
 ## Depends on
 
-- [Frobenius trace of the reduction](../../point-counts-and-frobenius-traces/frobenius-trace.md)
+- [Frobenius trace of the reduction](../../elliptic-curves-over-finite-fields/point-counts-and-frobenius-traces/frobenius-trace.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/carry-lookahead-adder-size.md"}], "id": "af_715a3d7e2425a78e43d8f99c", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.carryLookaheadAdder_size"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/poisson-extension-eq-of-mem-sphere.md"}], "id": "af_df9a4ea1cbee99bfaef2bc3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.poissonExtension_eq_of_mem_sphere"}}]}

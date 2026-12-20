@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/lba-grammar-context-sensitive.md"}], "id": "af_68bd74fc15ca91492a07d932", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.lbaGrammar_contextSensitive"}}]}

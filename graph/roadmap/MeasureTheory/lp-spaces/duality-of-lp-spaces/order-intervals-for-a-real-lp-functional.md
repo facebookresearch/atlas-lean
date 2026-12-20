@@ -21,7 +21,7 @@ On this cone $L(f)=P(f)-N(f)$.
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Regular measure](../../measures/regular-measures/radon-measures/regular.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

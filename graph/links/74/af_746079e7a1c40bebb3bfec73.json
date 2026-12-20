@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/event-rate-nonneg.md"}], "id": "af_746079e7a1c40bebb3bfec73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards.eventRate_nonneg"}}]}

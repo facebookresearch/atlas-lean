@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/finite-node-linear-structural-equation-models-an/solve.md"}], "id": "af_b2864a10345fc345a1bc3bcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.LinearSEM.solve"}}]}

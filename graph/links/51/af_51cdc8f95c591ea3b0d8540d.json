@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/range-restrict-to-linear-map.md"}], "id": "af_51cdc8f95c591ea3b0d8540d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredPhiNModule.Hom.rangeRestrict_toLinearMap"}}]}

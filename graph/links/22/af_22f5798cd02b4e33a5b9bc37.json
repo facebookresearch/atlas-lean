@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/state-response.md"}], "id": "af_22f5798cd02b4e33a5b9bc37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.stateResponse"}}]}

@@ -42,7 +42,7 @@ T1, T2, T3, T4 = ("af_" + f"{i:024x}" for i in range(1, 5))  # sylow, hardy-wein
 NODE, COMMA_NODE = "Algebra/rings/noetherian", "Combinatorics/graphs/turan, extremal"
 # The checks main's rules require (docs/infra/github-ci.md). RULES is GitHub's answer, which pins each to GitHub Actions
 # (PINNED, as required_checks reads it); most tests let any app report them (REQUIRED).
-CHECKS = ["repository integrity", "build", "check the graph", "source-diagnostics", "guard"]
+CHECKS = ["repository integrity", "build", "check the graph", "guard"]
 ACTIONS = 15368
 RULES = [{"type": "deletion"}, {"type": "merge_queue", "parameters": {"merge_method": "MERGE"}},
          {"type": "required_status_checks", "ruleset_id": 27847151, "parameters": {
@@ -60,9 +60,9 @@ def ago(**delta) -> str:
 
 
 def guard(*conclusions) -> list[dict]:
-    """A head's checks: passed runs of the four other required checks, and guard's runs, oldest first, ending with
+    """A head's checks: passed runs of the three other required checks, and guard's runs, oldest first, ending with
     each of *conclusions* (None: still running)."""
-    return PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
+    return PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
 
 
 def approved(number: int) -> list[tuple]:
@@ -236,7 +236,7 @@ class Stages(unittest.TestCase):
             pr(11, comments=[("bob", ago(hours=1), "Review claim")]),
             pr(12, author="bob", verdicts=[("bob", "APPROVED", ago(hours=1), f"{12:040x}")]),
             pr(13, author="akiezun", branch="merge/lean/adam", draft=True),  # a merge task, draft or not
-            pr(14, verdicts=approved(14), checks=PASSING[:4]),  # approved, but no guard result at its head
+            pr(14, verdicts=approved(14), checks=PASSING[:3]),  # approved, but no guard result at its head
             cut=cut)
         self.assertEqual(got, {1: ("in-work", ["viviencabannes"]), 2: ("merging", []), 3: ("awaiting-dependency", []),
                                4: ("awaiting-dependency", []), 5: ("needs-maintainer", []),
@@ -253,7 +253,7 @@ class Stages(unittest.TestCase):
                          {1: "ready-to-merge", 2: "awaiting-review", 3: "awaiting-review", 4: "awaiting-review"})
 
     def test_every_required_check_counts_by_its_latest_run_at_the_head(self):
-        # As GitHub's merge rules count them: pull requests skip four of the five, which then pass, but an older run's
+        # As GitHub's merge rules count them: pull requests skip three of the four, which then pass, but an older run's
         # failure, cancellation or stale run at the head still blocks, until a newer run (the rows of a spot check
         # that the list called ready-to-merge while GitHub blocked them).
         def with_(name, *runs):
@@ -261,8 +261,8 @@ class Stages(unittest.TestCase):
             return [c for c in PASSING if c["name"] != name] + [
                 {"__typename": "CheckRun", "name": name, "conclusion": r[0], "databaseId": r[1]} if isinstance(r, tuple)
                 else {"__typename": "CheckRun", "name": name, "conclusion": r} for r in runs]
-        skipped = [dict(c, conclusion="SKIPPED") for c in PASSING[:4]] + PASSING[4:]  # a pull request's run today
-        cases = {1: with_("build", "CANCELLED"), 2: with_("source-diagnostics", "STARTUP_FAILURE"),
+        skipped = [dict(c, conclusion="SKIPPED") for c in PASSING[:3]] + PASSING[3:]  # a pull request's run today
+        cases = {1: with_("build", "CANCELLED"), 2: with_("repository integrity", "STARTUP_FAILURE"),
                  3: with_("check the graph", "FAILURE"), 4: with_("guard", "CANCELLED"), 5: with_("build", "TIMED_OUT"),
                  6: with_("repository integrity", None), 7: [{"__typename": "CheckRun", "name": "build",
                                                               "conclusion": "FAILURE"}],
@@ -270,7 +270,7 @@ class Stages(unittest.TestCase):
                  # the run ids say which is the latest, whatever order GitHub lists the runs in
                  10: with_("build", ("SUCCESS", 30), ("FAILURE", 20)),
                  11: with_("build", ("FAILURE", 30), ("SUCCESS", 20)), 12: with_("build", "CANCELLED", "SKIPPED"),
-                 13: skipped, 14: PASSING[4:],
+                 13: skipped, 14: PASSING[3:],
                  15: PASSING + [{"__typename": "StatusContext", "context": "build", "state": "FAILURE"}],
                  # a stale run is none, whatever a status of the same name says; so is a status GitHub still expects,
                  # and a result GitHub may add one day
@@ -287,7 +287,7 @@ class Stages(unittest.TestCase):
         self.assertEqual({n: (row["stage"], row["checks_failed"], row["checks_missing"], row["checks_pending"])
                           for n, row in rows(progress).items()},
                          {1: ("needs-maintainer", [], ["build"], False),  # cancelled: no result, and not a failure
-                          2: ("awaiting-author", ["source-diagnostics"], [], False),
+                          2: ("awaiting-author", ["repository integrity"], [], False),
                           3: ("awaiting-author", ["check the graph"], [], False),
                           4: ("needs-maintainer", [], ["guard"], False), 5: ("awaiting-author", ["build"], [], False),
                           6: ("ready-to-merge", [], [], True),  # still running: GitHub may yet let it through
@@ -295,7 +295,7 @@ class Stages(unittest.TestCase):
                           8: ("needs-maintainer", [], ["repository integrity"], False),
                           9: ("ready-to-merge", [], [], False), 10: ("ready-to-merge", [], [], False),
                           11: ("awaiting-author", ["build"], [], False), 12: ("ready-to-merge", [], [], False),
-                          13: ("ready-to-merge", [], [], False), 14: ("needs-maintainer", [], CHECKS[:4], False),
+                          13: ("ready-to-merge", [], [], False), 14: ("needs-maintainer", [], CHECKS[:3], False),
                           15: ("awaiting-author", ["build"], [], False),
                           16: ("needs-maintainer", [], ["build"], False),
                           17: ("needs-maintainer", [], ["build"], False),
@@ -414,7 +414,7 @@ class Stages(unittest.TestCase):
                          {1: "awaiting-author", 2: "awaiting-author", 3: "ready-to-merge"})
         # A check main's rules no longer require counts no more: guard's failure goes from the rows read against the
         # old rules, which are read again on the next run.
-        fewer = REQUIRED[:4]
+        fewer = REQUIRED[:3]
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
             changed = run(github, previous=read, now=NOW + timedelta(minutes=45), required=fewer)
             after = run(github, previous=changed, now=NOW + timedelta(hours=1), required=fewer)
@@ -424,7 +424,7 @@ class Stages(unittest.TestCase):
                          {1: "awaiting-author", 2: "ready-to-merge", 3: "ready-to-merge"})
         # The same checks pinned to an app are other rules too.
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
-            pinned = run(github, previous=after, now=NOW + timedelta(minutes=75), required=PINNED[:4])
+            pinned = run(github, previous=after, now=NOW + timedelta(minutes=75), required=PINNED[:3])
         self.assertEqual({n: row["checks_missing"] for n, row in rows(pinned).items()}, {1: None, 2: None, 3: None})
 
     def test_while_main_s_rules_cannot_be_read_no_row_is_ready_to_merge(self):
@@ -537,7 +537,7 @@ class Stages(unittest.TestCase):
         self.assertEqual((rows(read)[1]["stage"], rows(read)[1]["checks_missing"]), ("ready-to-merge", []))
 
     def test_pending_and_failed_checks(self):
-        running = PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
+        running = PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
         rerun = PASSING + [{"__typename": "CheckRun", "name": "build", "conclusion": "FAILURE"}]
         progress = run(FakeGitHub([pr(1, checks=running), pr(2, checks=rerun), pr(3, checks=PASSING[:2]),
                                 pr(4, checks=PASSING[:2], committed=ago(days=2), created=ago(days=2))]))
@@ -782,7 +782,7 @@ class Incremental(unittest.TestCase):
         self.assertEqual(progress["merged"], [])
 
     def test_pending_checks_are_read_again_and_label_writes_are_not(self):
-        running = PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
+        running = PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
         first = run(FakeGitHub([pr(1, checks=running), pr(2)]))
         self.assertEqual(first["pending"], [1])
         label_time = work_in_progress.stamp(NOW + timedelta(minutes=2))
@@ -1447,7 +1447,7 @@ class CIWorkLists(unittest.TestCase):
             # Due: built 3 hours ago or more and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
-            inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
+            inputs = ("graph scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
                       "scripts/card-moves.d library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains "
                       "library/WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
                       "scripts/checks/list_v2_modules.sh .github/workflows/ci.yml")

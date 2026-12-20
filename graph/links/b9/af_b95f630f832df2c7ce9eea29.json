@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/alc-description-logic/is-subsumed-by.md"}], "id": "af_b95f630f832df2c7ce9eea29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.IsSubsumedBy"}}]}

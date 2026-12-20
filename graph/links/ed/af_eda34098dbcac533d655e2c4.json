@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/overflow-adder-eval-of-lt.md"}], "id": "af_eda34098dbcac533d655e2c4", "object": [{"location": {"declaration": "Cslib.Circuits.overflowAdder_eval_of_lt"}}]}

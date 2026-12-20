@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/cut-free-proofs-cut-admissibility-and-cut-elimin/is-cut-free-rw-conclusion.md"}], "id": "af_807a61f115b61c56bd550ba4", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.isCutFree_rwConclusion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/banded-score-eq-nw-score-of-banded-optim.md"}], "id": "af_26247d8fdd83e8966391538b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bandedScore_eq_nwScore_of_banded_optimal"}}]}

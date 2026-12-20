@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata-and-context-free-grammars/step-rule.md"}], "id": "af_f933c6330ab43af714c35ef0", "object": [{"location": {"declaration": "Cslib.Language.stepRule"}}]}

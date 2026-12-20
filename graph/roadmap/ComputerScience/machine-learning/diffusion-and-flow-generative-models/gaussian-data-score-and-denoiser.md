@@ -57,13 +57,13 @@ statements above need no eigenbasis, and the Woodbury identity is not needed in 
 
 ## Informally uses
 
-- [The marginal of a linear-Gaussian model](../../../Probability/distributions/continuous/gaussian-conditioning/map-linear-add-of-indep-fun.md):
+- [The marginal of a linear-Gaussian model](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-linear-add-of-indep-fun.md):
   mathematical prerequisite, (a) with $F = I$, $x = X_0$, $S = \Sigma$, $w = \sigma \varepsilon$,
   $c = 0$ and $Q = \sigma^2 I$.
-- [Bayes' theorem for a linear-Gaussian observation](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-linear-add-of-indep-fun.md):
+- [Bayes' theorem for a linear-Gaussian observation](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-linear-add-of-indep-fun.md):
   mathematical prerequisite, (c) with $H = I$, $S = \Sigma$ and $R = \sigma^2 I$; its
   invertibility hypothesis is where $\sigma > 0$ is used.
-- [The multivariate Gaussian density](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-eq-with-density.md):
+- [The multivariate Gaussian density](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-eq-with-density.md):
   mathematical prerequisite, the density in (b), for the positive definite covariance
   $\Sigma + \sigma^2 I$; the gradient of its logarithm is a further calculus step.
 

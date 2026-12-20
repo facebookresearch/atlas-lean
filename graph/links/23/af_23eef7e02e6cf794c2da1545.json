@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/constant-hom-eq-zero-iff.md"}], "id": "af_23eef7e02e6cf794c2da1545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticAlgebra.constantHom_eq_zero_iff"}}]}

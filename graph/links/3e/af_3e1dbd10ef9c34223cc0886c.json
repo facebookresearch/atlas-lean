@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/threshold-price-of-forall-lt.md"}], "id": "af_3e1dbd10ef9c34223cc0886c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.thresholdPrice_of_forall_lt"}}]}

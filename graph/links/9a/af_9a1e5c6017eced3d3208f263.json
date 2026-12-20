@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/nth-to-tape-write.md"}], "id": "af_9a1e5c6017eced3d3208f263", "object": [{"location": {"declaration": "Cslib.Turing.BiTape.nth_toTape_write"}}]}

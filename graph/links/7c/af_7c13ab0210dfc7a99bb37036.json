@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/derivation/derivation-lie-hom.md"}], "id": "af_7c13ab0210dfc7a99bb37036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExteriorAlgebra.derivationLieHom"}}]}

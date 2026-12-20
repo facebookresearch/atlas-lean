@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/function-reconstruction-by-quadtrees/mem-sq-reg.md"}], "id": "af_ea85424f8fc7b368a06518ff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.mem_sqReg"}}]}

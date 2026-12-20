@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-mass-one-of-infinite.md"}], "id": "af_d778bf31401a5e0ba3083c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.traceMass_one_of_infinite"}}]}

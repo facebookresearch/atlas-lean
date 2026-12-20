@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/simulation-of-random-variables/is-uniform-subgraph.md"}], "id": "af_f31b3cb5504e378c52e17ed5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.isUniform_subgraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/forest-oracle-iff.md"}], "id": "af_da333ea127bf874a4d1264e9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.forestOracle_iff"}}]}

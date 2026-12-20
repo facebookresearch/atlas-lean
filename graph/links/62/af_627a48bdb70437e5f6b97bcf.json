@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/not-mem-iff.md"}], "id": "af_627a48bdb70437e5f6b97bcf", "object": [{"location": {"declaration": "Cslib.Logic.FOL.MaximalConsistent.not_mem_iff"}}]}

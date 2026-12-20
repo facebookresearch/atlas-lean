@@ -10,7 +10,7 @@ The finite order follows from [the Manin–Drinfeld theorem for $X_0(N)$](../../
 Cremona describes $J_0(N)(\mathbb{C})$ as $\mathbb{C}^g$ modulo the lattice of periods of a basis of $S_2(\Gamma_0(N))$
 over the integral homology, and the Manin–Drinfeld theorem puts the symbol $\{0, \infty\}$ in the rational homology,
 so that a multiple of it is a period. Under the
-[Abel–Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md),
+[Abel–Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md),
 the divisor $(0) - (\infty)$ goes to the vector of integrals of that basis from $\infty$ to $0$, the periods of
 $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sends $\infty$ to $0$.
 
@@ -22,8 +22,8 @@ $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sen
 
 - [The Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md), for $\{0, \infty\}$ in the rational homology
 - [Modular symbols on $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-symbols-on-x0-n.md), for the symbol $\{\infty, 0\}$ and its periods
-- [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
-- [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
+- [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
+- [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for $S_2(\Gamma_0(N))$ as the space of holomorphic $1$-forms on $J_0(N)$
 - [Coe fricke GL smul](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/coe-fricke-gl-smul.md), for $w_N$ acting by $z \mapsto -1/(Nz)$
 

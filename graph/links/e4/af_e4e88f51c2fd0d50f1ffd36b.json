@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-coeff-eq-inner.md"}], "id": "af_e4e88f51c2fd0d50f1ffd36b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FockSpace.fockCoeff_eq_inner"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/greibach-normal-form/is-greibach-normal-form.md"}], "id": "af_4ee423c97a4e6a85ab96dd5f", "object": [{"location": {"declaration": "Cslib.Language.IsGreibachNormalForm"}}]}
