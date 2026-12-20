@@ -19,3 +19,4 @@
 - [Douglas' lemma: majorization iff factorization](majorization-iff-exists-factorization.md)
 - [Least positive extension of a prescribed operator column](least-positive-extension-of-a-prescribed-operator-column.md)
 - [Douglas' lemma: range inclusion iff majorization](range-le-iff-majorization.md)
+- [Realizing one compressed resolvent in a spectral interval](realizing-one-compressed-resolvent-in-a-spectral-interval.md)
