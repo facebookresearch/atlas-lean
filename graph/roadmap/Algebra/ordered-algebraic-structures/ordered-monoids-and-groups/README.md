@@ -22,3 +22,5 @@ Ordered, canonically ordered and linearly ordered monoids and groups: monotonici
 - [Quantale multiplication](quantale-multiplication/README.md)
 - [Small positive powers in a dense order](small-positive-powers-in-a-dense-order/README.md)
 - [When truncated subtraction vanishes](when-truncated-subtraction-vanishes/README.md)
+- [Comparing group elements by a pointed cone](comparing-group-elements-by-a-pointed-cone/README.md)
+- [Supremum of a pointwise product of sets](supremum-of-a-pointwise-product-of-sets/README.md)
