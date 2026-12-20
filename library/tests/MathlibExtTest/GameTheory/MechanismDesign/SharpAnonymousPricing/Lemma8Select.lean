@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8Select
+import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Monotonicity
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.OneStep
 import Mathlib.Tactic.NormNum
 

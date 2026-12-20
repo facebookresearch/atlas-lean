@@ -15,7 +15,8 @@ public import MathlibExt.GameTheory.MechanismDesign.HullChop
 
 /-! # Curve-level monotonicity and value-law bridges for `apCurve`
 
-* `apCurve_mono`: pointwise larger curves earn at least as much at every price `p ≥ 0`.
+* `apCurve_mono`, stated in `SharpAnonymousPricing.OneStep`: pointwise larger curves earn at
+  least as much at every price `p ≥ 0`.
 * `apRevenueAt_valueLaw` and `apRevenueAt_cons_equalRevenue`: identify measure-level anonymous
   pricing revenue `apRevenueAt` of value laws with `apCurve`. -/
 
@@ -23,20 +24,6 @@ open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
-
-/-- For `N` curves `rr i, ss i` with `0 ≤ rr i 0`, `rr i q ≤ ss i q` on `[0, 1]`, and `p ≥ 0`,
-`apCurve rr p ≤ apCurve ss p`. -/
-theorem apCurve_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ} (h0 : ∀ i, 0 ≤ rr i 0)
-    (hle : ∀ i, ∀ q ∈ Icc (0 : ℝ) 1, rr i q ≤ ss i q) {p : ℝ} (hp : 0 ≤ p) :
-    apCurve rr p ≤ apCurve ss p := by
-  have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
-  have hle1 : ∀ i, sellQuantile (ss i) p ≤ 1 := fun i =>
-    csSup_le ⟨0, zero_mem_sellSet (hs0 i) p⟩ fun q hq => hq.1.2
-  have hmono : ∀ i, sellQuantile (rr i) p ≤ sellQuantile (ss i) p := fun i =>
-    sellQuantile_mono (h0 i) (hle i) p
-  unfold apCurve
-  refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ 1) hp
-  exact Finset.prod_le_prod₀ (fun i _ => by linarith [hle1 i]) fun i _ => by linarith [hmono i]
 
 /-- For `N` curves `rr i` concave and continuous on `[0, 1]` with `0 ≤ rr i 0` and any `p`,
 `apRevenueAt (fun i => valueLaw (rr i)) p = apCurve rr p`. -/

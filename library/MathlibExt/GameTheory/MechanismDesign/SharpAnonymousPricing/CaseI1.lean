@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.OneStep
+public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Monotonicity
 public import MathlibExt.GameTheory.MechanismDesign.RightSlopeIntegral
 public import MathlibExt.GameTheory.MechanismDesign.HullRaise
 public import Mathlib.Analysis.Convex.Continuous
