@@ -31,6 +31,9 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
 - [The simultaneous Frobenius fixed ring is right adjoint to binomial-ring inclusion](frobenius-fixed-witt-vectors.md)
+- [Big Witt ghosts determine the vector over a torsion-free ring](big-witt-ghost-injectivity.md) — equal ghosts imply equal Witt coordinates when positive integers act injectively.
+- [Dwork congruences characterize big Witt ghost sequences](dwork-criterion-for-big-witt-ghosts.md) — chosen Frobenius lifts give the congruences that test membership in the ghost image.
+- [Shifted big Witt ghosts lift over the universal polynomial ring](shifted-ghost-image-over-polynomial-rings.md) — the original ghost congruences imply those for the shifted truncation.
 
 ## Related factorial-divisibility results
 
