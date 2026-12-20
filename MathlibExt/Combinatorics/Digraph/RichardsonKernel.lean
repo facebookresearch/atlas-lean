@@ -29,7 +29,9 @@ variable {V : Type*}
 the final arc must lead back to `a`. The length is the number of vertices in the list. A loop
 is a one-cycle and is excluded by this condition; opposite arcs form an allowed two-cycle.
 
-Source: Richardson (not read; unverified); Langlois and Meunier, [*Revisiting classical results on kernels in digraphs*, §1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2), odd directed cycles. -/
+Source: Richardson (not read; unverified); Langlois and Meunier, [*Revisiting classical results on
+kernels in digraphs*, arXiv:2502.02482v1 (2025), §1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2), odd directed cycles. -/
 @[expose] public def NoOddCycle (D : Digraph V) := ∀ (a : V) (p : List V), (a :: p).Nodup →
     (a :: (p ++ [a])).IsChain D.Adj → Even (p.length + 1)
 
@@ -113,7 +115,9 @@ private lemma even_return {D : Digraph V} (h : NoOddCycle D) {a : V} {p : List V
 forbidding odd simple cycles forces every closed directed listing to have even length,
 regardless of repeated vertices. No finiteness of the ambient vertex type is needed.
 
-Source: Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2), simple odd-cycle hypothesis; closed-walk reduction by splitting at repetitions. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2), simple odd-cycle hypothesis; closed-walk reduction by
+splitting at repetitions. -/
 public theorem noOdd_iff_closed (D : Digraph V) : NoOddCycle D ↔ ∀ (a : V) (p : List V), (a ::
     (p ++ [a])).IsChain D.Adj → Even (p.length + 1) := by
   exact ⟨fun h a p w => even_return h (from_chain a a p w), fun h a p _ w => h a p w⟩
@@ -153,7 +157,9 @@ private abbrev reaches (r : V → V → Prop) (S : Finset V) := ReflTransGen (ar
 and adds all their out-neighbors in `S`. This computes reachability once there have been
 `S.card` rounds, including the length-zero walk at a root in `S`.
 
-Source: Langlois–Meunier, [§2, p. 5](https://arxiv.org/pdf/2502.02482v1#page=5), directed reachability and strong components; finite search implementation. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§2, p.
+5](https://arxiv.org/pdf/2502.02482v1#page=5), directed reachability and strong components; finite
+search implementation. -/
 @[expose] public def explored [DecidableEq V] (r : V → V → Prop) [DecidableRel r] (S :
     Finset V) (a : V) : ℕ → Finset V
   | 0 => if a ∈ S then {a} else ∅
@@ -207,7 +213,8 @@ private lemma search_spec [DecidableEq V] (r : V → V → Prop) [DecidableRel r
 after `S.card` rounds is exactly reflexive transitive reachability by arcs whose two
 endpoints stay in `S`. No reach through a deleted vertex is counted.
 
-Source: Langlois–Meunier, [§2, p. 5](https://arxiv.org/pdf/2502.02482v1#page=5), component reachability; bounded expansion proof. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§2, p.
+5](https://arxiv.org/pdf/2502.02482v1#page=5), component reachability; bounded expansion proof. -/
 public theorem explored_iff [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {S : Finset V}
     {a : V} (root : a ∈ S) (b : V) : b ∈ explored D.Adj S a S.card ↔
       Relation.ReflTransGen (fun x y => x ∈ S ∧ y ∈ S ∧ D.Adj x y) a b := search_spec _ _ root b
@@ -216,7 +223,8 @@ public theorem explored_iff [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
 vertex it reaches inside `S` can also return. Its reachable set is then one strongly
 connected component with no arc into a different component of the induced digraph.
 
-Source: Langlois–Meunier, [§2, p. 5](https://arxiv.org/pdf/2502.02482v1#page=5), strong components ordered by reachability. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§2, p.
+5](https://arxiv.org/pdf/2502.02482v1#page=5), strong components ordered by reachability. -/
 @[expose] public def Terminal [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (S :
     Finset V) (a : V) := a ∈ S ∧ ∀ x ∈ explored D.Adj S a S.card, a ∈ explored D.Adj S x S.card
 
@@ -269,7 +277,8 @@ private lemma compress {r : V → V → Prop} {S : Finset V} {a b : V} {p : List
 the intermediate vertex also in `S`. In a terminal strong component without odd directed
 cycles this class is independent and absorbs every vertex of the component outside it.
 
-Source: Richardson (not read; unverified); Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2); parity-class construction. -/
+Source: Richardson (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2); parity-class construction. -/
 @[expose] public def evenClass [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (S :
     Finset V) (a : V) : Finset V := explored (fun x y => ∃ z ∈ S, D.Adj x z ∧ D.Adj z y) S a S.card
 
@@ -284,7 +293,8 @@ Every arc starting in its component and ending in the selected vertex set stays 
 component and crosses the parity partition. Every vertex of the other class has an
 outgoing arc to the even class, including when the ambient graph has other components.
 
-Source: Richardson (not read; unverified); Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2), parity argument underlying the kernel theorem. -/
+Source: Richardson (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2), parity argument underlying the kernel theorem. -/
 public theorem terminal_partition [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (no :
     NoOddCycle D) (S : Finset V) (a : V) (term : Terminal D S a) :
     let C := explored D.Adj S a S.card; let K := evenClass D S a
@@ -320,7 +330,8 @@ public theorem terminal_partition [DecidableEq V] (D : Digraph V) [DecidableRel 
 ambient selection. If any vertex of that selection receives an arc from the semi-kernel,
 it sends an arc back into the semi-kernel (not necessarily to the very same vertex).
 
-Source: Langlois–Meunier, [§3.1.1, Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), semi-kernels. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§3.1.1, Lemma 3.1, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8), semi-kernels. -/
 @[expose] public def SemiKernel (D : Digraph V) (S K : Finset V) := K ⊆ S ∧
     (∀ x ∈ K, ∀ y ∈ K, ¬D.Adj x y) ∧ ∀ x ∈ K, ∀ y ∈ S, D.Adj x y → ∃ z ∈ K, D.Adj y z
 
@@ -338,7 +349,8 @@ all vertices in `S` that send an arc into `K`. If `K` is a semi-kernel, every ou
 of `K` in `S` also sends an arc back into `K`. The converse can fail: a vertex absorbed
 by `K` need not receive any arc from it.
 
-Source: Langlois–Meunier, [Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), deletion of the closed in-neighborhood. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [Lemma 3.1, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8), deletion of the closed in-neighborhood. -/
 @[expose] public def remaining [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (S K :
     Finset V) := S.filter (fun x => x ∉ K ∧ ∀ y ∈ K, ¬D.Adj x y)
 
@@ -357,7 +369,8 @@ private lemma shrink [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {S K :
 unites with the semi-kernel to form a kernel of the whole selection. Semi-kernel absorption
 rules out arcs *from* the first part to the second, as well as arcs in the reverse direction.
 
-Source: Langlois–Meunier, [Lemma 3.1 and proof, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [Lemma 3.1 and proof, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
 public theorem glue [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {S K B : Finset V} (h :
     SemiKernel D S K) (ker : D.IsKernelOn (remaining D S K) B) : D.IsKernelOn S
       (↑(K ∪ B) : Set V) := by
@@ -383,7 +396,8 @@ public theorem glue [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {S K B 
 to require a nonempty semi-kernel on every nonempty induced subdigraph or to require an
 actual kernel on every selection. This statement does not assume any cycle parity.
 
-Source: Galeana-Sánchez–Neumann-Lara (not read; unverified); Langlois–Meunier, [Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
+Source: Galeana-Sánchez–Neumann-Lara (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1
+(2025), [Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
 public theorem kernelPerfect_iff_semi [Finite V] (D : Digraph V) : D.IsKernelPerfect ↔ ∀ S :
     Finset V, S.Nonempty → ∃ K : Finset V, K.Nonempty ∧ SemiKernel D S K := by
   classical
@@ -411,7 +425,9 @@ public theorem kernelPerfect_iff_semi [Finite V] (D : Digraph V) : D.IsKernelPer
 is kernel-perfect: on every induced vertex set there is an independent set absorbing each
 remaining vertex in one outgoing step. Odd undirected cycles alone are not obstructions.
 
-Source: M. Richardson, *On weakly ordered systems* (not read; unverified); Langlois–Meunier, [§1.2, p. 2 and §3.1.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=2). -/
+Source: M. Richardson, *On weakly ordered systems* (not read; unverified); Langlois–Meunier,
+arXiv:2502.02482v1 (2025), [§1.2, p. 2 and §3.1.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=2).
+-/
 public theorem kernelPerfect_of_noOddCycle [Finite V] {D : Digraph V} (no : NoOddCycle D) :
     D.IsKernelPerfect := by
   classical
@@ -424,7 +440,9 @@ reaches the root again in an even number of directed steps inside `S`. Membershi
 an odd closed walk through this root; it need not mean a simple odd cycle through this
 particular root.
 
-Source: Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2), Richardson's hypothesis; finite parity-search test. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2), Richardson's hypothesis; finite parity-search test.
+-/
 @[expose] public def oddRoots [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (S :
     Finset V) : Finset V := S.filter (fun a => ∃ y ∈ S, D.Adj a y ∧ a ∈ evenClass D S y)
 
@@ -432,7 +450,8 @@ Source: Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#pag
 odd return exactly when the graph has no odd simple directed cycle. In the reverse direction
 any simple odd cycle supplies a first arc and an even-length return at its head.
 
-Source: Richardson (not read; unverified); Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2); closed-walk reduction and test. -/
+Source: Richardson (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2); closed-walk reduction and test. -/
 public theorem oddRoots_empty_iff [Fintype V] [DecidableEq V] (D :
     Digraph V) [DecidableRel D.Adj] : oddRoots D univ = ∅ ↔ NoOddCycle D := by
   constructor
@@ -458,7 +477,9 @@ public theorem oddRoots_empty_iff [Fintype V] [DecidableEq V] (D :
 terminal strongly connected component of the induced digraph. Repetitions in the inventory
 are harmless; completeness is guaranteed if the inventory contains the selected vertices.
 
-Source: Langlois–Meunier, [§2, p. 5](https://arxiv.org/pdf/2502.02482v1#page=5), reachability order on components; finite implementation. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§2, p.
+5](https://arxiv.org/pdf/2502.02482v1#page=5), reachability order on components; finite
+implementation. -/
 @[expose] public def root? [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (labels :
     List V) (S : Finset V) : Option V := labels.find? (fun a => decide (a ∈ S ∧
       ∀ x ∈ explored D.Adj S a S.card, a ∈ explored D.Adj S x S.card))
@@ -482,7 +503,8 @@ private lemma root_complete [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
 independence, and one-step responses to every arc leaving a selected vertex in `S`.
 This permits safe rejection even if the input graph fails Richardson's hypothesis.
 
-Source: Langlois–Meunier, [§3.1.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), semi-kernel property. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§3.1.1, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8), semi-kernel property. -/
 @[expose] public def validPiece [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (S K :
     Finset V) : Bool := decide (K ⊆ S ∧ (∀ x ∈ K, ∀ y ∈ K, ¬D.Adj x y) ∧
       ∀ x ∈ K, ∀ y ∈ S, D.Adj x y → ∃ z ∈ K, D.Adj y z)
@@ -495,7 +517,8 @@ take its even class and recurse after deleting the class and its in-neighbors. F
 pruning rounds. On arbitrary input a returned set is certified; `none` makes no assertion
 that a kernel is impossible.
 
-Source: Langlois–Meunier, [§1.2, p. 2 and Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8); terminal-component parity construction. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p. 2 and Lemma 3.1, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8); terminal-component parity construction. -/
 @[expose] public def solve [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (labels :
     List V) : ℕ → Finset V → Option (Finset V)
   | 0, S => if S = ∅ then some ∅ else none
@@ -509,7 +532,8 @@ Source: Langlois–Meunier, [§1.2, p. 2 and Lemma 3.1, p. 8](https://arxiv.org/
 kernel predicate on the original labels. No assumption on cycles, inventory coverage or
 initial fuel is required to check a success.
 
-Source: Langlois–Meunier, [Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), gluing of residual kernels. -/
+Source: Langlois–Meunier, arXiv:2502.02482v1 (2025), [Lemma 3.1, p.
+8](https://arxiv.org/pdf/2502.02482v1#page=8), gluing of residual kernels. -/
 public theorem solve_sound [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {labels :
     List V} {k : ℕ} {S K : Finset V} (eq : solve D labels k S = some K) : D.IsKernelOn S K := by
   induction k generalizing S K with
@@ -538,7 +562,8 @@ public theorem solve_sound [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] 
 covers the selected vertices, at most one round per selected vertex suffices to produce
 a kernel, on the empty selection as well. There is no search among all subsets of `S`.
 
-Source: Richardson (not read; unverified); Langlois–Meunier, [§1.2, p. 2 and Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), constructive refinement. -/
+Source: Richardson (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p. 2
+and Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8), constructive refinement. -/
 public theorem solve_complete [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (no :
     NoOddCycle D) (labels : List V) (k : ℕ) (S : Finset V) (cover : ∀ v ∈ S, v ∈ labels)
       (bound : S.card ≤ k) : ∃ K, solve D labels k S = some K ∧ D.IsKernelOn S K := by
@@ -564,7 +589,8 @@ directed cycle admits a proper coloring from any lists with more available color
 vertex than its number of out-neighbors. Richardson supplies the kernel-perfectness needed
 by the kernel lemma; no separate assumption on induced kernels is required.
 
-Source: Richardson (not read; unverified); Langlois–Meunier, [§1.2, p. 2](https://arxiv.org/pdf/2502.02482v1#page=2); application of the kernel list-coloring lemma. -/
+Source: Richardson (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [§1.2, p.
+2](https://arxiv.org/pdf/2502.02482v1#page=2); application of the kernel list-coloring lemma. -/
 public theorem listColoring_of_noOdd [Finite V] {D : Digraph V} {G : SimpleGraph V} (oriented :
     G.IsOrientation D.Adj) (no : NoOddCycle D) {C : Type*} (L : V →
       Set C) (enough : ∀ v, (Digraph.SecondNeighborhood.outDegree D v : ℕ∞) <
