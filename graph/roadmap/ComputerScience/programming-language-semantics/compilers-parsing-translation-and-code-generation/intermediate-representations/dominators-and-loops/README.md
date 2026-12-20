@@ -17,4 +17,6 @@ Computing the [dominance relation](../dominance-and-static-single-assignment-for
 - [Running time of the Lengauer–Tarjan algorithm](running-time-of-the-lengauer-tarjan-algorithm.md)
 - [Back edges and natural loops](back-edges-and-natural-loops.md)
 - [Natural loops are disjoint, nested or share a header](natural-loops-are-disjoint-nested-or-share-a-header.md)
-- [Hoisting a loop-invariant assignment](hoisting-a-loop-invariant-assignment.md)
+- [Elimination test for loop-invariant expressions](elimination-test-for-loop-invariant-expressions.md)
+- [Assignment test for loop-invariant code motion](assignment-test-for-loop-invariant-code-motion.md)
+- [Behavior preservation for dependency-ordered hoisting](behavior-preservation-for-dependency-ordered-hoisting.md)
