@@ -55,26 +55,32 @@ noncomputable def cokernelCompMonoFunctor :
       ShortComplex (HomologicalComplex C c) :=
   secondMapMonomorphisms.ι ⋙ cokernelCompFunctor
 
+/-- The restricted functor's term is the cokernel of the first arrow.
+This is `cokernelCompFunctor_obj_X₁` on the underlying composable pair. -/
 @[simp]
 lemma cokernelCompMonoFunctor_obj_X₁
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
     (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).X₁ =
       cokernel (S.obj.map' 0 1) :=
-  rfl
+  cokernelCompFunctor_obj_X₁ S.obj
 
+/-- The restricted functor's term is the cokernel of the composite arrow.
+This is `cokernelCompFunctor_obj_X₂` on the underlying composable pair. -/
 @[simp]
 lemma cokernelCompMonoFunctor_obj_X₂
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
     (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).X₂ =
       cokernel (S.obj.map' 0 2) :=
-  rfl
+  cokernelCompFunctor_obj_X₂ S.obj
 
+/-- The restricted functor's term is the cokernel of the second arrow.
+This is `cokernelCompFunctor_obj_X₃` on the underlying composable pair. -/
 @[simp]
 lemma cokernelCompMonoFunctor_obj_X₃
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
     (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).X₃ =
       cokernel (S.obj.map' 1 2) :=
-  rfl
+  cokernelCompFunctor_obj_X₃ S.obj
 
 private abbrev map01
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :=
@@ -273,6 +279,8 @@ noncomputable def cokernelCompδNatTrans
     (CategoryTheory.ShortComplex.cokernelCompMonoFunctor (C := C) (c := c))
     CategoryTheory.ShortComplex.cokernelCompMonoFunctor_shortExact i j hij
 
+/-- The composite-cokernel connecting transformation evaluates to its connecting map.
+This is `δNatTransOfFamily_app` for the restricted cokernel-complex family. -/
 @[simp]
 lemma cokernelCompδNatTrans_app
     (i j : ι) (hij : c.Rel i j)
@@ -280,7 +288,9 @@ lemma cokernelCompδNatTrans_app
       (C := C) (c := c)).FullSubcategory) :
     (cokernelCompδNatTrans (C := C) (c := c) i j hij).app S =
       cokernelCompδ (C := C) (c := c) S i j hij :=
-  rfl
+  δNatTransOfFamily_app
+    (CategoryTheory.ShortComplex.cokernelCompMonoFunctor (C := C) (c := c))
+    CategoryTheory.ShortComplex.cokernelCompMonoFunctor_shortExact i j hij S
 
 end HomologySequence
 

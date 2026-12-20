@@ -13,6 +13,7 @@ Author: @toskua
 module
 
 public import MathlibExt.Algebra.Homology.Embedding.StupidTruncInclusion
+public import MathlibExt.Algebra.Homology.Embedding.RestrictionExtendAdjunction
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
@@ -85,10 +86,10 @@ theorem topCutLower_isZero_outside (K : CochainComplex C ℤ) (a b : ℤ)
     · exact topCutLower_isZero_above K b j (by omega)
   · exact topCutLower_isZero_above K b j (by omega)
 
-/-- The differential in retained truncation degrees.
+/-- The retained differential is the specialization of
+`HomologicalComplex.stupidTrunc_d_eq` to the embedding below `b`.
 
-For i,j < b, the truncated differential is the original K.d i j conjugated by the truncation
-charts at i and j. -/
+For i,j < b, the truncated differential is K.d i j conjugated by the truncation charts. -/
 theorem topCutLower_d (K : CochainComplex C ℤ) (b i j : ℤ)
     (hi : i < b) (hj : j < b) :
     (topCutLower K b).d i j =
@@ -96,29 +97,31 @@ theorem topCutLower_d (K : CochainComplex C ℤ) (b i j : ℤ)
   dsimp only [topCutLower, topCutLowerXIso]
   exact K.stupidTrunc_d_eq _ _ _
 
-/-- The projection onto the lower brutal truncation.
+/-- The canonical projection onto the brutal truncation below `b`.
 
-In degree j < b, use the inverse truncation chart K_j → L_j; at and above b, use zero. These
-components form a cochain map. -/
-def πTopCutLower (K : CochainComplex C ℤ) (b : ℤ) : K ⟶ topCutLower K b where
-  f j := if hj : j < b then (topCutLowerXIso K b j hj).inv else 0
-  comm' i j hij := by
-    by_cases hj : j < b
-    · have hi : i < b := by
-        have h : i + 1 = j := hij
-        omega
-      simp only [dite_eq_left hi, dite_eq_left hj]
-      rw [topCutLower_d K b i j hi hj]
-      simp only [Iso.inv_hom_id_assoc]
-    · exact (topCutLower_isZero_above K b j (by omega)).eq_of_tgt _ _
+The embedding is closed under incoming differentials. The components are inverse
+truncation charts below `b` and zero at and above `b`. -/
+abbrev πTopCutLower (K : CochainComplex C ℤ) (b : ℤ) : K ⟶ topCutLower K b :=
+  K.πStupidTrunc (ComplexShape.embeddingUpIntLE (b - 1))
 
 /-- The projection component below the cut.
 
 For j < b, the degree-j projection onto topCutLower K b is the inverse of its object chart
 with K_j. -/
 theorem πTopCutLower_f (K : CochainComplex C ℤ) (b j : ℤ) (hj : j < b) :
-    (πTopCutLower K b).f j = (topCutLowerXIso K b j hj).inv :=
-  dite_eq_left hj
+    (πTopCutLower K b).f j = (topCutLowerXIso K b j hj).inv := by
+  dsimp only [πTopCutLower, topCutLowerXIso]
+  exact K.πStupidTrunc_f_eq (ComplexShape.embeddingUpIntLE (b - 1))
+    (show (ComplexShape.embeddingUpIntLE (b - 1)).f (b - 1 - j).toNat = j by
+      change b - 1 - ((b - 1 - j).toNat : ℤ) = j
+      omega)
+
+/-- At and above the cut, the canonical projection component is zero.
+This is `HomologicalComplex.πStupidTrunc_f_zero` outside the embedding range. -/
+theorem πTopCutLower_f_of_ge (K : CochainComplex C ℤ) (b j : ℤ) (hj : b ≤ j) :
+    (πTopCutLower K b).f j = 0 :=
+  K.πStupidTrunc_f_zero (ComplexShape.embeddingUpIntLE (b - 1)) j
+    ((ComplexShape.notMem_range_embeddingUpIntLE_iff (b - 1) j).2 (by omega))
 
 /-- The inclusion of the top single term.
 
