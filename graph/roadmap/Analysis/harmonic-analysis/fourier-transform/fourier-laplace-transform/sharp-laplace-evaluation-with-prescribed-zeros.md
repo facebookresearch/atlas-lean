@@ -25,6 +25,17 @@ The extremizing transforms are exactly $F(s)=\omega\sqrt{2\Re z}\,B(s)/(s+\bar z
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
+## Expansion
+
+A good expansion links:
+
+- Holomorphy for square-integrable inputs: for $f\in L^2(0,\infty)$, $F$ is holomorphic on $\Re s>0$ and $F^{(k)}(s)=\int_0^\infty(-t)^ke^{-st}f(t)\,dt$.
+- The evaluation kernel: $F(z)=\langle e^{-\bar z t},f\rangle$ in $L^2(0,\infty)$, and $\|e^{-\bar z t}\|_2^2=1/(2\Re z)$.
+- Transforms of the kernel functions: the Laplace transform of $t^ke^{-\bar a t}$ is $k!/(s+\bar a)^{k+1}$ for $\Re a>0$.
+- Extremal vectors in a Hilbert space: for $r\ne0$ in a subspace $S$, the maximum of $|\langle r,f\rangle|$ over the unit ball of $S$ is $\|r\|$, attained exactly at the unimodular multiples of $r/\|r\|$.
+- [Partial fraction decomposition over $\mathbb{C}$](../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md)
+- [Holomorphy of the Laplace transform under an exponential bound](../../integral-transforms/laplace-transform/differentiable-on-laplace-of-norm-le-exp.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.B, “Laplace transform”, (5.2.B.7), printed p. 193, for the right-half-plane convention of the Laplace transform.
