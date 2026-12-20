@@ -13,12 +13,11 @@ public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
 
 /-!
-# Equal observations after a single deletion
+# Equal words after a single deletion
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan considers substitutions at
-known positions via Hamming disagreement. The shortening channel, run fibers and ambiguity counts
-here concern deletions instead.
+Deleting one position of a word (`Fin.removeNth`): the criterion for two deletion positions
+to give the same word, and the number of distinct words obtained by deleting one position at
+or before a given position.
 -/
 
 @[expose] public section
@@ -26,32 +25,23 @@ namespace MathlibExt.InformationTheory.SingleDeletionRunFibers
 open Finset
 variable {A : Type*} {n : ℕ}
 
-/-- **Delete one position.** For a word of length $n+1$, omit the chosen position and
-shift the remaining suffix one step to the left. The shortened word carries no deletion
-marker, so different positions can have the same output.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The book counts mismatching
-coordinates in equal-length words. The single-deletion observation map is local. -/
-def trace (w : Fin (n + 1) → A) (i : Fin (n + 1)) (k : Fin n) := w (i.succAbove k)
-
 /-- **Fibers are the constant-symbol runs.** For two ordered valid deletion positions in a
-nonempty word over any alphabet, the two traces agree iff there is no adjacent symbol change
-from the first position up to the second. Under uniform deletion this means a trace receives
-one unit of probability $1/(n+1)$ from every position in its run, not one unit per distinct
-trace. The criterion includes coincident positions and intervals at either boundary.
+nonempty word over any alphabet, deleting either position gives the same word iff there is no
+adjacent symbol change from the first position up to the second. The criterion includes
+coincident positions and intervals at either boundary.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The source considers ordinary
-symbol substitutions. This exact equality criterion for shortened words is derived here. -/
+Source: N. J. A. Sloane, *On single-deletion-correcting codes* (2002, arXiv:math/0207197),
+§2, p. 6, restated at the start of §5, p. 14 (not read; unverified), which states the run count
+of `cardinal` for binary words; this criterion is the reason behind it. -/
 theorem same (w : Fin (n + 1) → A) (i j : Fin (n + 1)) (le : i ≤ j) :
-    trace w i = trace w j ↔
+    i.removeNth w = j.removeNth w ↔
       ∀ k : Fin n, i ≤ k.castSucc → k.castSucc < j → w k.castSucc = w k.succ := by
   constructor
   · intro eq k lo hi; have h := congrFun eq k
-    simpa only [trace,Fin.succAbove_of_le_castSucc _ _ lo,Fin.succAbove_of_castSucc_lt _ _ hi]
+    simpa only [Fin.removeNth_apply,Fin.succAbove_of_le_castSucc _ _ lo,
+      Fin.succAbove_of_castSucc_lt _ _ hi]
       using h.symm
-  · intro h; funext k; unfold trace
+  · intro h; funext k; simp only [Fin.removeNth_apply]
     by_cases low : k.castSucc < i
     · rw [Fin.succAbove_of_castSucc_lt _ _ low,Fin.succAbove_of_castSucc_lt _ _ (low.trans_le le)]
     · by_cases high : k.castSucc < j
@@ -61,25 +51,21 @@ theorem same (w : Fin (n + 1) → A) (i j : Fin (n + 1)) (le : i ≤ j) :
       · rw [Fin.succAbove_of_le_castSucc _ _ (le_of_not_gt low),
           Fin.succAbove_of_le_castSucc _ _ (le_of_not_gt high)]
 
-/-- **Prefix trace inventory.** Collect the distinct shortened words obtained by deleting
+/-- **Prefix deletion inventory.** Collect the distinct shortened words obtained by deleting
 one position at or before the specified position. This is a set of words, not a multiset;
-repeated outcomes are represented once.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Definition 5.3 motivates
-distinguishability of received words. This prefix inventory for deletions is defined here. -/
+repeated outcomes are represented once. -/
 def seen [DecidableEq A] (w : Fin (n + 1) → A) (j : Fin (n + 1)) :=
-  (univ.filter (· ≤ j)).image (trace w)
+  (univ.filter (· ≤ j)).image fun i : Fin (n + 1) ↦
+    (i.removeNth w : Fin n → A)
 
 /-- **Each transition creates exactly one new observation.** In a finite nonempty word with
 decidable symbol equality, the number of distinct deletion observations obtainable through a
-position is one plus the number of symbol changes strictly before it. In particular the last
-position yields the size of the full single-deletion ball. Runs with the same symbol separated
-by another run are counted separately.
+position is one plus the number of symbol changes strictly before it. Runs with the same
+symbol separated by another run are counted separately.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The book's Hamming balls do not
-shorten a word. The exact deletion-ball cardinality for every prefix is proved here. -/
+Source: N. J. A. Sloane, *On single-deletion-correcting codes* (2002, arXiv:math/0207197),
+§2, p. 6, restated at the start of §5, p. 14 (not read; unverified): for a binary word,
+the number of distinct words obtained by deleting one symbol is its number of runs. -/
 theorem cardinal [DecidableEq A] (w : Fin (n + 1) → A) (j : Fin (n + 1)) :
     (seen w j).card = 1 + #{k : Fin n | k.castSucc < j ∧ w k.castSucc ≠ w k.succ} := by
   induction j using Fin.induction with
@@ -89,7 +75,7 @@ theorem cardinal [DecidableEq A] (w : Fin (n + 1) → A) (j : Fin (n + 1)) :
   | succ k ih =>
     let U := seen w k.castSucc
     let D := univ.filter fun t : Fin n ↦ t.castSucc < k.castSucc ∧ w t.castSucc ≠ w t.succ
-    have next : seen w k.succ = insert (trace w k.succ) U := by
+    have next : seen w k.succ = insert (k.succ.removeNth w) U := by
       ext r; simp only [seen,U,mem_image,mem_filter,mem_univ,true_and,mem_insert]; constructor
       · rintro ⟨i,lo,rfl⟩; by_cases eq : i=k.succ
         · exact Or.inl (eq ▸ rfl)
@@ -98,7 +84,7 @@ theorem cardinal [DecidableEq A] (w : Fin (n + 1) → A) (j : Fin (n + 1)) :
       · rintro (rfl|⟨i,lo,rfl⟩)
         · exact ⟨k.succ,le_rfl,rfl⟩
         · exact ⟨i,lo.trans (Fin.castSucc_le_succ k),rfl⟩
-    have prior : trace w k.succ ∈ U ↔ w k.castSucc = w k.succ := by
+    have prior : k.succ.removeNth w ∈ U ↔ w k.castSucc = w k.succ := by
       constructor
       · intro h; obtain ⟨i,hi,e⟩ := mem_image.mp h; have lo := (mem_filter.mp hi).2
         exact (same w i k.succ (lo.trans (Fin.castSucc_le_succ k))).mp e k lo Fin.castSucc_lt_succ
