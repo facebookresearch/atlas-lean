@@ -84,7 +84,7 @@ theorem coefficientDegreeIso_inv (n : ℤ) :
         (totalAugmentation P A ε hε) H n).inv ≫
           H.map (fromCofiber P A ε hε n) := rfl
 
-/-- The preceding original degree maps to the first summand with the unit sign. -/
+/-- The preceding unaugmented degree maps to the first summand with the unit sign. -/
 @[reassoc]
 theorem map_originalInclusion_coefficientDegreeIso_hom (n : ℤ) :
     H.map (originalInclusion P A ε hε n) ≫

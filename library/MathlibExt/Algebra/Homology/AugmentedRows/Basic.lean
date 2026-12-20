@@ -42,16 +42,16 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 /-- The augmented rows have A in row zero and P.X m in row m + 1. -/
 abbrev rows : ChainComplex (ChainComplex C ℤ) ℕ := P.augment ε hε
 
-/-- The original rows extended by zero, with the integer horizontal index first. -/
+/-- The unaugmented rows extended by zero, with the integer horizontal index first. -/
 abbrev originalBicomplex : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  (P.extend ComplexShape.embeddingDownNatToInt).flip
+  HomologicalComplex₂.flip (P.extend ComplexShape.embeddingDownNatToInt)
 
 /-- The augmented rows extended by zero, with the integer horizontal index first. -/
 abbrev augmentedBicomplex :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  ((rows P A ε hε).extend ComplexShape.embeddingDownNatToInt).flip
+  HomologicalComplex₂.flip ((rows P A ε hε).extend ComplexShape.embeddingDownNatToInt)
 
-/-- An original component at a natural row index has its original value. -/
+/-- A component at a natural row index has the value from P. -/
 def originalPointIso (p : ℤ) (m : ℕ) :
     ((originalBicomplex P).X p).X (m : ℤ) ≅ (P.X m).X p :=
   (HomologicalComplex.eval C (ComplexShape.down ℤ) p).mapIso
@@ -64,14 +64,14 @@ def augmentedZeroIso (p : ℤ) :
     ((rows P A ε hε).extendXIso ComplexShape.embeddingDownNatToInt
       (rfl : (0 : ℤ) = 0))
 
-/-- A positive augmented component has the preceding original row value. -/
+/-- A positive augmented component has the preceding unaugmented row value. -/
 def augmentedSuccIso (p : ℤ) (m : ℕ) :
     ((augmentedBicomplex P A ε hε).X p).X ((m + 1 : ℕ) : ℤ) ≅ (P.X m).X p :=
   (HomologicalComplex.eval C (ComplexShape.down ℤ) p).mapIso
     ((rows P A ε hε).extendXIso ComplexShape.embeddingDownNatToInt
       (rfl : ((m + 1 : ℕ) : ℤ) = m + 1))
 
-/-- A positive augmented component is the preceding original extended component. -/
+/-- A positive augmented component is the preceding unaugmented extended component. -/
 def augmentedOriginalIso (p : ℤ) (m : ℕ) :
     ((augmentedBicomplex P A ε hε).X p).X ((m + 1 : ℕ) : ℤ) ≅
       ((originalBicomplex P).X p).X (m : ℤ) :=
@@ -79,7 +79,8 @@ def augmentedOriginalIso (p : ℤ) (m : ℕ) :
 
 private theorem extendedPoint_negative
     (T : ChainComplex (ChainComplex C ℤ) ℕ) (p q : ℤ) (hq : q < 0) :
-    IsZero ((((T.extend ComplexShape.embeddingDownNatToInt).flip).X p).X q) := by
+    IsZero (((HomologicalComplex₂.flip
+      (T.extend ComplexShape.embeddingDownNatToInt)).X p).X q) := by
   have hT : IsZero ((T.extend ComplexShape.embeddingDownNatToInt).X q) :=
     T.isZero_extend_X ComplexShape.embeddingDownNatToInt q (by
       intro m
@@ -90,7 +91,7 @@ private theorem extendedPoint_negative
     hT.eq_of_src _ _
   exact congrArg (fun f => f.f p) h
 
-/-- Negative original rows are zero because they are outside the extension image. -/
+/-- Negative unaugmented rows are zero because they are outside the extension image. -/
 theorem originalPoint_negative (p q : ℤ) (hq : q < 0) :
     IsZero (((originalBicomplex P).X p).X q) :=
   extendedPoint_negative P p q hq

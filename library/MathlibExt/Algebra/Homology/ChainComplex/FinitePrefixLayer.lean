@@ -171,10 +171,8 @@ noncomputable def rowPrefixStupidTruncProjection (Q : ChainComplex D ℕ) (N : �
         exact Nat.le_of_lt_succ k.isLt
       exact hz.eq_of_src _ _)
 
-/-- Prefix and layer comparison isomorphisms commute with the last-row projection.
-
-The right-hand map uses the old coordinate projection, while the left-hand
-map is the native map to the single complex determined by the final prefix term. -/
+/-- The prefix chart followed by the truncation-to-single projection equals the coordinate
+projection followed by the identity-on-terms single-row chart. -/
 lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
     (rowPrefixNativeIso Q (N + 1)).hom ≫ rowPrefixStupidTruncProjection Q N =
       rowPrefixProjection Q N ≫ (rowLayerSingleIso Q (N + 1)).hom := by
@@ -188,8 +186,8 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   dsimp only [rowPrefixNativeTermIso]
   rw [dif_pos (Nat.le_refl (N + 1)), rowPrefixProjection_f_of_eq Q N (N + 1) rfl,
     rowLayerSingleIso_hom_f]
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, HomologicalComplex.singleObjXSelf,
-    HomologicalComplex.singleObjXIsoOfEq, eqToHom_trans]
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc,
+    Category.comp_id]
+  rfl
 
 end ChainComplex

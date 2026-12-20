@@ -64,9 +64,8 @@ theorem secondCycleMap_not_epi : ¬ Epi secondCycleMap := by
   let z : pairRow.cycles := pairRow.moduleCatCyclesIso.inv ⟨(1, 0), by rfl⟩
   obtain ⟨y, hy⟩ := (ModuleCat.epi_iff_surjective secondCycleMap).mp h z
   have hz : pairRow.iCycles z = (1, 0) := by
-    simpa only [z, ModuleCat.comp_apply] using
-      congrArg (fun f : pairRow.moduleCatLeftHomologyData.K ⟶ pairRow.X₂ =>
-        f ⟨(1, 0), by rfl⟩) pairRow.moduleCatCyclesIso_inv_iCycles
+    simpa only [z] using
+      pairRow.moduleCatCyclesIso_inv_iCycles_apply ⟨(1, 0), by rfl⟩
   have hv := (secondCycleMap_value y).symm.trans ((congrArg pairRow.iCycles hy).trans hz)
   have hn : (0 : A) = 1 := congrArg Prod.fst hv
   norm_num at hn
@@ -89,7 +88,7 @@ theorem every_cycle_second_representative (z : pairRow.cycles) :
     change pairRow.iCycles (pairRow.toCycles (pairRow.iCycles z).1) =
       ((pairRow.iCycles z).1, 0) at hv
     rw [hv]
-    ext <;> simp
+    apply Prod.ext <;> simp
   rw [hz]
   exact congrArg (fun f : pairRow.X₁ ⟶ pairRow.homology => f (pairRow.iCycles z).1)
     pairRow.toCycles_comp_homologyπ

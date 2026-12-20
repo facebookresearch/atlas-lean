@@ -53,7 +53,7 @@ def coefficientCofiberMap (θ : H ⟶ K) :
     (mappedAugmentation P A ε hε H) (mappedAugmentation P A ε hε K)
     downInt_predecessor (coefficientArrowMap P A ε hε θ)
 
-/-- Coefficient maps act on the first summand in the preceding original degree. -/
+/-- Coefficient maps act on the first summand in the preceding unaugmented degree. -/
 @[reassoc]
 theorem inl_coefficientCofiberMap (θ : H ⟶ K) (n : ℤ) :
     HomologicalComplex.homotopyCofiber.inlX (mappedAugmentation P A ε hε H)

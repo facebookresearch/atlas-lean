@@ -66,15 +66,21 @@ the zero incoming map and the preceding outgoing-differential equation. -/
 def reductionSquare : integralRow ⟶ reducedRow :=
   ShortComplex.homMk (ModuleCat.ofHom reductionLinear) (ModuleCat.ofHom reductionLinear)
     (ModuleCat.ofHom reductionLinear)
-    (by ext x; simp [integralRow, reducedRow])
-    (by ext x; exact (reduction_outgoing x).symm)
+    (by
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext_ring
+      simp [integralRow, reducedRow])
+    (by
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext_ring
+      exact (reduction_outgoing (1 : ℤ)).symm)
 
 /-- The element three is an actual cycle of the reduced outgoing map.
 
 It satisfies \(3\cdot3=0\) in \(\mathbb Z/9\). -/
 theorem three_cycle : reducedRow.g (3 : ZMod 9) = 0 := by
   change (3 : ZMod 9) * 3 = 0
-  norm_num
+  decide
 
 /-- The reduced cycle three is nonzero.
 
@@ -96,7 +102,7 @@ theorem three_not_image_of_cycles :
       reducedRow.iCycles (ShortComplex.cyclesMap reductionSquare z) = (3 : ZMod 9) := by
   rintro ⟨z, hz⟩
   have hc : integralRow.g (integralRow.iCycles z) = 0 := by
-    simpa only [ModuleCat.comp_apply] using
+    simpa only [ModuleCat.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] using
       congrArg (fun f : integralRow.cycles ⟶ integralRow.X₃ => f z)
         integralRow.iCycles_g
   have hzero := integral_cycle_zero (integralRow.iCycles z) hc
@@ -112,15 +118,14 @@ theorem three_not_image_of_cycles :
 The element is obtained from \(3\in\ker(3:\mathbb Z/9\to\mathbb Z/9)\)
 by the inverse of the canonical module-cycle isomorphism. -/
 noncomputable def threeCycle : reducedRow.cycles :=
-  reducedRow.moduleCatCyclesIso.inv ⟨3, three_cycle⟩
+  reducedRow.moduleCatCyclesIso.inv ⟨(3 : ZMod 9), three_cycle⟩
 
 /-- The concrete reduced cycle has underlying value three.
 
 Its inclusion into the middle term is exactly \(3\). -/
 theorem threeCycle_value : reducedRow.iCycles threeCycle = (3 : ZMod 9) := by
-  simpa only [threeCycle, ModuleCat.comp_apply] using
-    congrArg (fun f : reducedRow.moduleCatLeftHomologyData.K ⟶ reducedRow.X₂ =>
-      f ⟨3, three_cycle⟩) reducedRow.moduleCatCyclesIso_inv_iCycles
+  simpa only [threeCycle] using
+    reducedRow.moduleCatCyclesIso_inv_iCycles_apply ⟨(3 : ZMod 9), three_cycle⟩
 
 /-- The actual cycle map of the coefficient square is not an epimorphism.
 

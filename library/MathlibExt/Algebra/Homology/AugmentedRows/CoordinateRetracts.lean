@@ -10,10 +10,10 @@ module
 public import MathlibExt.Algebra.Homology.AugmentedRows.DegreeNaturality
 
 /-!
-# Original and target coordinate retracts
+# Source and target coordinate retracts
 
 The signed cofiber chart gives projections from an augmented total
-degree onto the preceding original degree and the target degree. They
+degree onto the preceding unaugmented degree and the target degree. They
 retract the corresponding inclusions, kill the other summand, and
 their inclusion-projection sum is the identity. These coordinate
 projections are natural for compatible augmentation squares.
@@ -35,7 +35,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [(originalBicomplex P).HasTotal (ComplexShape.down ℤ)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal P).X (n - 1)) (A.X n)]
 
-/-- The original projection removes the unit sign from the first cofiber coordinate. -/
+/-- The source projection removes the unit sign from the first cofiber coordinate. -/
 def originalRetraction (n : ℤ) :
     (augmentedTotal P A ε hε).X n ⟶ (originalTotal P).X (n - 1) :=
   ((n - 1).negOnePow)⁻¹ •
@@ -48,7 +48,7 @@ def targetRetraction (n : ℤ) : (augmentedTotal P A ε hε).X n ⟶ A.X n :=
   toCofiber P A ε hε n ≫
     HomologicalComplex.homotopyCofiber.sndX (totalAugmentation P A ε hε) n
 
-/-- The original projection retracts the original inclusion. -/
+/-- The source projection retracts the unaugmented inclusion. -/
 @[reassoc]
 theorem originalInclusion_originalRetraction (n : ℤ) :
     originalInclusion P A ε hε n ≫ originalRetraction P A ε hε n = 𝟙 _ := by
@@ -57,7 +57,7 @@ theorem originalInclusion_originalRetraction (n : ℤ) :
     CategoryTheory.Linear.units_smul_comp,
     HomologicalComplex.homotopyCofiber.inlX_fstX, smul_smul, inv_mul_cancel, one_smul]
 
-/-- The target projection kills the original inclusion. -/
+/-- The target projection kills the unaugmented inclusion. -/
 @[reassoc]
 theorem originalInclusion_targetRetraction (n : ℤ) :
     originalInclusion P A ε hε n ≫ targetRetraction P A ε hε n = 0 := by
@@ -65,7 +65,7 @@ theorem originalInclusion_targetRetraction (n : ℤ) :
     CategoryTheory.Linear.units_smul_comp,
     HomologicalComplex.homotopyCofiber.inlX_sndX, smul_zero]
 
-/-- The original projection kills the target inclusion. -/
+/-- The source projection kills the target inclusion. -/
 @[reassoc]
 theorem targetInclusion_originalRetraction (n : ℤ) :
     targetInclusion P A ε hε n ≫ originalRetraction P A ε hε n = 0 := by
@@ -90,7 +90,7 @@ theorem coordinateRetractions_total (n : ℤ) :
     Category.assoc, CategoryTheory.Linear.comp_units_smul,
     CategoryTheory.Linear.units_smul_comp] using h
 
-/-- Maps from an augmented degree are determined by the original and target inclusions. -/
+/-- Maps from an augmented degree are determined by the source and target inclusions. -/
 theorem augmentedDegree_hom_ext (n : ℤ) {X : C}
     (f g : (augmentedTotal P A ε hε).X n ⟶ X)
     (hU : originalInclusion P A ε hε n ≫ f = originalInclusion P A ε hε n ≫ g)
@@ -111,7 +111,7 @@ variable {P A ε hε}
   [(originalBicomplex Q).HasTotal (ComplexShape.down ℤ)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal Q).X (n - 1)) (B.X n)]
 
-/-- The original projection is natural under compatible augmentation squares. -/
+/-- The source projection is natural under compatible augmentation squares. -/
 @[reassoc]
 theorem originalRetraction_naturality (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (n : ℤ) :

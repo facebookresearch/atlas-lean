@@ -17,8 +17,7 @@ An integer bicomplex whose negative rows are zero is recovered by
 restricting its row index to natural numbers and extending by zero.
 Nonnegative components use the extension coordinate isomorphisms;
 negative components are isomorphisms between zero objects. This gives
-an identification with the original bicomplex, rather than requiring
-such an identification as input.
+an identification with the integer bicomplex from the vanishing negative rows.
 -/
 
 @[expose] public noncomputable section
@@ -47,7 +46,7 @@ theorem integerRow_negative (q : ℤ) (hq : q < 0) : IsZero (B.flip.X q) := by
 abbrev integerRowsRestriction : ChainComplex (ChainComplex C ℤ) ℕ :=
   B.flip.restriction ComplexShape.embeddingDownNatToInt
 
-/-- Extension of the restricted rows has the original integer-row value in every degree. -/
+/-- Extension of the restricted rows has the unaugmented integer-row value in every degree. -/
 def extendRestrictionPointIso (q : ℤ) :
     ((integerRowsRestriction B).extend ComplexShape.embeddingDownNatToInt).X q ≅
       B.flip.X q := by
@@ -85,7 +84,7 @@ def extendRestrictionRowsIso :
                 (rfl : (n : ℤ) = n)]
               simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
-/-- Exchanging the indices recovers the original integer bicomplex. -/
+/-- Exchanging the indices recovers the unaugmented integer bicomplex. -/
 def recoveredBicomplexIso : originalBicomplex (integerRowsRestriction B) ≅ B :=
   (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)).mapIso
     (extendRestrictionRowsIso B hB)
@@ -110,7 +109,7 @@ instance restrictedOriginalHasTotal [B.HasTotal (ComplexShape.down ℤ)] :
       (ComplexShape.down ℤ)).mapIso (recoveredBicomplexIso B hB)).symm)
     (ComplexShape.π (ComplexShape.down ℤ) (ComplexShape.down ℤ) (ComplexShape.down ℤ))
 
-/-- The recovered total is isomorphic to the supplied integer bicomplex total. -/
+/-- The recovered total is isomorphic to the integer bicomplex total. -/
 def recoveredTotalIso [B.HasTotal (ComplexShape.down ℤ)] :
     letI := restrictedOriginalHasTotal B hB;
     originalTotal (integerRowsRestriction B) ≅ B.total (ComplexShape.down ℤ) := by

@@ -62,8 +62,8 @@ noncomputable abbrev rowLayerOriginalCyclesFunctor :
 
 /-- The original row-cycle class maps assemble into a natural transformation.
 
-Its component is \(Z_p(Q_k)\xrightarrow{c_Q}Z_{p+k}(L_k(Q))
-\xrightarrow{\pi}H_{p+k}(L_k(Q))\). Naturality uses the earned homology
+Its component is \(Z_p(Q_k)\xrightarrow{c_Q}Z_{p+k}(\operatorname{Tot}L_k(Q))
+\xrightarrow{\pi}H_{p+k}(\operatorname{Tot}L_k(Q))\). Naturality uses the earned homology
 functor, with no given isomorphism on homology. -/
 noncomputable def rowLayerCycleClassNatTrans :
     rowLayerOriginalCyclesFunctor C k p ⟶ rowLayerHomologyFunctor C k p where

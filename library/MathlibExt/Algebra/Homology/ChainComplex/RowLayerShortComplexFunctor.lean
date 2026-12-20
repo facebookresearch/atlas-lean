@@ -56,7 +56,7 @@ noncomputable def rowLayerShortComplexIso (p : ℤ) :
   ShortComplex.isoMk (rowLayerDegreeIso Q k (p + 1))
     (rowLayerDegreeIso Q k p) (rowLayerDegreeIso Q k (p - 1))
     (by simpa only [rowLayerRowShortComplex, rowLayerTotalShortComplex,
-      rowLayerDegreeIso, show p + 1 - 1 = p by exact add_sub_cancel_right p 1] using
+      rowLayerDegreeIso, show p + 1 - 1 = p by exact add_sub_cancel_right p 1] using!
         rowLayerInclusion_d Q k (p + 1))
     (rowLayerInclusion_d Q k p)
 
@@ -73,17 +73,24 @@ noncomputable def rowLayerShortComplexMap (f : Q.X k ⟶ R.X k) (p : ℤ) :
     (HomologicalComplex.shortComplexFunctor' C (ComplexShape.down ℤ)
       (p + 1) p (p - 1)).map f ≫ (rowLayerShortComplexIso R k p).hom
 
-/-- The middle component of the induced map is the charted row component.
+/-- For a row map \(f:Q_k\to R_k\), write \(T_Q=\operatorname{Tot}L_kQ\)
+and \(T_R=\operatorname{Tot}L_kR\). The inclusions
+\(j_Q:Q_{k,p}\to(T_Q)_{p+k}\) and \(j_R:R_{k,p}\to(T_R)_{p+k}\)
+are the middle degree charts.
 
-Thus its middle map is \(j_Q^{-1} f_p j_R\). -/
+The transported short-complex map \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\)
+has middle component \(s_2=j_Q^{-1}\gg f_p\gg j_R\). -/
 @[simp]
 theorem rowLayerShortComplexMap_τ₂ (f : Q.X k ⟶ R.X k) (p : ℤ) :
     (rowLayerShortComplexMap (k := k) f p).τ₂ =
       rowLayerProjection Q k p ≫ f.f p ≫ rowLayerInclusion R k p := rfl
 
-/-- The middle component commutes with the row inclusion.
+/-- For a row map \(f:Q_k\to R_k\), let \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\)
+be its transported map between the total-layer short complexes.
 
-The equality is \(j_Q\,\operatorname{sc}(f)_2=f_p j_R\). -/
+The degree-chart inclusions \(j_Q:Q_{k,p}\to(\operatorname{Tot}L_kQ)_{p+k}\)
+and \(j_R:R_{k,p}\to(\operatorname{Tot}L_kR)_{p+k}\) satisfy
+\(j_Q\gg s_2=f_p\gg j_R\). -/
 @[reassoc]
 theorem rowLayerInclusion_shortComplexMap (f : Q.X k ⟶ R.X k) (p : ℤ) :
     rowLayerInclusion Q k p ≫ (rowLayerShortComplexMap (k := k) f p).τ₂ =

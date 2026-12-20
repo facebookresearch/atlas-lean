@@ -13,7 +13,7 @@ public import MathlibExt.Algebra.Homology.AugmentedRows.Augmentation
 # Signed component maps from augmented totals to augmentation cofibers
 
 The target row maps to the second cofiber summand. A positive augmented
-row maps to the preceding original total degree and then the first
+row maps to the preceding unaugmented total degree and then the first
 cofiber summand, with scalar (n - 1).negOnePow. The reverse map uses the
 two projections and the inverse unit. Both constructions act on the
 objects of the total and cofiber in each integer degree.
@@ -40,7 +40,7 @@ def targetInclusion (n : ℤ) : A.X n ⟶ (augmentedTotal P A ε hε).X n :=
   (augmentedZeroIso P A ε hε n).inv ≫
     (augmentedBicomplex P A ε hε).ιTotal (ComplexShape.down ℤ) n 0 n (by simp)
 
-/-- The original total in degree n - 1 is included through the positive augmented rows. -/
+/-- The unaugmented total in degree n - 1 is included through the positive augmented rows. -/
 def originalInclusion (n : ℤ) :
     (originalTotal P).X (n - 1) ⟶ (augmentedTotal P A ε hε).X n :=
   (originalBicomplex P).totalDesc (c₁₂ := ComplexShape.down ℤ)
@@ -89,7 +89,7 @@ def fromCofiber (n : ℤ) :
     HomologicalComplex.homotopyCofiber.sndX (totalAugmentation P A ε hε) n ≫
       targetInclusion P A ε hε n
 
-/-- An original component includes into its positive augmented component. -/
+/-- An unaugmented component includes into its positive augmented component. -/
 @[reassoc]
 theorem originalInclusion_ι (p : ℤ) (m : ℕ) (n : ℤ)
     (hpq : p + (m : ℤ) = n - 1) :
@@ -124,7 +124,7 @@ theorem toCofiber_ι_succ (p : ℤ) (m : ℕ) (n : ℤ)
               (n - 1) n (by change (n - 1) + 1 = n; omega)) := by
   simp only [toCofiber, HomologicalComplex₂.ι_totalDesc]
 
-/-- The first cofiber summand reads the inverse-signed original inclusion. -/
+/-- The first cofiber summand reads the inverse-signed unaugmented inclusion. -/
 @[reassoc]
 theorem fromCofiber_inl (n : ℤ) :
     HomologicalComplex.homotopyCofiber.inlX (totalAugmentation P A ε hε)

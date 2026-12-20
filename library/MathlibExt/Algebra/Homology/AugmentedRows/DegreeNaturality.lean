@@ -12,7 +12,7 @@ public import MathlibExt.Algebra.Homology.AugmentedRows.AugmentationNaturality
 /-!
 # Naturality of augmented-total degree charts
 
-Compatible augmentation squares commute with the original-row and
+Compatible augmentation squares commute with the unaugmented-row and
 target-row inclusions. The cofiber map therefore commutes with the
 inverse degree chart, and hence with the forward chart. This is a
 degreewise naturality statement for the constructed chain maps.
@@ -61,7 +61,7 @@ theorem augmentedZeroIso_inv_naturality (u : P ⟶ Q) (v : A ⟶ B)
   simp only [Category.assoc, augmentedZeroIso_naturality, Iso.inv_hom_id_assoc,
     Iso.inv_hom_id, Category.comp_id]
 
-/-- Inverse positive-row coordinates commute with the original row map. -/
+/-- Inverse positive-row coordinates commute with the unaugmented row map. -/
 @[reassoc]
 theorem augmentedOriginalIso_inv_naturality (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (p : ℤ) (m : ℕ) :
@@ -84,7 +84,7 @@ theorem targetInclusion_naturality (u : P ⟶ Q) (v : A ⟶ B)
   simp only [targetInclusion, Category.assoc, augmentedTotalMap_ι,
     augmentedZeroIso_inv_naturality_assoc]
 
-/-- The preceding original total includes naturally into the augmented total. -/
+/-- The preceding unaugmented total includes naturally into the augmented total. -/
 @[reassoc]
 theorem originalInclusion_naturality (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (n : ℤ) :
@@ -102,7 +102,7 @@ theorem originalInclusion_naturality (u : P ⟶ Q) (v : A ⟶ B)
         originalInclusion_ι_assoc, augmentedTotalMap_ι,
         augmentedOriginalIso_inv_naturality_assoc]
 
-/-- The first cofiber coordinate maps by the preceding original total map. -/
+/-- The first cofiber coordinate maps by the preceding unaugmented total map. -/
 @[reassoc]
 theorem inl_cofiberMap (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (n : ℤ) :

@@ -16,7 +16,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # An integer augmentation with nonzero coefficient two
 
-The original row complex consists of an integer complex in row zero.
+The unaugmented row complex consists of an integer complex in row zero.
 The target is the integer complex concentrated in horizontal degree
 zero, and the augmentation is multiplication by two. This augmentation
 is nonzero and its degree-zero component is not surjective.
@@ -24,7 +24,7 @@ is nonzero and its degree-zero component is not surjective.
 The augmented total and its signed cofiber chart are constructed using
 the preceding general API. The target inclusion in degree zero is
 nonzero because the target coordinate projection retracts it. In degree
-one the original-row chart has sign one.
+one the unaugmented-row chart has sign one.
 -/
 
 public noncomputable section
@@ -43,14 +43,14 @@ abbrev Z : ModuleCat ℤ := ModuleCat.of ℤ ℤ
 abbrev A : ChainComplex (ModuleCat ℤ) ℤ :=
   (HomologicalComplex.single (ModuleCat ℤ) (ComplexShape.down ℤ) 0).obj Z
 
-/-- The original natural-number row complex is concentrated in row zero. -/
+/-- The unaugmented natural-number row complex is concentrated in row zero. -/
 abbrev P : ChainComplex (ChainComplex (ModuleCat ℤ) ℤ) ℕ :=
   (ChainComplex.single₀ (ChainComplex (ModuleCat ℤ) ℤ)).obj A
 
 /-- The augmentation acts by multiplication by two. -/
 def twice : P.X 0 ⟶ A := 𝟙 A + 𝟙 A
 
-/-- The original row differential is zero, so the augmentation condition holds. -/
+/-- The unaugmented row differential is zero, so the augmentation condition holds. -/
 theorem twice_boundary : P.d 1 0 ≫ twice = 0 := by
   simp only [P, ChainComplex.single₀, HomologicalComplex.single_obj_d, zero_comp]
 
@@ -71,7 +71,7 @@ theorem twice_degree_zero_not_surjective : ¬ Function.Surjective (twice.f 0).ho
   change x + x = 1 at hx
   omega
 
-/-- The original total exists from the colimits of integer modules. -/
+/-- The unaugmented total exists from the colimits of integer modules. -/
 instance originalHasTotal : (originalBicomplex P).HasTotal (ComplexShape.down ℤ) := by
   change ∀ n : ℤ, HasCoproduct
     ((originalBicomplex P).toGradedObject.mapObjFun (fun pq : ℤ × ℤ => pq.1 + pq.2) n)
@@ -91,7 +91,7 @@ def chart (n : ℤ) :
     augmented.X n ≅ (totalCofiber P A twice twice_boundary).X n :=
   degreeIso P A twice twice_boundary n
 
-/-- In degree one, the original-row chart has unit sign one. -/
+/-- In degree one, the unaugmented-row chart has unit sign one. -/
 theorem original_inclusion_degree_one :
     originalInclusion P A twice twice_boundary 1 ≫ (chart 1).hom =
       HomologicalComplex.homotopyCofiber.inlX (totalAugmentation P A twice twice_boundary)

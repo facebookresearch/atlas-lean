@@ -35,8 +35,12 @@ variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
 
 /-- Original coefficient cycles map to the explicit short-complex cycles of the mapped layer.
 
+Let `F` be additive and let the mapped layer of the double chain complex `Q`
+have its total. At row `k` and degree `p`, let \(S_F\) be the short complex
+of \(\operatorname{Tot}L_k(FQ)\) in degrees \(p+1+k,p+k,p-1+k\).
 The map is \(FZ_p(Q_k)\xrightarrow{\kappa}Z_p(FQ_k)
-\xrightarrow{c'}Z(\operatorname{sc}L_k(FQ))\), using the actual native charts. -/
+\xrightarrow{c'_F}Z(S_F)\), where \(\kappa\) is the kernel comparison and
+\(c'_F\) is induced by the surviving-row inclusion through the cycle charts. -/
 noncomputable def rowLayerCoefficientShortCycles (p : ℤ) :
     F.obj ((Q.X k).cycles p) ⟶
       (rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycles :=

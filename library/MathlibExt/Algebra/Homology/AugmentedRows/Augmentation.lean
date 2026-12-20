@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Homology.HomotopyCofiber
 # The total augmentation of a natural-number row complex
 
 The row-zero augmentation is transported through extension by zero.
-Its primitive boundary condition is the original augmentation condition.
+Extension preserves the augmentation boundary condition.
 The integer total-augmentation constructor gives the corresponding chain map.
 Its homotopy cofiber exists from the same diagonal binary biproducts.
 -/
@@ -35,12 +35,12 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
   (ε : P.X 0 ⟶ A) (hε : P.d 1 0 ≫ ε = 0)
   [(originalBicomplex P).HasTotal (ComplexShape.down ℤ)]
 
-/-- The row-zero map of the extended original bicomplex. -/
+/-- The row-zero map of the extended unaugmented bicomplex. -/
 def rowZeroAugmentation : (originalBicomplex P).flip.X 0 ⟶ A :=
   (P.extendXIso ComplexShape.embeddingDownNatToInt (rfl : (0 : ℤ) = 0)).hom ≫ ε
 
 include hε in
-/-- Extension transports the original augmentation boundary condition. -/
+/-- Extension transports the unaugmented augmentation boundary condition. -/
 theorem rowZeroAugmentation_boundary :
     (originalBicomplex P).flip.d 1 0 ≫ rowZeroAugmentation P A ε = 0 := by
   change (P.extend ComplexShape.embeddingDownNatToInt).d 1 0 ≫
@@ -63,7 +63,7 @@ def totalAugmentation : originalTotal P ⟶ A :=
       (originalBicomplex P).totalAugmentationComponentDownInt A
         (rowZeroAugmentation P A ε) n := rfl
 
-/-- The zeroth original row reads the supplied augmentation in each horizontal degree. -/
+/-- The zeroth row reads the augmentation in each horizontal degree. -/
 @[reassoc]
 theorem original_zero_totalAugmentation (p : ℤ) :
     (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p 0 p (by simp) ≫
@@ -72,7 +72,7 @@ theorem original_zero_totalAugmentation (p : ℤ) :
   rw [totalAugmentation_f, HomologicalComplex₂.ι_totalAugmentationComponentDownInt_zero]
   rfl
 
-/-- Every nonzero original row is killed by the total augmentation. -/
+/-- Every nonzero row is killed by the total augmentation. -/
 @[reassoc]
 theorem original_nonzero_totalAugmentation (p q : ℤ) (hq : q ≠ 0) :
     (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p q (p + q) rfl ≫
@@ -83,7 +83,7 @@ theorem original_nonzero_totalAugmentation (p q : ℤ) (hq : q ≠ 0) :
 
 variable [∀ n : ℤ, HasBinaryBiproduct ((originalTotal P).X (n - 1)) (A.X n)]
 
-/-- The total augmentation has its cofiber using the supplied degreewise binary biproducts. -/
+/-- The total augmentation has a cofiber from the degreewise binary biproducts. -/
 instance totalAugmentation_hasHomotopyCofiber :
     HomologicalComplex.HasHomotopyCofiber (totalAugmentation P A ε hε) where
   hasBinaryBiproduct i j hij := by

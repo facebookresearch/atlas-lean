@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Algebra.Homology.BicomplexTotalAugmentationInt
 public import Mathlib.Algebra.Homology.Additive
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Uniqueness and additivity of the integer total augmentation
@@ -23,7 +24,7 @@ public section
 
 universe u v
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 namespace HomologicalComplex₂
 
@@ -46,12 +47,13 @@ theorem totalAugmentationDownInt_unique
   apply HomologicalComplex₂.total.hom_ext (K := B) (c₁₂ := ComplexShape.down ℤ)
   intro p q hpq
   change p + q = n at hpq
-  subst n
   by_cases hq : q = 0
   · subst q
-    simpa only [add_zero, totalAugmentationDownInt] using
+    obtain rfl : n = p := by omega
+    simpa only [totalAugmentationDownInt] using
       (h0 p).trans (ι_totalAugmentationComponentDownInt_zero B K a p).symm
-  · exact (hne p q hq).trans
+  · obtain rfl : n = p + q := hpq.symm
+    exact (hne p q hq).trans
       (ι_totalAugmentationComponentDownInt_ne_zero B K a p q (p + q) rfl hq).symm
 
 /-- Postcomposing the row map postcomposes its integer total augmentation. -/

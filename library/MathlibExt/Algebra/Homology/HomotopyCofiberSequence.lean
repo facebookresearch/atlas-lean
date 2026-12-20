@@ -45,19 +45,22 @@ noncomputable def cofiberShift (F : ChainComplex C ℤ) : ChainComplex C ℤ whe
 
 variable {F G : ChainComplex C ℤ} (φ : F ⟶ G)
 
-/-- The cofiber right inclusion is the native homotopy-cofiber chain map. -/
+/-- The right inclusion is the homotopy-cofiber chain map. -/
 noncomputable abbrev cofiberInr : G ⟶ homotopyCofiber φ := homotopyCofiber.inr φ
 
 noncomputable def cofiberProjection : homotopyCofiber φ ⟶ cofiberShift F :=
   ChainComplex.ofHom
     (fun i => homotopyCofiber.fstX φ i (i - 1) (by exact cofiber_down_rel i)) (by
       intro i
-      have h₁ : (ComplexShape.down ℤ).Rel (i + 1) i := by
+      have h₁ : (ComplexShape.down ℤ).Rel (i + 1) (i + 1 - 1) := by
         simp only [ComplexShape.down_Rel]
-      have h₂ := cofiber_down_rel i
+        omega
+      have h₂ : (ComplexShape.down ℤ).Rel (i + 1 - 1) (i - 1) := by
+        simp only [ComplexShape.down_Rel]
+        omega
       simpa only [cofiberShift, add_sub_cancel_right,
         Preadditive.comp_neg, Preadditive.neg_comp] using
-        (homotopyCofiber.d_fstX φ (i + 1) i (i - 1) h₁ h₂).symm)
+        (homotopyCofiber.d_fstX φ (i + 1) (i + 1 - 1) (i - 1) h₁ h₂).symm)
 
 lemma cofiberInr_projection : cofiberInr φ ≫ cofiberProjection φ = 0 := by
   apply HomologicalComplex.hom_ext

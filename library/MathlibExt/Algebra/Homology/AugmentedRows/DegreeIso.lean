@@ -34,7 +34,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [(originalBicomplex P).HasTotal (ComplexShape.down ℤ)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal P).X (n - 1)) (A.X n)]
 
-/-- The original-total inclusion maps to the signed first cofiber summand. -/
+/-- The unaugmented-total inclusion maps to the signed first cofiber summand. -/
 @[reassoc]
 theorem originalInclusion_toCofiber (n : ℤ) :
     originalInclusion P A ε hε n ≫ toCofiber P A ε hε n =

@@ -15,7 +15,7 @@ public import MathlibExt.Algebra.Homology.AugmentedRows.DegreeIso
 A chain map u : P ⟶ Q and target map v : A ⟶ B with
 u.f 0 ≫ δ = ε ≫ v give a map of the augmented rows. Its zeroth component
 is v and its positive components are those of u. Extension, flip
-and total functors give the original and augmented bicomplex and total maps.
+and total functors give the unaugmented and augmented bicomplex and total maps.
 The coordinate isomorphisms commute with these maps.
 -/
 
@@ -52,7 +52,7 @@ def rowsMap (u : P ⟶ Q) (v : A ⟶ B) (w : u.f 0 ≫ δ = ε ≫ v) :
 @[simp] theorem rowsMap_f_zero (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) : (rowsMap (hε := hε) (hδ := hδ) u v w).f 0 = v := rfl
 
-/-- Positive augmented components are the original row-map components. -/
+/-- Positive augmented components are the unaugmented row-map components. -/
 @[simp] theorem rowsMap_f_succ (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (m : ℕ) :
     (rowsMap (hε := hε) (hδ := hδ) u v w).f (m + 1) = u.f m := rfl
@@ -73,7 +73,7 @@ theorem augmentationSquare_comp (u : P ⟶ Q) (u' : Q ⟶ T)
     (u ≫ u').f 0 ≫ ζ = ε ≫ (v ≫ v') := by
   rw [HomologicalComplex.comp_f, Category.assoc, w', ← Category.assoc, w, Category.assoc]
 
-/-- Augmented-row maps compose in the order of their original and target maps. -/
+/-- Augmented-row maps compose in the order of their unaugmented and target maps. -/
 theorem rowsMap_comp (u : P ⟶ Q) (u' : Q ⟶ T)
     (v : A ⟶ B) (v' : B ⟶ D)
     (w : u.f 0 ≫ δ = ε ≫ v) (w' : u'.f 0 ≫ ζ = δ ≫ v') :
@@ -85,7 +85,7 @@ theorem rowsMap_comp (u : P ⟶ Q) (u' : Q ⟶ T)
   intro m
   cases m <;> rfl
 
-/-- The map of original extended bicomplexes is extension followed by flip. -/
+/-- The map of unaugmented extended bicomplexes is extension followed by flip. -/
 def originalBicomplexMap (u : P ⟶ Q) :
     originalBicomplex P ⟶ originalBicomplex Q :=
   (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)).map
@@ -99,7 +99,7 @@ def augmentedBicomplexMap (u : P ⟶ Q) (v : A ⟶ B)
     (HomologicalComplex.extendMap
       (rowsMap (hε := hε) (hδ := hδ) u v w) ComplexShape.embeddingDownNatToInt)
 
-/-- Original bicomplex maps compose in the order of the row maps. -/
+/-- Unaugmented bicomplex maps compose in the order of the row maps. -/
 theorem originalBicomplexMap_comp (u : P ⟶ Q) (u' : Q ⟶ T) :
     originalBicomplexMap (u ≫ u') =
       originalBicomplexMap u ≫ originalBicomplexMap u' := by
@@ -117,7 +117,7 @@ theorem augmentedBicomplexMap_comp (u : P ⟶ Q) (u' : Q ⟶ T)
     HomologicalComplex.extendMap_comp, Functor.map_comp]
   rfl
 
-/-- Original point coordinates commute with an original row map. -/
+/-- Unaugmented point coordinates commute with an unaugmented row map. -/
 theorem originalPointIso_naturality (u : P ⟶ Q) (p : ℤ) (m : ℕ) :
     ((originalBicomplexMap u).f p).f (m : ℤ) ≫ (originalPointIso Q p m).hom =
       (originalPointIso P p m).hom ≫ (u.f m).f p := by
@@ -137,7 +137,7 @@ theorem augmentedZeroIso_naturality (u : P ⟶ Q) (v : A ⟶ B)
       (rfl : (0 : ℤ) = 0), augmentedZeroIso, rowsMap_f_zero,
     HomologicalComplex.comp_f, Category.assoc, Iso.inv_hom_id_assoc]
 
-/-- The positive augmented coordinates commute with the original row map. -/
+/-- The positive augmented coordinates commute with the unaugmented row map. -/
 theorem augmentedOriginalIso_naturality (u : P ⟶ Q) (v : A ⟶ B)
     (w : u.f 0 ≫ δ = ε ≫ v) (p : ℤ) (m : ℕ) :
     ((augmentedBicomplexMap (hε := hε) (hδ := hδ) u v w).f p).f ((m + 1 : ℕ) : ℤ) ≫
@@ -157,7 +157,7 @@ variable [(originalBicomplex P).HasTotal (ComplexShape.down ℤ)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal P).X (n - 1)) (A.X n)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal Q).X (n - 1)) (B.X n)]
 
-/-- The original total map is the total map of the original bicomplex map. -/
+/-- The unaugmented total map is the total map of the unaugmented bicomplex map. -/
 abbrev originalTotalMap (u : P ⟶ Q) : originalTotal P ⟶ originalTotal Q :=
   HomologicalComplex₂.total.map (originalBicomplexMap u) (ComplexShape.down ℤ)
 

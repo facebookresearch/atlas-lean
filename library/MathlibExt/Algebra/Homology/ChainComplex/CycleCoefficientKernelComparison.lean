@@ -42,15 +42,17 @@ noncomputable def cycleCoefficientComparison :
     (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
     (Arrow.homMk (𝟙 _) (𝟙 _) (by simp))
 
-/-- The cycle comparison has the original coefficient map as its underlying map.
+/-- For abelian categories, an additive functor `F`, a complex `K`, and degree `i`,
+the kernel comparison is \(\kappa:FZ_i(K)\to Z_i(FK)\).
 
-The characteristic equation is \(\kappa_i\,\iota_i=F(\iota_i)\). -/
+Writing \(\iota_K:Z_i(K)\to K_i\) and \(\iota_{FK}:Z_i(FK)\to F(K_i)\)
+for the cycle inclusions, it satisfies \(\kappa\gg\iota_{FK}=F(\iota_K)\). -/
 @[reassoc (attr := simp)]
 theorem cycleCoefficientComparison_iCycles :
     cycleCoefficientComparison F K i ≫
         ((F.mapHomologicalComplex c).obj K).iCycles i = F.map (K.iCycles i) := by
   simpa only [cycleCoefficientComparison, KernelFork.map_ι, KernelFork.ι_ofι,
-    Arrow.homMk_left, Category.comp_id] using
+    Arrow.homMk_left, Arrow.mk_left, Category.comp_id] using
     KernelFork.mapOfIsLimit_ι
       ((KernelFork.ofι (K.iCycles i) (K.iCycles_d i (c.next i))).map F)
       (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
@@ -69,9 +71,13 @@ noncomputable def cycleCoefficientIso
     (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
     (Arrow.isoMk (Iso.refl _) (Iso.refl _) (by simp))
 
-/-- The canonical isomorphism uses the same comparison as its forward map.
+/-- For abelian categories, an additive functor `F`, a complex `K`, and degree `i`,
+suppose `F` preserves the kernel of \(K_i\to K_{\operatorname{next}(i)}\).
 
-Thus the kernel-preservation construction does not replace \(\kappa_i\). -/
+The resulting isomorphism \(FZ_i(K)\simeq Z_i(FK)\) has the canonical kernel
+comparison \(\kappa:FZ_i(K)\to Z_i(FK)\) as its forward map. With the
+cycle inclusions \(\iota_K\) and \(\iota_{FK}\), it satisfies
+\(\kappa\gg\iota_{FK}=F(\iota_K)\). -/
 @[simp]
 theorem cycleCoefficientIso_hom
     [PreservesLimit (parallelPair (K.d i (c.next i)) 0) F] :

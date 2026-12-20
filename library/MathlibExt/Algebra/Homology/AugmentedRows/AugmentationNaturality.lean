@@ -13,7 +13,7 @@ public import MathlibExt.Algebra.Homology.AugmentedRows.Morphisms
 # Naturality of the total augmentation
 
 A compatible augmentation square gives a commuting square between the
-original total complexes and the targets. The proof uses the row-zero
+unaugmented total complexes and the targets. The proof uses the row-zero
 total-map characteristics. The induced cofiber map is the map
 of homotopy cofibers of arrows; its identity and composition laws are
 those of that construction.
@@ -41,7 +41,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal Q).X (n - 1)) (B.X n)]
   [∀ n : ℤ, HasBinaryBiproduct ((originalTotal T).X (n - 1)) (D.X n)]
 
-/-- The original total map has the bicomplex-map value on each diagonal summand. -/
+/-- The unaugmented total map has the bicomplex-map value on each diagonal summand. -/
 @[reassoc]
 theorem originalTotalMap_ι (u : P ⟶ Q) (p q n : ℤ) (hpq : p + q = n) :
     (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p q n hpq ≫
@@ -51,7 +51,7 @@ theorem originalTotalMap_ι (u : P ⟶ Q) (p q n : ℤ) (hpq : p + q = n) :
   exact HomologicalComplex₂.ιTotal_map (φ := originalBicomplexMap u)
     (c₁₂ := ComplexShape.down ℤ) p q n hpq
 
-/-- Row-zero augmentation components respect the original augmentation square. -/
+/-- Row-zero augmentation components respect the unaugmented augmentation square. -/
 theorem rowZeroAugmentation_component_naturality
     (u : P ⟶ Q) (v : A ⟶ B) (w : u.f 0 ≫ δ = ε ≫ v) (p : ℤ) :
     ((originalBicomplexMap u).f p).f 0 ≫ (rowZeroAugmentation Q B δ).f p =
@@ -87,12 +87,12 @@ theorem totalAugmentation_naturality
       original_nonzero_totalAugmentation Q B δ hδ p q hq,
       original_nonzero_totalAugmentation_assoc P A ε hε p q hq, comp_zero, zero_comp]
 
-/-- The total map of an original row identity is the identity. -/
+/-- The total map of an unaugmented row identity is the identity. -/
 @[simp] theorem originalTotalMap_id : originalTotalMap (𝟙 P) = 𝟙 (originalTotal P) := by
   simp only [originalTotalMap, originalBicomplexMap, HomologicalComplex.extendMap_id,
     Functor.map_id, HomologicalComplex₂.total.map_id]
 
-/-- Original total maps compose in the original row-map order. -/
+/-- Maps of unaugmented totals compose in the row-map order. -/
 theorem originalTotalMap_comp (u : P ⟶ Q) (u' : Q ⟶ T) :
     originalTotalMap (u ≫ u') = originalTotalMap u ≫ originalTotalMap u' := by
   simp only [originalTotalMap, originalBicomplexMap, HomologicalComplex.extendMap_comp,
