@@ -500,6 +500,7 @@ Exactly 15 primes have matching patterns; the first completely splitting primes 
 and 29, respectively, with no simultaneous complete splitting in this interval.
 
 Source: P. Stevenhagen and H. W. Lenstra, Jr., *Chebotarëv and his density theorem*,
+The Mathematical Intelligencer 18 (1996), no. 2, 26–37,
 [p. 32, comparison of the five quartics](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1996d/art.pdf#page=7). -/
 public theorem joint_frobenius_degrees_of_two_quartics_through_prime_499 :
     (∀ p:ℕ,p≤499 → (p.Prime ↔ ∃ i,primes i=p)) ∧
