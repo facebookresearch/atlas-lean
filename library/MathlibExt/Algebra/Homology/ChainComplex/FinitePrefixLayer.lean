@@ -63,7 +63,13 @@ noncomputable def rowPrefixProjection (Q : ChainComplex D ℕ) (N : ℕ) :
         simp only [rowLayer, rowPrefix, ChainComplex.of_d, rowPrefixD,
           dif_neg h, Limits.comp_zero, Limits.zero_comp]
       · dsimp only [rowLayer]
-        simp only [ChainComplex.of_d, dif_neg hq, Limits.comp_zero])
+        simp only [ChainComplex.of_d, dif_neg hq, Limits.comp_zero]
+        change (0 : rowPrefixX Q (N + 1) (q + 1) ⟶ rowLayerX Q (N + 1) q) =
+          (rowPrefix Q (N + 1)).d (q + 1) q ≫
+            (if h : q = N + 1 then
+              eqToHom (rowPrefixX_of_eq Q (N + 1) q h) ≫
+                eqToHom (rowLayerX_of_eq Q (N + 1) q h).symm else 0)
+        rw [dif_neg hq, Limits.comp_zero])
 
 lemma rowPrefixProjection_f_of_eq (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q = N + 1) :
@@ -71,6 +77,7 @@ lemma rowPrefixProjection_f_of_eq (Q : ChainComplex D ℕ) (N q : ℕ)
       eqToHom (rowPrefixX_of_eq Q (N + 1) q h) ≫
         eqToHom (rowLayerX_of_eq Q (N + 1) q h).symm := by
   simp only [rowPrefixProjection, dif_pos h]
+  rfl
 
 lemma rowPrefixProjection_f_of_ne (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q ≠ N + 1) : (rowPrefixProjection Q N).f q = 0 := by
@@ -209,6 +216,6 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
   dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
     CategoryTheory.eqToIso]
-  exact eqToHom_trans _ _
+  exact eqToHom_trans (C := D) _ _
 
 end ChainComplex
