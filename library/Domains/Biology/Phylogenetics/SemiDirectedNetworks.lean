@@ -51,7 +51,7 @@ reticulation number, are stated in
 
 * [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
   semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, §2.2 and
-  §4)][holtgrefe2025characterizing].
+  §4)][holtgrefe2025characterizing] (not read; unverified).
 -/
 
 @[expose] public section
@@ -70,7 +70,8 @@ ends of an edge $\{u, v\}$. So at most one edge or arc joins two vertices.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definition of a
-mixed graph, stated there for a nonempty vertex set)][holtgrefe2025characterizing]. -/
+mixed graph, stated there for a nonempty vertex set)][holtgrefe2025characterizing]
+(not read; unverified). -/
 structure MixedGraph (V : Type*) where
   /-- The undirected edges: `edges.Adj u v` when `{u, v}` is an edge. -/
   edges : SimpleGraph V
@@ -87,7 +88,8 @@ $1$. A root whose two children both have in-degree at least $2$ is not suppresse
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
-suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]. -/
+suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]
+(not read; unverified). -/
 def IsSuppressedRoot {W : Type*} [Finite W] (D : Digraph W) (ρ : W) : Prop :=
   inDegree D ρ = 0 ∧ outDegree D ρ = 2 ∧ ∃ c, D.Adj ρ c ∧ inDegree D c = 1
 
@@ -101,7 +103,7 @@ below.
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
 multi-rooted, $k$-rooted and rooted networks, stated there for networks whose leaves are labelled by
-a set of at least two taxa)][holtgrefe2025characterizing]. -/
+a set of at least two taxa)][holtgrefe2025characterizing] (not read; unverified). -/
 def IsNetwork {W : Type*} [Finite W] (D : Digraph W) (k : ℕ) : Prop :=
   D.IsAcyclic ∧ (∀ v, inDegree D v ≠ 0 → inDegree D v + outDegree D v ≠ 2) ∧
     (∀ v, inDegree D v = 0 ∨ inDegree D v = 1 ∨
@@ -109,15 +111,17 @@ def IsNetwork {W : Type*} [Finite W] (D : Digraph W) (k : ℕ) : Prop :=
     Nat.card {v // inDegree D v = 0} = k
 
 open Classical in
-/-- The **number of edges between $x$ and $y$** in the semi-deorientation of a finite directed
-graph $D$, counted with multiplicity: $1$ if $D$ has an arc between $x$ and $y$ whose head has
-in-degree $1$ (the semi-deorientation turns it into an edge), and $0$ otherwise, plus the number
-of suppressed roots whose two children are $x$ and $y$, both of in-degree $1$. It is meant for
+/-- The **number of edges between $x$ and $y$** in the semi-deorientation of an acyclic finite
+directed graph $D$, counted with multiplicity: $1$ if $D$ has an arc between $x$ and $y$ whose
+head has in-degree $1$ (the semi-deorientation turns it into an edge), and $0$ otherwise, plus the
+number of suppressed roots whose two children are $x$ and $y$, both of in-degree $1$. It is meant
+for an acyclic $D$ (one with no loop and no two opposite arcs), such as a network, and for
 distinct vertices $x$ and $y$ that are not suppressed roots.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
-suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]. -/
+suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]
+(not read; unverified). -/
 noncomputable def semiDeorientationEdgeCount {W : Type*} [Finite W] (D : Digraph W) (x y : W) :
     ℕ :=
   (if (D.Adj x y ∧ inDegree D y = 1) ∨ (D.Adj y x ∧ inDegree D x = 1) then 1 else 0) +
@@ -125,15 +129,17 @@ noncomputable def semiDeorientationEdgeCount {W : Type*} [Finite W] (D : Digraph
       inDegree D y = 1}
 
 open Classical in
-/-- The **number of arcs from $x$ to $y$** in the semi-deorientation of a finite directed graph
-$D$, counted with multiplicity: $1$ if $(x, y)$ is an arc of $D$ whose head $y$ has in-degree other
-than $1$ (it keeps its direction), and $0$ otherwise, plus the number of suppressed roots whose two
-children are $x$, of in-degree $1$, and $y$, of in-degree other than $1$. It is meant for vertices
-$x$ and $y$ that are not suppressed roots.
+/-- The **number of arcs from $x$ to $y$** in the semi-deorientation of an acyclic finite directed
+graph $D$, counted with multiplicity: $1$ if $(x, y)$ is an arc of $D$ whose head $y$ has in-degree
+other than $1$ (it keeps its direction), and $0$ otherwise, plus the number of suppressed roots
+whose two children are $x$, of in-degree $1$, and $y$, of in-degree other than $1$. It is meant
+for an acyclic $D$, such as a network, and for vertices $x$ and $y$ that are not suppressed
+roots.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
-suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]. -/
+suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]
+(not read; unverified). -/
 noncomputable def semiDeorientationArcCount {W : Type*} [Finite W] (D : Digraph W) (x y : W) :
     ℕ :=
   (if D.Adj x y ∧ inDegree D y ≠ 1 then 1 else 0) +
@@ -149,7 +155,7 @@ at $v$.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definitions of the
-degrees)][holtgrefe2025characterizing]. -/
+degrees)][holtgrefe2025characterizing] (not read; unverified). -/
 noncomputable def degree (v : V) : ℕ :=
   (G.edges.neighborSet v).ncard + inDegree G.arcs v + outDegree G.arcs v
 
@@ -158,7 +164,7 @@ $(u, v)$ or $(v, u)$ joins them.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definitions of
-paths and cycles)][holtgrefe2025characterizing]. -/
+paths and cycles)][holtgrefe2025characterizing] (not read; unverified). -/
 def Adj (u v : V) : Prop :=
   G.edges.Adj u v ∨ G.arcs.Adj u v ∨ G.arcs.Adj v u
 
@@ -167,7 +173,7 @@ or $(u, v)$ is an arc.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definition of a
-semi-directed path)][holtgrefe2025characterizing]. -/
+semi-directed path)][holtgrefe2025characterizing] (not read; unverified). -/
 def SemiAdj (u v : V) : Prop :=
   G.edges.Adj u v ∨ G.arcs.Adj u v
 
@@ -180,7 +186,7 @@ itself.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definition of a
-$\wedge$-path)][holtgrefe2025characterizing]. -/
+$\wedge$-path)][holtgrefe2025characterizing] (not read; unverified). -/
 def IsWedgePath (u v : V) (p : List V) : Prop :=
   p.Nodup ∧ p.head? = some u ∧ p.getLast? = some v ∧
     ∃ i < p.length, (p.take (i + 1)).reverse.IsChain G.SemiAdj ∧ (p.drop i).IsChain G.SemiAdj
@@ -191,7 +197,7 @@ is adjacent to $v_1$.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definition of a
-cycle)][holtgrefe2025characterizing]. -/
+cycle)][holtgrefe2025characterizing] (not read; unverified). -/
 def IsCycle (c : List V) : Prop :=
   3 ≤ c.length ∧ c.Nodup ∧ (c ++ c.take 1).IsChain G.Adj
 
@@ -201,7 +207,7 @@ $p$, with $p \ge 3$), both have an arc into $v_j$. On a cycle such a vertex is a
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.1, the definition of a
-sink of a cycle)][holtgrefe2025characterizing]. -/
+sink of a cycle)][holtgrefe2025characterizing] (not read; unverified). -/
 def HasSink (c : List V) : Prop :=
   ∃ k a r b l, c.rotate k = a :: r :: b :: l ∧ G.arcs.Adj a r ∧ G.arcs.Adj b r
 
@@ -211,22 +217,25 @@ truncated at $0$).
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§4, before Theorem
-3)][holtgrefe2025characterizing]. -/
+3)][holtgrefe2025characterizing] (not read; unverified). -/
 noncomputable def reticulationNumber : ℕ :=
   {p : V × V | G.arcs.Adj p.1 p.2}.ncard - {v | 1 < inDegree G.arcs v}.ncard
 
 open Classical in
-/-- A mixed graph $G$ **is the semi-deorientation** of a finite directed graph $D$, up to renaming
-the vertices: some injective map $f$ sends the vertices of $G$ onto the vertices of $D$ that are
-not suppressed roots, such that the semi-deorientation of $D$ has exactly one edge between $f(x)$
-and $f(y)$ when $\{x, y\}$ is an edge of $G$ and none otherwise, and exactly one arc from $f(x)$
-to $f(y)$ when $(x, y)$ is an arc of $G$ and none otherwise. The semi-deorientation replaces each
-arc of $D$ whose head has in-degree $1$ by an edge and then suppresses the suppressed roots; when
-this gives two links between the same two vertices, it is not a mixed graph, and $G$ is not it.
+/-- A mixed graph $G$ **is the semi-deorientation** of an acyclic finite directed graph $D$, up to
+renaming the vertices: some injective map $f$ sends the vertices of $G$ onto the vertices of $D$
+that are not suppressed roots, such that the semi-deorientation of $D$ has exactly one edge between
+$f(x)$ and $f(y)$ when $\{x, y\}$ is an edge of $G$ and none otherwise, and exactly one arc from
+$f(x)$ to $f(y)$ when $(x, y)$ is an arc of $G$ and none otherwise. The semi-deorientation replaces
+each arc of $D$ whose head has in-degree $1$ by an edge and then suppresses the suppressed roots;
+when this gives two links between the same two vertices, it is not a mixed graph, and $G$ is not
+it. The definition is meant for an acyclic $D$ (one with no loop and no two opposite arcs), such
+as a network (`IsNetwork`), for which the two counts are these numbers of edges and arcs.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
-suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]. -/
+suppressing a vertex and of the semi-deorientation)][holtgrefe2025characterizing]
+(not read; unverified). -/
 def IsSemiDeorientation {W : Type*} [Finite W] (D : Digraph W) : Prop :=
   ∃ f : V → W, Function.Injective f ∧ (∀ w, (∃ x, f x = w) ↔ ¬ IsSuppressedRoot D w) ∧
     (∀ x y, x ≠ y →
@@ -239,7 +248,8 @@ phylogenetic network, on some finite vertex type.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (§2.2, the definitions of
-$k$-semi-directed and semi-directed networks)][holtgrefe2025characterizing]. -/
+$k$-semi-directed and semi-directed networks)][holtgrefe2025characterizing]
+(not read; unverified). -/
 def IsSemiDirected {V : Type u} (G : MixedGraph V) : Prop :=
   ∃ (W : Type u) (_ : Finite W) (D : Digraph W), IsNetwork D 1 ∧ G.IsSemiDeorientation D
 
