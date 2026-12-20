@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/concentration-rhs.md"}], "id": "af_142da9cce5774c99638082cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.concentrationRhs"}}]}

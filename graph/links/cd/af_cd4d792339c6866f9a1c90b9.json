@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion-converse/product-marginal.md"}], "id": "af_cd4d792339c6866f9a1c90b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionConverse.productMarginal"}}]}

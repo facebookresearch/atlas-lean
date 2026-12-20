@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/well-formed-2-6.md"}], "id": "af_65f6bd3c25ac673b2524cb40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TardyTasksWithReleaseTimes.WellFormed"}}]}

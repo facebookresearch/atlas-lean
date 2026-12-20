@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-eval-eq-tsum.md"}], "id": "af_d4a1f99bf63a7a8bedda65d7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FockSpace.fockEval_eq_tsum"}}]}

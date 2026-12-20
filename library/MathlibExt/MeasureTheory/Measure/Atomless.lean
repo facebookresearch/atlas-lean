@@ -25,8 +25,9 @@ namespace MeasureTheory
 # Atomless measures
 
 Basic API for atomless measures: restriction to measurable sets, null singletons
-(`IsAtomless.nullSingletonClass`) and the Sierpinski theorem that every intermediate measure
-value is attained.
+(`IsAtomless.nullSingletonClass`), the Sierpinski theorem that every intermediate measure
+value is attained, and finitely many disjoint subsets of a prescribed measure
+(`isAtomless_exists_disjoint_subsets`).
 -/
 
 /-- **Atomless measure.** A measure $\mu$ on a measurable space is atomless when every
@@ -416,6 +417,55 @@ theorem isAtomless_exists_subset_measure_eq {α : Type*} [MeasurableSpace α]
   · have heq : μ (⋃ n, ((sierpinskiSeq ht n).u)) = t :=
       le_antisymm hμw (not_lt.mp hlt)
     exact ⟨⋃ n, ((sierpinskiSeq ht n).u), hwsub, hwmeas, heq⟩
+
+/-- **Disjoint subsets of prescribed measure.** Let $\mu$ be a finite atomless measure, $s$ a
+measurable set, $k \in \mathbb{N}$ and $t \in [0, \infty]$ with $k t \le \mu(s)$. Then $s$
+contains $k$ pairwise disjoint measurable sets $u_0, \dots, u_{k-1}$, each of measure
+$\mu(u_i) = t$. -/
+theorem isAtomless_exists_disjoint_subsets {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    [IsFiniteMeasure μ] (hA : IsAtomless μ) {t : ENNReal} :
+    ∀ (k : ℕ) {s : Set α}, MeasurableSet s → (k : ENNReal) * t ≤ μ s →
+      ∃ u : Fin k → Set α, (∀ i, u i ⊆ s) ∧ (∀ i, MeasurableSet (u i)) ∧
+        (∀ i, μ (u i) = t) ∧ Pairwise (Function.onFun Disjoint u)
+  | 0, _, _, _ => ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
+      fun i => i.elim0⟩
+  | k + 1, s, hs, hk => by
+    have ht : t ≤ μ s := le_trans (by
+      calc t = 1 * t := (one_mul t).symm
+        _ ≤ ((k + 1 : ℕ) : ENNReal) * t := by gcongr; exact_mod_cast Nat.succ_pos k) hk
+    obtain ⟨v, hvs, hv, hvt⟩ := isAtomless_exists_subset_measure_eq hA hs ht
+    have htop : t ≠ ⊤ := ne_top_of_le_ne_top (measure_ne_top μ s) ht
+    have hk' : (k : ENNReal) * t ≤ μ (s \ v) := by
+      rw [measure_sdiff hvs hv.nullMeasurableSet (measure_ne_top μ v), hvt]
+      refine ENNReal.le_sub_of_add_le_right htop (le_trans (le_of_eq ?_) hk)
+      push_cast
+      ring
+    obtain ⟨u, hus, hum, hut, hud⟩ := isAtomless_exists_disjoint_subsets hA k (hs.diff hv) hk'
+    refine ⟨Fin.cons v u, fun i => ?_, fun i => ?_, fun i => ?_, fun i j hij => ?_⟩
+    · refine Fin.cases ?_ (fun i => ?_) i
+      · simpa using hvs
+      · simpa using (hus i).trans Set.sdiff_subset
+    · refine Fin.cases ?_ (fun i => ?_) i
+      · simpa using hv
+      · simpa using hum i
+    · refine Fin.cases ?_ (fun i => ?_) i
+      · simpa using hvt
+      · simpa using hut i
+    · induction i using Fin.cases with
+      | zero =>
+        induction j using Fin.cases with
+        | zero => exact absurd rfl hij
+        | succ j =>
+          simp only [Function.onFun, Fin.cons_zero, Fin.cons_succ]
+          exact Set.disjoint_left.2 fun x hx hx' => (hus j hx').2 hx
+      | succ i =>
+        induction j using Fin.cases with
+        | zero =>
+          simp only [Function.onFun, Fin.cons_zero, Fin.cons_succ]
+          exact Set.disjoint_left.2 fun x hx hx' => (hus i hx).2 hx'
+        | succ j =>
+          simp only [Function.onFun, Fin.cons_succ]
+          exact hud fun h => hij (by rw [h])
 
 end MeasureTheory
 end

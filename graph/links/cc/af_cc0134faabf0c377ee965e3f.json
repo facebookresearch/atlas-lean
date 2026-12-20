@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/points-functor/points-functor-map-eq-to-hom.md"}], "id": "af_cc0134faabf0c377ee965e3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.HopfAlgebra.pointsFunctor_map_eqToHom"}}]}

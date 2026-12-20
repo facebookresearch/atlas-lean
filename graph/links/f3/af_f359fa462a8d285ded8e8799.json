@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-survival.md"}], "id": "af_f359fa462a8d285ded8e8799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.chiSquareSurvival"}}]}

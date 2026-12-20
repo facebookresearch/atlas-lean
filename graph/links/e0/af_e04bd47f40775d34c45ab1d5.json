@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/re-pred.md"}], "id": "af_e04bd47f40775d34c45ab1d5", "object": [{"location": {"declaration": "Cslib.Decidability.SingleTapeRecognizable.rePred"}}]}

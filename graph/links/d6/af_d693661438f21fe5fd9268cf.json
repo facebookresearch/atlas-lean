@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/count-block-nested-loop-join-of-is-over.md"}], "id": "af_d693661438f21fe5fd9268cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.count_blockNestedLoopJoin_of_isOver"}}]}

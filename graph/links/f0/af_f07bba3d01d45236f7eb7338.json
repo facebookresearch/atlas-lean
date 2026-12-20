@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/count-pmf-eq-neg-binomial-pmf.md"}], "id": "af_f07bba3d01d45236f7eb7338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RegionalMutationBurden.countPMF_eq_negBinomialPMF"}}]}

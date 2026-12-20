@@ -15,9 +15,9 @@ There are $q^2-1$ isomorphism classes in total.
 
 - [The virtual representation for the complementary series](complementary-virtual-class.md)
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
-- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
-- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
-- [Second diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-snd.md)
+- [Borel subgroup of `GL(2)`](../../automorphic-representations/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-fst.md)
+- [Second diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-snd.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)

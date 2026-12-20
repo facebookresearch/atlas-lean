@@ -9,7 +9,7 @@ The same holds for the two-variable guarded fragment with individual constants a
 ## Depends on
 
 - [Two-variable logic and its counting extension](../../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md)
-- [Equivalence relation](../../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Two-variable logic with two equivalence relations](two-variable-logic-with-two-equivalence-relations.md)
 - [Interpolants in two-variable logic with two equivalence relations](fo2-2e-interpolant.md)
@@ -19,7 +19,7 @@ The same holds for the two-variable guarded fragment with individual constants a
 
 ## Proof depends on
 
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Expansion

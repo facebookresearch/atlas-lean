@@ -26,7 +26,7 @@ $$L_C(\theta; y) = \prod_{i=1}^{n} L_C(\theta; y_i), \qquad c\ell(\theta; y) = \
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Probability density function of a random variable](../../distributions/distribution-functions/probability-density-functions/pdf.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/outputs-within-time-of-tm0.md"}], "id": "af_74938d5a7a07c4ad77deaefb", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.outputsWithinTime_ofTM0"}}]}

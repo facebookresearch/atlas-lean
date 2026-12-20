@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/size-of-a-trapezoidal-map.md"}], "id": "af_ecc7a19b0b213594bc0ff69f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.trapezoidalMap_size"}}]}

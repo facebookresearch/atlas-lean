@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/lower-hull-left-of-edges.md"}], "id": "af_5002dec7e04c45bf266b9a22", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.lowerHull_left_of_edges"}}]}
