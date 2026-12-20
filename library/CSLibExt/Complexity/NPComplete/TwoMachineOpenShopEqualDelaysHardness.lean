@@ -25,10 +25,8 @@ import MathlibExt.Computability.TuringMachine.Iteration
 /-!
 # PARTITION reduces to two-machine open shop with equal delays
 
-For weights of total `b`, give each job twice its weight on machine one, zero time on
-machine two and delay `b`. The deadline `2 * b` forces the first-machine operation to lie
-entirely on one side of time `b`. Conversely, a balanced split fills the two windows, and
-all zero-time operations can be placed at the opposite endpoints of the schedule.
+For weights of total `b`, the reduction gives each job twice its weight on machine one,
+zero time on machine two and delay `b`. The makespan bound is `2 * b`.
 
 This construction is derived here. The bit map starts with the PARTITION-to-SUBSET-SUM
 machine, then writes one job per doubled weight, copying the sum into every job.
@@ -76,6 +74,9 @@ private theorem splitAtMidpoint {xs : List ℕ} {b : ℕ} (total : xs.sum = 2 * 
   rw [← List.sum_toFinset a (sub.nodup List.nodup_range)]
   omega
 
+-- The deadline `2 * b` forces the first-machine operation to lie entirely on one side
+-- of time `b`. Conversely, a balanced split fills the two windows, and all zero-time
+-- operations can be placed at the opposite endpoints of the schedule.
 private theorem shop_iff {xs : List ℕ} {b : ℕ} (total : xs.sum = 2 * b) :
     (WellFormed (shopOfLengths xs b) ∧
       TwoMachineOpenShopTwoDelayValuesFeasible (shopOfLengths xs b)) ↔
@@ -137,7 +138,7 @@ private def jobState (pending copied lengths out : List Bool) : List Bool :=
 private def jobPrefix (p : List Bool) :=
   (delimit p ++ [false]).flatMap fun bit => [true, bit]
 
-private def emitStep (s : List Bool) : List Bool :=
+private def emitShopStep (s : List Bool) : List Bool :=
   let p := firstFrame s
   let c := firstFrame (afterFrame s)
   let xs := firstFrame (afterFrame (afterFrame s))
@@ -156,7 +157,7 @@ private theorem polyJobPrefix : IsPolyTime jobPrefix := by
     | cons b x ih => simp only [List.flatMap_cons, scan, ih]
   exact (polyAppend polyDelimit (polyConst [false])).comp widen
 
-private theorem polyEmitStep : IsPolyTime emitStep := by
+private theorem polyEmitShopStep : IsPolyTime emitShopStep := by
   have pc := polyAfterFrame.comp polyFirstFrame
   have pr := polyAfterFrame.comp polyAfterFrame
   have px := pr.comp polyFirstFrame
@@ -170,7 +171,7 @@ private theorem polyEmitStep : IsPolyTime emitStep := by
     (polyPack (polyFirstFrame.comp polyTail) (polyPack (polyAppend pc pb)
       (polyPack px (polyAppend po pb))))
 
-private theorem emitStep_length (s : List Bool) : (emitStep s).length ≤ s.length + 7 := by
+private theorem emitShopStep_length (s : List Bool) : (emitShopStep s).length ≤ s.length + 7 := by
   have hp (p : List Bool) : (jobPrefix p).length = 4 * p.length + 4 := by
     have h := congrArg List.length (delimit_append (delimit p ++ [false]) [])
     simp only [List.append_nil, length_delimit, List.length_append, List.length_cons,
@@ -181,42 +182,42 @@ private theorem emitStep_length (s : List Bool) : (emitStep s).length ≤ s.leng
   have := length_frames (afterFrame s)
   have := length_frames (afterFrame (afterFrame s))
   have := length_frames (firstFrame (afterFrame (afterFrame s)))
-  dsimp only [emitStep]
+  dsimp only [emitShopStep]
   split_ifs <;> simp only [jobState, List.length_append, length_delimit, hp, List.length_tail,
     List.length_cons, List.length_nil] <;> omega
 
 -- Finish a pending suffix, restoring the full template for the next job.
 private theorem copyDelay (p c xs o : List Bool) :
-    emitStep^[p.length] (jobState p c xs o) = jobState [] (c ++ p) xs (o ++ p) := by
+    emitShopStep^[p.length] (jobState p c xs o) = jobState [] (c ++ p) xs (o ++ p) := by
   induction p generalizing c o with
   | nil => simp
   | cons b p ih =>
     rw [List.length_cons, Function.iterate_succ_apply]
-    have h : emitStep (jobState (b :: p) c xs o) = jobState p (c ++ [b]) xs (o ++ [b]) := by
-      simp [emitStep, jobState]
+    have h : emitShopStep (jobState (b :: p) c xs o) = jobState p (c ++ [b]) xs (o ++ [b]) := by
+      simp [emitShopStep, jobState]
     rw [h, ih]
     simp
 
-private theorem emitJobs (b : ℕ) (xs : List ℕ) (o : List Bool) (n : ℕ)
+private theorem emitShopJobs (b : ℕ) (xs : List ℕ) (o : List Bool) (n : ℕ)
     (enough : xs.length * ((delimit (encodeNat b)).length + 1) ≤ n) :
-    emitStep^[n] (jobState [] (delimit (encodeNat b)) (bitEncode xs) o) =
+    emitShopStep^[n] (jobState [] (delimit (encodeNat b)) (bitEncode xs) o) =
       jobState [] (delimit (encodeNat b)) [] (o ++ bitEncode (xs.map fun a => (a, 0, b))) := by
   induction xs generalizing o n with
   | nil =>
-    have h (c : List Bool) : emitStep (jobState [] c [] o) = jobState [] c [] o := by
-      simp [emitStep, jobState]
+    have h (c : List Bool) : emitShopStep (jobState [] c [] o) = jobState [] c [] o := by
+      simp [emitShopStep, jobState]
     simpa only [List.map_nil, show bitEncode ([] : List ℕ) = [] from rfl,
       show bitEncode ([] : List (ℕ × ℕ × ℕ)) = [] from rfl, List.append_nil] using
       Function.iterate_fixed (h (delimit (encodeNat b))) n
   | cons a xs ih =>
     let d := delimit (encodeNat b)
-    have first : emitStep (jobState [] d (bitEncode (a :: xs)) o) =
+    have first : emitShopStep (jobState [] d (bitEncode (a :: xs)) o) =
         jobState d [] (bitEncode xs) (o ++ jobPrefix (encodeNat a)) := by
       have ne : (delimit (encodeNat a) ++ bitEncode xs).isEmpty = false := by
         simp [Cslib.Complexity.Karp.SSVerify.delimit_ne_nil]
       rw [bitEncode_cons]
-      change emitStep (jobState [] d (delimit (encodeNat a) ++ bitEncode xs) o) = _
-      simp only [emitStep, jobState, firstFrame_delimit, afterFrame_delimit, ne,
+      change emitShopStep (jobState [] d (delimit (encodeNat a) ++ bitEncode xs) o) = _
+      simp only [emitShopStep, jobState, firstFrame_delimit, afterFrame_delimit, ne,
         List.isEmpty_nil, ite_true, Bool.false_eq_true, ite_false]
     have frame : jobPrefix (encodeNat a) ++ d = delimit (bitEncode (a, 0, b)) := by
       change _ = delimit (delimit (encodeNat a) ++ ([false] ++ encodeNat b))
@@ -238,7 +239,7 @@ private def initialJobs (y : List Bool) :=
 
 private def jobBits (y : List Bool) :=
   let s := initialJobs y
-  let z := emitStep^[(bitEncode s).length + 1] s
+  let z := emitShopStep^[(bitEncode s).length + 1] s
   afterFrame (afterFrame (afterFrame (afterFrame z)))
 
 private theorem polyJobBits : IsPolyTime jobBits := by
@@ -250,9 +251,9 @@ private theorem polyJobBits : IsPolyTime jobBits := by
   have start : IsPolyTime initialJobs :=
     polyPack (polyConst []) (polyPack (polyFirstFrame.comp polyDelimit)
       (polyPack polyAfterFrame (pad.comp polyDelimit)))
-  have run := polyEmitStep.iterate 21 (fun s => by
+  have run := polyEmitShopStep.iterate 21 (fun s => by
     rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := emitStep_length s
+    have := emitShopStep_length s
     omega)
   exact (start.comp run).comp ((polyAfterFrame.comp polyAfterFrame).comp
     (polyAfterFrame.comp polyAfterFrame))
@@ -280,7 +281,7 @@ private theorem jobBits_spec (xs : List ℕ) (b : ℕ) :
   rw [init] at enough
   change jobBits y = _
   dsimp only [jobBits]
-  rw [init, emitJobs b xs _ _ enough]
+  rw [init, emitShopJobs b xs _ _ enough]
   simp only [jobState, afterFrame_delimit]
 
 private def reframeShop (y : List Bool) : List Bool :=
