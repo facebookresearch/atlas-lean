@@ -23,10 +23,11 @@ import Mathlib.Tactic.Ring
 # An exact profile of next-bit prediction advantages
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, pp. 227–228.
-Vadhan proves equivalence up to loss in advantage for computationally bounded tests. The exact
-unrestricted predictor identities on a finite distribution are established here without
-circuit-size or efficiency claims. The test characterization of statistical distance is from §6.1,
-Definition 6.2 and Lemma 6.3(7), p. 169 (not read; unverified). -/
+Vadhan proves equivalence up to loss in advantage for computationally bounded tests. The
+unrestricted optimal next-bit predictor is the case of §6.4, Problem 6.7(1), p. 206, with the
+prefix as input and the next bit as target; no circuit-size or efficiency claims are made. The
+test characterization of statistical distance is from §6.1, Definition 6.2 and Lemma 6.3(7),
+p. 169 (not read; unverified). -/
 
 public section
 
@@ -145,8 +146,9 @@ probability one half plus the coordinate imbalance. No deterministic prefix rule
 more often. The statement uses joint masses rather than conditional probabilities on null sets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Definition 7.15 and Proposition 7.16, p. 227;
-the source bounds success for efficient predictors. The attained unrestricted optimum for each
-coordinate is proved here. -/
+the source bounds success for efficient predictors. The unrestricted optimum is the case of
+§6.4, Problem 6.7(1), p. 206, on the best deterministic predictor of one random variable from
+another, with the length-$i$ prefix as input and the next bit as target. -/
 theorem optimal {n : ℕ} (p : (Fin n → Bool) → ℝ) (hn : ∑ w, p w = 1) {i : ℕ} (hi : i < n) :
     accept p (hit i (best p)) = 1 / 2 + advantage p i ∧
       ∀ P, accept p (hit i P) ≤ accept p (hit i (best p)) := by
