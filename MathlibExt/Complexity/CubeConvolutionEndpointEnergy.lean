@@ -19,17 +19,21 @@ open Finset
 open scoped BigOperators
 
 /-- **The sharp squared one-to-two convolution bound is the energy of the cube kernel.**
-For every signed input, output energy is at most the kernel energy times the squared mean
-absolute input size. A point density attains this bound.
-For every mean-one input the energy difference
-is half its pair-weighted squared translation difference. For densities this averages over
-two independent shifts drawn from the input law.
+Let $h$ be a real function on the cube, with convolution
+$(f*h)(x)=\mathbb E_y\,f(y)h(xy)$ and uniform averages throughout. For every real $C$, the
+bound $\mathbb E_x(f*h)(x)^2\le C\,(\mathbb E_x|f(x)|)^2$ holds for every real $f$ exactly when
+$\mathbb E_x h(x)^2\le C$; so no smaller constant than the kernel energy works. For every real
+$p$ with $\mathbb E_y\,p(y)=1$,
+$$\mathbb E\,h^2-\mathbb E\,(p*h)^2
+  =\tfrac12\,\mathbb E_x\mathbb E_y\mathbb E_z\,p(y)p(z)\big(h(xy)-h(xz)\big)^2.$$
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 1.26, p. 30, identifies convolution of independent cube
-densities, and Proposition 1.25 on that page expresses convolution through translation. The
-sharp signed one-to-two bound, its attainment by a point density and the exact two-translate
-energy difference for mean-one signed inputs (a deficit for densities) are proved here. -/
+May 2021 arXiv edition, Proposition 1.25, p. 30, expresses convolution through translation.
+The upper bound is the case $p=1$, $q=r=2$ of Young's convolution inequality (W. H. Young,
+*On the multiplication of successions of Fourier constants*, Proc. Roy. Soc. A 87 (1912))
+(not read; unverified) for the group $\{-1,1\}^n$ with its uniform probability measure. The
+sharpness of the constant and the exact two-translate energy identity for mean-one inputs are
+proved here. -/
 theorem cube_convolution_endpoint_energy {n : ℕ} (h : BoolCube n → ℝ) :
     let E := fun f : BoolCube n → ℝ => 𝔼 x,f x^2
     let N := fun f : BoolCube n → ℝ => 𝔼 x,|f x|
