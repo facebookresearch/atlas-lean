@@ -25,6 +25,17 @@ The assignment $A\mapsto B_A$ is a bijection onto the finite Blaschke products $
 - [The Poisson kernel has average one](../../../potential-theory/poisson-integral-formula-on-a-disc/circle-average-poisson-kernel.md)
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page defining finite Blaschke products of degree $N$ (a special case of [Blaschke products](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md));
+- a page computing the Schwarz integral of the indicator of an arc in closed form by the principal logarithm;
+- a page stating that a function holomorphic on the disk, continuous on the closed disk and of modulus one on the circle, with finitely many zeros in the disk, is a finite Blaschke product;
+- a page stating that the boundary argument of a finite Blaschke product of degree $N$ is strictly increasing and increases by $2\pi N$ around the circle;
+- a page stating that a nonconstant complex polynomial has a root (the fundamental theorem of algebra);
+- [the maximum modulus principle](../../cauchy-theory/maximum-modulus-principle.md), for the Blaschke form.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.19, (3.92)–(3.93), printed p. 120, for the disk Herglotz integral and its normalization at zero. The main result is derived here.
