@@ -4,7 +4,7 @@ For a diagram $F$ of topological spaces indexed by a category $J$, with spaces t
 
 ## Idea
 
-Limits of spaces are computed on underlying sets and given the coarsest topology making the projections continuous; products and pullbacks are the familiar product topology and subspace of pairs.
+Limits of spaces are computed on underlying sets and given the coarsest topology making the projections continuous; products and pullbacks are the familiar product topology and subspace of pairs. Dually, colimits are computed on underlying sets and given the finest topology making the coprojections continuous.
 
 ## Statements
 
@@ -15,3 +15,4 @@ Limits of spaces are computed on underlying sets and given the coarsest topology
 - [The categorical product of spaces is homeomorphic to their product with the product topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Limits/Products.lean#L53 "TopCat.piIsoPi")
 - [The pullback of two maps is the subspace of pairs with equal images](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Limits/Pullbacks.lean#L81 "TopCat.pullbackIsoProdSubtype")
 - [The monoidal product of spaces acts on maps componentwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Monoidal.lean#L34 "TopCat.tensor_apply")
+- [The topology of a colimit of spaces is the finest one making every coprojection continuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Limits/Basic.lean#L245 "TopCat.coinduced_of_isColimit")
