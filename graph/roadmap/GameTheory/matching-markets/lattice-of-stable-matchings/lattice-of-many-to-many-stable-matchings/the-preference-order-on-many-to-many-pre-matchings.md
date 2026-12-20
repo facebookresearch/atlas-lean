@@ -18,4 +18,4 @@ None: a definition has no proof.
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 3 (p. 239, weak versions of preference relations), Section 9.2, Definition 9.3 and Remark 9.5 (p. 251). <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 3 (p. 239, weak versions of preference relations), Section 9.2, Definition 9.3 and Remark 9.5 (p. 251) (not read; unverified).

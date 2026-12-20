@@ -21,6 +21,6 @@ The problem was posed by Šoltés (1991), as restated in Bok, Jedličková and M
 
 ## Sources
 
-- Ľ. Šoltés, [*Transmission in graphs: A bound and vertex removing*](https://dml.cz/handle/10338.dmlcz/132387), *Mathematica Slovaca* **41** (1991), 11–16, as restated in Bok, Jedličková and Maxová (2019), Problem 1.
+- Ľ. Šoltés, *Transmission in graphs: A bound and vertex removing*, *Mathematica Slovaca* **41** (1991), 11–16 (not read; unverified), as restated in Bok, Jedličková and Maxová (2019), Problem 1.
 - J. Bok, N. Jedličková, J. Maxová, [*On relaxed Šoltés's problem*](http://www.iam.fmph.uniba.sk/amuc/ojs/index.php/amuc/article/download/1173/683/), *Acta Mathematica Universitatis Comenianae* **88** (2019), no. 3, 475–480: Problem 1, p. 476.
 - A. A. Dobrynin, [*An infinite family of graphs with Šoltés fraction uniformly above one half*](https://arxiv.org/abs/2611.01808v1), arXiv:2611.01808v1 (a preprint), Introduction, p. 1 (November 1, 2026), for the history and status of the question.

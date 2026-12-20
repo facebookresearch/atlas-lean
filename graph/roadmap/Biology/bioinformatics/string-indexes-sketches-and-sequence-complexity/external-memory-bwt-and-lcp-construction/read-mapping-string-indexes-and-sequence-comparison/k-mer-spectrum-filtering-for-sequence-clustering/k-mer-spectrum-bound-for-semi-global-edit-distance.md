@@ -18,4 +18,4 @@
 
 ## Sources
 
-- M. Ghodsi, B. Liu, M. Pop, "DNACLUST: accurate and efficient clustering of phylogenetic marker genes", BMC Bioinformatics 12:271 (2011), Results, section "Algorithm", subsection "Word-based Filter": the $k$-mer spectrum, $\mathrm{pos}$ and $\mathrm{neg}$, the count $n - k + 1$, Observations 1 and 2, Lemma 1 and the filter stated after it (there with the roles of $q$ and $s$ exchanged); Additional file 1, part 2, "Proof of the word-based filter lemmas": the proofs of Observation 1 and Lemma 1, <https://doi.org/10.1186/1471-2105-12-271>, PMCID PMC3213679.
+- M. Ghodsi, B. Liu, M. Pop, "DNACLUST: accurate and efficient clustering of phylogenetic marker genes", BMC Bioinformatics 12:271 (2011), Results, section "Algorithm", subsection "Word-based Filter": the $k$-mer spectrum, $\mathrm{pos}$ and $\mathrm{neg}$, the count $n - k + 1$, Observations 1 and 2, Lemma 1 and the filter stated after it (there with the roles of $q$ and $s$ exchanged); Additional file 1, part 2, "Proof of the word-based filter lemmas": the proofs of Observation 1 and Lemma 1, <https://doi.org/10.1186/1471-2105-12-271>, PMCID PMC3213679 (not read; unverified).

@@ -20,7 +20,7 @@ that fails the lineage-compatibility test, so its ordered waiting-time weight va
 
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
-7, 7 (2012), Theorem 1 (root-boundary sum).
+7, 7 (2012), Theorem 1 (root-boundary sum) (not read; unverified).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 

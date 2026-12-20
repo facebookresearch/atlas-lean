@@ -22,7 +22,7 @@ homeomorphism of the space onto itself.
 - B. Konev, R. Kontchakov, F. Wolter and M. Zakharyaschev, *On dynamic topological and metric
   logics*, Studia Logica 84 (2006), 129–160,
   [doi:10.1007/s11225-006-9005-x](https://doi.org/10.1007/s11225-006-9005-x), §2, p. 3 of the
-  version submitted on 10 February 2005.
+  version submitted on 10 February 2005 (not read; unverified).
 - D. Gabelaia, A. Kurucz, F. Wolter and M. Zakharyaschev, *Non-primitive recursive decidability
   of products of modal logics with expanding domains*, Ann. Pure Appl. Logic 142 (2006), 245–268,
   [doi:10.1016/j.apal.2006.01.001](https://doi.org/10.1016/j.apal.2006.01.001), §4, p. 24 of the
@@ -47,7 +47,7 @@ decidability of products of modal logics with expanding domains*, Ann. Pure Appl
 (2006), 245–268, doi:10.1016/j.apal.2006.01.001, §4, p. 24 of the revised preprint of 19 November
 2005: a topological space with a continuous function on it. B. Konev, R. Kontchakov, F. Wolter and
 M. Zakharyaschev, *On dynamic topological and metric logics*, Studia Logica 84 (2006), 129–160,
-doi:10.1007/s11225-006-9005-x, §2, p. 3 of the version submitted on 10 February 2005, footnote 1:
+doi:10.1007/s11225-006-9005-x, §2, p. 3 of the version submitted on 10 February 2005, footnote 1 (not read; unverified):
 "In a more general setting, f can be a continuous mapping." -/
 structure DynamicTopologicalStructure (T : Type u) where
   /-- The topology `𝔗` on `T`. -/
@@ -67,7 +67,7 @@ topology `𝔗`.
 
 Source: B. Konev, R. Kontchakov, F. Wolter and M. Zakharyaschev, *On dynamic topological and
 metric logics*, Studia Logica 84 (2006), 129–160, doi:10.1007/s11225-006-9005-x, §2, p. 3 of the
-version submitted on 10 February 2005: a pair of a topology and a homeomorphism, "a bijective
+version submitted on 10 February 2005 (not read; unverified): a pair of a topology and a homeomorphism, "a bijective
 continuous and open mapping". -/
 def HasHomeomorphism (F : DynamicTopologicalStructure T) : Prop :=
   letI := F.topology

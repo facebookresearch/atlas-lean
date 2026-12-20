@@ -56,4 +56,4 @@ and Figure 1B place in the global fit on the full alignment.
 - R. S. Sealfon, M. F. Lin, I. Jungreis, M. Y. Wolf, M. Kellis, P. C. Sabeti, "FRESCo: finding
   regions of excess synonymous constraint in diverse viruses", Genome Biology 16 (2015) 38,
   <https://doi.org/10.1186/s13059-015-0603-7> (PMC4376164): Results, Figures 1B and 2C,
-  Materials and methods, and Additional file 8 (description of the codon model).
+  Materials and methods, and Additional file 8 (description of the codon model) (not read; unverified).

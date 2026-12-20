@@ -40,4 +40,4 @@ So $\nu \in \mathcal E(P)$, and the join of $\nu_1, \nu_2$ in $\mathcal E(P)$ is
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.1, Remark 9.1 (p. 250), Section 9.2, Remark 9.5 (p. 251), Section 9.4.2, Theorem 9.11, and Section 14.3, Lemma 14.4 and the proof of Theorem 9.11. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.1, Remark 9.1 (p. 250), Section 9.2, Remark 9.5 (p. 251), Section 9.4.2, Theorem 9.11, and Section 14.3, Lemma 14.4 and the proof of Theorem 9.11 (not read; unverified).

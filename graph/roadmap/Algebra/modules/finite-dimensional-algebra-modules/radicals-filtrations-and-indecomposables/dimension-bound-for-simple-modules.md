@@ -17,4 +17,4 @@ $$
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Corollary 3.5.5, pp. 50–51. (not read; unverified)
+Source: P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.5, Corollary 3.5.5, pp. 50–51. (not read; unverified)
