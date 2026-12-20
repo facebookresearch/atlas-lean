@@ -121,12 +121,15 @@ private lemma liftRoot (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) (x : ZMod p) (hx 
 
 open scoped Classical in
 /-- **$(X^2-2)(X^2-3)(X^2-6)$ has a root modulo every prime, but none over the rationals.**
-Away from 2 and 3 the exact root count is six or two and every residue root lifts. At 2 and 3
-there is no root even over the corresponding local field.
+Write $f = (X^2-2)(X^2-3)(X^2-6)$. Then $f$ has no rational root, and $f$ has a root modulo every
+prime $p$. For each prime $p \ge 5$, $f$ has exactly six roots modulo $p$ if both 2 and 3 are
+squares modulo $p$, and exactly two otherwise; every such root is simple (the derivative of $f$
+does not vanish at it) and is the reduction of a root of $f$ in $\mathbb Z_p$. Finally, $f$ has
+no root modulo 8, no root modulo 27, no root in $\mathbb Q_2$ and no root in $\mathbb Q_3$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
-v3.08, Remark 8.40(d), p. 150. The root counts, lifts and the obstructions modulo 8 and 27
-are derived here. -/
+v3.08, Remark 8.40(d), p. 150. The root counts, simplicity, lifts and the obstructions modulo 8
+and 27 are derived here. -/
 public theorem three_quadratics_prime_roots_and_local_exceptions :
     let F := fun {R : Type} [CommRing R] (x : R) => (x^2-2)*(x^2-3)*(x^2-6)
     (∀ x : ℚ, F x≠0) ∧ (∀ (p : ℕ) [Fact p.Prime], ∃ x : ZMod p, F x=0) ∧
