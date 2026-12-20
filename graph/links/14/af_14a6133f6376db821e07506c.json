@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-integration/cold-utility.md"}], "id": "af_14a6133f6376db821e07506c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.HeatIntegration.HeatCascade.coldUtility"}}]}

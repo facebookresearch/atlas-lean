@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/elliptic-billiards-and-poncelet-orbits/r.md"}], "id": "af_9fedcb6de2063fb91fc1a1bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EllipticBilliardPonceletShared.PonceletOrbit.r"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/affine-critical-function-maps/local-zero-map.md"}], "id": "af_64ad7df279a197d4506e22b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineCriticalFunctionMaps.localZeroMap"}}]}

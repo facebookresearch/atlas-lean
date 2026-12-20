@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/inf-le-zero-of-sum-smul-eq-zero.md"}], "id": "af_532738f96ed1df38102b081c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.inf'_le_zero_of_sum_smul_eq_zero"}}]}

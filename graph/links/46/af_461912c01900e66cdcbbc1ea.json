@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/module/right-inner-mem-part.md"}], "id": "af_461912c01900e66cdcbbc1ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.rightInner_mem_part"}}]}

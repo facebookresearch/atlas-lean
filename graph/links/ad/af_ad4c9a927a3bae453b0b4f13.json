@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/frame-map.md"}], "id": "af_ad4c9a927a3bae453b0b4f13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.FramePreservingFunctorModels.FrameMap"}}]}

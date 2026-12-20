@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/subject-reduction-for-endpoint-typing/part-05/sends-to.md"}], "id": "af_e4937c01aebd2d603569d97e", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.CommunicationHeads.sendsTo"}}]}

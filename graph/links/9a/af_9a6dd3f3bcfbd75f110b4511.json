@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/torus-rounding.md"}], "id": "af_9a6dd3f3bcfbd75f110b4511", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.TorusRounding"}}]}

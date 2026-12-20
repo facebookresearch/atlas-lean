@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/comul-k.md"}], "id": "af_3f15d664e518e43cfcd6e1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.HopfKerHopf.comulK"}}]}

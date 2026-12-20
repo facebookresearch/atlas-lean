@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-machines-and-equivalence/cbv.md"}], "id": "af_95542d390a1de7048ff177b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Stlc.StrategyAgreement.CBV"}}]}

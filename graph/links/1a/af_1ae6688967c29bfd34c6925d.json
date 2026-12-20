@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/threshold-functions-and-chow-parameters/eq-of-chow-parameters.md"}], "id": "af_1ae6688967c29bfd34c6925d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.eq_of_chow_parameters"}}]}

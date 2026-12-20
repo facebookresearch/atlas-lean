@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/trace-of-pairing.md"}], "id": "af_6049355e2da3de88a146e7ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SymmetricTrace.traceOfPairing"}}]}

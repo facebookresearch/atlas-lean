@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/eval-polynomial.md"}], "id": "af_8636df66630fd15a410fc8c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DepthFourCircuit.eval_polynomial"}}]}

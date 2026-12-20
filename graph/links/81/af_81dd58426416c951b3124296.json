@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-tape-automata/separating-automaton.md"}], "id": "af_81dd58426416c951b3124296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeInfiniteWordsWanted.separatingAutomaton"}}]}

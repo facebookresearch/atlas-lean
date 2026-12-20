@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/annihilation-of-koszul-homology/wedge-left-apply-multi.md"}], "id": "af_3d02a46fc37df5aa8ce01cb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.wedgeLeft_apply_ιMulti"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/subtraction-game/is-p-game-iff.md"}], "id": "af_e9abd5e46d38d23434d41d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.SubtractionGame.isP_game_iff"}}]}

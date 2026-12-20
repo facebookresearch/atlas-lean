@@ -1,31 +1,31 @@
 # The cuspidal divisor $(0) - (\infty)$ has finite order
 
 Let $N \ge 1$ and let $J_0(N)$ be the Jacobian of the
-[modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
+[modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
 $\mathbb{Q}$, with its cusps $0$ and $\infty$, both rational over $\mathbb{Q}$. Then the divisor class of $(0) - (\infty)$
 is a point of finite order of $J_0(N)(\mathbb{Q})$. Moreover the Fricke involution $w_N$ sends the cusp $\infty$ to
 the cusp $0$.
 
-The finite order follows from [the Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md):
+The finite order follows from [the Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md):
 Cremona describes $J_0(N)(\mathbb{C})$ as $\mathbb{C}^g$ modulo the lattice of periods of a basis of $S_2(\Gamma_0(N))$
 over the integral homology, and the Manin–Drinfeld theorem puts the symbol $\{0, \infty\}$ in the rational homology,
 so that a multiple of it is a period. Under the
-[Abel–Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md),
+[Abel–Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md),
 the divisor $(0) - (\infty)$ goes to the vector of integrals of that basis from $\infty$ to $0$, the periods of
 $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sends $\infty$ to $0$.
 
 ## Depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
 
 ## Proof depends on
 
-- [The Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md), for $\{0, \infty\}$ in the rational homology
-- [Modular symbols on $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-symbols-on-x0-n.md), for the symbol $\{\infty, 0\}$ and its periods
-- [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
-- [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
+- [The Manin–Drinfeld theorem for $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/manin-drinfeld-theorem-for-x0-n.md), for $\{0, \infty\}$ in the rational homology
+- [Modular symbols on $X_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-symbols-on-x0-n.md), for the symbol $\{\infty, 0\}$ and its periods
+- [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
+- [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for $S_2(\Gamma_0(N))$ as the space of holomorphic $1$-forms on $J_0(N)$
-- [Coe fricke GL smul](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/coe-fricke-gl-smul.md), for $w_N$ acting by $z \mapsto -1/(Nz)$
+- [Coe fricke GL smul](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/coe-fricke-gl-smul.md), for $w_N$ acting by $z \mapsto -1/(Nz)$
 
 The rest of its proof is that of the sources below.
 
@@ -39,7 +39,7 @@ The rest of its proof is that of the sources below.
   $J_0(N)$ is an isogeny, that is, has finite kernel, which then contains the class of $(0) - (\infty)$. Its action on the
   cotangent space of $J_0(N)$ at the origin, the space $S_2(\Gamma_0(N))$ of differentials $f(z)\,dz$, has the
   eigenvalues $\lambda - (p + 1)$ for the eigenvalues $\lambda$ of $T_p$, which are nonzero as
-  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
+  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
   (Eichler–Shimura with the Hasse–Weil bound); an endomorphism of an abelian variety that is invertible on the
   tangent space has finite kernel (worked out here; Darmon uses $T_p - (p + 1)$ in this way in the proof of Theorem 2.20,
   p. 24, citing Manin);
