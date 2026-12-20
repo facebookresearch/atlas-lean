@@ -353,7 +353,7 @@ private lemma cumulative_from_bridge {E C : Type*} [Fintype E] [DecidableEq E] [
     N n e = N 0 e + (∑ j ∈ Finset.range n, dt * ∑ c, linkInflow (q j) c e)
       - ∑ j ∈ Finset.range n, dt * ∑ c, linkOutflow (q j) c e :=
   FluidDynamics.Traffic.CumulativeInventory.cumulative_link_inventory (fun j => N j e) (fun j => ∑ c, linkInflow (q j) c e)
-    (fun j => ∑ c, linkOutflow (q j) c e) dt hdt
+    (fun j => ∑ c, linkOutflow (q j) c e) dt
     (fun j => by rw [hstep j, incidenceMatrix_mulVec_turningFlow]) n
 
 /-! ## Routes (T6). -/

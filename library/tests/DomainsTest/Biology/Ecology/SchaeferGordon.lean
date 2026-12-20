@@ -17,17 +17,17 @@ open Domains.Biology.Ecology.SchaeferGordon
 
 -- Schaefer MSY with `k₁ = 2`, `L = 10`: max catch is `2 * 10^2 / 4 = 50`, attained uniquely at `5`.
 example (P : ℝ) : naturalIncrease 2 10 P ≤ 50 := by
-  have h := (naturalIncrease_le 2 10 (by norm_num) (by norm_num) P).1
+  have h := (naturalIncrease_le 2 10 (by norm_num) P).1
   norm_num at h
   exact h
 
 example : naturalIncrease 2 10 5 = 50 := by
-  have h := (naturalIncrease_le 2 10 (by norm_num) (by norm_num) 5).2
+  have h := (naturalIncrease_le 2 10 (by norm_num) 5).2
   norm_num at h
   exact h
 
 example : naturalIncrease 2 10 0 < 50 := by
-  have h := naturalIncrease_le 2 10 (by norm_num) (by norm_num) 0
+  have h := naturalIncrease_le 2 10 (by norm_num) 0
   have hne : naturalIncrease 2 10 0 ≠ 2 * 10 ^ 2 / 4 := by
     intro heq
     have h0 : (0 : ℝ) = 10 / 2 := h.2.mp heq

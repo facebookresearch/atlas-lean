@@ -90,17 +90,18 @@ theorem exists_isMinOn_targetSlice {ι : Type*} [Fintype ι]
 /-- Covariance form: for square-integrable returns `R` under a probability measure `μ`, with
 expectations `μv i = ∫ ω, R i ω ∂μ`, a nonempty long-only target slice attains the
 minimum of the covariance quadratic form. The matrix is spelled with
-Mathlib `covariance`, entrywise the native `covMatrix`. -/
+Mathlib `covariance`, entrywise the native `covMatrix`. Square integrability (`_hR`) is retained
+with a leading underscore so expectations and covariances are mathematically well defined, though
+Mathlib's totalized Bochner integral lets the compactness proof avoid using `_hR`. -/
 theorem exists_isMinOn_targetSlice_covariance {ι : Type*} [Fintype ι]
     {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
     [MeasureTheory.IsProbabilityMeasure μ] (R : ι → Ω → ℝ)
-    (hR : ∀ i, MeasureTheory.MemLp (R i) 2 μ) (m : ℝ)
+    (_hR : ∀ i, MeasureTheory.MemLp (R i) 2 μ) (m : ℝ)
     (hW : (targetSlice (fun i => ∫ ω, R i ω ∂μ) m).Nonempty) :
     ∃ w ∈ targetSlice (fun i => ∫ ω, R i ω ∂μ) m,
       IsMinOn (fun w => w ⬝ᵥ ((Matrix.of fun i j =>
         ProbabilityTheory.covariance (R i) (R j) μ) *ᵥ w))
         (targetSlice (fun i => ∫ ω, R i ω ∂μ) m) w := by
-  have _ := hR
   exact exists_isMinOn_targetSlice _ _ _ hW
 
 /-- Covariance-matrix form naming the native `covMatrix`: for square-integrable returns
