@@ -19,6 +19,8 @@ Projective means that module maps out of $R/I$ lift across surjective $R$-linear
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md), applied to complementary submodules of the regular module $R$.
 - [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness of the quotient as an $R$-module.
+- [Projectivity via a section of the canonical free cover](../../../../Algebra/modules/finite-presentations-of-modules/projective-modules-and-the-canonical-free-cover.md), for projectivity of $R/I$ in condition 1.
+- [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent $e$ in condition 4.
 
 ## Proof depends on
 
@@ -34,10 +36,10 @@ Supply the splitting, flatness and complementary-idempotent results used in the 
 
 ## Related results
 
-- [A finitely generated idempotent ideal has flat quotient](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/finite-idempotent-ideal.md), for the implication from finite generation and $I^2=I$ to flatness.
-- [A pure ideal equals its square](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/square-of-a-pure-ideal.md), for the converse implication to $I^2=I$ without a finiteness assumption.
-- [Idempotent generators of finitely generated ideals](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md)
-- [Ideal tests for absolute flatness](https://github.com/facebookresearch/atlas-lean/blob/68fa94c6e4b9d73563eaddc9a0f41ea6781609bb/graph/roadmap/RingTheory/commutative-rings/absolutely-flat-commutative-rings/ideal-tests.md), for a criterion testing all finitely generated ideals of the ring rather than one quotient.
+- [A finitely generated idempotent ideal has flat quotient](../finite-idempotent-ideal.md), for the implication from finite generation and $I^2=I$ to flatness.
+- [A pure ideal equals its square](../square-of-a-pure-ideal.md), for the converse implication to $I^2=I$ without a finiteness assumption.
+- [Idempotent generators of finitely generated ideals](../idempotent-generator.md)
+- [Ideal tests for absolute flatness](../../absolutely-flat-commutative-rings/ideal-tests.md), for a criterion testing all finitely generated ideals of the ring rather than one quotient.
 
 ## Sources
 

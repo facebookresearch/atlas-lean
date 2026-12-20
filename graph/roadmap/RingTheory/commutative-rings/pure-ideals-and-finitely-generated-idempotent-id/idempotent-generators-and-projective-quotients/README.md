@@ -7,9 +7,9 @@ Let $I$ be an ideal of a commutative ring $R$ with identity. If $I$ is finitely 
 
 ## Related results
 
-- [Idempotent generators of finitely generated ideals](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md)
-- [A finitely generated idempotent ideal has flat quotient](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/finite-idempotent-ideal.md)
-- [Ideal tests for absolute flatness](https://github.com/facebookresearch/atlas-lean/blob/68fa94c6e4b9d73563eaddc9a0f41ea6781609bb/graph/roadmap/RingTheory/commutative-rings/absolutely-flat-commutative-rings/ideal-tests.md)
+- [Idempotent generators of finitely generated ideals](../idempotent-generator.md)
+- [A finitely generated idempotent ideal has flat quotient](../finite-idempotent-ideal.md)
+- [Ideal tests for absolute flatness](../../absolutely-flat-commutative-rings/ideal-tests.md)
 
 ## Sources
 

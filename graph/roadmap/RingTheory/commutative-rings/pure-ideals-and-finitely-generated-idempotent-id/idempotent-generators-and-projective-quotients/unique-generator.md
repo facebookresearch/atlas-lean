@@ -11,11 +11,11 @@ The uniqueness concerns idempotent generators, not all generators of the princip
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md), for the principal ideal of multiples of one element.
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to $I$ as an $R$-module.
+- [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent generator $e$.
 
 ## Proof depends on
 
 - [Cayley–Hamilton with coefficients in powers of an ideal](../../../modules/nakayama-and-finite-modules/ideal-controlled-annihilating-polynomial.md), the determinant argument underlying (10.3), applied to the identity map on $I$ with $I=I^2$.
-- [Ideal of a ring](../../ideal.md), for the divisibilities obtained when two principal ideals coincide.
 
 ## Expansion
 
@@ -23,9 +23,8 @@ Supply the determinant-trick consequence (10.3) and the equality test for idempo
 
 ## Related results
 
-- [Idempotent generators of finitely generated ideals](https://github.com/facebookresearch/atlas-lean/blob/dd859d061fc01e5e9f568411f0b8a458bd32642a/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md), for existence of an idempotent generator, without the uniqueness assertion.
-- [Idempotent element for a multiplication](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotent-element.md)
-- [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md), for a different uniqueness statement using the prime spectrum.
+- [Idempotent generators of finitely generated ideals](../idempotent-generator.md), for existence of an idempotent generator, without the uniqueness assertion.
+- [Idempotents and clopen subsets of the prime spectrum](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md), for a different uniqueness statement using the prime spectrum.
 
 ## Sources
 
