@@ -17,7 +17,7 @@ where a circuit $C$ on $n^2$ input variables ($n \ge 1$) is tested for computing
 ## Depends on
 
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
-- [Permanent of a square matrix](matrix-permanent.md)
+- [Permanent of a square matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-permanents/the-unsigned-permutation-sum.md)
 - [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
