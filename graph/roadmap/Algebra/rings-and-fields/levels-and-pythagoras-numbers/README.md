@@ -24,6 +24,10 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [Level is unchanged in four one-variable constructions](one-variable-level.md)
 - [The Pythagoras number after adjoining one rational variable](rational-functions.md)
 - [The Pythagoras number of a one-variable Laurent series field](laurent-series.md)
+- [The polynomial ring has the level of its coefficient field](polynomial-level-at-zero.md) — evaluate at zero to recover the level of the coefficient field.
+- [A rational function representation of minus one descends to constants](rational-minus-one-descent.md) — recover a representation over the coefficient field with the same number of squares.
+- [The power series ring has the level of its coefficient field](power-series-level-at-zero.md) — take constant coefficients of a sum-of-squares representation.
+- [The power series ring is the Laurent series valuation ring](power-series-valuation-ring.md) — use the least exponent to decide whether a Laurent series or its inverse is a power series.
 
 ## Related results
 
