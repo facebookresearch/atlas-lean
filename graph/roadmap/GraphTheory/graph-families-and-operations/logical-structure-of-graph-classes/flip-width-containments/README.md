@@ -22,6 +22,14 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 An uncontraction sequence controls each finite radius, not a single width at infinite radius. On ordinary graphs the implication is one-way. Adding a total order changes the game and gives a converse for the ordered structure.
 
 - [Twin-width via red graphs](twin-width.md)
+- [Shatter function of a graph](graph-shatter-function.md)
+- [Power-set bound for the shatter function](graph-shatter-function-powerset-bound.md)
+- [Red balls and neighborhood classes of an uncontraction sequence](twin-width-red-ball-notation.md)
+- [Red balls across one split](twin-width-red-balls-across-split.md)
+- [Neighborhood types around red balls](twin-width-neighborhood-types.md)
+- [Size of the flipper partition](twin-width-flipper-partition-size.md)
+- [Preservation of the runner's red-ball invariant](twin-width-runner-red-ball-invariant.md)
+- [Flip-width bound in terms of the shatter function](twin-width-flip-width-shatter-bound.md)
 - [Bounded twin-width implies bounded flip-width](bounded-twin-width-implies-bounded-flip-width.md)
 - [The converse for ordered graphs](ordered-graph-characterization.md)
 
