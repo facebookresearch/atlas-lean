@@ -34,6 +34,18 @@ Thus the quadratic real interpolation norm of $x$, the square root of the left s
 - [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [Hausdorff moment determinacy on [0, 1]](../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the real interpolation $K$-method for a compatible couple of Banach spaces, with the quadratic cost $K_2$ as a variant (no such page yet);
+- the unique minimizer of the quadratic decomposition cost: for $t>0$ the infimum defining $K_2(t,x)^2$ is attained exactly at $(I+t^2B^2)^{-1}x$ (no page yet);
+- the scalar integral $\int_0^\infty u^{1-2\theta}(1+u^2)^{-1}\,du=\pi/(2\sin(\pi\theta))$ for $0<\theta<1$ (Teschl, Problem 3.36, printed p. 129, with exponent $2\theta$);
+- the recovery of the inverse moments of a finite measure on $[1,\infty)$ from the values $\int t_j^2\lambda^2/(1+t_j^2\lambda^2)\,d\mu$ along a sequence $t_j\to\infty$ (no page yet);
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md);
+- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md);
+- [Hausdorff moment determinacy on [0, 1]](../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=116), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.2, (3.29)–(3.30), printed p. 104, for the domains and squared norms of spectral multipliers, which define $D(B^\theta)$ and $\|B^\theta x\|$. The main result is derived here.
