@@ -35,9 +35,9 @@ partial preimage one bit at a time while some extension of it is still a preimag
 question decided in polynomial time when `P = NP`.
 
 Source: O. Goldreich, Foundations of Cryptography, Vol. 1, Cambridge University Press, 2001,
-Section 2.2, and R. Impagliazzo, "A personal view of average-case complexity", Proceedings of the
-Tenth Annual Structure in Complexities Theory Conference (1995), 134-147, as the theorem cites
-them; neither was read for this module, whose proof is derived here.
+Section 2.2 (not read; unverified), and [R. Impagliazzo, *A personal view of average-case
+complexity*][impagliazzo1995averagecase] (not read; unverified), as the theorem cites them; the
+proof is derived here.
 -/
 
 @[expose] public section
@@ -319,9 +319,9 @@ $\mathrm{P} \neq \mathrm{NP}$.
 
 Source: O. Goldreich, Foundations of
 Cryptography, Vol. 1, Cambridge University Press, 2001, Section 2.2 (one-way
-functions imply P ≠ NP); R. Impagliazzo, "A personal view of average-case
-complexity", Proceedings of the Tenth Annual Structure in Complexities Theory
-Conference (1995), 134-147 (five worlds). -/
+functions imply P ≠ NP) (not read; unverified); [R. Impagliazzo, *A personal view of
+average-case complexity*, Proceedings of Structure in Complexity Theory. Tenth Annual IEEE
+Conference (1995), pp. 134-147 (five worlds)][impagliazzo1995averagecase] (not read; unverified). -/
 theorem owf_implies_p_ne_np :
     ∀ f : (n : ℕ) → (Fin n → Bool) → List Bool, IsOneWayFunction f → P ≠ NP := by
   intro f hf hPNP
