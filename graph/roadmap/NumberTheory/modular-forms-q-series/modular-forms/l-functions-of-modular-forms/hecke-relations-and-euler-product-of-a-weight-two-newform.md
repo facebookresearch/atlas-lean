@@ -1,7 +1,7 @@
 # Hecke relations and Euler product of a weight-two newform on $\Gamma_0(N)$
 
-Let $N \ge 1$ and let $f = \sum_{n \ge 1} a_n q^n$, $q = e^{2\pi i \tau}$, be a [normalized newform](../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
-weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../hecke-operators/hecke-operator.md) $T_p$
+Let $N \ge 1$ and let $f = \sum_{n \ge 1} a_n q^n$, $q = e^{2\pi i \tau}$, be a [normalized newform](../hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
+weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators/hecke-operator.md) $T_p$
 for the primes $p \nmid N$, with $a_1 = 1$. Then:
 
 1. $a_{mn} = a_m a_n$ for all coprime positive integers $m$ and $n$;
@@ -23,14 +23,14 @@ The source's claims beyond the statement above.
 
 ## Depends on
 
-- [Is Gamma0 Newform](../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [Hecke operator](../hecke-operators/hecke-operator.md), for the eigenform condition
+- [Is Gamma0 Newform](../hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
+- [Hecke operator](../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators/hecke-operator.md), for the eigenform condition
 
 ## Proof depends on
 
-- [Atkin–Lehner theory of weight-two newforms](../newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms.md), for $f$ being a normalized eigenform of weight $2$ on $\Gamma_0(N)$ (its claim 1)
-- [Is Normalized Eigenform iff hecke T](../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for the eigenvalue equations $T_p f = a_p f$ ($p \nmid N$) and $U_p f = a_p f$ ($p \mid N$) of a normalized eigenform
-- [Hecke T eq smul iff](../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-t-eq-smul-iff.md) and [Hecke U eq smul iff](../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-u-eq-smul-iff.md), for those equations on $q$-coefficients
+- [Atkin–Lehner theory of weight-two newforms](../hecke-theory-eisenstein-series-newforms-congruences/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms.md), for $f$ being a normalized eigenform of weight $2$ on $\Gamma_0(N)$ (its claim 1)
+- [Is Normalized Eigenform iff hecke T](../hecke-theory-eisenstein-series-newforms-congruences/normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for the eigenvalue equations $T_p f = a_p f$ ($p \nmid N$) and $U_p f = a_p f$ ($p \mid N$) of a normalized eigenform
+- [Hecke T eq smul iff](../hecke-theory-eisenstein-series-newforms-congruences/normalized-hecke-eigenforms-of-weight-two-on-n/hecke-t-eq-smul-iff.md) and [Hecke U eq smul iff](../hecke-theory-eisenstein-series-newforms-congruences/normalized-hecke-eigenforms-of-weight-two-on-n/hecke-u-eq-smul-iff.md), for those equations on $q$-coefficients
 - [The Hecke relations of a primitive form give multiplicativity and the local factors](../../../algebraic-number-theory/galois-representations/hecke-relations-of-primitive-forms/hecke-relations-multiplicative.md), with $k = 2$ and $\varepsilon = 1$, for clause 1 and the local factors, hence clauses 2 and 3 and the formal Euler product
 
 ## Sources
