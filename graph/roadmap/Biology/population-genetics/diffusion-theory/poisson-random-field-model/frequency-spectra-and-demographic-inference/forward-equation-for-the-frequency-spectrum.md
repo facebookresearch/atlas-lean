@@ -25,7 +25,7 @@ $$\frac{\partial}{\partial t} g(x, t) = -Sx(1 - x)\, \frac{\partial}{\partial x}
 
 ## Proof depends on
 
-- [The forward equation as an equation for measures](../../../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-as-a-measure-equation.md)
+- [The forward equation as an equation for measures](../../../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-for-measures/forward-equation-as-a-measure-equation.md)
 
 ## Proof sketch
 
