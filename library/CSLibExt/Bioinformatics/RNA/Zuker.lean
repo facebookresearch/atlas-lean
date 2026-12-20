@@ -894,7 +894,9 @@ section Unfolding
 
 variable {pair m s}
 
-private theorem zukerVW_fst (E : LoopEnergy) (i len : ℕ) :
+/-- One unfolding step of Zuker's recursion for the closed-structure table: the first component
+of `zukerVW` on the interval `[i, i + len)`. -/
+theorem zukerVW_fst (E : LoopEnergy) (i len : ℕ) :
     (zukerVW pair m s E i len).1 =
       if i + m < i + len - 1 ∧ CanPair pair s i (i + len - 1) then
         min (E.hairpin i (i + len - 1) : WithTop ℝ)
@@ -912,7 +914,9 @@ private theorem zukerVW_fst (E : LoopEnergy) (i len : ℕ) :
       else ⊤ := by
   rw [zukerVW]
 
-private theorem zukerVW_snd (E : LoopEnergy) (i len : ℕ) :
+/-- One unfolding step of Zuker's recursion for the multiloop table: the second component of
+`zukerVW` on the interval `[i, i + len)`. -/
+theorem zukerVW_snd (E : LoopEnergy) (i len : ℕ) :
     (zukerVW pair m s E i len).2 =
       if len = 0 then ⊤
       else
@@ -926,10 +930,13 @@ private theorem zukerVW_snd (E : LoopEnergy) (i len : ℕ) :
   conv_lhs => rw [zukerVW]
   conv_rhs => rw [zukerVW]
 
-private theorem zukerExterior_zero (E : LoopEnergy) : zukerExterior pair m s E 0 = 0 := by
+/-- Zuker's exterior table vanishes on the empty prefix. -/
+theorem zukerExterior_zero (E : LoopEnergy) : zukerExterior pair m s E 0 = 0 := by
   rw [zukerExterior]
 
-private theorem zukerExterior_succ (E : LoopEnergy) (len : ℕ) :
+/-- One unfolding step of Zuker's exterior table: leave the last base unpaired, or close a
+structure on a final interval `[i, len + 1)`. -/
+theorem zukerExterior_succ (E : LoopEnergy) (len : ℕ) :
     zukerExterior pair m s E (len + 1) =
       min (zukerExterior pair m s E len)
         (Finset.univ.inf fun i : Fin (len + 1) =>
