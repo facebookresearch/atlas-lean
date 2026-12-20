@@ -21,7 +21,7 @@ Take unnormalized Gaussians centered at $-a,a$ with $a>0$, common variance $v>0$
 positive weights in ratio $w$ (right to left). A point $x$ is stationary precisely when
 $-a<x<a$ and $w=(a+x)\exp(-2ax/v)/(a-x)$. There the second derivative divided by the
 density equals $(a^2-x^2-v)/v^2$. In particular the stationary point is degenerate exactly
-at $x^2=a^2-v$, with the stated weight ratio; none exists if $a^2<v$.
+at $x^2=a^2-v$, with the stated weight ratio.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density. The
