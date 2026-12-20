@@ -24,7 +24,7 @@ Adan and Resing's argument (§9.2, p. 92), paraphrased: To see why the numerator
 - [The workload does not depend on the service order](../the-workload-does-not-depend-on-the-service-order.md)
 - [Cobham's formula for non-preemptive priorities](../cobham-s-formula-for-non-preemptive-priorities.md)
 - [Residual service in the priority cutoff queue](cutoff-residual-service.md)
-- [Completion time after first service](interrupted-service-completion.md)
+- [Completion time after first service](mean-completion-time-after-first-service.md)
 
 ## Sources
 
