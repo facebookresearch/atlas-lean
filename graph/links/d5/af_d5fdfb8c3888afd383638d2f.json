@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/group-histogram.md"}], "id": "af_d5fdfb8c3888afd383638d2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.DifferentiallyPrivate.group_histogram"}}]}

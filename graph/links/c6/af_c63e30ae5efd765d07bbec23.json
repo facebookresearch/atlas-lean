@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/feasible-max-le-sos-value.md"}], "id": "af_c63e30ae5efd765d07bbec23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.feasibleMax_le_sosValue"}}]}

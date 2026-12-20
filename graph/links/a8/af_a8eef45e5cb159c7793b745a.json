@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/proj-apply-coe-x.md"}], "id": "af_a8eef45e5cb159c7793b745a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranchesPDE.proj_apply_coe_X₁"}}]}

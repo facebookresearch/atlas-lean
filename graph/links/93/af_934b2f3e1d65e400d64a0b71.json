@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/cosine-linear-power.md"}], "id": "af_934b2f3e1d65e400d64a0b71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.cosineLinearPower"}}]}

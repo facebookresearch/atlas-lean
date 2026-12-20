@@ -18,7 +18,7 @@ The source's claims beyond the statement above. The statement is the case $x \su
 
 - [Domain literals can be replaced by range literals of inverse maps](domain-literals-via-range-literals.md)
 - [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two domain literals is undecidable](two-domain-literals-satisfiability-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-02/enc-w-of-decode-w.md"}], "id": "af_2e6026092b4c6caffe0409cd", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.encW_of_decodeW"}}]}

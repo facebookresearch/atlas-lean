@@ -16,7 +16,7 @@ The intuition in the source: $x \overset{n}{=} y$ means that no program running 
 
 Statement prerequisites:
 
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/scoped-pure-f-terms/subst.md"}], "id": "af_e2cb9063deff466967c14ca6", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.subst"}}]}

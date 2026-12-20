@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue/queue-len-has-deriv-at-red.md"}], "id": "af_f66072557487fac978ec875b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.queueLen_hasDerivAt_red"}}]}

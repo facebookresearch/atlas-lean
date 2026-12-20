@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/reorient.md"}], "id": "af_4aaa27fdbc9b4510be5c9e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SurfaceMesh.reorient"}}]}

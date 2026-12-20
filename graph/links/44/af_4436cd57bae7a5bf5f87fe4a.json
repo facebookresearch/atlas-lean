@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/donoho-stark-uncertainty-principle/sum-norm-sq-le-of-dft-fun-eq-zero-of-not.md"}], "id": "af_4436cd57bae7a5bf5f87fe4a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.sum_norm_sq_le_of_dftFun_eq_zero_of_notMem"}}]}

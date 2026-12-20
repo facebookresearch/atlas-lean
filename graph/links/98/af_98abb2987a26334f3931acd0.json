@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coproduct/sigma-cofan-is-colimit.md"}], "id": "af_98abb2987a26334f3931acd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.sigmaCofanIsColimit"}}]}

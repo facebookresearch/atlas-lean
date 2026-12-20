@@ -22,7 +22,7 @@ only (never titles, bodies or comments):
  "reviewers": [{"login": "akiezun", "claimed": "2026-12-14T21:02:00Z", "acted": "2026-12-14T23:33:00Z",
                 "verdict": "changes_requested", "at": "0dc6f382…"}],
  "checks_failed": [], "checks_pending": false, "checks_missing": [], "conflict": false, "queued": false,
- "labels": ["awaiting-author"],
+ "labels": ["stage:awaiting-author"],
  "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
  "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
  "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false, "taken_over_by": null}
@@ -116,10 +116,12 @@ and `updated` may be left out; a malformed file is ignored, with a warning.
 
 ## Stage labels
 
-GitHub labels mirror stages for filtering (`in-work` drafts carry none). Only
-scheduled runs sync them (while `WORK_DATA_LABELS` is `true`, rate-bounded,
-most actionable and oldest first, so they can lag). Nothing reads labels to
-compute stages; later runs revert hand edits.
+GitHub labels `stage:<stage>`, such as `stage:awaiting-review`, mirror stages
+for filtering (`in-work` drafts carry none). Only scheduled runs sync them
+(while `WORK_DATA_LABELS` is `true`, rate-bounded, most actionable and oldest
+first, so they can lag). Nothing reads labels to compute stages; later runs
+revert hand edits. Runs add or remove no other label, not even
+`stage:ongoing-work`, which is set by hand.
 
 ## Source of truth
 

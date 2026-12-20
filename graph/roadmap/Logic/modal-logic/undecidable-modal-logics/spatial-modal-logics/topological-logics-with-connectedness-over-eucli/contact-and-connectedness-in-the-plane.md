@@ -2,7 +2,7 @@
 
 $\mathit{Sat}(\mathcal{C}c, \mathrm{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{C}c, \mathrm{RCP}(\mathbb{R}^2))$, the sets of $\mathcal{C}c$-formulas satisfiable over the regular closed subsets and over the polygons of the plane (as on the page on [the languages and their satisfiability](languages-and-satisfiability.md)), are both r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
@@ -14,7 +14,7 @@ The source's Theorem 5.8 (p. A:28): $\mathit{Sat}(\mathcal{C}c, \mathsf{RC}(\mat
 - [Polyhedra in ℝⁿ](polyhedra.md)
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

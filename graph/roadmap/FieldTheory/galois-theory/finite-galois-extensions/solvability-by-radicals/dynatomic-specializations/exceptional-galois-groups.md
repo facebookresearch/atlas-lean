@@ -18,7 +18,7 @@ $$
 
 ## Depends on
 
-- The [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) supplies the integer exponents in (1.1); factors with exponent $-1$ occur in the denominator before cancellation.
+- The [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) supplies the integer exponents in (1.1); factors with exponent $-1$ occur in the denominator before cancellation.
 - [Every polynomial over a field has a splitting field](../../../../extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md) applies first with coefficient field $\mathbb Q(t)$ and then with coefficient field $\mathbb Q$. In either case `Polynomial.Gal` denotes the automorphism group of the splitting field fixing its coefficient field.
 - [The Galois group acts faithfully on the roots](../../galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md) realizes these groups as permutation groups; the comparison in $E_n$ asks for a group isomorphism, not an identification of the two sets of roots.
 

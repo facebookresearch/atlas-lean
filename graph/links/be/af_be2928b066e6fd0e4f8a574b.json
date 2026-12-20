@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/is-hydrostatic-star-of-regular-profile.md"}], "id": "af_be2928b066e6fd0e4f8a574b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.isHydrostaticStar_of_regularProfile"}}]}

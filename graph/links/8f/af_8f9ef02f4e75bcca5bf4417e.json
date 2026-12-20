@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/path-to-eq-none-iff.md"}], "id": "af_8f9ef02f4e75bcca5bf4417e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.BFSForest.pathTo?_eq_none_iff"}}]}

@@ -9,7 +9,7 @@ Thus the two profile arguments on the wall have opposite signs for nonzero $t$.
 ## Depends on
 
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 

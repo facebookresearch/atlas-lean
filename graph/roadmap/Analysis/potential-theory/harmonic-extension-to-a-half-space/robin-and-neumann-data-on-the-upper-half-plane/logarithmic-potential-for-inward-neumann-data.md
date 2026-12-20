@@ -9,7 +9,7 @@ Its vertical derivative tends to $h(x)$ at the boundary from above. The logarith
 ## Depends on
 
 - [Inward Robin data and tangential frequency](inward-robin-data-and-tangential-frequency.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on

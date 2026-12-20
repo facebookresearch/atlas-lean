@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/essential-spectrum-shift-clm.md"}], "id": "af_c1ae5dbf7aed431923557d0f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.essentialSpectrum_shiftCLM"}}]}

@@ -69,6 +69,17 @@ public theorem permAverage_embedding (f : Fin m ↪ Fin N) (F : (Fin m ↪ Fin N
   rw [← hsum]
   ring
 
+/-- If `φ` sums to zero, then for every function `P` of the permutation, the averages of
+`P σ * φ (σ j)` summed over all positions `j` give zero. -/
+private lemma sum_permAverage_mul_zeroSum (φ : Fin N → ℝ) (hφ : ∑ a, φ a = 0)
+    (P : Equiv.Perm (Fin N) → ℝ) :
+    (∑ j : Fin N, permAverage (fun σ => P σ * φ (σ j))) = 0 := by
+  rw [← permAverage_sum]
+  have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, P σ * φ (σ j)) = fun _ => 0 := by
+    funext σ
+    rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
+  rw [hfun, permAverage_const]
+
 private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ a, φ a = 0)
     (hN : 2 ≤ N) {k l : Fin N} (hkl : k ≠ l) :
     permAverage (fun σ => φ (σ k) ^ 3 * φ (σ l)) =
@@ -84,12 +95,8 @@ private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ 
     linarith
   constructor
   · set c := permAverage (fun σ => φ (σ k) ^ 3 * φ (σ l)) with hc
-    have hsum : (∑ j : Fin N, permAverage (fun σ => φ (σ k) ^ 3 * φ (σ j))) = 0 := by
-      rw [← permAverage_sum]
-      have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) ^ 3 * φ (σ j)) = fun _ => 0 := by
-        funext σ
-        rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-      rw [hfun, permAverage_const]
+    have hsum : (∑ j : Fin N, permAverage (fun σ => φ (σ k) ^ 3 * φ (σ j))) = 0 :=
+      sum_permAverage_mul_zeroSum φ hφ (fun σ => φ (σ k) ^ 3)
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)] at hsum
     have hdiag : permAverage (fun σ => φ (σ k) ^ 3 * φ (σ k)) = (∑ a, φ a ^ 4) / N := by
       have hfun (σ : Equiv.Perm (Fin N)) : φ (σ k) ^ 3 * φ (σ k) = φ (σ k) ^ 4 := by ring
@@ -149,13 +156,8 @@ private theorem permAverage_zeroSum_triple_fourth (φ : Fin N → ℝ) (hφ : �
   obtain ⟨h31, h22⟩ := permAverage_zeroSum_pair_fourth φ hφ (by omega) hkl
   set c := permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ m)) with hc
   have hsum : (∑ j : Fin N,
-      permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ j))) = 0 := by
-    rw [← permAverage_sum]
-    have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) ^ 2 * φ (σ l) * φ (σ j)) =
-        fun _ => 0 := by
-      funext σ
-      rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-    rw [hfun, permAverage_const]
+      permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ j))) = 0 :=
+    sum_permAverage_mul_zeroSum φ hφ (fun σ => φ (σ k) ^ 2 * φ (σ l))
   have hlmem : l ∈ Finset.univ.erase k := by simp [hkl.symm]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k), ← Finset.add_sum_erase _ _ hlmem] at hsum
   have hdiagk : permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ k)) =
@@ -203,13 +205,8 @@ private theorem permAverage_zeroSum_quad_fourth (φ : Fin N → ℝ) (hφ : ∑ 
   have hN3 : (N : ℝ) - 3 ≠ 0 := by linarith
   set c := permAverage (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ t)) with hc
   have hsum : (∑ j : Fin N,
-      permAverage (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ j))) = 0 := by
-    rw [← permAverage_sum]
-    have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) * φ (σ l) * φ (σ m) * φ (σ j)) =
-        fun _ => 0 := by
-      funext σ
-      rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-    rw [hfun, permAverage_const]
+      permAverage (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ j))) = 0 :=
+    sum_permAverage_mul_zeroSum φ hφ (fun σ => φ (σ k) * φ (σ l) * φ (σ m))
   have hlmem : l ∈ Finset.univ.erase k := by simp [hkl.symm]
   have hmmem : m ∈ (Finset.univ.erase k).erase l := by simp [hkm.symm, hlm.symm]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k),
@@ -330,6 +327,23 @@ private theorem sum_centered_rank_fourth (n : ℕ) :
   rw [hval]
   ring
 
+/-- The centered ranks `y a = a + 1 - (n + 1)/2` of the positions `a : Fin n` have sum `0`,
+sum of squares `n * (n^2 - 1) / 12` and sum of fourth powers
+`n * (n^2 - 1) * (3 * n^2 - 7) / 240`. -/
+private lemma centered_rank_power_sums (n : ℕ) :
+    let y : Fin n → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((n : ℝ) + 1) / 2
+    (∑ a, y a = 0) ∧ (∑ a, y a ^ 2 = (n : ℝ) * (n ^ 2 - 1) / 12) ∧
+      (∑ a, y a ^ 4 = (n : ℝ) * (n ^ 2 - 1) * (3 * n ^ 2 - 7) / 240) := by
+  intro y
+  refine ⟨sum_centered_rank_zero (1 : Equiv.Perm (Fin n)), ?_, sum_centered_rank_fourth n⟩
+  have hexpand (a : Fin n) : y a ^ 2 =
+      (((a : ℕ) : ℝ) + 1) ^ 2 - ((n : ℝ) + 1) * (((a : ℕ) : ℝ) + 1) +
+        ((n : ℝ) + 1) ^ 2 / 4 := by dsimp [y]; ring
+  rw [Finset.sum_congr rfl (fun a _ => hexpand a), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib, ← Finset.mul_sum, rank_power_two, rank_power_one]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
+
 /-- **The five fourth moments of centered ranks.** Let `N ≥ 4` and let
 `Y_i = σ i + 1 - (N + 1)/2` for a uniform permutation `σ` of the `N` positions. Write
 `P2 = N * (N^2 - 1) / 12` and `P4 = N * (N^2 - 1) * (3 * N^2 - 7) / 240` for the
@@ -357,20 +371,7 @@ public theorem centered_rank_fourth_moments (hN : 4 ≤ N) :
         permAverage (fun σ => y (σ k) * y (σ l) * y (σ m) * y (σ t)) =
           (3 * P2 ^ 2 - 6 * P4) / ((N : ℝ) * (N - 1) * (N - 2) * (N - 3))) := by
   let y : Fin N → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
-  have hy : ∑ a, y a = 0 := by
-    simp only [y, Finset.sum_sub_distrib, rank_power_one, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have hP2 : ∑ a, y a ^ 2 = (N : ℝ) * (N ^ 2 - 1) / 12 := by
-    have hexpand (a : Fin N) : y a ^ 2 =
-        (((a : ℕ) : ℝ) + 1) ^ 2 - ((N : ℝ) + 1) * (((a : ℕ) : ℝ) + 1) +
-          ((N : ℝ) + 1) ^ 2 / 4 := by dsimp [y]; ring
-    rw [Finset.sum_congr rfl (fun a _ => hexpand a), Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, ← Finset.mul_sum, rank_power_two, rank_power_one]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have hP4 : ∑ a, y a ^ 4 = (N : ℝ) * (N ^ 2 - 1) * (3 * N ^ 2 - 7) / 240 :=
-    sum_centered_rank_fourth N
+  obtain ⟨hy, hP2, hP4⟩ := centered_rank_power_sums N
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro k
     change permAverage (fun σ => y (σ k) ^ 4) = _
@@ -417,20 +418,7 @@ public theorem centered_rank_fourth_moments_polynomial (hN : 2 ≤ N) :
           ((N : ℝ) + 1) * (5 * N + 7) / 240) := by
   classical
   let y : Fin N → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
-  have hy : ∑ a, y a = 0 := by
-    simp only [y, Finset.sum_sub_distrib, rank_power_one, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have hP2 : ∑ a, y a ^ 2 = (N : ℝ) * (N ^ 2 - 1) / 12 := by
-    have hexpand (a : Fin N) : y a ^ 2 =
-        (((a : ℕ) : ℝ) + 1) ^ 2 - ((N : ℝ) + 1) * (((a : ℕ) : ℝ) + 1) +
-          ((N : ℝ) + 1) ^ 2 / 4 := by dsimp [y]; ring
-    rw [Finset.sum_congr rfl (fun a _ => hexpand a), Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, ← Finset.mul_sum, rank_power_two, rank_power_one]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have hP4 : ∑ a, y a ^ 4 = (N : ℝ) * (N ^ 2 - 1) * (3 * N ^ 2 - 7) / 240 :=
-    sum_centered_rank_fourth N
+  obtain ⟨hy, hP2, hP4⟩ := centered_rank_power_sums N
   have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hN0 : (N : ℝ) ≠ 0 := by linarith
   have hN1 : (N : ℝ) - 1 ≠ 0 := by linarith

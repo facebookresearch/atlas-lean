@@ -26,7 +26,7 @@ using $\mathbb{E}\big[1/\Pr[V = v, W \mid t]\big] \le |V|/\Pr[W]$ in the averagi
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

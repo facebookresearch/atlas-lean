@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/pearson-ratio-eq-lower-iff.md"}], "id": "af_8deda81b6e6102932821f2f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.pearsonRatio_eq_lower_iff"}}]}

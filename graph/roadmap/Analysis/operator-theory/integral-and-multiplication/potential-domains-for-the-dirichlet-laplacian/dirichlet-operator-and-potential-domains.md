@@ -25,4 +25,4 @@ The operator sum $A+M_q$ has domain $D(A)\cap D(M_q)$.
 ## Related topics
 
 - [Multiplication operator on $L^2$](../multiplication-operators-on-l/lp-mul-clm.md): this bounded operator acts everywhere for an essentially bounded multiplier; the maximal domain above also allows unbounded potentials.
-- [Green's kernel of the Dirichlet Laplacian on $(0, 1)$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md): the integral kernel describes the inverse boundary-value problem, not the domain of a potential.
+- [Green's kernel of the Dirichlet Laplacian on $(0, 1)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md): the integral kernel describes the inverse boundary-value problem, not the domain of a potential.

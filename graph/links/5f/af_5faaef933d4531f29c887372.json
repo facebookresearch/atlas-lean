@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/size-update.md"}], "id": "af_5faaef933d4531f29c887372", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.size_update"}}]}
