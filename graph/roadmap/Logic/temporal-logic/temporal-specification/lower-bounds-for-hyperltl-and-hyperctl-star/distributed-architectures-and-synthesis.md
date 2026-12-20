@@ -16,22 +16,22 @@ $$
 
 In particular, the root label is $l_S(\varepsilon) = \upsilon_0 \cup \bigcup_{p \in P^-} s_p(\varepsilon)$, so every environment proposition $a \in O_{\mathrm{env}}$ has the definite truth value $a \in \upsilon_0$ at time $0$. In Finkbeiner and Schewe (Section 2), this tree is written $\mathrm{xray}_{2^{O_{\mathrm{env}}}}(\mathrm{wide}_{2^{H_{\mathrm{env}}}}(\langle (2^{O_{\mathrm{env}} \setminus H_{\mathrm{env}}})^*, s_{P^-} \rangle))$ with $\mathrm{xray}_{2^{O_{\mathrm{env}}}}$ applied over the full direction alphabet $2^{O_{\mathrm{env}}}$.
 
-**Realizability predicates and decidability.** Fix a designated root direction $\upsilon_0 \in 2^{O_{\mathrm{env}}}$, and let $\varphi$ be a temporal specification over atomic propositions $V$, such as an [LTL](../linear-temporal-logic/formula.md) formula (evaluated on all infinite paths from the root of the computation tree) or a [CTL](../computation-tree-logic/formula.md) formula (evaluated at the root of the computation tree). An implementation $S$ *solves* the triple $(A, \varphi, \{s_w \mid w \in W\})$ (relative to $\upsilon_0$) if its computation tree $\langle (2^{O_{\mathrm{env}}})^*, l_S \rangle$ satisfies $\varphi$. This gives two distinct predicates (Section 2, opening paragraph and "Synthesis"):
+**Realizability predicates and decidability.** Fix a designated root direction $\upsilon_0 \in 2^{O_{\mathrm{env}}}$, and let $\varphi$ be a temporal specification over atomic propositions $V$, such as an [LTL](../../linear-temporal-logic/formula.md) formula (evaluated on all infinite paths from the root of the computation tree) or a [CTL](../../computation-tree-logic/formula.md) formula (evaluated at the root of the computation tree). An implementation $S$ *solves* the triple $(A, \varphi, \{s_w \mid w \in W\})$ (relative to $\upsilon_0$) if its computation tree $\langle (2^{O_{\mathrm{env}}})^*, l_S \rangle$ satisfies $\varphi$. This gives two distinct predicates (Section 2, opening paragraph and "Synthesis"):
 
 - $(A, \varphi, \{s_w \mid w \in W\})$ is *unrestrictedly realizable* (called *realizable* in Section 2, "Synthesis") if there exists an implementation $S = \{s_p \mid p \in B^-\}$ of arbitrary strategies $s_p : (2^{I_p})^* \to 2^{O_p}$ that solves it.
 - $(A, \varphi, \{s_w \mid w \in W\})$ is *finite-state realizable* (Section 2, opening paragraph) if there exists a finite-state implementation $S = \{s_p \mid p \in B^-\}$ that solves it.
 
-An architecture $A$ is *decidable* for a specification class under unrestricted realizability (respectively, under finite-state realizability) if an algorithm ([decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)) decides that predicate over all specifications $\varphi$ in that class and all sets of finite-state white-box strategies $\{s_w \mid w \in W\}$.
+An architecture $A$ is *decidable* for a specification class under unrestricted realizability (respectively, under finite-state realizability) if an algorithm ([decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)) decides that predicate over all specifications $\varphi$ in that class and all sets of finite-state white-box strategies $\{s_w \mid w \in W\}$.
 
 **The architecture $A_0$.** The two-process architecture $A_0$ has $P = \{p_1, p_2, p_3\}$ with $p_{\mathrm{env}} = p_1$, $W = \emptyset$, $E = \{(p_1, p_2), (p_1, p_3)\}$, $O_{(p_1, p_2)} = \{a\}$, $O_{(p_1, p_3)} = \{b\}$, $H_{p_1} = \emptyset$, $H_{p_2} = \{c\}$ and $H_{p_3} = \{d\}$ (Figure 1(a) and Section 5, proof of Lemma 5.1).
 
 ## Depends on
 
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
-- [CTL formulas](../computation-tree-logic/formula.md)
-- [Satisfaction of CTL formulas](../computation-tree-logic/satisfies.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../../linear-temporal-logic/satisfies.md)
+- [CTL formulas](../../computation-tree-logic/formula.md)
+- [Satisfaction of CTL formulas](../../computation-tree-logic/satisfies.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

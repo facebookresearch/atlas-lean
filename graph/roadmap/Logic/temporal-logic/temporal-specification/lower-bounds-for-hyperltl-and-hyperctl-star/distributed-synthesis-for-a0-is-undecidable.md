@@ -1,20 +1,20 @@
 # Distributed synthesis for CTL and LTL specifications is undecidable for architecture A₀
 
-**Theorem (Finkbeiner and Schewe).** For the two-process [distributed architecture](distributed-architectures-and-synthesis.md) $A_0$ (with environment $p_1$, no white-box processes, and two black-box processes $p_2$ and $p_3$ reading disjoint input variables $a$ and $b$ from $p_1$ and writing hidden output variables $c$ and $d$, respectively) and the designated root direction $\upsilon_0 = \emptyset$ (no start command at time $0$), both finite-state realizability and unrestricted realizability of $(A_0, \varphi, \emptyset)$ are undecidable for [CTL](../computation-tree-logic/formula.md) specifications $\varphi$ over $\{a, b, c, d\}$ and for [LTL](../linear-temporal-logic/formula.md) specifications $\varphi$ over $\{a, b, c, d\}$ (Finkbeiner and Schewe, Section 5, Lemma 5.1).
+**Theorem (Finkbeiner and Schewe).** For the two-process [distributed architecture](distributed-architectures-and-synthesis.md) $A_0$ (with environment $p_1$, no white-box processes, and two black-box processes $p_2$ and $p_3$ reading disjoint input variables $a$ and $b$ from $p_1$ and writing hidden output variables $c$ and $d$, respectively) and the designated root direction $\upsilon_0 = \emptyset$ (no start command at time $0$), both finite-state realizability and unrestricted realizability of $(A_0, \varphi, \emptyset)$ are undecidable for [CTL](../../computation-tree-logic/formula.md) specifications $\varphi$ over $\{a, b, c, d\}$ and for [LTL](../../linear-temporal-logic/formula.md) specifications $\varphi$ over $\{a, b, c, d\}$ (Finkbeiner and Schewe, Section 5, Lemma 5.1).
 
 In the source's proof, for every deterministic Turing machine $M$ the constructed specification $\varphi_M$ (expressible in both CTL and LTL) is finite-state realizable if and only if it is unrestrictedly realizable if and only if $M$ halts on the empty input tape.
 
 ## Depends on
 
 - [Distributed architectures and uniform distributed synthesis](distributed-architectures-and-synthesis.md)
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-- [CTL formulas](../computation-tree-logic/formula.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
+- [CTL formulas](../../computation-tree-logic/formula.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
@@ -25,9 +25,9 @@ A complete expansion adds pages for:
 - Constructing the CTL and LTL formulas $\psi_M$ and $\varphi_M$ from a deterministic Turing machine $M$ (encoding the tape symbols, states and terminal symbol $\bot$ of $M$ on the variables $c$ and $d$).
 - Showing by induction that $\psi_M$ admits only the canonical implementation outputting the computation of $M$.
 - Concluding that $\varphi_M$ is finite-state realizable (and equivalently unrestrictedly realizable) if and only if $M$ halts on the empty input tape, giving a computable many-one reduction from blank-tape halting.
-- A computable map sending each input word $w$ to a deterministic Turing machine, in the source's machine model, that halts on the empty tape exactly when the fixed machine of [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) halts on $w$ (it first writes $w$, then runs that machine), so that this machine's halting set many-one reduces to blank-tape halting, which is therefore undecidable.
+- A computable map sending each input word $w$ to a deterministic Turing machine, in the source's machine model, that halts on the empty tape exactly when the fixed machine of [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) halts on $w$ (it first writes $w$, then runs that machine), so that this machine's halting set many-one reduces to blank-tape halting, which is therefore undecidable.
 
-Lemma 5.1 gives the reduction from blank-tape halting to realizability on $A_0$, which implies undecidability. Obtaining a $\Sigma^0_1$-hardness lower bound for $A_0$ additionally requires the completeness bridge from every $\Sigma^0_1$ set to blank-tape halting, via [Σ₁ is the class of recursively enumerable predicates](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), [Every recognizable predicate many-one reduces to the halting set](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md), and a computable many-one reduction from the halting set on input $0$ to blank-tape halting of a deterministic Turing machine.
+Lemma 5.1 gives the reduction from blank-tape halting to realizability on $A_0$, which implies undecidability. Obtaining a $\Sigma^0_1$-hardness lower bound for $A_0$ additionally requires the completeness bridge from every $\Sigma^0_1$ set to blank-tape halting, via [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), [Every recognizable predicate many-one reduces to the halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md), and a computable many-one reduction from the halting set on input $0$ to blank-tape halting of a deterministic Turing machine.
 
 ## Remarks
 
