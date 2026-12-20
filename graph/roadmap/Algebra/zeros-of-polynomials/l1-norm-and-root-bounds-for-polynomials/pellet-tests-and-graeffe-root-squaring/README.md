@@ -12,6 +12,9 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [A separated root cluster passes the unaccelerated test](unaccelerated-separation.md)
 - [The inner root factor is close to its leading monomial](inner-root-factor-coefficient-bound.md) — bounds the coefficient mass contributed by the roots in the smaller disk.
 - [The outer root factor is close to its constant term](outer-root-factor-coefficient-bound.md) — bounds the nonconstant coefficient mass using reciprocals of the outer roots.
+- [Sum of coefficient magnitudes with one index omitted](omitted-coefficient-sum.md) — the comparison sum in the strict Pellet test.
+- [The normalized form of the strict coefficient test](normalized-coefficient-test.md) — divides by the distinguished coefficient and splits the comparison at its index.
+- [A successful coefficient test remains valid at a smaller factor](coefficient-test-monotone-in-factor.md) — lowering the comparison factor to any value at least one preserves success.
 
 ## Squaring the roots
 
