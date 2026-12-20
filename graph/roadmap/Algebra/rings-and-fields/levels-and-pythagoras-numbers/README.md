@@ -18,6 +18,8 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [Levels and Pythagoras numbers of a valuation ring](valuation-rings.md)
 - [Representation by regular quadratic forms over valuation rings](regular-quadratic-form-descent.md) — A regular quadratic form representing a ring element over the fraction field already represents it over the ring.
 - [Sums of a fixed number of squares descend to a valuation ring](fixed-length-sums-of-squares-descent.md) — An element of the valuation ring needs no extra squares when its representation is brought back from the fraction field.
+- [Principal units in a Henselian local ring are squares](principal-units-are-squares.md) — an element congruent to $1$ modulo the maximal ideal has a square root congruent to $1$.
+- [Fixed-length sums of squares lift for units](fixed-length-unit-square-lifting.md) — a unit is a sum of a prescribed positive number of squares exactly when its residue is.
 
 ## One variable
 
