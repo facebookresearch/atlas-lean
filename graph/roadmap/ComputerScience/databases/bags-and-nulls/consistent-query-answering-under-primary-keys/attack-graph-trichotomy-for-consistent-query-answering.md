@@ -36,7 +36,7 @@ The source's claims beyond the statement above.
 
 - [Certainty of a Boolean query under primary keys](certainty-of-a-boolean-query-under-primary-keys.md)
 - [Attack graph of a self-join-free conjunctive query](attack-graph-of-a-self-join-free-conjunctive-query.md)
-- [Satisfies](../../conjunctive-queries/satisfies-2.md): a repair satisfies the Boolean query $q$ when some assignment
+- [Satisfies](../../conjunctive-queries-and-join-processing/conjunctive-queries/satisfies-2.md): a repair satisfies the Boolean query $q$ when some assignment
   satisfies the body of $q$ in it.
 - [Relational calculus and domain independence](../../relational-calculus/relational-calculus-and-domain-independence.md), for first-order formulas over a database schema with constants and equality.
 - [Deterministic logarithmic space](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)

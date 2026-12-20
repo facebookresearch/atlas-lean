@@ -54,7 +54,7 @@ graph is acyclic if it has no directed cycle.
 
 - [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md), for the schema with its primary
   keys.
-- [Query](../../conjunctive-queries/query.md), for conjunctive queries whose terms are variables or constants; a Boolean
+- [Query](../../conjunctive-queries-and-join-processing/conjunctive-queries/query.md), for conjunctive queries whose terms are variables or constants; a Boolean
   query here is one with an empty head, written as the set of its body atoms.
 - [Functional dependency](../../functional-dependencies/fd.md)
 - [Entailment of functional dependencies](../../functional-dependencies/entails.md), with the variables of $q$ as the

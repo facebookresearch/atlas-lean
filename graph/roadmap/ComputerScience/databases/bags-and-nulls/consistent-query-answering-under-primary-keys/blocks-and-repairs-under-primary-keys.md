@@ -22,7 +22,7 @@ belong to the schema. A database may violate its primary keys.
 
 ## Depends on
 
-- [Schema](../../conjunctive-queries/schema.md), for a finite set of relation names with arities; this page adds a
+- [Schema](../../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md), for a finite set of relation names with arities; this page adds a
   primary key to each relation name.
 
 ## Sources
