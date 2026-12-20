@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/p-adic-de-rham-comparison-and-period-sheaves/affinoid-period-rings/theta-invert-p.md"}], "id": "af_6f99a3bf2a4e2a9ada07ff7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinoidPeriodRings.thetaInvertP"}}]}

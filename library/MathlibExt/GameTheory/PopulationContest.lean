@@ -142,12 +142,6 @@ lemma sum_eq_add_others {n : ℕ} (σ : Fin n → V) (k : Fin n) :
     ∑ ℓ, σ ℓ = σ k + others σ k :=
   (add_sum_erase _ _ (mem_univ k)).symm
 
-omit [Module ℝ V] in
--- Replacing player `k`'s population does not change the others' pooled population.
-lemma others_update {n : ℕ} (σ : Fin n → V) (k : Fin n) (x : V) :
-    others (Function.update σ k x) k = others σ k :=
-  sum_congr rfl fun _ hℓ ↦ Function.update_of_ne (ne_of_mem_erase hℓ) _ _
-
 -- For an alternating `adv`, competition within a population cancels from the payoff.
 lemma payoff_eq (mass : V →ₗ[ℝ] ℝ) (hadv : adv.IsAlt) {n : ℕ} (σ : Fin n → V)
     (k : Fin n) : payoff mass adv σ k = adv (σ k) (others σ k) / mass (∑ ℓ, σ ℓ) := by
@@ -207,7 +201,9 @@ theorem isNash_iff (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S) (hmass : ∀ x �
       · subst hℓ; simp
       · simp [Function.update_of_ne hℓ, hτ]
     change payoff mass adv (fun ℓ ↦ ((Function.update σ k x ℓ : S) : V)) k = _
-    rw [hcoe, payoff_eq mass hadv, sum_eq_add_others _ k, others_update]
+    have ho : others (Function.update τ k (x : V)) k = others τ k :=
+      sum_congr rfl fun _ hℓ ↦ Function.update_of_ne (ne_of_mem_erase hℓ) _ _
+    rw [hcoe, payoff_eq mass hadv, sum_eq_add_others _ k, ho]
     simp
   have hpay : ∀ k, (game S mass adv n).payoff k σ =
       adv (τ k) (others τ k) / mass (∑ ℓ, τ ℓ) := fun k ↦ payoff_eq mass hadv τ k

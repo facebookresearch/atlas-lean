@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/pair.md"}], "id": "af_c3f97ae21b7f269682489ebc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.ReplicatedSharing.pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/piling-up-lemma-and-toy-substitution-permutation/bit-sign-xor.md"}], "id": "af_3d07c25bf236b99b46f2c98e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.PilingUp.bitSign_xor"}}]}

@@ -24,7 +24,7 @@ example : 1 ≤ (3 : ℕ) ∧ 3 ≤ max 3 ⌈logb 2 (2 : ℝ) ^ 5⌉₊ ∧ (2 :
   have hc : (2 : ℕ).Coprime 3 := by decide
   have ho : mulOrdMod 3 2 = 2 := by
     let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [mulOrdMod_eq_orderOf_natCast hc, orderOf_eq_prime_iff]
+    rw [mulOrdMod_eq_orderOf_natCast, orderOf_eq_prime_iff]
     exact ⟨by decide, by decide⟩
   refine ⟨by decide, le_max_left .., hc, ?_⟩
   norm_num [ho, logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
@@ -35,7 +35,7 @@ example : 1 ≤ (7 : ℕ) ∧ 7 ≤ max 3 ⌈logb 2 (3 : ℝ) ^ 5⌉₊ ∧ (3 :
     logb 2 (3 : ℝ) ^ 2 < (mulOrdMod 7 3 : ℝ) := by
   have hc : (3 : ℕ).Coprime 7 := by decide
   have ho : mulOrdMod 7 3 = 6 := by
-    rw [mulOrdMod_eq_orderOf_natCast hc, orderOf_eq_iff (by decide : 0 < (6 : ℕ))]
+    rw [mulOrdMod_eq_orderOf_natCast, orderOf_eq_iff (by decide : 0 < (6 : ℕ))]
     refine ⟨by decide, fun m hm hm₀ => ?_⟩
     interval_cases m <;> decide
   have hlo : (3 : ℝ) / 2 ≤ logb 2 3 := by
@@ -64,7 +64,7 @@ example : (17 : ℕ) ≤ max 3 ⌈logb 2 (4 : ℝ) ^ 5⌉₊ ∧ (4 : ℕ).Copri
     logb 2 (4 : ℝ) ^ 2 = (mulOrdMod 17 4 : ℝ) := by
   have hc : (4 : ℕ).Coprime 17 := by decide
   have ho : mulOrdMod 17 4 = 4 := by
-    rw [mulOrdMod_eq_orderOf_natCast hc, orderOf_eq_iff (by decide : 0 < (4 : ℕ))]
+    rw [mulOrdMod_eq_orderOf_natCast, orderOf_eq_iff (by decide : 0 < (4 : ℕ))]
     refine ⟨by decide, fun m hm hm₀ => ?_⟩
     interval_cases m <;> decide
   have hlog : logb 2 (4 : ℝ) = 2 := by
@@ -85,7 +85,7 @@ example : 1 ≤ (23 : ℕ) ∧ 23 ≤ max 3 ⌈logb 2 (8 : ℝ) ^ 5⌉₊ ∧ (8
   have hc : (8 : ℕ).Coprime 23 := by decide
   have ho : mulOrdMod 23 8 = 11 := by
     let : Fact (Nat.Prime 11) := ⟨by decide⟩
-    rw [mulOrdMod_eq_orderOf_natCast hc, orderOf_eq_prime_iff]
+    rw [mulOrdMod_eq_orderOf_natCast, orderOf_eq_prime_iff]
     exact ⟨by decide, by decide⟩
   have hlog : logb 2 (8 : ℝ) = 3 := by
     rw [show (8 : ℝ) = 2 ^ (3 : ℕ) by norm_num, logb_pow,

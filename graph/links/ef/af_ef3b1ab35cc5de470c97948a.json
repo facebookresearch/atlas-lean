@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/eval-labels.md"}], "id": "af_ef3b1ab35cc5de470c97948a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStarModelCheckingWanted.evalLabels"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/tour-weight.md"}], "id": "af_964849f643f147717571ea24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.tourWeight"}}]}

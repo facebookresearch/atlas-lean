@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/functorial-reedy-factorization/universal-factor.md"}], "id": "af_b55fee338180ef9244391d8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.FunctorialConstruction.universalFactor"}}]}

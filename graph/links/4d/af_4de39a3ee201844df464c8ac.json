@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/weighted-projective-charts/invariant-chart-ring.md"}], "id": "af_4de39a3ee201844df464c8ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WeightedProjectiveCharts.invariantChartRing"}}]}

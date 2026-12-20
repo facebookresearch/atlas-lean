@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/positivity/balanced-inner-self-nonneg.md"}], "id": "af_fec08aef5ddf367d072127ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancedInner_self_nonneg"}}]}

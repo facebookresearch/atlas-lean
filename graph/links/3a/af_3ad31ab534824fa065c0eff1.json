@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/boolean-function-dual-comp-perm.md"}], "id": "af_3ad31ab534824fa065c0eff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.booleanFunctionDual_comp_perm"}}]}

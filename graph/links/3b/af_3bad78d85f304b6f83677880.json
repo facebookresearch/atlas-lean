@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/measurable-set-open-side.md"}], "id": "af_3bad78d85f304b6f83677880", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AffineHalfplane.measurableSet_openSide"}}]}

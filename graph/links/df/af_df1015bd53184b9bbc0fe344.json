@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/matrix-mechanisms/matrix-factorization-sensitivity.md"}], "id": "af_df1015bd53184b9bbc0fe344", "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.row_adjacent_frobenius_le_max_column_norm"}}]}

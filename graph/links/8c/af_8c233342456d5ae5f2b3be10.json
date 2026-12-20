@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-laws-with-a-fixed-mean-constraint/marginal.md"}], "id": "af_8c233342456d5ae5f2b3be10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FixedLogMean.marginal"}}]}

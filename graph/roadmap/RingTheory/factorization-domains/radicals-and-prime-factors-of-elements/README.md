@@ -11,7 +11,7 @@ For a nonzero element, its radical is the product of one normalized representati
 
 ## Related articles
 
-For the construction on ideals, see [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md). The integer convention that retains only the primes of odd exponent is described in [Squarefree part](../../../NumberTheory/arithmetic-functions/multiplicative-functions/square-splitting-convolution/square-split-u.md). The notion of a prime used here is defined in [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md).
+For the construction on ideals, see [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md). The integer convention that retains only the primes of odd exponent is described in [Squarefree part](../../../NumberTheory/arithmetic-functions/multiplicative-functions/square-splitting-convolution/square-split-u.md). The notion of a prime used here is defined in [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md).
 
 ## Sources
 

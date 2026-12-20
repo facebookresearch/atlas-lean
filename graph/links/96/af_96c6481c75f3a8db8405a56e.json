@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/split-quadratic-fibers/hyperbolic-extension-count.md"}], "id": "af_96c6481c75f3a8db8405a56e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.hyperbolic_extension_count"}}]}

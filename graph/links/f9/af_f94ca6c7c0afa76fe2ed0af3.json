@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/expected-utility-le-of-monotone-coupling.md"}], "id": "af_f94ca6c7c0afa76fe2ed0af3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.expectedUtility_le_of_monotoneCoupling"}}]}

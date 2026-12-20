@@ -72,37 +72,6 @@ open Algebra IsLocalRing
 
 namespace L1BE1
 
-private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [CommRing k] (n : ℕ) :
-    Algebra.IsStandardSmoothOfRelativeDimension n k (MvPolynomial (Fin n) k) := by
-  classical
-  let v : PEmpty.{1} → MvPolynomial (Fin n) k := fun e => nomatch e
-  let a : PEmpty.{1} → Fin n := fun e => nomatch e
-  have ha : Function.Injective a := fun e => nomatch e
-  let P₀ : Algebra.PreSubmersivePresentation k (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v))
-    (Fin n) PEmpty.{1} :=
-    Algebra.PreSubmersivePresentation.naive a ha
-  have hjac : IsUnit P₀.jacobian := by
-    rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det]
-    have : P₀.jacobiMatrix = 1 := by
-      ext i j; exact nomatch i
-    rw [this, Matrix.det_one, map_one]
-    exact isUnit_one
-  let P₁ : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v))
-    (Fin n) PEmpty.{1} :=
-    { toPreSubmersivePresentation := P₀, jacobian_isUnit := hjac }
-  have hbot : Ideal.span (Set.range v) = (⊥ : Ideal (MvPolynomial (Fin n) k)) := by
-    rw [Ideal.span_eq_bot]; rintro _ ⟨e, _⟩; exact nomatch e
-  let e : (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v)) ≃ₐ[k] MvPolynomial (Fin n) k :=
-    (Ideal.quotientEquivAlgOfEq k hbot).trans (AlgEquiv.quotientBot k (MvPolynomial (Fin n) k))
-  let P : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k) (Fin n) PEmpty.{1} :=
-    P₁.ofAlgEquiv e
-  refine ⟨⟨Fin n, PEmpty.{1}, inferInstance, inferInstance, P, ?_⟩⟩
-  simp [Algebra.Presentation.dimension]
-
-end L1BE1
-
-namespace L1BE1
-
 private theorem exists_ltSeries_of_forall_X_sub_C_mem {k : Type*} [Field k] (n : ℕ) (a : Fin n → k)
     (𝔮 : Ideal (MvPolynomial (Fin n) k)) [h𝔮p : 𝔮.IsPrime]
     (h𝔮 : ∀ i, MvPolynomial.X i - MvPolynomial.C (a i) ∈ 𝔮) :
@@ -336,7 +305,7 @@ theorem Algebra.FormallySmooth.isDiscreteValuationRing_localizationAtPrime_of_kr
   haveI : Algebra.IsStandardSmoothOfRelativeDimension 0 (MvPolynomial (Fin 1) k) Rf :=
     (Algebra.Etale.iff_isStandardSmoothOfRelativeDimension_zero).mp inferInstance
   haveI : Algebra.IsStandardSmoothOfRelativeDimension 1 k (MvPolynomial (Fin 1) k) :=
-    L1BE1.isStandardSmoothOfRelativeDimension_mvPolynomial k 1
+    Algebra.IsStandardSmoothOfRelativeDimension.mvPolynomial_fin
   haveI : Algebra.IsStandardSmoothOfRelativeDimension 1 k Rf := by
     have := Algebra.IsStandardSmoothOfRelativeDimension.trans (n := 1) (m := 0)
       (R := k) (S := MvPolynomial (Fin 1) k) (T := Rf)

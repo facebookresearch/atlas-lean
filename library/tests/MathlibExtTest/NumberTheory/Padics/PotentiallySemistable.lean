@@ -193,7 +193,7 @@ example (ρ : Representation ℚ_[p] Gal(PadicAlgCl p/ℚ_[p]) V)
       Function.Exact (periodsMap (galoisBDeRham p) K.fixingSubgroup U.subtype)
         (periodsMap (galoisBDeRham p) K.fixingSubgroup U.mkQ) ∧
       Function.Surjective (periodsMap (galoisBDeRham p) K.fixingSubgroup U.mkQ) :=
-  h.shortExact_periodsMap U.subtype_injective U.mkQ_surjective U.exact_subtype_mkQ
+  h.shortExact_periodsMap Subtype.val_injective U.mkQ_surjective U.exact_subtype_mkQ
 
 -- `D_dR` maps the exact sequence `V → V × W → W` to an exact sequence when `V` is de Rham, and is
 -- faithful on de Rham representations.

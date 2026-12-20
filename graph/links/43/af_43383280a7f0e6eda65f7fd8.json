@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/price-pos-2.md"}], "id": "af_43383280a7f0e6eda65f7fd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.SatisfiesEquilibriumConditions.price_pos"}}]}

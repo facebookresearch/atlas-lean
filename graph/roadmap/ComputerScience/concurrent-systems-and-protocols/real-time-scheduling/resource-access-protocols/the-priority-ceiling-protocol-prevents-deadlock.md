@@ -5,6 +5,7 @@ Under [the priority ceiling protocol](the-priority-ceiling-protocol.md), in the 
 ## Depends on
 
 - [The priority ceiling protocol](the-priority-ceiling-protocol.md)
+- [Jobs sharing binary semaphores](jobs-sharing-binary-semaphores.md)
 
 ## Sources
 

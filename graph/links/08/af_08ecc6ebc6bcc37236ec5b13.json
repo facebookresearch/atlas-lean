@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/eval-eps-rel.md"}], "id": "af_08ecc6ebc6bcc37236ec5b13", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.eval_epsRel"}}]}

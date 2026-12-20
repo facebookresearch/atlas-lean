@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/euler-density.md"}], "id": "af_40235a21b69daf5d2ae8ba34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.eulerDensity"}}]}

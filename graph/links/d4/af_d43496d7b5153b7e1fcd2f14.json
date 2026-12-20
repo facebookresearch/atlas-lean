@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue/queue-len-zero.md"}], "id": "af_d43496d7b5153b7e1fcd2f14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.queueLen_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/transport-2.md"}], "id": "af_9688aa7582a2244bf03f8eda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.VectorTimestampBroadcast.Transport"}}]}

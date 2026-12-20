@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/relations-with-disjoint-union-tensor/feedback-path-unfold.md"}], "id": "af_5e95d2473cde1597d4db7fb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SumRelCat.feedbackPath_unfold"}}]}

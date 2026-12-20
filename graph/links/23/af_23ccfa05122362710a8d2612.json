@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-basic/mem-horn-hom-of-not-mem.md"}], "id": "af_23ccfa05122362710a8d2612", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.mem_hornHom_of_notMem"}}]}

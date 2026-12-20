@@ -85,15 +85,12 @@ variable {n : ℕ}
 
 instance : CoeOut (Hyperboloid n) (Minkowski n) := ⟨toMinkowski⟩
 
-theorem coe_injective : Function.Injective ((↑) : Hyperboloid n → Minkowski n) :=
-  Subtype.val_injective
-
 @[simp, norm_cast]
 theorem coe_inj {x y : Hyperboloid n} : (x : Minkowski n) = y ↔ x = y :=
-  coe_injective.eq_iff
+  Subtype.val_injective.eq_iff
 
 @[ext]
-theorem ext {x y : Hyperboloid n} (h : (x : Minkowski n) = y) : x = y := coe_injective h
+theorem ext {x y : Hyperboloid n} (h : (x : Minkowski n) = y) : x = y := Subtype.val_injective h
 
 @[simp]
 theorem coe_mk (x : Minkowski n) (hx : lorentzForm x x = -1 ∧ 0 < x.1) :

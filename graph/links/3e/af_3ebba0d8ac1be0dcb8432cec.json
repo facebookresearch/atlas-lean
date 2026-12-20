@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/kaplansky-idempotent/conjecture.md"}], "id": "af_3ebba0d8ac1be0dcb8432cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KaplanskyIdempotentWanted.conjecture"}}]}

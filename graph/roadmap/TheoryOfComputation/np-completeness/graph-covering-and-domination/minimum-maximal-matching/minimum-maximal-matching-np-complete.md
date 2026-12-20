@@ -19,4 +19,4 @@ The proof has two independent parts: [MINIMUM MAXIMAL MATCHING belongs to NP](mi
 - [MINIMUM MAXIMAL MATCHING belongs to NP](minimum-maximal-matching-mem-np.md)
 - [SAT reduces to MINIMUM MAXIMAL MATCHING](sat-dec-poly-many-one-red-minimum-maxima-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

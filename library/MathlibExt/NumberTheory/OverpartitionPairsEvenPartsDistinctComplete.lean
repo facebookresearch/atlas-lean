@@ -37,6 +37,7 @@ import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruen
 import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 
 /-!
 # Congruences for `[j, k]`-overpartition pairs with even parts distinct
@@ -44,6 +45,8 @@ import MathlibExt.NumberTheory.ModularForms.QParamProduct
 Complete proofs of Theorems 1–6 from Adam Paksok and Nipen Saikia, *New Congruences for
 `[j, k]`-Overpartition Pairs with Even Parts Distinct*, INTEGERS 26 (2026), Article A118.
 -/
+
+open MetaMathlibExt (f2_sq_div_f1_dissection)
 
 open PowerSeries UpperHalfPlane
 open scoped PowerSeries.WithPiTopology Topology UpperHalfPlane
@@ -164,18 +167,13 @@ private lemma multipliable_plus_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) 
   rw [order_X_pow, Nat.cast_lt]
   exact hi.trans_lt (he i)
 
-private lemma hasProd_qEulerProduct {k : ℕ} (hk : k ≠ 0) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (𝔣 k) :=
-  (multipliable_factors _ fun i =>
-    (Nat.lt_succ_self i).trans_le (Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hk))).hasProd
-
 private lemma tprod_one_add_three_three :
     (∏' i : ℕ, ((1 : ℤ⟦X⟧) + X ^ (3 + 3 * i))) * 𝔣 3 = 𝔣 6 := by
   have hp : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) + X ^ (3 + 3 * i))
       (∏' i : ℕ, ((1 : ℤ⟦X⟧) + X ^ (3 + 3 * i))) :=
     (multipliable_plus_factors (fun i => 3 + 3 * i) (fun i => by omega)).hasProd
-  have h3 := hasProd_qEulerProduct (show (3 : ℕ) ≠ 0 by decide)
-  have h6 := hasProd_qEulerProduct (show (6 : ℕ) ≠ 0 by decide)
+  have h3 := hasProd_qEulerProduct 3 (by decide)
+  have h6 := hasProd_qEulerProduct 6 (by decide)
   apply HasProd.unique (hp.mul h3)
   refine h6.congr_fun fun i => ?_
   have h1 : 3 + 3 * i = 3 * (i + 1) := by ring
@@ -202,8 +200,8 @@ private lemma tprod_one_add_three_six :
     · exact h36.congr_fun fun i => by congr 2; ring
     · exact h66.congr_fun fun i => by congr 2; ring
   have h612 : (∏' i : ℕ, ((1 : ℤ⟦X⟧) + X ^ (6 + 6 * i))) * 𝔣 6 = 𝔣 12 := by
-    have h6 := hasProd_qEulerProduct (show (6 : ℕ) ≠ 0 by decide)
-    have h12 := hasProd_qEulerProduct (show (12 : ℕ) ≠ 0 by decide)
+    have h6 := hasProd_qEulerProduct 6 (by decide)
+    have h12 := hasProd_qEulerProduct 12 (by decide)
     apply HasProd.unique (h66.mul h6)
     refine h12.congr_fun fun i => ?_
     have ha : 6 + 6 * i = 6 * (i + 1) := by ring
@@ -264,15 +262,15 @@ private lemma reflected_product : 𝔣 1 * σ (𝔣 1) * 𝔣 4 = 𝔣 2 ^ 3 := 
     rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
     intro n
     simpa using ((WithPiTopology.continuous_coeff ℤ n).const_mul ((-1 : ℤ) ^ n)).tendsto F
-  have h := hasProd_qEulerProduct one_ne_zero
+  have h := hasProd_qEulerProduct 1 one_ne_zero
   simp only [one_mul] at h
   have hg := h.map σ cont
   simp only [Function.comp_def, map_sub, map_one, map_pow, rescale_neg_one_X] at hg
   let H : ℤ⟦X⟧ := ∏' i : ℕ, ((1 : ℤ⟦X⟧) - X ^ (2 * (2 * i + 1)))
   have hH : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (2 * i + 1))) H :=
     (multipliable_factors (fun i => 2 * (2 * i + 1)) (fun i => by omega)).hasProd
-  have he := hasProd_qEulerProduct two_ne_zero
-  have hf := hasProd_qEulerProduct (show (4 : ℕ) ≠ 0 by decide)
+  have he := hasProd_qEulerProduct 2 two_ne_zero
+  have hf := hasProd_qEulerProduct 4 (by decide)
   have hsplit : H * 𝔣 4 = 𝔣 2 := by
     apply HasProd.unique _ he
     apply HasProd.even_mul_odd hH
@@ -435,35 +433,6 @@ private lemma qPochhammerInfRaw_eq_eulerFunction {q : ℂ} (h : ‖q‖ < 1) :
     QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
   rw [QPochhammer.qPochhammerInfRaw, eulerFunction_eq_tprod h]
   congr 1; funext n; rw [pow_succ']
-
-/-- Cleared 3-dissection of `ψ(q) = f₂² / f₁`. -/
-private lemma psi_three_dissection_ps :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
-      𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3 := by
-  have h1 := represents_euler 1 one_ne_zero; simp only [pow_one] at h1
-  have h2 := represents_euler 2 two_ne_zero
-  have h3 := represents_euler 3 (by decide)
-  have h6 := represents_euler 6 (by decide)
-  have h9 := represents_euler 9 (by decide)
-  have h18 := represents_euler 18 (by decide)
-  have hlhs := (((h2.pow 2).mul h3).mul h9).mul h18
-  have hr1 := (h1.mul h6).mul (h9.pow 3)
-  have hr2 := ((represents_X.mul h1).mul h3).mul (h18.pow 3)
-  refine hlhs.eq_of_eval (hr1.add hr2) fun q _ hq => ?_
-  have hd := ramanujanPsi_three_dissection q hq
-  rw [qPochhammerInfRaw_eq_eulerFunction hq,
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq two_ne_zero),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide))] at hd
-  have n1 := euler_ne_zero hq
-  have n3 := euler_ne_zero (norm_pow_lt_one hq (by decide : (3 : ℕ) ≠ 0))
-  have n9 := euler_ne_zero (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
-  have n18 := euler_ne_zero (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
-  field_simp at hd
-  simp only [id_eq]
-  linear_combination hd
 
 /-- Cleared identity `f₁ f₂³ f₃⁹ = f₂⁸ f₃⁴ f₆ - X f₁⁴ f₆⁹` from
 `eulerFunction_six_cube_nine_six_div_eq`. -/
@@ -1415,7 +1384,7 @@ private lemma C1_expand2_cleared :
     expand 2 two_ne_zero C1Series * (𝔣 1 ^ 2 * 𝔣 2 * 𝔣 3 ^ 3 * 𝔣 6 ^ 3) =
       𝔣 2 ^ 3 * 𝔣 3 ^ 9 - 2 * X * 𝔣 1 ^ 3 * 𝔣 6 ^ 9 := by
   have hphi := qEulerProduct_sq_div_three_dissection
-  have hpsi := psi_three_dissection_ps
+  have hpsi := f2_sq_div_f1_dissection
   -- Multiply `hphi * hpsi^2`:
   -- `f₁² f₆ f₉ f₁₈ * (f₂² f₃ f₉ f₁₈)² = f₂ (f₆ f₉³ - 2 X f₃ f₁₈³) * f₁² (f₆ f₉³ + X f₃ f₁₈³)²`
   have hmul :

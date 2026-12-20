@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/inventory-dynamics-with-backlogging/run-fst-eq-stock-trace.md"}], "id": "af_3a48b2d7115f5e420840be7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Inventory.run_fst_eq_stockTrace"}}]}

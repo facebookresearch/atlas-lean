@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/exists-fixed-point-tendsto-iterate-of-di.md"}], "id": "af_f80cec2090fcc79b40f670e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Metric.exists_fixedPoint_tendsto_iterate_of_dist_lt"}}]}

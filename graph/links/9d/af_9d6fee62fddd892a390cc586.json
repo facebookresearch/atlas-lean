@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/natural-direct-and-indirect-effects/counterfactual.md"}], "id": "af_9d6fee62fddd892a390cc586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.FiniteSCM.counterfactual₂"}}]}

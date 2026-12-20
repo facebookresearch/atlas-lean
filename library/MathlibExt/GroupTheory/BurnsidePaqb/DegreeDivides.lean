@@ -175,7 +175,7 @@ theorem degree_dvd_card {V : Type*} [AddCommGroup V] [Module ℂ V]
   have hTint : IsIntegral ℤ
       (∑ l : ConjClasses G, centralScalar ρ l * ρ.character (classRep l)⁻¹) :=
     IsIntegral.sum _ (fun l _ =>
-      (centralScalar_isIntegral ρ l).mul (character_isIntegral ρ _))
+      (centralScalar_isIntegral ρ l).mul (ρ.isIntegral_character _))
   have hdiv : (∑ l : ConjClasses G, centralScalar ρ l * ρ.character (classRep l)⁻¹)
       = (Nat.card G : ℂ) / (Module.finrank ℂ V : ℂ) := by
     have h1 : (∑ l : ConjClasses G, centralScalar ρ l * ρ.character (classRep l)⁻¹)

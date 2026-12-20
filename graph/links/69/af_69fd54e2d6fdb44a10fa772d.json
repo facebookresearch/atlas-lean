@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-not-reach-shift-injection.md"}], "id": "af_69fd54e2d6fdb44a10fa772d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaNotReach_shift_injection"}}]}

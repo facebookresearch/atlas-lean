@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/torsion-submodule.md"}], "id": "af_aae1e0c10aaa555435d29b24", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule.torsion", "module": "Mathlib.Algebra.Module.Torsion.Basic"}}]}

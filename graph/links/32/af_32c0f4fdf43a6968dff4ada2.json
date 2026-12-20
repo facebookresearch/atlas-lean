@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/dilworth-s-theorem/max-antichain-size.md"}], "id": "af_32c0f4fdf43a6968dff4ada2", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.DilworthWanted.maxAntichainSize"}}]}

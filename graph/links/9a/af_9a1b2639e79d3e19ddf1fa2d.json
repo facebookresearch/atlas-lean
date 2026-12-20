@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/comparing-an-established-unit-witness-with-a-sup/tensor-left-weak.md"}], "id": "af_9a1b2639e79d3e19ddf1fa2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalUnitAxiomWitness.tensorLeft_weak"}}]}

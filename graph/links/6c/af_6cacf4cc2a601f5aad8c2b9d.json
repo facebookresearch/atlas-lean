@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/mixed-complexes/underlying-functor.md"}], "id": "af_6cacf4cc2a601f5aad8c2b9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MixedComplex.underlyingFunctor"}}]}

@@ -51,12 +51,6 @@ noncomputable def yInf (d : Fin n → Fin 4) : ℤ :=
 noncomputable def ySup (d : Fin n → Fin 4) : ℤ :=
   Finset.univ.sup' Finset.univ_nonempty (fun k => (pos d k).2)
 
-theorem yInf_le (d : Fin n → Fin 4) (k : Fin n) : yInf d ≤ (pos d k).2 :=
-  Finset.inf'_le (fun k => (pos d k).2) (Finset.mem_univ k)
-
-theorem le_ySup (d : Fin n → Fin 4) (k : Fin n) : (pos d k).2 ≤ ySup d :=
-  Finset.le_sup' (fun k => (pos d k).2) (Finset.mem_univ k)
-
 /-- An inside cell lies directly below some horizontal step of the walk. -/
 theorem exists_edge_of_rayParity (d : Fin n → Fin 4) (a b : ℤ) (h : rayParity d a b = 1) :
     ∃ k : Fin n, isHorizEdge (d k) ∧ min ((pos d k).1) ((pos d (k + 1)).1) = a ∧
@@ -82,7 +76,8 @@ theorem rayParity_zero_of_lt_yInf (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf
     intro k _
     constructor
     · rintro ⟨hh, hm, _⟩; exact ⟨hh, hm⟩
-    · rintro ⟨hh, hm⟩; exact ⟨hh, hm, lt_of_lt_of_le hb (yInf_le d k)⟩
+    · rintro ⟨hh, hm⟩
+      exact ⟨hh, hm, lt_of_lt_of_le hb (Finset.inf'_le (fun k => (pos d k).2) (Finset.mem_univ k))⟩
   rw [rayParity, heq]
   obtain ⟨t, ht⟩ := vertColCross_even d hclosed a
   rw [ht]
@@ -106,7 +101,7 @@ theorem interiorSet_finite (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) 
     · by_contra hlt
       push Not at hlt
       exact absurd (rayParity_zero_of_lt_yInf d hclosed c.1 c.2 hlt) (by rw [hc]; decide)
-    · exact lt_of_lt_of_le hb (le_ySup d k)
+    · exact lt_of_lt_of_le hb (Finset.le_sup' (fun k => (pos d k).2) (Finset.mem_univ k))
 
 /-- The finite set of cells inside a closed walk (ray parity `1`). See also
   `StatMech.Onsager.WalkCellRegion.interiorCells`, the bounded face of the walk; the two agree for

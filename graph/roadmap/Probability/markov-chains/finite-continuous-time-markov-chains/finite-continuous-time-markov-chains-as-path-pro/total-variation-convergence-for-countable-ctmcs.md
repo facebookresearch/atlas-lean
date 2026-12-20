@@ -18,7 +18,7 @@ Pointwise convergence to a probability vector on a countable set implies total-v
 ## Proof depends on
 
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
-- [Triangle inequality for total variation distance](../../../convergence-of-measures/total-variation-distance/total-variation-dist-triangle.md)
+- [Triangle inequality for total variation distance](../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-triangle.md)
 
 ## Sources
 

@@ -42,6 +42,7 @@ import Mathlib.NumberTheory.Modular
 import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Transform
+import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
@@ -290,21 +291,13 @@ theorem isBoundedAtImInfty_eisensteinTwoSlash_slash (p : ℕ) [NeZero p] (γ : S
 
 /-! ### The `q`-expansion -/
 
-private lemma summable_sigma_mul_cexp_pow' (z : ℍ) :
-    Summable fun n : ℕ => (σ 1 n : ℂ) * cexp (2 * π * I * z) ^ n := by
-  apply Summable.of_norm_bounded
-    (summable_norm_pow_mul_geometric_of_norm_lt_one 2 (norm_exp_two_pi_I_lt_one z))
-  intro n
-  simp only [norm_mul, Complex.norm_natCast, norm_pow]
-  gcongr
-  exact_mod_cast (ArithmeticFunction.sigma_le_pow_succ 1 n).trans_eq (by norm_num)
-
 private lemma hasSum_sigma_succ_mul_cexp_pow (z : ℍ) :
     HasSum (fun n : ℕ => (σ 1 (n + 1) : ℂ) * cexp (2 * π * I * z) ^ (n + 1))
       ((1 - EisensteinSeries.E2 z) / 24) := by
   have hs : Summable fun n : ℕ =>
       (σ 1 (n + 1) : ℂ) * cexp (2 * π * I * z) ^ (n + 1) :=
-    (summable_nat_add_iff 1).mpr (summable_sigma_mul_cexp_pow' z)
+    (summable_nat_add_iff 1).mpr
+      (EisensteinSeries.summable_sigma_mul_cexp_pow (k := 2) one_le_two z)
   rw [hs.hasSum_iff, ← tsum_pnat_eq_tsum_succ
       (f := fun n : ℕ => (σ 1 n : ℂ) * cexp (2 * π * I * z) ^ n),
     EisensteinSeries.E2_eq_tsum_cexp z]

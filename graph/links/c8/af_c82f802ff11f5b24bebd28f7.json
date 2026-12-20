@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/finite-coordinate-amplification/finite-inflation-apply.md"}], "id": "af_c82f802ff11f5b24bebd28f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StarAlgHom.finiteInflation_apply"}}]}

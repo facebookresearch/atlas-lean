@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/is-finite-execution-2.md"}], "id": "af_6c52fdb182405c06ae6d2c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.Hybrid.Automaton.HasFinalState.isFiniteExecution"}}]}

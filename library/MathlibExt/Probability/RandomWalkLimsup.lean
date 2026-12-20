@@ -115,13 +115,6 @@ theorem limsup_succ_eq {u : ℕ → EReal} :
     Filter.limsup (fun n => u (n + 1)) Filter.atTop = Filter.limsup u Filter.atTop :=
   Filter.limsup_nat_add u 1
 
-/-- **Dropping the first term does not change the liminf.** For every sequence $(u_n)$ in the
-extended reals $[-\infty, +\infty]$,
-$\liminf_{n \to \infty} u_{n+1} = \liminf_{n \to \infty} u_n$. -/
-theorem liminf_succ_eq {u : ℕ → EReal} :
-    Filter.liminf (fun n => u (n + 1)) Filter.atTop = Filter.liminf u Filter.atTop :=
-  Filter.liminf_nat_add u 1
-
 /-- For every real $c$, translation $x \mapsto c + x$ is continuous on the extended reals
 $[-\infty, +\infty]$. -/
 private theorem continuous_coe_add (c : ℝ) : Continuous fun x : EReal => (c : EReal) + x :=
@@ -169,7 +162,7 @@ $\liminf_{n \to \infty} S_n(\omega) = \omega_0 + \liminf_{n \to \infty} S_n(\ome
 theorem liminf_shift (ω : ℕ → ℝ) :
     randomWalkLiminf coordSeq ω =
       (ω 0 : EReal) + randomWalkLiminf coordSeq (shiftSeq ω) := by
-  rw [randomWalkLiminf, ← liminf_succ_eq]
+  rw [randomWalkLiminf, ← Filter.liminf_nat_add _ 1]
   simp only [partialSum_succ' coordSeq _ ω]
   exact liminf_add_const (ω 0) fun n => randomWalkPartialSum coordSeq n (shiftSeq ω)
 

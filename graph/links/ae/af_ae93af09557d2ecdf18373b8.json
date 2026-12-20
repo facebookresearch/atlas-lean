@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-scalar-composition-sources/identity-restriction-source.md"}], "id": "af_ae93af09557d2ecdf18373b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeScalarCompositionSources.IdentityRestrictionSource"}}]}

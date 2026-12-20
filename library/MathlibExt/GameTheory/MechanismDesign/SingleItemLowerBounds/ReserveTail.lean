@@ -198,7 +198,7 @@ theorem reserveRevenue_le_of_grid (μ : Fin n → Measure ℝ) [∀ i, IsProbabi
     omega
   have hgrid0 := grid_nonneg a ha0 ha
   set E : Set (Fin n → ℝ) := {b | r ≤ highestBid b} with hE
-  have hEm : MeasurableSet E := measurableSet_le_highestBid r
+  have hEm : MeasurableSet E := measurableSet_le measurable_const measurable_highestBid
   have hPm : ∀ m, MeasurableSet {b : Fin n → ℝ | a m < secondHighestBid b} := fun m =>
     measurableSet_lt measurable_const measurable_secondHighestBid
   set g : (Fin n → ℝ) → ℝ := fun b => E.indicator (fun _ => a (k + 1)) b +

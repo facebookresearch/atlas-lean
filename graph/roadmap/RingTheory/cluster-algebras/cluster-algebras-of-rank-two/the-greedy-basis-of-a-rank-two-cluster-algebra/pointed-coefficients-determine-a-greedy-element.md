@@ -24,7 +24,7 @@ For every integer pair $(a_1,a_2)$ there is exactly one greedy element at that p
 
 ## Proof depends on
 
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md), on $p+q$ for uniqueness of the coefficients.
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), on $p+q$ for uniqueness of the coefficients.
 - [Laurent phenomenon in rank two](../../seed-mutation-and-the-laurent-phenomenon/rank-two-seq-mem-laurent-subalgebra.md), for the rank-two Laurent setting, not for the converse membership test.
 
 Every summand on the right uses a coefficient with smaller index sum. This determines the array from its constant coefficient; it does not establish either finite support or cluster-algebra membership. The existence proof uses the membership criterion (1.2) and the verification in §1, Steps 1–2, pp. 7–8.

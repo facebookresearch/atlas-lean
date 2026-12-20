@@ -432,7 +432,7 @@ theorem localHodgeRiemann_of_hodgeRiemann_quotient {A : GradedPDData.{u}} {y ℓ
     LocalHodgeRiemann A y ℓ := by
   intro q hq a ha hya hprim
   have h' := h q (by change 2 * q ≤ A.dim - 1; omega) (Ideal.Quotient.mk _ a)
-    (Ideal.mk_mem_quotientGrading ha)
+    (Submodule.mem_map_of_mem ha)
     (by rw [Ne, Ideal.Quotient.eq_zero_iff_mem, mem_annihilator_span_singleton_iff]; exact hya)
     (by
       change Ideal.Quotient.mk _ ℓ * (Ideal.Quotient.mk _ ℓ ^ (A.dim - 1 - 2 * q) *
