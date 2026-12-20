@@ -75,11 +75,17 @@ lemma one_le_normSq_mul_add {τ : ℍ} (hτ : τ ∈ ModularGroup.fd) {u v : ℤ
     nlinarith [sq_nonneg (u : ℝ)]
   nlinarith [neg_abs_le (2 * (u : ℝ) * v * τ.re)]
 
--- If `w = m · q τ` with `τ` in the standard fundamental domain, `q, γ ∈ SL₂(ℤ)` and `m ≥ 1`, then
--- `Im (γ w) ≤ m · Im τ`.
+-- If `w = m · q τ` with `τ` in the standard fundamental domain and `q, γ ∈ SL₂(ℤ)`, then
+-- `Im (γ w) ≤ m · Im τ` (here `m ≥ 1`, since `w` lies in the upper half-plane).
 lemma im_smul_le_of_mem_fd {τ : ℍ} (hτ : τ ∈ ModularGroup.fd) (q γ : SL(2, ℤ)) {m : ℕ}
-    (hm : 0 < m) (w : ℍ) (hw : (w : ℂ) = m * ((q • τ : ℍ) : ℂ)) :
+    (w : ℍ) (hw : (w : ℂ) = m * ((q • τ : ℍ) : ℂ)) :
     (γ • w).im ≤ m * τ.im := by
+  have hm : 0 < m := by
+    rcases Nat.eq_zero_or_pos m with rfl | h
+    · have h0 := congrArg Complex.im hw
+      simp only [Nat.cast_zero, zero_mul, Complex.zero_im, UpperHalfPlane.coe_im] at h0
+      exact absurd h0 w.im_pos.ne'
+    · exact h
   set a := q 0 0; set b := q 0 1; set c := q 1 0; set d := q 1 1
   set c' := γ 1 0; set d' := γ 1 1
   have hq : a * d - b * c = 1 := by
@@ -162,7 +168,7 @@ lemma exists_norm_binaryThetaΛ₀_mul_le (σ₀ σ₁ : ℝ) :
     rw [Real.sqrt_le_left (by positivity)]
     · nlinarith
   have hle : (γ • w).im ≤ m * (σ • z).im := by
-    refine im_smul_le_of_mem_fd hτ σ⁻¹ γ hm w ?_
+    refine im_smul_le_of_mem_fd hτ σ⁻¹ γ w ?_
     rw [inv_smul_smul]
   have hz : ((m : ℂ) * z) = (w : ℂ) := rfl
   have hΛγ : binaryThetaΛ₀ (w : ℂ) s = binaryThetaΛ₀ ((γ • w : ℍ) : ℂ) s := by
