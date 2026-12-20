@@ -26,13 +26,6 @@ The original statement notes a comparison with `ErdosProblems/485.lean` in forma
 no code from there is used. The historical quantitative bounds in the statement's source note
 are not used or proved here.
 
-We give a qualitative proof. There are two steps. A gap between exponents of the square
-allows a high-order approximation to its square root. Applying Euler derivatives to this
-approximation yields a polynomial square root of the low part and a sparse multiple of
-the original polynomial. To remove the multiplier, we first separate the multiple into
-short blocks and show that each is divisible by the multiplier. The gap argument can
-then be used again on a shorter multiplier, without making any assertion about the
-sparsity of quotients of arbitrary sparse polynomials.
 -/
 
 open Polynomial Finset
