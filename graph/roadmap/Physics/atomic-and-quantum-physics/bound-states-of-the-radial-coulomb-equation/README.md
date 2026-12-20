@@ -10,3 +10,4 @@ This folder covers the reduced half-line Coulomb operator, its regular power ser
 - [Radial Coulomb eigenvalues at fixed orbital index](eigenvalues-at-fixed-orbital-index.md)
 - [Normalized Coulomb radial eigenfunctions](normalized-radial-coulomb-eigenfunctions.md)
 - [Radial Coulomb residual under the negative-energy substitution](negative-energy-radial-residual.md)
+- [Exponential lower bound for nonterminating Kummer radial series](nonterminating-kummer-series-exponential-lower-bound.md)
