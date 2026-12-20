@@ -49,6 +49,22 @@ For every admitted embedding the transition has a strictly positive density at *
 - [Discrete Lyapunov equation for convergent matrices](../../ordinary-differential-equations/stability-of-linear-systems/discrete-lyapunov-equation.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 
+## Expansion
+
+A good expansion links:
+
+- The weak forward equation with linear drift $Ax$ and constant diffusion $D$: from $\delta_x$ it has exactly one solution, and its law at time $t$ is $N(e^{tA}x,\int_0^te^{uA}De^{uA^\top}du)$.
+- Uniqueness theorem for characteristic functions: a probability measure on $\mathbb R^2$ is determined by its characteristic function.
+- Embeddings of a Gaussian transition correspond to the real logarithms $L$ of $C$ with $\operatorname{sym}L\preceq0$, through $A=S^{1/2}LS^{-1/2}$ and $D=S^{1/2}[-(L+L^\top)]S^{1/2}$.
+- Classification of the real logarithms of a real $2\times2$ matrix: distinct real, repeated real nonscalar, nonreal and scalar eigenvalue cases.
+- Rank of $D$ in the nonreal and rotational scalar cases: rank one exactly on the boundary $s|\omega|=h$.
+- Positive definiteness of the integrated covariance at every positive time once it is positive definite at time one.
+- Density of the subgroup $\mathbb Z+\tau\mathbb Z$ of $\mathbb R$ for irrational $\tau$.
+- Definition page: the positive definite square root of a positive definite real symmetric matrix.
+- [Characteristic function of a measure](../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
+- [Lévy's continuity theorem](../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
+- [Spectral radius formula in a complex Banach algebra](../../operator-algebras/spectral-radius-formula.md)
+
 ## Sources
 
 - The main result is derived here. The definitions it uses are those of the pages under Depends on.
