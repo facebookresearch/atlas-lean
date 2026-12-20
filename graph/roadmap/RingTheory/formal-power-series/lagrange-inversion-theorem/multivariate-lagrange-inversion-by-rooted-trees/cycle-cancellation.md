@@ -1,14 +1,17 @@
 # Cycle cancellation leaves only trees directed toward the root
 
-Consider a graph on $\{0,\ldots,d\}$ in which every positive label has one outgoing edge and $0$ has none. Write $\mathcal C(D)$ for its directed cycles, including loops. In the signed expansion leading to the tree formula, the multiplier of $W(D;h)$ is
+Let $d\ge1$, let $h_0,\ldots,h_d\in\mathbb C[[x_1,\ldots,x_d]]$, and write $[d]=\{1,\ldots,d\}$. Consider the graphs $D$ on $\{0,\ldots,d\}$ in which every positive label has exactly one outgoing edge and $0$ has none. For such a graph write $\mathcal C(D)$ for its directed cycles, including loops, and $W(D;h)$ for the product of differentiated factors that the incoming edges assign to it. For $S\subseteq[d]$ and a permutation $\pi$ of $S$, let $c(\pi)$ count the cycles of $\pi$, fixed points included. Then
 
-$$\sum_{B\subseteq\mathcal C(D)}(-1)^{|B|}.$$
+$$\sum_{S\subseteq[d]}\ \sum_{\pi\in\operatorname{Sym}(S)}(-1)^{c(\pi)}\Bigl(\prod_{i\in[d]\setminus S}\frac{\partial}{\partial x_i}\Bigr)\Bigl[h_0\prod_{i\in[d]\setminus S}h_i\prod_{i\in S}\frac{\partial h_{\pi(i)}}{\partial x_i}\Bigr]=\sum_{D}\Bigl(\sum_{B\subseteq\mathcal C(D)}(-1)^{|B|}\Bigr)W(D;h)=\sum_{T}W(T;h),$$
 
-This multiplier is zero if $D$ has any cycle and one otherwise. The surviving graphs are exactly the spanning trees oriented toward $0$: starting at any other label and following outgoing edges reaches $0$. No loop is added to $0$ when counting $\mathcal C(D)$.
+where $D$ runs over the graphs just described and $T$ over the spanning trees on $\{0,\ldots,d\}$ directed toward $0$. The brackets group the product that the derivatives act on; they do not extract a coefficient. The empty selection $S=\varnothing$ has one permutation, with no cycles.
+
+The multiplier $\sum_{B\subseteq\mathcal C(D)}(-1)^{|B|}$ of $W(D;h)$ is zero if $D$ has any cycle and one otherwise. The surviving graphs are exactly the spanning trees oriented toward $0$: starting at any other label and following outgoing edges reaches $0$. No loop is added to $0$ when counting $\mathcal C(D)$.
 
 ## Depends on
 
 - [Differentiation assigned to the incoming edges](incoming-edge-derivatives.md)
+- [Iterated partial derivative of a multivariate power series](../../partial-derivatives-of-multivariate-power-series/iterated-pderiv.md)
 - [Labeled directed graph](../../../../GraphTheory/directed-graphs/labeled-directed-graphs/labeled-digraph.md)
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 - [Acyclic digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)

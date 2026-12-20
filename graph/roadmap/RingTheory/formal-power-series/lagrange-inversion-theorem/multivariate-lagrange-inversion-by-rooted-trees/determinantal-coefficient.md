@@ -14,13 +14,19 @@ Thus in row $i$, column $j$, it is the $j$th series that is differentiated in th
 
 ## Proof depends on
 
-- [The coupled series in multivariate inversion](coupled-series.md), for simultaneous substitution at a tuple of zero constant term.
-- [Adic evaluation of a power series](../../power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/adic-eval.md), for evaluation in the complete formal-series target, not for the determinant identity.
+- [The coupled series in multivariate inversion](coupled-series.md)
+- [Adic evaluation of a power series](../../power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/adic-eval.md)
 
 ## Expansion
 
-For existence and uniqueness, compute the coefficients of all $w_i$ by total degree: because of the factor $t_i$, the coefficients of degree $m$ on the right use only coefficients of the tuple of degrees below $m$. Also record the unit criterion used to form the determinant entries: a complex formal series with nonzero constant coefficient is invertible. Sections 1–2 recall (1) without proving its coefficient identity. A proof of that part still needs a simultaneous change-of-variables argument or an equivalent independent derivation; for example, the substitution $t_j=x_j/f_j(x)$ has the logarithmic Jacobian displayed in (1). The Leibniz rule for expanding an already given determinant does not establish that change of variables.
+A good expansion links:
+
+- A page stating that the coupled system $w_i=t_if_i(w)$ has exactly one solution among tuples of formal series with zero constant coefficient.
+- A page stating that a complex formal power series with nonzero constant coefficient is invertible.
+- A page stating that substituting the tuple $\bigl(x_1/f_1(x),\ldots,x_d/f_d(x)\bigr)$ into $w$ gives back $(x_1,\ldots,x_d)$.
+- A page defining the formal Laurent series $\mathbb C[[x_1,\ldots,x_d]][x_1^{-1},\ldots,x_d^{-1}]$ and their residue, the coefficient of $x_1^{-1}\cdots x_d^{-1}$, and stating that the residue of a partial derivative is zero.
+- A page stating that, for $\tau_j=x_ju_j(x)$ with each $u_j$ a unit power series and $J=\det(\partial\tau_i/\partial x_j)$, the residue of $\tau_1^{m_1}\cdots\tau_d^{m_d}J$ is $1$ when $m=(-1,\ldots,-1)$ and $0$ for every other $m\in\mathbb Z^d$.
 
 ## Sources
 
-- Classical determinantal inversion formula recalled in E. A. Bender and L. B. Richmond, [*A Multivariate Lagrange Inversion Formula for Asymptotic Calculations*](https://mathweb.ucsd.edu/~ebender/reprints/99.pdf), *Electronic Journal of Combinatorics* 5 (1998), R33, §1, Theorem 1, equation (1), p. 2.
+- Classical determinantal inversion formula, in the form stated here and with its conventions, recalled without proof in E. A. Bender and L. B. Richmond, [*A Multivariate Lagrange Inversion Formula for Asymptotic Calculations*](https://mathweb.ucsd.edu/~ebender/reprints/99.pdf), *Electronic Journal of Combinatorics* 5 (1998), R33, §1, Theorem 1, equation (1), p. 2. The main result is derived here.
