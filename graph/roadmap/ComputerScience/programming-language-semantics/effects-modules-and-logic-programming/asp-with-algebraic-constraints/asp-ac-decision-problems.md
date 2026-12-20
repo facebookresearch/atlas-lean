@@ -34,8 +34,8 @@ The source's claims beyond the statement above. Examples admitting efficient enc
 - [Answer set programs with algebraic constraints](asp-ac-programs.md)
 - [Equilibrium models of ASP(AC) programs](asp-ac-equilibrium-models.md)
 - [Safety of ASP(AC) programs](asp-ac-safety.md)
-- [Semirings and formal power series on a free monoid](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
-- [Polynomial-time computability under given encodings](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
+- [Polynomial-time computability under given encodings](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
 
 ## Proof depends on
 

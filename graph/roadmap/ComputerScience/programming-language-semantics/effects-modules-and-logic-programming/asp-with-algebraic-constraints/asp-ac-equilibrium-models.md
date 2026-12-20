@@ -21,7 +21,7 @@ Only the here component varies in the second test. If $I$ is empty there is no s
 ## Depends on
 
 - [Answer set programs with algebraic constraints](asp-ac-programs.md)
-- [Semirings and formal power series on a free monoid](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
 
 ## Proof depends on
 

@@ -25,7 +25,7 @@ There are no explicit quantifiers or nested constraints. A variable is **local**
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
 
 ## Proof depends on
 
@@ -33,8 +33,8 @@ None.
 
 ## See also
 
-- [Answer set programming](../../databases/datalog/answer-set-programming/README.md)
-- [Answer sets of normal programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/answer-sets-of-normal-programs.md)
+- [Answer set programming](../../../databases/datalog/answer-set-programming/README.md)
+- [Answer sets of normal programs with function symbols](../../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/answer-sets-of-normal-programs.md)
 
 ## Sources
 
