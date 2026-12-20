@@ -18,7 +18,7 @@ Two facts the sources record with the definition, and which the other pages of t
 
 ## Depends on
 
-- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-extension.md)
+- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md), in additive notation, for the kernel on geometric points
 
 ## Proof depends on
