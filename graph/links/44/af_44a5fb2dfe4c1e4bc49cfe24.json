@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/ext.md"}], "id": "af_44a5fb2dfe4c1e4bc49cfe24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.TableauQuery.ext"}}]}

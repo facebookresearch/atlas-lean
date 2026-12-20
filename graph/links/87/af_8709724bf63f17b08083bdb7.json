@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/positive-first-order-definability/is-fodefinable.md"}], "id": "af_8709724bf63f17b08083bdb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PositiveFO.IsFODefinable"}}]}

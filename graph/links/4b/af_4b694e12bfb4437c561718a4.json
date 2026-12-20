@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/operators/generic-sing-subdiv-iter-hom-ulift-natur.md"}], "id": "af_4b694e12bfb4437c561718a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.genericSingSubdivIterHomULift_naturality"}}]}

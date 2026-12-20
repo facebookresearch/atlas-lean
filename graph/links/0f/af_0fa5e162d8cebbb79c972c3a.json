@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/finite-transport/nonempty-coupling-subtype.md"}], "id": "af_0fa5e162d8cebbb79c972c3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.nonempty_couplingSubtype"}}]}

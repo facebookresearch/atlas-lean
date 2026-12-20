@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/radial-map-weights.md"}], "id": "af_54224498054a3dbd6cc57343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.radialMap_weights"}}]}

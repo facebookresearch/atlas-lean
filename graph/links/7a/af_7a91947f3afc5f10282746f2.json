@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/cyclic-ballot/cyclic-first-passage-rerooting.md"}], "id": "af_7a91947f3afc5f10282746f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.cyclic_firstPassage_rerooting"}}]}

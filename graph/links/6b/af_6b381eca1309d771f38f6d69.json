@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md"}], "id": "af_6b381eca1309d771f38f6d69", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.manyOneReducible_pcp_inter"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/pop-non-left.md"}], "id": "af_63d6c31aec1686ed56ccea38", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.popNonLeft"}}]}

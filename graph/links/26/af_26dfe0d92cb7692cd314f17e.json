@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/is-initial-unit-obj.md"}], "id": "af_26dfe0d92cb7692cd314f17e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.isInitialUnitObj"}}]}

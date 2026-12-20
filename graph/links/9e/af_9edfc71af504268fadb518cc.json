@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/learning-k-cnf-by-elimination/is-consistent-learner.md"}], "id": "af_9edfc71af504268fadb518cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.KCNF.isConsistent_learner"}}]}

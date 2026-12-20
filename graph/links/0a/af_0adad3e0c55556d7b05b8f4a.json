@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/exceptions-and-type-safety/instantiate-2.md"}], "id": "af_0adad3e0c55556d7b05b8f4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Exceptions.HasType.instantiate"}}]}

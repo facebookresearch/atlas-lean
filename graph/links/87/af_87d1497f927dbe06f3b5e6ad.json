@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/infective-rate.md"}], "id": "af_87d1497f927dbe06f3b5e6ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmuneStatusSIRS.infectiveRate"}}]}

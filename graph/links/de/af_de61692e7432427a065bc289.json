@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/hom-power-accessibility/bounded-common-rank.md"}], "id": "af_de61692e7432427a065bc289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.HomPowerAccessibility.bounded_common_rank"}}]}

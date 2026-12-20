@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/deligne-faltings-categories/forget.md"}], "id": "af_42baf319113a245ab4298de0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneFaltingsCategories.DivisorObject.forget"}}]}

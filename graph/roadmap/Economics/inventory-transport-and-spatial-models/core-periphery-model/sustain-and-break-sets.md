@@ -17,8 +17,8 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), fix $\mu
 
 - [Break and sustain points of the core–periphery model](break-and-sustain-points.md)
 - [Behavior near the symmetric steady state](behavior-near-the-symmetric-steady-state.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

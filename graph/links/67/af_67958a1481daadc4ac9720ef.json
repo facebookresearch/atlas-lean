@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/line-bundles/tensor-pow-section-support/zero-scheme-ideal.md"}], "id": "af_67958a1481daadc4ac9720ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.zeroSchemeIdeal"}}]}

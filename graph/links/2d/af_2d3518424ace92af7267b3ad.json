@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/geodesics-in-metric-spaces/exists-dist-eq-dist-eq.md"}], "id": "af_2d3518424ace92af7267b3ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsGeodesicSpace.exists_dist_eq_dist_eq"}}]}

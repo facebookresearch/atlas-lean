@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/rectangular-partial/ext.md"}], "id": "af_ccbac29aeb263f9bc3efa5b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.DenselyDefinedRightPartialOperator.ext"}}]}

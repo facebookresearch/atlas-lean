@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/finite-progression-colorings/has-progression.md"}], "id": "af_0bab4aa8d390167b3c7dcc9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.VanDerWaerdenQuantitative.HasProgression"}}]}

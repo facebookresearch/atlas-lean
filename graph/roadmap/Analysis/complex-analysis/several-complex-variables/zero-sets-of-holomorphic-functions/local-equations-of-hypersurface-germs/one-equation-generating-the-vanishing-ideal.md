@@ -11,7 +11,7 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 - [Holomorphic Germs At](../../rings-of-convergent-power-series/holomorphic-germs-at.md)
 - [Vanishing Ideal](../../analytic-nullstellensatz/vanishing-ideal.md)
 - [Zero Set](../../analytic-nullstellensatz/zero-set.md)
-- [Ideal of a ring](../../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
@@ -19,7 +19,7 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 - [Regularity after a linear change of coordinates](../../rings-of-convergent-power-series/exists-is-regular-in-z1-comap-equiv.md)
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md)
 - [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md)
+- [Argument principle on a closed disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-closed-ball-general.md)
 
 ## Expansion
 

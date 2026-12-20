@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/best-m-term-approximation/sum-le-sum-of-forall-le.md"}], "id": "af_3a605b13021ec3419969fcc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BestMTermApproximation.sum_le_sum_of_forall_le"}}]}

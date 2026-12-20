@@ -7,7 +7,7 @@ Randomized algorithms for low-rank matrix approximation, following N. Halko, P.-
 
 ## Related topics
 
-- [Singular value decomposition](../singular-value-decomposition/README.md)
+- [Singular value decomposition](../singular-values-svd-and-polar-decomposition/singular-value-decomposition/README.md)
 - [Eigenvalue inequalities and perturbation](../../../Analysis/operator-theory/eigenvalue-inequalities/README.md)
 - [Matrix concentration inequalities](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md)
 - [Principal component analysis](../../../Probability/linear-models-multivariate/principal-component-analysis/README.md)
