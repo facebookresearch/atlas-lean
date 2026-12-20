@@ -13,7 +13,12 @@ import Mathlib.Tactic
 
 /-! # Last-departure routes of a finite walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, walks on graphs and hitting, pp. 35–36. Vadhan follows successive graph edges to reach a target. This pathwise routing certificate uses the completed trace, not a probability law for random spanning trees. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, Definition 2.48, p. 35, for walks on digraphs and the
+hitting time. The cited page does not contain the last-occurrence clock, the routing table or the
+routing theorem; they are defined and proved here. This pathwise routing certificate uses the
+completed trace, not a probability law for random spanning trees. -/
 
 open MathlibExt.Probability.WalkLastDepartureRouting
 namespace WalkLastDepartureRoutingTest

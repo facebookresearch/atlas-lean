@@ -16,11 +16,12 @@ import Mathlib.Tactic
 /-!
 # Last-departure routes of a finite walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs and hitting, pp. 35–36. Vadhan follows successive graph edges to reach a
-target. This pathwise routing certificate uses the completed trace, not a probability law for
-random spanning trees.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, Definition 2.48, p. 35, for walks on digraphs and the
+hitting time. The cited page does not contain the last-occurrence clock, the routing table or the
+routing theorem; they are defined and proved here. This pathwise routing certificate uses the
+completed trace, not a probability law for random spanning trees. -/
 
 @[expose] public section
 namespace MathlibExt.Probability.WalkLastDepartureRouting
@@ -29,18 +30,22 @@ variable {V : Type*} [DecidableEq V]
 /-- **Last visit on a finite trace.** Read the walk only through the specified deadline.
 On an unvisited state the returned index is zero by convention and has no routing meaning.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs and hitting, pp. 35–36. Vadhan follows a walk from its initial vertex.
-The last-occurrence clock refers to a completed finite trace instead. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, Definition 2.48, p. 35, for walks on digraphs and the
+hitting time. The cited page does not contain the last-occurrence clock; it is defined here, on a
+completed finite trace. -/
 def clock (x : ℕ → V) (n : ℕ) (v : V) := Nat.findGreatest (fun k ↦ x k=v) n
 
 /-- **Last-departure routing table.** Keep the endpoint fixed. For every other visited
 vertex retain the successor just after its last occurrence. The value on an unvisited vertex
 is irrelevant. Only visited nonterminal entries represent directed edges of the walk.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs and hitting, pp. 35–36. The source describes forward graph steps. This
-construction retains a single step per visited nonterminal state using the whole trajectory. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, Definition 2.48, p. 35, for walks on digraphs and the
+hitting time. The cited page does not contain the routing table; it is defined here, retaining a
+single step per visited nonterminal state using the whole trajectory. -/
 def next (x : ℕ → V) (n : ℕ) (v : V) := if v=x n then v else x (clock x n v+1)
 
 /-- **Following last departures cannot cycle away from the endpoint.** On a finite
@@ -50,10 +55,12 @@ iterating for the remaining time after its last occurrence reaches the endpoint.
 need not be simple or cover all vertices. The endpoint self-loop is a routing convention,
 not an assumption on graph edges.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs and hitting, pp. 35–36. Vadhan discusses reachability by walks. This
-deterministic certificate neither samples a spanning tree nor requires reversibility or a
-transition law. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, Definition 2.48, p. 35, for walks on digraphs and the
+hitting time. The cited page does not contain the routing theorem; it is proved here. This
+deterministic certificate neither samples a spanning tree nor requires reversibility or a transition
+law. -/
 theorem routes (x : ℕ → V) (n : ℕ) :
     (∀ v,(∃ t ≤ n, x t = v) → v ≠ x n →
       ∃ t < n,x t=v ∧ x (t+1)=next x n v ∧ clock x n v < clock x n (next x n v)) ∧
