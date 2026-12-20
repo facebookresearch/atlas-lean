@@ -6,7 +6,7 @@ Every positive integer has exactly one non-adjacent form with nonzero leading di
 
 ## Depends on
 
-- [Non-adjacent form](non-adjacent-form.md)
+- [Non-adjacent form](../is-naf.md)
 
 ## Proof depends on
 
