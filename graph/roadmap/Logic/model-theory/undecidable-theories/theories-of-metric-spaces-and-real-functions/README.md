@@ -4,6 +4,7 @@ Theories of metric and normed spaces, of continuous or monotone real functions a
 
 - [The ∀∀∀∃* consequences of the combined additive and multiplicative theory of the reals are r.e.-complete](combined-additive-and-multiplicative-theory.md)
 - [Validity of ∃∀ sentences over classes of metric spaces is undecidable](fragments-of-the-theories-of-metric-and-normed.md)
+- [Sentences about one real function](sentences-about-one-real-function/README.md)
 - [Two-sorted first-order theories of metric, normed and Banach spaces](two-sorted-metric-and-normed-space-theories.md)
 - [A sentence saying that a formula defines the natural numbers among the reals](sentence-saying-a-formula-defines-the-naturals-among-the-reals.md)
 - [Coding sets of natural numbers by real numbers through ternary expansions](ternary-coding-of-sets-of-naturals-by-reals.md)
@@ -17,4 +18,3 @@ Theories of metric and normed spaces, of continuous or monotone real functions a
 - [Second-order arithmetic reduces to the additive metric-space theory](additive-metric-space-theory-reduces-second-order-arithmetic.md)
 - [Second-order arithmetic reduces to the theories of normed and Banach spaces](second-order-arithmetic-reduces-to-normed-space-theories.md)
 - [Theories of metric and normed spaces over the reals are not arithmetical](theories-of-metric-and-normed-spaces-are-not-arithmetical.md)
-- [Sentences true of every continuous or monotone real function form an undecidable set](sentences-about-one-continuous-or-monotone-real.md)
