@@ -110,8 +110,8 @@ noncomputable def rowPrefixι (Q : ChainComplex D ℕ) (N : ℕ) : rowPrefix Q N
             (rowPrefixX_of_le Q N q h₀)
             (rfl : Q.X (q + 1) = Q.X (q + 1))
             (rfl : Q.X q = Q.X q) (Q.d (q + 1) q))
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte]
+        exact Limits.zero_comp)
 
 /-- The inclusion obtained by retaining one further row. -/
 noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
@@ -135,12 +135,14 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
           (rowPrefixX_of_le Q N q h₀)
           (rowPrefixX_of_le Q (N + 1) (q + 1) h₁')
           (rowPrefixX_of_le Q (N + 1) q h₀') (Q.d (q + 1) q)
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte]
+        exact Limits.zero_comp)
 
 lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by
-  simp only [rowPrefixι, h, ↓reduceDIte]
+  change (if h' : q ≤ N then eqToHom (rowPrefixX_of_le Q N q h') else 0) =
+    eqToHom (rowPrefixX_of_le Q N q h)
+  exact dif_pos h
 
 lemma rowPrefixι_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixι Q N).f q = 0 := by
@@ -151,7 +153,11 @@ lemma rowPrefixStep_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
       eqToHom (rowPrefixX_of_le Q N q h) ≫
         eqToHom (rowPrefixX_of_le Q (N + 1) q
           (Nat.le_trans h (Nat.le_succ N))).symm := by
-  simp only [rowPrefixStep, h, ↓reduceDIte]
+  change (if h' : q ≤ N then
+      eqToHom (rowPrefixX_of_le Q N q h') ≫
+        eqToHom (rowPrefixX_of_le Q (N + 1) q
+          (Nat.le_trans h' (Nat.le_succ N))).symm else 0) = _
+  exact dif_pos h
 
 lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixStep Q N).f q = 0 := by
@@ -164,8 +170,13 @@ lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q �
     (rowPrefixι Q N).f q
   by_cases h : q ≤ N
   · have h' : q ≤ N + 1 := Nat.le_trans h (Nat.le_succ N)
-    simp only [rowPrefixStep, rowPrefixι, h, h', ↓reduceDIte,
-      eqToHom_trans]
+    rw [rowPrefixStep_f_of_le Q N q h, rowPrefixι_f_of_le Q (N + 1) q h',
+      rowPrefixι_f_of_le Q N q h]
+    change ((eqToIso (rowPrefixX_of_le Q N q h)).hom ≫
+      (eqToIso (rowPrefixX_of_le Q (N + 1) q h')).inv) ≫
+        (eqToIso (rowPrefixX_of_le Q (N + 1) q h')).hom =
+          (eqToIso (rowPrefixX_of_le Q N q h)).hom
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · rw [rowPrefixStep_f_of_not_le Q N q h, rowPrefixι_f_of_not_le Q N q h]
     simp only [Limits.zero_comp]
 
