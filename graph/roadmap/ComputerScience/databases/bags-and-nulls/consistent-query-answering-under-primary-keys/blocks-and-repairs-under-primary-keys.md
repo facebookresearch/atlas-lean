@@ -25,6 +25,10 @@ belong to the schema. A database may violate its primary keys.
 - [Schema](../../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md), for a finite set of relation names with arities; this page adds a
   primary key to each relation name.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 3, the infinite totally ordered set of constants (p. 23:3), and the paragraphs on atoms and key-equal facts and on databases, blocks and repairs (p. 23:4). <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>

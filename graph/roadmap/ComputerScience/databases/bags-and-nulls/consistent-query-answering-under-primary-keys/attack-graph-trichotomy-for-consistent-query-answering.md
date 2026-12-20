@@ -5,7 +5,7 @@ Fix the infinite totally ordered set $\mathbf{dom}$ of constants of
 conjunctive query over a database schema with one primary key per relation name, where every relation may violate its
 primary key, and consider the decision problem $\mathrm{CERTAINTY}(q)$: given a
 database $db$, does every repair of $db$ satisfy $q$? Exactly one of the following three cases applies, according to
-the [attack graph](attack-graph-of-a-self-join-free-conjunctive-query.md) of $q$.
+the [attack graph](conjunctive-query-attack-graph.md) of $q$.
 
 1. If the attack graph of $q$ is acyclic, then $\mathrm{CERTAINTY}(q)$ is in $\mathsf{FO}$: there is a first-order
    sentence $\varphi$ over the schema, using equality and constant symbols (each interpreted as itself) but neither the
@@ -35,12 +35,16 @@ The source's claims beyond the statement above.
 ## Depends on
 
 - [Certainty of a Boolean query under primary keys](certainty-of-a-boolean-query-under-primary-keys.md)
-- [Attack graph of a self-join-free conjunctive query](attack-graph-of-a-self-join-free-conjunctive-query.md)
+- [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
 - [Satisfies](../../conjunctive-queries-and-join-processing/conjunctive-queries/satisfies-2.md): a repair satisfies the Boolean query $q$ when some assignment
   satisfies the body of $q$ in it.
 - [Relational calculus and domain independence](../../relational-calculus/relational-calculus-and-domain-independence.md), for first-order formulas over a database schema with constants and equality.
 - [Deterministic logarithmic space](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)
 - [The class coNP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
+
+## Proof depends on
+
+- [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)
 
 ## Sources
 

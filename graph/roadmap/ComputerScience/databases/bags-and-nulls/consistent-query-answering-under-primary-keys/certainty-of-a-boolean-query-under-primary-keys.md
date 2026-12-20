@@ -19,6 +19,10 @@ complexity is measured in the size of $db$ alone (data complexity).
 
 - [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 1, p. 23:1 (CERTAINTY(q) for every Boolean query $q$), and Section 3, the paragraph on Boolean conjunctive queries (Boolean queries, closed under isomorphism, p. 23:4) and the paragraph on consistent query answering (p. 23:5). <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>

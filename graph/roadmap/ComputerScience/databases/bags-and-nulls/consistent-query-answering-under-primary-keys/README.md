@@ -6,5 +6,6 @@ graph.
 
 - [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
 - [Certainty of a Boolean query under primary keys](certainty-of-a-boolean-query-under-primary-keys.md)
-- [Attack graph of a self-join-free conjunctive query](attack-graph-of-a-self-join-free-conjunctive-query.md)
+- [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
+- [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)
 - [Attack-graph trichotomy for consistent query answering](attack-graph-trichotomy-for-consistent-query-answering.md)
