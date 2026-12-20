@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/integral-extensions/mem-span-of-adjoin-simple-constants-tran.md"}], "id": "af_c49cf72d7924198556fc1e45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegral.mem_span_of_adjoin_simple_constants_transcendental"}}]}

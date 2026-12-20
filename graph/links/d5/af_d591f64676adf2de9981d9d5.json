@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/small-progress-measures-for-parity-games-a-coste/costed-any-cost-le.md"}], "id": "af_d591f64676adf2de9981d9d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ProgressMeasure.costedAny_cost_le"}}]}

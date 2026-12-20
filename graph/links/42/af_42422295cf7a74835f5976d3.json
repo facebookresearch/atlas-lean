@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/hierarchical-pi-calculus-terms/lift.md"}], "id": "af_42422295cf7a74835f5976d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PiCalculus.Annotated.Proc.lift"}}]}

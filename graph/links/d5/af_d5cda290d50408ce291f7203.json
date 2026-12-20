@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/is-lossy-admissible.md"}], "id": "af_d5cda290d50408ce291f7203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.AsyncMessagePassing.Protocol.IsLossyAdmissible"}}]}

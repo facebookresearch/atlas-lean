@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/preorders-and-monotone-relations/tensor.md"}], "id": "af_023e2aab892e7fa865a1149b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonRelCat.tensor"}}]}

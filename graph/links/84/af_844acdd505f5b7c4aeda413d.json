@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/complex/de-rham-complex.md"}], "id": "af_844acdd505f5b7c4aeda413d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.KaehlerDifferential.deRhamComplex"}}]}

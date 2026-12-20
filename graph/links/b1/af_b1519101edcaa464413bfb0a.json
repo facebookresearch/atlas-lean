@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/facility-location-without-money/strategyproof-facility-location-on-the-line/le-max-cost.md"}], "id": "af_b1519101edcaa464413bfb0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityLocation.le_maxCost"}}]}

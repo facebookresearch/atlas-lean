@@ -10,11 +10,11 @@ This formula specifies its action on Schwartz functions, not its maximal domain.
 
 - [Normalized spatial dilation](normalized-spatial-dilation.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Strongly Continuous Unitary Representation](../../../Analysis/not-yet-classified/covariant-representation/strongly-continuous-unitary-representati.md): here the parameter group is the additive real line acting on complex $L^2$.
+- [Strongly Continuous Unitary Representation](../../../Analysis/operator-algebras/c-star-dynamical-systems/covariant-representation/strongly-continuous-unitary-representati.md): here the parameter group is the additive real line acting on complex $L^2$.
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 
 ## Expansion

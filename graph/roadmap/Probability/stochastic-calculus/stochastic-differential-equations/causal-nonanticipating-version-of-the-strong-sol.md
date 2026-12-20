@@ -11,7 +11,7 @@ Consequently, let $(\Omega',\mathcal A',P',(\mathcal F'_t))$ be a filtered proba
 
 ## Proof depends on
 
-- [Regular conditional distributions](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distributions](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
 
 ## Expansion

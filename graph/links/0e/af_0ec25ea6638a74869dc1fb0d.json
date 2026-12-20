@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/tensor-power.md"}], "id": "af_0ec25ea6638a74869dc1fb0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.AsymptoticSpectrum.tensorPower"}}]}

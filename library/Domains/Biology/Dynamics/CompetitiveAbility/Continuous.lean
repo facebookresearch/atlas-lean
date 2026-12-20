@@ -135,9 +135,6 @@ noncomputable def adv (f g : C(unitInterval, ℝ)) : ℝ :=
 noncomputable def tilt (f : C(unitInterval, ℝ)) : ℝ :=
   ∫ x in (0 : ℝ)..1, extend f x * (2 * x - 1)
 
-lemma continuous_prim (g : C(unitInterval, ℝ)) : Continuous (prim g) :=
-  continuous_primitive (intervalIntegrable_extend g) 0
-
 lemma prim_add (f g : C(unitInterval, ℝ)) (x : ℝ) : prim (f + g) x = prim f x + prim g x :=
   intervalIntegral.integral_add (intervalIntegrable_extend f 0 x) (intervalIntegrable_extend g 0 x)
 
@@ -156,7 +153,9 @@ lemma adv_eq (f g : C(unitInterval, ℝ)) :
 
 lemma continuous_adv_integrand (f g : C(unitInterval, ℝ)) :
     Continuous fun x ↦ extend f x * (2 * prim g x - prim g 1) :=
-  (continuous_extend f).mul ((continuous_const.mul (continuous_prim g)).sub continuous_const)
+  (continuous_extend f).mul
+    ((continuous_const.mul (continuous_primitive (intervalIntegrable_extend g) 0)).sub
+      continuous_const)
 
 lemma abundance_add (f g : C(unitInterval, ℝ)) : abundance (f + g) = abundance f + abundance g :=
   intervalIntegral.integral_add (intervalIntegrable_extend f 0 1) (intervalIntegrable_extend g 0 1)
@@ -425,7 +424,9 @@ lemma mem_constants_of_isUnbeatable {O : C(unitInterval, ℝ)} (hO : IsStrategy 
   rw [htilt, neg_zero] at h1
   -- `G x = 2 ∫₀ˣ O - ∫₀¹ O` is a multiple of `2 x - 1` on `[0, 1]`
   set G : ℝ → ℝ := fun x ↦ 2 * prim O x - prim O 1 with hG
-  have hGc : Continuous G := (continuous_const.mul (continuous_prim O)).sub continuous_const
+  have hGc : Continuous G :=
+    (continuous_const.mul (continuous_primitive (intervalIntegrable_extend O) 0)).sub
+      continuous_const
   set K : ℝ := ∫ x in (0 : ℝ)..1, (2 * x - 1) ^ 2 with hK
   have hKpos : 0 < K := by
     refine intervalIntegral.integral_pos zero_lt_one (by fun_prop) (fun x _ ↦ sq_nonneg _)

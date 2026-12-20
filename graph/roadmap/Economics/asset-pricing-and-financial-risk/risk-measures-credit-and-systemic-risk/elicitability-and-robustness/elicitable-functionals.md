@@ -12,7 +12,7 @@ For example, fix $\tau \in (0, 1)$. The *pinball score* at level $\tau$ is $S_\t
 
 ## Remarks
 
-- For a criterion for minimizing a convex expected score, see [Fermat's rule for convex functions](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md).
+- For a criterion for minimizing a convex expected score, see [Fermat's rule for convex functions](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/fermat-s-rule-for-convex-functions.md).
 
 ## Depends on
 

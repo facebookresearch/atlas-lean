@@ -95,15 +95,6 @@ theorem riemannianGradient_eq_iff (f : M → ℝ) (x : M) (w : TangentSpace I x)
   · intro h
     exact ext_inner_right ℝ fun v => (inner_riemannianGradient I f x v).trans (h v).symm
 
-/-- **Norm of the Riemannian gradient.** Let $M$ be a $C^1$ manifold modelled on a complete real
-normed space, with a Riemannian metric, and let $f : M \to \mathbb{R}$ and $x \in M$. With $T_xM$
-normed by the metric at $x$, the norm of the Riemannian gradient $\operatorname{grad} f(x)$ equals
-the operator norm of the differential $df_x : T_xM \to \mathbb{R}$ of $f$ at $x$:
-$\|\operatorname{grad} f(x)\| = \|df_x\|$. This is the quantity $|\nabla f|(x)$. -/
-theorem norm_riemannianGradient (f : M → ℝ) (x : M) :
-    ‖riemannianGradient I f x‖ = ‖mvfderiv I f x‖ :=
-  LinearIsometryEquiv.norm_map _ _
-
 end Gradient
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

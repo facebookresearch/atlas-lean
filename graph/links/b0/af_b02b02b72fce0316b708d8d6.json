@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/exists-finite-rank-approx.md"}], "id": "af_b02b02b72fce0316b708d8d6", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointFiniteRankApprox.exists_finiteRank_approx"}}]}

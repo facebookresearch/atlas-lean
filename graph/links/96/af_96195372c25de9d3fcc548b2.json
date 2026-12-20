@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-09/ham-path-dec-no-ham.md"}], "id": "af_96195372c25de9d3fcc548b2", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hamPathDec_noHam"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/thm-realize.md"}], "id": "af_4760905b36a33042f5893b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.HilbertBernaysLobStructure.thm_realize"}}]}

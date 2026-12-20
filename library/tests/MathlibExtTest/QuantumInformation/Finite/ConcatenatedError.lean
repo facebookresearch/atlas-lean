@@ -52,4 +52,17 @@ example (k : ℕ) (hk : 2 ≤ k) : errors k ≤ 1 / 48 := by
     rw [hfour, Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
     exact_mod_cast hk
 
+-- A single integer-valued schedule works for all small targets, including those reached at level 0.
+open Asymptotics Topology in
+example : ∃ depth : ℝ → ℕ,
+    (fun ε ↦ (depth ε : ℝ)) =O[𝓝[>] 0] (fun ε ↦ Real.log (Real.log (1 / ε))) ∧
+    ∀ ε : ℝ, 0 < 3 * ε → 3 * ε < 1 → ∀ k ≥ depth ε, errors k ≤ ε := by
+  have hp₀ : 0 < 3 * errors 0 := by norm_num [errors]
+  have hp₁ : 3 * errors 0 < 1 := by norm_num [errors]
+  refine ⟨fun ε ↦ ⌈Real.logb 2 (Real.log (3 * ε) / Real.log (3 * errors 0))⌉₊,
+    concatenatedError_depth_isBigO (by norm_num) hp₀ hp₁, ?_⟩
+  intro ε hε₀ hε₁ k hk
+  exact concatenatedError_le_of_depth (by norm_num) errors_nonneg (fun _ ↦ le_rfl) hp₀ hp₁
+    hε₀ hε₁ (Nat.ceil_le.mp hk)
+
 end MathlibExt.QuantumInformation

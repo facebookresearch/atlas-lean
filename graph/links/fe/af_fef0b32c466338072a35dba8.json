@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/asymptotic-dobrowolski-constant/is-asymptotic-dobrowolski-coefficient-if-2.md"}], "id": "af_fef0b32c466338072a35dba8", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AsymptoticDobrowolski.isAsymptoticDobrowolskiCoefficient_iff_strict"}}]}

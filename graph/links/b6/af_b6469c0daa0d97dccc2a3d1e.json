@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/exposure-mappings-and-the-horvitz-thompson-expos/exposed-set.md"}], "id": "af_b6469c0daa0d97dccc2a3d1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.exposedSet"}}]}
