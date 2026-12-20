@@ -19,12 +19,16 @@ open Finset Set
 private noncomputable def credit (a b : ℝ) := if b < a then 1 else if a < b then 0 else (1/2:ℝ)
 
 /-- **Likelihood-ratio ranking maximizes finite ROC area, with an exact formula for the optimum.**
-Take a positive and a negative observation independently from finite laws $p,q$, with $q$
-strictly positive. Credit a score by one if the positive observation ranks higher, by half
-if the scores tie, and by zero otherwise. This is the trapezoidal area obtained by randomizing
-within ties. Its maximum is one half plus one quarter of the sum of
-$|p_iq_j-p_jq_i|$ over ordered pairs. An optimal ranking must strictly respect every strict
-likelihood-ratio comparison; equal ratios may be ranked in either order or tied.
+Take a positive and a negative observation independently from finite probability laws $p,q$,
+with $q$ strictly positive. For a real score $s$, let $A(s)$ be the probability that the
+positive observation scores higher plus half the probability of a tie; we call $A(s)$ the ROC
+area of $s$ (the theorem does not relate it to an area under a curve). Equivalently, $A(s)$ is
+the sum over negatives $j$ of $q_j$ times the $p$-mass scored strictly above $s_j$ plus half
+the $p$-mass tied with $s_j$. The maximum of $A$ over all scores is
+$V = 1/2 + \tfrac14\sum_{i,j}|p_iq_j-p_jq_i|$ (sum over ordered pairs), with $1/2 \le V \le 1$,
+and the likelihood ratio $p/q$ attains it. A score $s$ attains $V$ exactly when every strict
+likelihood-ratio comparison $p_j/q_j < p_i/q_i$ gives $s_j < s_i$; equal ratios may be ranked
+in either order or tied.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.1, p. 278, defines area under the testing curve, and Theorem 14.11
