@@ -9,7 +9,7 @@ Its inverse is induced by the inclusion $\ker f\hookrightarrow N$: it sends $a\o
 ## Related results
 
 - [Right exactness of tensoring: equality of image and kernel](right-exactness.md) identifies the image at the middle term; here the map from the tensored kernel is also injective.
-- [Kernels of surjections between flat modules](../../../../../RingTheory/modules/flat-modules-and-exact-tensor-products/kernel-of-surjective.md) concerns flatness of the kernel itself when both modules are flat.
+- [Kernels of surjections between flat modules](../../../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/kernel-of-surjective.md) concerns flatness of the kernel itself when both modules are flat.
 - [Tensoring with a flat module preserves the kernel of a linear map](kernel-with-a-flat-tensor-factor.md)
 
 ## Sources

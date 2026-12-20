@@ -1,0 +1,13 @@
+# Multiplicativity of index in a subgroup chain
+
+For subgroups $H\le K\le G$ of a group, write $[B:A]$ for the number of left cosets of $A$ in $B$ if that number is finite, and $0$ if it is infinite. Then $[K:H]\,[G:K]=[G:H]$.
+
+## Idea
+
+In the finite case, picture two nested partitions. Choose a coset of $K$, then count the cosets of $H$ inside it. The same number of smaller pieces appears in each larger piece.
+
+## Statements
+
+- [Indices multiply along a subgroup chain](indices-multiply-along-a-subgroup-chain.md) — `Subgroup.relIndex_mul_index`.
+- [Finiteness of a group from a subgroup and its cosets](finiteness-of-a-group-from-a-subgroup-and-its-co.md) — identifies when both the coset space and subgroup are finite, so their cardinalities count the pieces and their size.
+- [The coset count divides the group cardinality](the-coset-count-divides-the-group-cardinality.md) — records the resulting divisibility of the group cardinality by the number of cosets.

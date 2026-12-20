@@ -23,3 +23,7 @@ Exterior powers and their bases, the exterior algebra, alternating maps with res
 - [Exterior derivations on wedge products of vectors](derivation-pure/README.md)
 - [Alternatization of the tail of a multilinear map](head-antisymmetrization/README.md)
 - [Kernel of the exterior power of a surjective linear map](kernel/README.md)
+
+- [Alternating multilinear maps](alternating-multilinear-maps/README.md)
+- [Exterior algebra](exterior-algebra/README.md)
+- [Universal property of an exterior power](universal-property-of-an-exterior-power/README.md)

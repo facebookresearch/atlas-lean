@@ -8,7 +8,7 @@ The test for squarefreeness comes first: the empty multiset chosen at zero does 
 
 ## Related result
 
-- [Möbius function](../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Sources
 

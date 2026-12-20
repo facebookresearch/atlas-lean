@@ -16,7 +16,7 @@ For a monoid $(M,\cdot,1)$ with a well-order $\le$, the compatibility in (1.3) m
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) gives the domain condition, used here for commutative rings with identity.
 - [A natural-number Euclidean function on an integral domain](../euclidean-division.md) describes the division step; Dastrup and Nielsen’s Definition 1.1 requires this step, not the additional monotonicity of the norm under multiplication used in that page’s classical convention.
-- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md) gives the product identity on $R\setminus\{0\}$. The target combines a [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md) with the well-foundedness in [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md), so each nonempty subset has a least element; (1.3) additionally requires right multiplication to preserve $\le$ (`MulRightMono`).
+- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md) gives the product identity on $R\setminus\{0\}$. The target combines a [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md) with the well-foundedness in [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), so each nonempty subset has a least element; (1.3) additionally requires right multiplication to preserve $\le$ (`MulRightMono`).
 
 ## Proof depends on
 

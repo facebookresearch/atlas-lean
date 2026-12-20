@@ -26,8 +26,8 @@ Kazhdan constants, spectral gaps, and uniform expansion on finite Cayley graphs:
 
 - [Finite Cayley and Schreier graphs](../finite-cayley-and-schreier-graphs/README.md): vertex-transitivity, diameter via word distance, Schreier quotients, and conjugacy-class eigenvalues.
 - [Bourgain–Gamburd spectral expansion in $\mathrm{SL}_2(\mathbb{F}_p)$](../../../GraphTheory/algebraic-graph-theory/bourgain-gamburd-spectral-expansion/README.md): Helfgott growth, $\ell^2$-flattening, and uniform expansion in $\mathrm{SL}_2(\mathbb{F}_p)$.
-- [Expander graphs](../../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): general spectral expanders, Cheeger's inequality, expander mixing lemma, and logarithmic diameter.
-- [Card shuffling and cutoff](../../../Probability/markov-chains/card-shuffling-and-cutoff/README.md) and [Random walks on finite groups](../../../Probability/random-walks/random-walks-on-finite-groups/README.md): Diaconis–Shahshahani random-transposition cutoff, limit profiles, and Bayer–Diaconis riffle-shuffle cutoff.
+- [Expander graphs](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): general spectral expanders, Cheeger's inequality, expander mixing lemma, and logarithmic diameter.
+- [Card shuffling and cutoff](../../../Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/README.md) and [Random walks on finite groups](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/README.md): Diaconis–Shahshahani random-transposition cutoff, limit profiles, and Bayer–Diaconis riffle-shuffle cutoff.
 
 ## Sources
 

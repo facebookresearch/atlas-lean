@@ -1,0 +1,5 @@
+# Cardinal ranks of the image and kernel
+
+Let $R$ be a ring satisfying Mathlib's rank–nullity condition: module ranks are attained by independent sets, and rank is additive for a submodule and its quotient. For an $R$-linear map, the sum of the cardinal ranks of its image and its kernel equals the cardinal rank of its domain.
+
+Source: Mathlib, [`LinearMap.rank_range_add_rank_ker`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/RankNullity.lean#L81 "LinearMap.rank_range_add_rank_ker").

@@ -23,7 +23,7 @@ Thus one array represents $L$ with *each* coefficient bounded almost everywhere 
 ## Depends on
 
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
-- [Weak partial derivative on an open set](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Weak partial derivative on an open set](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Essential supremum of a function](../essential-supremum/ess-sup.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 

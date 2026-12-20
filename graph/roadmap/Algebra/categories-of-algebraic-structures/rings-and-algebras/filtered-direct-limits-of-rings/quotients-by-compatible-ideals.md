@@ -12,8 +12,8 @@ $$
 - [Category](../../../../CategoryTheory/categories-and-functors/category.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [The ring of stage representatives in a filtered colimit](ring-of-stage-representatives.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
