@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/split-obstructions/pseudo-split-iff-split-or-pentagon.md"}], "id": "af_4e491e9b274d006c0ba0056d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.pseudoSplit_iff_split_or_pentagon"}}]}

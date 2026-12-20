@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/is-stopping-time-sprt-time.md"}], "id": "af_9823232fdfbdf45ca6239a91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.isStoppingTime_sprtTime"}}]}

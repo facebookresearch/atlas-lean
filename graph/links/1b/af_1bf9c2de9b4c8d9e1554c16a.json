@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/tuple-count.md"}], "id": "af_1bf9c2de9b4c8d9e1554c16a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolyadicCounting.tupleCount"}}]}

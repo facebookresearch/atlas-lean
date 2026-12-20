@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/greedy-nim/misere-losing-iff.md"}], "id": "af_1e8e99a752fad8128c7f641b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreedyNim.misere_losing_iff"}}]}

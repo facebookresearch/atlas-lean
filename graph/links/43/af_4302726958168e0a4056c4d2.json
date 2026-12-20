@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/member-time.md"}], "id": "af_4302726958168e0a4056c4d2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IndexedMinQueue.member_time"}}]}

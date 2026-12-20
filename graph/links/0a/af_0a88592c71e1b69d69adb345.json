@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/ball-packings-and-covered-fractions/is-ball-packing.md"}], "id": "af_0a88592c71e1b69d69adb345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.IsBallPacking"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/wright-fisher-markov-chain/transition-prob.md"}], "id": "af_25adebdc3a1ef91a9059800c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.WrightFisherViabilitySelection.transitionProb"}}]}

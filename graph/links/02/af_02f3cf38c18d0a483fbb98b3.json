@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/overlapping-generations-model/log-utility-optimal-savings.md"}], "id": "af_02f3cf38c18d0a483fbb98b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.OverlappingGenerations.logUtility_optimalSavings"}}]}

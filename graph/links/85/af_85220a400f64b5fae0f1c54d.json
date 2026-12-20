@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/polynomial-equations-over-gf-2/well-formed-2.md"}], "id": "af_85220a400f64b5fae0f1c54d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.QuadraticEquationsOverGF2.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-torsion-coefficients/roots-sheaf.md"}], "id": "af_fda79cc0ea4f1f1ac9e1ede0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients.rootsSheaf"}}]}

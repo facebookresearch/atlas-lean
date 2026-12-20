@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/total-late-work-feasible.md"}], "id": "af_a2e1919e5b8f26f54f5fa15d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalLateWork.TotalLateWorkFeasible"}}]}

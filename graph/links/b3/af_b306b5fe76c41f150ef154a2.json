@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-01/bounded-distance-bsc/bsc-measure.md"}], "id": "af_b306b5fe76c41f150ef154a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BoundedDistanceBSC.bscMeasure"}}]}

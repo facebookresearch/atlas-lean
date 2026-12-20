@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/classical-stationary-splittings/gauss-seidel.md"}], "id": "af_d29767be55fc8b2acace3219", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.gaussSeidel"}}]}
