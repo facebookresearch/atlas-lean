@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-radius-adjoint.md"}], "id": "af_51d4cb676420aba588bcd4b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.numericalRadius_adjoint"}}]}

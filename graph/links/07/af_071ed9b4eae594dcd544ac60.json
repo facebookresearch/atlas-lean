@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/brownian-ratchets-and-molecular-motors/probability-current.md"}], "id": "af_071ed9b4eae594dcd544ac60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OverdampedSmoluchowskiWanted.probabilityCurrent"}}]}

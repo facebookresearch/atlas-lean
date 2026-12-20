@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-games-and-cooperation/payoff-matrix.md"}], "id": "af_e70f7ae0bbfb0fa27f3f66b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.SnowdriftGame.payoffMatrix"}}]}

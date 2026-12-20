@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable/isometry-adjoint-operator.md"}], "id": "af_836e89034de0aebcd4749bdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.isometry_adjointOperator"}}]}

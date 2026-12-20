@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/shear-flow-kinetic-energy-has-deriv-at.md"}], "id": "af_588d92005c9edee9c623f504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.shearFlow_kineticEnergy_hasDerivAt"}}]}

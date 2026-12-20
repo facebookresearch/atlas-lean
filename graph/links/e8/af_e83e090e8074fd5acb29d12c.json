@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap/measurable-boot-mean-vec.md"}], "id": "af_e83e090e8074fd5acb29d12c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Bootstrap.measurable_bootMeanVec"}}]}

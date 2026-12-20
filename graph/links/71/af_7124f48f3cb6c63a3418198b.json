@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/sum-state-prob-mul-sum.md"}], "id": "af_7124f48f3cb6c63a3418198b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.sum_stateProb_mul_sum"}}]}

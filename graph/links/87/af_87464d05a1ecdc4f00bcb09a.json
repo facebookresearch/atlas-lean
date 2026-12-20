@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/column-choose-lcm.md"}], "id": "af_87464d05a1ecdc4f00bcb09a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.columnChooseLCM"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/ext-zero-apply.md"}], "id": "af_9c0b6d989df02c422459b704", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.extZero_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/quasi-pfister-forms/pfister-weight-ne-zero.md"}], "id": "af_2976c8e0662f1757aa458021", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticForm.pfisterWeight_ne_zero"}}]}

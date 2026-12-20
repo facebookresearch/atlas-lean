@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/square-law-mos-transistor/triode-current.md"}], "id": "af_75e131d22bc5630c86c15cca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.IdealSquareLawMOS.triodeCurrent"}}]}

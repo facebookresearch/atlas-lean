@@ -9,7 +9,7 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): the admissible functions are real first-order Sobolev functions on all of Euclidean space.
 - [Weak derivative](../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md): the energy uses the vector of first weak derivatives.
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the neighborhood condition on a test holds up to a Lebesgue-null set.
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md): take the infimum of energies in the extended nonnegative reals.
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): take the infimum of energies in the extended nonnegative reals.
 
 ## Sources
 

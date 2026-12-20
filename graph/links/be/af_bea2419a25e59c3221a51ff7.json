@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/closest-pair-eq-none-iff.md"}], "id": "af_bea2419a25e59c3221a51ff7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.closestPair_eq_none_iff"}}]}

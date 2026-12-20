@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-ne-zero.md"}], "id": "af_6b7dbf4c0bd604b527cfb3ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipeMeanVelocity_ne_zero"}}]}

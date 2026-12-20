@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/no-early-exercise-of-american-calls/european-rule.md"}], "id": "af_bb3739e0920492a9dda4e844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.BinomialOptimalStopping.europeanRule"}}]}

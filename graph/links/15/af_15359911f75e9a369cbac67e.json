@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/slow-fast-coinfection-by-opportunistic-diseases/fast-fraction.md"}], "id": "af_15359911f75e9a369cbac67e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CoinfectionAggregationWanted.fastFraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/thue-morse-overlap-free/thue-morse-overlap-free.md"}], "id": "af_45744009a124c95e7ceed365", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.thueMorse_overlap_free"}}]}

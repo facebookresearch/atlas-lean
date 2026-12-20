@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/genomic-control/gc-pvalue-lt-one.md"}], "id": "af_ffcce7ae37506d4a3b1211f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl.gcPValue_lt_one"}}]}

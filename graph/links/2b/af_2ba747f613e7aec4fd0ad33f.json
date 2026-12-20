@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/equipercentile-linking/cdf-mem-ioo-of-strict-mono.md"}], "id": "af_2ba747f613e7aec4fd0ad33f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuantileLink.cdf_mem_Ioo_of_strictMono"}}]}
