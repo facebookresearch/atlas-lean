@@ -35,9 +35,7 @@ the three-visit allowance is at least $S-\min(a+d,b+c)$. For six gaps of lengths
 through six, the entire Pareto frontier instead consists of $(8,12)$ and $(9,11)$:
 although separately attainable, the two deadlines eight and eleven are incompatible.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, provides finite-coordinate sampling for a
-service start. The worst-start deadlines and their compatibility comparison are proved here. -/
+Source: the worst-start deadlines and their compatibility comparison are proved here. -/
 theorem cyclic_visit_deadline_conflict :
     let ok := fun {n : ℕ} (g : Fin (n+1) → ℕ) (p : Equiv.Perm (Fin (n+1))) (A B : ℕ) =>
       ∀ i, g (p i)+g (p (i+1))≤A ∧ g (p i)+g (p (i+1))+g (p (i+2))≤B
