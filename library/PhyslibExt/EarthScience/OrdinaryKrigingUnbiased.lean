@@ -55,12 +55,12 @@ namespace EarthScience
 
 /-- Ordinary kriging is unbiased: the kriging weights solve the ordinary
 kriging system, whose last equation is the unbiasedness constraint that the
-weights sum to `1`. If every observation is integrable on a probability space
-and has the same mean `mean`, the kriging estimator `∑ i, lam i * Z i` has
+weights sum to `1`. If every observation is integrable for a measure `μ`
+and has the same integral `mean`, the kriging estimator `∑ i, lam i * Z i` has
 mean `mean`. Unbiasedness follows from the constraint alone; the covariance
 equations play no part in it. -/
 theorem ordinary_kriging_unbiased {ι : Type*} [Fintype ι] {Ω : Type*}
-    {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     {Z : Ω → ι → ℝ} {mean : ℝ}
     (hMean : ∀ i, ∫ ω, Z ω i ∂μ = mean)
     (hInt : ∀ i, Integrable (fun ω => Z ω i) μ)

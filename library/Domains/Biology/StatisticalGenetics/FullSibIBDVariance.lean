@@ -248,14 +248,14 @@ private lemma sum_iv4 (f : InheritanceVector 4 → ℝ) :
   simp only [Fintype.sum_prod_type]
   rfl
 
-private lemma pairExp_eq {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ ≤ 1 / 2)
+private lemma pairExp_eq {θ : ℝ}
     (g : InheritanceVector 4 → InheritanceVector 4 → ℝ) :
     pairExp θ g =
       ∑ a : Bool, ∑ b : Bool, ∑ c : Bool, ∑ d : Bool, ∑ a' : Bool, ∑ b' : Bool, ∑ c' : Bool,
         ∑ d' : Bool, 1 / 16 * ((if a = a' then 1 - θ else θ) * (if b = b' then 1 - θ else θ) *
           (if c = c' then 1 - θ else θ) * (if d = d' then 1 - θ else θ)) *
           g ![a, b, c, d] ![a', b', c', d'] := by
-  have hk := (transition_kronecker_stochastic 4 θ h0 h1).1
+  have hk := (transition_kronecker_stochastic 4 θ).1
   have hu : uniformPrior 4 = 1 / 16 := by norm_num [uniformPrior]
   rw [pairExp, sum_iv4]
   refine Fintype.sum_congr _ _ fun a => Fintype.sum_congr _ _ fun b =>
@@ -268,61 +268,60 @@ private lemma pairExp_eq {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ ≤ 1 / 2)
 
 private lemma transition_half (v w : InheritanceVector 4) :
     transition (1 / 2) v w = uniformPrior 4 := by
-  rw [(transition_kronecker_stochastic 4 (1 / 2) (by norm_num) le_rfl).1, Fin.prod_univ_four]
+  rw [(transition_kronecker_stochastic 4 (1 / 2)).1, Fin.prod_univ_four]
   norm_num [uniformPrior]
 
 section BruteForce
 
-variable {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ ≤ 1 / 2)
-include h0 h1
+variable {θ : ℝ}
 
 private lemma pairExp_piV : pairExp θ (fun v _ => piV v) = 1 / 2 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [piV, patV, matV]
   ring
 
 private lemma pairExp_patV : pairExp θ (fun v _ => patV v) = 1 / 2 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [patV]
   ring
 
 private lemma pairExp_matV : pairExp θ (fun v _ => matV v) = 1 / 2 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [matV]
   ring
 
 private lemma pairExp_k2V : pairExp θ (fun v _ => k2V v) = 1 / 4 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [k2V, patV, matV]
   ring
 
 private lemma pairExp_patV_patV :
     pairExp θ (fun v w => patV v * patV w) = 1 / 4 * (1 + (1 - 2 * θ) ^ 2) := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [patV]
   ring
 
 private lemma pairExp_matV_matV :
     pairExp θ (fun v w => matV v * matV w) = 1 / 4 * (1 + (1 - 2 * θ) ^ 2) := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [matV]
   ring
 
 private lemma pairExp_piV_piV :
     pairExp θ (fun v w => piV v * piV w) = 1 / 4 + (1 - 2 * θ) ^ 2 / 8 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [piV, patV, matV]
   ring
 
 private lemma pairExp_k2V_k2V :
     pairExp θ (fun v w => k2V v * k2V w) = (1 / 4 * (1 + (1 - 2 * θ) ^ 2)) ^ 2 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [k2V, patV, matV]
   ring
 
 private lemma pairExp_piV_k2V :
     pairExp θ (fun v w => piV v * k2V w) = (1 + (1 - 2 * θ) ^ 2) / 8 := by
-  rw [pairExp_eq h0 h1]
+  rw [pairExp_eq]
   simp [piV, k2V, patV, matV]
   ring
 
@@ -436,33 +435,33 @@ private lemma haldane_zero : haldane 0 = 0 := by
 private lemma integral_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
     μ[M.ibdProportion k x] = 1 / 2 := by
   change ∫ ω, piV (M.vec k x ω) ∂μ = 1 / 2
-  rw [M.integral_vec k hx, pairExp_piV le_rfl (by norm_num)]
+  rw [M.integral_vec k hx, pairExp_piV]
 
 private lemma integral_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
     μ[M.ibd2 k x] = 1 / 4 := by
   change ∫ ω, k2V (M.vec k x ω) ∂μ = 1 / 4
-  rw [M.integral_vec k hx, pairExp_k2V le_rfl (by norm_num)]
+  rw [M.integral_vec k hx, pairExp_k2V]
 
 private lemma cov_piV_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
     cov[fun ω => piV (M.vec k x ω), fun ω => piV (M.vec k y ω); μ] =
       (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_piV (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_piV le_rfl (by norm_num)]
+  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_piV,
+    pairExp_piV]
   ring
 
 private lemma cov_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
     cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
       (1 / 4 * (1 + (1 - 2 * haldane |x - y|) ^ 2)) ^ 2 - 1 / 16 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_k2V le_rfl (by norm_num)]
+  rw [M.cov_vec_vec_same k hx hy, pairExp_k2V_k2V,
+    pairExp_k2V]
   ring
 
 private lemma cov_piV_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k))
     (hy : y ∈ Icc 0 (l k)) :
     cov[fun ω => piV (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
       (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_piV le_rfl (by norm_num), pairExp_k2V le_rfl (by norm_num)]
+  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_k2V,
+    pairExp_piV, pairExp_k2V]
   ring
 
 private lemma variance_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
@@ -482,15 +481,13 @@ private lemma variance_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
 private lemma cov_ibdPat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
     cov[M.ibdPat k x, M.ibdPat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
   change cov[fun ω => patV (M.vec k x ω), fun ω => patV (M.vec k y ω); μ] = _
-  rw [M.cov_vec_vec_same k hx hy, pairExp_patV_patV (haldane_abs_nonneg x y)
-    (haldane_abs_le x y), pairExp_patV le_rfl (by norm_num)]
+  rw [M.cov_vec_vec_same k hx hy, pairExp_patV_patV, pairExp_patV]
   ring
 
 private lemma cov_ibdMat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
     cov[M.ibdMat k x, M.ibdMat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
   change cov[fun ω => matV (M.vec k x ω), fun ω => matV (M.vec k y ω); μ] = _
-  rw [M.cov_vec_vec_same k hx hy, pairExp_matV_matV (haldane_abs_nonneg x y)
-    (haldane_abs_le x y), pairExp_matV le_rfl (by norm_num)]
+  rw [M.cov_vec_vec_same k hx hy, pairExp_matV_matV, pairExp_matV]
   ring
 
 private lemma cov_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
@@ -512,7 +509,7 @@ private lemma cond_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y �
       Set.inter_indicator_one, M.indicator_ibd2, M.indicator_ibd2]
     change ∫ ω, k2V (M.vec k x ω) * k2V (M.vec k y ω) ∂μ = _
     rw [M.integral_vec_vec_same k hx hy (fun v w => k2V v * k2V w),
-      pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y)]
+      pairExp_k2V_k2V]
   rw [measureReal_def, cond_apply (M.measurableSet_ibd2 k x), ENNReal.toReal_mul,
     ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, hA, hAB]
   ring
@@ -749,7 +746,7 @@ private lemma variance_genomeIBD (hl : ∀ k, 0 < l k) :
     rfl
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le piV piV fun x hx y hy =>
       M.cov_ne_eq_zero hkk hx hy piV piV (by
-        rw [pairExp_piV_piV (by norm_num) le_rfl, pairExp_piV le_rfl (by norm_num)]
+        rw [pairExp_piV_piV, pairExp_piV]
         norm_num)
 
 private lemma variance_genomeIBD2 (hl : ∀ k, 0 < l k) :
@@ -765,7 +762,7 @@ private lemma variance_genomeIBD2 (hl : ∀ k, 0 < l k) :
     rfl
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le k2V k2V fun x hx y hy =>
       M.cov_ne_eq_zero hkk hx hy k2V k2V (by
-        rw [pairExp_k2V_k2V (by norm_num) le_rfl, pairExp_k2V le_rfl (by norm_num)]
+        rw [pairExp_k2V_k2V, pairExp_k2V]
         norm_num)
 
 private lemma cov_genomeIBD_genomeIBD2 (hl : ∀ k, 0 < l k) :
@@ -777,8 +774,8 @@ private lemma cov_genomeIBD_genomeIBD2 (hl : ∀ k, 0 < l k) :
   · exact M.cov_chromosomeIBD_chromosomeIBD2 k (hl k)
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le piV k2V fun x hx y hy =>
       M.cov_ne_eq_zero hkk hx hy piV k2V (by
-        rw [pairExp_piV_k2V (by norm_num) le_rfl, pairExp_piV le_rfl (by norm_num),
-          pairExp_k2V le_rfl (by norm_num)]
+        rw [pairExp_piV_k2V, pairExp_piV,
+          pairExp_k2V]
         norm_num)
 
 end Averages
