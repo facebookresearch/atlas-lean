@@ -168,22 +168,26 @@ private lemma zeroModelHomotopy_eq {A B : ι → C}
     (h : Homotopy f g) : f = g := by
   apply HomologicalComplex.hom_ext
   intro i
+  let gi : A i ⟶ B i := g.f i
+  change (show A i ⟶ B i from f.f i) = gi
   have hi := h.comm i
   change (show A i ⟶ B i from f.f i) =
     (show A i ⟶ B i from
       (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i) +
     (show A i ⟶ B i from
       h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i)) +
-    (show A i ⟶ B i from g.f i) at hi
-  have hleft : (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i =
+    gi at hi
+  have hleft : (show A i ⟶ B i from
+      (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i) =
       (0 : A i ⟶ B i) := CategoryTheory.Limits.zero_comp (f := h.hom (c.next i) i)
-  have hright : h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i) =
+  have hright : (show A i ⟶ B i from
+      h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i)) =
       (0 : A i ⟶ B i) := CategoryTheory.Limits.comp_zero (f := h.hom i (c.prev i))
   exact hi.trans <| calc
-    _ = ((0 : A i ⟶ B i) + 0) + g.f i :=
-      congrArg (fun k : A i ⟶ B i => k + g.f i) (congrArg₂ (· + ·) hleft hright)
-    _ = (0 : A i ⟶ B i) + g.f i := congrArg (fun k : A i ⟶ B i => k + g.f i) (zero_add 0)
-    _ = g.f i := zero_add (g.f i)
+    _ = ((0 : A i ⟶ B i) + 0) + gi :=
+      congrArg (fun k : A i ⟶ B i => k + gi) (congrArg₂ (· + ·) hleft hright)
+    _ = (0 : A i ⟶ B i) + gi := congrArg (fun k : A i ⟶ B i => k + gi) (zero_add 0)
+    _ = gi := zero_add (gi)
 
 /-- Composing a homotopy with the homology section and projection gives a homotopy of model maps.
 
