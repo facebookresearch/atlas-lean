@@ -34,7 +34,9 @@ def Valid {F : Type*} [DecidableEq F] (rule : F → Finset F → Prop) (base : F
 /-- **Keep a line only if its conclusion is still needed.**
 When keeping a line, replace that obligation by all of its premises and continue through
 the older lines. Return both the retained subsequence and obligations still open at the
-beginning. If several older lines conclude the same fact, the newest needed one suffices.
+beginning. The scan keeps the first line it meets (the newest) that concludes a current
+obligation; that line's premises can make the same fact an obligation again, so several lines
+with the same conclusion may be kept.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §2.7.2, NP and mathematical proofs, p. 58,
