@@ -10,6 +10,7 @@ module
 public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -49,8 +50,11 @@ transitivity follow from that since `k ≥ 1`, and `K ≤ n²` from the count of
   (`Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits`), one for each entry, plus one.
 * `partialOrderDimension_mem_NP`: PARTIAL ORDER DIMENSION belongs to NP.
 
-The verifier `verify` and its running-time proof `polyVerify` are adapted from those of
-`ConjunctiveBooleanQueryMemNP.lean`.
+The order of the indices is the check `MaximumLeafSpanningTree.ascending` (read with
+`MaximumLeafSpanningTree.ascending_iff`), the shifted entry list of the raw check is decoded with
+`MaximumLeafSpanningTree.decode_shift`, and `MaximumLeafSpanningTree.length_encode_list_le` bounds
+the entry list of the certificate. The verifier `verify` and its running-time proof `polyVerify`
+are adapted from those of `ConjunctiveBooleanQueryMemNP.lean`.
 
 Source: derived here.
 -/
@@ -88,8 +92,7 @@ private def rowOk (Q : List (ℕ × List ℕ)) (row : List Bool) (q : ℕ × Lis
 private def check (i : PartialOrderDimensionInstance) (c : Certificate) : Bool :=
   decide (i.1.length = c.1) && decide (0 < i.2) &&
     decide (i.2 < (i.1.map List.length).sum + 1) &&
-    (decide (c.2.length = (c.2.tail ++ [(c.1, [])]).length) &&
-      (c.2.zip (c.2.tail ++ [(c.1, [])])).all fun p => decide (p.1.1 < p.2.1)) &&
+    MaximumLeafSpanningTree.ascending Prod.fst c.2 (c.1, []) &&
     c.2.all (fun q => decide (0 < q.2.length) && !decide (i.2 < q.2.length)) &&
     c.2.all (fun q => q.2.all fun r => decide (r < c.1)) &&
     c.2.all (fun q => c.2.all (pairOk q)) &&
@@ -123,38 +126,21 @@ private theorem check_sound {i : PartialOrderDimensionInstance} {c : Certificate
   obtain ⟨M, K⟩ := i
   obtain ⟨N, Q⟩ := c
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨hMN, hK0⟩, hKle⟩, hlen, hchain⟩, hR⟩, hrank⟩, hpair⟩, hMQ, hrows⟩ := h
-  -- One entry for each vertex, and at least one vertex.
+  obtain ⟨⟨⟨⟨⟨⟨⟨hMN, hK0⟩, hKle⟩, hasc⟩, hR⟩, hrank⟩, hpair⟩, hMQ, hrows⟩ := h
+  -- One entry for each vertex, at least one vertex, and strictly increasing indices.
+  obtain ⟨hQne, hQlt, -⟩ := MaximumLeafSpanningTree.ascending_iff.1 hasc
   have hQn : Q.length = M.length := hMQ.symm
-  have hQpos : 0 < Q.length := by
-    have : (Q.tail ++ [(N, ([] : List ℕ))]).length = Q.length - 1 + 1 := by simp
-    omega
-  -- Consecutive indices increase, so the indices increase along `Q`.
-  have hstep : ∀ j (hj : j + 1 < Q.length), Q[j].1 < Q[j + 1].1 := by
-    intro j hj
-    have := (all_zip_iff _ _ _).mp hchain j (by omega) (by rw [← hlen]; omega)
-    simp only [decide_eq_true_eq] at this
-    simpa [List.getElem_append_left (by simp; omega : j < Q.tail.length)] using this
-  have hgap : ∀ d j (hj : j + d < Q.length), Q[j].1 + d ≤ Q[j + d].1 := by
-    intro d
-    induction d with
-    | zero => intro j hj; simp
-    | succ d ih =>
-      intro j hj
-      have h₁ := ih j (by omega)
-      have h₂ := hstep (j + d) (by omega)
-      have e : j + (d + 1) = j + d + 1 := by omega
-      simp only [e]
-      omega
+  have hQpos : 0 < Q.length := List.length_pos_iff.2 hQne
+  rw [List.pairwise_iff_getElem] at hQlt
   have hidx : ∀ (u v : ℕ) (hu : u < Q.length) (hv : v < Q.length), Q[u].1 = Q[v].1 → u = v := by
     intro u v hu hv he
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with huv | huv
-    · have := hgap (v - u) u (by omega)
-      simp only [show u + (v - u) = v by omega] at this
+    · have := hQlt u v (by simpa using hu) (by simpa using hv) huv
+      simp only [List.getElem_map] at this
       omega
-    · have := hgap (u - v) v (by omega)
-      simp only [show v + (u - v) = u by omega] at this
+    · have := hQlt v u (by simpa using hv) (by simpa using hu) huv
+      simp only [List.getElem_map] at this
       omega
   -- Two different vertices have position lists of the same length that differ at every place.
   have hdiff : ∀ (u v : ℕ) (hu : u < Q.length) (hv : v < Q.length), u ≠ v →
@@ -302,23 +288,18 @@ private theorem check_complete {M : List (List Bool)} {K : ℕ} (hw : WellFormed
   have hc : certificateOf M.length k σ = (M.length, Q) := rfl
   rw [hc]
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨⟨trivial, hK0⟩, ?_⟩, ?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨⟨trivial, hK0⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_, ?_⟩
   · rw [hsum]
     rw [sq] at hKn'
     omega
-  · simp only [List.length_append, List.length_tail, List.length_singleton, hQlen]
-    omega
-  · intro p hp
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hj' : j < Q.length := by rw [List.length_zip] at hj; omega
-    simp only [List.getElem_zip]
-    rw [hQget j hj']
-    by_cases hlast : j + 1 < Q.length
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_tail, hQget (j + 1) hlast]
-      simp
-    · rw [List.getElem_append_right (by simp; omega)]
-      simp only [List.getElem_singleton]
-      omega
+  · refine MaximumLeafSpanningTree.ascending_iff.2 ⟨?_, ?_, ?_⟩
+    · rw [← List.length_pos_iff, hQlen]
+      exact hnpos
+    · rw [hQ, List.map_ofFn]
+      exact List.pairwise_ofFn.2 fun u v huv => huv
+    · intro q hq
+      obtain ⟨u, rfl⟩ := hmemQ q hq
+      exact u.isLt
   · intro q hq
     obtain ⟨u, rfl⟩ := hmemQ q hq
     simp only [List.length_ofFn, Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
@@ -387,35 +368,6 @@ private def checkRaw (x w : List Bool) : Bool :=
     all2 rowRaw (afterFrame w) (firstFrame x) (afterFrame w)
 
 /-! ### The raw check reads the decoded check -/
-
-/-- Dropping the first frame of a decoded list and appending a frame that decodes as `a` gives the
-tail of the list followed by `a`. -/
-private theorem decode_shift {α : Type} [BitstringEncoding α] {xs z : List Bool} {L : List α}
-    {a : α} (hxs : bitDecode (α := List α) xs = some L) (hz : bitDecode (α := α) z = some a) :
-    bitDecode (α := List α) (afterFrame xs ++ delimit z) = some (L.tail ++ [a]) := by
-  change (undelimitBlocks xs).bind (List.mapM bitDecode) = some L at hxs
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hxs
-  have hx := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  have key : ∀ cs : List (List Bool),
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) cs L.tail →
-      bitDecode (α := List α) ((cs.map delimit).flatten ++ delimit z) = some (L.tail ++ [a]) := by
-    intro cs hcs
-    change (undelimitBlocks ((cs.map delimit).flatten ++ delimit z)).bind
-      (List.mapM bitDecode) = _
-    have e : (cs.map delimit).flatten ++ delimit z = ((cs ++ [z]).map delimit).flatten := by
-      simp
-    rw [e, undelimitBlocks_flatten_delimit]
-    exact List.mapM_eq_some_iff_forall₂.mpr
-      (List.rel_append hcs (List.Forall₂.cons hz List.Forall₂.nil))
-  cases hf with
-  | nil =>
-    rw [hx]
-    exact key [] List.Forall₂.nil
-  | cons _ hrest =>
-    rw [hx]
-    simp only [List.map_cons, List.flatten_cons, afterFrame_delimit, List.tail_cons]
-    exact key _ hrest
 
 /-- The frames of the bits of a decoded bit matrix, read one level down, followed by one empty
 frame: one frame for each entry of the matrix, and one more. -/
@@ -512,10 +464,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : PartialOrderDimensionInstance
     rw [frameCountEq_decode hM, eN]
   have h₂ : all2 (fun _ q q' => decide (decodeNat (firstFrame q) < decodeNat (firstFrame q')))
       [] (afterFrame w) (afterFrame (afterFrame w) ++ delimit (delimit (firstFrame w))) =
-      (decide (Q.length = (Q.tail ++ [(N, [])]).length) &&
-        (Q.zip (Q.tail ++ [(N, [])])).all fun p => decide (p.1.1 < p.2.1)) := by
-    refine all2_decode (Q := fun e e' : ℕ × List ℕ => decide (e.1 < e'.1)) hQ (decode_shift hQ hz)
-      fun q q' e e' hq hq' => ?_
+      MaximumLeafSpanningTree.ascending Prod.fst Q (N, []) := by
+    refine all2_decode (Q := fun e e' : ℕ × List ℕ => decide (e.1 < e'.1)) hQ
+      (MaximumLeafSpanningTree.decode_shift hQ hz) fun q q' e e' hq hq' => ?_
     obtain ⟨i, r⟩ := e
     obtain ⟨i', r'⟩ := e'
     rw [show decodeNat (firstFrame q) = i from Option.some.inj (decode_pair_fields hq).1,
@@ -615,7 +566,7 @@ private theorem length_certificateOf_le (n k : ℕ) (σ : Fin k → Equiv.Perm (
     (Nat.size_le_size hm).trans (Nat.size_le.mpr Nat.lt_two_pow_self)
   set Q : List (ℕ × List ℕ) := List.ofFn fun u : Fin n =>
     ((u : ℕ), List.ofFn fun j : Fin k => ((σ j u : Fin n) : ℕ)) with hQ
-  have hq : ∀ q ∈ Q, 2 * (bitEncode q).length + 1 ≤ 2 * ((k + 1) * (2 * n + 1)) + 1 := by
+  have hq : ∀ q ∈ Q, (bitEncode q).length ≤ (k + 1) * (2 * n + 1) := by
     intro q hq
     obtain ⟨u, rfl⟩ := List.mem_ofFn.mp hq
     have hr := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le
@@ -623,19 +574,13 @@ private theorem length_certificateOf_le (n k : ℕ) (σ : Fin k → Equiv.Perm (
         obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
         exact hsize _ (σ j u).isLt.le
     have hu := hsize u u.isLt.le
-    change 2 * (delimit (bitEncode (u : ℕ)) ++
-      bitEncode (List.ofFn fun j : Fin k => ((σ j u : Fin n) : ℕ))).length + 1 ≤ _
+    change (delimit (bitEncode (u : ℕ)) ++
+      bitEncode (List.ofFn fun j : Fin k => ((σ j u : Fin n) : ℕ))).length ≤ _
     simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
       List.length_ofFn] at hr ⊢
     nlinarith
   have hQlen : (bitEncode Q).length ≤ n * (2 * ((k + 1) * (2 * n + 1)) + 1) := by
-    change (((Q.map bitEncode).map delimit).flatten).length ≤ _
-    rw [List.length_flatten, List.map_map, List.map_map]
-    have h := List.sum_le_length_nsmul ((Q.map ((List.length ∘ delimit) ∘ bitEncode)))
-      (2 * ((k + 1) * (2 * n + 1)) + 1) fun a ha => by
-        obtain ⟨q, hq', rfl⟩ := List.mem_map.mp ha
-        simpa using hq q hq'
-    simpa [Q] using h
+    simpa [Q] using MaximumLeafSpanningTree.length_encode_list_le Q hq
   change (delimit (bitEncode n) ++ bitEncode Q).length ≤ _
   simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
   have := hsize n le_rfl
