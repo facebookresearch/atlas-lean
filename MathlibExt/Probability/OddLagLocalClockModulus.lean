@@ -29,10 +29,11 @@ namespace MathlibExt.Probability.OddLagLocalClockModulus
 open Matrix Finset
 
 /-- **Local return reading after a common speed change.**
-Starting at a named state, read the diagonal of the $k$th power of $I-sL$. When $L$
-is a symmetric graph Laplacian and this step matrix is stochastic, this is the chance
-of returning in exactly $k$ ticks. The definition also applies to real symmetric
-relaxation matrices outside the stochastic range.
+Starting at a named state, read the diagonal of the $k$th power of $I-sL$. Read
+probabilistically, when $L$ is a symmetric graph Laplacian and this step matrix is
+stochastic, this entry is the chance of returning in exactly $k$ ticks; the definition is
+the matrix entry, and this reading is not proved here. The definition also applies to real
+symmetric relaxation matrices outside the stochastic range.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7 (2012), published December 2012 version,
