@@ -37,6 +37,18 @@ The distinctness condition is vacuous for $m=1$. At a distinct but non-atomic la
 - [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- The Heine-type identity $D_m(t)=\int_{x_1<\cdots<x_m}e^{-t\sum_lx_l}\prod_{l<l'}(e^{-hx_{l'}}-e^{-hx_l})^2\,d\mu^{\otimes m}(x)$ for the Hankel determinants of the Laplace transform (no page yet).
+- The closed support of a finite measure carries all its mass (no page yet).
+- The infimum of $x_1+\cdots+x_m$ over strictly increasing $m$-tuples of points of $S$ equals $a_1+\cdots+a_m$ (no page yet).
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Generalized factorial matrices: decomposition, determinant and inverse](../../../../LinearAlgebra/determinants-and-matrix-identities/generalized-factorial-matrices/pan-vandermonde-general.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.B, (5.2.B.7), printed p. 193, for the sign and parameter convention of the one-sided exponential kernel, here integrated against a measure. The main result is derived here.
