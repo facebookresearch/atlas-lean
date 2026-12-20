@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-equilibria-under-an-applied-curre/coef-eq-deriv-iss.md"}], "id": "af_1d353eb4ad5e7207451bbaf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.coef₄_eq_deriv_Iss"}}]}

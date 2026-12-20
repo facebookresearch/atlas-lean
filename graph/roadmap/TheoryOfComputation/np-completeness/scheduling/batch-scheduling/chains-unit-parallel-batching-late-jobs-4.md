@@ -16,7 +16,7 @@ The proof has two independent parts: [PARALLEL BATCHING `1|chains;p_i=1;p-batch;
 - [PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` belongs to NP](chains-unit-parallel-batching-late-jobs-4-2.md)
 - [SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i`](sat-dec-poly-many-one-red-chains-unit-pa.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

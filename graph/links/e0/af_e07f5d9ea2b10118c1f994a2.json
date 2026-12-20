@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/chebotarev-minors/eq-zero-of-fourier-submatrix-sum-eq-zero.md"}], "id": "af_e07f5d9ea2b10118c1f994a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsPrimitiveRoot.eq_zero_of_fourier_submatrix_sum_eq_zero"}}]}

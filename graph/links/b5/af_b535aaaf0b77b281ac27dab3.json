@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/modulus-amplification-of-formula-model-counts/encode-body.md"}], "id": "af_b535aaaf0b77b281ac27dab3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ParityModulusAmplification.Runtime.encodeBody"}}]}

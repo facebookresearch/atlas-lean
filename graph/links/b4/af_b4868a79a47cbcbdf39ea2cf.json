@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/fuelled-interpreter-for-imp/exec-skip.md"}], "id": "af_b4868a79a47cbcbdf39ea2cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.exec_skip"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/block-sum-hom-eq.md"}], "id": "af_6c26d1ecad1f0dd735f0ad3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.blockSumHom_eq"}}]}

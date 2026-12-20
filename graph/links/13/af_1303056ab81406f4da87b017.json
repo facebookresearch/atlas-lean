@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/not-yet-classified/reconstruction/is-acylindrical.md"}], "id": "af_1303056ab81406f4da87b017", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsAcylindrical"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/exists-is-max-on-cum-score.md"}], "id": "af_9ea24b0a9aa4aa4e6a117999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.exists_isMaxOn_cumScore"}}]}

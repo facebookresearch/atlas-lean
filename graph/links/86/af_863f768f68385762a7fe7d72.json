@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/solve-eq-iff.md"}], "id": "af_863f768f68385762a7fe7d72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.SCM.solve_eq_iff"}}]}

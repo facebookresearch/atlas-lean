@@ -14,7 +14,7 @@ When $\mathcal{P}$ and $\mathcal{I}$ are linear in the function values $f(x_i)$ 
 
 - [Fixed-step linear first-order methods](fixed-step-first-order-method-class.md)
 - [Exact interpolability by a function class](../function-and-operator-interpolation/function-class-interpolability.md)
-- [Fermat's rule for convex functions](../../../subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
+- [Fermat's rule for convex functions](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
 
 ## Proof depends on
 

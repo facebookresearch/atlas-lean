@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibrated-hallucination/is-sparse.md"}], "id": "af_b7ef66bca492a2f4f3621d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.CalibratedHallucination.IsSparse"}}]}

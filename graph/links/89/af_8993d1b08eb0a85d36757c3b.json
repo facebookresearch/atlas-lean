@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/ab-hamiltonian-mul-vec-alpha-beta.md"}], "id": "af_8993d1b08eb0a85d36757c3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.abHamiltonian_mulVec_alphaBeta"}}]}

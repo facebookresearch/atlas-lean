@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/normal-cone.md"}], "id": "af_9cfde9df9f60c9c3dc3cb00f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNABranchingPolytope.normalCone"}}]}

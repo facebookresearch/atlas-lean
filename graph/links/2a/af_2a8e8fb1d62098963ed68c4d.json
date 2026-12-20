@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/bounded-multiplier-hom/to-zero-at-infty-multiplier-hom.md"}], "id": "af_2a8e8fb1d62098963ed68c4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.toZeroAtInftyMultiplierHom"}}]}

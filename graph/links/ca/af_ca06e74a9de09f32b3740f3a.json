@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/cheeger-coefficient.md"}], "id": "af_ca06e74a9de09f32b3740f3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30004948.cheegerCoefficient"}}]}

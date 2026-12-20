@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/fuelled-interpreter-for-imp/exec-while-false.md"}], "id": "af_ded428b768048598a7349477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.exec_while_false"}}]}

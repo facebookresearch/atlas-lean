@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/eventually-all-mat-pow-pos.md"}], "id": "af_16fdc14e901fe8ae616494d5", "object": [{"location": {"declaration": "StochasticMatrix.IsErgodic.eventually_all_matPow_pos"}}]}

@@ -2,6 +2,8 @@
 
 Closed ideals and quotients, hereditary subalgebras, compressions modulo ideals, approximate units, multiplier algebras with the strict topology and outer multipliers, and Busby maps of extensions. Compact operators on Hilbert space are under Operator theory.
 
+- [A basis for the canonical approximate-unit filter](a-basis-for-the-canonical-approximate-unit-filte/README.md)
+- [Double centralizers](double-centralizers/README.md)
 - [Multiplication of vanishing functions by bounded functions](bounded-multiplication/README.md)
 - [Bounded functions as multipliers of functions vanishing at infinity](bounded-multiplier-hom/README.md)
 - [Busby maps of C⋆-algebra extensions](busby-defs/README.md)

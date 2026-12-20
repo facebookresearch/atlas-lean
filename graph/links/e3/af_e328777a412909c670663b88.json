@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/pure-normalization-algebra-for-descending-natura/normalize.md"}], "id": "af_e328777a412909c670663b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.DescendingRunSpec.normalize"}}]}

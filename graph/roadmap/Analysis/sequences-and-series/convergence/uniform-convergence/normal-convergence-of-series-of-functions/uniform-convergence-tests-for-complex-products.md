@@ -18,7 +18,7 @@ The sums and products both involve $|g_n|$. Only the reverse implication assumes
 ## Proof depends on
 
 - [Expansion of a product of affine linear polynomials](../../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): the positive tail product bounds the sum of its first-degree terms.
-- [Exponential bound on products](../../../../../Probability/nonparametric-survival/product-integrals-and-the-functional-delta-metho/abs-prod-one-add-le.md): apply the bound to the nonnegative entries $|g_j(x)|$ on the initial block and on the tail separately. If the sum limit is bounded above by $K$, then $Q_N\le e^K$ and $0\le Q_M-Q_N\le e^K(e^{S_M-S_N}-1)$. The last bound tends to zero uniformly as the two indices tend to infinity, by uniform convergence of $S_N$ and continuity of the exponential at zero.
+- [Exponential bound on products](../../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/product-integrals-and-the-functional-delta-metho/abs-prod-one-add-le.md): apply the bound to the nonnegative entries $|g_j(x)|$ on the initial block and on the tail separately. If the sum limit is bounded above by $K$, then $Q_N\le e^K$ and $0\le Q_M-Q_N\le e^K(e^{S_M-S_N}-1)$. The last bound tends to zero uniformly as the two indices tend to infinity, by uniform convergence of $S_N$ and continuity of the exponential at zero.
 - [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): uniform Cauchy control gives a pointwise limit by completeness of the real or complex numbers. Passing to that limit in the same tail estimate gives uniform convergence.
 
 ## Related topics

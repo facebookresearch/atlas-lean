@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/wiman-valiron-theory/max-modulus.md"}], "id": "af_b115df02651f9da4c779bc5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted.maxModulus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/slice-sites-and-their-categories-of-sheaves/is-sheaf-total.md"}], "id": "af_f14888e0e003a145cb7f8557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.isSheaf_total"}}]}

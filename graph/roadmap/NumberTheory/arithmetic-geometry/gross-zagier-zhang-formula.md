@@ -2,7 +2,7 @@
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, let $f$ be its newform, and let
 $\psi \colon X_0(N) \to E$ be a
-[modular parametrization](../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md)
+[modular parametrization](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md)
 taking $\infty$ to $O$ of minimal degree among those: such parametrizations exist and their degrees are positive
 integers. Let $\omega$ be the minimal invariant differential of $E$, with $\psi^*(\omega) = \alpha \, \omega_f$ for a
 nonzero integer $\alpha$, where $\omega_f = 2\pi i f(z)\,dz$, and let $c = \lvert \alpha \rvert$ be the Manin
@@ -24,7 +24,7 @@ $H_K(x) = \prod_v \max(1, \lvert x \rvert_v)^{[K_v : \mathbb{Q}_v]}$ over the pl
 and $H_K(\infty) = 1$, the height of the point $(0 : 1)$, so that $\hat h(O) = 0$. Since $\frac{1}{[K : \mathbb{Q}]} \log H_K(x)$ is the absolute logarithmic height of $x$,
 $\hat h(P) = \lim_{n \to \infty} 4^{-n} h(x(2^n P))$ for the absolute logarithmic height $h$, which is half of the
 height of the [Gross–Zagier page](gross-zagier-formula.md), taken over $K$. Like the
-[Néron–Tate height](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), it
+[Néron–Tate height](../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), it
 vanishes on $E(K)$ exactly at the torsion points. In particular, $y_K$ has infinite order in $E(K)$ if and only if
 $L'(E/K, 1) \ne 0$.
 
@@ -58,10 +58,10 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $y_K$
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\psi$, $f$ and $\alpha$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\psi$, $f$ and $\alpha$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the continuation of $L(E, s)$
 - [Quadratic Dirichlet character of a fundamental discriminant](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for $\varepsilon_K$
-- [The Néron–Tate height of an abelian variety over a number field](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for the canonical height of $E$ over $K$
+- [The Néron–Tate height of an abelian variety over a number field](../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for the canonical height of $E$ over $K$
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/is-reflexive-weighted-simplex-list-iff.md"}], "id": "af_f865f766d0d0399d24a03647", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isReflexive_weightedSimplexList_iff"}}]}
