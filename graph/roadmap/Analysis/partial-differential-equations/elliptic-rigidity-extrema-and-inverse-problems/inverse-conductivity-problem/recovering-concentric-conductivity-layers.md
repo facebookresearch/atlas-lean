@@ -31,6 +31,18 @@ Thus $R_{j-1}=q_jR_j$ and $\sigma_{j-1}=\sigma_j(1-d_j)/(1+d_j)$. Remove this sh
 
 - [Astala–Päivärinta global uniqueness for bounded planar conductivities](astala-paivarinta-bounded-planar-uniqueness.md): gives global planar uniqueness from the full map for rough conductivities, whereas the present formulas use a restricted class and only selected modal eigenvalues.
 
+## Expansion
+
+A good expansion links:
+
+- A layered radial profile $v(r)\cos(n\theta)$, built from $r^{\pm n}$ with continuous $v$ and continuous flux $\sigma v'$ across each interface, is a weak solution, and the Dirichlet-to-Neumann map sends $\cos(n\theta)$ to $\sigma_kv'(\rho^-)/v(\rho)$ times $\cos(n\theta)$ (no page yet).
+- The layer-stripping recursion $Y_j(n)=\sigma_j(1-q_j^{2n}b_j(n))/(1+q_j^{2n}b_j(n))$ with $b_j(n)=(\sigma_j-Y_{j-1}(n))/(\sigma_j+Y_{j-1}(n))$ (no page yet).
+- Lipschitz functions on a closed disk lie in $H^1$ with weak gradient equal to the classical one (no page yet).
+- The trace theorem for $H^1$ of a disk and density of smooth functions in $H^1$ (no page yet).
+- [Weak solvability of the isotropic conductivity Dirichlet problem](conductivity-equation-dirichlet-problem.md)
+- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
+- [Symmetry, positivity, and monotonicity of the Dirichlet-to-Neumann map](dtn-map-symmetry-and-monotonicity.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.8)–(6.4.10), printed p. 227 and the opening of p. 228, for the separation of the Laplace equation in polar coordinates into angular modes $\cos(n\theta)$ with radial factors $r^{\pm n}$, the setting of the statement's modes. The main result is derived here.
