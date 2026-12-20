@@ -167,7 +167,9 @@ disappears modulo $4$. For $G$, two even $2$-adic roots each contribute two clas
 precision from $8$ onward, while the odd root contributes only its own reduction.
 
 Source: K. Conrad, [*Hensel's lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
-Examples 2.6, 2.7 and 4.4, pp. 3, 7. The full finite trees and counts are derived. -/
+Examples 2.6, 2.7 and 4.4 and Remark 2.3, pp. 3, 7. Example 2.6 with Remark 2.3 gives the clauses
+on $F$, and Remark 2.3 the odd class of $G$ modulo $2^{k+1}$. The even classes of $G$ modulo
+$2^{k+1}$ for $k \ge 2$, the counts for $G$ and its roots modulo $256$ are derived here. -/
 public theorem the_finite_dyadic_root_trees_of_two_cubics_with_the_same_reduction :
     let F {R : Type} [CommRing R] (x : R) := x^3-x^2-2
     let G {R : Type} [CommRing R] (x : R) := x^3-x^2-2*x-8
