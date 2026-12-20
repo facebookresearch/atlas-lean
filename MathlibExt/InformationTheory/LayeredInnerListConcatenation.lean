@@ -29,7 +29,6 @@ variable {I A M : Type*} {k : ℕ}
 
 /-- **Hard word at one layer.** At each position take the entry of its inner list at the
 specified index, using a fixed symbol when the list is shorter. Entries need not be distinct.
-For lists of length at most $k$, the $k$ layers together contain every listed symbol.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.2(2), p. 159, asks for a concatenated list-decoding guarantee. Padding and
@@ -124,8 +123,9 @@ noncomputable def result {J P : Type*} [Fintype I] [Fintype J] [DecidableEq P] [
 
 /-- **Count blocks whose true symbols occur on the inner lists.** Give each of finitely many
 blocks a nonnegative error count. Suppose absence of the true symbol from its list costs at
-least $r≥0$ inner errors. If $u$ lists contain the true symbol out of $N$ blocks, the total
-error is at least $(N-u)r$. This remains meaningful for nonintegral thresholds and zero hits.
+least $r$ inner errors, for an arbitrary real $r$. If $u$ lists contain the true symbol out of
+$N$ blocks, the total error is at least $(N-u)r$. This remains meaningful for nonintegral
+thresholds and zero hits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.2(2), p. 159, asks for a relative-radius guarantee. The explicit counting step is
@@ -151,8 +151,8 @@ word, the inner decoder lists at most $k$ symbols per block and includes every s
 fewer than $r>0$ physical errors there. Every ordinary outer call returns at most $B$ messages
 and includes each one agreeing on more than $b$ blocks. The $k$ layered calls, followed by
 exact validation, give all messages with total physical errors strictly below $(N-kb)r$ and
-no others. Their number is at most $kB$. A nonpositive cutoff yields an empty list, not an
-implicit assumption of a positive radius. A fallback symbol is supplied for padding.
+no others. Their number is at most $kB$. No positivity of the cutoff is assumed. A fallback
+symbol is supplied for padding.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.2(2), p. 159, asks for relative radius $(1-ε_1ℓ_2)δ_2$ and list size $ℓ_1ℓ_2$.
