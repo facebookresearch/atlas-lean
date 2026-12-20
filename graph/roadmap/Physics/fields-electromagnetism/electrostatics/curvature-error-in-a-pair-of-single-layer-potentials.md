@@ -9,16 +9,25 @@ Both limits hold in every $C^k$ norm on compact subsets disjoint from $\Sigma$, 
 
 ## Depends on
 
-- [Has C1 Boundary With Normal](has-c1-boundary-with-normal.md): the side is fixed by the outward normal. Take $\varepsilon$ inside a tubular neighborhood, so the normal offset is embedded.
+- [Has C1 Boundary With Normal](has-c1-boundary-with-normal.md): the outward unit normal $n$.
 - [Free-space fundamental solution of the negative Laplacian](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/free-space-fundamental-solution.md): the sign and units are fixed by $-\Delta K=\delta$; integrating $K$ against a surface charge gives its single-layer potential.
-- [How a changing tangent space determines the shape operator](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/normal-derivative.md): the eigenvalues used below are those of $dn$, the negatives of those of the shape operator under the convention $S=-dn$ on the linked page.
+- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): the surface measure $dS$, the case $d=3$.
+- [How a changing tangent space determines the shape operator](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/normal-derivative.md): $H$ is the trace of $dn$, the negative of the trace of the shape operator $S=-dn$ of the linked page.
+- [Parallel sheets and the radii at which they lose rank](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/parallel-sheets.md): the parallel surface $F_\varepsilon$ and its area factor. With $N=n$ and $t=\varepsilon$, its $k_i$ are the negatives of the eigenvalues $\kappa_1,\kappa_2$ of $dn$ used here, so $J_\varepsilon=(1+\varepsilon\kappa_1)(1+\varepsilon\kappa_2)$.
 
 ## Proof depends on
 
-- [First fundamental form of an embedded surface](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/first-fundamental-form-of-a-surface.md): in orthonormal principal directions the derivative of $F_\varepsilon$ multiplies lengths by $1+\varepsilon\kappa_j$, where $\kappa_j$ are the eigenvalues of $dn$. The area factor is $J_\varepsilon=(1+\varepsilon\kappa_1)(1+\varepsilon\kappa_2)=1+\varepsilon H+O(\varepsilon^2)$, uniformly on $\Sigma$. Pull both charge integrals back to the same surface. In the first prescription their sum is $\int_\Sigma g(y)[K(x,F_\varepsilon(y))-K(x,y)]\,dS(y)/\varepsilon$. In the second the displaced kernel inside the brackets has the additional factor $J_\varepsilon$.
-- [Potential and field of an electric dipole](electric-dipole-potential.md): each matched pair in the first expression is a dipole difference quotient in the source coordinate. Taylor expansion gives $K(x,F_\varepsilon(y))=K(x,y)+\varepsilon n(y)\cdot\nabla_yK(x,y)+O(\varepsilon^2)$. On a fixed compact observation set away from the surface the same expansion holds uniformly after every fixed number of observation derivatives because all source points remain a positive distance away. Multiplying the two expansions, integrating over the finite surface, and dividing by $\varepsilon$ gives both limits and errors.
-- [Newton's shell theorem](../../classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md): outside both concentric spheres a uniform shell has the potential of its total charge placed at the center. With transported charge the two totals cancel exactly. With copied density the net charge is $4\pi((R+\varepsilon)^2-R^2)/\varepsilon$, giving the exterior limit $2R/|x|$ in these Coulomb units. This checks both the sign and the curvature normalization.
+- [First fundamental form of an embedded surface](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/first-fundamental-form-of-a-surface.md): area elements of $\Sigma$ and of the parallel surface.
+- [Potential and field of an electric dipole](electric-dipole-potential.md): the dipole limit of a pair of opposite charges.
+- [Newton's shell theorem](../../classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md): the exterior potential of a uniform spherical shell, for the sphere example.
+
+## Expansion
+
+- Change of variables for surface integrals under the parallel-surface map $F_\varepsilon$, with area factor $J_\varepsilon$.
+- Uniform Taylor bounds in the source point, after any fixed number of observation derivatives, for $K$ away from the diagonal.
+- Differentiation under the integral sign over a compact surface.
+- Vanishing of the exterior double-layer potential of a constant density, by the divergence theorem.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=264), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.2, (7.2.9), Definition 7.2.2 and Remark 7.2.2, printed p. 254. Definition 7.2.2 identifies the single and double layers, and Remark 7.2.2 suggests a pair of parallel charge layers. The two density prescriptions, their limits and the off-surface error estimates are derived above using the displayed positive Coulomb kernel and the outward normal.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=264), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.2, (7.2.9), Definition 7.2.2 and Remark 7.2.2, printed p. 254, for the single and double layers and the idea of a pair of parallel charge layers. The main result is derived here.
