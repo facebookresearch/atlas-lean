@@ -7,7 +7,7 @@ the generation time. These generation times are those of dividing cells, not the
 not the [logistic growth equation](../../../population-dynamics/logistic-growth-equation/README.md), which models
 saturation by a carrying capacity.
 
-- [Growth phases of a batch culture](growth-phases-of-a-batch-culture.md)
+- [Growth phases of a batch culture](batch-culture-growth-phases.md)
 - [Generation time in exponential growth](generation-time.md)
 - [Specific growth rate of exponential growth is ln 2 over the generation time](specific-growth-rate-and-generation-time.md)
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md)
