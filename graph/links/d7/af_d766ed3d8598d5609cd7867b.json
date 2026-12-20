@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/subobjects-images-and-serre-subcategories/monodromy-filtration/inclusion.md"}], "id": "af_d766ed3d8598d5609cd7867b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.MonodromyFiltration.inclusion"}}]}

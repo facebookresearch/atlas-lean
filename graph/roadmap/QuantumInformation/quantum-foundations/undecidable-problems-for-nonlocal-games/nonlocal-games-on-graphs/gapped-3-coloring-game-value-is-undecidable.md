@@ -14,7 +14,7 @@ The two models give the same value, since $C_{qa}^s(n, m)$ is the closure of $C_
 ## Proof depends on
 
 
-- [Approximating the entangled value of a nonlocal game is undecidable](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
+- [Approximating the entangled value of a nonlocal game is undecidable](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
 - [The 3-coloring graph associated with a synchronous game](synchronous-game-coloring-graph.md)
 - [A tracial edge-loss bound for color-symmetric strategies](color-symmetric-edge-loss-bound.md)
 

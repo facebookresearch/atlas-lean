@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vector-borne-disease-models/sterile-insect-release-feedback-control/clamped-aquatic-field.md"}], "id": "af_de6dd912af11ef373fd92609", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SterileInsectRelease.clampedAquaticField"}}]}

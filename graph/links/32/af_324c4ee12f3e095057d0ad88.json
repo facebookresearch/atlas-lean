@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/symmetric/smul-tensor-desc-braiding.md"}], "id": "af_324c4ee12f3e095057d0ad88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.smul_tensorDesc_braiding"}}]}

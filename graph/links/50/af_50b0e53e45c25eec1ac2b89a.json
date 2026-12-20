@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/energy.md"}], "id": "af_50b0e53e45c25eec1ac2b89a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.VariationalQuantumEigensolver.energy"}}]}

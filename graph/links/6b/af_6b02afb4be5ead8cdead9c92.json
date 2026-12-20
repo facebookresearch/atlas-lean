@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/is-rnormal-iff.md"}], "id": "af_6b02afb4be5ead8cdead9c92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.isRNormal_iff"}}]}

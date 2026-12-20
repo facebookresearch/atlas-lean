@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/is-gauge-regularizer.md"}], "id": "af_bb91a66dcbbc3081c01ed816", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SequenceGaugeRegularizers.IsGaugeRegularizer"}}]}

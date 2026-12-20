@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-short-complex-flip/unflip-hom.md"}], "id": "af_fb1e29cbf3caaa98a8075f1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.unflipHom"}}]}

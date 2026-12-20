@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/first-order-integer-arithmetic/realize-mul.md"}], "id": "af_777acc95ed5390ce7892bfc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ArithmeticLanguage.realize_mul"}}]}

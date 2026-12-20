@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-cartier-character-models/coordinate-point-hom.md"}], "id": "af_afec7f5d62e5c1cd326aafa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels.coordinatePointHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/semi-quantitative-group-testing/error-probability.md"}], "id": "af_1a300c176a2bf7c811baf314", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonadaptiveSQGTLowerBoundWanted.errorProbability"}}]}

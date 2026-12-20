@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-polynomial.md"}], "id": "af_1941a7c52292f60562053883", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPolynomial"}}]}

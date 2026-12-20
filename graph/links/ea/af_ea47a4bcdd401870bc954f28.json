@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/mem-csp-failures-iff.md"}], "id": "af_ea47a4bcdd401870bc954f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.mem_csp_failures_iff"}}]}

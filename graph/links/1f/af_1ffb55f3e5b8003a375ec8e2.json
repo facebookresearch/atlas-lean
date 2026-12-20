@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/has-tensor-border-rank-at-most.md"}], "id": "af_1ffb55f3e5b8003a375ec8e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CoppersmithWinogradBorderRankWanted.HasTensorBorderRankAtMost"}}]}

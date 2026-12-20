@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/min-pay-feasible-iff.md"}], "id": "af_3acbf90fac291a616dbfb725", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.HiddenAction.Model.minPay_feasible_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/volterra-operator/volterra-extend-continuous.md"}], "id": "af_2a944b7b0da41d0022fa294b", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.VolterraOperator.volterraExtend_continuous"}}]}

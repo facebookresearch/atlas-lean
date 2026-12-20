@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/banker-s-algorithm/request-eq-some-iff.md"}], "id": "af_5e5616ffbbc9411c18187892", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Banker.System.request_eq_some_iff"}}]}

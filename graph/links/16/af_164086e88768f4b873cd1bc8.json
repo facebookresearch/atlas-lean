@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/tur-n-s-power-sum-method/power-sum-max-bounded-below-holds.md"}], "id": "af_164086e88768f4b873cd1bc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.TuranPowerSumLowerBoundErdosProblem519Wanted.powerSumMaxBoundedBelow_holds"}}]}

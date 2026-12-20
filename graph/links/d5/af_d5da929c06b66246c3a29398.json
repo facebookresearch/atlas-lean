@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/decomposition-groups-at-p/exists-is-arith-frob-at.md"}], "id": "af_d5da929c06b66246c3a29398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicClosure.exists_isArithFrobAt"}}]}

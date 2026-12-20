@@ -8,10 +8,10 @@ The second ideal $J$ ranges over all ideals, with no principality restriction.
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Colon of two ideals](../../commutative-rings/operations-on-ideals/colon-ideal.md)
+- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Colon of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/colon-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

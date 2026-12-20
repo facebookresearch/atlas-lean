@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/reindex-mul-equiv-map-ring-hom.md"}], "id": "af_da7c6641ada7c86d13e7af64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.reindexMulEquiv_mapRingHom"}}]}

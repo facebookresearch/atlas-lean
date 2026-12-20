@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/decision-estimation-coefficient/regret-const.md"}], "id": "af_5e0c19c64fe7649b8ca479bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DecisionMaking.regret_const"}}]}
