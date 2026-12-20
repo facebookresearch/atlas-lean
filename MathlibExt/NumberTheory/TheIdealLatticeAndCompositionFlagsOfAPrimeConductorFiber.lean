@@ -327,12 +327,29 @@ private lemma simpleFactors {Q : Type*} [CommRing Q] {p n : ℕ} [Fact p.Prime]
   rwa [← eq]
 
 /-- **The ideals and composition flags of a prime-conductor fiber are controlled by subspaces.**
-For an integral basis starting with one, take the order $O=ℤ+p𝓞_K$. The regular module
-of $O/pO$ has the coordinate composition filtration and all its simple factors have the
-same residue field. In rank four at two there are seventeen ideals and twenty-one flags.
+Let $K$ be a number field, $p$ a prime and $n$ a natural number, and let $(b_0,\dots,b_n)$ be a
+$ℤ$-basis of $𝓞_K$ (rank $n+1$) with $b_0=1$. Put $O=ℤ+p𝓞_K$, $Q=O/pO$ and $V=𝔽_p^n$. Then:
+* there is a ring isomorphism $e$ from $Q$ onto the square-zero extension $𝔽_p\oplus V$ sending
+  the class of $m+pw$ (with $m\in ℤ$, $w\in 𝓞_K$) to $m \bmod p$ together with the coordinates
+  $w_1,\dots,w_n$ of $w$ on $b_1,\dots,b_n$, reduced mod $p$;
+* there is an order isomorphism onto the ideals of $Q$ from the subspaces of $V$ with a top
+  element adjoined, taking a subspace $U$ to the ideal of all $x$ with $e(x)\in 0\oplus U$; so in
+  these square-zero coordinates the proper ideals of $Q$ are exactly the ideals $0\oplus U$, and
+  the whole ring is adjoined to complete the flags;
+* the first projection composed with $e$ is a surjective ring map $r:Q\to 𝔽_p$, and every simple
+  $Q$-module is isomorphic to $Q/\ker r$;
+* the complete flags (maximal chains) of subspaces of $V$ are in bijection with the complete
+  flags of ideals of $Q$;
+* the ideals corresponding to the spans of the first $j$ standard basis vectors of $V$, for
+  $0\le j\le n$, together with $Q$ itself, form a complete flag of ideals of $Q$;
+* for $p=2$ and $n=3$, $Q$ has $17$ ideals and $21$ complete flags of ideals.
 
 Source: K. Conrad, [*Ideal factorization*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/idealfactor.pdf),
-Examples 8.2 and 8.11, pp. 21–22, 25. The square-zero presentation and counts are derived here. -/
+Examples 8.2 and 8.11, pp. 21–22, 25. The formal flag uses the first $j$ nonconstant
+coordinates; it agrees with the coordinate filtration of Example 8.11 after reversing the order
+of the nonconstant basis vectors. The rank-one case $n=0$ is an extension: Example 8.2 assumes
+degree greater than one. The square-zero presentation, the ideal classification and the counts
+are derived here. -/
 public theorem the_ideal_lattice_and_composition_flags_of_a_prime_conductor_fiber
     {K : Type*} [Field K] [NumberField K] (p n : ℕ) [Fact p.Prime]
     (B : Module.Basis (Fin (n + 1)) ℤ (𝓞 K)) (hB : B 0 = 1) :
