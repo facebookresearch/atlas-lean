@@ -2,6 +2,7 @@
 
 - [Brennan's conjecture](brennan-area-integrability.md)
 - [Kraetzer's conjecture at minus one](inverse-first-power-integral-means.md)
+- [Conformal maps from level-curve arclength harmonics](conformal-maps-from-level-curve-arclength-harmonics.md)
 - [Uniform form of Brennan's conjecture](inverse-square-integral-means.md)
 - [Harmonic functions from unlabeled circle values](harmonic-functions-from-unlabeled-circle-values.md)
 - [Brennan's conjecture as the value of the integral means spectrum at minus two](inverse-square-spectrum.md)
