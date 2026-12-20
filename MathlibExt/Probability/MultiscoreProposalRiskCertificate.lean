@@ -27,10 +27,11 @@ namespace MathlibExt.Probability.MultiscoreProposalRiskCertificate
 open Finset
 variable {I J : Type*} [Fintype I] [Fintype J]
 
-/-- **Importance-score second moment.** Estimate a discrete total by sampling a point
-from proposal $p$ and weighting the selected summand by $1/p_i$. For positive probabilities
-its raw second moment is the following sum. The objective here compares raw second moments,
-not variances for totals with different means.
+/-- **Importance-score second moment.** For a finite index set $I$ and real-valued $f,p$ on
+$I$, $S(f,p)=\sum_{i\in I}f_i^2/p_i$. No probability law is required: a term with $p_i=0$ is
+zero, by the convention that division by zero gives zero. When $p$ is a positive normalized
+proposal, $S(f,p)$ is the raw second moment of the estimator that samples $i$ with probability
+$p_i$ and returns $f_i/p_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34 and Algorithm
@@ -38,14 +39,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 totals must share one proposal law. -/
 noncomputable def second (f p : I → ℝ) := ∑ i,(f i)^2/p i
 
-/-- **Squared excess of a common proposal.** Suppose the nonnegative score multipliers
-sum to one and a positive normalized design $p$ satisfies $\sum_j\lambda_j f_{ji}^2=Cp_i^2$
-for every point $i$. This is the square-root balancing rule with positive normalizer $C$.
-For any positive normalized rival, the weighted second moment exceeds $C$ by an explicit
-weighted squared displacement of the proposal. If no score at the design exceeds $C$, then
-every rival has some score whose second moment is at least $C$; matching the threshold for
-all scores forces the proposal itself to coincide with $p$. This is a certificate for a
-given choice of multipliers, not a claim that every data set has a positive optimizer.
+/-- **Squared excess of a common proposal.** Let $I$ and $J$ be finite, let $f_{ji}$ be real
+scores, and write $S_j(q)=\sum_i f_{ji}^2/q_i$. Let the weights $\lambda_j$ be nonnegative with
+$\sum_j\lambda_j=1$, let $p_i>0$ with $\sum_i p_i=1$, let $C>0$, and suppose
+$\sum_j\lambda_j f_{ji}^2=Cp_i^2$ for every $i$. Then for every $q$ with all $q_i>0$ and
+$\sum_i q_i=1$, the gap is $\sum_j\lambda_j S_j(q)-C=C\sum_i(p_i-q_i)^2/q_i$. If moreover
+$S_j(p)\le C$ for every $j$, then for every such $q$ some $j$ has $S_j(q)\ge C$, and
+$S_j(q)\le C$ holds for every $j$ if and only if $q=p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34 and Algorithm
