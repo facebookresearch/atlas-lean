@@ -22,7 +22,7 @@ The transfer lemma preserves the three divisibilities along a residue class.
 
 namespace MetaMathlibExt
 
-/-- **Ballot's Lemma 2: three divisibilities as one congruence.** Let
+/-- **Generalization of Ballot's Lemma 2: three divisibilities as one congruence.** Let
 $\varepsilon_1, \varepsilon_2, \varepsilon_3 \in \{1, -1\}$, let $c_1, c_2, c_3$ be pairwise coprime
 integers, let $g \ne 0$ be an integer, and put
 $n = (c_1 g + \varepsilon_1)(c_2 g + \varepsilon_2)(c_3 g + \varepsilon_3)$ and
@@ -30,6 +30,9 @@ $\varepsilon_n = \varepsilon_1 \varepsilon_2 \varepsilon_3$. Then $c_i g \mid n 
 $i = 1, 2, 3$ if and only if
 $$c_1 c_2 c_3 \mid g (\varepsilon_3 c_1 c_2 + \varepsilon_2 c_1 c_3 + \varepsilon_1 c_2 c_3) +
 \varepsilon_n (\varepsilon_1 c_1 + \varepsilon_2 c_2 + \varepsilon_3 c_3).$$
+
+Ballot's original Lemma 2 assumes that $c_1, c_2, c_3$ are positive; the signed-integer
+generalization above is proved here.
 
 Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
 Lemma 2 (`integers-2026-A102-lem-2`). -/
@@ -57,8 +60,8 @@ public theorem mul_dvd_prod_sub_sign_iff {ε₁ ε₂ ε₃ c₁ c₂ c₃ g : �
     have hd₁₂ := dvd_of_mul_right_dvd h
     exact ⟨dvd_of_mul_right_dvd hd₁₂, dvd_of_mul_left_dvd hd₁₂, dvd_of_mul_left_dvd h⟩
 
-/-- **Ballot's Lemma 3: the three divisibilities persist modulo $c_1 c_2 c_3$.** Let
-$\varepsilon_1, \varepsilon_2, \varepsilon_3, c_1, c_2, c_3$ be integers, let
+/-- **Generalization of Ballot's Lemma 3: the three divisibilities persist modulo $c_1 c_2 c_3$.**
+Let $\varepsilon_1, \varepsilon_2, \varepsilon_3, c_1, c_2, c_3$ be integers, let
 $\varepsilon = \varepsilon_1 \varepsilon_2 \varepsilon_3$, and let $g \ne 0$
 be an integer such that $c_i g$ divides
 $(c_1 g + \varepsilon_1)(c_2 g + \varepsilon_2)(c_3 g + \varepsilon_3) - \varepsilon$ for
@@ -70,6 +73,10 @@ $i = 1, 2, 3$.
 The divisibility hypothesis on $g$ is needed: for $(c_1, c_2, c_3) = (1, 2, 3)$,
 $\varepsilon_1 = \varepsilon_2 = \varepsilon_3 = 1$ and $g = h = 1$, the product is $24$ and
 $2 \nmid 24 - 1$.
+
+Ballot's original Lemma 3 assumes that $\varepsilon_1, \varepsilon_2, \varepsilon_3 \in \{1, -1\}$
+and that $c_1, c_2, c_3$ are pairwise coprime positive integers; the unrestricted integer
+generalization above is proved here.
 
 Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
 Lemma 3 (`integers-2026-A102-lem-3`). -/
