@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/cold-bounds.md"}], "id": "af_3bd57ee35c55e181644c87ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.IsCounterflowSolution.cold_bounds"}}]}

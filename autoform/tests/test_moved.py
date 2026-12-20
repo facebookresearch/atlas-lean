@@ -62,6 +62,23 @@ _ROWS = [
 _TABLE = {"folders": {"A/old": "A/new"}, "pages": {"A/old/r": "A/q"}}
 
 
+class LinksDigest(unittest.TestCase):
+    def test_a_rows_own_file_counts_by_its_path_below_the_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as top:
+            links = Path(top) / "links"
+            (links / "00").mkdir(parents=True)
+            row = links / "00" / f"{_IDS[0]}.json"
+            row.write_text('{"subject": [], "id": "' + _IDS[0] + '"}\n', encoding="utf-8")
+            first = moved.links_digest(links)
+            # No row's file: another name, or a row's name in another id's folder.
+            (links / "00" / "notes.txt").write_text("x", encoding="utf-8")
+            (links / "01").mkdir()
+            (links / "01" / f"{_IDS[0]}.json").write_text("{}\n", encoding="utf-8")
+            self.assertEqual(moved.links_digest(links), first)
+            row.write_text('{"subject": [], "id": "' + _IDS[0] + '", "x": 1}\n', encoding="utf-8")
+            self.assertNotEqual(moved.links_digest(links), first)
+
+
 class MapTable(unittest.TestCase):
     def test_a_page_its_moved_folder_already_leads_to_is_left_out_and_live_ids_are_never_moved(self) -> None:
         pages = moved.Pages(moved.read_index(_INDEX))

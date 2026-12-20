@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78-compression/mul-length-le-of-nodup.md"}], "id": "af_c97b11d86051600292f8f128", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DistinctParsing.mul_length_le_of_nodup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/schwarz-pick-lemma/schwarz-derivative-bound-at-zero.md"}], "id": "af_191fe94c5ec783443761ac87", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Complex.norm_deriv_le_one_of_mapsTo_ball", "relation": "stronger"}]}}}

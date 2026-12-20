@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/ideal-at-primes-subset-integral-at-prime.md"}], "id": "af_5e106cbd6341a9316593500b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.idealAtPrimes_subset_integralAtPrimes"}}]}

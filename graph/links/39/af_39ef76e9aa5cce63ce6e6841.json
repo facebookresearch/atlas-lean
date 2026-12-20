@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/neutral-mle.md"}], "id": "af_39ef76e9aa5cce63ce6e6841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.neutral_mle"}}]}

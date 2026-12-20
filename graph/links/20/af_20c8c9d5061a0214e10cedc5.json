@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/differential-expression-and-abundance-testing/pow-two-prob-pos.md"}], "id": "af_20c8c9d5061a0214e10cedc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.BinomialThinningSignal.powTwoProb_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-homotopy-shift/shift-functor-add-hom-app-of.md"}], "id": "af_469c5322855e322022de9dce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.shiftFunctorAdd_hom_app_of"}}]}

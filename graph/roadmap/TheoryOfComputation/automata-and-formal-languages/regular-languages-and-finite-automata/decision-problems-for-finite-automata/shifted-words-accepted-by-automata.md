@@ -16,7 +16,7 @@ Under the extra requirement $n \ge |x|$ the first problem becomes decidable in c
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/varieties-and-equations/finite-basis-problem-for-varieties-of-algebras/is-lie-identity.md"}], "id": "af_5d8c97811444fb2f3932a2ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.VarietyIdentitiesShared.IsLieIdentity"}}]}

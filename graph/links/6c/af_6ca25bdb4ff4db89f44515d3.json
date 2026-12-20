@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/spectral-sparsification/weighted-presentation.md"}], "id": "af_6ca25bdb4ff4db89f44515d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.WeightedPresentation"}}]}

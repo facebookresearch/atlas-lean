@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/nil-mem-words-up-to.md"}], "id": "af_ad42ae6d821201a64f6c7b4a", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.nil_mem_wordsUpTo"}}]}

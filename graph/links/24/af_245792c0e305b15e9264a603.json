@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/minority-becomes-majority-of-not-forbidd.md"}], "id": "af_245792c0e305b15e9264a603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.MajorityDynamics.minorityBecomesMajority_of_not_forbidden"}}]}

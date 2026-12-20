@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/step-eq-none-iff.md"}], "id": "af_5b26a9df381604b54bf65f5d", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.step_eq_none_iff"}}]}

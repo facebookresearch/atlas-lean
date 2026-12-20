@@ -14,7 +14,6 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.Chain
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
 import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetWitnessCount
 
 /-!

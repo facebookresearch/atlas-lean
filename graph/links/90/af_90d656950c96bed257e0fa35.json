@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/shift-homology-pointwise/has-kernel-homology-shift.md"}], "id": "af_90d656950c96bed257e0fa35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.hasKernel_homologyπ_shift"}}]}

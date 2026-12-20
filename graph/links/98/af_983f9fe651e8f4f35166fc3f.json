@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/residual-large/second-residual-large-central-offset-bou.md"}], "id": "af_983f9fe651e8f4f35166fc3f", "object": [{"location": {"declaration": "Nat.SylvesterSchur.Internal.second_residual_large_central_offset_bound"}}]}

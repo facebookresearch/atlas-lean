@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/sheaf-module-graded-cohomology/cohomology.md"}], "id": "af_394a7bdcae681a42e0f5e975", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SheafModuleGradedCohomology.Cohomology"}}]}

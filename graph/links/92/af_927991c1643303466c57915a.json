@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/exists-contradictory-of-resolution-deriv.md"}], "id": "af_927991c1643303466c57915a", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.exists_contradictory_of_resolutionDerivable_nil"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-with-separate-chaining/lookup-insert.md"}], "id": "af_6c03f2a284f0e4b661624c0f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookup_insert"}}]}

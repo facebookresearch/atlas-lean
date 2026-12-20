@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/heat-energy-has-deriv-at-zero-dirichlet.md"}], "id": "af_bdb3fea284c647491bd43813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.heatEnergy_hasDerivAt_zeroDirichlet"}}]}

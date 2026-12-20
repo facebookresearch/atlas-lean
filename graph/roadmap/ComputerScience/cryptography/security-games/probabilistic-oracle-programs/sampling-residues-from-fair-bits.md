@@ -8,7 +8,7 @@ Write $2^k = am + r$ with $0 \le r < m$. Residues below $r$ have probability $(a
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

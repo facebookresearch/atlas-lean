@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/perfect-soundness-interactive-proofs-in-np.md"}], "id": "af_e4efc2f4bcb26d8a2700750b", "object": [{"location": {"declaration": "Cslib.PerfectSoundnessIPSubsetNPWanted.perfect_soundness_ip_subset_np"}}]}

@@ -353,8 +353,8 @@ surjective intertwining map, then `V₃` is de Rham over `K`. -/
 theorem of_surjective (h : ρ₂.IsDeRham K) {g : ρ₂.IntertwiningMap ρ₃}
     (hg : Function.Surjective g) : ρ₃.IsDeRham K :=
   isDeRham_iff_galoisBDeRhamHom.2
-    ((isRegularPeriodRing_galoisBDeRhamHom p _).isAdmissible_of_exact g.ker.subtype_injective hg
-      (exact_subtype_ker g) (isDeRham_iff_galoisBDeRhamHom.1 h)).2
+    ((isRegularPeriodRing_galoisBDeRhamHom p _).isAdmissible_of_exact (f := g.ker.subtype)
+      Subtype.val_injective hg (exact_subtype_ker g) (isDeRham_iff_galoisBDeRhamHom.1 h)).2
 
 /-- **Tensor products of de Rham representations are de Rham** (Fontaine–Ouyang,
 Theorem 3.14 (2); Fontaine, Exposé III, §1.5 pp. 124–125, for the regular ring `B_dR`): for every

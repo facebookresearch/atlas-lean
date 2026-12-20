@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/cox-gauge-schemes/ambient-coaction.md"}], "id": "af_4772e78debd4881a16e3602e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoxGaugeSchemes.ambientCoaction"}}]}
