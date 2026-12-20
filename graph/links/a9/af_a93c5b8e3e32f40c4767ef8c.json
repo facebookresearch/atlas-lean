@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/chromosome-partition-to-distinct-spindle-poles/pole-pairs.md"}], "id": "af_a93c5b8e3e32f40c4767ef8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultipolarPartition.polePairs"}}]}

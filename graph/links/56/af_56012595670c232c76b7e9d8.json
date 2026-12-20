@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/is-finite-iff-finite-active-domain.md"}], "id": "af_56012595670c232c76b7e9d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalSchema.Instance.isFinite_iff_finite_activeDomain"}}]}

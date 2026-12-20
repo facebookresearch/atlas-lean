@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/is-rational-iff-exists-dfa.md"}], "id": "af_e0216db41caa2b360dd3464a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RationalSubsetMembership.isRational_iff_exists_dfa"}}]}

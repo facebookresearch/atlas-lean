@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/bruhat-tits-trees-and-p-adic-uniformization/lattice-orbital/twisted-act.md"}], "id": "af_65c22fa8b5a54a27e3fee486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LT.LatticeTree.Vertex.twistedAct"}}]}

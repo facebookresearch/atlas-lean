@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/exists-escape.md"}], "id": "af_f38fb57c32e3bda224e89502", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params.exists_escape"}}]}

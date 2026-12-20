@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/gaussian-real-abs-tail.md"}], "id": "af_e5e7e13e769359db1aa63e94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.gaussianReal_abs_tail"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/is-add-cyclic-inv-quotient-one.md"}], "id": "af_a0ce4963664bcd51f793a3bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FractionalIdeal.isAddCyclic_inv_quotient_one"}}]}

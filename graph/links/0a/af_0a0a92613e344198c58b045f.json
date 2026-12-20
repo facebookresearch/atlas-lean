@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-sub-eq-thiem.md"}], "id": "af_0a0a92613e344198c58b045f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.radialDarcy_head_sub_eq_thiem"}}]}

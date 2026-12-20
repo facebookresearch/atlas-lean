@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/convex-comparison-under-sub-gaussian-tails/davis-power-t0.md"}], "id": "af_ce187c909654949b0e9ca151", "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis.davisPowerT0"}}]}

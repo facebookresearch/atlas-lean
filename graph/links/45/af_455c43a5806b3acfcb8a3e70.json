@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/galerkin-error-of-a-two-cell-bar/quad-midpoint-coeff-sub-eq.md"}], "id": "af_455c43a5806b3acfcb8a3e70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalGalerkinError.quadMidpointCoeff_sub_eq"}}]}

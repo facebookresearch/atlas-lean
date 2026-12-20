@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/optimality-of-stationary-policies/n-stage-value-dp-policy.md"}], "id": "af_51324166aa60b212fb25a4e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.nStageValue_dpPolicy"}}]}

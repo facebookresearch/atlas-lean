@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-simple-groups/composition-series-and-the-holder-program/is-admissible-iff-pointwise-smul-eq.md"}], "id": "af_b6accd803e8300b5cc66f292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isAdmissible_iff_pointwise_smul_eq"}}]}

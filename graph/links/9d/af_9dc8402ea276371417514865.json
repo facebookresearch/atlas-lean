@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/dist-sq-le-radius-sq.md"}], "id": "af_9dc8402ea276371417514865", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.distSq_le_radiusSq"}}]}

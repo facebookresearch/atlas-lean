@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/countable-paths/countable-length-fiber.md"}], "id": "af_4f806c461cf96427cd0a1746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.Path.countable_lengthFiber"}}]}

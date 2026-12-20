@@ -23,7 +23,7 @@ $$
 
 - [Occupation-times density formula for Brownian motion](../../brownian-local-time-and-excursions/occupation-times-density-formula.md)
 - [Lévy's identity for reflected Brownian motion and local time](../../brownian-local-time-and-excursions/levy-identity-reflected-brownian-motion-and-local-time.md)
-- [The running maximum has the law of $|B_t|$](../../../strong-markov-property-and-reflection-principle/map-i-sup-eq-map-abs.md)
+- [The running maximum has the law of $|B_t|$](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/map-i-sup-eq-map-abs.md)
 
 ## Sources
 

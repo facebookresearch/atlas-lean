@@ -9,8 +9,8 @@ Let $F:\mathbb C_+\to\mathbb C_+$ be holomorphic, where $\mathbb C_+=\{z:\operat
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the upper half-plane does not meet the cut, so the branch of the logarithm is single-valued throughout the image and its imaginary part is in $(0,\pi)$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): exponentiation after halving the logarithm is holomorphic. The first-quadrant condition gives both $\operatorname{Im} G>0$ and $\operatorname{Im}(iG)=\operatorname{Re}G>0$.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): the upper half-plane does not meet the cut, so the branch of the logarithm is single-valued throughout the image and its imaginary part is in $(0,\pi)$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): exponentiation after halving the logarithm is holomorphic. The first-quadrant condition gives both $\operatorname{Im} G>0$ and $\operatorname{Im}(iG)=\operatorname{Re}G>0$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): compose $F$ with the principal logarithm, multiplication by $1/2$, and the exponential; multiplication by $i$ preserves holomorphy as well.
 
 ## Sources

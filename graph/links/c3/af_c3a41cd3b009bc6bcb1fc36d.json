@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/number-fields-embeddings/exists-padic-embedding-avoiding.md"}], "id": "af_c3a41cd3b009bc6bcb1fc36d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.exists_padic_embedding_avoiding"}}]}
