@@ -53,7 +53,7 @@ private theorem pmmax (x y : ℝ) : max |x+y| |x-y|=|x|+|y| := by
 private theorem joins (a u v : ℝ) : max a u+max a v=max (2*a) (max (a+max u v) (u+v)) := by
   simp only [max_def]; split_ifs <;> linarith
 
-/-- **Two parity tests alone do not determine the error.** For two possibly dependent
+/-- **Exact two-bit uniformity error from three parity biases.** For two possibly dependent
 bits with joint masses summing to one, let $x,y,z$ be the sign expectations of the first
 bit, the second bit and their parity. The distance from a uniform pair is the larger of
 half the largest absolute bias and a quarter of their sum of absolute biases. Thus one
