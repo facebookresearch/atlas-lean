@@ -2,5 +2,6 @@
 
 The pages here define the sine propagator of an abstract wave equation and give the Duhamel formula for a forced wave equation in Hilbert space.
 
+- [First wave arrival from heat and resolvent samples](first-wave-arrival-from-heat-and-resolvent-samples.md)
 - [Sine propagator for an abstract wave equation](abstract-wave-sine-propagator.md)
 - [Duhamel formula for a forced wave equation in Hilbert space](duhamel-formula-for-the-forced-abstract-wave-equation.md)
