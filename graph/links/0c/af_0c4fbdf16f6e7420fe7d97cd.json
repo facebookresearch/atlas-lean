@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/birkhoff-sum-sub-const.md"}], "id": "af_0c4fbdf16f6e7420fe7d97cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.birkhoffSum_sub_const"}}]}

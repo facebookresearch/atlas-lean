@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/crouzeix2007-lower-bound-holds.md"}], "id": "af_c0a4ce61b73c8e1081262313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.Crouzeix2007LowerBound_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/ternary-rewrite/eqv-gen-iff-node-count-eq.md"}], "id": "af_af8aa6a888e58c3d88f05987", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WType.Ternary.eqvGen_iff_nodeCount_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/outer/coefficient-ideal-is-essential.md"}], "id": "af_4887a21a04ac884879170d4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.coefficientIdeal_isEssential"}}]}

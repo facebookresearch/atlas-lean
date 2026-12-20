@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/card-sq-mul-abs-sum-le.md"}], "id": "af_e142335d9a56ea5adf85fe0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.card_sq_mul_abs_sum_le"}}]}

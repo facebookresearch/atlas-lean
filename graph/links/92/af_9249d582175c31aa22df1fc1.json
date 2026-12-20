@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/number-of-values-of-diversity-indices/diversity-mmax.md"}], "id": "af_9249d582175c31aa22df1fc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DiversityStatisticsWanted.diversityMmax"}}]}
