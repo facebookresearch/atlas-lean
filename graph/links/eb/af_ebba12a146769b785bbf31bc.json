@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-cyclic-bar-models/map-cycle-tensor.md"}], "id": "af_ebba12a146769b785bbf31bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels.mapCycleTensor"}}]}

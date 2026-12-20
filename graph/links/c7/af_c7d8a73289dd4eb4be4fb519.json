@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/callcc-and-type-safety/rename.md"}], "id": "af_c7d8a73289dd4eb4be4fb519", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Callcc.Term.rename"}}]}

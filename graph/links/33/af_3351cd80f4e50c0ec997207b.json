@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comparing-monads-induced-by-adjunctions/monad-transport-iso.md"}], "id": "af_3351cd80f4e50c0ec997207b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.monadTransportIso"}}]}

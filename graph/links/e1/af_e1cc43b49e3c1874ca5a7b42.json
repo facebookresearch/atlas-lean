@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/bellman-cost.md"}], "id": "af_e1cc43b49e3c1874ca5a7b42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.LinearQuadraticRegulator.bellmanCost"}}]}

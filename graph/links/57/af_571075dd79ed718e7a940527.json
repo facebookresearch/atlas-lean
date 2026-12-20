@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/approx-shift-comp-backward.md"}], "id": "af_571075dd79ed718e7a940527", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.approx_shift_comp_backward"}}]}

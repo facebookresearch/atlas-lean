@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/kurepa/left-factorial.md"}], "id": "af_6dbbdaa448e65f3633716916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.KurepaWanted.leftFactorial"}}]}

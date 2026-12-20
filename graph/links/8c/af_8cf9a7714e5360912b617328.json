@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/is-sosbounded.md"}], "id": "af_8cf9a7714e5360912b617328", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.IsSOSBounded"}}]}

@@ -18,7 +18,7 @@ Only the divergence half of the drift transfers its derivative to the test. When
 ## Proof depends on
 
 - [Integration by parts on `ℝⁿ`](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): in the smooth case integrate the flux $a_{jk}\partial_j u$ by parts in $x_k$, and $b_j u$ by parts in $x_j$. The other drift term already differentiates $u$. Compact support inside $\Omega$ removes all boundary terms.
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): for the converse with smooth data, compactly supported smooth tests are among the $C^1$ tests. If the continuous residual were nonzero at some point, it would have a fixed strict sign near that point, contradicting the identity on a nonzero nonnegative smooth bump there.
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): for the converse with smooth data, compactly supported smooth tests are among the $C^1$ tests. If the continuous residual were nonzero at some point, it would have a fixed strict sign near that point, contradicting the identity on a nonzero nonnegative smooth bump there.
 - [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md): a smooth compactly supported bump inside the sign neighborhood suffices for this converse.
 
 ## Sources

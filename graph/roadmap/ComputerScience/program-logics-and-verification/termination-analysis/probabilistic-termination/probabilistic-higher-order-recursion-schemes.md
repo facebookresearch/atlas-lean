@@ -24,7 +24,7 @@ Order-1 schemes have essentially the expressive power of probabilistic pushdown 
 
 ## Depends on
 
-- [Simple types](../../../type-systems-and-lambda-calculi/simply-typed-lambda-calculus/ty.md)
+- [Simple types](../../../type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/ty.md)
 
 ## Proof depends on
 

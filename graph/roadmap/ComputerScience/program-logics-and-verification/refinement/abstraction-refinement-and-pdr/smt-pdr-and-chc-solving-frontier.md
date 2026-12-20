@@ -6,22 +6,25 @@ Given a finite system of linear or nonlinear constrained Horn clauses (CHCs) ove
 
 ## Expansion
 
-A complete expansion splits this frontier umbrella into:
-
-1. **Constrained Horn clause encoding of safety and procedural programs** (Bjørner–Gurfinkel–McMillan–Rybalchenko 2015): equivalence between safety of transition systems (and recursive procedures) and satisfiability of linear (respectively nonlinear) CHCs.
-2. **Model-based projection (MBP)** (Komuravelli–Gurfinkel–Chaki 2014/2016): sound quantifier-free under-approximation of existential predecessor formulas in linear real arithmetic (Loos–Weispfenning / Fourier–Motzkin projection guided by a model) and linear integer arithmetic (Cooper-style projection).
-3. **SMT frame invariants and theory generalization** (Hoder–Bjørner 2012): lifting relative inductiveness to SMT formulas and Farkas/interpolant-based lemma strengthening.
-4. **Undecidability and convergence barriers**: undecidability of CHC satisfiability over linear integer arithmetic (preventing universal termination of any sound-and-complete PDR variant), versus relative completeness modulo bounded-width inductive invariants in decidable theories.
+1. **Horn encodings of safety.** The [recursive-procedure safety certificate](recursive-procedure-safety-certificate.md) gives the formula conditions for a certificate. The equivalence between transition-system safety and satisfiability of its linear constrained Horn clauses, and the corresponding equivalence for recursive procedures and nonlinear clauses, remain separate results.
+2. **Arithmetic model-based projection.** The [projection definition](model-based-projection.md) gives the finite-cover condition, and the [rational test-selection rule](rational-projection-test-selection.md) specifies which Loos–Weispfenning test the model selects. The remaining steps are to specify the virtual substitutions and prove that the rational construction yields a sound quantifier-free under-approximation and finite cover; establish the real-arithmetic case by Loos–Weispfenning or model-guided Fourier–Motzkin projection; and state and prove the Cooper-style integer construction.
+3. **SMT frames and theory generalization.** State the frame invariants for the SMT lifting of relative inductiveness and justify the theory-specific strengthening steps using Farkas certificates or interpolants.
+4. **Undecidability and convergence.** Prove undecidability of constrained Horn clause satisfiability over linear integer arithmetic and its consequence for universal termination of sound-and-complete PDR. Separately, specify and prove the relative completeness guarantee under a bounded-width inductive-invariant hypothesis in decidable theories.
 
 ## Depends on
 
+
 - [Relative inductiveness and inductive clause generalization in IC3](relative-inductiveness-and-clause-generalization.md)
 - [Inductive sequence interpolants for infeasible paths](inductive-sequence-interpolants-for-paths.md)
+- [Model-based projection](model-based-projection.md)
 
 ## Proof depends on
 
+
 - [Relative inductiveness and inductive clause generalization in IC3](relative-inductiveness-and-clause-generalization.md)
 - [IC3 decides safety of finite transition systems](../../safety-verification/ic3-decides-safety-of-finite-transition-systems.md)
+- [Inductive safety certificates for recursive procedure summaries](recursive-procedure-safety-certificate.md)
+- [Model-guided test selection for rational projection](rational-projection-test-selection.md)
 
 ## Sources
 

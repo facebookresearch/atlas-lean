@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/elekes-rich-incidence-configuration.md"}], "id": "af_b2ef2878053aae8c714845d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Finset.elekes_rich_incidence_configuration"}}]}

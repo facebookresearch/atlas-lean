@@ -16,7 +16,7 @@ The proof has two independent parts: [AC-UNIFICATION belongs to NP](ac-unificati
 - [AC-UNIFICATION belongs to NP](ac-unification-mem-np.md)
 - [SAT reduces to AC-UNIFICATION](sat-dec-poly-many-one-red-ac-unification.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

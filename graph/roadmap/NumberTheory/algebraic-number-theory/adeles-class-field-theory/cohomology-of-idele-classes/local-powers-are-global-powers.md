@@ -16,7 +16,7 @@ For $T = \emptyset$ the hypothesis on $T$ is empty, and the statement says that 
 $n$-th power in $K_v$ for every $v \in S$ is an $n$-th power in $K$.
 
 Milne's proof: let $L = K[b^{1/n}]$, an abelian extension of $K$ whose Galois group is killed by $n$
-([Kummer theory](../../../../FieldTheory/galois-theory/kummer-theory.md)), and let
+([Kummer theory](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md)), and let
 $D = \prod_{v \in S} K_v^\times \times \prod_{v \in T} \mathcal{O}_v^{\times n} \times \prod_{v \notin S \cup T} \mathcal{O}_v^\times$.
 Then $D \subseteq \mathrm{Nm}_{L/K}(\mathbb{I}_L)$: for $v \in S$, $X^n - b$ splits in $K_v$, so $L_w = K_v$;
 for $v \in T$, the index of the local norm group is $[L_w : K_v]$, which divides $n$, by the
@@ -33,7 +33,7 @@ $\mathbb{I}_{K,S} = D \, U(S)$, so $K^\times D = \mathbb{I}_K$, and the
 
 ## Proof depends on
 
-- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory.md), for the extension $K[b^{1/n}]/K$
+- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md), for the extension $K[b^{1/n}]/K$
 - [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the index of the local norm groups at the places of $T$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the norm of units in unramified extensions (its item 1)
 - [A solvable extension with norms dense modulo principal idèles is trivial](norm-density-criterion.md)

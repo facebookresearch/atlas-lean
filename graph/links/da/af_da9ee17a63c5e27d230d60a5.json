@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/offline-memory-checking-and-lasso/c-decomposable.md"}], "id": "af_da9ee17a63c5e27d230d60a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.DecomposableLookupTables.cDecomposable"}}]}

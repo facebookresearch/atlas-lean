@@ -45,9 +45,9 @@ theorem positivePrimitiveIntMinpoly_isPrimitive (x : K) :
   split_ifs with h
   · rw [Polynomial.IsPrimitive]
     intro r hr
-    apply primitiveIntMinpoly_isPrimitive x r
-    simpa using hr
-  · exact primitiveIntMinpoly_isPrimitive x
+    apply Polynomial.isPrimitive_primPart _ r
+    simpa [primitiveIntMinpoly] using hr
+  · exact Polynomial.isPrimitive_primPart _
 
 /-- **The positive primitive integral minimal polynomial is nonzero.** Let $K$ be a field
 that is a $\mathbb{Q}$-algebra. For every $x \in K$, the positive primitive integral minimal
@@ -55,7 +55,7 @@ polynomial of $x$ is not the zero polynomial. -/
 theorem positivePrimitiveIntMinpoly_ne_zero (x : K) :
     positivePrimitiveIntMinpoly x ≠ 0 := by
   dsimp only [positivePrimitiveIntMinpoly]
-  split_ifs <;> simpa using primitiveIntMinpoly_ne_zero x
+  split_ifs <;> simpa [primitiveIntMinpoly] using Polynomial.primPart_ne_zero _
 
 /-- **The positive primitive integral minimal polynomial has positive leading coefficient.** For
 every element $x$ of a field $K$ that is an algebra over $\mathbb{Q}$, the leading coefficient of
@@ -63,7 +63,7 @@ the positive primitive integral minimal polynomial of $x$ is a strictly positive
 theorem positivePrimitiveIntMinpoly_leadingCoeff_pos (x : K) :
     0 < (positivePrimitiveIntMinpoly x).leadingCoeff := by
   have hlc : (primitiveIntMinpoly x).leadingCoeff ≠ 0 :=
-    Polynomial.leadingCoeff_ne_zero.mpr (primitiveIntMinpoly_ne_zero x)
+    Polynomial.leadingCoeff_ne_zero.mpr (Polynomial.primPart_ne_zero _)
   dsimp only [positivePrimitiveIntMinpoly]
   split_ifs with h
   · simpa using neg_pos.mpr h

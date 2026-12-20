@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/exists-monotone-with-seminorms.md"}], "id": "af_a69c00f46ae3d8ad8d62d5ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.exists_monotone_withSeminorms"}}]}
