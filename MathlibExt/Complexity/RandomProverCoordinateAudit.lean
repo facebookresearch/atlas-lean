@@ -31,11 +31,13 @@ def accept {R I Q A : Type*} [DecidableEq A] (asks : R → I → Q) (test : R �
   test r (joint (asks r)) && (joint (asks r) i == single i (asks r i))
 
 /-- **The simulation loses at most a factor of the number of roles in rejection probability.**
-Use any finite nonempty role set and a finite pool of equally likely verifier seeds. Count
-failing seeds under the local strategies supplied by the second prover. This count is at
-most the number of failing seed-role pairs in the audit: if the joint answers pass but the
-local answers fail, at least one coordinate must differ. Conversely, consistent reporting
-makes every role return the original verdict, preserving honest acceptance exactly.
+Let the role set $I$ be finite and nonempty and the seed set $R$ finite. The number of seeds $r$
+whose test fails on the local answers $i \mapsto$ `single i (asks r i)` is at most the number of
+seed-role pairs $(r, i)$ that `accept` rejects. Moreover, when the joint prover answers each
+coordinate with the local strategy, `accept` returns, for every seed and role, the test's verdict
+on the local answers. For nonempty $R$ and a uniform draw from $R \times I$ (uniform seed and
+independent uniform role), dividing by $|R| \cdot |I|$ gives
+$\Pr[\text{audit rejects}] \ge \Pr[\text{local test fails}] / |I|$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.8, p. 164 and Chapter 8 exercises, Exercise 11 with hint, p. 167,
