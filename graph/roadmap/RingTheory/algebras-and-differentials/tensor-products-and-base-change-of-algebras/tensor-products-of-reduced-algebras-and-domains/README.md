@@ -29,6 +29,10 @@ For a commutative algebra over a field $k$, geometric reducedness means that no 
 
 - [Prime-chain conditions after extending scalars](prime-chain-conditions-after-extending-scalars/README.md)
 
+## Cohen–Macaulayness
+
+- [Cohen–Macaulay tensor products tested by grade and height](cohen-macaulay-tensor-products-tested-by-grade-and-height.md)
+
 ## Related result
 
 - [A geometrically reduced algebraic field extension is separable](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/of-is-geometrically-reduced.md)
