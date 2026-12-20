@@ -13,7 +13,9 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecur
 /-!
 # Fibonacci numbers from compositions with colors 3 and 4
 
-For `n ≥ 3`, `ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)`.
+`ccoAllowed 3 m` counts ordered lists of positive parts summing to `m`, each with color 3 or 4
+not exceeding its size. For `n ≥ 3`,
+`ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)`.
 -/
 
 set_option autoImplicit false
@@ -25,9 +27,6 @@ $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions o
 every part has color $3$ or $4$, and let $F_k$ be the Fibonacci numbers with $F_0 = 0$ and
 $F_1 = 1$. Then for every natural number $n \ge 3$,
 $\operatorname{cco}_{3,4}(n) + \operatorname{cco}_{3,4}(n-2) = F_{n-1}$.
-
-Here the parts form an ordered list of positive integers summing to $m$, and the color of a
-part cannot exceed its size.
 
 Source: [Brian Hopkins and Hua Wang, *Allowing or Prohibiting Two Consecutive Colors in
 n-Color Compositions* (Proposition 10)][hopkins2024allowing] (not read; unverified). -/
