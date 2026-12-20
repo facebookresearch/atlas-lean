@@ -14,3 +14,11 @@ import CSLibExt.Computability.Machines.GameOfLife.IOExecution
 #print axioms Cslib.Computability.GameOfLife.ioStep_clear_iff
 #print axioms Cslib.Computability.GameOfLife.ioSteps_clear_eq_iterate
 #print axioms Cslib.Computability.GameOfLife.ioSteps_add
+
+
+open Cslib.Computability.GameOfLife
+
+-- An empty configuration satisfies the cleared interface without port replacement.
+example (m : Modifier) (h : m.assertContent = ∅) : ioStep m.clear ∅ ∅ := by
+  apply (ioStep_clear_iff m ∅ ∅).mpr
+  simp [h]

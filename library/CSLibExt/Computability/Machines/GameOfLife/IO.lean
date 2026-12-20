@@ -20,7 +20,8 @@ to exist; they do not impose a finiteness condition on configurations or compone
 
 ## References
 
-* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life* (`gol_io_stepScript.sml`)][myreenCarneiro2025GolFormalization]
+* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*
+  (`gol_io_stepScript.sml`)][myreenCarneiro2025GolFormalization]
 -/
 
 @[expose] public section
@@ -29,7 +30,8 @@ namespace Cslib.Computability.GameOfLife
 
 /-- An input/output interface for one ordinary Game of Life update.
 
-Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life* (`gol_io_stepScript.sml`), `gol_io_step`][myreenCarneiro2025GolFormalization]. -/
+Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*
+(`gol_io_stepScript.sml`), `modifier`][myreenCarneiro2025GolFormalization]. -/
 structure Modifier where
   area : State
   deletions : State
@@ -52,7 +54,8 @@ abbrev Modifiers := ℕ → Modifier
 
 /-- A finite execution starting at absolute generation `n`.
 
-Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `io_steps`][myreenCarneiro2025GolFormalization]. -/
+Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+`io_steps_def`][myreenCarneiro2025GolFormalization]. -/
 def ioSteps : ℕ → Modifiers → ℕ → State → State → Prop
   | 0, _, _, s, t => s = t
   | k + 1, c, n, s, t => ∃ u, ioStep (c n) s u ∧ ioSteps k c (n + 1) u t
@@ -116,7 +119,8 @@ theorem ioStep_clear_iff (m : Modifier) (s t : State) :
 
 /-- Matching ports can be removed without changing the execution's next state.
 
-Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `io_steps_clear_mods`][myreenCarneiro2025GolFormalization]. -/
+Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+`io_steps_clear_mods`][myreenCarneiro2025GolFormalization]. -/
 theorem ioStep_clear {m : Modifier} {s t : State} (h : ioStep m s t)
     (hc : m.CanClear) : ioStep m.clear s t := by
   classical
