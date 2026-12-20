@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/kernel-q-add-covariates.md"}], "id": "af_27d96c3c184044b4c3019fd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKATO.kernelQ_add_covariates"}}]}

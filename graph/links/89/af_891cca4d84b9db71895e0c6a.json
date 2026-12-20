@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/mem-tuple-rotation-orbit-iff.md"}], "id": "af_891cca4d84b9db71895e0c6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_tupleRotationOrbit_iff"}}]}

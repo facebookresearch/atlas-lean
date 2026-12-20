@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/selection-bias/selection-bias.md"}], "id": "af_c6dad004b1e9f30fe7b87a68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.selectionBias"}}]}

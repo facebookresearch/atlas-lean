@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/key-solver.md"}], "id": "af_c1ccc04ff2180791e70dbed0", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.KeySolver"}}]}

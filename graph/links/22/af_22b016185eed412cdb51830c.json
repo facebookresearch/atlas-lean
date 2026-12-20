@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/min-dist-le-of-ne-bot.md"}], "id": "af_22b016185eed412cdb51830c", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minDist_le_of_ne_bot"}}]}

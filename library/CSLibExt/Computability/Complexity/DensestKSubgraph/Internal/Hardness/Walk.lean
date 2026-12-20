@@ -230,38 +230,57 @@ private theorem row_full (i j d : ℕ) (bs rest out : List Bool) (h : bs.length 
     | d | temp => exact h₃ _ (by intro k; simp [emb])
   exact ⟨w, he ▸ h₁⟩
 
+/-- The outer triangular walk, optionally yielding to a caller for each row. -/
+def skeleton (stop : Bool) (l : Lab) : TM2.Stmt Γ Lab Bool :=
+  match l with
+  | .row _ => if stop then .halt else prog l
+  | _ => prog l
+
+/-- Decrement the row index and initialise the column and remaining row length. -/
+theorem setup (stop : Bool) (i d : ℕ) (x out : List Bool) (v : Bool) :
+    Run (skeleton stop) (2 * i + 2 * d + 6) ⟨some .head, v, st x (i + 1) 0 0 d out⟩
+      ⟨some (.row .head), false, st x i (i + 1) d d out⟩ := by
+  have r₁ : Run (skeleton stop) 1 ⟨some .head, v, st x (i + 1) 0 0 d out⟩
+      ⟨some .cpJ, true, st x i 0 0 d out⟩ := by
+    rw [← st_update_i x out (i + 1) i 0 0 d]
+    exact decr_run_cnt (M := skeleton stop) (self := .head) rfl v rfl
+  have r₂ := copy_run (M := skeleton stop) (l₁ := .cpJ) (l₂ := .restoreJ) (next := .incJ)
+    rfl rfl (by decide) (by decide) (by decide) i 0 true (st x i 0 0 d out) rfl rfl rfl
+  rw [show i + 0 = i from rfl, st_update_j] at r₂
+  have r₃ := incr_run (M := skeleton stop) (self := .incJ) rfl false (st x i i 0 d out)
+  change Run (skeleton stop) 1 ⟨some .incJ, false, st x i i 0 d out⟩
+    ⟨some .cpD, false, update (st x i i 0 d out) (.r .j) (cnt EmitSS.U (i + 1))⟩ at r₃
+  rw [st_update_j] at r₃
+  have r₄ := copy_run (M := skeleton stop) (l₁ := .cpD) (l₂ := .restoreD) (next := .row .head)
+    rfl rfl (by decide) (by decide) (by decide) d 0 false (st x i (i + 1) 0 d out) rfl rfl rfl
+  rw [show d + 0 = d from rfl, st_update_l] at r₄
+  exact (((r₁.trans r₂).trans r₃).trans r₄).of_eq (by omega)
+
+/-- After a full row, clear the column and increment the next row's length. -/
+theorem advance (stop : Bool) (i d : ℕ) (rest out' : List Bool) (w : Bool) :
+    Run (skeleton stop) (i + 1 + d + 1 + 1) ⟨some .reset, w, st rest i (i + 1 + d) 0 d out'⟩
+      ⟨some .head, false, st rest i 0 0 (d + 1) out'⟩ := by
+  have r₆ := xfer_run (M := skeleton stop) (self := .reset) rfl (by simp) (by simp)
+    EmitSS.U (i + 1 + d) w (st rest i (i + 1 + d) 0 d out') rfl
+  change Run (skeleton stop) (i + 1 + d + 1) _ ⟨some .incD, Flag.tag false,
+    update (st rest i (i + 1 + d) 0 d out') (.r .j) (cnt EmitSS.U 0)⟩ at r₆
+  rw [st_update_j] at r₆
+  have r₇ := incr_run (M := skeleton stop) (self := .incD) rfl false (st rest i 0 0 d out')
+  change Run (skeleton stop) 1 _ ⟨some .head, false,
+    update (st rest i 0 0 d out') .d (cnt EmitSS.U (d + 1))⟩ at r₇
+  rw [st_update_d] at r₇
+  exact r₆.trans r₇
+
 private theorem run_one (i d : ℕ) (bs rest out : List Bool) (h : bs.length = d) (v : Bool) :
     ∃ w, RunLe prog (d * (716 * (i + (i + 1) + d) + 623) + (3 * i + 3 * d + 10))
       ⟨some .head, v, st (bs ++ rest) (i + 1) 0 0 d out⟩
       ⟨some .head, w, st rest i 0 0 (d + 1) (CliqueRow.row i (i + 1) bs out)⟩ := by
-  let x := bs ++ rest
-  have r₁ : Run prog 1 ⟨some .head, v, st x (i + 1) 0 0 d out⟩
-      ⟨some .cpJ, true, st x i 0 0 d out⟩ := by
-    rw [← st_update_i x out (i + 1) i 0 0 d]
-    exact decr_run_cnt (M := prog) (self := .head) rfl v rfl
-  have r₂ := copy_run (M := prog) (l₁ := .cpJ) (l₂ := .restoreJ) (next := .incJ)
-    rfl rfl (by decide) (by decide) (by decide) i 0 true (st x i 0 0 d out) rfl rfl rfl
-  rw [show i + 0 = i from rfl, st_update_j] at r₂
-  have r₃ := incr_run (M := prog) (self := .incJ) rfl false (st x i i 0 d out)
-  change Run prog 1 ⟨some .incJ, false, st x i i 0 d out⟩
-    ⟨some .cpD, false, update (st x i i 0 d out) (.r .j) (cnt EmitSS.U (i + 1))⟩ at r₃
-  rw [st_update_j] at r₃
-  have r₄ := copy_run (M := prog) (l₁ := .cpD) (l₂ := .restoreD) (next := .row .head)
-    rfl rfl (by decide) (by decide) (by decide) d 0 false (st x i (i + 1) 0 d out) rfl rfl rfl
-  rw [show d + 0 = d from rfl, st_update_l] at r₄
-  obtain ⟨w, r₅⟩ := row_full i (i + 1) d bs rest out h (Flag.tag false)
-  let out' := CliqueRow.row i (i + 1) bs out
-  have r₆ := xfer_run (M := prog) (self := .reset) rfl (by simp) (by simp) EmitSS.U (i + 1 + d)
-    w (st rest i (i + 1 + d) 0 d out') rfl
-  change Run prog (i + 1 + d + 1) _ ⟨some .incD, Flag.tag false,
-    update (st rest i (i + 1 + d) 0 d out') (.r .j) (cnt EmitSS.U 0)⟩ at r₆
-  rw [st_update_j] at r₆
-  have r₇ := incr_run (M := prog) (self := .incD) rfl false (st rest i 0 0 d out')
-  change Run prog 1 _ ⟨some .head, false,
-    update (st rest i 0 0 d out') .d (cnt EmitSS.U (d + 1))⟩ at r₇
-  rw [st_update_d] at r₇
-  refine ⟨false, ((((r₁.trans r₂).trans r₃).trans r₄).le le_rfl |>.trans r₅
-    |>.trans ((r₆.trans r₇).le le_rfl)).mono (by omega)⟩
+  have start := setup false i d (bs ++ rest) out v
+  obtain ⟨w, mid⟩ := row_full i (i + 1) d bs rest out h false
+  have finish := advance false i d rest (CliqueRow.row i (i + 1) bs out) w
+  have eq : skeleton false = prog := by funext l; cases l <;> rfl
+  rw [eq] at start finish
+  exact ⟨false, ((start.le le_rfl |>.trans mid).trans (finish.le le_rfl)).mono (by omega)⟩
 
 /- The whole triangular walk, with a polynomial bound in the physical vertex count. -/
 theorem run (n i : ℕ) (hi : i ≤ n) (bits out : List Bool) (v : Bool)

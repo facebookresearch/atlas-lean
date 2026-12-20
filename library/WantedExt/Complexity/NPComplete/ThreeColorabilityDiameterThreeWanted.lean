@@ -28,7 +28,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityDiameterThree
 open GraphColoring (GraphColoringInstance Graph GraphColoringFeasible)
 
 /-!
-# 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 is NP-complete
+# SAT reduces to 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3
 
 INSTANCE: a finite simple undirected graph `G = (V, E)`, with at least one vertex, of diameter at
 most 3. QUESTION: is `G` properly 3-colorable?
@@ -51,15 +51,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeColorabilityDiameterThreeMemNP`.
 -/
-
-/-- **3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColorabilityDiameterThree_mem_NP :
-    threeColorabilityDiameterThreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3.** The reduction is
 polynomial-time and preserves the decision on every bit string.

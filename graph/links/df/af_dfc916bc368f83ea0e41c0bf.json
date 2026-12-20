@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/intervening-vs-conditioning/expand8.md"}], "id": "af_dfc916bc368f83ea0e41c0bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.InterveningVsConditioning.expand8"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/zeros-and-the-riemann-hypothesis/zero-free-regions-for-the-riemann-zeta-function/inv-riemann-zeta.md"}], "id": "af_12263bbcfbe054b246fc0e62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.invRiemannZeta"}}]}

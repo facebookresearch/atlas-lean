@@ -18,13 +18,13 @@ For the statement, attach the notions of meromorphicity and pole order: use [mer
 
 ## Depends on
 
-- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
+- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
 
 ## Proof depends on
 
 - [Residue polynomial for a pole under coefficient extraction](pole-residue-polynomial.md)
-- [Residue theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem-closed-ball.md)
-- [The residue as a circle integral](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue-eq-circle-integral.md)
+- [Residue theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem-closed-ball.md)
+- [The residue as a circle integral](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue-eq-circle-integral.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
 

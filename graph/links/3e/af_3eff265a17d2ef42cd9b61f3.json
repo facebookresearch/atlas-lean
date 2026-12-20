@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/cubic-cost-of-indexed-cyk/recognizes-time-le-cubic.md"}], "id": "af_3eff265a17d2ef42cd9b61f3", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.recognizes_time_le_cubic"}}]}
