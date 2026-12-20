@@ -14,9 +14,12 @@ Equivalently, this is the least power in $1,p,\ldots,p^r$ that is at least $\min
 
 ## Depends on
 
-- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) and [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md) describe the generator and the unipotent blocks, written here in the inverse-generator basis convention of Kohls–Sezer (v1, p. 2).
+- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) and [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md) describe the generator and the unipotent blocks, written here in the inverse-generator basis convention of Kohls–Sezer (v1, p. 2).
 - [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md) gives the condition defining $V^G$, while [Faithful action](../../../../GroupTheory/permutation-groups/group-actions/faithful-action.md) means that only the identity acts as the identity transformation on all of $V$.
 - [The fixed subring of a group action](../fixed-subring.md) for the action on $F[V]$ specifies which homogeneous polynomials enter the minimum in $\epsilon(G,v)$ (v1, p. 1).
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) give the hypotheses on $F$.
+- [The symmetric algebra of a semimodule](../../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md) defines the coordinate ring $F[V]=\operatorname{Sym}_F(V^*)$.
+- [Indecomposable modules](../../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-indecomposable.md) gives the blocks of the decomposition of $V$.
 
 ## Proof depends on
 
