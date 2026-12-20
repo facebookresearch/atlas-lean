@@ -7,12 +7,38 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.Extr
 
-/-! # Flux-fraction formulation of growth balance analysis -/
+/-!
+# Flux-fraction formulation of growth balance analysis
+
+Growth balance analysis describes a cell in balanced exponential growth by a mass-fraction matrix
+`M` (internal reactants by reactions), turnover times `τ` of the reactions, which depend on the
+reactant concentrations and an environment `x`, and a fixed total density `ρ`. Dividing fluxes by
+`μ * ρ` and concentrations by `ρ` gives flux fractions and biomass fractions, in which the growth
+rate is an explicit function of the flux fractions.
+
+## Main definitions
+
+* `columnSums`: the column sums of the mass-fraction matrix.
+* `IsBalancedGrowthState`: balanced growth states of the density-constrained model.
+* `biomassFractions`, `fluxFractions`, `fractionTurnover`, `feasibleFluxFractions` and
+  `growthFunction`: the quantities of the flux-fraction formulation.
+* `fluxFractionFormulation`: these quantities, the domain of the growth function and the
+  maximizer predicate of growth maximization over feasible flux fractions, for arbitrary data.
+* `fluxFractionFormulationOfGrowthBalanceAnalysis`: the same construction, taking the model's
+  hypotheses as arguments (positive density; protein made only by the ribosome, which is not a
+  transport; zero column sums for the ribosome and the enzymes and nonzero ones for the
+  transports; nonzero turnover times); it uses none of them.
+
+## Implementation notes
+
+Real division is totalized: biomass fractions vanish when `ρ = 0`, flux fractions when
+`μ * ρ = 0`, and the growth function where its denominator vanishes. The specification fixes the
+growth function only on its domain.
+-/
 
 @[expose] public section
 
@@ -81,6 +107,69 @@ noncomputable def growthFunction {I J X : Type*} [Fintype J]
     (ρ : ℝ) (x : X) (f : J → ℝ) : ℝ :=
   M a r * f r / (f ⬝ᵥ fractionTurnover M τ ρ x f)
 
+/-- **Flux-fraction formulation of growth balance analysis for arbitrary data.** Let $I$ and
+$J$ be finite types (internal reactants and reactions) and $X$ a type (environments). Let $M$ be
+a real $I\times J$ matrix, $\tau(c,y)\in\mathbb R^J$ turnover times depending on concentrations
+$c\in\mathbb R^I$ and an environment $y\in X$, $D(c,y)$ a condition on $c$ and $y$ (where the
+turnover times are defined), $a\in I$ (the protein row), $r\in J$ (the ribosome), $\rho$ a real
+number (the density) and $x\in X$ a fixed environment; no condition is imposed on these data.
+Write $Mf$ for the matrix-vector product, $u\cdot w=\sum_ju_jw_j$ for the dot product, $u\odot w$
+for the entrywise product, $\gamma_j=\sum_iM_{ij}$ for the column sums of $M$, and
+$\tau(f)=\tau(\rho\,Mf,x)$ for flux fractions $f\in\mathbb R^J$; vector inequalities are
+entrywise, and division is real division with $t/0=0$. The construction consists of:
+
+- the predicate on growth rates $\mu\in\mathbb R$, concentrations $c\in\mathbb R^I$, protein
+  concentrations $p\in\mathbb R^J$ and fluxes $v\in\mathbb R^J$ given by $D(c,x)$, $0<\mu$,
+  $Mv=\mu c$, $p=v\odot\tau(c,x)$, $c_a=\sum_jp_j$, $\rho=\sum_ic_i$, $c\ge0$ and $p\ge0$
+  (balanced growth states);
+- the biomass fractions $c\mapsto c/\rho$ and the flux fractions $(\mu,v)\mapsto v/(\mu\rho)$;
+- the turnover times $f\mapsto\tau(f)$;
+- the growth domain $\{f : D(\rho\,Mf,x)\text{ and }f\cdot\tau(f)\ne0\}$;
+- the growth function, equal to $\mu(f)=M_{ar}f_r/(f\cdot\tau(f))$ on the growth domain;
+- the feasible set
+  $\{f : D(\rho\,Mf,x),\ \gamma\cdot f=1,\ f\odot\tau(f)\ge0\text{ and }Mf\ge0\}$;
+- the maximizer predicate: $f$ is feasible and in the growth domain, and $\mu(g)\le\mu(f)$ for
+  every feasible $g$ in the growth domain;
+
+together with the proof that its components are as described.
+
+Source: H. Dourado, W. Liebermeister, O. Ebenhöh and M. J. Lercher, PLoS Comput. Biol. 19 (2023),
+e1011156, Results, "Growth modeling", Eqs. (3)–(8), and "A reformulation in terms of flux
+fractions f", Eqs. (9), (10), (12), (16) and (18)–(21) (not read; unverified). Derived here: the
+construction for arbitrary data, with no condition on $\rho$, $M$ or $\tau$ and with $t/0=0$, and
+the domain condition $D$. -/
+noncomputable def fluxFractionFormulation {I J X : Type*} [Fintype I] [Fintype J]
+    (M : Matrix I J ℝ) (τ : (I → ℝ) → X → J → ℝ) (D : (I → ℝ) → X → Prop)
+    (a : I) (r : J) (ρ : ℝ) (x : X) :
+    Σ state : ℝ → (I → ℝ) → (J → ℝ) → (J → ℝ) → Prop,
+    Σ biomass : (I → ℝ) → I → ℝ,
+    Σ flux : ℝ → (J → ℝ) → J → ℝ,
+    Σ turnover : (J → ℝ) → J → ℝ,
+    Σ growthDomain : Set (J → ℝ),
+    Σ growth : (J → ℝ) → ℝ,
+    Σ feasible : Set (J → ℝ),
+    {maximizer : (J → ℝ) → Prop //
+      state = IsBalancedGrowthState M τ D a ρ x ∧
+      biomass = biomassFractions ρ ∧
+      flux = (fun μ v => fluxFractions μ ρ v) ∧
+      turnover = fractionTurnover M τ ρ x ∧
+      growthDomain = {f | D (ρ • (M *ᵥ f)) x ∧ f ⬝ᵥ turnover f ≠ 0} ∧
+      (∀ f, f ∈ growthDomain → growth f = growthFunction M τ a r ρ x f) ∧
+      feasible = feasibleFluxFractions M τ D ρ x ∧
+      (∀ f, maximizer f ↔ f ∈ feasible ∩ growthDomain ∧
+        IsMaxOn growth (feasible ∩ growthDomain) f)} :=
+  ⟨IsBalancedGrowthState M τ D a ρ x, biomassFractions ρ, fun μ v => fluxFractions μ ρ v,
+    fractionTurnover M τ ρ x, {f | D (ρ • (M *ᵥ f)) x ∧ f ⬝ᵥ fractionTurnover M τ ρ x f ≠ 0},
+    growthFunction M τ a r ρ x, feasibleFluxFractions M τ D ρ x,
+    fun f => f ∈ feasibleFluxFractions M τ D ρ x ∩
+        {f | D (ρ • (M *ᵥ f)) x ∧ f ⬝ᵥ fractionTurnover M τ ρ x f ≠ 0} ∧
+      IsMaxOn (growthFunction M τ a r ρ x) (feasibleFluxFractions M τ D ρ x ∩
+        {f | D (ρ • (M *ᵥ f)) x ∧ f ⬝ᵥ fractionTurnover M τ ρ x f ≠ 0}) f,
+    rfl, rfl, rfl, rfl, rfl, fun _ _ => rfl, rfl, fun _ => Iff.rfl⟩
+
+-- The construction uses none of `hρ`, `hprotein`, `hribosome`, `hr_not_transport`, `hγr`,
+-- `hγe`, `hγs` and `hτ`: it is `fluxFractionFormulation` at the same data.
+set_option linter.unusedVariables false in
 /-- The flux-fraction formulation of growth balance analysis for a finite network at fixed
 environment `x` and positive density `ρ`. It specifies density-constrained balanced states,
 the biomass fractions `b = c / ρ`, the flux fractions `f = v / (μ * ρ)`, turnover times
@@ -104,7 +193,8 @@ Source: H. Dourado, W. Liebermeister, O. Ebenhöh and M. J. Lercher,
 PLoS Computational Biology 19 (2023), e1011156, https://doi.org/10.1371/journal.pcbi.1011156,
 Results, "Growth modeling", Eqs. (2)–(8), and "A reformulation in terms of flux fractions f",
 Eqs. (9)–(21). -/
-public def_wanted fluxFractionFormulationOfGrowthBalanceAnalysis
+@[nolint unusedArguments]
+noncomputable def fluxFractionFormulationOfGrowthBalanceAnalysis
     {I J X : Type*} [Fintype I] [Fintype J]
     (M : Matrix I J ℝ) (τ : (I → ℝ) → X → J → ℝ) (D : (I → ℝ) → X → Prop)
     (a : I) (r : J) (transport : Set J) (ρ : ℝ) (x : X)
@@ -129,6 +219,7 @@ public def_wanted fluxFractionFormulationOfGrowthBalanceAnalysis
       (∀ f, f ∈ growthDomain → growth f = growthFunction M τ a r ρ x f) ∧
       feasible = feasibleFluxFractions M τ D ρ x ∧
       (∀ f, maximizer f ↔ f ∈ feasible ∩ growthDomain ∧
-        IsMaxOn growth (feasible ∩ growthDomain) f)}
+        IsMaxOn growth (feasible ∩ growthDomain) f)} :=
+  fluxFractionFormulation M τ D a r ρ x
 
 end WantedExt.Biology.FluxFractionGrowthBalanceWanted
