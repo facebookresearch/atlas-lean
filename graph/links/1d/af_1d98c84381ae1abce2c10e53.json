@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/target-inverts.md"}], "id": "af_1d98c84381ae1abce2c10e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenEnrichedHomLocalization.target_inverts"}}]}

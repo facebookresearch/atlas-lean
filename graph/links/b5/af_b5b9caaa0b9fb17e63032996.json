@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/pub-oracle-cpa-advantage-le.md"}], "id": "af_b5b9caaa0b9fb17e63032996", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubOracleCpaAdvantage_le"}}]}

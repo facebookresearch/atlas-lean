@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/dirichlet-problem-poisson-extension.md"}], "id": "af_992dfad89373e684f6ddb562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.dirichletProblem_poissonExtension"}}]}

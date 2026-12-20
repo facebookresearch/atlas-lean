@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/finite-fourier-matrices/dft-matrix-apply.md"}], "id": "af_2d473a01f801a85eff170f78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dftMatrix_apply"}}]}

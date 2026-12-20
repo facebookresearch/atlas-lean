@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-bar-comparison-homology-map-coe.md"}], "id": "af_ca9dc8ab3d86a9038edca9e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedBarComparisonHomologyMap_coefficient_naturality"}}]}

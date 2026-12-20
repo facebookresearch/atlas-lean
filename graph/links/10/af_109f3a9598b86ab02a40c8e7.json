@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/volume-wait-top-of-divergent-intensity.md"}], "id": "af_109f3a9598b86ab02a40c8e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.volume_wait_top_of_divergent_intensity"}}]}

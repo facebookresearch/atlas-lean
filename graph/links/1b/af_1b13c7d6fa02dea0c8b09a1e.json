@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/mumford-field.md"}], "id": "af_1b13c7d6fa02dea0c8b09a1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.Mumford.mumfordField"}}]}

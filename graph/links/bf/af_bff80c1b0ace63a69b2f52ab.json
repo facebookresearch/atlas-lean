@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/exact-covering-system-digraphs/is-kdescendant-succ-iff-first.md"}], "id": "af_bff80c1b0ace63a69b2f52ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isKDescendant_succ_iff_first"}}]}

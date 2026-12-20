@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars-unit.md"}], "id": "af_43b63cd5c5825da99ec44fd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.extendScalarsUnit"}}]}

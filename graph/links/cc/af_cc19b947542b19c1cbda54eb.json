@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/singleton.md"}], "id": "af_cc19b947542b19c1cbda54eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/convex-games-and-marginal-allocations/worth-le-sum-marginal-vector.md"}], "id": "af_5500c8a6084adc420f67754e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.CoopGame.worth_le_sum_marginalVector"}}]}

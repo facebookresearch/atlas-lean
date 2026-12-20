@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pderiv-aeval/pderiv-all-eq-zero-iff.md"}], "id": "af_e6a6dc5d64ffba02e5b186c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.pderiv_all_eq_zero_iff"}}]}

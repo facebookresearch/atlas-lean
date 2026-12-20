@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/projector-mul-of-ne.md"}], "id": "af_873413b1c732eb6ed9e2d666", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.SpectralProjectors.projector_mul_of_ne"}}]}

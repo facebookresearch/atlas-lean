@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/degreewise-split/homotopy-equiv-of-degreewise-split-hom.md"}], "id": "af_74d17a066b0292b306f1a1e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.homotopyEquivOfDegreewiseSplit_hom"}}]}

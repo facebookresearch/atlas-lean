@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/hold-rate-mul-jump-pmf-to-real-of-total.md"}], "id": "af_c4e60b27d530bfa99fd44f27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.holdRate_mul_jumpPMF_toReal_of_totalRate_ne_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-stage-subgroups/is-add-torsion-free-of-stages.md"}], "id": "af_d30c355cf73ff588fdc9cddc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AddCommGrpCat.FilteredColimits.isAddTorsionFree_of_stages"}}]}

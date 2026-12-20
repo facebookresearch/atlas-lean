@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/eq-of-mem-cylinder.md"}], "id": "af_c68e169013893ec97337718a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SymbolicDynamics.IsMemorySet.eq_of_mem_cylinder"}}]}

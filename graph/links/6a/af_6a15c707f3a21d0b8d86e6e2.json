@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/vector-two-move-subtraction/iter-period.md"}], "id": "af_6a15c707f3a21d0b8d86e6e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.VectorSubtraction.Rules.iter_period"}}]}

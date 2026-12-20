@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/sift-down-ordered.md"}], "id": "af_4c525efaf121cfc05a36fe9d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.siftDown_ordered"}}]}

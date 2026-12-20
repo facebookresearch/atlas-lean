@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/algorithmic-fairness/lipschitz-randomized-classifiers-form-a-convex-set.md"}], "id": "af_dcd5e2751d8f6415ff832a7a", "object": [{"location": {"declaration": "Cslib.MachineLearning.IndividualFairness.isLipschitzFair_convexCombo"}}]}
