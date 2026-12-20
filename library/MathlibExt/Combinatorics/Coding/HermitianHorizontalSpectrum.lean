@@ -192,12 +192,11 @@ theorem extremizer (h : Module.finrank (ZMod p) L = 2) (ℓ : ℕ) (hℓ : ℓ �
 /-- **Minimum distance within the horizontal evaluation family.**
 In the quadratic extension of the prime field of order $p$, any two distinct univariate
 messages in $Y$ of degrees at most $\ell$ differ on at least $\max\{p^3-\ell(p+1),0\}$ positions.
-Together with the monic extremizer and the zero message, this is sharp for $\ell\le p^2-p$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §5.4, Exercise 5.23(3)–(5), p. 111; the exercise asks for a total-degree weight bound and
 parameters of the bivariate evaluation code; here the distance lower bound is proved for the
-Y-only family and attained for ℓ≤p²−p. -/
+Y-only family. -/
 theorem horizontal_distance (h : Module.finrank (ZMod p) L = 2) (f g : L[X]) {ℓ : ℕ}
     (hne : f ≠ g) (hf : f.natDegree ≤ ℓ) (hg : g.natDegree ≤ ℓ) :
     p^3 - ℓ * (p+1) ≤ #((points p L).filter fun z ↦ f.eval z.2 ≠ g.eval z.2) := by
