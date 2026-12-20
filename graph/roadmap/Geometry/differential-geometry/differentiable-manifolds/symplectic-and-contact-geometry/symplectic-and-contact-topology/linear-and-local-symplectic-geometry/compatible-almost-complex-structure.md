@@ -17,12 +17,10 @@ is symmetric and positive definite on $V$, and $h_J(u, v) = g_J(u, v) - i\omega(
 
 ## Depends on
 
-- [Is Symplectic Basis](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-symplectic-basis.md)
 - [Almost Complex Structure](../../../complex-geometry/almost-complex-structures-on-vector-spaces/almost-complex-structure.md)
 
 ## Proof depends on
 
-- [Is Symplectic Basis](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-symplectic-basis.md)
 - [Almost Complex Structure](../../../complex-geometry/almost-complex-structures-on-vector-spaces/almost-complex-structure.md)
 
 ## Sources

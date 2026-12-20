@@ -5,14 +5,14 @@ Consider the planar Liénard system $\dot x=y-f(x)$, $\dot y=-x$ with $f\in C^1(
 ## Depends on
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
-- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
 
 ## Proof depends on
 
 - [Quadratic energy balance in the Liénard plane](quadratic-energy-balance.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md): the stability implication with nonpositive orbital derivative.
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md): the stability implication with nonpositive orbital derivative.
 
 ## Sources
 
