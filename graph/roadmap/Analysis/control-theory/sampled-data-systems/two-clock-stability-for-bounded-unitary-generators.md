@@ -29,6 +29,16 @@ Both constants are absolute for these two clocks: they do not depend on $R$, $H$
 - [Fibonacci numbers divided by the golden ratio](../../../Combinatorics/ramsey-theory/van-der-waerden-theorems/accessible-sets-and-diffsequences/fib-div-golden-ratio-sub-fib.md)
 - [Telescoping estimate for differences of powers in a normed ring](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
+## Expansion
+
+A good expansion links:
+
+- For bounded self-adjoint $A$, $t\mapsto U_A(t)$ is a norm-differentiable group of unitaries with derivative $-iAU_A(t)$, and $\|U_A(s)-I\|\le|s|\,\|A\|$; no page yet. Related: [Norm of the exponential is bounded by the exponential of the norm](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-exp-le-exp-norm.md) and [First-order Taylor remainder bound for the exponential](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-exp-sub-one-sub-id-le.md).
+- Short-time inverse estimate $\|U_A(\tau)-U_B(\tau)\|\ge|\tau|(1-|\tau|R)\|A-B\|$ for $\|A\|,\|B\|\le R$, without commutation; no page yet. Related: [Duhamel's formula (variation of constants)](../../ordinary-differential-equations/duhamel-variation-of-constants.md).
+- The bound $F_k\le\varphi^{k-1}$ for Fibonacci numbers; no page yet.
+- The identity $F_k\varphi-F_{k+1}=(-1)^{k+1}\varphi^{-k}$, in an equivalent form: [Fibonacci numbers divided by the golden ratio](../../../Combinatorics/ramsey-theory/van-der-waerden-theorems/accessible-sets-and-diffsequences/fib-div-golden-ratio-sub-fib.md).
+- [Telescoping estimate for differences of powers in a normed ring](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md), for powers of unitaries.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=157), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.1, Theorem 5.1(i), printed pp. 145–146, for the convention of writing the one-parameter unitary group of a self-adjoint operator $A$ as $e^{-itA}$. The main result is derived here.
