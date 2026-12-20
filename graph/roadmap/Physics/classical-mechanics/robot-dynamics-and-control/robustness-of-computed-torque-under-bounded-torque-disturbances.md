@@ -51,7 +51,7 @@ dividing by $\sqrt{\lambda_{\min}(P)}$ and using $W(0) \le \sqrt{\lambda_{\max}(
 ## Proof depends on
 
 - [Computed-torque inverse-dynamics trajectory tracking](computed-torque-inverse-dynamics-tracking-control.md)
-- [Lyapunov, asymptotic, and BIBO stability of linear systems](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/lyapunov-asymptotic-and-bounded-input-bounded-output-stability-of-linear-systems.md)
+- [Lyapunov, asymptotic, and BIBO stability of linear systems](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/lyapunov-asymptotic-and-bounded-input-bounded-output-stability-of-linear-systems.md)
 
 ## Sources
 
