@@ -1,6 +1,6 @@
 # Safety and probabilistic termination of Ben-Or's consensus under phase schedulers
 
-Here a *phase* means one full round of [Ben-Or's randomized consensus protocol](../ben-or-protocol.md): the report exchange followed by the proposal exchange. Aguilera and Toueg call each exchange a phase. The crash bound here is $t$, denoted by $f$ in the protocol.
+Here a *phase* means one full round of [Ben-Or's randomized consensus protocol](../ben-or-consensus/ben-or-protocol.md): the report exchange followed by the proposal exchange. Aguilera and Toueg call each exchange a phase. The crash bound here is $t$, denoted by $f$ in the protocol.
 
 In Ben-Or's binary consensus protocol with $n > 2t$ processes, quorums of size $n - t$ and crash faults, every run satisfies agreement and validity deterministically, and if at the start of a phase all processes that have not crashed hold the same estimate, every correct process decides it in that phase.
 
@@ -8,19 +8,19 @@ Against an adversary that fixes each phase's quorums from the state at the phase
 
 ## Depends on
 
-- [Ben-Or's randomized consensus protocol](../ben-or-protocol.md)
+- [Ben-Or's randomized consensus protocol](../ben-or-consensus/ben-or-protocol.md)
 - [Asynchronous message-passing systems](../../../distributed-execution-models/asynchronous-message-passing-systems.md)
 - [Fail-stop, omission and Byzantine faults](../../../distributed-execution-models/fail-stop-omission-and-byzantine-faults.md)
 
 ## Proof depends on
 
-- [Uniqueness of the proposed bit in a Ben-Or round](../ben-or-proposal-uniqueness.md)
-- [A Ben-Or decision locks the next round](../ben-or-decision-lock.md)
-- [Correct processes decide in a locked Ben-Or round](../ben-or-correct-decisions.md)
+- [Uniqueness of the proposed bit in a Ben-Or round](../ben-or-consensus/ben-or-proposal-uniqueness.md)
+- [A Ben-Or decision locks the next round](../ben-or-consensus/ben-or-decision-lock.md)
+- [Correct processes decide in a locked Ben-Or round](../ben-or-consensus/ben-or-correct-decisions.md)
 
 ## Related topics
 
-- [Correctness of Ben-Or's randomized consensus protocol](../ben-or-correctness.md) uses independent local coins against a strong adversary. Neither geometric bound nor the common-coin variant is part of that theorem.
+- [Correctness of Ben-Or's randomized consensus protocol](../ben-or-consensus/ben-or-correctness.md) uses independent local coins against a strong adversary. Neither geometric bound nor the common-coin variant is part of that theorem.
 
 ## Sources
 

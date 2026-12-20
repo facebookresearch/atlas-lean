@@ -9,7 +9,7 @@ In any execution of Ben-Or's randomized consensus protocol with $n \ge 2$ proces
 
 ## Proof depends on
 
-- [Majority quorums intersect](../paxos-consensus/majority-intersect.md)
+- [Majority quorums intersect](../../paxos-consensus/majority-intersect.md)
 
 ## Sources
 

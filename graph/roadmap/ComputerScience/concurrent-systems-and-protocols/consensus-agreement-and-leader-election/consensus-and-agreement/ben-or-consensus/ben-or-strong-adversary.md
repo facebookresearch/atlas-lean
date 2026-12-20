@@ -8,11 +8,11 @@ A *strong adversary* chooses the next process and which pending message, if any,
 
 ## Depends on
 
-- [Asynchronous message-passing systems](../distributed-execution-models/asynchronous-message-passing-systems.md)
-- [Message channel semantics](../distributed-execution-models/message-channel-semantics.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md)
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Asynchronous message-passing systems](../../../distributed-execution-models/asynchronous-message-passing-systems.md)
+- [Message channel semantics](../../../distributed-execution-models/message-channel-semantics.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/bernoulli-and-two-point-distributions/bernoulli-measure.md)
+- [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

@@ -10,9 +10,9 @@ Let $n$ and $f$ be integers with $n \ge 2$ and $0 \le f < n/2$. For every assign
 
 - [Strong adversary for Ben-Or's consensus protocol](ben-or-strong-adversary.md)
 - [Ben-Or's randomized consensus protocol](ben-or-protocol.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md)
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/bernoulli-and-two-point-distributions/bernoulli-measure.md)
+- [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

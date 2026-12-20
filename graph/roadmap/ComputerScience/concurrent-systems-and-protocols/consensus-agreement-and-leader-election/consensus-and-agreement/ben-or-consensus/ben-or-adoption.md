@@ -13,7 +13,7 @@ In Ben-Or's protocol with $n \ge 2$ processes and crash bound $0 \le f < n/2$, f
 
 ## Proof depends on
 
-- [Majority quorums intersect](../paxos-consensus/majority-intersect.md)
+- [Majority quorums intersect](../../paxos-consensus/majority-intersect.md)
 
 ## Sources
 
