@@ -27,7 +27,11 @@ Calderón's inverse conductivity problem (electrical impedance tomography): weak
 ## Logarithmic stability, exponential instability, and conditional Lipschitz stability
 
 - [Alessandrini's logarithmic stability estimate for Calderón's problem](alessandrini-logarithmic-stability.md)
-- [Mandache's exponential instability theorem](mandache-exponential-instability.md)
+- [Half-order Sobolev norms in a spherical harmonic basis](spherical-harmonic-half-order-norms.md)
+- [Packing smooth conductivities in the uniform norm](smooth-conductivity-packing.md)
+- [Covering Dirichlet-to-Neumann maps of interior conductivity perturbations](conductivity-dtn-covering.md)
+- [Separated inputs with nearby measurements](separated-inputs-with-nearby-measurements.md)
+- [Mandache's exponential instability theorem for smooth conductivities](exponential-instability-for-smooth-conductivities.md)
 - [Finite-dimensional piecewise-constant conductivity class](piecewise-constant-conductivity-class.md)
 - [Alessandrini–Vessella conditional Lipschitz stability for piecewise-constant conductivities](alessandrini-vessella-conditional-lipschitz-stability.md)
 
