@@ -23,4 +23,4 @@ then for all sufficiently small $\varepsilon$ the perturbed equation has an $L$-
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.5, Theorem 12.13, p. 329, using (12.65)–(12.73), pp. 327–328; §12.4, p. 323, for regularization of the displacement.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140 (2012), §12.5, Theorem 12.13, p. 329, using (12.65)–(12.73), pp. 327–328; §12.4, p. 323, for regularization of the displacement.

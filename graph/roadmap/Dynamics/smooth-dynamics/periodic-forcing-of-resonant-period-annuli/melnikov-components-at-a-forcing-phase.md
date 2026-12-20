@@ -16,9 +16,9 @@ Here the unnormalized moving frame is used. At the resonant base point the upper
 - [Return displacement over a common forcing and orbit period](resonant-fixed-time-displacement.md)
 - [Planar determinant for Hippocrates' lunes](../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md)
 - [Fundamental matrix of a linear system](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix starts at the identity and is invertible; the flow transports $w_0$ to $w_s$, so the second transported vector has nonzero transverse coordinate.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.5, p. 328, (12.71)–(12.73) and the following periodicity observation; §12.4, pp. 324–325, (12.44)–(12.46) for the moving frame.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140 (2012), §12.5, p. 328, (12.71)–(12.73) and the following periodicity observation; §12.4, pp. 324–325, (12.44)–(12.46) for the moving frame.

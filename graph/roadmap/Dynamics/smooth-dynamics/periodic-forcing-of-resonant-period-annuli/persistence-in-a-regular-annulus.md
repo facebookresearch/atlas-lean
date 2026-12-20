@@ -26,4 +26,4 @@ then for all sufficiently small $\varepsilon$ an $mT$-periodic solution persists
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.5, Theorem 12.14 and (12.74)–(12.78), p. 329. The directions in the source coordinates are fixed on p. 325 in (12.47).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=338), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140 (2012), §12.5, Theorem 12.14 and (12.74)–(12.78), p. 329. The directions in the source coordinates are fixed on p. 325 in (12.47).
