@@ -16,14 +16,15 @@ import MathlibExt.Analysis.HarmonicAnalysis.ComplexStieltjesInversion
 
 open MeasureTheory Filter Real Set
 open scoped Topology
-open MathlibExt.MeasureTheory.ComplexMeasure MathlibExt.MeasureTheory.VectorMeasure
+open MathlibExt.MeasureTheory.ComplexMeasure
 
-example (t : ℝ) (c z : ℂ) (hz : z.im ≠ 0) :
-    stieltjesTransform (VectorMeasure.dirac t c) z = ((t : ℂ) - z)⁻¹ * c := by
-  simp [stieltjesTransform, stieltjesKernel, hz]
+example (c : ℂ) :
+    stieltjesTransform (VectorMeasure.dirac 0 c) Complex.I = Complex.I * c := by
+  rw [stieltjesTransform_dirac _ _ (by simp)]
+  simp
 
-example (μ : ComplexMeasure ℝ) (x : ℝ) : stieltjesTransform μ x = 0 := by
-  simp [stieltjesTransform, stieltjesKernel]
+example (μ : ComplexMeasure ℝ) (x : ℝ) : stieltjesTransform μ x = 0 :=
+  stieltjesTransform_ofReal μ x
 
 -- An imaginary mass at the left endpoint contributes half its complex value.
 example :
