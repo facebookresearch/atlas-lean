@@ -28,10 +28,11 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition, Example 8.49, p. 225, and Exercise 8.23, p. 237. The example states the
 window at the two biases $1/2\pm C/\sqrt n$, and the exercise asks for its proof. The extension
 to every $p$ beyond those biases follows from Remark 8.48, p. 225 (not read; unverified):
-$\Pr_{\pi_p}[f=\mathrm{True}]$ increases with $p$ for a nonconstant monotone $f$. For even $n$,
-counting ties as false gives one of the majority functions that Definition 2.1, p. 43 (not read;
-unverified), allows. The explicit constant, and the endpoint biases $p=0$ and $p=1$, which the
-chapter's $p\in(0,1)$ leaves out, are derived here. -/
+$\Pr_{\pi_p}[f=\mathrm{True}]$ increases with $p$ for a nonconstant monotone $f$. The text before
+Figure 8.1, p. 224 (not read; unverified), adds that this probability goes from 0 to 1 as $p$ goes
+from 0 to 1, which covers $p=0$ and $p=1$. For even $n$, counting ties as false gives one of the
+majority functions that Definition 2.1, p. 43 (not read; unverified), allows. The explicit
+constant is derived here. -/
 theorem majority_bias_window (e : ℝ) (he : 0 < e) (n : ℕ) (hn : 0 < n)
     (p : Set.Icc (0 : ℝ) 1) :
     let μ := Measure.pi (fun _ : Fin n => bernoulliMeasure true false p)
