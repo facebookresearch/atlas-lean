@@ -1,6 +1,6 @@
 # Projection models agree with models of the instantiation
 
-Let $F$ be an [essentially uninterpreted](essentially-uninterpreted-formulas.md) set of clauses with instantiation $F^*$, and let $M$ be a model of $F^*$ modulo $T$. Choose projections $\pi_{f,j}$ of the domain onto the values $M(A_{f,j})$ of the relevant terms, fixing those values, with $\pi_{k,i} = \pi_{f,j}$ whenever $S_{k,i} = A_{f,j}$ is a constraint. The *$\pi$-extension* $M^\pi$ has the domain and interpreted symbols of $M$ and interprets each uninterpreted $f$ by $M^\pi(f)(v_1, \dots, v_n) = M(f)(\pi_{f,1}(v_1), \dots, \pi_{f,n}(v_n))$.
+Let $F$ be an [essentially uninterpreted](essentially-uninterpreted-clauses/essentially-uninterpreted-clause-set.md) set of clauses with instantiation $F^*$, and let $M$ be a model of $F^*$ modulo $T$. Choose projections $\pi_{f,j}$ of the domain onto the values $M(A_{f,j})$ of the relevant terms, fixing those values, with $\pi_{k,i} = \pi_{f,j}$ whenever $S_{k,i} = A_{f,j}$ is a constraint. The *$\pi$-extension* $M^\pi$ has the domain and interpreted symbols of $M$ and interprets each uninterpreted $f$ by $M^\pi(f)(v_1, \dots, v_n) = M(f)(\pi_{f,1}(v_1), \dots, \pi_{f,n}(v_n))$.
 
 1. Every ground argument $t_j$ of an uninterpreted $f$ in $F^*$ lies in $A_{f,j}$.
 2. $M^\pi[\![t]\!] = M[\![t]\!]$ for every ground term $t$ of $F^*$.
@@ -8,7 +8,15 @@ Let $F$ be an [essentially uninterpreted](essentially-uninterpreted-formulas.md)
 
 ## Depends on
 
-- [Essentially uninterpreted formulas](essentially-uninterpreted-formulas.md)
+- [Essentially uninterpreted clause set](essentially-uninterpreted-clauses/essentially-uninterpreted-clause-set.md)
+- [Set-constraint system for a clause set](essentially-uninterpreted-clauses/set-constraint-system.md)
+- [Relevant domains of a clause set](essentially-uninterpreted-clauses/relevant-domains.md)
+- [Ground instantiation of a clause set](essentially-uninterpreted-clauses/ground-instantiation.md)
+
+## Proof depends on
+
+- [Least Domains solution](../least-domains-solution.md)
+- [Relevant Domains nonempty](../relevant-domains-nonempty.md)
 
 ## Sources
 
