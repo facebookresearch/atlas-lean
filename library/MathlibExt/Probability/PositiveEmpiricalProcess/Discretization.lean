@@ -357,9 +357,9 @@ private lemma cover_of_finset {𝕋 Ω : Type*} [MeasurableSpace 𝕋] [Measurab
 local macro "𝔼⁻[" X:term "; " P:term "]" : term => `(∫⁻ ω, ↑($X ω) ∂$P)
 
 open Classical in
-/-- **Half-space covers of large empirical suprema.** Let $N > 0$, let $Y_1, \dots, Y_N$ be
-independent random variables on a measure space $(\Omega, P)$ with values in a measurable space
-$\mathbb{T}$, each with law a probability measure $\nu$, and let $\mathcal{F}$ be a finite set of
+/-- **Half-space covers of large empirical suprema.** Let $N$ be a natural number, let
+$Y_1, \dots, Y_N$ be independent random variables on a measure space $(\Omega, P)$ with values in
+a measurable space $\mathbb{T}$, each with law $\nu$, and let $\mathcal{F}$ be a finite set of
 measurable functions $\mathbb{T} \to [0, \infty)$ that are essentially bounded with respect to
 $\nu$. For $f : \mathbb{T} \to [0, \infty)$ let $Z_f = \frac{1}{N} \sum_{i=1}^{N} f(Y_i)$, and
 suppose $E = \mathbb{E}[\sup_{f \in \mathcal{F}} Z_f]$, computed in $[0, \infty]$, satisfies
@@ -367,6 +367,8 @@ $0 < E < \infty$. Then there is a finite set $\mathcal{C}$ of pairs $(g, t)$ wit
 $g : \mathbb{T} \to [0, \infty)$ measurable and $t > 0$ such that every $\omega$ with
 $\sup_{f \in \mathcal{F}} Z_f(\omega) \ge 1025 E$ satisfies $Z_g(\omega) \ge t$ for some
 $(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$.
+The condition $E > 0$ forces $N > 0$, and independence makes $P$, hence its image $\nu$, a
+probability measure; the source assumes both, and this is derived here.
 
 Source: J. Park and H. T. Pham, *On a conjecture of Talagrand on selector processes and a
 consequence on positive empirical processes*, Ann. of Math. 199 (3) (2024), Theorem 1.3 (states it
@@ -375,8 +377,8 @@ of $1025$, and with a collection $\mathcal{C}$ of pairs $(g, t)$ where $g$ is a 
 function); the source does not state that $\mathcal{C}$ can be taken finite or $g$ measurable.
 Dropping the Polish and Borel assumptions, the constant $1025$, the finiteness of $\mathcal{C}$ and
 the measurability of $g$ are derived here. -/
-public theorem exists_halfSpace_cover {N : ℕ} (hN : 0 < N) {𝕋 : Type*} [MeasurableSpace 𝕋]
-    {ν : Measure 𝕋} [IsProbabilityMeasure ν] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+public theorem exists_halfSpace_cover {N : ℕ} {𝕋 : Type*} [MeasurableSpace 𝕋]
+    {ν : Measure 𝕋} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Y : Fin N → Ω → 𝕋} (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P)
     {𝓕 : Set {f : 𝕋 → ℝ≥0 // Measurable f ∧ MemLp f ∞ ν}} [Finite 𝓕]
     (hpos : 0 < 𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
@@ -390,7 +392,16 @@ public theorem exists_halfSpace_cover {N : ℕ} (hN : 0 < N) {𝕋 : Type*} [Mea
         ⋃ c ∈ 𝓒, {ω | c.2 ≤ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (c.1 : 𝕋 → ℝ≥0) (Y i ω)}
       ∧ ∑ c : 𝓒, P {ω | c.val.2 ≤ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (c.val.1 : 𝕋 → ℝ≥0) (Y i ω)} ≤
         2⁻¹ := by
-  have : IsProbabilityMeasure P := (hlaw ⟨0, hN⟩).isProbabilityMeasure_iff.2 inferInstance
+  -- With no samples the empirical supremum is `0`, contradicting `hpos`.
+  have hN : 0 < N := by
+    rcases Nat.eq_zero_or_pos N with rfl | h
+    · have h0 : (⨆ f ∈ 𝓕, (0 : ℝ≥0)) = 0 :=
+        le_antisymm (ciSup_le' fun _ => ciSup_le' fun _ => le_rfl) zero_le
+      simp [h0] at hpos
+    · exact h
+  -- Independence makes `P` a probability measure, and `ν` is the law of `Y 0` under `P`.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
+  have : IsProbabilityMeasure ν := (hlaw ⟨0, hN⟩).isProbabilityMeasure_iff.1 inferInstance
   have hfin : 𝓕.Finite := Set.toFinite 𝓕
   set F₀ := hfin.toFinset
   have key : ∀ ω, ⨆ f ∈ 𝓕, (N : ℝ≥0)⁻¹ * ∑ i, (f : 𝕋 → ℝ≥0) (Y i ω) =

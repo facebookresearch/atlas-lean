@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-and-logical-relations/sim-cond-mono.md"}], "id": "af_6340b4e0b31d0fa9a3112402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.ApplicativeSimilarity.simCond_mono"}}]}

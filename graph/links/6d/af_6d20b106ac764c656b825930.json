@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-proof-components/distance-graph.md"}], "id": "af_6d20b106ac764c656b825930", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KilledWalkPowerWanted.distanceGraph"}}]}

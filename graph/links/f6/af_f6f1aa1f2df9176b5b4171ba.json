@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/paired-vertex-cuts/feasible.md"}], "id": "af_f6f1aa1f2df9176b5b4171ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.PairedMinCut.Feasible"}}]}

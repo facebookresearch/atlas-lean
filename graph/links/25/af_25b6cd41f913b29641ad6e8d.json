@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/universal-representation/dense-universal-state-cyclic-vector-span.md"}], "id": "af_25b6cd41f913b29641ad6e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.dense_universalStateCyclicVector_span"}}]}

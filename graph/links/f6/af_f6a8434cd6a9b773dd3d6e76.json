@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/exists-suffix-of-inr.md"}], "id": "af_f6a8434cd6a9b773dd3d6e76", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.exists_suffix_of_inr"}}]}

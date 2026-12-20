@@ -10,8 +10,8 @@ where a term $0\log_q 0$ is zero. With $a_q=1-1/q$, the restriction of $H_q$ to 
 
 ## Proof depends on
 
-- [Unfolding of Mathlib's q-ary entropy function](../bounds-on-code-size/qary-entropy-eq.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Unfolding of Mathlib's q-ary entropy function](../hamming-space-bounds/bounds-on-code-size/qary-entropy-eq.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Proof outline
 

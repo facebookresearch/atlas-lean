@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/burden-surveillance-and-intervention-effects/annual-risk-of-infection-models/annual-risk.md"}], "id": "af_1bf6ab38bd49ab2d7888abbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CumulativeHazardPrevalence.annual_risk"}}]}

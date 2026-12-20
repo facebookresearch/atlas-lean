@@ -16,7 +16,7 @@ Let $R$ be an integral domain. For a prime ideal $\mathfrak p$ of $R$, write $R_
 ## Proof depends on
 
 - [Localizations of a normal domain are normal rings](localization-of-normal-domain.md)
-- [The image of an ideal in the fraction field is the intersection of its localizations at maximal ideals](../../ideals-and-constructions/localization-of-ideals-and-submodules/eq-i-inf-localized-at-maximal.md)
+- [The image of an ideal in the fraction field is the intersection of its localizations at maximal ideals](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-localized-at-maximal.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/sum-get-elem-le-sum.md"}], "id": "af_bcf09b0630e146ab196b3abc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.sum_getElem_le_sum"}}]}

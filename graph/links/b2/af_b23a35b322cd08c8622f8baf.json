@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/harder-narasimhan-filtration/is-semistable.md"}], "id": "af_b23a35b322cd08c8622f8baf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HarderNarasimhanFiltration.IsSemistable"}}]}

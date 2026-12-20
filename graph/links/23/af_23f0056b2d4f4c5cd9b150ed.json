@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/linear-yoneda-obj-map.md"}], "id": "af_23f0056b2d4f4c5cd9b150ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ProjectiveResolution.linearYonedaObjMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/fderiv-cauchy-green-transform-apply.md"}], "id": "af_3a5ec76a84fae5588ea2c25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.fderiv_cauchyGreenTransform_apply"}}]}

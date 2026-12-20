@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/positive-cell-equiv.md"}], "id": "af_17eb5352387e8129b8d9d207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Composition.Segmentation.positiveCellEquiv"}}]}

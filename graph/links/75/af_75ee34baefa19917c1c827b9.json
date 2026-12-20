@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/non-trivial-circuit-analysis/eval-circuit-clear-unused.md"}], "id": "af_75ee34baefa19917c1c827b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NontrivialCircuitAnalysis.evalCircuit_clearUnused"}}]}
