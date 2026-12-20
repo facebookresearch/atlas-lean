@@ -58,8 +58,11 @@ noncomputable def cofiberShiftExplicitShortComplexIso
   · change (eqToHom (congrArg F.X (by omega : (i + 1) - 1 = i)) ≫
       (-𝟙 (F.X i))) ≫ F.d i (i - 1) =
         (-F.d ((i + 1) - 1) (i - 1)) ≫ 𝟙 (F.X (i - 1))
-    simp only [Preadditive.comp_neg, Category.comp_id, Preadditive.neg_comp,
-      cofiber_cast_d]
+    have hcast := F.XIsoOfEq_hom_comp_d
+      (by omega : (i + 1) - 1 = i) (i - 1)
+    simpa only [HomologicalComplex.XIsoOfEq, eqToIso.hom,
+      Preadditive.comp_neg, Category.comp_id, Preadditive.neg_comp] using
+      congrArg (fun f : F.X ((i + 1) - 1) ⟶ F.X (i - 1) => -f) hcast
   · change 𝟙 (F.X (i - 1)) ≫ F.d (i - 1) ((i - 1) - 1) =
       (-F.d (i - 1) ((i - 1) - 1)) ≫ (-𝟙 (F.X ((i - 1) - 1)))
     simp only [Category.id_comp, Preadditive.comp_neg, Preadditive.neg_comp,
@@ -69,20 +72,26 @@ noncomputable def cofiberShiftShortComplexIso (F : ChainComplex C ℤ) (i : ℤ)
     (cofiberShift F).sc i ≅ F.sc (i - 1) := by
   have h₁ : (ComplexShape.down ℤ).Rel (i + 1) i := by
     simp only [ComplexShape.down_Rel]
-  have h₂ : (ComplexShape.down ℤ).Rel i (i - 1) := by exact cofiberShift_rel i
+  have h₂ : (ComplexShape.down ℤ).Rel i (i - 1) := by
+    simp only [ComplexShape.down_Rel]
+    omega
   have h₃ : (ComplexShape.down ℤ).Rel (i - 1) ((i - 1) - 1) := by
-    exact cofiberShift_rel (i - 1)
-  exact (((cofiberShift F).isoSc'
+    simp only [ComplexShape.down_Rel]
+    omega
+  exact (((cofiberShift F).isoSc' (i + 1) i (i - 1)
       (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₁)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₂)) ≪≫
     cofiberShiftExplicitShortComplexIso F i) ≪≫
-    (F.isoSc' (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₂)
+    (F.isoSc' i (i - 1) ((i - 1) - 1)
+      (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₂)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₃)).symm
 
 lemma cofiberShiftShortComplexIso_middle (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 (F.X (i - 1)) := by
-  change (𝟙 (F.X (i - 1)) ≫ 𝟙 (F.X (i - 1))) ≫
-    𝟙 (F.X (i - 1)) = 𝟙 (F.X (i - 1))
+  dsimp only [cofiberShiftShortComplexIso, cofiberShift, HomologicalComplex.isoSc',
+    HomologicalComplex.natIsoSc', cofiberShiftExplicitShortComplexIso,
+    Iso.trans, Iso.symm, NatIso.ofComponents, ShortComplex.isoMk,
+    ShortComplex.homMk, Iso.refl]
   simp only [Category.id_comp]
 
 noncomputable def cofiberShiftHomologyIso (F : ChainComplex C ℤ) (i : ℤ) :
@@ -96,8 +105,10 @@ noncomputable def cofiberShiftCycleMap (F : ChainComplex C ℤ) (i : ℤ) :
 @[reassoc] lemma cofiberShiftCycleMap_i (F : ChainComplex C ℤ) (i : ℤ) :
     cofiberShiftCycleMap F i ≫ F.iCycles (i - 1) = (cofiberShift F).iCycles i := by
   have h := ShortComplex.cyclesMap_i (cofiberShiftShortComplexIso F i).hom
-  simpa only [cofiberShiftCycleMap, cofiberShiftShortComplexIso_middle,
-    Category.comp_id] using h
+  change cofiberShiftCycleMap F i ≫ F.iCycles (i - 1) =
+    (cofiberShift F).iCycles i ≫ (cofiberShiftShortComplexIso F i).hom.τ₂ at h
+  rw [cofiberShiftShortComplexIso_middle, Category.comp_id] at h
+  exact h
 
 @[reassoc] lemma cofiberShiftHomologyIso_π (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homologyπ i ≫ (cofiberShiftHomologyIso F i).hom =
