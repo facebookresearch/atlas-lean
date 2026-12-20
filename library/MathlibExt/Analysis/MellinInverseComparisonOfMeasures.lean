@@ -36,6 +36,8 @@ J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminair
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 3 and its proof (p. 316).
 -/
 
+open MetaMathlibExt (sigmaFinite_restrict_Ioi_of_integrableOn_rpow)
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -46,27 +48,6 @@ open scoped ComplexOrder ENNReal
 namespace MellinInverseComparisonOfMeasures
 
 -- A measure on `ℝ` whose restriction to `(0, ∞)` integrates `t^{-σ}` is σ-finite there.
-private theorem sigmaFinite_restrict_Ioi {μ : Measure ℝ} {σ : ℝ}
-    (hμ : IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) μ) : SigmaFinite (μ.restrict (Ioi 0)) := by
-  set ν := μ.restrict (Ioi 0)
-  set g : ℝ → ENNReal := fun t => ENNReal.ofReal (t ^ (-σ))
-  have hg : Measurable g := (measurable_id.pow_const _).ennreal_ofReal
-  have hpos : ∀ᵐ t ∂ν, 0 < t := ae_restrict_mem measurableSet_Ioi
-  have : IsFiniteMeasure (ν.withDensity g) :=
-    isFiniteMeasure_withDensity (Integrable.lintegral_lt_top hμ).ne
-  have hne : ∀ᵐ t ∂ν, g t ≠ 0 ∧ g t ≠ ⊤ := hpos.mono fun t ht =>
-    ⟨ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos ht _) |>.ne', ENNReal.ofReal_ne_top⟩
-  have heq : (ν.withDensity g).withDensity g⁻¹ = ν := by
-    rw [← withDensity_mul ν hg hg.inv]
-    conv_rhs => rw [← withDensity_one (μ := ν)]
-    refine withDensity_congr_ae (hne.mono fun t ht => ?_)
-    simp [ENNReal.mul_inv_cancel ht.1 ht.2]
-  have htop : ∀ᵐ t ∂(ν.withDensity g), g⁻¹ t ≠ ⊤ :=
-    (withDensity_absolutelyContinuous ν g).ae_le
-      (hne.mono fun t ht => by simpa using ht.1)
-  rw [← heq]
-  exact SigmaFinite.withDensity_of_ne_top htop
-
 -- If `t^{-σ}` is integrable on `(0, ∞)` with `σ > 0`, the measure of each `(0, c]` is finite.
 private theorem measure_Ioc_ne_top {μ : Measure ℝ} {σ : ℝ} (hσ : 0 < σ)
     (hμ : IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) μ) (c : ℝ) : μ (Ioc 0 c) ≠ ∞ := by
@@ -159,7 +140,8 @@ theorem mellinInv_prod_transform_le_of_integrated_le {r m : ℕ} (hm : 2 ≤ m) 
         mellinInv σ (fun s => (∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂ν j) * ((s - a) ^ m)⁻¹) x =
           (((L ν).toReal : ℝ) : ℂ) := by
     intro ν hν
-    have : ∀ j, SigmaFinite ((ν j).restrict (Ioi 0)) := fun j => sigmaFinite_restrict_Ioi (hν j)
+    have : ∀ j, SigmaFinite ((ν j).restrict (Ioi 0)) := fun j =>
+      sigmaFinite_restrict_Ioi_of_integrableOn_rpow (hν j)
     have hposP : ∀ᵐ t ∂Measure.pi (fun j => (ν j).restrict (Ioi 0)), ∀ j, 0 < t j := by
       rw [ae_all_iff]
       exact fun j => Measure.tendsto_eval_ae_ae.eventually (ae_restrict_mem measurableSet_Ioi)
@@ -191,8 +173,10 @@ theorem mellinInv_prod_transform_le_of_integrated_le {r m : ℕ} (hm : 2 ≤ m) 
       L ν ≤ L ν' := by
     intro ν ν' j hν hν' hsame hcmp
     obtain ⟨n, rfl⟩ : ∃ n, r = n + 1 := ⟨r - 1, by have := j.pos; omega⟩
-    have : ∀ i, SigmaFinite ((ν i).restrict (Ioi 0)) := fun i => sigmaFinite_restrict_Ioi (hν i)
-    have : ∀ i, SigmaFinite ((ν' i).restrict (Ioi 0)) := fun i => sigmaFinite_restrict_Ioi (hν' i)
+    have : ∀ i, SigmaFinite ((ν i).restrict (Ioi 0)) := fun i =>
+      sigmaFinite_restrict_Ioi_of_integrableOn_rpow (hν i)
+    have : ∀ i, SigmaFinite ((ν' i).restrict (Ioi 0)) := fun i =>
+      sigmaFinite_restrict_Ioi_of_integrableOn_rpow (hν' i)
     set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) j
     have hcomp : ∀ p : ℝ × (Fin n → ℝ),
         (Iv (x * ∏ i, (e.symm p) i)).re = (Iv ((x * ∏ i, p.2 i) * p.1)).re := by

@@ -10,6 +10,9 @@ module
 
 public import CSLibExt.Computability.Complexity.Karp.Cooper
 public import CSLibExt.Computability.Complexity.SatCheck
+import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
+
+open Cslib.Complexity.Karp.Emit3 (clauseToks_length_ge)
 
 @[expose] public section
 
@@ -370,27 +373,6 @@ private theorem emit_aux_eClause_n_le (C : CNFClause) (s : ESt) :
     simp [eClause, eClose, ESt.push]
   omega
 
-private theorem emit_aux_litToks_length_pos (l : ℕ × Bool) :
-    1 ≤ (litToks l).length := by
-  have heq : (litToks l).length = (encodeNat l.1).length + 1 := by simp [litToks]
-  omega
-
-private theorem emit_aux_flatMap_litToks_length_ge (ls : List (ℕ × Bool)) :
-    ls.length ≤ (ls.flatMap litToks).length := by
-  induction ls with
-  | nil => simp
-  | cons l ls ih =>
-    simp only [List.flatMap_cons, List.length_append, List.length_cons]
-    have h := emit_aux_litToks_length_pos l
-    omega
-
-private theorem emit_aux_clauseToks_length_ge (C : CNFClause) :
-    C.length + 1 ≤ (clauseToks C).length := by
-  have h := emit_aux_flatMap_litToks_length_ge C
-  have heq : (clauseToks C).length = (C.flatMap litToks).length + 1 := by
-    simp [clauseToks]
-  omega
-
 private theorem emit_aux_reverse_flatMap_length (l : List CNFClause) :
     (l.reverse.flatMap clauseToks).length = (l.flatMap clauseToks).length := by
   induction l with
@@ -407,7 +389,7 @@ private theorem emit_aux_foldl_eClause_n_le (l : List CNFClause) (s : ESt) :
   | cons C l ih =>
     simp only [List.foldl_cons, List.flatMap_cons, List.length_append]
     have hC := emit_aux_eClause_n_le C s
-    have hCl := emit_aux_clauseToks_length_ge C
+    have hCl := clauseToks_length_ge C
     have h2 := ih (eClause C s)
     omega
 
@@ -476,7 +458,7 @@ private theorem emit_aux_foldl_eClause_dict_le (l : List CNFClause) (s : ESt) :
   | cons C l ih =>
     simp only [List.foldl_cons, List.flatMap_cons, List.length_append]
     have hC := emit_aux_eClause_dict_le C s
-    have hCl := emit_aux_clauseToks_length_ge C
+    have hCl := clauseToks_length_ge C
     have h2 := ih (eClause C s)
     omega
 
