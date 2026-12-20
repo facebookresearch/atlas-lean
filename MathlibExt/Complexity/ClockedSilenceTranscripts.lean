@@ -34,8 +34,9 @@ Boolean value with no further constraints. Filling all other positions with sile
 the inverse, including at zero weight and with an empty time horizon.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §12.1, Remark 12.2, p. 222, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-is a finite coding equivalence for the fixed-clock interpretation. -/
+draft, §12.1, Remark 12.2, p. 222, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
+remark supplies only the convention that silence is a third symbol; the source does not state
+this equivalence. -/
 def supportEquiv (r k : Nat) : {w : Fin r → Option Bool // (active w).card=k} ≃
     (Σ s : {s : Finset (Fin r) // s.card=k}, (i : s.val) → Bool) where
   toFun w := ⟨⟨active w.val,w.property⟩,fun i => (w.val i.val).getD false⟩
