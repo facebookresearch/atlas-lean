@@ -25,6 +25,9 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Polynomial functions modulo ninety](modulus-ninety.md)
 - [Polynomial functions on a product ring split by coordinates](product-ring-polynomial-functions.md) — Each output coordinate is a polynomial function of the corresponding input coordinate alone.
 - [The Chinese remainder map transports polynomial functions](crt-transport-of-polynomial-functions.md) — Changing coordinates by the residue-ring isomorphism preserves polynomial representability in both directions.
+- [Factorial degrees for a prime-power modulus](prime-power-factorial-degrees.md) — the factorial degrees are exactly the positive multiples of the prime up to the top threshold.
+- [Counting bounded null polynomials modulo a prime power](prime-power-bounded-null-count.md) — count the degree-bounded kernel of polynomial evaluation using factorial valuations.
+- [Factorial valuation deficits sum to the prime-power thresholds](prime-power-threshold-sum.md) — convert the exponent obtained from the bounded-degree count into a sum over all levels.
 
 ## Related results
 
