@@ -315,8 +315,7 @@ private theorem ordered {k p d₁ d₂ : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hσ : ArithmeticFunction.sigma 1 (2 ^ k * p ^ 2) = 2 * (2 ^ k * p ^ 2) + d₁ + d₂)
     (hodd : d₁ % 2 = 1) :
     2 ^ k * p ^ 2 = 18 ∨ 2 ^ k * p ^ 2 = 36 ∨ 2 ^ k * p ^ 2 = 200 := by
-  obtain ⟨hsum, hpar⟩ := omitted_divisors_sum_two_pow_mul_prime_sq
-    hp hp2 hd₁ hd₂ hne hσ
+  obtain ⟨hsum, hpar⟩ := omitted_divisors_sum_two_pow_mul_prime_sq hp hp2 hσ
   obtain ⟨a, _, m, hm, rfl⟩ := divisor_form hp hp2 hd₁
   obtain ⟨b, hbk, j, hj, rfl⟩ := divisor_form hp hp2 hd₂
   have ha : a = 0 := by
@@ -404,8 +403,7 @@ public theorem two_near_perfect_two_pow_mul_prime_sq {k p d₁ d₂ : ℕ} (hp :
     omega
   · by_cases hodd : d₁ % 2 = 1
     · exact ordered hp hp2 hd₁ hd₂ hne hσ hodd
-    · have hpar := (omitted_divisors_sum_two_pow_mul_prime_sq
-        hp hp2 hd₁ hd₂ hne hσ).2
+    · have hpar := (omitted_divisors_sum_two_pow_mul_prime_sq hp hp2 hσ).2
       exact ordered hp hp2 hd₂ hd₁ hne.symm (by simpa [add_comm, add_left_comm] using hσ)
         (by omega)
 
