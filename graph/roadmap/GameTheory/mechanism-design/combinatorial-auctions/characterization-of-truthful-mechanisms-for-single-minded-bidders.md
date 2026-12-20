@@ -1,24 +1,18 @@
 # Characterization of truthful mechanisms for single-minded bidders
 
-Consider a deterministic exact-allocation mechanism for nonempty requests and nonnegative real bids. Assume nonnegative payments, zero payment on a loss, and ex-post individual rationality at truthful reports. The mechanism is dominant-strategy incentive compatible for joint reports of bundle and bid **if and only if** the following hold for each bidder and each fixed profile of the other reports:
+Let $I$ be a set with decidable equality of [single-minded bidders](single-minded-bidders-and-combinatorial-auction-mechanisms.md) and $G$ a set of goods. A report, or a type, of a bidder is a pair $(S,b)$ of a nonempty finite set $S\subseteq G$, its request, and a real bid $b\ge0$. A deterministic mechanism assigns to each profile $r$ of reports, one for each bidder, a finite set $W(r)\subseteq I$ of winners and a real payment $p_i(r)$ of each bidder $i$. Each winner receives exactly the goods it requests and each loser nothing; the winners' requests need not be disjoint. A bidder of type $(T,v)$ that receives a set $A$ of goods and pays $p$ has utility $v-p$ if $T\subseteq A$ and $-p$ otherwise. Assume that losers pay $0$, that all payments are nonnegative, and that for every profile $r$ each bidder has nonnegative utility when its type is its report $r_i$ (ex-post individual rationality at truthful reports).
 
-1. If $(S,b)$ wins, then $(S',b')$ wins for every nonempty $S'\subseteq S$ and $b'>b$.
-2. Every winning report $(S,b)$ pays $c(S)=\inf D(S)$, where $D(S)$ is the set of winning nonnegative bids on this same request. There is no winning-payment requirement for a request that never wins.
+The mechanism is [dominant-strategy incentive compatible](../revelation-principle/is-dominant-strategy-incentive-compatibl.md), that is, no bidder can increase its utility, whatever the others report, by reporting anything other than its type, **if and only if** the following hold for each bidder $i$ and each fixed profile of the other reports:
 
-At a finite cutoff the outcome at equality may be either win or loss. The statement is about truthful **utility**, not a unique best report.
+1. If $i$ wins with $(S,b)$, then it wins with $(S',b')$ for every nonempty $S'\subseteq S$ and every $b'>b$.
+2. If $i$ wins with $(S,b)$, it pays $c(S)=\inf D(S)$, where $D(S)$ is the set of the bids $b'\ge0$ with which $i$ wins with the request $S$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
-
-Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, read here): for single-minded bidders, a mechanism under which losing bidders pay $0$ is incentive compatible exactly when it meets two conditions, (i) Monotonicity: a bidder winning with bid $(S^*_i, v^*_i)$ still wins with any $v'_i > v^*_i$ and any $S'_i \subset S^*_i$, the other bids being held fixed; (ii) Critical Payment: a winning bidder pays the least value with which it would still win, the infimum of the $v'_i$ for which $(S^*_i, v'_i)$ wins.
-
-## Depends on
-
-- [Single-minded bidders and combinatorial auction mechanisms](single-minded-bidders-and-combinatorial-auction-mechanisms.md)
-- [Dominant-strategy incentive compatibility](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
+The source's claims beyond the statement above. Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, read here): for single-minded bidders, a mechanism under which losing bidders pay $0$ is incentive compatible exactly when it meets two conditions, (i) Monotonicity: a bidder winning with bid $(S^*_i, v^*_i)$ still wins with any $v'_i > v^*_i$ and any $S'_i \subset S^*_i$, the other bids being held fixed; (ii) Critical Payment: a winning bidder pays the least value with which it would still win, the infimum of the $v'_i$ for which $(S^*_i, v'_i)$ wins.
 
 ## Sources
 
-- L. Blumrosen and N. Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory*, Cambridge University Press, 2007, Lemma 11.9, pp. 274–275 (the characterization; the text proves sufficiency); read in the authors' copy of the chapter, <https://www.cs.huji.ac.il/w~noam/bn-ca.pdf>, where it is Lemma 1.9.
-- D. Lehmann, L. I. O’Callaghan and Y. Shoham, “Truth revelation in approximately efficient combinatorial auctions”, *Journal of the ACM* 49(5), 2002, §9, Lemmas 9.1–9.5 and Theorem 9.6 (sufficiency under the stronger condition that shrinking the request preserves a win even at the same bid, $b'=b$).
+- L. Blumrosen and N. Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory*, Cambridge University Press, 2007, Lemma 11.9, pp. 274–275 (the characterization; the text proves sufficiency); in the authors' copy of the chapter, <https://www.cs.huji.ac.il/w~noam/bn-ca.pdf>, it is Lemma 1.9, with Definition 1.7.
+- D. Lehmann, L. I. O’Callaghan and Y. Shoham, “Truth revelation in approximately efficient combinatorial auctions”, *Journal of the ACM* 49(5), 2002, §9, Lemmas 9.1–9.5 and Theorem 9.6 (sufficiency under the stronger condition that shrinking the request preserves a win even at the same bid, $b'=b$), and the remark there that critical payments are necessary; Lemmas 1–5 and Theorem 4 of Section 9 in arXiv:cs/0202017v1.
+- The sources prove sufficiency for their versions of the conditions. The necessary direction under the assumptions above is derived here.
