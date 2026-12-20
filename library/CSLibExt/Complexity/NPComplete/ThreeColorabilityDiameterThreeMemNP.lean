@@ -11,12 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.ThreeColorabilityDiameterThreeDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.Internal.GraphFrames
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import Mathlib.Data.List.Sort
 
 /-!
 # 3-colorability of graphs of diameter at most three belongs to NP
@@ -38,40 +38,11 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open Cslib.Complexity.Karp (edgeGraph)
 open GraphColoring.Verification (gcCheck ok)
+open MetaMathlibExt.Complexity.NPComplete.Internal.GraphFrames
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### Reading a graph on the supplied vertex list -/
-
--- The two fields of `p` are distinct and match the edge `e` in either order.
-private def matchesEdge (p e : List Bool) : Bool :=
-  let a := decodeNat (firstFrame p)
-  let b := decodeNat (afterFrame p)
-  let u := decodeNat (firstFrame e)
-  let v := decodeNat (afterFrame e)
-  !decide (a = b) && (decide (a = u) && decide (b = v) || decide (b = u) && decide (a = v))
-
-private theorem adjacent_iff {E x y : List Bool} {es : List (ℕ × ℕ)} {n : ℕ} {u v : Fin n}
-    (hE : bitDecode E = some es) (hx : decodeNat x = u.val) (hy : decodeNat y = v.val) :
-    anyF matchesEdge (delimit x ++ y) E = true ↔ (edgeGraph n es).Adj u v := by
-  let P := fun e : ℕ × ℕ => !decide (u.val = v.val) &&
-    (decide ((u.val, v.val) = e) || decide ((v.val, u.val) = e))
-  have heq : anyF matchesEdge (delimit x ++ y) E = es.any P := by
-    refine anyF_decode hE fun e ⟨a, b⟩ he => ?_
-    obtain ⟨ha, hb⟩ := decode_pair_fields he
-    simp only [matchesEdge, firstFrame_delimit, afterFrame_delimit, hx, hy, Option.some.inj ha,
-      Option.some.inj hb, P, Prod.mk.injEq, Bool.decide_and]
-  change _ ↔ u ≠ v ∧ ((u.val, v.val) ∈ es ∨ (v.val, u.val) ∈ es)
-  rw [heq, List.any_eq_true, Ne, Fin.ext_iff]
-  simp only [P, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Bool.or_eq_true,
-    decide_eq_true_eq]
-  constructor
-  · rintro ⟨e, he, hne, rfl | rfl⟩
-    · exact ⟨hne, Or.inl he⟩
-    · exact ⟨hne, Or.inr he⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨_, h, hne, Or.inl rfl⟩
-    · exact ⟨_, h, hne, Or.inr rfl⟩
 
 -- `g` packs the edge list and vertex list. In a recursive call the search context
 -- `c` packs `g`, the starting vertex, and the destination, in that order.
@@ -79,7 +50,7 @@ private def shortWalk : ℕ → List Bool → List Bool → List Bool → Bool
   | 0, _, x, y => decide (decodeNat x = decodeNat y)
   | k + 1, g, x, y => decide (decodeNat x = decodeNat y) ||
       anyF (fun c z =>
-        anyF matchesEdge (delimit (firstFrame (afterFrame c)) ++ z) (firstFrame (firstFrame c)) &&
+        hasAdj (firstFrame (firstFrame c)) (firstFrame (afterFrame c)) z &&
         shortWalk k (firstFrame c) z (afterFrame (afterFrame c)))
         (delimit g ++ (delimit x ++ y)) (afterFrame g)
 
@@ -97,7 +68,7 @@ private theorem shortWalk_iff {E V : List Bool} {es : List (ℕ × ℕ)} {vs : L
     · rintro (rfl | ⟨z, hz, hadj, hrest⟩)
       · simp
       let w : Fin n := ⟨decodeNat z, (hvs _).mp (List.mem_map_of_mem hz)⟩
-      have ha := (adjacent_iff (u := u) (v := w) hE hx rfl).mp hadj
+      have ha := (hasAdj_iff (u := u) (v := w) hE hx rfl).mp hadj
       have hr := (ih (u := w) (x := z) rfl).mp hrest
       refine (SimpleGraph.edist_triangle (v := w)).trans ?_
       rw [SimpleGraph.edist_eq_one_iff_adj.mpr ha, Nat.cast_succ, add_comm]
@@ -110,7 +81,7 @@ private theorem shortWalk_iff {E V : List Bool} {es : List (ℕ × ℕ)} {vs : L
       | nil => exact Or.inl rfl
       | @cons u w v ha q =>
         obtain ⟨z, hz, he⟩ := List.mem_map.mp ((hvs w.val).mpr w.isLt)
-        refine Or.inr ⟨z, hz, (adjacent_iff hE hx he).mpr ha, (ih he).mpr ?_⟩
+        refine Or.inr ⟨z, hz, (hasAdj_iff hE hx he).mpr ha, (ih he).mpr ?_⟩
         have hq : q.length ≤ k := Nat.le_of_succ_le_succ hl
         exact (SimpleGraph.edist_le q).trans (by exact_mod_cast hq)
 
@@ -141,10 +112,7 @@ private theorem diameterTest_iff {E V : List Bool} {es : List (ℕ × ℕ)} {vs 
 -- The two lists in the lockstep check overlap in the entire witness `V`. They start
 -- at zero and end at the input count, respectively, even when `V` is empty.
 private def classTest (N E V : List Bool) : Bool :=
-  let vertices := delimit [] ++ V
-  frameCountEq N vertices &&
-    all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] vertices (V ++ delimit N) &&
-    diameterTest (delimit E ++ vertices)
+  enumTest N V && diameterTest (delimit E ++ (delimit [] ++ V))
 
 private theorem classTest_iff {N E V : List Bool} {es : List (ℕ × ℕ)} {vs : List (List Bool)}
     (hE : bitDecode E = some es) (hV : undelimitBlocks V = some vs) :
@@ -152,35 +120,15 @@ private theorem classTest_iff {N E V : List Bool} {es : List (ℕ × ℕ)} {vs :
       (([] :: vs ++ [N]).map decodeNat).SortedLT ∧ (edgeGraph (decodeNat N) es).ediam ≤ 3 := by
   have hleft : undelimitBlocks (delimit [] ++ V) = some ([] :: vs) := by
     rw [blocks_delimit, hV]; rfl
-  have hright : undelimitBlocks (V ++ delimit N) = some (vs ++ [N]) := by
-    rw [blocks_decode_sound hV]
-    simpa using undelimitBlocks_flatten_delimit (vs ++ [N])
-  have horder : all2 (fun _ a b => decide (decodeNat a < decodeNat b)) []
-      (delimit [] ++ V) (V ++ delimit N) = true ↔ (([] :: vs ++ [N]).map decodeNat).SortedLT := by
-    rw [List.sortedLT_iff_isChain, List.isChain_map,
-      List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
-    simp [all2, hleft, hright]
-  simp only [classTest, frameCountEq, hleft, List.length_cons, Bool.and_eq_true,
-    decide_eq_true_eq, horder, and_assoc]
-  refine and_congr_right fun hlen => and_congr_right fun hsorted => diameterTest_iff hE hleft ?_
-  let L := ([] :: vs).map decodeNat
-  have hs : (L ++ [decodeNat N]).SortedLT := by simpa [L] using hsorted
-  obtain ⟨hsL, -, hub⟩ := List.sortedLT_append.mp hs
-  have hsub : L.toFinset ⊆ Finset.range (decodeNat N) := fun i hi =>
-    Finset.mem_range.mpr (hub i (List.mem_toFinset.mp hi) _ (List.mem_singleton_self _))
-  have heq : L.toFinset = Finset.range (decodeNat N) := by
-    apply Finset.eq_of_subset_of_card_le hsub
-    rw [List.toFinset_card_of_nodup hsL.nodup, Finset.card_range]
-    simp [L, hlen]
-  intro i
-  change i ∈ L ↔ _
-  rw [← List.mem_toFinset, heq, Finset.mem_range]
+  simp only [classTest, Bool.and_eq_true, enumTest_iff hV, and_assoc]
+  exact and_congr_right fun hlen => and_congr_right fun hsorted =>
+    diameterTest_iff hE hleft (enum_covers hlen hsorted)
 
 private theorem classTest_sound {N E V : List Bool} {es : List (ℕ × ℕ)}
     (hE : bitDecode E = some es) (h : classTest N E V = true) :
     0 < decodeNat N ∧ (edgeGraph (decodeNat N) es).ediam ≤ 3 := by
   cases hv : undelimitBlocks V with
-  | none => simp [classTest, frameCountEq, blocks_delimit, hv] at h
+  | none => simp [classTest, enumTest, frameCountEq, blocks_delimit, hv] at h
   | some vs =>
     obtain ⟨hlen, -, hd⟩ := (classTest_iff hE hv).mp h
     exact ⟨hlen ▸ Nat.succ_pos _, hd⟩
@@ -189,40 +137,12 @@ private theorem classTest_complete {N E : List Bool} {es : List (ℕ × ℕ)}
     (hE : bitDecode E = some es) (hn : 0 < decodeNat N)
     (hd : (edgeGraph (decodeNat N) es).ediam ≤ 3) :
     classTest N E (bitEncode (List.range (decodeNat N)).tail) = true := by
+  have he := enumTest_complete (N := N) hn
   have h := bitDecode_bitEncode (List.range (decodeNat N)).tail
   rw [decode_list_nat] at h
-  obtain ⟨vs, hv, hvs⟩ := Option.map_eq_some_iff.mp h
-  have hr : ([] :: vs).map decodeNat = List.range (decodeNat N) := by
-    rw [List.map_cons, hvs]
-    generalize decodeNat N = n at hn ⊢
-    cases n with
-    | zero => contradiction
-    | succ n => rw [List.range_succ_eq_map]; rfl
-  refine (classTest_iff hE hv).mpr ⟨by simpa using congrArg List.length hr, ?_, hd⟩
-  rw [List.map_append, hr, List.map_singleton, ← List.range_succ]
-  exact List.sortedLT_range _
-
--- Apart from zero, a vertex must occur among the endpoints of the edges.
-private theorem vertices_le {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n)
-    (hd : (edgeGraph n es).ediam ≤ 3) : n ≤ 2 * es.length + 1 := by
-  let vs := 0 :: (es.map Prod.fst ++ es.map Prod.snd)
-  have hsub : Finset.range n ⊆ vs.toFinset := by
-    intro i hi
-    let u : Fin n := ⟨i, Finset.mem_range.mp hi⟩
-    let r : Fin n := ⟨0, hn⟩
-    by_cases h : i = 0
-    · simp [vs, h]
-    have htop : (3 : ℕ∞) < ⊤ := by simpa using ENat.natCast_lt_top 3
-    have hr := SimpleGraph.preconnected_of_ediam_ne_top (G := edgeGraph n es)
-      (ne_of_lt (lt_of_le_of_lt hd htop)) u r
-    obtain ⟨v, hv⟩ := hr.nonempty_neighborSet_left (fun he => h (congrArg Fin.val he))
-    change u ≠ v ∧ ((i, v.val) ∈ es ∨ (v.val, i) ∈ es) at hv
-    rw [List.mem_toFinset, List.mem_cons, List.mem_append]
-    rcases hv.2 with he | he
-    · exact Or.inr (Or.inl (List.mem_map_of_mem he))
-    · exact Or.inr (Or.inr (List.mem_map_of_mem he))
-  have h := (Finset.card_le_card hsub).trans (List.toFinset_card_le vs)
-  simpa [vs, two_mul] using h
+  obtain ⟨vs, hv, -⟩ := Option.map_eq_some_iff.mp h
+  obtain ⟨hlen, hsorted⟩ := (enumTest_iff hv).mp he
+  exact (classTest_iff hE hv).mpr ⟨hlen, hsorted, hd⟩
 
 /-! ### Polynomial running time for each fixed search depth -/
 
@@ -234,12 +154,7 @@ private theorem polyShortWalk (k : ℕ) {g x y : List Bool → List Bool}
   | succ k ih =>
     have f := polyFirstFrame
     have a := polyAfterFrame
-    have hm : IsPolyTime fun s => matchesEdge (firstFrame s) (afterFrame s) :=
-      combine Bool.and (polyNotB (polyNatEq (f.comp f) (f.comp a)))
-        (combine Bool.or
-          (combine Bool.and (polyNatEq (f.comp f) (a.comp f)) (polyNatEq (f.comp a) (a.comp a)))
-          (combine Bool.and (polyNatEq (f.comp a) (a.comp f)) (polyNatEq (f.comp f) (a.comp a))))
-    have hnext := polyAnyF hm (polyPack ((f.comp a).comp f) a) ((f.comp f).comp f)
+    have hnext := polyHasAdj ((f.comp f).comp f) ((f.comp a).comp f) a
     have hrest := ih (f.comp f) a ((f.comp a).comp a)
     exact combine Bool.or (polyNatEq hx hy) (polyAnyF (combine Bool.and hnext hrest)
       (polyPack hg (polyPack hx hy)) (hg.comp a))
@@ -249,15 +164,11 @@ private theorem polyClassTest {N E V : List Bool → List Bool}
     IsPolyTime fun s => classTest (N s) (E s) (V s) := by
   have f := polyFirstFrame
   have a := polyAfterFrame
-  have hall := polyPack (polyConst []) hV
-  have hg := polyPack hE hall
-  have hasc := polyAll2 (P := fun _ u v => decide (decodeNat u < decodeNat v))
-    (polyNatLt (a.comp f) (a.comp a)) (polyConst []) hall (polyAppend hV (hN.comp polyDelimit))
+  have hg := polyPack hE (polyPack (polyConst []) hV)
   have hrow : IsPolyTime fun s => diameterRow (firstFrame s) (afterFrame s) :=
     polyAllF (P := fun c y => shortWalk 3 (firstFrame c) (afterFrame c) y)
       (polyShortWalk 3 (f.comp f) (f.comp a) a) (polyPack f a) (f.comp a)
-  exact combine Bool.and (combine Bool.and (polyFrameCountEq hN hall) hasc)
-    (polyAllF hrow hg (hg.comp a))
+  exact combine Bool.and (polyEnumTest hN hV) (polyAllF hrow hg (hg.comp a))
 
 /-! ### Combining the search with the GRAPH COLORING verifier -/
 
@@ -324,7 +235,11 @@ public theorem threeColorabilityDiameterThree_mem_NP :
         (es := es) hw hf
       refine ⟨delimit (bitEncode cs) ++ bitEncode (List.range n).tail, ?_, (verify_iff hx _).mpr ?_⟩
       · have hm := decoded_snd_list_length_le hx
-        have hv := vertices_le hn hd
+        have hconn : (edgeGraph n es).Connected :=
+          have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+          ⟨SimpleGraph.preconnected_of_ediam_ne_top
+            (ne_of_lt (lt_of_le_of_lt hd (by simpa using ENat.natCast_lt_top 3)))⟩
+        have hv := vertices_le_of_connected hconn
         have hcs := GraphColoring.Verification.witness_length_le cs _ hb
         rw [hl] at hcs
         have hr := bounded_nat_list_encode_length_le (List.range n).tail n (by simp)
