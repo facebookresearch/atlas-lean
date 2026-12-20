@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.Algebra.Module.TensorOuterMiddleNaturality
+public import MathlibExt.Algebra.Module.TensorOuterMiddleModuleCoordinate
 public import Mathlib.Algebra.Module.NatInt
 public import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import Mathlib.RingTheory.Flat.Basic
@@ -49,13 +49,7 @@ theorem outerModule_projective [Module.Projective k V] :
     letI := outerModule k A V
     Module.Projective (A ⊗[k] Aᵐᵒᵖ) (A ⊗[k] (V ⊗[k] A)) := by
   letI := outerModule k A V
-  let e : A ⊗[k] (V ⊗[k] A) ≃ₗ[A ⊗[k] Aᵐᵒᵖ] (A ⊗[k] Aᵐᵒᵖ) ⊗[k] V :=
-    { toFun := TensorPower.outerTensorCoordinate k A V
-      invFun := (TensorPower.outerTensorCoordinate k A V).symm
-      left_inv := fun y => (TensorPower.outerTensorCoordinate k A V).symm_apply_apply y
-      right_inv := fun y => (TensorPower.outerTensorCoordinate k A V).apply_symm_apply y
-      map_add' := fun x y => (TensorPower.outerTensorCoordinate k A V).map_add x y
-      map_smul' := fun z y => coordinate_smul z y }
+  let e := coordinateModuleEquiv k A V
   haveI : Module.Projective (A ⊗[k] Aᵐᵒᵖ) ((A ⊗[k] Aᵐᵒᵖ) ⊗[k] V) :=
     inferInstance
   exact Module.Projective.of_equiv' e.symm

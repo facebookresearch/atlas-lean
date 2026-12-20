@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Category.ModuleCat.AlgebraScalarExtension
-public import MathlibExt.LinearAlgebra.TensorProduct.ScalarExtensionHom
+public import MathlibExt.LinearAlgebra.TensorProduct.AlgebraTensorHom
 public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
@@ -17,7 +17,7 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 
 The actual tensor functor `E ⊗[k] -` is left adjoint to native restriction
 along the given `algebraMap k E`. Its hom equivalence is the independent
-regular tensor-Hom equivalence, using the native restricted `k`-module
+tensor-Hom equivalence, using the native restricted `k`-module
 structure on the target. Unit evaluation and tensor lifting give the actual
 unit and counit, with no commutativity premise on the target algebra.
 -/
@@ -39,14 +39,14 @@ variable (k : Type u) [CommRing k] (E : Type v) [Ring E] [Algebra k E]
 def homEquiv (X : ModuleCat.{max u v w} k) (Y : ModuleCat.{max u v w} E) :
     ((ModuleCat.algebraScalarExtension k E).obj X ⟶ Y) ≃
       (X ⟶ (ModuleCat.restrictScalars (algebraMap k E)).obj Y) where
-  toFun f := ModuleCat.ofHom (regularTensorHomEquiv k E X Y f.hom)
-  invFun g := ModuleCat.ofHom ((regularTensorHomEquiv k E X Y).symm g.hom)
+  toFun f := ModuleCat.ofHom (TensorProduct.algebraTensorHomEquiv k E X Y f.hom)
+  invFun g := ModuleCat.ofHom ((TensorProduct.algebraTensorHomEquiv k E X Y).symm g.hom)
   left_inv f := by
     apply ModuleCat.hom_ext
-    exact (regularTensorHomEquiv k E X Y).symm_apply_apply f.hom
+    exact (TensorProduct.algebraTensorHomEquiv k E X Y).symm_apply_apply f.hom
   right_inv g := by
     apply ModuleCat.hom_ext
-    exact (regularTensorHomEquiv k E X Y).apply_symm_apply g.hom
+    exact (TensorProduct.algebraTensorHomEquiv k E X Y).apply_symm_apply g.hom
 
 /-- The actual categorical hom equivalence evaluates on the original unit tensor. -/
 @[simp]

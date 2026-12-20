@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.Algebra.Module.Equiv.Basic
-public import Mathlib.Algebra.Algebra.Basic
+public import MathlibExt.LinearAlgebra.TensorProduct.AlgebraTensorHom
 
 /-!
 # Hom from a scalar-extension tensor product
@@ -21,8 +19,8 @@ by its values on `1 ⊗ v`. The target has its original `k`-module structure
 and a compatible `E`-module structure. The inverse sends `e ⊗ v` to
 `e • g(v)`.
 
-The equivalence is the native heterobasic tensor lift followed by the
-native equivalence between maps from a regular module and their value at one.
+The equivalence is the existing `TensorProduct.algebraTensorHomEquiv`.
+The two naturality results below retain the original coefficient and middle maps.
 -/
 
 @[expose] public section
@@ -40,29 +38,13 @@ variable (V : Type w) [AddCommMonoid V] [Module k V]
 variable (M : Type z) [AddCommMonoid M] [Module k M] [Module E M]
   [IsScalarTower k E M]
 
-/-- Evaluation on `1 ⊗ v` identifies `E`-linear maps from the scalar extension with
-`k`-linear maps from `V`, without commutativity of `E`. -/
-def regularTensorHomEquiv : (E ⊗[k] V →ₗ[E] M) ≃ₗ[k] (V →ₗ[k] M) :=
-  (TensorProduct.AlgebraTensorModule.lift.equiv k E k E V M).symm.trans
-    (LinearMap.ringLmapEquivSelf E k (V →ₗ[k] M))
-
-/-- The forward equivalence evaluates the given map on the unit tensor. -/
-@[simp]
-theorem regularTensorHomEquiv_apply (f : E ⊗[k] V →ₗ[E] M) (x : V) :
-    regularTensorHomEquiv k E V M f x = f ((1 : E) ⊗ₜ[k] x) := rfl
-
-/-- The native tensor lift defining the inverse retains the actual scalar action. -/
-@[simp]
-theorem regularTensorHomEquiv_symm_tmul (g : V →ₗ[k] M) (e : E) (x : V) :
-    (regularTensorHomEquiv k E V M).symm g (e ⊗ₜ[k] x) = e • g x := rfl
-
 variable (N : Type t) [AddCommMonoid N] [Module k N] [Module E N]
   [IsScalarTower k E N]
 
 /-- Postcomposition by an `E`-linear coefficient map corresponds to its restriction to `k`. -/
 theorem regularTensorHomEquiv_postcomp (ψ : M →ₗ[E] N) (f : E ⊗[k] V →ₗ[E] M) :
-    regularTensorHomEquiv k E V N (ψ.comp f) =
-      (ψ.restrictScalars k).comp (regularTensorHomEquiv k E V M f) := by
+    TensorProduct.algebraTensorHomEquiv k E V N (ψ.comp f) =
+      (ψ.restrictScalars k).comp (TensorProduct.algebraTensorHomEquiv k E V M f) := by
   ext x
   rfl
 
@@ -71,11 +53,11 @@ variable (W : Type t) [AddCommMonoid W] [Module k W]
 /-- Precomposition by the native tensor map of a `k`-linear middle map is ordinary
 precomposition after unit evaluation. -/
 theorem regularTensorHomEquiv_precomp (g : V →ₗ[k] W) (f : E ⊗[k] W →ₗ[E] M) :
-    regularTensorHomEquiv k E V M
+    TensorProduct.algebraTensorHomEquiv k E V M
       (f.comp (TensorProduct.AlgebraTensorModule.map (LinearMap.id : E →ₗ[E] E) g)) =
-      (regularTensorHomEquiv k E W M f).comp g := by
+      (TensorProduct.algebraTensorHomEquiv k E W M f).comp g := by
   ext x
-  simp only [regularTensorHomEquiv_apply, LinearMap.comp_apply,
+  simp only [TensorProduct.algebraTensorHomEquiv_apply, LinearMap.comp_apply,
     TensorProduct.AlgebraTensorModule.map_tmul, LinearMap.id_apply]
 
 end TensorProduct.AlgebraTensorModule

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Module.TensorOuterMiddleModuleCoordinate
-public import MathlibExt.LinearAlgebra.TensorProduct.ScalarExtensionHom
+public import MathlibExt.LinearAlgebra.TensorProduct.AlgebraTensorHom
 
 /-!
 # Universal Hom for an outer enveloping action
@@ -50,7 +50,7 @@ def homEquiv :
   letI := outerModule k A V
   letI := scalarTower k A V
   exact (LinearEquiv.congrLeft M k (coordinateModuleEquiv k A V)).trans
-    (TensorProduct.AlgebraTensorModule.regularTensorHomEquiv k (A ⊗[k] Aᵐᵒᵖ) V M)
+    (TensorProduct.algebraTensorHomEquiv k (A ⊗[k] Aᵐᵒᵖ) V M)
 
 /-- An outer-module map is extracted on the two unit outer factors. -/
 @[simp]
@@ -75,11 +75,11 @@ theorem homEquiv_symm_tmul (g : V →ₗ[k] M) (a b : A) (x : V) :
       (a ⊗ₜ[k] op b) • g x := by
   letI := outerModule k A V
   letI := scalarTower k A V
-  change (TensorProduct.AlgebraTensorModule.regularTensorHomEquiv
+  change (TensorProduct.algebraTensorHomEquiv
       k (A ⊗[k] Aᵐᵒᵖ) V M).symm g
         (coordinateModuleEquiv k A V (a ⊗ₜ[k] (x ⊗ₜ[k] b))) = _
   simp only [coordinateModuleEquiv_tmul,
-    TensorProduct.AlgebraTensorModule.regularTensorHomEquiv_symm_tmul]
+    TensorProduct.algebraTensorHomEquiv_symm_tmul]
 
 variable (N : Type t) [AddCommMonoid N] [Module k N]
   [Module (A ⊗[k] Aᵐᵒᵖ) N] [IsScalarTower k (A ⊗[k] Aᵐᵒᵖ) N]
