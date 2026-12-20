@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Winner probabilities with uniform tie breaking
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.2.3, independent repetitions, pp. 22–23. Vadhan samples and repeats random trials. The winner comparison here is for independent success marks with uniform tie breaking; it is not a race with replacement or a fixed priority rule. -/
+The winner comparison and its bounds are derived here. Background on independent random trials: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, pp. 22–23; §2.3.1, p. 24. -/
 
 open MathlibExt.Probability.UniformSuccessRaceOrder
 namespace UniformSuccessRaceOrderTest

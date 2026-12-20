@@ -15,11 +15,12 @@ import Mathlib.Tactic
 /-!
 # Winner probabilities with uniform tie breaking
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.2.3, independent repetitions, pp.
-22–23. Vadhan samples and repeats random trials. The winner comparison here is for independent
-success marks with uniform tie breaking; it is not a race with replacement or a fixed priority
-rule.
+The winner comparison and its bounds are derived here. It is for independent success marks
+with uniform tie breaking; it is not a race with replacement or a fixed priority rule.
+Background on independent random trials: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.2.3, independent repetitions, pp. 22–23; §2.3.1, Computational Problem 2.23 and
+Algorithm 2.24, p. 24.
 -/
 
 @[expose] public section
@@ -31,10 +32,10 @@ listed Bernoulli arm. Start with $k$ successes already counted and evaluate the 
 terminal score at the final count. This recursion allows unequal success probabilities
 without introducing any order preference between successful arms.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.2.3, independent repetitions,
-pp. 22–23. Vadhan uses independent finite trials. Here the count of the other successes controls
-the amount of a uniformly divided winner prize. -/
+This recursion is defined here; the count of the other successes controls the amount of a
+uniformly divided winner prize. Background on independent finite trials: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.2.3, pp. 22–23; §2.3.1, p. 24. -/
 noncomputable def reward : List ℝ → ℕ → (ℕ → ℝ) → ℝ
   | [],k,f => f k
   | p::ps,k,f => (1-p)*reward ps k f+p*reward ps (k+1) f
@@ -45,10 +46,10 @@ other successful arms the first receives a share $1/(k+1)$ or $1/(k+2)$ respecti
 Choosing uniformly among successes is the same as taking the first in a uniform random
 priority ordering independent of the marks.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.2.3, independent repetitions,
-pp. 22–23. The source studies independent sampling. This success-and-share rule counts the
-marginal probability of being chosen, not merely of succeeding. -/
+This success-and-share rule is defined here; it counts the marginal probability of being
+chosen, not merely of succeeding. Background on independent sampling: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.2.3, pp. 22–23; §2.3.1, p. 24. -/
 noncomputable def win (a b : ℝ) (ps : List ℝ) := reward ps 0 fun k ↦
   a*((1-b)/((k:ℝ)+1)+b/((k:ℝ)+2))
 
@@ -61,10 +62,10 @@ input probabilities. Dividing by any common positive return mass preserves that 
 the displayed normalization uses the complement of the all-failure mass. The algebraic
 comparison does not itself require the two distinguished parameters to be probabilities.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.2.3, independent repetitions,
-pp. 22–23. Vadhan discusses probabilities of independent outcomes. This cancellation removes the
-event where both compared arms succeed and gives an exact ranking in a finite race. -/
+The comparison and its bounds are derived here: the cancellation removes the event where both
+compared arms succeed and gives an exact ranking in a finite race. Background on independent
+outcomes: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.2.3, pp. 22–23; §2.3.1, p. 24. -/
 theorem compareArms (a b : ℝ) (ps : List ℝ) (valid : ∀ p ∈ ps, p ∈ Set.Icc (0 : ℝ) 1) :
     let W := reward ps 0 (fun k ↦ 1/((k:ℝ)+1))
     let returned := 1-(1-a)*(1-b)*((ps.map (fun p ↦ 1-p)).prod)
