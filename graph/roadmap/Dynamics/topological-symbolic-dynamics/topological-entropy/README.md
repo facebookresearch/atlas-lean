@@ -8,7 +8,7 @@
 - [The sphere product for the entropy example](sphere-product-for-the-entropy-example.md)
 - [C¹ self-maps of the sphere product by local extension](ambient-c1-self-map.md)
 - [Homological spectral radius on the sphere product](homological-spectral-radius.md)
-- [A nonbijective C¹ map with zero entropy and homological growth](c1-entropy-example.md)
+- [A noninvertible C¹ map with zero entropy and homological growth, as a statement](c1-self-map-with-zero-entropy-and-homological-growth.md)
 
 Shub's entropy conjecture asks whether, for a $C^1$ self-map of a compact
 manifold, topological entropy is at least the logarithm of the spectral radius
