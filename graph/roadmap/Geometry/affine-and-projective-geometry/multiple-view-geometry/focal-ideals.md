@@ -16,7 +16,7 @@ Sources:
 
 - [Joint image map of a camera arrangement](joint-image-map.md) (the cameras and their image coordinates)
 - [Minor ideal of a matrix](../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

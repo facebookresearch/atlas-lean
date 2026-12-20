@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-01/del-left-mset.md"}], "id": "af_78b0e5f689acca944551edb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.delLeft_mset"}}]}

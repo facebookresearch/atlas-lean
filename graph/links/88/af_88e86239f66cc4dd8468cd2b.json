@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-lagrangian-span-range-inl.md"}], "id": "af_88e86239f66cc4dd8468cd2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsSymplecticBasis.isLagrangian_span_range_inl"}}]}

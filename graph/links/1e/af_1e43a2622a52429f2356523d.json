@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-column-quasi-iso-reduction/quasi-iso-cycles-augmentation.md"}], "id": "af_1e43a2622a52429f2356523d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.quasiIso_cyclesAugmentation"}}]}

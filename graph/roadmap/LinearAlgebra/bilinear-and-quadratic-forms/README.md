@@ -22,3 +22,8 @@ Bilinear and quadratic forms on vector spaces and modules: rank, orthogonal sums
 - [Symmetric Pairing Representation](exists-unique-apply-eq-pairing-and-symm.md)
 - [Transvection Sign](forall-add-smul-eq-iff-eq-or-eq-neg.md)
 - [Direct sum of symmetric and alternating forms](is-compl-symmetric-alternating.md)
+
+- [Bilinear forms are determined on pairs of basis vectors](bilinear-forms-are-determined-on-pairs-of-basis/README.md)
+- [Descending a pairing to two quotient modules](descending-a-pairing-to-two-quotient-modules/README.md)
+- [Polarization by finite differences](polarization-by-finite-differences/README.md)
+- [Testing Hermitian symmetry on a basis](testing-hermitian-symmetry-on-a-basis/README.md)

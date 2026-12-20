@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/flat-scott-continuous.md"}], "id": "af_4b9e858193c5c0f7ba08f5b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.flat_ωScottContinuous"}}]}

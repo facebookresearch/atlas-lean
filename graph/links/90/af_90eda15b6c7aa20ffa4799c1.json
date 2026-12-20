@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/telegrapher-s-equations-and-line-energy/is-telegrapher-solution.md"}], "id": "af_90eda15b6c7aa20ffa4799c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DistributedLineEnergy.IsTelegrapherSolution"}}]}

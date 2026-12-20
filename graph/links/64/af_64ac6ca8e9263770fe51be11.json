@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-module-curve-extension/residue-matrix.md"}], "id": "af_64ac6ca8e9263770fe51be11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension.residueMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/is-local-diffeomorph-at-weierstrass-p.md"}], "id": "af_b2208a0aa135a90184e0d693", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.isLocalDiffeomorphAt_weierstrassP"}}]}

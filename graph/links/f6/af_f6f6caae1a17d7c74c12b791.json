@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/survival-regression-and-large-sample-theory/identifiability-under-censoring/inspect.md"}], "id": "af_f6f6caae1a17d7c74c12b791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.IntervalCensoring.inspect"}}]}

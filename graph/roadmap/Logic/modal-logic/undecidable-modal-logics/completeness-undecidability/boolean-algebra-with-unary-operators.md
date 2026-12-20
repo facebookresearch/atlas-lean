@@ -4,7 +4,7 @@ In a modal signature $I$, a *Boolean algebra with operators* (BAO) for that sign
 
 ## Depends on
 
-- [Boolean algebra](../../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 - [Normal polymodal logic](normal-polymodal-logic.md)
 
 ## Proof depends on

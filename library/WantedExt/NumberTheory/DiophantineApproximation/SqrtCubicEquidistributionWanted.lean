@@ -30,8 +30,10 @@ The main theorems concern `a_n = |P_n - y_n²|` (OEIS A351830), the distance fro
 pyramidal number `P_n = 1² + ⋯ + n²` to the nearest square; the definitions of `a_n`, `A(x)` and
 `M_k(x)` were read from the arXiv version (arXiv:2412.10097v2), whose error terms
 (`O(x^{17/12})`, `O_k(x^{3k/2 + 11/12})`) are weaker than the journal statements given here.
-Proposition 9 and Lemmas 10 and 11 (`d_n = ‖√P_n‖`, the Fourier expansion of `‖u‖^k` and the
-unweighted sum `G_k`) exist only in the journal version and were read from its TeX source.
+The distribution of the distance to the nearest integer and its power sums are treated in
+`MathlibExt.NumberTheory.DiophantineApproximation.SquarePyramidalEquidistribution` and
+`MathlibExt.NumberTheory.DiophantineApproximation.SquarePyramidalMoments`, respectively.
+The Fourier expansion is `MetaMathlibExt.dist_round_pow_fourier_expansion`.
 -/
 
 open Filter
@@ -126,25 +128,6 @@ public theorem_wanted squarePyramidalSquareDistance_moment_asymptotic (k : ℕ) 
           x ^ (3 / 2 * (k : ℝ) + 1) /
             ((3 : ℝ) ^ ((k : ℝ) / 2) * (3 / 2 * (k : ℝ) + 1) * ((k : ℝ) + 1))| ≤
         C * x ^ (3 / 2 * (k : ℝ) + 3 / 4)
-
-/-- **Power sums of the distance from the square root of a square pyramidal number to the nearest
-integer.** Let $P_n$ be the $n$-th square pyramidal number and write
-$\|x\| = |x - \operatorname{round}(x)|$ for the distance from a real $x$ to the nearest integer.
-For every positive integer $k$ there is a real constant $C_k$ such that for every real $t \ge 1$,
-$$\Bigl|\sum_{1 \le n \le t} \|\sqrt{P_n}\|^k - \frac{t}{2^k (k + 1)}\Bigr| \le C_k t^{3/4},$$
-that is, with $\mu_k = 1/(2^k (k + 1))$ and $G_k(t) = \sum_{1 \le n \le t} \|\sqrt{P_n}\|^k$,
-one has $G_k(t) = \mu_k t + O_k(t^{3/4})$.
-
-The source writes $h(n) = \sqrt{n(n+1)(2n+1)/6}$, which is $\sqrt{P_n}$.
-
-Source: Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution
-Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29
-(2026), Article 26.5.5, Lemma 11 (`jis-2026-26.5.5-lem-11`). -/
-public theorem_wanted sum_dist_round_sqrt_squarePyramidal_pow (k : ℕ) (hk : 1 ≤ k) :
-    ∃ C : ℝ, ∀ t : ℝ, 1 ≤ t →
-      |∑ n ∈ Finset.Icc 1 ⌊t⌋₊, |Real.sqrt (squarePyramidalNumber n) -
-            round (Real.sqrt (squarePyramidalNumber n))| ^ k -
-          t / (2 ^ k * ((k : ℝ) + 1))| ≤ C * t ^ (3 / 4 : ℝ)
 
 end
 

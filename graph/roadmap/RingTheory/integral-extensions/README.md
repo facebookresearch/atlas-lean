@@ -21,3 +21,5 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
 - [Krull–Cohen–Seidenberg theory](krull-cohen-seidenberg-theory/README.md)
 - [Normality of a flat algebra from a reduced special fibre](is-domain-and-is-integrally-closed-of-is.md)
+- [Adjoining an `n`-th root is surjective on spectra](comap-surjective-x-pow-sub-c.md)
+- [Adjoin Singleton](finite-integral-closure-adjoin-singleton.md)

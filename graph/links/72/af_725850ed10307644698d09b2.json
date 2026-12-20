@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/pac-bayes-kl-and-catoni-bounds/gibbs-posterior-oracle-inequality.md"}], "id": "af_725850ed10307644698d09b2", "object": [{"location": {"declaration": "MathlibExt.Probability.PACBayes.gibbsPosterior_oracle_inequalities"}}]}

@@ -13,3 +13,6 @@ Davenport and weighted Davenport constants, zero-sum subsequences and cross numb
 - [Zero subset sums in cyclic groups](zero-subset-sums-in-cyclic-groups/README.md)
 - [Zero-sum subsequences of small cross number](zero-sum-subsequences-of-small-cross-number/README.md)
 - [The Erdős–Moser distinct-subset-sum bound](erdos-moser-distinct-subset-sum-bound.md)
+- [Subset-sum completeness of random subsets of abelian groups (Erdős Problem 543)](erdos-problem543/README.md)
+- [Even Zero Sum Subset ZMod Two](exists-even-card-sum-eq-zero-zmod-two.md)
+- [Valid Ordering](exists-valid-ordering.md)

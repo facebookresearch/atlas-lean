@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/eventually-ratio-bounds.md"}], "id": "af_cf58fb2e0c633397c93688e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.FloorRescaling.eventually_ratio_bounds"}}]}

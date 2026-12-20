@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/is-stopping-level.md"}], "id": "af_d17719b56320c2a8e3c00097", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal.IsStoppingLevel"}}]}

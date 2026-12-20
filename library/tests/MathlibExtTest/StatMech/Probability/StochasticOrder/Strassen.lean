@@ -39,7 +39,7 @@ theorem monotoneCoupling_dirac (E : Type*) [Finite E] :
   fst_eq := by rw [Measure.fst, Measure.map_dirac' measurable_fst]
   snd_eq := by rw [Measure.snd, Measure.map_dirac' measurable_snd]
   supported := by
-    rw [Measure.dirac_apply' _ measurableSet_orderSet.compl]
+    rw [Measure.dirac_apply' _ (DiscreteMeasurableSpace.forall_measurableSet _)]
     exact Set.indicator_of_notMem
       (show ((⊥, ⊤) : ConfigSpace E × ConfigSpace E) ∉ (orderSet E)ᶜ from
         fun h => h (show (⊥ : ConfigSpace E) ≤ ⊤ from bot_le)) _

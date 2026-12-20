@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/diag-not-mem-code-time.md"}], "id": "af_1085ff203a51f3fb24706862", "object": [{"location": {"declaration": "Cslib.Turing.Universal.diag_not_mem_codeTime"}}]}

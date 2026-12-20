@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/sequence-and-structure-models/is-stochastic.md"}], "id": "af_7768d4ca30828c581fa10ade", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HMMSegmentDuration.IsStochastic"}}]}
