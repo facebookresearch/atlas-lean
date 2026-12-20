@@ -17,3 +17,4 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Gaussian sampling model for phase retrieval](gaussian-phase-retrieval-sampling.md)
 - [Intensity-weighted moment of a complex Gaussian vector](complex-gaussian-weighted-moment.md)
 - [Leading eigenvector overlap from a diagonal comparison](spectral-overlap-from-diagonal-error.md)
+- [One derivative probe for polynomial modulus partners](one-derivative-probe-for-polynomial-modulus-partners.md)
