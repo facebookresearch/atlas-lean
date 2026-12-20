@@ -19,9 +19,9 @@ no unit-removal algorithm is formalized here. -/
 @[expose] public section
 namespace ChainCensus
 
-/-- **Derive one terminal from a variable in the numbered chain.**
-Variable $i$ directly emits its own terminal $i$. It may instead pass control to $i+1$
-when that variable exists, consuming no terminal. There are no other productions.
+/-- **Reachability on the numbered chain $0,\ldots,n-1$.**
+`Derives n i j` holds when $j=i<n$, or when $i+1<n$ and `Derives n (i+1) j`. Read as a chain of
+variables, $i$ emits its own terminal $i$ or passes control to $i+1$; no grammar is formalized.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.9, step 5 (unit productions), pp. 17–18,
@@ -29,7 +29,7 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 acyclic family for studying the rule-copying phase. -/
 inductive Derives (n : Nat) : Nat → Nat → Prop
   | emit {i} (hi : i<n) : Derives n i i
-  | pass {i j} : Derives n (i+1) j → Derives n i j
+  | pass {i j} (hi : i+1<n) : Derives n (i+1) j → Derives n i j
 
 /-- **The list of $k$ consecutive numbers starting at $i$.**
 `consecutive i k` is $[i,i+1,\ldots,i+k-1]$, built by putting $i$ in front of the list for
@@ -67,13 +67,13 @@ theorem consecutive_census (n : Nat) :
     | succ k ih => simp [consecutive,ih]; omega
   have path (i j : Nat) : Derives n i j ↔ i ≤ j ∧ j<n := by
     constructor
-    · intro h; induction h with | emit => omega | pass _ ih => omega
+    · intro h; induction h with | emit => omega | pass _ _ ih => omega
     · rintro ⟨le,lt⟩
       have walk (a d : Nat) (bound : a+d<n) : Derives n a (a+d) := by
         induction d generalizing a with
         | zero => exact .emit bound
         | succ d ih =>
-          apply Derives.pass
+          refine Derives.pass (by omega) ?_
           simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using ih (a+1) (by omega)
       have eq : i+(j-i)=j := by omega
       simpa [eq] using walk i (j-i) (by omega)
