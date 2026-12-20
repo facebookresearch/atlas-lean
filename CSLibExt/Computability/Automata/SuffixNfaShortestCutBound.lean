@@ -30,7 +30,8 @@ def ten : NFA Bool (Fin 3) :=
   ⟨fun p a => {q | (p=0 ∧ q=0) ∨ (p=0 ∧ a=true ∧ q=1) ∨ (p=1 ∧ a=false ∧ q=2)},{0},{2}⟩
 
 /-- **All cuts of a shortest accepted word need distinct states.**
-For any ordinary NFA with finitely many states, take an accepted word of minimum length.
+For any NFA without ε-transitions, with any finite type of states and any sets of start and
+accept states, take an accepted word of minimum length.
 For each cut choose a state reachable on the prefix from which the suffix can reach an
 accepting state. If two cuts shared that state one could skip the intervening letters and
 accept a shorter word. Thus the number of states exceeds the minimum accepted length.
@@ -69,8 +70,9 @@ theorem lower {A S : Type*} [Fintype S] (M : NFA A S) (w : List A) (accept : w �
 
 /-- **The suffix-ten language is accepted by the given NFA and cannot use fewer states.**
 Over the binary alphabet, the machine accepts precisely words ending with true then false.
-Its shortest accepted word has length two. Therefore every equivalent finite NFA needs
-at least three states, and the construction attains that bound.
+Its shortest accepted word has length two. Therefore every NFA without ε-transitions, with
+any finite type of states and any sets of start and accept states, that accepts the same
+language has at least three states, and the construction attains that bound.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 2, Exercise 2.2(1), p. 82; Exercise 2.24, p. 88; proof of Theorem 2.9.1, pp. 69–70,
