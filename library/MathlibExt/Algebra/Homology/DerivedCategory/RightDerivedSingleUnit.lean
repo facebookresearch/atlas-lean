@@ -984,7 +984,7 @@ private theorem singleHomologyIso_hom_app_cochain (M : D) :
       (DerivedCategory.homologyFunctorFactors D 0).hom.app
           ((CochainComplex.singleFunctor D 0).obj M) ≫
         (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom := by
-  simp only [singleHomologyIso, DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso,
+  simp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso,
     DerivedCategory.singleFunctorCompHomologyFunctorIso, Iso.trans_hom,
     NatTrans.comp_app, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
     whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,

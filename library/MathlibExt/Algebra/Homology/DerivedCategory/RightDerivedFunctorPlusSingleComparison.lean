@@ -28,6 +28,7 @@ public import Mathlib.CategoryTheory.Abelian.Injective.Extend
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import MathlibExt.Algebra.Homology.Embedding.MapExtendHomotopy
 public import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
+public import MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison
 
 /-!
 # Injective resolutions and singleton derived units
@@ -37,6 +38,8 @@ degree zero is computed by its chosen injective resolution, extended from
 natural to integer degrees. The comparison and the map
 `F ⟶ single n ⋙ R⁺F ⋙ Hⁿ` use the same resolution, the derived unit
 and the support-degree cohomology identification.
+The cohomological comparison is also described in `RightDerivedCohomology.lean`
+at its degree-zero comparison.
 
 ## References
 
@@ -57,20 +60,9 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
 
 /-- The descent of a morphism to the chosen injective resolutions, packaged as a morphism of
 injective resolutions. -/
-noncomputable def descHom {X Y : C} (f : X ⟶ Y) :
-    InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f where
-  hom := InjectiveResolution.desc f _ _
-  ι_f_zero_comp_hom_f_zero := by
-    have h := congrArg
-      (fun a : (CochainComplex.single₀ C).obj X ⟶ (injectiveResolution Y).cocomplex => a.f 0)
-      (InjectiveResolution.desc_commutes f (injectiveResolution Y) (injectiveResolution X))
-    have hl : ((injectiveResolution X).ι ≫
-        InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 =
-      (injectiveResolution X).ι.f 0 ≫
-        (InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 := rfl
-    have hr : ((CochainComplex.single₀ C).map f ≫ (injectiveResolution Y).ι).f 0 =
-        ((CochainComplex.single₀ C).map f).f 0 ≫ (injectiveResolution Y).ι.f 0 := rfl
-    exact hl.symm.trans (h.trans hr)
+noncomputable abbrev descHom {X Y : C} (f : X ⟶ Y) :
+    InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f :=
+  InjectiveResolution.descHom f (injectiveResolution X) (injectiveResolution Y)
 
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
@@ -85,9 +77,12 @@ lemma resH_obj (X : C) : resH.obj X =
 noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH where
   app X := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι'
   naturality {X Y} f :=
-    have h : (injectiveResolution X).ι' ≫ (descHom f).hom' =
+    have h : (injectiveResolution X).ι' ≫
+        (InjectiveResolution.descHom f (injectiveResolution X)
+          (injectiveResolution Y)).hom' =
         (CochainComplex.singleFunctor C 0).map f ≫ (injectiveResolution Y).ι' :=
-      InjectiveResolution.Hom.ι'_comp_hom' (descHom f)
+      InjectiveResolution.Hom.ι'_comp_hom'
+        (InjectiveResolution.descHom f (injectiveResolution X) (injectiveResolution Y))
     ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _).symm.trans
       ((congrArg (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map h.symm).trans
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _))
@@ -173,10 +168,10 @@ noncomputable def resDerivedIso :
   asIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith)
 
 /-- `F.mapHomotopyCategoryPlus` is induced by `F.mapHomotopyCategory`. -/
-noncomputable def mapPlusCompιIso :
+noncomputable abbrev mapPlusCompιIso :
     F.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι D ≅
       HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) :=
-  Iso.refl _
+  F.mapHomotopyCategoryPlusCompι
 
 /-- **The `ℤ`-indexed right derived functor on an injective resolution.** `R ⁿ F` is the
 degree-`n` homology of `F` applied to the extended chosen injective resolution. -/
@@ -271,7 +266,7 @@ def mapSingleQhIso (n : ℤ) :
     isoWhiskerLeft F (singleQhIso (C := D) n).symm
 
 /-- The cohomology of a singleton in its support degree is its coefficient object. -/
-def singleHomologyIso (n : ℤ) :
+abbrev singleHomologyIso (n : ℤ) :
     DerivedCategory.Plus.singleFunctor D n ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       𝟭 D :=
   DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n

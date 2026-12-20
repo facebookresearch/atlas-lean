@@ -62,7 +62,7 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
 
 /-- The natural map `F ⟶ single n ⋙ R⁺F ⋙ Hⁿ` obtained from the derived unit
 on an object concentrated in degree `n` and the support-degree cohomology identification. -/
-def rightDerivedFunctorPlusSingleUnit (n : ℤ) :
+abbrev rightDerivedFunctorPlusSingleUnit (n : ℤ) :
     F ⟶ DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D n :=
   RightDerivedFunctorPlusSingle.singleUnit F n
@@ -85,7 +85,7 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
       infer_instance
     have hunit : IsIso (F.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.singleFunctor C 0).obj I)) := by infer_instance
-    dsimp only [η, rightDerivedFunctorPlusSingleUnit, RightDerivedFunctorPlusSingle.singleUnit,
+    dsimp only [η, RightDerivedFunctorPlusSingle.singleUnit,
       NatTrans.comp_app,
       whiskerLeft_app, whiskerRight_app]
     infer_instance
