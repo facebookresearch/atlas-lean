@@ -16,6 +16,15 @@ The two saddle profiles need not be identical away from zero.
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that a $C^1$ function is constant along each integral curve of a vector field $V$ when $V\cdot\nabla u=0$, applied to the dilation field $(x,y)$ and the saddle field $(x,-y)$ (no page yet).
+- A page on polar coordinate charts $(r,\theta)\mapsto(r\cos\theta,r\sin\theta)$ on $(0,\infty)\times(\alpha,\alpha+2\pi)$ as smooth diffeomorphisms onto the plane minus a closed ray (no page yet).
+- [Inverse function theorem](../../calculus-in-normed-spaces/inverse-function-theorem.md), for the smoothness of the inverse polar charts.
+- A page stating that a function with continuous partial derivatives on an open subset of $\mathbb R^2$ is $C^1$ there (no page yet).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Section 2.1, Problem 2(a), printed p. 39, for the two equations on the punctured plane treated here. The main result is derived here.
