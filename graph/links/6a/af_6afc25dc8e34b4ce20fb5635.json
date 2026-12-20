@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/six-variable-repressilator/exists-periodic-orbit.md"}], "id": "af_6afc25dc8e34b4ce20fb5635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RepressilatorSixVar.exists_periodicOrbit"}}]}

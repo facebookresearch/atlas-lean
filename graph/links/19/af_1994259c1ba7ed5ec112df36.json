@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/enriched-adjunction-hom/forward-inverse.md"}], "id": "af_1994259c1ba7ed5ec112df36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedAdjunctionHom.forward_inverse"}}]}

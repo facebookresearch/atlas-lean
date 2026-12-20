@@ -29,17 +29,17 @@ Every inner term has the Cauchy form $\sum_{j=1}^N \frac{u_j v_j}{g(z) - \lambda
 
 The source's claims beyond the statement above.
 
-Gu, Goel and Ré, ICLR 2022, Appendix C, Lemma C.3:
+Gu, Goel and Ré, ICLR 2022, Appendix C, Lemma C.3: for a diagonal plus low-rank representation $A = \Lambda - P Q^*$ and every root of unity $z \in \Omega$, the truncated generating function is
 
-> Let $A = \Lambda - P Q^*$ be a diagonal plus low-rank representation. Then for any root of unity $z \in \Omega$, the truncated generating function satisfies
->
-> $$
-> \hat{K}(z) = \frac{2}{1 + z}\left[\tilde{C}^* R(z) B - \tilde{C}^* R(z) P \left(1 + Q^* R(z) P\right)^{-1} Q^* R(z) B\right]
-> $$
->
-> $$
-> \tilde{C} = (I - \overline{A}^L)^* C, \qquad R(z; \Lambda) = \left(\frac{2}{\Delta}\frac{1 - z}{1 + z} - \Lambda\right)^{-1}.
-> $$
+$$
+\hat{K}(z) = \frac{2}{1 + z}\left[\tilde{C}^* R(z) B - \tilde{C}^* R(z) P \left(1 + Q^* R(z) P\right)^{-1} Q^* R(z) B\right]
+$$
+
+where
+
+$$
+\tilde{C} = (I - \overline{A}^L)^* C, \qquad R(z; \Lambda) = \left(\frac{2}{\Delta}\frac{1 - z}{1 + z} - \Lambda\right)^{-1}.
+$$
 
 ## Sources
 

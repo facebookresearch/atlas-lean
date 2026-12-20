@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/awgn-capacity-neg-power-ne.md"}], "id": "af_4c6f4f2381378a0c2b90ee7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.awgnCapacity_neg_power_ne"}}]}

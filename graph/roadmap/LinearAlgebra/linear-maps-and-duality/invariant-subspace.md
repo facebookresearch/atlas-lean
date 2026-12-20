@@ -1,15 +1,13 @@
-# T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W
+# Invariant subspace of a linear operator
 
-Let $V$ be a vector space over a field $F$ and let $T \colon V \to V$ be a linear operator. A subspace $W$ of $V$ is *$T$-invariant* if $T(x) \in W$ for every $x \in W$, that is, $T(W) \subseteq W$. For a $T$-invariant subspace $W$, the *restriction* of $T$ to $W$ is the map $T_W \colon W \to W$ given by $T_W(x) = T(x)$, which is a linear operator on $W$.
+Let $V$ be a vector space over a field $F$ and let $T \colon V \to V$ be a linear operator.
+The *$T$-invariant subspaces* of $V$ are the subspaces $W$ such that $T(W) \subseteq W$,
+or equivalently $T(x) \in W$ for every $x \in W$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Linear subspace of a vector space; Vector space over a field.
-
-## Depends on
-
-- [Linear map](../../Algebra/modules/linear-map.md)
+For the operator on $W$ itself, see [Restriction to an invariant subspace](restriction-to-an-invariant-subspace.md).
 
 ## Sources
 
-- Stephen H. Friedberg, Arnold J. Insel and Lawrence E. Spence, Linear Algebra, 4th edition, Prentice Hall, 2003.
+- The mathlib Community, *mathlib4* v4.36.0, [Module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Defs.lean#L54-L59) and [Subspace](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Submodule/Basic.lean#L178-L180). The latter identifies subspaces with submodules over a division ring, here the field $F$.
+- The mathlib Community, *mathlib4* v4.36.0, [Module.End.invtSubmodule and its membership criteria](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Submodule/Invariant.lean#L27-L58): invariance expressed by image inclusion or by the condition on each vector.
+- Stephen H. Friedberg, Arnold J. Insel and Lawrence E. Spence, *Linear Algebra*, 4th edition, Prentice Hall, 2003 (not read; unverified).

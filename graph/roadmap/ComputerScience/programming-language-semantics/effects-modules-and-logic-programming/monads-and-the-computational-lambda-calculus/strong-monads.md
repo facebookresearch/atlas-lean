@@ -10,7 +10,7 @@ $t_{A,B} : A \times TB \to T(A \times B)$, the *tensorial strength*, such that
 
 ## Remarks
 
-The source's claims beyond the statement above. Moggi, Remark 3.1 (the interpretation of `let` in context): “$g$ can be defined as $\langle\mathrm{id}_c,g_1\rangle;t_{c,c_1};g_2^*$.” Moggi, Example 3.5: “We go through the monads given in Example 1.4 and show that they have a tensorial strength.”
+The source's claims beyond the statement above. Moggi, Remark 3.1 (the interpretation of `let` in context), defines $g$ as $\langle\mathrm{id}_c,g_1\rangle;t_{c,c_1};g_2^*$. In Example 3.5 he goes back over the monads of Example 1.4 and shows that each has a tensorial strength.
 
 ## Sources
 

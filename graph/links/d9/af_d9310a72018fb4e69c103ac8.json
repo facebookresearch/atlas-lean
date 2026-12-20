@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/log-kernel-smooth.md"}], "id": "af_d9310a72018fb4e69c103ac8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.logKernelSmooth"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/l1-linear-values.md"}], "id": "af_694b5c6194c3fbe2edbbfb36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.l1LinearValues"}}]}

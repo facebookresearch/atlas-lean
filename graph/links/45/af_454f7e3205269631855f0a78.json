@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/canonical-loop-word-normalization-using-both-pre/normalize-word.md"}], "id": "af_454f7e3205269631855f0a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.normalizeWord"}}]}

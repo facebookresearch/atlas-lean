@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-potentials.md"}], "id": "af_6696c8b70c5ea820c53d0d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCMotorEnergyBridge.motorPotentials"}}]}

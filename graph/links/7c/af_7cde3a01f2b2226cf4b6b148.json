@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/matrix-form-eq-form.md"}], "id": "af_7cde3a01f2b2226cf4b6b148", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.matrixForm_eq_form"}}]}

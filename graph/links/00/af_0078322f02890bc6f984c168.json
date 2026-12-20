@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/nat-card-quotient-map-of-sup-eq-top.md"}], "id": "af_0078322f02890bc6f984c168", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.natCard_quotient_map_of_sup_eq_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-adj-of-mem-of-not-mem.md"}], "id": "af_d31488630d865f8b29972397", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Preconnected.exists_adj_of_mem_of_notMem"}}]}

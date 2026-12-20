@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/matrix-cover/matrix-cover-instance.md"}], "id": "af_63dceba6593e1b5470ec1786", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MatrixCover.MatrixCoverInstance"}}]}

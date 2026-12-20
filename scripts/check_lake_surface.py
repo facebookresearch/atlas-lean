@@ -242,7 +242,7 @@ def main() -> None:
             "MathlibExt, MathlibExtTest, PhyslibExt, PhyslibExtTest, Domains, DomainsTest, and WantedExt"
         )
 
-    allowed_library_keys = {"name", "globs", "leanOptions"}
+    allowed_library_keys = {"name", "srcDir", "globs", "leanOptions"}
     for library in libraries:
         name = library["name"]
         extra_keys = sorted(library.keys() - allowed_library_keys)
@@ -250,6 +250,10 @@ def main() -> None:
             fail(f"{name} has unapproved build fields: {', '.join(extra_keys)}")
         if library.get("globs") != expected_globs[name]:
             fail(f"{name} must use only its matching source glob")
+        # The libraries' sources are under library/, the test libraries' under library/tests/.
+        src_dir = "library/tests" if name.endswith("Test") else "library"
+        if library.get("srcDir") != src_dir:
+            fail(f"{name} must keep its sources in {src_dir}/{name} (srcDir = \"{src_dir}\")")
 
     check_manifest()
     print("ok [build surface]: the root Lake build graph is the approved one.")

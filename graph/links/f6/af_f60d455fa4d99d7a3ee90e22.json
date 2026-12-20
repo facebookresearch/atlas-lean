@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/geometric-pdcrystalline-tests/pdbase.md"}], "id": "af_f60d455fa4d99d7a3ee90e22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricPDCrystallineTests.PDBase"}}]}

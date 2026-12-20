@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/locate-eq.md"}], "id": "af_5c2e75e2933951c17b7c1f7f", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.locate_eq"}}]}

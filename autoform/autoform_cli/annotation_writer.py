@@ -23,7 +23,7 @@ from urllib.parse import quote
 
 from ._fs import atomic_write
 from .annotations import _SUFFIXES, LINKS_DIR, MATHLIB, NAMESPACE, SETTINGS
-from .graph import _FACT_KEYS, GraphValidationError, Node, _parse_frontmatter
+from .graph import _FACT_KEYS, GraphValidationError, _parse_frontmatter
 from .lean import declaration_names
 from .status import DEFINITION_DECLARATIONS, declaration_command
 
@@ -502,40 +502,6 @@ def _is_fact(line: str) -> bool:
     return not line.strip().startswith("#") and _key(line) in FACT_KEYS
 
 
-def node_facts(node: Node) -> dict[str, str]:
-    """The frontmatter keys a loaded *node* holds, as text. Its ``area`` may come from ``atlas.json``, which assigns
-    one to an article that records none, so what the article's own annotations say is ``read_links``' ``facts``."""
-
-    facts = {
-        key: value
-        for key in (
-            "lean",
-            "declaration",
-            "catalog",
-            "mathlib_declaration",
-            "mathlib_file",
-            "article_id",
-            "origin",
-            "discussion",
-            "review_approved",
-            "area",
-            "navigation",
-        )
-        if (value := getattr(node, key)) is not None
-    }
-    if node.statement_formalized:
-        facts["statement"] = "formalized"
-    elif node.statement_retracted:
-        facts["statement"] = "retracted"
-    if node.proof_formalized:
-        facts["proof"] = "formalized"
-    if node.mathlib:
-        facts["mathlib"] = "true"
-    if node.not_ready:
-        facts["not_ready"] = "true"
-    return facts
-
-
 def canon(facts: Mapping[str, str]) -> dict[str, object]:
     """*facts* as the round trip compares them. The accepted differences: ``proof: formalized`` on a definition,
     which no annotation records and status never needed; ``lean:`` and ``mathlib_declaration`` as their names, so
@@ -595,7 +561,6 @@ __all__ = [
     "encode",
     "fact_keys",
     "frontmatter_facts",
-    "node_facts",
     "strip_facts",
     "undo",
     "write",

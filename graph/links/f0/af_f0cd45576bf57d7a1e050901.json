@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/serre-lifting/is-serre-fibration-proj.md"}], "id": "af_f0cd45576bf57d7a1e050901", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiberBundle.isSerreFibration_proj"}}]}

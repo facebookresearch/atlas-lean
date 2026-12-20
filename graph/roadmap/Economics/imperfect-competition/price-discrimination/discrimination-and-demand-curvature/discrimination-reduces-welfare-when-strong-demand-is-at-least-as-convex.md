@@ -46,7 +46,7 @@ $W(0)$ is welfare at $(\bar p, \bar p)$ and $W(r^*)$ welfare at $(p_w^*, p_s^*)$
 - [The uniform price lies between the discriminatory prices](uniform-price-between-discriminatory-prices.md)
 - [Curvature of inverse demand in third-degree discrimination](curvature-of-inverse-demand.md)
 - [Marginal welfare effect and the welfare-to-curvature ratios](welfare-effect-and-the-ratio-difference.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

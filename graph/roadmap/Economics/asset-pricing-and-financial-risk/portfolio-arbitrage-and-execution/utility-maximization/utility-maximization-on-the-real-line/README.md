@@ -11,6 +11,7 @@ Utilities defined on the whole line (exponential utility, shortfall criteria) al
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
 - [Asymptotic elasticity of a utility function at minus infinity](asymptotic-elasticity-at-minus-infinity.md)
 - [Without no-arbitrage there is no optimal strategy of finite value](without-no-arbitrage-there-is-no-optimal-strategy.md)
+- [Conditional-support affine hulls are vector subspaces under no-arbitrage](conditional-support-affine-hulls-are-vector-subspaces-under-no-arbitrage.md)
 - [Quantitative no-arbitrage in discrete time](quantitative-no-arbitrage-in-discrete-time.md)
 - [Two-sided growth bounds from asymptotic elasticity at infinity](two-sided-growth-bounds-from-asymptotic-elasticity.md)
 - [Local Lipschitz bound for concave functions](local-lipschitz-bound-for-concave-functions.md)

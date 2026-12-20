@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/supports-nested-imag-of-supports-pairs.md"}], "id": "af_54eece3536c9393b1c2950db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.supports_nestedImag_of_supports_pairs"}}]}

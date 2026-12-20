@@ -6,8 +6,8 @@ If $a<b$, take $x_j\in S_b$ and $y_j\in S_a$ both converging to $y\in S_a$. When
 
 ## Depends on
 
-- [Real Grassmannian](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structure-on-grassmannians/real-grassmannian.md)
-- [Graph Chart Homeomorph](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structure-on-grassmannians/graph-chart-homeomorph.md)
+- [Real Grassmannian](../../../../../Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/real-grassmannian.md)
+- [Graph Chart Homeomorph](../../../../../Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/graph-chart-homeomorph.md)
 
 ## Sources
 

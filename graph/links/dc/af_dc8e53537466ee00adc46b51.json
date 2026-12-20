@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/interaction-scoring-from-affinity-purification/cell-has-law.md"}], "id": "af_dc8e53537466ee00adc46b51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CopurificationSampling.cell_hasLaw"}}]}
