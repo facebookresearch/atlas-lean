@@ -6,3 +6,4 @@
 - [Wright–Fisher martingale-problem solutions under the usual augmentation](wf-martingale-problem-solutions-under-the-usual.md)
 - [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](doob-l2-maximal-inequality-right-continuous.md)
+- [Structure theorems for continuous-time martingales](continuous-martingale-structure-theorems/README.md)
