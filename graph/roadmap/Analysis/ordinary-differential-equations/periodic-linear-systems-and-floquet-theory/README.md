@@ -10,6 +10,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
+- [Splitting of the lowest antiperiodic level in a weak periodic potential](splitting-of-a-double-antiperiodic-cell-level.md)
 - [Periodic potentials from a double eigenspace density](periodic-potentials-from-a-double-eigenspace-density.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
@@ -17,5 +18,5 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 ## Related topics
 
 - [Linear systems and fundamental matrices](../linear-systems-and-fundamental-matrices/README.md)
-- [Stability of linear systems](../stability-of-linear-systems/README.md)
+- [Stability of linear systems](../stability-and-bifurcation/stability-of-linear-systems/README.md)
 - [Bloch and Floquet band theory](../../../Physics/quantum-mechanics/electronic-models-in-solids/bloch-and-floquet-band-theory/README.md): Floquet monodromy and the discriminant for one-dimensional periodic Schrödinger operators.
