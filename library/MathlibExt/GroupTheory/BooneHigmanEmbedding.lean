@@ -197,9 +197,9 @@ private theorem mem_augmented_relators_iff {H K : Type*} [Group H] [Group K] [Is
       exact show π v ∈ N.map π from hv ▸ hamem
 
 set_option linter.dupNamespace false in
-set_option linter.unusedVariables false in
-/-- **Boone–Higman theorem (easy direction).** Let $\varphi \colon F_n \to G$ be a surjective
-homomorphism from the free group $F_n$ on $n$ generators onto a group $G$. If there are injective
+/-- **Boone–Higman theorem (easy direction).** Let $\varphi \colon F_n \to G$ be a homomorphism
+from the free group $F_n$ on $n$ generators to a group $G$ (the source takes $\varphi$ surjective;
+surjectivity is not needed for decidability of $\ker \varphi$). If there are injective
 homomorphisms $G \to H$ and $H \to K$, where $H$ is a simple group and $K$ is a finitely presented
 group, then the word problem of $G$ with respect to $\varphi$ is solvable.
 
@@ -212,7 +212,6 @@ theorem boone_higman_embedding
     (f : G →* H) (hf : Function.Injective f)
     (g : H →* K) (hg : Function.Injective g)
     {n : ℕ} (φ : FreeGroup (Fin n) →* G)
-    (hsurj : Function.Surjective φ)
     : WordProblemSolvable φ := by
   classical
   obtain ⟨m, π, hπ, S, hfin, hS⟩ := Group.IsFinitelyPresented.out (G := K)

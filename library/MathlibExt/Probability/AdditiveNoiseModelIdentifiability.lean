@@ -118,11 +118,12 @@ private lemma eq_of_eliminate {a b c p q r s t G : ℝ} (hb : b ≠ 0) (hp : p �
   linear_combination (c * p ^ 3 - 3 * b * p * q + a * r - t) * h₁ +
     (b * p ^ 2 - a * q + s) * h₂
 
-set_option linter.unusedVariables false in
 /-- **Reversible additive noise models satisfy the identifiability differential equation**
 (Peters, Mooij, Janzing and Schölkopf, *Causal discovery with continuous additive noise models*,
 JMLR 15 (2014), equation (7), Condition 19 and the proof of Theorem 20 in Appendix A.5, after
-Hoyer et al. 2009). Let `f, g, ν, ξ, ν̃, η : ℝ → ℝ` be three times continuously differentiable,
+Hoyer et al. 2009). Let `f, g, ν, ξ, ν̃ : ℝ → ℝ` be three times continuously differentiable and
+`η : ℝ → ℝ` be any function (the source takes `η` three times continuously differentiable too,
+which is not needed because `η y` is constant in `x`),
 where `ν, ξ` are the log-densities of the noise and of the cause of the model `Y = f(X) + N` and
 `ν̃, η` those of a backward model `X = g(Y) + Ñ`, and suppose both models give the same joint
 log-density, `ν(y - f(x)) + ξ(x) = ν̃(x - g(y)) + η(y)` for all `x, y`. Then at every point with
@@ -133,7 +134,7 @@ where `ν` and its derivatives are evaluated at `y - f(x)` and `ξ`, `f` and the
 at `x`. -/
 theorem identifiability_ode_of_reversible {f g ν ξ νt η : ℝ → ℝ}
     (hf : ContDiff ℝ 3 f) (hg : ContDiff ℝ 3 g) (hν : ContDiff ℝ 3 ν) (hξ : ContDiff ℝ 3 ξ)
-    (hνt : ContDiff ℝ 3 νt) (hη : ContDiff ℝ 3 η)
+    (hνt : ContDiff ℝ 3 νt)
     (hrev : ∀ x y, ν (y - f x) + ξ x = νt (x - g y) + η y) {x y : ℝ}
     (hxy : iteratedDeriv 2 ν (y - f x) * deriv f x ≠ 0) :
     iteratedDeriv 3 ξ x =

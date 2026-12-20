@@ -43,11 +43,11 @@ example (q : ℕ) (x y : ℝ) (hy : y < 1) :
   simp [Nat.floor_eq_zero.mpr hy]
 
 -- At cutoff 5/2 the two binary digit sums are both one, giving weights 1 and 1/2.
-example (x : ℝ) (hx : 0 < x) :
+example (x : ℝ) :
     trollopeDelangeFluctuation 2 (log x / log 2) +
       1 / 2 * trollopeDelangeFluctuation 2 (log (x / 2) / log 2) ≤
       (⨆ t : ℝ, |trollopeDelangeFluctuation 2 t|) * (3 / 2) := by
-  have h := digitSum_reciprocal_fluctuation_sum_le 2 (by decide) x (5 / 2) hx
+  have h := digitSum_reciprocal_fluctuation_sum_le 2 (by decide) x (5 / 2)
   have hI : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
   have h₁ : (Nat.digits 2 1).sum = 1 := by decide
   have h₂ : (Nat.digits 2 2).sum = 1 := by decide
