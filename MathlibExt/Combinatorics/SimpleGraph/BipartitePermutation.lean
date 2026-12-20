@@ -47,8 +47,9 @@ bipartition. -/
 orders on the two parts. If two edges cross in those orders, both other corners of the
 rectangle must also be edges. Isolated vertices impose no edge conditions.
 
-Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[§2.1, Theorem 2, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [§2.1,
+Theorem 2, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 @[expose] public def Strong (r : L → R → Prop) (l : L → ℕ) (q : R → ℕ) :=
     Injective l ∧ Injective q ∧ ∀ a b x y, l a < l b → q x < q y → r a y → r b x → r a x ∧ r b y
 
@@ -80,8 +81,9 @@ private lemma concord {s t : L ⊕ R → ℕ} {r : L → R → Prop} (h : Diagra
 order to the two parts. Segments of the same part do not cross, so their order on the other
 line agrees. Two crossed edges in the restricted orders force the other two intersections.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2,
+pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem strong_of_diagram {r : L → R → Prop} {s t : L ⊕ R → ℕ} (h : Diagram
     (graph r) s t) : Strong r (s ∘ Sum.inl) (s ∘ Sum.inr) := by
   refine ⟨h.1.comp Sum.inl_injective, h.1.comp Sum.inr_injective, ?_⟩
@@ -161,9 +163,9 @@ public theorem between_iff {r : L → R → Prop} [DecidableRel r] {l : L → �
 strong order never moves either extreme neighbor to the left. Ties and identical rows
 are allowed; no strict monotonicity of the extremes is asserted.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[§2.1, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency and enclosure of
-neighborhoods. -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [§2.1, pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency and enclosure of neighborhoods. -/
 public theorem bounds_mono {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} {q : R → ℕ} (s :
     Strong r l q) {a b : L} (ab : l a < l b) {i j k m : ℕ} (ha : bounds r q a =
       some (i, j)) (hb : bounds r q b = some (k, m)) : i ≤ k ∧ j ≤ m := by
@@ -308,9 +310,10 @@ private lemma cross_iff {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} 
 injective on the full vertex set, and their inversions are precisely the edges. No
 connectedness or nonempty-part hypotheses are needed.
 
-Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected case; the
-construction includes isolates and disconnected graphs. -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [§2.1,
+Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected case; the construction
+includes isolates and disconnected graphs. -/
 public theorem diagram_of_strong {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} {q : R → ℕ} (s :
     Strong r l q) : Diagram (graph r) (endpoint r l q false) (endpoint r l q true) := by
   refine ⟨number_inj (key_inj s false), number_inj (key_inj s true), ?_⟩
@@ -441,9 +444,9 @@ with specified left and right parts, a representation by segments between two pa
 lines exists iff the two parts admit a strong ordering. Isolated vertices, empty parts and
 disconnected graphs are included.
 
-Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs* (not read;
-unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2, pp.
-2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected statement. -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2,
+pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected statement. -/
 public theorem permutation_iff_strong [Finite L] [Finite R] (r : L → R → Prop) : IsPermutation
     (graph r) ↔ ∃ l : L → ℕ, ∃ q : R → ℕ, Strong r l q := by
   classical
@@ -465,8 +468,9 @@ consecutive neighborhoods. -/
 consecutive in the right order; when one neighborhood contains another, their difference
 is consecutive as well. These tests are on the full right part, including isolates.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[§2.1, Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [§2.1,
+Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 @[expose] public def OneSided (r : L → R → Prop) (q : R → ℕ) := Injective q ∧
     (∀ a, Consecutive q (r a)) ∧ ∀ a b, (∀ y, r a y → r b y) → Consecutive q (fun y => r b y ∧
       ¬r a y)
@@ -548,8 +552,9 @@ On the left, use an injective tie rank to separate rows with the same interval b
 no other compatibility assumption on the left order is needed.
 Rows with equal neighborhoods are still distinct vertices.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2,
+pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem strong_of_oneSided {r : L → R → Prop} [DecidableRel r] {q : R → ℕ} (h :
     OneSided r q) {tie : L → ℕ} (ti : Injective tie) : Strong r (rowOrder r q tie) q := by
   let b (x : L) := (bounds r q x).getD (0, 0)
@@ -579,8 +584,9 @@ omit [Fintype L] [Fintype R] in
 the right vertices with the adjacency and enclosure properties. Isolated columns can be
 moved to the front; thus the statement applies even without connectedness.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[Theorem 2(1)–(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem
+2(1)–(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem permutation_iff_oneSided [Finite L] [Finite R] (r : L → R → Prop) :
     IsPermutation (graph r) ↔ ∃ q : R → ℕ, OneSided r q := by
   classical
@@ -626,9 +632,9 @@ adjacency and enclosure properties. -/
 position below the number of right vertices to every right label. Only injective assignments
 satisfying adjacency and enclosure survive. This is exhaustive, not a linear-time recognizer.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=3); finite recognition
-specification. -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem
+2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=3); finite recognition specification. -/
 @[expose] public def certificates [DecidableEq R] (r : L → R → Prop) [DecidableRel r] : Finset
     (R → Fin (Fintype.card R)) := univ.filter (fun q => (∀ x y, q x = q y → x = y) ∧
       (∀ a, checkRange (fun i => (q i).val) (r a) = true) ∧ ∀ a b, (∀ u, r a u → r b u) →
@@ -676,8 +682,9 @@ The relabeling must preserve and reflect adjacency: it takes the specified left-
 relation to exactly the edges of the target graph. A bijection of the vertex sets alone
 does not give this equivalence.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
-[§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs*, Discrete Appl.
+Math. 18(3) (1987), 279–292 (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024), [§2.1,
+Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem labeled_iff_strong [Finite L] [Finite R] {r : L → R → Prop} {G : SimpleGraph V}
     (e : graph r ≃g G) : IsPermutation G ↔ ∃ l q, Strong r l q := by
   classical
