@@ -14,6 +14,7 @@
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
 - [Zero in the pure point spectrum of a reciprocal diagonal](zero-in-the-pure-point-spectrum-of-a-reciprocal-diagonal.md)
 - [A multiplication operator on the real line with dense rational eigenvalues](dense-rational-eigenvalues-of-a-step-multiplier.md)
+- [A gap test for norm recovery of an eigenspace projection](gap-test-for-norm-recovery-of-an-eigenprojection.md)
 - [Normal operator with trivial kernel has dense range](dense-range-of-is-star-normal-of-ker-eq.md)
 - [Resolvent disk for a closed operator](closed-operator-resolvent-disk.md)
 - [Resolvent norm lower bound by distance to the spectrum](resolvent-norm-distance-lower-bound.md)
