@@ -5,21 +5,56 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.ThreeRegimeDosing
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Topology.Order.LocalExtr
 
-/-! # Regular interior dosing arcs under Michaelis–Menten saturation -/
+/-!
+# Regular interior dosing arcs under Michaelis–Menten saturation
 
-@[expose] public section
+Take the channel objective `a w + φ w / (1 + w)` of one treatment channel, with exposure weight
+`a > 0`, switching potential `φ` and dose bound `m ≥ 0`. On an open time interval on which a dose
+minimizes its channel objective on `[0, m]` at each time and lies in `(0, m)`, the switching
+potential is negative, the dose is `-1 + √(-φ / a)`, the channel objective is stationary there
+with positive second derivative, and the dose is continuous on the interval when the switching
+potential is. `regular_interior_dosing_arcs` states this for the chemotherapy and immunotherapy
+channels together.
+-/
 
 namespace WantedExt.Biology.RegularInteriorDosingWanted
 
 open Domains.Biology.CancerGenomics.ThreeRegimeDosing
+
+-- An interior minimizer of one channel objective: the switching potential is negative, and the
+-- minimizer is the stationary point `-1 + √(-φ / a)`, where the second derivative is positive.
+private theorem interior_channel {a φ m w : ℝ} (ha : 0 < a) (hm : 0 ≤ m)
+    (hmin : IsMinOn (channelObjective a φ) (Set.Icc 0 m) w) (hw : w ∈ Set.Ioo 0 m) :
+    φ < 0 ∧ w = -1 + Real.sqrt (-φ / a) ∧ HasDerivAt (channelObjective a φ) 0 w ∧
+      0 < deriv (deriv (channelObjective a φ)) w := by
+  have hf : channelObjective a φ = fun u ↦ a * u + φ * (u / (1 + u)) := by
+    funext u
+    rw [channelObjective, mul_div_assoc]
+  rw [hf] at hmin ⊢
+  have hw' : w = Real.saturatingArgmin a φ m :=
+    (Real.isMinOn_saturating_iff ha hm (Set.Ioo_subset_Icc_self hw)).1 hmin
+  -- A minimizer strictly inside `(0, m)` rules out the two boundary regimes.
+  have h₂ : φ < -a := by
+    by_contra h
+    rw [Real.saturatingArgmin_of_neg_le (not_lt.1 h)] at hw'
+    exact hw.1.ne' hw'
+  have h₁ : -a * (1 + m) ^ 2 < φ := by
+    by_contra h
+    rw [Real.saturatingArgmin_of_le ha hm (not_lt.1 h)] at hw'
+    exact hw.2.ne hw'
+  obtain ⟨heq, -, hzero, hpos⟩ := Real.saturatingArgmin_interior ha hm h₁ h₂
+  have h1w : 1 + w ≠ 0 := by linarith [hw.1]
+  refine ⟨by linarith, hw'.trans heq, ?_, hpos w (by linarith [hw.1])⟩
+  have h0 : a + φ / (1 + w) ^ 2 = 0 := by
+    rw [← Real.deriv_saturating a φ h1w, hw']
+    exact hzero
+  have hd := Real.hasDerivAt_saturating a φ h1w
+  rwa [h0] at hd
 
 /-- Regular interior dosing arcs for chemotherapy and immunotherapy with
 Michaelis–Menten saturation. In the model of
@@ -46,7 +81,7 @@ Michaelis–Menten pharmacodynamics", Discrete and Continuous Dynamical Systems 
 arXiv:2609.11213, https://doi.org/10.48550/arXiv.2609.11213,
 Section 3 ("Implications for optimal-control structure" and "Structural contrast:
 control-affine vs. saturating pharmacodynamics"). Locators refer to the arXiv version. -/
-public theorem_wanted regular_interior_dosing_arcs
+public theorem regular_interior_dosing_arcs
     (A B uMax vMax : ℝ)
     (hA : 0 < A) (hB : 0 < B) (huMax : 0 ≤ uMax) (hvMax : 0 ≤ vMax)
     (Φu Φv uStar vStar : ℝ → ℝ)
@@ -70,6 +105,11 @@ public theorem_wanted regular_interior_dosing_arcs
       HasDerivAt (channelObjective B (Φv t)) 0 (vStar t) ∧
       0 < deriv (deriv (channelObjective B (Φv t))) (vStar t)) ∧
     ContinuousOn uStar (Set.Ioo ut1 ut2) ∧
-    ContinuousOn vStar (Set.Ioo vt1 vt2)
+    ContinuousOn vStar (Set.Ioo vt1 vt2) := by
+  have hU := fun t ht ↦ interior_channel hA huMax (hu t ht).1 (hu t ht).2
+  have hV := fun t ht ↦ interior_channel hB hvMax (hv t ht).1 (hv t ht).2
+  refine ⟨hU, hV, ?_, ?_⟩
+  · exact (continuousOn_const.add (hΦu.neg.div_const A).sqrt).congr fun t ht ↦ (hU t ht).2.1
+  · exact (continuousOn_const.add (hΦv.neg.div_const B).sqrt).congr fun t ht ↦ (hV t ht).2.1
 
 end WantedExt.Biology.RegularInteriorDosingWanted
