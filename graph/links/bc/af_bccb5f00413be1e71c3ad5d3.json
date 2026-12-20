@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-model/persistence-eq-mem-ioc-iff.md"}], "id": "af_bccb5f00413be1e71c3ad5d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsMetapopulation.persistenceEq_mem_Ioc_iff"}}]}

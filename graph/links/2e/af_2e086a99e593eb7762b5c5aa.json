@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/signature-of-a-path/tendsto-signature-series.md"}], "id": "af_2e086a99e593eb7762b5c5aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.tendsto_signatureSeries"}}]}

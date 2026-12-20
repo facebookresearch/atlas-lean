@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/murray-von-neumann-equivalent-refl.md"}], "id": "af_4065bbb4b936a53a4021be47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.murrayVonNeumannEquivalent_refl"}}]}

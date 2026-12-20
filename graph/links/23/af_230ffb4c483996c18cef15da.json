@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/soft-threshold-block-optimization/tied-block.md"}], "id": "af_230ffb4c483996c18cef15da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SoftThresholdBlock.tiedBlock"}}]}

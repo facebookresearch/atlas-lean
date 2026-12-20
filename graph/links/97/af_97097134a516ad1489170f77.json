@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/primitive-recursive-list-operations/mem-b.md"}], "id": "af_97097134a516ad1489170f77", "object": [{"location": {"declaration": "Cslib.Decidability.memB"}}]}

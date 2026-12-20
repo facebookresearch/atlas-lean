@@ -32,3 +32,7 @@
 - [Hecke Tq apply of eq one](hecke-tq-apply-of-eq-one.md)
 - [$T_1$ is the identity](hecke-t-one.md)
 - [Normalized common eigenfunctions of the $T_n$](is-normalized-common-eigenfunction.md)
+
+## Hecke algebra of the modular Jacobian
+
+- [The Hecke algebra of $J_0(N)$ and weight-two cusp forms](hecke-algebra-pairing-with-weight-two-cusp-forms.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/inverse-limits-and-mittag-leffler-sequences/even-odd-coordinates-for-the-sequential-differen/parity-product.md"}], "id": "af_34f155e648db59a3a550ddca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.parityProduct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/paired-contrast-eprocess.md"}], "id": "af_86beaea94507ea0daa4a5374", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.pairedContrastEProcess"}}]}

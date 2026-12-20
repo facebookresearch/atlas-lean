@@ -1,0 +1,28 @@
+# Small-bias spaces, hashing and pseudorandom generators
+
+Small-bias and bounded-independence distributions, small-bias and space-bounded generators, pairwise-independent hashing, generators fooling circuits and tests, and derandomization by seed enumeration.
+
+- [Space-Bounded and Small-Bias Generators](space-bounded-and-small-bias-generators/README.md)
+- [Simulating uniform choices from a range with fair coins](adaptive-range-simulation/README.md)
+- [Adding independent noise preserves fooling for translation-closed tests](convolution-fools-translates.md)
+- [Amplifying small bias by convolution](convolution-power-bias.md)
+- [A binary Vandermonde generator](exists-binary-column-generator.md)
+- [Existence of non-explicit pseudorandom generators](exists-nonexplicit-prg.md)
+- [Fooling finite classes of small circuits](finite-circuit-fooling/README.md)
+- [Advice lower bounds for black-box generators](generator-advice-lower-bound/README.md)
+- [Certifying a table of generator outputs against all short programs](generator-table-certification/README.md)
+- [The two parity classes of the inner product have exact small-bias parameters](inner-product-support-bias.md)
+- [A packed small-bias generator from two uniform field elements](packed-field-parity-generator.md)
+- [Pairwise parity bias bounds the effective support of a generator](parity-collision-support.md)
+- [Random truth tables have small bias](random-truth-table-bias/README.md)
+- [Pairwise-independent hashing from two field elements](scalar-field-hash/README.md)
+- [Majority votes over enumerated seeds](seed-enumeration-majority/README.md)
+- [Simulating randomized decisions with seeds that fool the tests](seeded-decision-simulation/README.md)
+- [A two-field short seed for testing low-order parities](short-seed-parity-tests.md)
+- [The inductive error estimate for sums of small-bias samples](small-bias-derivative-induction.md)
+- [Small parity bias does not fool inner product modulo two](small-bias-quadratic-counterexample.md)
+- [Second moments under small-bias sampling](small-bias-second-moment-error.md)
+- [Short-seed matrix verification](small-seed-matrix-product-check.md)
+- [Coverage of hash images](sparse-hash-coverage/README.md)
+- [Two small-bias samples fool quadratic phases](two-draw-quadratic-fooling.md)
+- [Seed-space lower bound for bounded independence](wise-independent-seed-space.md)

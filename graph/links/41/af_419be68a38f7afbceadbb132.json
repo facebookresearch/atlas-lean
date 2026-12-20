@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/priority-queue-specification/priority-queue-spec.md"}], "id": "af_419be68a38f7afbceadbb132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PriorityQueueSpec"}}]}

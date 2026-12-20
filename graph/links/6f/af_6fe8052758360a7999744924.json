@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/pairwise-take-while-append-cons-drop-whi.md"}], "id": "af_6fe8052758360a7999744924", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.pairwise_takeWhile_append_cons_dropWhile_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-connection-properties/is-integrable.md"}], "id": "af_7f11df87b0119d95057528eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeConnectionProperties.IsIntegrable"}}]}

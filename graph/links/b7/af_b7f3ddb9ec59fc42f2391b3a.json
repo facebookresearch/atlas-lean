@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/six-cycle-source/mass-eq.md"}], "id": "af_b7f3ddb9ec59fc42f2391b3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.SixCycle.mass_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/finite-differences-and-newton-series/abs-fwd-diff-iter-comp-le.md"}], "id": "af_3d5bd09d2cc3ab86d1ef7de2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FiniteDifferenceChainRule.abs_fwdDiff_iter_comp_le"}}]}
