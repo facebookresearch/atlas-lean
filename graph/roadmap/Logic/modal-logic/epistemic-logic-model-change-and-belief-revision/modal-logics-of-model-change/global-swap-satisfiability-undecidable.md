@@ -25,7 +25,7 @@ remember (§3, Definition 6, p. 5).
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
 - [Reverse rel](reverse-rel.md)
 - [Update valuation](update-valuation.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

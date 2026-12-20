@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/barker-sequence/is-barker-sequence.md"}], "id": "af_ec468de889b13f5f7c229ddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BarkerSequenceWanted.IsBarkerSequence"}}]}

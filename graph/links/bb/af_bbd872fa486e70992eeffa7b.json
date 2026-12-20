@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/constant-source-cocone.md"}], "id": "af_bbd872fa486e70992eeffa7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.constantSourceCocone"}}]}

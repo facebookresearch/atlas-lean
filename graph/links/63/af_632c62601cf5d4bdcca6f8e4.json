@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/sufficient-contig-breaking-sets/fragment.md"}], "id": "af_632c62601cf5d4bdcca6f8e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.ContigBreaking.Fragment"}}]}

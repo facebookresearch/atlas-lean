@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/marking-paging-algorithms/mark-event.md"}], "id": "af_f7a6d9ccc3cb828e90082451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MarkingPaging.markEvent"}}]}

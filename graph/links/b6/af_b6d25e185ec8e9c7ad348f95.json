@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/sequencing-with-costs-and-set-up-times/compiler.md"}], "id": "af_b6d25e185ec8e9c7ad348f95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimes.compiler"}}]}

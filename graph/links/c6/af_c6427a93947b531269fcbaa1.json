@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/colimits-after-adjoining-the-fixed-source-to-car/supported-under-identity.md"}], "id": "af_c6427a93947b531269fcbaa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.supportedUnderIdentity"}}]}

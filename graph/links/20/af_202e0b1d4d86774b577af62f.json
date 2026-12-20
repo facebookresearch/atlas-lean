@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subcomplex-attachment-compat/exists-is-pushout-of-lt-with-witness.md"}], "id": "af_202e0b1d4d86774b577af62f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.boundary.exists_isPushout_of_lt_with_witness"}}]}

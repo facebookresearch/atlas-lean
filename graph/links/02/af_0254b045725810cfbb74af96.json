@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/min-mem.md"}], "id": "af_0254b045725810cfbb74af96", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.min?_mem"}}]}

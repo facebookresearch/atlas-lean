@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/counterflow-effectiveness-bounds.md"}], "id": "af_c688bd19ed1b9d66e53648dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.counterflowEffectiveness_bounds"}}]}

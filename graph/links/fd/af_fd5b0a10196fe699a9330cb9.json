@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/of-prob-mem-row-stochastic.md"}], "id": "af_fd5b0a10196fe699a9330cb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.of_prob_mem_rowStochastic"}}]}

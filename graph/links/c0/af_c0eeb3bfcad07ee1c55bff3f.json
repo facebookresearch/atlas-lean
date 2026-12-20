@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/mem-of-generator-iff-mem-span-rows.md"}], "id": "af_c0eeb3bfcad07ee1c55bff3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.mem_ofGenerator_iff_mem_span_rows"}}]}

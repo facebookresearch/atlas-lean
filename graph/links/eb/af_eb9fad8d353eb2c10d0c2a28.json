@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/exists-smaller-norm-coefficient.md"}], "id": "af_eb9fad8d353eb2c10d0c2a28", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Int.exists_smaller_norm_coefficient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-kernels-on-complex-domains/kernel-convention.md"}], "id": "af_322b593067daa6a6c6828fa5", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "RKHS.kernel", "relation": "variant"}]}}}
