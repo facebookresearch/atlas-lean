@@ -17,11 +17,17 @@ open Finset
 open scoped BigOperators
 
 /-- **The accumulated prediction error of a reveal order charges each label until completion.**
-For a list of coordinate masks, sum the errors of their uniform coordinate projections.
-Each squared Walsh coefficient is multiplied by the number of masks not containing its
-label. In particular, exchanging which of two new coordinates is revealed first changes
-the two-step cost by the difference of their newly recoverable energies. An optimal
-continuation is obtained by minimizing the next-stage value over remaining coordinates.
+For $f$ on the Boolean cube $\{0,1\}^n$ with Walsh coefficients $c_S$, let $P_B f$ keep the Walsh
+terms with labels $S \subseteq B$, let $\mathrm{err}(B)$ be the uniform mean of $(f - P_B f)^2$, and
+let $E(B,i)$ be the sum of $c_S^2$ over labels $S \ni i$ with $S \setminus \{i\} \subseteq B$. Then:
+for any masks $u_1, \dots, u_m$,
+$\sum_t \mathrm{err}(u_t) = \sum_S \#\{t : S \not\subseteq u_t\}\, c_S^2$;
+for $i \notin B$, $\mathrm{err}(B) - \mathrm{err}(B \cup \{i\}) = E(B,i)$; and for $i, j \notin B$,
+the two-step cost of adding $i$ then $j$ to $B$, summing the error after each insertion, minus that
+of adding $j$ then $i$, is $E(B,j) - E(B,i)$. For schedules, start from mask $B$ and
+order each element of $R$ once, paying the current error before each insertion (so the empty
+schedule costs $0$). For nonempty $R$, some $i \in R$ attains the optimum: the optimal cost from $B$
+on $R$ is $\mathrm{err}(B)$ plus the optimal cost from $B \cup \{i\}$ on $R \setminus \{i\}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.17, p. 237, asks for the martingale differences under
