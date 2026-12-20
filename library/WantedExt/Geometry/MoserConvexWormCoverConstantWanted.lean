@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
 public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
+public import MathlibExt.Geometry.MoserWormCover.WetzelSector
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantLowerBoundKhandhawitSriswasdi2009Holds
 
@@ -178,19 +179,6 @@ adaptation.
 -/
 def nonconvexStrictPositivity : Prop := 0 < nonconvexWormCoverConstant
 
-/-- **Wetzel's sector covering claim.** The proposition that the closed circular sector $S$ of
-radius $1$ and angle $30^\circ$ with apex $0$ and symmetric about the positive real axis, that is,
-the set of complex numbers $z$ with $|z| \le 1$, $\operatorname{Re} z \ge 0$ and
-$|\operatorname{Im} z| \le \tan(\pi/12)\operatorname{Re} z$, covers every unit arc: for every
-continuous curve $\gamma : [0,1] \to \mathbb{C}$ of length (total variation) exactly $1$ there are
-an angle $\theta \in \mathbb{R}$ and a point $c \in \mathbb{C}$ such that
-$e^{i\theta}\gamma(t) + c \in S$ for all $t \in [0,1]$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def wetzelSectorCovers : Prop := CoversEveryUnitArc wetzelSector
-
 /-- **A Norwood–Poole cover bounds the nonconvex worm cover constant.** Call a nonempty set
 $\Omega \subseteq \mathbb{C}$ a universal cover if every continuous curve
 $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
@@ -336,16 +324,5 @@ nonconvex worm cover constant is strictly positive.
 Source: Optimization Problems, constant 13a, closed claim `nonconvexStrictPositivity`.
 -/
 theorem_wanted nonconvexStrictPositivity_holds : nonconvexStrictPositivity
-
-/-- **Wetzel's sector covers every unit arc.** Let $S$ be the closed circular sector of radius $1$
-and angle $30^\circ$ with apex $0$ and symmetric about the positive real axis, that is, the set of
-complex numbers $z$ with $|z| \le 1$, $\operatorname{Re} z \ge 0$ and
-$|\operatorname{Im} z| \le \tan(\pi/12)\operatorname{Re} z$. Then for every continuous curve
-$\gamma : [0,1] \to \mathbb{C}$ of length (total variation) exactly $1$ there are an angle
-$\theta \in \mathbb{R}$ and a point $c \in \mathbb{C}$ such that $e^{i\theta}\gamma(t) + c \in S$
-for all $t \in [0,1]$.
-
-Source: Optimization Problems, constant 13a, closed claim `wetzelSectorCovers`. -/
-theorem_wanted wetzelSectorCovers_holds : wetzelSectorCovers
 
 end MoserConvexWormCoverConstant
