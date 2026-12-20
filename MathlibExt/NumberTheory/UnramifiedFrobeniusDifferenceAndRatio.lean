@@ -16,8 +16,10 @@ import Mathlib.Tactic
 /-!
 # Frobenius difference and ratio on the completed unramified coefficient ring
 
-In equal characteristic the two valuation rings are $k[[T]]$ and $\bar k[[T]]$.
-Arithmetic Frobenius raises coefficients to $q=|k|$ and leaves the parameter fixed.
+We work with $k[[T]]$ and $\bar k[[T]]$, where $k$ is a finite field with $q=|k|$ elements.
+Arithmetic Frobenius raises coefficients to the power $q$ and leaves the parameter fixed.
+We do not identify $\bar k[[T]]$ with the valuation ring of a completed maximal unramified
+extension.
 The additive equation separates by coefficients. For the unit equation the constant
 term is a nonzero root of a power equation; each subsequent coefficient solves a
 monic polynomial determined by the preceding coefficients.
@@ -71,8 +73,10 @@ the embedded series and the embedded units over $k$.
 
 Source: Andrew V. Sutherland, MIT 18.786 *Number Theory II*, Spring 2018, Lecture 33,
 Lemma 33.8, pp. 6–7, <https://math.mit.edu/classes/18.786/2018/LectureNotes33.pdf>.
-This is the equal-characteristic power-series model for the completed maximal unramified
-extension of $k((T))$. The coefficient recursion is derived here. -/
+Lemma 33.8 states these exact sequences for the valuation ring of the completed maximal
+unramified extension of a nonarchimedean local field. This declaration states them for
+$\bar k[[T]]$, with Frobenius acting on coefficients; it does not identify $\bar k[[T]]$
+with that valuation ring. The coefficient recursion is derived here. -/
 public theorem unramified_frobenius_difference_and_ratio (k : Type*) [Field k] [Fintype k] :
     let E := AlgebraicClosure k
     let j := PowerSeries.map (algebraMap k E)
