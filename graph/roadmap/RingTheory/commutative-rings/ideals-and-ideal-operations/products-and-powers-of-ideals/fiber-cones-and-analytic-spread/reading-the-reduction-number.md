@@ -4,15 +4,15 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Finitely generated module](../../../../modules/finitely-generated-module.md)
 
 ## Proof depends on
 
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
-- [Nakayama's lemma for maps onto a finite module](../../../local-rings/nakayama-surjectivity-criterion.md)
+- [Nakayama's lemma for maps onto a finite module](../../../../local-rings/nakayama-surjectivity-criterion.md)
 
 ## Expansion
 

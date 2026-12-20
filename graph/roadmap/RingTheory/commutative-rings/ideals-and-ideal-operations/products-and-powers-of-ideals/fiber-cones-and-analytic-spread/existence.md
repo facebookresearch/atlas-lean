@@ -4,19 +4,19 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../../../local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Residue field of a local ring](../../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [Minimal reductions and basic ideals](minimal-reduction.md)
-- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Nakayama's lemma for maps onto a finite module](../../../local-rings/nakayama-surjectivity-criterion.md)
-- [Nakayama's lemma for finitely generated submodules](../../../local-rings/nakayama-lemma.md)
+- [Finite-dimensional vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Nakayama's lemma for maps onto a finite module](../../../../local-rings/nakayama-surjectivity-criterion.md)
+- [Nakayama's lemma for finitely generated submodules](../../../../local-rings/nakayama-lemma.md)
 
 ## Expansion
 

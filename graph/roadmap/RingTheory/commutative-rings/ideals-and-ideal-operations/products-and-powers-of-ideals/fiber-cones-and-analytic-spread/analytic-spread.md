@@ -9,7 +9,7 @@ The dimension here is that of the ring, not the vector-space dimension of its de
 ## Depends on
 
 - [The fiber cone of an ideal](fiber-cone.md)
-- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
+- [Krull dimension of a commutative semiring](../../../../local-rings/krull-dimension/krull-dimension.md)
 
 ## Proof depends on
 

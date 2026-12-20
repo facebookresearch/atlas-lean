@@ -4,15 +4,15 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Every reduction needs at least the analytic spread in generators](generator-bound.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
-- [Noether normalization for nonzero finite-type commutative algebras over a field](../../../integral-extensions/noether-normalization.md)
+- [Noether normalization for nonzero finite-type commutative algebras over a field](../../../../integral-extensions/noether-normalization.md)
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
 - [What happens when a reduction attains the generator bound](attaining-the-bound.md)
 - [Every reduction needs at least the analytic spread in generators](generator-bound.md)

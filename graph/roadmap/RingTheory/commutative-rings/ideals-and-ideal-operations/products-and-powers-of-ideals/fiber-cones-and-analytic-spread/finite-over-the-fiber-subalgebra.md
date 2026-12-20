@@ -8,17 +8,17 @@ The finiteness on the right is for the whole fiber cone of $I$, not just its deg
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Quotient module](../../../../Algebra/modules/quotient-module.md)
+- [Finitely generated module](../../../../modules/finitely-generated-module.md)
+- [Quotient module](../../../../../Algebra/modules/quotient-module.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [The fiber cone of an ideal](fiber-cone.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Nakayama's lemma for finitely generated submodules](../../../local-rings/nakayama-lemma.md)
+- [Finitely generated module](../../../../modules/finitely-generated-module.md)
+- [Nakayama's lemma for finitely generated submodules](../../../../local-rings/nakayama-lemma.md)
 
 ## Expansion
 
