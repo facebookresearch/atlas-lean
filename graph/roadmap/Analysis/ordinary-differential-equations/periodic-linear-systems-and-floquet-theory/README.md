@@ -20,6 +20,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Stationary Floquet band edges](stationary-floquet-band-edges/README.md)
 - [Bounded range of a continuous periodic map](bounded-range-of-a-continuous-periodic-map.md)
 - [Exponential decay under vanishing perturbations of a Hurwitz matrix](decaying-perturbations-of-a-hurwitz-matrix.md)
+- [Periodic potentials from a double eigenspace density](periodic-potentials-from-a-double-eigenspace-density.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
 
