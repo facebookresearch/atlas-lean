@@ -29,7 +29,7 @@ namespace Matrix
 with a single one in row $i$, column $j$ and zeros elsewhere.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10), Lemma 12 and (11), p. 10,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10) (2008), Lemma 12 and (11), p. 10,
 encode sets of complex matrix units as directed graphs. The field-general set is defined here. -/
 @[expose] public def unitsOnArcs (K : Type*) [Field K] {V : Type*} [DecidableEq V]
     (A : Finset (V × V)) : Set (Matrix V V K) :=
@@ -341,9 +341,9 @@ length zero contributes no unit. With at least two vertices, unital and nonunita
 of the full matrix algebra are both equivalent to strong connectivity.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=11), Lemma 16 and (13)–(14), p. 11,
-give the path-product criterion for complex matrix units. The span formulation and the
-equivalence of generation conventions over any field are proved here. -/
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=11) (2008), Lemma 16 and
+(13)–(14), p. 11, give the path-product criterion for complex matrix units. The span
+formulation and the equivalence of generation conventions over any field are proved here. -/
 public theorem matrixUnit_adjoin_path_span (K : Type*) [Field K] {V : Type*} [DecidableEq V]
     [Fintype V] [Nontrivial V] (A : Finset (V × V)) :
     let R := fun i j => (i, j) ∈ A
@@ -369,7 +369,7 @@ their matrix units generate the full unital algebra over $K$, and no proper subs
 Minimality here means irredundancy, not minimum cardinality.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10), Lemma 12 and (11), p. 10,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10) (2008), Lemma 12 and (11), p. 10,
 use minimal sets of complex matrix-unit generators. The field-general predicate is defined
 here. -/
 @[expose] public def IsMinimalUnitGenerating (K : Type*) [Field K] {V : Type*} [DecidableEq V]
@@ -382,7 +382,7 @@ vertices a loopless set of arcs indexes inclusion-minimal algebra generators pre
 its digraph is strongly connected and no proper subset of its arcs remains strongly connected.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10), Lemma 12 and (11), p. 10,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10) (2008), Lemma 12 and (11), p. 10,
 state this for complex matrix units. The arbitrary-field version is proved here. -/
 public theorem isMinimalUnitGenerating_iff_minimallyStrong (K : Type*) [Field K] {V : Type*}
     [DecidableEq V] [Fintype V] [Nontrivial V] (A : Finset (V × V)) :
@@ -398,7 +398,7 @@ inclusion-minimal set of off-diagonal matrix units generating $M_n$ has size at 
 at most $2n-2$. Conversely, every integer in that interval occurs.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10), Lemma 12 and (11), p. 10,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=10) (2008), Lemma 12 and (11), p. 10,
 identify minimal generating sets with minimal strongly connected digraphs over the complex
 numbers and illustrate the case $n=3$. The exact size range over arbitrary fields is derived
 here. -/
