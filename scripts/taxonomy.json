@@ -5188,7 +5188,7 @@
   "MathlibExt/Combinatorics/FiniteChainDirichlet": {"to": "GraphTheory/algebraic-graph-theory", "title": "Discrete Dirichlet problem on paths"},
   "MathlibExt/Combinatorics/SimpleGraph/PathGraphLaplacianSpectrum": {"to": "GraphTheory/algebraic-graph-theory/graph-spectra", "title": "Laplacian spectrum of path graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/VertexType": {"to": "GraphTheory/algebraic-graph-theory/cayley-graphs-and-graph-symmetry", "title": "Vertex types and type-preserving group actions"},
-  "MathlibExt/ControlTheory/SafeBackwardImage": {"to": "Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control", "title": "The safe backward image of a backup-invariant set is invariant under the backup law"},
+  "MathlibExt/ControlTheory/SafeBackwardImage": {"to": "Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control", "title": "Discrete-time systems and safety"},
   "MathlibExt/ControlTheory/Unicycle": {"to": "Analysis/control-theory", "title": "Ideal unicycle has no lateral velocity"},
   "MathlibExt/Data/Fin/CyclicCoordinates": {"to": "SetTheory/finite-sets", "title": "Cyclic rotations of finite coordinates", "folder": "cyclic-coordinates"},
   "MathlibExt/Data/Fin/CyclicTupleCoordinates": {"to": "SetTheory/finite-sets", "title": "Appending, contracting and rotating finite tuples", "folder": "cyclic-tuple-coordinates"},
