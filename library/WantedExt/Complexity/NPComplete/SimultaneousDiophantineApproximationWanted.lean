@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION is NP-complete
+# GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION belongs to NP
 
 Source:
 J. C. Lagarias, "The computational complexity of simultaneous Diophantine approximation
@@ -20,17 +20,14 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.Order.Round
-public import Mathlib.Data.Rat.Floor
+public import CSLibExt.Complexity.NPComplete.SimultaneousDiophantineApproximationDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SimultaneousDiophantineApproximation
 
 /-!
-# GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION is NP-complete
+# GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION belongs to NP
 
 INSTANCE: rational numbers `α₁, …, αₙ`, a bound `N ∈ ℕ`, and an error bound `ε ∈ ℚ⁺`.
 QUESTION: is there an integer `Q ∈ {1, …, N}` with `max_{i} |⌊Q αᵢ⌉ − Q αᵢ| ≤ ε`, where
@@ -38,10 +35,7 @@ QUESTION: is there an integer `Q ∈ {1, …, N}` with `max_{i} |⌊Q αᵢ⌉ �
 `(α₁, …, αₙ)` have a simultaneous approximation of accuracy `ε` in the sup norm with a
 denominator `Q` in `1 ≤ Q ≤ N`?
 
-Lagarias proves this NP-complete with the dimension `n` part of the input (abstract: deciding
-whether a given vector of rationals "has a simultaneous approximation of specified accuracy with
-respect to the sup norm with denominator Q in a given interval 1 ≤ Q ≤ N is NP-complete"). The
-denominator `Q` is a certificate of size polynomial in the binary encoding of `N`.
+The denominator `Q` is a certificate of size polynomial in the binary encoding of `N`.
 
 `⌊x⌉` is Mathlib's `round` (a tie `x ∈ ℤ + 1/2` has distance `1/2` either way). A rational is
 given as the positive and negative parts of its numerator and its denominator, which must be
@@ -52,52 +46,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states only membership in `Cslib.Complexity.NP`. The decision problem is defined in
+`CSLibExt.Complexity.NPComplete.SimultaneousDiophantineApproximationDefs`. The polynomial-time
+many-one reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.SimultaneousDiophantineApproximation`.
 -/
-
-/-- A rational number: the positive and negative parts of its numerator, and its denominator. -/
-abbrev RatCode := (ℕ × ℕ) × ℕ
-
-/-- The value of a rational code. -/
-def RatCode.val (q : RatCode) : ℚ := ((q.1.1 : ℤ) - q.1.2 : ℤ) / (q.2 : ℚ)
-
-/-- An instance: the rationals `α₁, …, αₙ`, the bound `N`, and `ε = s₁/s₂` as `(s₁, s₂)`. -/
-abbrev SimultaneousDiophantineApproximationInstance := List RatCode × ℕ × (ℕ × ℕ)
-
-/-- Well-formedness: the dimension `n` is at least `1` (the maximum ranges over
-`i = 1, …, n`), every denominator is positive, and `ε = s₁/s₂` is a positive rational. -/
-def WellFormed (i : SimultaneousDiophantineApproximationInstance) : Prop :=
-  i.1 ≠ [] ∧ (∀ a ∈ i.1, 0 < a.2) ∧ 0 < i.2.2.1 ∧ 0 < i.2.2.2
-
-/-- Some `Q ∈ {1, …, N}` puts every `Q αᵢ` within `ε` of its closest integer. -/
-def SimultaneousDiophantineApproximationFeasible
-    (i : SimultaneousDiophantineApproximationInstance) : Prop :=
-  ∃ Q : ℕ, 1 ≤ Q ∧ Q ≤ i.2.1 ∧
-    ∀ a ∈ i.1, |(round ((Q : ℚ) * a.val) : ℚ) - (Q : ℚ) * a.val| ≤ (i.2.2.1 : ℚ) / i.2.2.2
-
-open Classical in
-/-- GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION as a decision problem over bitstrings. -/
-noncomputable def simultaneousDiophantineApproximationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SimultaneousDiophantineApproximationInstance) x with
-  | some i => decide (WellFormed i ∧ SimultaneousDiophantineApproximationFeasible i)
-  | none => false
 
 /-- **GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted simultaneousDiophantineApproximation_mem_NP :
     simultaneousDiophantineApproximationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Lagarias (1985); Eisenbrand and Rothvoß (2010), problem
-(1). -/
-public theorem_wanted satDec_polyManyOneRed_simultaneousDiophantineApproximation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec simultaneousDiophantineApproximationDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousDiophantineApproximation
