@@ -204,7 +204,7 @@ private lemma evenOfTen (H : Subgroup P) (c : Nat.card H = 10) (e : D ≃* H) : 
           (by rw [Nat.card_perm, Nat.card_fin]; decide))
     omega
 
-private lemma discrFive {L : Type*} [Field L] [CharZero L] (a b : L) (v : Fin 5 → L)
+private lemma discrFive {L : Type*} [Field L] (a b : L) (v : Fin 5 → L)
     (h : X ^ 5 + C a * X + C b = ∏ i : Fin 5, (X - C (v i))) :
     (Matrix.vandermonde v).det ^ 2 = 256 * a ^ 5 + 3125 * b ^ 4 := by
   let G (n : ℕ) := ∑ i : Fin 5, v i ^ n
