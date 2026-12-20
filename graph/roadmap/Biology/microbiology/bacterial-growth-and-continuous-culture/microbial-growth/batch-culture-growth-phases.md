@@ -18,11 +18,24 @@ doubling rate rather than the net density change in such a steady chemostat.
 
 ## Depends on
 
+- [Generation time in exponential growth](generation-time.md)
+- [Specific growth rate of exponential growth is ln 2 over the generation time](specific-growth-rate-and-generation-time.md)
+
 ## Proof depends on
+
+None.
 
 ## Expansion
 
-A good expansion states a model of batch growth from a refereed source, with a substrate-limited growth term for the
+Two parts of the phase pattern are stated on other pages. The [Gompertz growth curve](gompertz-growth-curve.md) describes
+the lag, exponential and stationary phases by one sigmoid between two asymptotes, and
+[its lag time and maximum rate](gompertz-lag-time-and-maximum-rate.md) are read off the tangent at its inflection point;
+it is an empirical curve, with no death phase and no mechanism for the lag. The
+[Monod batch model](monod-growth-and-yield-model.md), with its
+[conservation law and implicit trajectory](batch-monod-conservation-and-implicit-solution.md), gives a substrate-limited
+approach to a stationary biomass, with no death term and no lag.
+
+A good expansion still states a model of batch growth from a refereed source, with a substrate-limited growth term for the
 transition into the stationary phase and a death term, its parameters and their domains, and derives in the model the
 exponential phase as the regime of constant per-capita growth rate. The lag phase needs its own mechanism in such a
 model; a model that does not represent it says nothing about it.
@@ -30,3 +43,4 @@ model; a model that does not represent it says nothing about it.
 ## Sources
 
 - N. Parker, M. Schneegurt, A.-H. Thi Tu, P. Lister and B. M. Forster, *Microbiology*, OpenStax, 2016: Section 9.1, How Microbes Grow, "The Growth Curve" (closed or batch culture; lag, log, stationary and death phases and their causes; the chemostat as continuous culture), <https://openstax.org/books/microbiology/pages/9-1-how-microbes-grow>.
+- R. J. Allen and B. Waclaw, "Bacterial growth: a statistical physicist's guide", arXiv:1812.04435v1 (11 December 2018), Section 3.1.1, pp. 8–11 (lag, exponential and stationary phases of a batch-culture growth curve and their usual explanations; exponential, logistic and Monod batch models, Equations (5)–(10)), <https://arxiv.org/abs/1812.04435v1>. Published as *Reports on Progress in Physics* 82(1) (2019), 016601, <https://doi.org/10.1088/1361-6633/aae546> (not read; unverified).
