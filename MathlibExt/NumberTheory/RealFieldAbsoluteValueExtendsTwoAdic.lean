@@ -37,11 +37,13 @@ private lemma padic_size (p : ℕ) [Fact p.Prime] : #ℚ_[p] = 𝔠 := by
 
 /-- **The normalized two-adic absolute value on the rationals extends to the real field.**
 No continuity for the usual real topology is asserted. The extension agrees on every
-rational number, not merely on a choice of uniformizer.
+rational number, not merely on a choice of uniformizer. The extension is non-Archimedean.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
-Example 1.42, pp. 38–39. The field-isomorphism proof is derived here.
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf>. -/
+Example 1.42, pp. 38–39 (not read; unverified). The proof follows the abstract field isomorphism
+between ℂ and ℂ_p in Chapter 2, §11.5 (p. 81) (not read; unverified), of the same source, using the
+algebraic closure of ℚ₂ in place of its completion: its norm is pulled back along the isomorphism
+and restricted to ℝ. -/
 public theorem real_field_absolute_value_extends_two_adic :
     ∃ v : AbsoluteValue ℝ ℝ, IsNonarchimedean v ∧ ∀ q : ℚ, v (q:ℝ) = padicNorm 2 q := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
