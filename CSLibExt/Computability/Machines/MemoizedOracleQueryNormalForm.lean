@@ -17,8 +17,7 @@ import Mathlib.Tactic
 namespace OracleCache
 
 /-- **A finite interrogation tree returns a value or branches on the answer to a key.**
-The same key may label several nodes on a path. Its answer is a function of that key
-alone, so all such occurrences receive the same answer from a fixed oracle.
+The same key may label several nodes on a path.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
@@ -29,6 +28,8 @@ inductive Tree (K V : Type*) where
 
 /-- **Execute a tree and record every query on its selected branch.**
 The trace keeps duplicates, allowing comparison with a compiler that avoids repeated calls.
+Each node `ask k n y` is answered by `O k`, so repeated occurrences of a key on the selected
+branch get the same answer.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
