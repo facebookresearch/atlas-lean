@@ -7,6 +7,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 
 - [Wang tiles and valid tilings](wang-tiles-and-valid-tilings.md)
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
+- [Emptiness of subshifts of finite type is $\Sigma^0_1$-complete in dimension at least 2](emptiness-of-sfts-is-sigma01-complete.md)
 - [Quadrant tiling](quadrant-tiling/README.md)
 - [Aperiodic tile sets exist](aperiodic-tile-sets-exist.md)
 - [An aperiodic set of eleven Wang tiles, and none smaller](an-aperiodic-set-of-eleven-wang-tiles.md)
@@ -17,7 +18,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 - [Tilings of the hyperbolic plane](tilings-of-the-hyperbolic-plane/README.md)
 - [Translational tiling problems](translational-tiling-problems/README.md)
 - [Combinatorial substitutions](combinatorial-substitutions/README.md)
-- [Deciding the winner of the two-player domino game on the plane is undecidable](deciding-the-winner-of-the-two-player-domino-gam.md)
+- [Two-player domino games](two-player-domino-games/README.md)
 - [The domino problem is undecidable for Wang tile sets of parameter 43](domino-problem-for-tile-sets-of-parameter-43.md)
 - [Recognizability of infinite pictures](recognizability-of-infinite-pictures/README.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)
