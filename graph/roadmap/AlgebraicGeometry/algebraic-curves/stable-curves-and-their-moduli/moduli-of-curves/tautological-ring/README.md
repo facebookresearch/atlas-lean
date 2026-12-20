@@ -26,3 +26,7 @@ Tautological cohomology and Chow classes on $\overline{\mathcal{M}}_{g,n}$: $\ps
 - [Genus-$1$ topological recursion relation for $\psi_1$](genus-one-topological-recursion-relation.md)
 - [Madsen–Weiss theorem on the stable cohomology of $\mathcal{M}_g$](madsen-weiss-stable-cohomology-of-moduli-of-curves.md)
 - [Double ramification cycles and the Janda–Pandharipande–Pixton–Zvonkine formula](double-ramification-cycle-and-pixton-formula.md)
+- [The Chow reconstruction limit of equivariant projective-line theory](projective-line-chow-reconstruction-limit.md) — The limiting rank-two theory has an explicit inverse reconstruction matrix and is regular in the discriminant parameter.
+- [Pixton's parity-decorated strata sum](pixton-parity-decorated-strata-sum.md) — Define the graph sum with the leg, edge, and forgetful factors and the vertex parity projection.
+- [Parity formula for the reconstructed strata sum](parity-formula-for-reconstructed-strata-sum.md) — Identify the specialization of the reconstruction with the parity-decorated sum before passing to Chow.
+- [The pole criterion for the reconstructed Chow class](pole-degree-for-chow-reconstruction.md) — Compute the discriminant exponent in each codimension and use Chow regularity to obtain vanishing.
