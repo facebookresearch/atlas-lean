@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/jd-tableau.md"}], "id": "af_ce521b1174d848429e64dc59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.jdTableau"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/linear-lambda-calculus-typing/case-zero-iff.md"}], "id": "af_4dcd166771d3c0c2170dfbea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Linear.Typing.caseZero_iff"}}]}

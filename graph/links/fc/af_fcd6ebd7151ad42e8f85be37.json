@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/first-order-dominates.md"}], "id": "af_fcd6ebd7151ad42e8f85be37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.FirstOrderDominates"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/tensor-structure-and-functoriality-of-int/tensor-shuffle.md"}], "id": "af_e406e1d4d4550dfd258a2a12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.tensorShuffle"}}]}

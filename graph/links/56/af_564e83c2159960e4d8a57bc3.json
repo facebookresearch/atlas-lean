@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/mod-gen-supp-bound.md"}], "id": "af_564e83c2159960e4d8a57bc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.modGenSuppBound"}}]}

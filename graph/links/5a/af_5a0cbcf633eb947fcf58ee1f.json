@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/apply-of-mem.md"}], "id": "af_5a0cbcf633eb947fcf58ee1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfPlaceDecomp.apply_of_mem"}}]}

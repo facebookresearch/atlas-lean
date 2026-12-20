@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-annihilator-colimit/power-annihilator-monotone.md"}], "id": "af_bc45acd0e19d67f0745460b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.powerAnnihilator_monotone"}}]}

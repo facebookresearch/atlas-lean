@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/tree-of-blobs-identifiability/taxon-restriction-graph.md"}], "id": "af_fc013c03b51e2c3392c0a0ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BQuartetInferenceWanted.taxonRestrictionGraph"}}]}

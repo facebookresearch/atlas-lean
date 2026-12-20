@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/completion-eq-none-iff.md"}], "id": "af_5bc55832868f8376a0a93fc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule.completion_eq_none_iff"}}]}

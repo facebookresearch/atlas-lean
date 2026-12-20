@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/card-self-dual-monotone-add-two-eq-sum.md"}], "id": "af_37f7a86330d4b1e0e44586e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.card_selfDualMonotone_add_two_eq_sum"}}]}

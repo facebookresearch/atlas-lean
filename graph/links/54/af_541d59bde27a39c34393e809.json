@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/kahn-process-networks/le-iff-get.md"}], "id": "af_541d59bde27a39c34393e809", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Foundations.Semantics.Kahn.Stream.le_iff_get?"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/first-success-output-laws/first-success-law-succ-apply.md"}], "id": "af_2c3c4316fe4c658851d03bd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.firstSuccessLaw_succ_apply"}}]}

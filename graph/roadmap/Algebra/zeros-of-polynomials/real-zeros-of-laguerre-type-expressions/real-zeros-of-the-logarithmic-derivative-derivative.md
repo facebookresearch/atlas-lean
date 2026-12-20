@@ -17,12 +17,12 @@ There is no simplicity assumption on the roots of $p$. The upper bound is the or
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here for a polynomial with real coefficients and its ordinary derivatives.
-- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md), with $w=0$ at points where the function is holomorphic, and [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md), for the finite polynomial root counts with multiplicity.
+- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md), with $w=0$ at points where the function is holomorphic, and [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md), for the finite polynomial root counts with multiplicity.
 - Tyaglov, Notation 1.6 and (1.6) (v3, pp. 4, 7), specify the counts and the meromorphic logarithmic-derivative expression, with the convention on p. 7 excluding constant polynomials here.
 
 ## Proof depends on
 
-- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-theorem.md) gives the intervening derivative zeros used in Tyaglov's interval counts (§1.1, v3, p. 5).
+- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md) gives the intervening derivative zeros used in Tyaglov's interval counts (§1.1, v3, p. 5).
 - Tyaglov's Theorem 3.16, (3.78) (v3, p. 44), compares the zero counts for a function and its derivative under property A (Definitions 1.23–1.24, p. 11); the proof of Theorem 4.1 explains why the lower bound does not require property A (p. 45).
 - Theorem 1.25 and (1.12) (v3, p. 11) give an exponential factor that preserves $Q$ and permits a strict decrease in the nonreal root count after differentiation when $Q$ has real zeros, as used in the proof on pp. 46–47.
 

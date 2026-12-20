@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/single-quasi-iso/single-to-complex-of-projective-homology.md"}], "id": "af_a24a7962a6d4cb2fe1cdf598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.singleToComplexOfProjective_homologyMap"}}]}

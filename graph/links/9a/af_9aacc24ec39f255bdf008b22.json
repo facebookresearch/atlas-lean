@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/two-phase-locking/conflict-serializable.md"}], "id": "af_9aacc24ec39f255bdf008b22", "object": [{"location": {"declaration": "Cslib.Databases.TwoPhase.conflictSerializable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/first-order-mul-equiv-to-linear-map.md"}], "id": "af_98ee9b86561048bf0359f2ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.firstOrderMulEquiv_toLinearMap"}}]}
