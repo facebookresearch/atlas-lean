@@ -30,21 +30,27 @@ The systematic factor disappears from the limit because its loading vanishes, so
 
 ## Depends on
 
+
 - [Self-exciting default intensities in a large portfolio](self-exciting-default-intensities-in-a-large-portfolio.md): the intensity system, the default times and the default rate.
 - [Well-posedness of self-exciting default intensities](well-posedness-of-self-exciting-default-intensities.md): the system has a unique non-negative solution, so $L^N$ is well defined.
+- [Riccati coefficient for default survival](default-survival-riccati-coefficient.md)
 
 ## Proof depends on
 
+
 - The proof uses the prerequisites listed under Expansion.
+- [Uniform moment bounds for portfolio default intensities](uniform-portfolio-intensity-moments.md)
+- [Existence and uniqueness of the portfolio contagion fixed point](portfolio-contagion-fixed-point.md)
+- [Affine survival transform for the limiting square-root intensity](affine-transform-for-default-survival.md)
 
 ## Expansion
 
-A sound expansion replaces this node by one result page for each of parts 1–2, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
+Separate part 1 (uniform convergence in probability of the portfolio default rate on each finite horizon) from part 2 (the homogeneous-pool Volterra equation, its uniqueness, and the explicit no-contagion specialization), with the hypotheses and proof links specific to each result.
 
-- Uniform moment bounds $\sup_{t \le T, N} \frac{1}{N} \sum_n E[|\lambda^{N,n}_t|^q] < \infty$ (Lemma 3.4 of the source).
-- Tightness criteria and weak convergence in the Skorokhod space $D([0, T])$ for the empirical measures of the pool.
-- Uniqueness of the limiting martingale problem and the fixed-point equation for $Q$, identifying the limit $F$ of part 1 (Lemma 4.1 of the source for $Q$).
-- The affine (Riccati) transform formula for square-root diffusions: $E[\exp(-\int_0^t \lambda_s \, ds)]$ in terms of $b_p$, used in parts 1 and 2.
+- Define the survivor empirical measure and its state space. State the compact-containment and time-regularity estimates and the tightness criterion they support in the Skorokhod path space (Lemmas 6.1–6.4), then account for weak convergence of its laws (Proposition 8.1).
+- State the limiting generator and the martingale identity for subsequential limits (Lemma 5.1), and state uniqueness of the limiting martingale problem (Lemma 7.1). The fixed-point page establishes existence and uniqueness of the continuous nonnegative $Q$, but does not identify the limiting measure. Verify that the survival-weighted measure solves the martingale problem (Lemma 8.2), then recover $F$ from its mass and justify the upgrade to uniform convergence in probability (Theorem 4.2).
+- For the product-law limit in part 1, justify joint weak convergence of the initial empirical type–intensity measures to $\pi\otimes\Lambda_\circ$ or state it as a hypothesis. The two marginal weak limits alone do not establish the initial law used in Proposition 8.1.
+- For part 2, use the affine transform and the homogeneous relation between $Q$ and the derivative of $F$ to derive the Volterra equation, its uniqueness, and the zero-contagion formula (Remarks 4.3–4.4).
 
 ## Sources
 
