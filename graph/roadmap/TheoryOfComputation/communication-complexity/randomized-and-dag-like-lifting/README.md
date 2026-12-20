@@ -6,7 +6,6 @@
 - [Rectangle-DAGs for a total two-party search problem](rectangle-dag-model.md)
 - [Composed functions, gadgets and lifting theorems](composed-function-lifting.md)
 - [Conical juntas and their degree](conical-junta.md)
-- [Randomized protocol for greater-than with logarithmic cost](greater-than-protocol.md)
 - [Partition number and unambiguous certificate complexity](partition-number.md)
 - [Lovett–Meka–Mertz–Pitassi–Zhang: lifting with sunflowers](lmmpz-sunflower-lifting.md)
 - [Greater Than](greater-than.md)
