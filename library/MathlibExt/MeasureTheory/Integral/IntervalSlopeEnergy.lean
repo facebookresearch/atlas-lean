@@ -62,7 +62,7 @@ The terms $h_i|(f(b_i)-f(a_i))/h_i|^p$ form a summable family. Their sum is at m
 integral of $|f'|^p$ on that union; no bound on the lengths or separation is required.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.31, p. 160, hint pp. 445–446. -/
+Exercise 15.31, p. 160, hint pp. 445–446 (not read; unverified). -/
 theorem summable_disjoint_interval_slope_energy {ι : Type*} [Countable ι] {a b : ι → ℝ}
     {p : ℝ} (hp : 1 ≤ p) (hab : ∀ i, a i < b i)
     (hd : Pairwise (fun i j ↦ Disjoint (Ioc (a i) (b i)) (Ioc (a j) (b j)))) {f : ℝ → ℝ}
@@ -86,7 +86,7 @@ closed interval and its derivative lies in $L^p(\mathbb R)$, then the sum over i
 of $|f(n+1)-f(n)|^p$ is finite. It is bounded by the integral of $|f'|^p$ on the real line.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.31, p. 160, hint pp. 445–446. -/
+Exercise 15.31, p. 160, hint pp. 445–446 (not read; unverified). -/
 theorem summable_integer_increments_of_memLp_deriv {p : ℝ} (hp : 1 ≤ p) {f : ℝ → ℝ}
     (hf : ∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval f a b)
     (hg : MemLp (deriv f) (ENNReal.ofReal p)) :

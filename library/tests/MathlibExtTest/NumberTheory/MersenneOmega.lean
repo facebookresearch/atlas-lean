@@ -19,7 +19,7 @@ local instance sevenPrime : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
 -- divisor of their product, 21.
 private theorem seed_five (n : ℕ) (h : legendreSym 7 (mersenne n) = 0) :
     1 < Nat.gcd n (mersenneOmega 21) :=
-  one_lt_gcd_mersenneOmega_of_legendreSym_eq_zero 5 (hs₁ := by decide) 3 7
+  one_lt_gcd_mersenneOmega_of_legendreSym_eq_zero 5 3 7
     ⟨by decide, Nat.prime_three.prime.squarefree, 0, 1, by decide⟩
     ⟨by decide, Nat.prime_seven.prime.squarefree, 0, 1, by decide⟩ 7 (by decide) n h
 

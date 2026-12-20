@@ -20,7 +20,6 @@ The boundaries are about the question, not the machine. A Turing-machine simulat
 - [Automata on infinite words and infinite games](omega-automata-and-games/README.md)
 - [Computational complexity](computational-complexity/README.md)
 - [Complexity classes](complexity-classes/README.md)
-- [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
 - [Counting complexity](counting-complexity/README.md)
 - [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)

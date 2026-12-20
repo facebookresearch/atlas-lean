@@ -398,24 +398,18 @@ theorem betaEtaEq {t u : Tm Γ A} (h : BetaEtaSteps t u) : BetaEtaEq t u := by
 
 /-- Renaming every term in a reduction sequence preserves the sequence. -/
 theorem rename {t u : Tm Γ A} (h : BetaEtaSteps t u) (ρ : Ren Γ Δ) :
-    BetaEtaSteps (Tm.rename ρ t) (Tm.rename ρ u) := by
-  induction h with
-  | refl => exact .refl
-  | tail h step ih => exact .tail ih (step.rename ρ)
+    BetaEtaSteps (Tm.rename ρ t) (Tm.rename ρ u) :=
+  h.lift (Tm.rename ρ) fun _ _ step => step.rename ρ
 
 /-- Substitution through every term in a reduction sequence preserves it. -/
 theorem subst {t u : Tm Γ A} (h : BetaEtaSteps t u) (σ : Sub Γ Δ) :
-    BetaEtaSteps (Tm.subst σ t) (Tm.subst σ u) := by
-  induction h with
-  | refl => exact .refl
-  | tail h step ih => exact .tail ih (step.subst σ)
+    BetaEtaSteps (Tm.subst σ t) (Tm.subst σ u) :=
+  h.lift (Tm.subst σ) fun _ _ step => step.subst σ
 
 /-- A typed context maps an entire reduction sequence pointwise. -/
 theorem context (C : TmCtx Γ A Δ B) {t u : Tm Γ A}
-    (h : BetaEtaSteps t u) : BetaEtaSteps (C.plug t) (C.plug u) := by
-  induction h with
-  | refl => exact .refl
-  | tail h step ih => exact .tail ih (step.context C)
+    (h : BetaEtaSteps t u) : BetaEtaSteps (C.plug t) (C.plug u) :=
+  h.lift C.plug fun _ _ step => step.context C
 
 /-- Function application maps a reduction sequence in function position. -/
 theorem app_left {f g : Tm Γ (A ⇒ B)} (h : BetaEtaSteps f g) (a : Tm Γ A) :
@@ -613,32 +607,30 @@ theorem betaEtaEq {t u : Tm Γ A} (h : BetaEtaZigzag t u) : BetaEtaEq t u := by
   | symm t u h ih => exact ih.symm
   | trans t u v h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
 
+/-- A map on terms that sends each compatible contraction to a compatible
+contraction sends each zigzag to a zigzag. -/
+private theorem map (F : Tm Γ A → Tm Δ B)
+    (hF : ∀ {t u : Tm Γ A}, BetaEtaStep t u → BetaEtaStep (F t) (F u))
+    {t u : Tm Γ A} (h : BetaEtaZigzag t u) : BetaEtaZigzag (F t) (F u) :=
+  Relation.EqvGen.eqvGen_le
+    (r := BetaEtaStep (Γ := Γ) (A := A))
+    (r' := Function.onFun (BetaEtaZigzag (Γ := Δ) (A := B)) F)
+    (fun _ _ step => of_step (hF step)) t u h
+
 /-- Map a zigzag through function position of an application. -/
 theorem app_left {f g : Tm Γ (A ⇒ B)} (h : BetaEtaZigzag f g) (a : Tm Γ A) :
-    BetaEtaZigzag (.app f a) (.app g a) := by
-  induction h with
-  | rel f g step => exact of_step (.appFun step a)
-  | refl => exact .refl _
-  | symm f g h ih => exact ih.symm
-  | trans f g k h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    BetaEtaZigzag (.app f a) (.app g a) :=
+  h.map (fun f => .app f a) fun step => .appFun step a
 
 /-- Map a zigzag through argument position of an application. -/
 theorem app_right (f : Tm Γ (A ⇒ B)) {a b : Tm Γ A}
-    (h : BetaEtaZigzag a b) : BetaEtaZigzag (.app f a) (.app f b) := by
-  induction h with
-  | rel a b step => exact of_step (.appArg f step)
-  | refl => exact .refl _
-  | symm a b h ih => exact ih.symm
-  | trans a b c h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    (h : BetaEtaZigzag a b) : BetaEtaZigzag (.app f a) (.app f b) :=
+  h.map (fun a => .app f a) fun step => .appArg f step
 
 /-- Map a zigzag under lambda abstraction. -/
 theorem lam {body body' : Tm (A :: Γ) B} (h : BetaEtaZigzag body body') :
-    BetaEtaZigzag (.lam body) (.lam body') := by
-  induction h with
-  | rel body body' step => exact of_step (.lam step)
-  | refl => exact .refl _
-  | symm body body' h ih => exact ih.symm
-  | trans body body' body'' h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    BetaEtaZigzag (.lam body) (.lam body') :=
+  h.map (fun body => .lam body) fun step => .lam step
 
 /-- Every declarative beta-eta conversion can be linearized as a zigzag of
 compatible root contractions. -/
@@ -654,30 +646,18 @@ theorem of_betaEtaEq {t u : Tm Γ A} (h : BetaEtaEq t u) : BetaEtaZigzag t u := 
 
 /-- Renaming maps every edge of a conversion path. -/
 theorem rename {t u : Tm Γ A} (h : BetaEtaZigzag t u) (ρ : Ren Γ Δ) :
-    BetaEtaZigzag (Tm.rename ρ t) (Tm.rename ρ u) := by
-  induction h with
-  | rel t u step => exact of_step (step.rename ρ)
-  | refl => exact .refl _
-  | symm t u h ih => exact ih.symm
-  | trans t u v h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    BetaEtaZigzag (Tm.rename ρ t) (Tm.rename ρ u) :=
+  h.map (Tm.rename ρ) fun step => step.rename ρ
 
 /-- Substitution maps every edge of a conversion path. -/
 theorem subst {t u : Tm Γ A} (h : BetaEtaZigzag t u) (σ : Sub Γ Δ) :
-    BetaEtaZigzag (Tm.subst σ t) (Tm.subst σ u) := by
-  induction h with
-  | rel t u step => exact of_step (step.subst σ)
-  | refl => exact .refl _
-  | symm t u h ih => exact ih.symm
-  | trans t u v h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    BetaEtaZigzag (Tm.subst σ t) (Tm.subst σ u) :=
+  h.map (Tm.subst σ) fun step => step.subst σ
 
 /-- Typed contexts map every edge of a conversion path. -/
 theorem context (C : TmCtx Γ A Δ B) {t u : Tm Γ A}
-    (h : BetaEtaZigzag t u) : BetaEtaZigzag (C.plug t) (C.plug u) := by
-  induction h with
-  | rel t u step => exact of_step (step.context C)
-  | refl => exact .refl _
-  | symm t u h ih => exact ih.symm
-  | trans t u v h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
+    (h : BetaEtaZigzag t u) : BetaEtaZigzag (C.plug t) (C.plug u) :=
+  h.map C.plug fun step => step.context C
 
 /-- Zigzag conversion is sound in a fixed model. -/
 theorem semEq (I : Base → Type v) {t u : Tm Γ A} (h : BetaEtaZigzag t u) :

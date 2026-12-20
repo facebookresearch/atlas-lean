@@ -22,7 +22,8 @@ the upward closure of the accepting assignments, which is the accepting set itse
 literals implement the empty conjunction and empty disjunction.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
 13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
 monotone Boolean functions by AND/OR circuits. The version with explicit literals, arbitrary output
@@ -37,7 +38,8 @@ namespace Cslib.Circuits.MonotoneBoolean
 symbols are binary conjunction, binary disjunction and the two nullary literals.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The positive signature with two nullary
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The positive signature with two nullary
 literals is defined here. -/
 abbrev signature : Signature where
   Op := {op : Boolean.Op // op ≠ .not}
@@ -47,7 +49,8 @@ abbrev signature : Signature where
 particular a literal produces its fixed bit without consulting an input.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of the positive signature
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The interpretation of the positive signature
 and its literals is defined here. -/
 abbrev interpretation : Interpretation signature Bool := fun op => Boolean.interpretation op.val
 
@@ -81,7 +84,8 @@ private theorem gates_le (p : Program signature n g) {x y : Fin n → Bool} (h :
 selected output bit of a positive Boolean circuit. Both tuples use the coordinatewise order.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
 13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
 monotone Boolean functions by AND/OR circuits. Order preservation for each selected output with both
@@ -147,7 +151,8 @@ bits has a circuit using binary meets, binary joins and the two literals exactly
 monotone. The input and output counts may independently be zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
 13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
 monotone Boolean functions by AND/OR circuits. The equivalence for arbitrary finite input and output
@@ -167,7 +172,8 @@ theorem exists_computes_iff_monotone (f : (Fin n → Bool) → Fin m → Bool) :
 realize the bit flip $b\mapsto\neg b$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exclusion of one-bit negation from this
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exclusion of one-bit negation from this
 basis is proved here. -/
 theorem not_computes_not : ¬ ∃ c : Circuit signature 1 1,
     c.Computes interpretation (single fun x => !x 0) := by

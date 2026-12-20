@@ -1201,6 +1201,17 @@ theorem removeMinWithCost_isSome {tree : Tree} (h : tree.entries ≠ []) :
             cases hnone.symm.trans hx
           · exact Option.isSome_some
 
+-- A tree on which `removeMinWithCost` returns `none` is empty.
+private theorem eq_empty_of_removeMinWithCost_eq_none {tree : Tree}
+    (hnone : tree.removeMinWithCost = none) : tree = .empty := by
+  cases tree with
+  | empty => rfl
+  | node hh ss mm l2 e2 r2 =>
+      have hsome := removeMinWithCost_isSome
+        (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
+      rw [hnone] at hsome
+      simp at hsome
+
 theorem keyOrdered_mkNode {left right : Tree} {entry : Entry}
     (hleft : left.KeyOrdered) (hright : right.KeyOrdered)
     (hbl : ∀ e ∈ left.entries, compareKey e.key entry.key = .lt)
@@ -1526,15 +1537,7 @@ theorem mem_eraseKeyWithCost (key : Int × Nat) (e : Entry) {tree : Tree}
         have hkeyeq : key = entry.key := compareKey_eq_iff.mp heq
         split
         · rename_i hnone
-          have hrempty : right = .empty := by
-            cases right with
-            | empty => rfl
-            | node hh ss mm l2 e2 r2 =>
-                have hsome := removeMinWithCost_isSome
-                  (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
-                rw [hnone] at hsome
-                simp at hsome
-          subst hrempty
+          obtain rfl := eq_empty_of_removeMinWithCost_eq_none hnone
           constructor
           · intro he
             exact ⟨by simp [entries, he], fun hkey =>
@@ -1741,15 +1744,7 @@ theorem eraseKeyWithCost_entries_perm (key : Int × Nat) {tree : Tree}
         have hkeyeq : key = entry.key := compareKey_eq_iff.mp heq
         split
         · rename_i hnone
-          have hrempty : right = .empty := by
-            cases right with
-            | empty => rfl
-            | node hh ss mm l2 e2 r2 =>
-                have hsome := removeMinWithCost_isSome
-                  (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
-                rw [hnone] at hsome
-                simp at hsome
-          subst hrempty
+          obtain rfl := eq_empty_of_removeMinWithCost_eq_none hnone
           have hfilter : (left.entries ++ entry :: []).filter
               (fun e => e.key ≠ key) = left.entries := by
             rw [List.filter_append, List.filter_cons,
@@ -1960,15 +1955,7 @@ theorem keyOrdered_eraseKeyWithCost (key : Int × Nat) {tree : Tree}
       · rename_i heq
         split
         · rename_i hnone
-          have hrempty : right = .empty := by
-            cases right with
-            | empty => rfl
-            | node hh ss mm l2 e2 r2 =>
-                have hsome := removeMinWithCost_isSome
-                  (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
-                rw [hnone] at hsome
-                simp at hsome
-          subst hrempty
+          obtain rfl := eq_empty_of_removeMinWithCost_eq_none hnone
           exact hl
         · rename_i successor newRight childCost hsome
           apply keyOrdered_rebalance
@@ -2263,15 +2250,7 @@ theorem balancedProp_eraseKeyWithCost (key : Int × Nat) {tree : Tree}
           rcases ihH with ih | ih <;> rcases hvy with hv | hv <;> omega
       · split
         · rename_i hnone
-          have hrempty : right = .empty := by
-            cases right with
-            | empty => rfl
-            | node hh ss mm l2 e2 r2 =>
-                have hsome := removeMinWithCost_isSome
-                  (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
-                rw [hnone] at hsome
-                simp at hsome
-          subst hrempty
+          obtain rfl := eq_empty_of_removeMinWithCost_eq_none hnone
           refine ⟨hlB, Or.inr ?_⟩
           change left.height + 1 =
             (Tree.node sh ss mm left entry Tree.empty).height
@@ -2446,15 +2425,7 @@ theorem validInvariant_eraseKeyWithCost (key : Int × Nat) {tree : Tree}
           (validInvariant_mkNode hl he (rightIH hr))
       · split
         · rename_i hnone
-          have hrempty : right = .empty := by
-            cases right with
-            | empty => rfl
-            | node hh ss mm l2 e2 r2 =>
-                have hsome := removeMinWithCost_isSome
-                  (tree := Tree.node hh ss mm l2 e2 r2) (by simp [entries])
-                rw [hnone] at hsome
-                simp at hsome
-          subst hrempty
+          obtain rfl := eq_empty_of_removeMinWithCost_eq_none hnone
           exact hl
         · rename_i successor newRight childCost hsome
           exact validInvariant_rebalanceWithCost

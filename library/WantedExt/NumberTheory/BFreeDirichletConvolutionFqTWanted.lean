@@ -151,7 +151,6 @@ public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf :
   obtain rfl := Subsingleton.elim i 0
   simpa using hprod
 
-
 /-- **Divisor-count bound over $\kappa$-th powers of monic polynomials.** Let $F$ be a finite
 field with $q$ elements and let $\kappa$ assign a natural number to each polynomial in $F[T]$,
 with $\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$ write
@@ -357,40 +356,6 @@ Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, d
 public theorem bFreeDivisorSumMod_one {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ)
     (a : F[X]) : bFreeDivisorSumMod κ h N a 1 = bFreeDivisorSum κ h N := by
   simp [bFreeDivisorSumMod, bFreeDivisorSum]
-
-/-- **Asymptotic for the $B_\kappa$-free sum of the divisor function.** Let $F$ be a finite field
-with $q$ elements and let $\kappa$ assign to each polynomial in $F[T]$ a natural number, with
-$\kappa(P) \ge 2$ for every monic irreducible $P$. A polynomial $f$ is $B_\kappa$-free when
-$P^{\kappa(P)}$ does not divide $f$ for any monic irreducible $P$; $d_2(f)$ is the number of
-ordered pairs of monic polynomials with product $f$; $\tilde D_{B_\kappa,2}(N)$ is the sum of
-$d_2(f)$ over the $B_\kappa$-free monic $f$ of degree at most $N$; $\kappa_{\min}$ is the minimum
-of $\kappa(P)$ over the monic irreducible $P$; and for a monic irreducible $P$ we write
-$\kappa_P = \kappa(P)$ and $|P| = q^{\deg P}$ for its norm. Then for every $\varepsilon > 0$, as
-$N \to \infty$,
-$$
-\tilde D_{B_\kappa,2}(N) = \frac{q^N}{1 - 1/q}
-\prod_P \left( 1 - \frac{\kappa_P + 1}{|P|^{\kappa_P}} + \frac{\kappa_P}{|P|^{\kappa_P + 1}} \right)
-\left( N + 1 - \frac{1}{q - 1} +
-\sum_P \frac{\kappa_P (\kappa_P + 1) \deg(P) (|P| - 1)}{|P|^{\kappa_P + 1} - |P| (\kappa_P + 1) +
-\kappa_P} \right) + O\left( q^{(1/\kappa_{\min} + \varepsilon) N} \right),
-$$
-where the product and the sum run over the monic irreducible polynomials $P$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 1, second formula
-(`integers-2026-A80-thm-1`). -/
-public theorem_wanted bFreeDivisorSum_two_isBigO {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
-    (fun N : ℕ => (bFreeDivisorSum κ 2 N : ℝ) -
-        (Fintype.card F : ℝ) ^ N / (1 - 1 / (Fintype.card F : ℝ)) *
-          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
-            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
-              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
-          ((N : ℝ) + 1 - 1 / ((Fintype.card F : ℝ) - 1) +
-            ∑' P : {P : F[X] // P.Monic ∧ Irreducible P},
-              (κ P : ℝ) * (κ P + 1) * (P : F[X]).natDegree * (fqNorm (P : F[X]) - 1) /
-                (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)))
-      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
 
 /-- **Asymptotic for B-free divisor sums when h is at most 2.** Let $F$ be a finite field with $q$
 elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural

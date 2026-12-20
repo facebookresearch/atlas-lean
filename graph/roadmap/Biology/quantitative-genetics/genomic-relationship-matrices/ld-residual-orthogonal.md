@@ -1,12 +1,11 @@
 # Ld Residual orthogonal
 
-Each least-squares LD residual is orthogonal to every linear combination of its selected
-preceding markers. The genotype columns are standardized using divisor `N`, positions are
-nondecreasing in base pairs, and the selected sets lie in the 100 kb genotyped or 500 kb imputed
-window. Correlation pruning is represented by its required outcome: every selected Gram matrix
-has invertible determinant. The number of individuals `N` is positive, and the sum of the
-`N`-normalized empirical variances of the residuals (`totalResidualVariance X P`) is assumed
-positive.
+For any natural numbers `N, M`, any real matrix `X : Matrix (Fin N) (Fin M) ℝ`, and any family of
+selected column sets `P : Fin M → Finset (Fin M)` such that each selected Gram matrix
+`(predecessorMatrix X P j)ᵀ * predecessorMatrix X P j` has invertible determinant, each
+least-squares LD residual is orthogonal to every linear combination of its selected columns `P j`.
+Neither standardization, positional ordering, a physical window, `N > 0`, nor positive total
+residual variance is assumed.
 
 ## Sources
 

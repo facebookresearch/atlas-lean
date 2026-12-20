@@ -28,7 +28,6 @@ permutations conditionally on every positive-probability history of the previous
 
 ## Main results
 
-* `RandomReshuffling.orderPrefix_lt`: an index below an epoch boundary is an epoch index.
 * `RandomReshuffling.orderPrefix`: the orders of the epochs before a boundary.
 * `RandomReshuffling.epoch_iteration`: the conditional law of the next order is `1 / n!`.
 
@@ -48,15 +47,11 @@ open scoped ENNReal
 open Cslib.MachineLearning (randomReshuffling randomReshuffling_law_apply)
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
 
--- An index below an epoch boundary `t ≤ T` is an epoch index below `T`.
-theorem orderPrefix_lt (T : ℕ) (t : Fin (T + 1)) (j : Fin t.val) : j.val < T :=
-  Nat.lt_of_lt_of_le j.isLt (Nat.lt_succ_iff.mp t.isLt)
-
 /-- **Order prefix.** For an order history `ω` of `T` epochs and an epoch boundary `t ≤ T`, the
 orders `ω 0, …, ω (t - 1)` of the epochs before `t`; for `t = 0` it is the empty history. -/
 def orderPrefix (n T : ℕ) (ω : Fin T → Equiv.Perm (Fin n)) (t : Fin (T + 1)) :
     Fin t.val → Equiv.Perm (Fin n) :=
-  fun j => ω ⟨j.val, orderPrefix_lt T t j⟩
+  fun j => ω ⟨j.val, Nat.lt_of_lt_of_le j.isLt (Nat.lt_succ_iff.mp t.isLt)⟩
 
 /-- For a step function `E`, an initial point `x₀` and an order history `π`, there is exactly
 one pair of epoch starts and prefix traces starting at `x₀` and following `E` along `π`. -/

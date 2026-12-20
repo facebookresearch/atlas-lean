@@ -118,8 +118,12 @@ public theorem fibPrimitivePart_six : fibPrimitivePart 6 = 1 := by
 
 /-! ### Entry points -/
 
-/-- If the entry point of `k` is positive, then `k` divides the Fibonacci number there. -/
-private theorem dvd_fib_fibEntryPoint {k : ℕ} (hk : 0 < fibEntryPoint k) :
+/-- **The entry point is a zero of the Fibonacci sequence modulo $k$.** Let $k \in \mathbb{N}$
+have a positive Fibonacci entry point $z(k)$, the least $m > 0$ with $k \mid F_m$. Then $k$ divides
+the Fibonacci number $F_{z(k)}$.
+
+Source: derived here. -/
+public theorem dvd_fib_fibEntryPoint {k : ℕ} (hk : 0 < fibEntryPoint k) :
     k ∣ Nat.fib (fibEntryPoint k) := by
   have hne : {m : ℕ | 0 < m ∧ k ∣ Nat.fib m}.Nonempty := by
     by_contra h
@@ -150,8 +154,12 @@ F_{18} F_{24} F_{30} = 36!`*, INTEGERS 24 (2024), Article A72, Section 2. -/
 public theorem fibEntryPoint_three : fibEntryPoint 3 = 4 :=
   fibEntryPoint_eq_of_least (by norm_num) (by decide) (by decide)
 
-/-- The entry point of a prime `p` is at most `p + 1` (law of apparition). -/
-private theorem fibEntryPoint_le_succ {p : ℕ} (hp : p.Prime) : fibEntryPoint p ≤ p + 1 := by
+/-- **Law of apparition, weak form.** For every prime $p$, the Fibonacci entry point satisfies
+$z(p) \le p + 1$, where $z(p)$ is the least $m > 0$ with $p \mid F_m$. For $p \ne 2, 5$ this follows
+from $p \mid F_{p - (5/p)}$, with $(5/p)$ the Legendre symbol, and $z(2) = 3$, $z(5) = 5$.
+
+Source: derived here. -/
+public theorem fibEntryPoint_le_succ {p : ℕ} (hp : p.Prime) : fibEntryPoint p ≤ p + 1 := by
   rcases eq_or_ne p 2 with rfl | hp2
   · rw [fibEntryPoint_two]
   rcases eq_or_ne p 5 with rfl | hp5
@@ -352,16 +360,6 @@ private theorem fib_div_ne_zero {a d : ℕ} (hd : d ∈ a.divisors) : (Nat.fib (
 private theorem fibCyclotomicValue_ne_zero (m : ℕ) : fibCyclotomicValue m ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ hd => zpow_ne_zero _ (fib_div_ne_zero hd)
 
-private theorem padicValRat_multiset_prod (p : ℕ) [Fact p.Prime] (s : Multiset ℚ)
-    (hs : ∀ x ∈ s, x ≠ 0) : padicValRat p s.prod = (s.map (padicValRat p)).sum := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    rw [Multiset.prod_cons, Multiset.map_cons, Multiset.sum_cons,
-      padicValRat.mul (hs a (Multiset.mem_cons_self a s))
-        (Multiset.prod_ne_zero fun h => hs 0 (Multiset.mem_cons_of_mem h) rfl),
-      ih fun x hx => hs x (Multiset.mem_cons_of_mem hx)]
-
 /-- The `p`-adic valuation of `Φ_a` as a Möbius sum of valuations of Fibonacci numbers. -/
 private theorem padicValRat_fibCyclotomicValue (p : ℕ) [Fact p.Prime] (a : ℕ) :
     padicValRat p (fibCyclotomicValue a) =
@@ -380,8 +378,15 @@ private theorem sum_moebius_mul_const_add_multiplicity {p : ℕ} (hp : p.Prime) 
   simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_moebius,
     sum_moebius_mul_multiplicity hp]
 
-/-- `v_p(Φ_a)` for an odd prime `p` with a positive entry point `z`. -/
-private theorem padicValRat_fibCyclotomicValue_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+/-- **The $p$-adic valuation of $\Phi_a$ at an odd prime.** Let $p$ be an odd prime whose Fibonacci
+entry point $z = z(p)$ is positive, and let $a \in \mathbb{N}$. If $z \nmid a$, then
+$v_p(\Phi_a) = 0$. If $z \mid a$, let $c = a / z$; then $v_p(\Phi_a) = v_p(F_z)$ if $c = 1$,
+$v_p(\Phi_a) = 1$ if $c \ne 1$ and $c = p^{v_p(c)}$ (that is, $c$ is a positive power of $p$), and
+$v_p(\Phi_a) = 0$ otherwise. Here $\Phi_a$ is the Fibonacci cyclotomic value, $v_p(\Phi_a)$ is
+`padicValRat p`, and $v_p$ of a natural number is `multiplicity p`.
+
+Source: derived here. -/
+public theorem padicValRat_fibCyclotomicValue_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hz : 0 < fibEntryPoint p) (a : ℕ) :
     padicValRat p (fibCyclotomicValue a) =
       if fibEntryPoint p ∣ a then
@@ -509,7 +514,12 @@ private theorem fibEntryPoint_eq_of_dvd_fibPrimitivePart {p m : ℕ} (hp : p.Pri
   rw [(Nat.prime_dvd_prime_iff_eq hp hq').mp (hp.dvd_of_dvd_pow hpq)]
   exact hq.2
 
-private theorem fibPrimitivePart_pos (m : ℕ) : 0 < fibPrimitivePart m :=
+/-- **Primitive parts are positive.** For every $m \in \mathbb{N}$, the primitive part
+$\Psi_m = \prod_p p^{a_p}$ of the Fibonacci number $F_m$, over the primes $p \mid F_m$ with
+$z(p) = m$, is positive.
+
+Source: derived here. -/
+public theorem fibPrimitivePart_pos (m : ℕ) : 0 < fibPrimitivePart m :=
   Finset.prod_pos fun _ hq =>
     pow_pos (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hq).1).pos _
 

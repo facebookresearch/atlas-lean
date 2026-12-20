@@ -51,12 +51,12 @@ example : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 1 3 = 4 := by
 example : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3 =
     EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 1 +
       EarthScience.opticalDepth (fun _ => (2 : ℝ)) 1 3 :=
-  EarthScience.optical_depth_add (fun _ => (2 : ℝ)) 0 1 3 (by norm_num) (by norm_num)
+  EarthScience.optical_depth_add (fun _ => (2 : ℝ)) 0 1 3
     intervalIntegrable_const intervalIntegrable_const
 
 /-- The total depth over `[0, 3]` is `6` (non-vacuous: nonzero). -/
 example : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3 = 6 := by
-  have h := EarthScience.optical_depth_add (fun _ => (2 : ℝ)) 0 1 3 (by norm_num) (by norm_num) intervalIntegrable_const intervalIntegrable_const
+  have h := EarthScience.optical_depth_add (fun _ => (2 : ℝ)) 0 1 3 intervalIntegrable_const intervalIntegrable_const
   have h1 : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 1 = 2 := by simp only [EarthScience.opticalDepth]; rw [intervalIntegral.integral_const]; norm_num
   have h2 : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 1 3 = 4 := by simp only [EarthScience.opticalDepth]; rw [intervalIntegral.integral_const]; norm_num
   rw [h, h1, h2]; norm_num
@@ -65,7 +65,7 @@ example : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3 = 6 := by
 `exp(-6) = exp(-2) * exp(-4)`. -/
 example : Real.exp (-EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3) =
     Real.exp (-(2 : ℝ)) * Real.exp (-(4 : ℝ)) := by
-  have h := EarthScience.transmission_mul_two_layers (fun _ => (2 : ℝ)) 0 1 3 (by norm_num) (by norm_num) intervalIntegrable_const intervalIntegrable_const
+  have h := EarthScience.transmission_mul_two_layers (fun _ => (2 : ℝ)) 0 1 3 intervalIntegrable_const intervalIntegrable_const
   have h1 : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 1 = 2 := by simp only [EarthScience.opticalDepth]; rw [intervalIntegral.integral_const]; norm_num
   have h2 : EarthScience.opticalDepth (fun _ => (2 : ℝ)) 1 3 = 4 := by simp only [EarthScience.opticalDepth]; rw [intervalIntegral.integral_const]; norm_num
   rw [h, h1, h2]

@@ -28,8 +28,8 @@ For small steps, we use the top two differences of each translate when they are 
 For unit numerator, scaling turns the cross differences into a contiguous integer interval.
 For Lemma 10, write the initial interval as a unit-step progression and apply
 `not_isMSTDSet_union_two_ap`, the general separated case of Theorem 1. The positivity of the
-rational step and the strict gap suffice; the natural-number exclusions and the length split
-are kept in the statement from the paper.
+rational step `d = s + p/q` (`0 < p < q`) and the strict gap `x > n - 1` suffice, without
+nonintegrality, coprimality, or length restrictions.
 
 ## References
 
@@ -575,29 +575,20 @@ public theorem not_isMSTDSet_intervalAP_rat_diff_of_le (n m x : ℕ) (d : ℝ) (
     exact not_mstd_of_two_top_differences n m x d hn s p q hq hcop hd hd₀
       (hscale ▸ (by exact_mod_cast htwo)) hx
 
-/-- **An interval and a later rational-step progression with no integer term are not MSTD.** Let
-$n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
-number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
-$\gcd(p, q) = 1$. Suppose that $x + id$ is not a natural number for any natural number $i \le m$,
-and that either $2 \le m \le q - 1$, or $m \ge q$ and $qd > n - 1$. Write
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
-$I_n \cup J(x, m, d)$ is not an MSTD set.
+/-- **An interval and a later rational-step progression are not MSTD.** Let $n \ge 3$ and $m$ be
+natural numbers, let $x > n - 1$ be a real number, and let $d = s + p/q$, where $s, p, q$ are
+natural numbers with $0 < p < q$. Write $I_n = \{0, 1, \dots, n - 1\}$ and
+$J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then $I_n \cup J(x, m, d)$ is not an MSTD set.
 
 Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 10
 (`integers-2026-A58-lem-10`). -/
 public theorem not_isMSTDSet_intervalAP_real_rat_diff_of_forall_not_nat (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (s p q : ℕ) (hp : 0 < p) (hpq : p < q) (hcop : Nat.Coprime p q)
+    (hn : 3 ≤ n)
+    (s p q : ℕ) (hp : 0 < p) (hpq : p < q)
     (hd : d = s + (p : ℝ) / q)
-    (hx : (n : ℝ) - 1 < x) (hnat : ∀ i ≤ m, x + i * d ∉ Set.range ((↑) : ℕ → ℝ))
-    (hm : (2 ≤ m ∧ m ≤ q - 1) ∨ (q ≤ m ∧ (n : ℝ) - 1 < q * d)) :
+    (hx : (n : ℝ) - 1 < x) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
-  -- The general separated result does not need the exclusions, coprimality, or length split.
-  have _ := hxN
-  have _ := hcop
-  have _ := hnat
-  have _ := hm
   have hdpos : 0 < d := by
     rw [hd]
     exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (div_pos

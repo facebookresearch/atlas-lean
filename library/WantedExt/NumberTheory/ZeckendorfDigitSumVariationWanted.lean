@@ -78,63 +78,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Fibonacci shifts have the same Zeckendorf variation densities as shift one.** For
-$n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$, and
-let $F_\ell$ be the $\ell$-th Fibonacci number ($F_1 = F_2 = 1$). Let $\ell \ge 2$ and let
-$\mu : \mathbb{Z} \to \mathbb{R}$ be such that for every $d \in \mathbb{Z}$ the set
-$\{n \in \mathbb{N} : s(n + 1) - s(n) = d\}$ has natural density $\mu(d)$. Then for every
-$d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + F_\ell) - s(n) = d\}$ also has natural
-density $\mu(d)$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Theorem 3 (`jis-2024-24.3.2-thm-3`, for `ℓ ≥ 3`) and its restatement in
-Section 6 (`jis-2024-24.3.2-thm-unnumbered-1`, for `ℓ ≥ 2`). -/
-public theorem_wanted zeckendorf_variation_density_fib_eq_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ)
-    (μ : ℤ → ℝ)
-    (hμ : ∀ d : ℤ, Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + 1)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (μ d))
-    (d : ℤ) :
-    Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + Nat.fib ℓ)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (μ d)
-
-/-- **Distribution of the Zeckendorf digit-sum variation for shift one.** For $n \in \mathbb{N}$
-let $s(n)$ be the number of terms in the Zeckendorf representation of $n$, and let $\varphi$ be the
-golden ratio. For every $d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + 1) - s(n) = d\}$
-has natural density $0$ if $d \ge 2$, $1/\varphi^2$ if $d = 1$, and $1/\varphi^{2 - 2d}$ if
-$d \le 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 39 (`jis-2024-24.3.2-prop-39`). -/
-public theorem_wanted zeckendorf_variation_density_one (d : ℤ) :
-    Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + 1)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (if 2 ≤ d then 0 else if d = 1 then 1 / Real.goldenRatio ^ 2
-          else 1 / Real.goldenRatio ^ (2 - 2 * d))
-
-/-- **Zeckendorf variation densities exist, with finite moments and mean zero.** For
-$n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$. For
-every $r \in \mathbb{N}$ there is a function $\mu : \mathbb{Z} \to \mathbb{R}$ such that for every
-$d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + r) - s(n) = d\}$ has natural density
-$\mu(d)$, the series $\sum_{d \in \mathbb{Z}} |d|^k \mu(d)$ converges absolutely for every
-$k \in \mathbb{N}$, and $\sum_{d \in \mathbb{Z}} d \, \mu(d) = 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Corollary 24 (`jis-2024-24.3.2-cor-24`), with the remark after it for
-`r = 0`. -/
-public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
-    ∃ μ : ℤ → ℝ,
-      (∀ d : ℤ, Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (μ d)) ∧
-      (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
-      ∑' d : ℤ, (d : ℝ) * μ d = 0
-
-
 /-! ### The Zeckendorf-adic odometer -/
 
 /-- **Zeckendorf digit sequence of zero.** The Zeckendorf digit sequence of $0$ is the zero
@@ -286,54 +229,6 @@ public theorem_wanted zeckMarkovPath_law (μ : Measure (ℕ → Bool)) [IsProbab
     (hunif : ∀ j, ν.map (U j) = volume.restrict (Set.Icc (0 : ℝ) 1)) :
     ν.map (fun ω => zeckMarkovPath fun j => U j ω) = μ
 
-/-- **Ergodic averages of the variation for functions of polynomial growth.** Let $\mathbb{X}$ be
-the set of Zeckendorf-adic integers, $T$ the Zeckendorf odometer, and $\mathbb{P}$ a
-$T$-invariant probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let
-$s(n)$ be the number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let
-$r \ge 1$, and let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the truncated
-variation on binary sequences. Let $f : \mathbb{Z} \to \mathbb{C}$ and let $\alpha \ge 1$ and
-$C > 0$ be reals with $|f(n)| \le C|n|^\alpha + |f(0)|$ for all $n \in \mathbb{Z}$. Then
-$f \circ \Delta^{(r)}$ is $\mathbb{P}$-integrable,
-$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr)
-\to \int f \circ \Delta^{(r)}\,d\mathbb{P}$$
-as $N \to \infty$, and
-$\int f \circ \Delta_k^{(r)}\,d\mathbb{P} \to \int f \circ \Delta^{(r)}\,d\mathbb{P}$
-as $k \to \infty$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 23 (`jis-2024-24.3.2-prop-23`). -/
-public theorem_wanted zeckAdicVariation_ergodic_average_of_growth (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) {α C : ℝ} (hα : 1 ≤ α) (hC : 0 < C)
-    (hf : ∀ n : ℤ, ‖f n‖ ≤ C * |(n : ℝ)| ^ α + ‖f 0‖) :
-    Integrable (fun x => f (zeckAdicVariation r x)) μ ∧
-      Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
-          f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
-        Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ)) ∧
-      Filter.Tendsto (fun k => ∫ x, f (zeckAdicTruncVariation r k x) ∂μ) Filter.atTop
-        (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
-/-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
-measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
-Zeckendorf-adic integers $\mathbb{X}$ measure zero and is preserved by the odometer $T$. Let
-$r \ge 1$ and let $f : \mathbb{Z} \to \mathbb{C}$ be such that $f \circ \Delta^{(r)}$ is
-$\mu$-integrable, where $\Delta^{(r)}$ is the variation on $\mathbb{X}$. Write $s(n)$ for the
-number of terms in the Zeckendorf representation of $n$. Then
-$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr) \to \int f(\Delta^{(r)}(x))\, d\mu(x)$$
-as $N \to \infty$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 28 (`jis-2024-24.3.2-prop-28`). -/
-public theorem_wanted zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) (hf : Integrable (fun x => f (zeckAdicVariation r x)) μ) :
-    Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
-        f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
-      Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
-
 /-! ### Rokhlin towers and new-information zones -/
 
 /-- **Prefix value of order one.** For every binary sequence $x = (x_i)_{i \in \mathbb{N}}$, the
@@ -375,24 +270,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 (2024), Article 24.3.2, Section 5.1 (characteristic lemma for `NIZ_k`). -/
 public theorem zeckNIZ_subset_zeckCST (r k : ℕ) : zeckNIZ r k ⊆ zeckCST r k :=
   fun _ hx => hx.1
-
-/-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
-$F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for
-every integer $d \le D$ there are exactly $2r$ pairs $(k, v)$ of natural numbers with
-$v < F_{k+2}$ such that the Zeckendorf digit sequence $i(v)$ of $v$ lies in the new-information
-zone $\mathrm{NIZ}_k$ (for the shift $r$) and the variation $\Delta^{(r)}$ satisfies
-$\Delta^{(r)}(i(v)) = d$.
-
-A pair $(k, v)$ stands for the cylinder of order $k$ whose name is the Zeckendorf expansion of
-$v$, so the $2r$ cylinders may have equal orders.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 37 (`jis-2024-24.3.2-prop-37`). -/
-public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
-    ∃ D : ℤ, ∀ d ≤ D,
-      {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
-        zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
 
 end
 

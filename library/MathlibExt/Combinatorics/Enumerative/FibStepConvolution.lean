@@ -415,7 +415,7 @@ lemma fibStepGF_sub_scaled (m p : ℕ) :
     _ = _ := by rw [hshift, pow_succ]; ring
 
 /-- **A product identity for Fibonacci step generating functions of orders $m$, $m+p$,
-$m+p+q$.** Let $m, p, q \ge 1$ be natural numbers. For each $k$, let
+$m+p+q$.** Let $m, p, q$ be natural numbers. For each $k$, let
 $F^{(k)} = \sum_{n \ge 0} F^{(k)}_n X^n$ in $\mathbb{Q}[[X]]$ be the ordinary generating function
 of the Fibonacci $k$-step numbers $F^{(k)}_n$. Then
 $$X^{2m+p} (1-X^p)(1-X^q) F^{(m)} F^{(m+p)} F^{(m+p+q)} =
@@ -424,8 +424,7 @@ X^m (1-X)(1-X^p) F^{(m)} F^{(m+p+q)} - (1-X)^2 \left(F^{(m+p)} - F^{(m)}\right).
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
 Theorem 24. -/
-theorem fibStepGF_triple_identity (m p q : ℕ)
-    (hm : 1 ≤ m) (hp : 1 ≤ p) (hq : 1 ≤ q) :
+theorem fibStepGF_triple_identity (m p q : ℕ) :
     PowerSeries.X ^ (2 * m + p) *
         (1 - PowerSeries.X ^ p) * (1 - PowerSeries.X ^ q) *
         fibStepGF m * fibStepGF (m + p) * fibStepGF (m + p + q) =
@@ -434,9 +433,6 @@ theorem fibStepGF_triple_identity (m p q : ℕ)
           fibStepGF (m + p + q) -
         (1 - PowerSeries.X) ^ 2 *
           (fibStepGF (m + p) - fibStepGF m) := by
-  have _ := hm
-  have _ := hp
-  have _ := hq
   rw [show 2 * m + p = m + (m + p) by omega, pow_add]
   linear_combination (1 - X) * fibStepGF_sub_scaled m p -
     X ^ m * (1 - X ^ p) * fibStepGF m * fibStepGF_sub_scaled (m + p) q

@@ -39,13 +39,6 @@ theorem_wanted properLength_regular {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     (∀ i : ℕ, AEMeasurable (D.branchLength g i m) P) ∧
       ∀ᵐ ω ∂P, D.totalLength g m ω ≠ ⊤
 
-/-- Shuai, Proposition 1.1: a run on the line with a neighbor on either side has expected
-duration `1/n²`. Label `i` here is label `i+1` in the paper. -/
-theorem_wanted interior_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {n i m : ℕ} (D : Drivers n P) (hm : 0 < m)
-    (hi : 0 < i) (hi' : i + m < n) :
-    ∫⁻ ω, D.branchLength .line i m ω ∂P = 1 / (n : ℝ≥0∞) ^ 2
-
 /-- Each end run has infinite mean on the line (§1.3, after Proposition 1.1), including
 when `m=n-1` and there are no interior starts. No such assertion is made for the circle. -/
 theorem_wanted edge_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

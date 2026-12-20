@@ -288,7 +288,6 @@ quasi-compact `p : X' ⟶ Y` and `f : Y ⟶ S` satisfies `p ≫ f = x' ≫ s`, t
 public theorem effective_of_isPullback_of_flat_surjective
     {S S' : Scheme.{u}} (s : S' ⟶ S) {X' : Scheme.{u}} {x' : X' ⟶ S'} (A : DescentAction s x')
     {Y : Scheme.{u}} (p : X' ⟶ Y) [Flat p] [Surjective p] [QuasiCompact p]
-    (w : pullback.fst (x' ≫ s) s ≫ p = A.act ≫ p)
     (hR : IsPullback (pullback.fst (x' ≫ s) s) A.act p p)
     (f : Y ⟶ S) (hpf : p ≫ f = x' ≫ s) :
     ∃ (e : pullback f s ≅ X') (he : e.hom ≫ x' = pullback.snd f s),
@@ -297,6 +296,8 @@ public theorem effective_of_isPullback_of_flat_surjective
           (by rw [Category.comp_id, ← Category.assoc, he])
           (by rw [Category.comp_id, Category.id_comp]) ≫ A.act =
         (DescentAction.canonical s f).act ≫ e.hom := by
+  -- The commuting square is part of the pullback square `hR`.
+  have w : pullback.fst (x' ≫ s) s ≫ p = A.act ≫ p := hR.w
   set u : X' ⟶ pullback f s := pullback.lift p x' hpf
   have hu₁ : u ≫ pullback.fst f s = p := pullback.lift_fst _ _ _
   have hu₂ : u ≫ pullback.snd f s = x' := pullback.lift_snd _ _ _
@@ -392,7 +393,7 @@ public theorem effective_of_finiteLocallyFree
   have hco : pullback.fst (x' ≫ φ) φ ≫ x' ≫ φ = A.act ≫ x' ≫ φ := by
     rw [pullback.condition, reassoc_of% A.act_comp]
   obtain ⟨f, hpf⟩ := Cofork.IsColimit.desc' hcolim (x' ≫ φ) hco
-  obtain ⟨e, he, -, hc⟩ := effective_of_isPullback_of_flat_surjective φ A p w hR f hpf
+  obtain ⟨e, he, -, hc⟩ := effective_of_isPullback_of_flat_surjective φ A p hR f hpf
   exact ⟨Y, f, e, he, hc⟩
 
 -- The proof uses only that `R'` is finite, flat and finitely presented

@@ -19,3 +19,6 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [The complex measure with rotating phase density](rotating-phase-measure/README.md)
 - [Mutual singularity of measures with densities](singular-densities/README.md)
 - [Mutual singularity and additivity of variation](singular-variation-add/README.md)
+- [Products of vector measures](products-of-vector-measures/README.md)
+- [Total variation distance for vector measures](total-variation-distance-for-vector-measures/README.md)
+- [Semivariation of vector measures](semivariation-of-vector-measures/README.md)

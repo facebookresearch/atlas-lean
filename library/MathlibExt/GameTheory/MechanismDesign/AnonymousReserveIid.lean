@@ -50,8 +50,6 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 noncomputable def witnessCDFFun (N : ℕ) (x : ℝ) : ℝ :=
   (1 - (max x 1)⁻¹) ^ (((N + 1 : ℕ) : ℝ)⁻¹)
 
-lemma max_one_pos (x : ℝ) : 0 < max x 1 := lt_of_lt_of_le one_pos (le_max_right x 1)
-
 lemma witness_base_nonneg (x : ℝ) : 0 ≤ 1 - (max x 1)⁻¹ :=
   sub_nonneg.2 (inv_le_one_of_one_le₀ (le_max_right x 1))
 
@@ -59,11 +57,13 @@ lemma witness_exp_pos (N : ℕ) : 0 < (((N + 1 : ℕ) : ℝ)⁻¹) := by positiv
 
 lemma continuous_witnessCDFFun (N : ℕ) : Continuous (witnessCDFFun N) :=
   (continuous_const.sub ((continuous_id.max continuous_const).inv₀ fun x =>
-    (max_one_pos x).ne')).rpow_const fun _ => Or.inr (witness_exp_pos N).le
+    (lt_of_lt_of_le one_pos (le_max_right x 1)).ne')).rpow_const fun _ =>
+      Or.inr (witness_exp_pos N).le
 
 lemma monotone_witnessCDFFun (N : ℕ) : Monotone (witnessCDFFun N) := fun x _ hxy =>
   Real.rpow_le_rpow (witness_base_nonneg x)
-    (sub_le_sub_left (inv_anti₀ (max_one_pos x) (max_le_max hxy le_rfl)) 1)
+    (sub_le_sub_left
+      (inv_anti₀ (lt_of_lt_of_le one_pos (le_max_right x 1)) (max_le_max hxy le_rfl)) 1)
     (witness_exp_pos N).le
 
 lemma witnessCDFFun_of_le_one (N : ℕ) {x : ℝ} (hx : x ≤ 1) : witnessCDFFun N x = 0 := by

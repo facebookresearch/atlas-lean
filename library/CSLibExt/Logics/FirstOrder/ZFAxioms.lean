@@ -157,10 +157,6 @@ lemma separation_mem {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 1))
     (hφ : ∀ i : Fin k, Sum.inl i ∈ φ.freeVarFinset) : separation φ ∈ ZFTheory :=
   Set.mem_union_left _ (Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨k, ⟨⟨φ, hφ⟩, rfl⟩⟩))
 
-lemma replacement_mem {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 2))
-    (hφ : ∀ i : Fin k, Sum.inl i ∈ φ.freeVarFinset) : replacement φ ∈ ZFTheory :=
-  Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨k, ⟨⟨φ, hφ⟩, rfl⟩⟩)
-
 end ZFAxiom
 
 variable {M : Type*} [Language.graph.Structure M]

@@ -2,6 +2,7 @@
 
 Ideals and submodules under localization, Hilbert's Nullstellensatz, Gröbner bases, toric ideals and Markov bases, zero divisors, products of rings and fields, and ring constructions such as Witt vectors.
 
+- [Universal divided power algebras](universal-divided-power-algebras/README.md)
 - [Reading route: core graduate commutative algebra](core-commutative-algebra-reading-route.md)
 - [Chinese remainder theorem for polynomial quotients](chinese-remainder-theorem-for-polynomial-quotien/README.md)
 - [Coefficient norms in integral polynomial quotients](coefficient-norms-in-integral-polynomial-quotien/README.md)

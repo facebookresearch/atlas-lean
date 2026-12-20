@@ -56,15 +56,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from CLIQUE (`Cslib.Complexity.Karp.cliqueDec`).
+This module states the remaining reduction `Cslib.Complexity.PolyManyOneRed`
+from CLIQUE (`Cslib.Complexity.Karp.cliqueDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.SequencingToMinimizeTardyTasksMemNP`.
 -/
-
-/-- **SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted sequencingToMinimizeTardyTasks_mem_NP :
-    sequencingToMinimizeTardyTasksDec ∈ Cslib.Complexity.NP
 
 /-- **CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

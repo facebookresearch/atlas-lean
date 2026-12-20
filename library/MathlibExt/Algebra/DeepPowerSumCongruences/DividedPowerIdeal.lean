@@ -97,11 +97,8 @@ public theorem IsDividedPowerIdeal.exists_pow_sub_pow_eq_mul {A : Type*} [CommRi
           Nat.cast_mul]
         ring
 
--- Factorial divisibility gives the result without using the unit hypothesis.
-set_option linter.unusedVariables false in
-/-- **Powers of elements congruent modulo a divided-power ideal.** Let $p$ be a prime, let $A$ be
-a commutative ring in which every natural number not divisible by $p$ is a unit (a
-$\mathbb{Z}_{(p)}$-algebra), and let $\mathfrak{a}$ be a divided-power ideal of $A$. If
+/-- **Powers of elements congruent modulo a divided-power ideal.** Let $p \in \mathbb{N}$, let
+$A$ be a commutative ring, and let $\mathfrak{a}$ be a divided-power ideal of $A$. If
 $x, y \in A$ satisfy $x - y \in \mathfrak{a}$, then for every $m \ge 0$ there is
 $c \in \mathfrak{a}$ with $x^{p^m} - y^{p^m} = p^m c$, and for every $n \ge 0$ there is
 $c \in \mathfrak{a}$ with $x^n - y^n = n c$.
@@ -110,8 +107,8 @@ The ring $A$ is not assumed to be torsion-free.
 
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Lemma 25 (`integers-2024-A46-lem-25`). -/
-public theorem pow_sub_pow_mem_of_sub_mem {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
-    (hA : ∀ n : ℕ, ¬ p ∣ n → IsUnit (n : A)) {I : Ideal A} (hI : IsDividedPowerIdeal I)
+public theorem pow_sub_pow_mem_of_sub_mem {p : ℕ} {A : Type*} [CommRing A]
+    {I : Ideal A} (hI : IsDividedPowerIdeal I)
     {x y : A} (hxy : x - y ∈ I) :
     (∀ m : ℕ, ∃ c ∈ I, x ^ p ^ m - y ^ p ^ m = (p : A) ^ m * c) ∧
       ∀ n : ℕ, ∃ c ∈ I, x ^ n - y ^ n = (n : A) * c := by

@@ -146,10 +146,6 @@ theorem zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt [CompleteSpace E] [I
   rw [hball] at hγε
   exact ⟨γ, hγ0, -ε, ε, ⟨by linarith, hε⟩, ⟨by linarith, hε⟩, hγε⟩
 
-@[deprecated (since := "2026-12-01")]
-alias zero_mem_maximalMIntegralCurveDomain :=
-  zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt
-
 /-- Two points `t₀, t₁` of an open order-connected `J ⊆ ℝ` lie in some `Ioo a b ⊆ J`. -/
 private lemma exists_Ioo_subset {J : Set ℝ} (hJ : IsOpen J) (hJc : J.OrdConnected)
     {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ J) (ht₁ : t₁ ∈ J) :
@@ -243,9 +239,6 @@ theorem zero_mem_maximalMFlowDomain_of_contMDiffAt [CompleteSpace E]
     (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) p) :
     ((0 : ℝ), p) ∈ maximalMFlowDomain v :=
   zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt hv
-
-@[deprecated (since := "2026-12-01")]
-alias zero_mem_maximalMFlowDomain := zero_mem_maximalMFlowDomain_of_contMDiffAt
 
 omit [IsManifold I 1 M] [T2Space M] [BoundarylessManifold I M] in
 /-- `maximalMFlow v (0, p) = p`. -/

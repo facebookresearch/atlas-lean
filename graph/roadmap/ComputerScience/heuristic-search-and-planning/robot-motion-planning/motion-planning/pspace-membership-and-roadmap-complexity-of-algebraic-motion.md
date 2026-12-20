@@ -1,8 +1,9 @@
 # PSPACE membership and roadmap complexity of algebraic motion planning
 
-This node collects upper bounds for motion planning with semialgebraic configuration spaces, with the input
-parameters of the instance definition (dimension $n$ of configuration space, number $m$ of polynomials, maximal degree $d$,
-coefficient bit-length).
+This node collects upper bounds for motion planning with semialgebraic configuration spaces.
+The bounds for cylindrical algebraic decomposition use the dimension $n$ of configuration space,
+the polynomial count $m$ and the maximum degree $d$. Space bounds refer to binary input size,
+including the bits used to represent rational coefficients.
 
 ## Expansion
 
@@ -17,8 +18,14 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Semi-algebraic motion planning instances and input size](semi-algebraic-motion-planning-instances-and-input-size.md)
+- [Semi-algebraic motion planning queries](semialgebraic-motion-planning-queries.md)
+- [Input parameters for cylindrical algebraic decomposition in motion planning](cylindrical-decomposition-input-parameters.md)
+- [Binary inputs for motion planning](binary-inputs-for-motion-planning.md)
 - [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

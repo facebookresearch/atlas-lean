@@ -1,7 +1,6 @@
 # Small parsimony problem
 
 - [Min-plus cost semiring](cost.md)
-- [Cost bounds for Sankoff and Fitch](cost-bounds-for-sankoff-and-fitch.md)
 
 ## Sankoff's algorithm
 
@@ -15,6 +14,8 @@
 - [Sankoff's cost is attained](exists-edge-cost-eq-sankoff.md)
 - [Sankoff's recursion at a leaf](sankoff-leaf.md)
 - [Sankoff's recursion at an internal vertex](sankoff-node.md)
+- [Operation count of Sankoff's recursion](sankoff-op-count.md)
+- [Operation bound for Sankoff's recursion](sankoff-op-count-le.md)
 
 ## Fitch's algorithm
 
@@ -23,3 +24,7 @@
 - [Fitch's algorithm](fitch.md)
 - [Fitch's algorithm computes the small-parsimony score](fitch-score-eq.md)
 - [Fitch's root set is the set of optimal root states](fitch-set-eq.md)
+- [Fitch's top-down labeling](fitch-labeling.md)
+- [Fitch's top-down labeling is optimal](fitch-labeling-optimal.md)
+- [Operation count of Fitch's algorithm](fitch-op-count.md)
+- [Operation bound for Fitch's algorithm](fitch-op-count-le.md)

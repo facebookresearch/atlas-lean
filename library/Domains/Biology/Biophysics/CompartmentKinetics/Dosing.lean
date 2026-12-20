@@ -34,15 +34,15 @@ noncomputable def postDoseAmount (D k tau : ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1),
     D * Real.exp (-k * ((n : ℝ) * tau - (i : ℝ) * tau))
 
-set_option linter.unusedVariables false in
-/-- **Decay between events.** For `t` in the window
-`[n * tau, (n + 1) * tau)` of the fixed-spacing schedule (so
-`⌊t / tau⌋₊ = n`), the amount
-`A t = ∑ i ∈ range (⌊t / tau⌋₊ + 1), D * exp (-k * (t - i * tau))`
-is the amount just after the `n`-th dose decayed freely over
-`t - n * tau`. The dose at `t = n * tau` itself is included (the
-`i = n` term is `D * exp 0 = D` at the event instant). -/
-lemma periodic_amount_decay {D k tau t : ℝ} (htau : 0 < tau) (ht : 0 ≤ t) (n : ℕ)
+/-- **Factorization of the periodic-dose sum at a fixed natural floor.** For any real
+`D, k, tau, t` and natural number `n` with `⌊t / tau⌋₊ = n`, the exponential sum
+`∑ i ∈ range (⌊t / tau⌋₊ + 1), D * exp (-k * (t - i * tau))` factors as
+`exp (-k * (t - n * tau)) * postDoseAmount D k tau n`. (In Lean, real division by `0` gives `0`
+and `⌊x⌋₊ = 0` for `x ≤ 0`, so the algebraic factorization holds for arbitrary real `tau, t`.)
+When `tau > 0` and `t ≥ 0`, the condition `⌊t / tau⌋₊ = n` says `t` lies in the dosing window
+`[n * tau, (n + 1) * tau)`, and the sum is the amount just after the `n`-th dose decayed freely
+over `t - n * tau` (with the `i = n` term `D * exp 0 = D` included at `t = n * tau`). -/
+lemma periodic_amount_decay {D k tau t : ℝ} (n : ℕ)
     (hfloor : ⌊t / tau⌋₊ = n) :
     (∑ i ∈ Finset.range (⌊t / tau⌋₊ + 1),
       D * Real.exp (-k * (t - i * tau))) =

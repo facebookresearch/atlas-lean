@@ -165,7 +165,7 @@ $\int f(y)g(x-y)\,d\mu(y)$. At a point $x$ where $y\mapsto f(y)g(x-y)$ is not in
 respect to $\mu$, the convolution is taken to be zero.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-23.4, p. 343. -/
+23.4, p. 343 (not read; unverified). -/
 theorem eLpNorm_convolution_le {f g : G → ℝ} (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) {p q r : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (hpqr : 1 / p + 1 / q = 1 + 1 / r) :

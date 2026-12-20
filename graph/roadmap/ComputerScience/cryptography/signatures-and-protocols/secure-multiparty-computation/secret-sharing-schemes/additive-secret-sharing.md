@@ -1,6 +1,6 @@
 # Additive $n$-out-of-$n$ secret sharing
 
-Let $G$ be a finite abelian group and $n \ge 2$. Share $z \in G$ among $n$ parties by drawing $\sigma_1, \dots, \sigma_{n-1}$ independently and uniformly from $G$ and setting $\sigma_n = z - \sum_{i<n}\sigma_i$. The full coalition reconstructs $z = \sum_i \sigma_i$, and for every proper coalition $S \subsetneq \{1, \dots, n\}$ the shares $(\sigma_i)_{i \in S}$ are uniform on $G^S$ whatever $z$ is. So only the full coalition learns anything about the secret: this is a perfectly private $n$-out-of-$n$ secret-sharing scheme.
+Let $G$ be a finite abelian group and $n = m + 1 \ge 1$ (for $n = 1$, the single share is $z$ and the only proper coalition is empty). Share $z \in G$ among $n$ parties by drawing $\sigma_1, \dots, \sigma_{n-1}$ independently and uniformly from $G$ and setting $\sigma_n = z - \sum_{i<n}\sigma_i$. The full coalition reconstructs $z = \sum_i \sigma_i$, and for every proper coalition $S \subsetneq \{1, \dots, n\}$ the shares $(\sigma_i)_{i \in S}$ are uniform on $G^S$ whatever $z$ is. So only the full coalition learns anything about the secret: this is a perfectly private $n$-out-of-$n$ secret-sharing scheme.
 
 ## Proof sketch
 

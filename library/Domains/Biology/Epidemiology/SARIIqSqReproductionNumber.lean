@@ -23,12 +23,12 @@ import Mathlib.Tactic.Positivity
 
 The new-infection matrix `F` (`infectionMatrix`) and transfer matrix `V` (`transferMatrix`)
 of the SARIIqSq quarantine model at the infection-free state, with infected compartments
-`(A, I, I_q)`. The main result `R0_eq_and_tendsto_perfect_tracing` states that, with
-transmission probability `0 < βs ≤ 1`, traced fraction `0 ≤ ρs < 1`, nonnegative contact,
-progression, isolation and recovery rates, positive total exit rates from `A` and `I` and
-positive recovery rate from `I_q`, the basic reproduction number `R₀ = ρ(F V⁻¹)` equals
-`βs * (1 - ρs) * εs * γa / ((γa + ξa) * (γi + ξi))`, and tends to `0` as the tracing
-fraction approaches `1` through `[0, 1)`. The proof inverts `V` explicitly; `F V⁻¹` is
+`(A, I, I_q)`. In the physical model `0 < βs ≤ 1`, `0 ≤ ρs < 1`, and all rates are nonnegative,
+but the matrix identity `R0_eq_and_tendsto_perfect_tracing` holds more generally for any real
+parameters satisfying `βs > 0`, `ρs < 1`, `εs ≥ 0`, `γa ≥ 0`, `ξq > 0`, and positive total exit
+sums `γa + ξa > 0` and `γi + ξi > 0`: then `R₀ = ρ(F V⁻¹)` equals
+`βs * (1 - ρs) * εs * γa / ((γa + ξa) * (γi + ξi))`, and tends to `0` as the tracing variable
+approaches `1` through `[0, 1)`. The proof inverts `V` explicitly; `F V⁻¹` is
 then an outer product, so its spectral radius is the inner product of the two factors,
 and the limit follows by continuity of the resulting expression in `ρs`.
 
@@ -127,26 +127,23 @@ private theorem R0_eq
   change (spectralRadius ℂ _).toReal = _
   rw [hK, hspec, hr_eq]
 
-set_option linter.unusedVariables false in
-/-- The SARIIqSq basic reproduction number is
+/-- The SARIIqSq next-generation spectral radius is
 `βs * (1 - ρs) * εs * γa / ((γa + ξa) * (γi + ξi))`, and tends to zero as the
-tracing fraction approaches one through `[0, 1)`.
+tracing variable approaches one through `[0, 1)`.
 
 This is the infected-subsystem linearization with inflow `Λs = 0`, natural mortality
-`δ = 0`, and infection-free state `S/N = 1`, `S_q = A = I = I_q = 0`.
-Contact, progression, isolation and recovery rates are nonnegative. Positive total exit
-rates from `A` and `I`, and positive recovery rate from `I_q`, ensure that the transfer
-matrix is invertible; these regularity conditions are explicit here.
+`δ = 0`, and infection-free state `S/N = 1`, `S_q = A = I = I_q = 0`. In the physical model
+`0 < βs ≤ 1`, `0 ≤ ρs < 1`, and every individual rate is nonnegative; the matrix identity itself
+requires only `βs > 0`, `ρs < 1`, `εs ≥ 0`, `γa ≥ 0`, `ξq > 0`, and positive total exit sums
+`γa + ξa > 0` and `γi + ξi > 0` (ensuring `V` is invertible and the closed form is nonnegative).
 
 Source: K. Sarkar, S. Khajanchi and J. J. Nieto, "Modeling and forecasting the COVID-19
 pandemic in India", Chaos, Solitons & Fractals (2020), Section 2, system (1), and
 Section 2.1, Equation (3), https://doi.org/10.1016/j.chaos.2020.110049 (PMCID: PMC7321056). -/
 public theorem R0_eq_and_tendsto_perfect_tracing
     (βs ρs εs γa γi ξa ξi ξq : ℝ)
-    (hβs_pos : 0 < βs) (hβs_le_one : βs ≤ 1)
-    (hρs_nonneg : 0 ≤ ρs) (hρs_lt_one : ρs < 1)
-    (hεs : 0 ≤ εs) (hγa : 0 ≤ γa) (hγi : 0 ≤ γi)
-    (hξa : 0 ≤ ξa) (hξi : 0 ≤ ξi) (hξq : 0 < ξq)
+    (hβs_pos : 0 < βs) (hρs_lt_one : ρs < 1)
+    (hεs : 0 ≤ εs) (hγa : 0 ≤ γa) (hξq : 0 < ξq)
     (hA_exit : 0 < γa + ξa) (hI_exit : 0 < γi + ξi) :
     R0 (infectionMatrix βs ρs εs) (transferMatrix γa γi ξa ξi ξq) =
       βs * (1 - ρs) * εs * γa / ((γa + ξa) * (γi + ξi)) ∧

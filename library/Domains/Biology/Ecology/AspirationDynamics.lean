@@ -102,16 +102,9 @@ theorem relabel_apply (s : Fin N → Bool) (i : Fin N) : relabel s i = !s i :=
 theorem relabel_relabel (s : Fin N → Bool) : relabel (relabel s) = s :=
   funext fun i => Bool.not_not (s i)
 
-theorem switchAt_apply_self (s : Fin N → Bool) (i : Fin N) : switchAt s i i = !s i :=
-  Function.update_self _ _ _
-
-theorem switchAt_apply_of_ne {s : Fin N → Bool} {i j : Fin N} (h : j ≠ i) :
-    switchAt s i j = s j :=
-  Function.update_of_ne h _ _
-
 theorem switchAt_ne (s : Fin N → Bool) (i : Fin N) : switchAt s i ≠ s := fun h => by
   have := congrFun h i
-  rw [switchAt_apply_self] at this
+  rw [switchAt, Function.update_self] at this
   cases hs : s i <;> simp_all
 
 theorem switchAt_inj {s : Fin N → Bool} {i j : Fin N} :
@@ -119,7 +112,7 @@ theorem switchAt_inj {s : Fin N → Bool} {i j : Fin N} :
   refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
   by_contra hij
   have := congrFun h i
-  rw [switchAt_apply_self, switchAt_apply_of_ne hij] at this
+  rw [switchAt, switchAt, Function.update_self, Function.update_of_ne hij] at this
   cases hs : s i <;> simp_all
 
 theorem relabel_switchAt (s : Fin N → Bool) (i : Fin N) :
@@ -127,8 +120,8 @@ theorem relabel_switchAt (s : Fin N → Bool) (i : Fin N) :
   funext j
   by_cases hj : j = i
   · subst hj
-    simp [switchAt_apply_self]
-  · simp [switchAt_apply_of_ne hj]
+    simp [switchAt]
+  · simp [switchAt, hj]
 
 /-! ### The model -/
 
@@ -292,10 +285,10 @@ theorem isPrimitive_transitionMatrix (hN : 0 < N) (hg : ∀ i x, g i x ∈ Set.I
         funext j
         by_cases hj : j = ⟨k, hk⟩
         · subst hj
-          rw [switchAt_apply_self]
+          rw [switchAt, Function.update_self]
           simp only [f, lt_irrefl, ite_false, Nat.lt_succ_self, ite_true]
           cases hs : s ⟨k, hk⟩ <;> cases ht : t ⟨k, hk⟩ <;> simp_all
-        · rw [switchAt_apply_of_ne hj]
+        · rw [switchAt, Function.update_of_ne hj]
           have hjk : (j : ℕ) ≠ k := fun h => hj (Fin.ext h)
           simp only [f]
           by_cases hjlt : (j : ℕ) < k
