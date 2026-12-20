@@ -1,6 +1,6 @@
 # Rational numerator and denominator conventions agree up to sign
 
-For a rational number $q$, take the numerator and denominator selected by the fraction-field construction over the integers. Its numerator is associated to the usual reduced integer numerator of $q$, and its denominator, viewed as an integer, is associated to the usual positive reduced denominator. Two integers are associated if they differ only by multiplication by $1$ or $-1$.
+For a rational number $q$, regard $\mathbb{Q}$ as the fraction field of $\mathbb{Z}$ and let $a$ and $b$ be the reduced fraction chosen there for $q$: integers with $b\ne0$, $q=a/b$, and every common divisor of $a$ and $b$ a unit. Then $a$ is associated to the usual reduced numerator of $q$, and $b$ to its usual positive reduced denominator. Two integers are associated if they differ only by multiplication by $1$ or $-1$.
 
 ## Sources
 
