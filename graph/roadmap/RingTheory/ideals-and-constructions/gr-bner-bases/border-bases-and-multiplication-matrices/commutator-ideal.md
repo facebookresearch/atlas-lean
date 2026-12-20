@@ -21,7 +21,7 @@ The generators use all entries, not just traces or determinants.
 - [A finite order ideal of monomials and its border](order-ideal-and-border.md)
 - [A border prebasis with independent coefficients](generic-relations.md)
 - [Columns of the generic multiplication matrices](matrix-columns.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - Matrix multiplication by finite row-column sums and entrywise subtraction over $K[C]$.
 
 ## Proof depends on
