@@ -20,9 +20,9 @@ $$
 
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Classical time derivative](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

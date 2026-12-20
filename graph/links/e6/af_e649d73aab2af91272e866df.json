@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/point-norm-action/trivial.md"}], "id": "af_e649d73aab2af91272e866df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.trivial"}}]}

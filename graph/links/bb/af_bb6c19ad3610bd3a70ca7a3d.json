@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/successors/extend-to-succ-precompose-eq.md"}], "id": "af_bb6c19ad3610bd3a70ca7a3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.SuccStruct.extendToSucc_precompose_eq"}}]}

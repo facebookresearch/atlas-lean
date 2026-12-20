@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-is-tree.md"}], "id": "af_5eb6d7f53ca5e7f82661d40e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Prim.prim_isTree"}}]}

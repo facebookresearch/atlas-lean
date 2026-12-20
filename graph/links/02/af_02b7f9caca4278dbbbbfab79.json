@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-coproduct-hom/hom-equiv-apply.md"}], "id": "af_02b7f9caca4278dbbbbfab79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedCoproduct.homEquiv_apply"}}]}

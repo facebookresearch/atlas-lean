@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md"}], "id": "af_98117f2dec8a2366bcc08252", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.BQPSubsetPSPACE.bqp_subset_pspace"}}]}

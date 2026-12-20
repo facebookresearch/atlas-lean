@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-periodicity-cochains/cochain-periodicity-comp-linear-map.md"}], "id": "af_faf65abd6fab70c0bf3c1a9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cochainPeriodicity_compLinearMap"}}]}

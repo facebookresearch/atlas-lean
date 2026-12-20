@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/eventually-iid-prob-empirical-mem-le.md"}], "id": "af_7e14905a9be1ba3bd302ea6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.eventually_iidProb_empirical_mem_le"}}]}

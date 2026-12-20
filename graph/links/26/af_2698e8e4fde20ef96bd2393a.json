@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-and-varieties-over-a-field/scheme-tangent-space/differential-comp.md"}], "id": "af_2698e8e4fde20ef96bd2393a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.differential_comp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/lintegral-mul-dirichlet-measure.md"}], "id": "af_d7e937e4f0907e2bbc318f4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_mul_dirichletMeasure"}}]}
