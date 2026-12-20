@@ -57,6 +57,7 @@ private theorem finite_divisors {f : F[X]} (hf : f ≠ 0) :
   let := fintypeSubtypeMonicDvd f hf
   exact Set.toFinite _
 
+/-- The finite set of monic polynomials over `F` that divide the monic polynomial `f`. -/
 public noncomputable def divisors {f : F[X]} (hf : f.Monic) : Finset F[X] :=
   (finite_divisors hf.ne_zero).toFinset
 

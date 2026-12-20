@@ -47,8 +47,6 @@ example {F : Type*} [Field F] [Fintype F] (κ : F[X] → ℕ)
   simpa only [Nat.add_sub_cancel_left, Nat.choose_self, Nat.cast_one, sub_self, mul_zero,
     add_zero, mul_one] using sum_moebius_kappaPow_divisorCount_isBigO κ hκ hm le_rfl hε
 
-private instance twoPrime : Fact (Nat.Prime 2) := ⟨by decide⟩
-
 example :
     Tendsto (fun N : ℕ =>
       (∑ᶠ r ∈ {r : (ZMod 2)[X] | r.Monic ∧ (kappaPow (fun _ => 2) r).natDegree ≤ N ∧

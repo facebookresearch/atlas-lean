@@ -156,6 +156,8 @@ private theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
   congr 2
   exact_mod_cast (coeffs a.1).symm a.2 |>.property.2
 
+/-- For a monic irreducible polynomial $P$ over a field of order $q$, the weight at real
+parameter $s$ is $q^{-s\kappa(P)\deg P}$. -/
 noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) (s : ℝ) (P : {P : F[X] // P.Monic ∧ Irreducible P}) : ℝ :=
   (Fintype.card F : ℝ) ^ (-s * (κ P * P.val.natDegree : ℕ))
