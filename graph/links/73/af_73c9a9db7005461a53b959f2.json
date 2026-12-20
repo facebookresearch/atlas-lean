@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/turing-patterns-of-the-brusselator/det-brusselator-jacobian.md"}], "id": "af_73c9a9db7005461a53b959f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBrusselator.det_brusselatorJacobian"}}]}

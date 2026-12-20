@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/is-open-payoff.md"}], "id": "af_52affeed49546d8a75e6cdf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.isOpen_payoff"}}]}

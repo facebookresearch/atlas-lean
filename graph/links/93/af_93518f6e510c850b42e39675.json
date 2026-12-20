@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/corner/latching-mem-iff.md"}], "id": "af_93518f6e510c850b42e39675", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.EvaluationCorners.latching_mem_iff"}}]}

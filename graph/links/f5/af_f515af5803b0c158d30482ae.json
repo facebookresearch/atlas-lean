@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/weisfeiler-leman-complexity/length-matrix-word.md"}], "id": "af_f515af5803b0c158d30482ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Computability.WLIdentification.length_matrixWord"}}]}

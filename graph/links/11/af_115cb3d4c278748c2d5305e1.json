@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/hochschild-presentation/quotient-derivation.md"}], "id": "af_115cb3d4c278748c2d5305e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.Hochschild.quotientDerivation"}}]}

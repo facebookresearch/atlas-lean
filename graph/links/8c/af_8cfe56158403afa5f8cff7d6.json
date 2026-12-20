@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/ctr-comp.md"}], "id": "af_8cfe56158403afa5f8cff7d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.CtrComp"}}]}

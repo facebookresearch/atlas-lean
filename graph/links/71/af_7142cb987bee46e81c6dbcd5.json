@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/tensor-network-states/periodic-diagonal-mpdo-apply.md"}], "id": "af_7142cb987bee46e81c6dbcd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.periodicDiagonalMPDO_apply"}}]}

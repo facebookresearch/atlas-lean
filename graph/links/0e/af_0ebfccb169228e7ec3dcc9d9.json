@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/error-erasure-correction/corrects-errors.md"}], "id": "af_0ebfccb169228e7ec3dcc9d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CorrectsErrors"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-interval-insertion/zero-diagram.md"}], "id": "af_9c4e9459a4d528cffc734ea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityIntervalInsertion.zeroDiagram"}}]}

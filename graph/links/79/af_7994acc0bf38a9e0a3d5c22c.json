@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/disjunctive-program.md"}], "id": "af_7994acc0bf38a9e0a3d5c22c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.DisjunctiveProgram"}}]}

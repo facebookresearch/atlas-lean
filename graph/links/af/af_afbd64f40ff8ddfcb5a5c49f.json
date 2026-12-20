@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/superprocesses/solves-forward-equation-transition-kerne.md"}], "id": "af_afbd64f40ff8ddfcb5a5c49f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeFellerDiffusion.solvesForwardEquation_transitionKernel"}}]}

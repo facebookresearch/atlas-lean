@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/local-decoding-truth-table/simulate-spec.md"}], "id": "af_ef9f329b4fa3934c818c1f1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LocalDecodingTruthTable.simulate_spec"}}]}

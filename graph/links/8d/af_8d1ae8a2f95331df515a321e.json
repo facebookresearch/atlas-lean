@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/to-perm-hom-comp-commuting-hom.md"}], "id": "af_8d1ae8a2f95331df515a321e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.toPermHom_comp_commutingHom"}}]}

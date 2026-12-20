@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-matching-structure-and-polytopes/market.md"}], "id": "af_a0ee3b6ae43fa8a51e0cd2d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.GraphTheory.HospitalsResidents.Market"}}]}

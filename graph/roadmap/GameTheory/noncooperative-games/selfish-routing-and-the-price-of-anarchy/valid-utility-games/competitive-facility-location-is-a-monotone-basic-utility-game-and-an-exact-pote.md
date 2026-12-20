@@ -9,6 +9,8 @@ For each client the welfare is $\pi_j$ minus the minimum capped connection cost,
 ## Depends on
 
 - [Vetta's competitive facility location game](vettas-competitive-facility-location-game.md)
+- [Basic utility games](basic-utility-games.md)
+- [Monotone utility games](monotone-utility-games.md)
 
 ## Proof depends on
 

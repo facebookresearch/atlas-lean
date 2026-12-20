@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/canonical-weight.md"}], "id": "af_5384de27ea150f6249862cf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.CuckerSmaleFlockingModel.canonicalWeight"}}]}

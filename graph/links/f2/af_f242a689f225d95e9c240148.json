@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/closed-testing-principle/hierarchical-multiple-testing/tree-fdp.md"}], "id": "af_f242a689f225d95e9c240148", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.treeFDP"}}]}

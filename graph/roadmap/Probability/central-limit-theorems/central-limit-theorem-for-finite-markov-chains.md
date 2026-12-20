@@ -7,7 +7,7 @@ $\pi(f)=\sum_{y}\pi(y)f(y)=0$. Then the Poisson equation
 $$(I-P)g=f,\qquad \pi(g)=0,$$
 
 has a unique solution $g:S\to\mathbb R$. For the
-[Markov chain](../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+[Markov chain](../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 $(X_t)_{t\ge0}$ with transition matrix $P$ and any initial law,
 
 $$\sum_{t=0}^{n-1}f(X_t)=g(X_0)-g(X_n)+M_n,\qquad
@@ -23,12 +23,12 @@ needed: the variance limit uses only the strong law for irreducible chains.
 
 ## Depends on
 
-- [Finite-state Markov chain](../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain](../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Proof depends on
 
-- [Strong law for finite irreducible Markov chains](../markov-chains/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
-- [Stationary distribution is unique](../markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
+- [Strong law for finite irreducible Markov chains](../markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
+- [Stationary distribution is unique](../markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
 - [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
 
 ## Expansion
