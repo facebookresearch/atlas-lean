@@ -1,6 +1,6 @@
 # A vanishing exponent for a sum of commuting elements
 
-Let $R$ be a semiring, let $x,y\in R$ commute under multiplication, and let $m,n$ be natural numbers satisfying $x^m=0$ and $y^n=0$. Then $(x+y)^{m+n-1}=0$, with natural-number subtraction truncated at zero and zeroth powers equal to one.
+Let $R$ be a semiring, let $x,y\in R$ commute under multiplication, and let $m,n$ be natural numbers satisfying $x^m=0$ and $y^n=0$. Then $(x+y)^{m+n-1}=0$, with natural-number subtraction truncated at zero and zeroth powers equal to one. No positivity of $m$ or $n$ is assumed: if either exponent is zero, its hypothesis forces $1=0$.
 
 ## Sources
 
