@@ -28,6 +28,16 @@ The **least** constant $C$ for which $\|S(t)\|\le C e^{-\mu t}$ for every $t\ge0
 
 - [Norm of an L² multiplication operator with measurable multiplier](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md)
 
+## Expansion
+
+A good expansion links:
+
+- Existence and uniqueness of $C^1$ periodic solutions of $u_t+a(x)u_x+q(x)u=0$ on a circle by integration along characteristics (no page yet; Ivrii, §2.1.4, (2.1.6)–(2.1.7), printed p. 29, gives the characteristic equations).
+- The travel-time coordinate $y(x)=\int_0^x ds/a(s)$ and the unitary map $Jf=\sqrt{a\circ X}\,(f\circ X)$ from $L^2(0,L;dx)$ onto $L^2(0,P;dy)$ (no page yet).
+- Translation by $t$ is a unitary operator on $L^2$ of a circle of length $P$ (no page yet).
+- [Norm of an L² multiplication operator with measurable multiplier](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md), for the norm of the periodic multiplier.
+- [Floquet's theorem](floquet-s-theorem.md), the finite-dimensional analogue of the normal form.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=39), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.4, (2.1.6)–(2.1.7), printed p. 29, for the characteristic equations of transport with a right-hand side. The main result is derived here.
