@@ -12,7 +12,17 @@ The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subg
 - [The twelve antipodally labeled icosahedra form six opposite pairs](six-opposite-icosahedral-pairs.md)
 - [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
 - [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
-- [An exceptional automorphism of the symmetric group on six letters](exceptional-automorphism-of-the-symmetric-group-on-six-letters.md)
+- [Synthemes on six letters](synthemes-on-six-letters.md)
+- [Pentads of synthemes](pentads-of-synthemes.md)
+- [Two disjoint synthemes determine a unique pentad](pentad-through-two-synthemes.md)
+- [There are six pentads](six-pentads.md)
+- [The action on pentads gives an outer automorphism](outer-automorphism-from-pentads.md)
+
+- [Maximal families of transpositions with a common letter](maximal-transposition-stars.md)
+- [Transposition-preserving automorphisms are inner](transposition-preserving-automorphisms.md)
+- [Restriction on images of the transposition class](transposition-class-image-restriction.md)
+- [The two possible images of the transposition class in degree six](transposition-class-in-degree-six.md)
+- [An exceptional automorphism of the symmetric group on six letters](exceptional-automorphism-of-s6.md)
 - [The outer automorphism groups of finite symmetric groups](outer-automorphism-groups-of-finite-symmetric-groups.md)
 - [A cyclic vertex model of the regular icosahedron](icosahedral-cyclic-vertex-model.md) — gives the inner products and face incidences around a vertex.
 - [Neighbor cycles classify antipodally labeled icosahedra](icosahedral-neighbor-cycle-bijection.md) — identifies labeling classes with undirected five-cycles on the labels other than six.
@@ -31,9 +41,6 @@ The holomorph puts a group and all its automorphisms into a single semidirect pr
 - [The affine group over a prime field](affine-group-over-a-prime-field.md)
 - [The holomorph of the Klein four-group](holomorph-of-the-klein-four-group.md)
 - [The holomorph of a complete group](holomorph-of-a-complete-group.md)
-- [Maximal families of transpositions with a common letter](maximal-transposition-stars.md)
-- [Transposition-preserving automorphisms are inner](transposition-preserving-automorphisms.md)
-- [Restriction on images of the transposition class](transposition-class-image-restriction.md)
 
 ## Characteristic subgroups
 
