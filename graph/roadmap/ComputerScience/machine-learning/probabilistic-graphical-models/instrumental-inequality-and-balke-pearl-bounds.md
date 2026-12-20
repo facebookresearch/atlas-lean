@@ -2,7 +2,8 @@
 
 Consider a structural causal model with binary instrument $Z$, treatment $X$ and outcome $Y$ and a latent
 variable $U$ with values in an arbitrary measurable space (finite or not), in which $Z$ is independent of
-$U$, $X$ is a function of $(Z, U)$, and $Y$ is a function of $(X, U)$ only (no direct effect of $Z$ on $Y$). Assume $P(Z = z) > 0$ for both values of $z$. Then:
+$U$, $X = f_X(Z, U)$, and $Y = f_Y(X, U)$ depends on $(X, U)$ only (no direct effect of $Z$ on $Y$). The binary values carry the σ-algebra of all subsets, and for each fixed input the
+maps $u \mapsto f_X(z, u)$ and $u \mapsto f_Y(x, u)$ are measurable functions of the latent variable. Assume $P(Z = z) > 0$ for both values of $z$. Then:
 
 1. **Instrumental inequality.** $\max_x \sum_y \max_z P(X = x, Y = y \mid Z = z) \le 1$ (Pearl 1995, Theorem 1, Eq. (3); for
    binary variables it is the four inequalities of Eq. (8)).
@@ -18,7 +19,8 @@ $U$, $X$ is a function of $(Z, U)$, and $Y$ is a function of $(X, U)$ only (no d
 - [Finite recursive structural causal model](structural-causal-models-and-counterfactuals/finite-scm.md), with nodes in the order $Z, X, Y$, parents $\{Z\}$ of $X$ and $\{X\}$ of $Y$, and the latent variable $U$ as the noise of both $X$ and $Y$ (a shared noise value, not a latent node, so $U$ need not be binary); the noise of $Z$ is independent of $U$.
 - [Surgery](structural-causal-models-and-counterfactuals/do-node.md) for $\mathrm{do}(X = x)$.
 - [Solution of a structural causal model with node-wise noise](structural-causal-models-and-counterfactuals/solve-2.md) to evaluate $Y$ after surgery.
-- [Independent random variables](../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md) for $Z$ and $U$.
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) for $u \mapsto f_X(z, u)$ and $u \mapsto f_Y(x, u)$ at each fixed $z$ and $x$.
+- [Independent random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md) for $Z$ and $U$.
 - [Conditional Probability](../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md) given $Z = z$.
 - [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md). Here the two programs minimise and maximise the average causal effect over nonnegative class weights that sum to one and reproduce the eight observed conditional probabilities.
 
