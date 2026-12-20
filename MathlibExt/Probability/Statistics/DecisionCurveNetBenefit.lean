@@ -28,7 +28,8 @@ namespace WantedExt.Probability.Statistics.DecisionCurveNetBenefitWanted
 open MeasureTheory ProbabilityTheory
 
 /-- **Prevalence of a binary outcome.** For a measure $P$ and a binary state $D$, this is the
-real-valued mass of $\{D=1\}$. For an observed probability law it is the population prevalence.
+mass of $\{D=1\}$ converted to a real number by `toReal`, so an infinite mass gives $0$. When
+$P$ is a probability law and $D$ is measurable, it is the population prevalence $P(D=1)$.
 
 Source: Vickers and Elkin, [*Decision curve analysis*, Table 1 and Figure 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC2577036/),
 for prevalence in the population being evaluated. -/
@@ -37,9 +38,11 @@ noncomputable def prevalence {Ω : Type*} [MeasurableSpace Ω]
   (P {ω | D ω = true}).toReal
 
 /-- **True-positive rate of a binary decision rule.** For a measure $P$, binary state $D$,
-binary decision $\widehat D$ and supplied real denominator $\pi$, this is the real-valued mass
-of $\{\widehat D=1,D=1\}$ divided by $\pi$. For a probability law with $\pi=P(D=1)>0$, it is
-the fraction of cases with a positive decision.
+binary decision $\widehat D$ and supplied real denominator $\pi$, this is the mass of
+$\{\widehat D=1,D=1\}$, converted to a real number by `toReal` (an infinite mass gives $0$),
+divided by $\pi$; for $\pi=0$ the value is $0$. When $P$ is a probability law, $D$ and
+$\widehat D$ are measurable and $\pi=P(D=1)>0$, it is the fraction of cases with a positive
+decision.
 
 Source: Vickers and Elkin, [*Decision curve analysis*, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2577036/),
 for the binary prediction-by-outcome table; the ratio here uses population masses. -/
@@ -48,9 +51,11 @@ noncomputable def truePositiveRate {Ω : Type*} [MeasurableSpace Ω]
   (P {ω | Dhat ω = true ∧ D ω = true}).toReal / π
 
 /-- **False-positive rate of a binary decision rule.** For a measure $P$, binary state $D$,
-binary decision $\widehat D$ and supplied real parameter $\pi$, this is the real-valued mass
-of $\{\widehat D=1,D=0\}$ divided by $1-\pi$. For a probability law with $\pi=P(D=1)<1$, it is
-the fraction of noncases with a positive decision.
+binary decision $\widehat D$ and supplied real parameter $\pi$, this is the mass of
+$\{\widehat D=1,D=0\}$, converted to a real number by `toReal` (an infinite mass gives $0$),
+divided by $1-\pi$; for $\pi=1$ the value is $0$. When $P$ is a probability law, $D$ and
+$\widehat D$ are measurable and $\pi=P(D=1)<1$, it is the fraction of noncases with a positive
+decision.
 
 Source: Vickers and Elkin, [*Decision curve analysis*, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2577036/),
 for the binary prediction-by-outcome table; the ratio here uses population masses. -/
@@ -109,7 +114,8 @@ def netBenefitTreatNone (_pt : ℝ) : ℝ := 0
 
 /-- **Net benefit of treating everybody.** For real parameters $\pi,t$, the baseline is
 $\pi-(1-\pi)t/(1-t)$. For a population of prevalence $\pi$ and threshold probability $0<t<1$,
-this is the net benefit of the rule that always intervenes.
+this is the net benefit of the rule that always intervenes. For the unrestricted real input
+$t=1$ the formula gives $\pi$, since division by zero gives $0$.
 
 Source: Vickers and Elkin, [*Decision curve analysis*, “Application: Decision curve analysis”](https://pmc.ncbi.nlm.nih.gov/articles/PMC2577036/),
 comparison with the default strategies following Table 1. -/
