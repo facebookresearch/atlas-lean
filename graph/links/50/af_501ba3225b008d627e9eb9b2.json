@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-winning-weighted-game-coe-iff.md"}], "id": "af_501ba3225b008d627e9eb9b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.isWinning_weightedGame_coe_iff"}}]}

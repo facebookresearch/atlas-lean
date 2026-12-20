@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/sum-sbm-graph-weight.md"}], "id": "af_1b9ebf9d9c13ae192780553d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.sum_sbmGraphWeight"}}]}

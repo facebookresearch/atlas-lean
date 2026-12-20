@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-hochschild-comparison/injective-to-hochschild-one.md"}], "id": "af_615459feec2d539326d767cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicCohomology.injective_toHochschild_one"}}]}

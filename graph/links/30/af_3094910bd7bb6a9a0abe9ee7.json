@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/topological-classifying-and-universal-bars/ebar-augmented-map.md"}], "id": "af_3094910bd7bb6a9a0abe9ee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EBarAugmentedMap"}}]}

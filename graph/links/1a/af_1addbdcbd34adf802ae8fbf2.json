@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/divisor-counts-and-divisors-in-sets/parity-of-divisor-counts/sum-div-two-mod-two-eq-card-filter.md"}], "id": "af_1addbdcbd34adf802ae8fbf2", "object": [{"location": {"declaration": "Finset.sum_div_two_mod_two_eq_card_filter"}}]}

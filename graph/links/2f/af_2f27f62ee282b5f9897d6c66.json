@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/compositional-and-microbiome-data/corrected-contrast.md"}], "id": "af_2f27f62ee282b5f9897d6c66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PreliminaryLogLinearBias.correctedContrast"}}]}

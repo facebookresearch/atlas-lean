@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic-for-typed-traced-diagrams/diagram.md"}], "id": "af_1d9bcc92936d1f8080e0bfd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TracedHoare.Diagram"}}]}

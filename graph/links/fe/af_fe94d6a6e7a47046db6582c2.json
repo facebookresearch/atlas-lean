@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/walk-lit-fail.md"}], "id": "af_fe94d6a6e7a47046db6582c2", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.Filter3.walk_lit_fail"}}]}

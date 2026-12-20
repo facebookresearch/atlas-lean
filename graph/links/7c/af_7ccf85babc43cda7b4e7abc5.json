@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/smul-invariant-measure-of-map-comp-eq.md"}], "id": "af_7ccf85babc43cda7b4e7abc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformal.smulInvariantMeasure_of_map_comp_eq"}}]}

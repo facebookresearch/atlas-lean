@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/total-correctness-of-powerloop/powerloop-nat-result-of-gap-two.md"}], "id": "af_963d869b24b736e572f7fdc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.powerloopNatResult_of_gap_two"}}]}

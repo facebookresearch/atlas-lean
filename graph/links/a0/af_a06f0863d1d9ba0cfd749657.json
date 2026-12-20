@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/set-lintegral-prod-arrival-time.md"}], "id": "af_a06f0863d1d9ba0cfd749657", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.setLIntegral_prod_arrivalTime"}}]}

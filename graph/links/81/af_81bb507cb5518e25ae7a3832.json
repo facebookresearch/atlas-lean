@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/supercongruences-of-binomial-sums/apery-sums/apery-zeta-two.md"}], "id": "af_81bb507cb5518e25ae7a3832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AperySumsWanted.aperyZetaTwo"}}]}

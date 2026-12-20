@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/operator-bidual/norm-operator-coefficient-le.md"}], "id": "af_f68c3b1c5543d35e95ed2f2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.norm_operatorCoefficient_le"}}]}

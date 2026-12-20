@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/frame-valid-axiom-lob-iff.md"}], "id": "af_7897471522508e52b3cce4e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.frame_valid_axiomLob_iff"}}]}

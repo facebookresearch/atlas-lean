@@ -14,7 +14,7 @@ For a standard Brownian motion $B$, $B_t^2-t$ is a martingale and $\langle B\ran
 ## Proof depends on
 
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](../stopping-times-and-martingale-problems/doob-l2-maximal-inequality-right-continuous.md)
-- [Uniform integrability and convergence in $L^1$](../../../MeasureTheory/integration/scheff-s-lemma/uniform-integrable-tfae-of-tendsto-in-me.md)
+- [Uniform integrability and convergence in $L^1$](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/scheff-s-lemma/uniform-integrable-tfae-of-tendsto-in-me.md)
 
 ## Sources
 

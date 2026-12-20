@@ -12,6 +12,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 ## Reductions and the finite-module test
 
 - [Reduction of an ideal](reduction.md)
+- [Rank-one Sally modules](rank-one-sally-modules/README.md)
 - [The reduction test for adjoining one element to an ideal](one-element.md)
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
@@ -20,11 +21,12 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 ## Closure and local tests
 
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
+- [Rational powers of monomial ideals from Newton polyhedra](rational-powers-of-monomial-ideals/README.md)
 - [Integral closure of ideals commutes with localization](localization.md)
 - [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
 
 ## Sources
 
 - I. Swanson and C. Huneke, [*Integral Closure of Ideals, Rings, and Modules*](https://www.math.purdue.edu/~iswanso/book/SwansonHuneke.pdf), London Mathematical Society Lecture Note Series 336, author-hosted PDF of July 5, 2024, Chapter 1, §§1.1–1.3, especially Example 1.1.2, p. 2.
-- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
-- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`. (not read; unverified)
+- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`. (not read; unverified)

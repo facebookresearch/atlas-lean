@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/coeff-encode-add.md"}], "id": "af_3bb10181e1739bc24a4002b8", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.coeff_encode_add"}}]}

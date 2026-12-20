@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/is-max-approximation.md"}], "id": "af_38ac1bffdf818d9570a28df9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.IsMaxApproximation"}}]}

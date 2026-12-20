@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/nat-card-is-add-cyclic-add-subgroup-eq-d.md"}], "id": "af_5ade9e1d8eec13ce96d61a29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.natCard_isAddCyclic_addSubgroup_eq_dedekindPsi"}}]}

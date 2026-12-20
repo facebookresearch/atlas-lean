@@ -1,6 +1,6 @@
 # Diamond's paradox in sequential consumer search
 
-Any positive search cost, however small, lets every firm charge the monopoly price. Precisely, in the [sequential consumer search market](sequential-consumer-search-market.md) with $n\ge1$ firms and search cost $s\gt 0$, a price vector $(p_1,\dots,p_n)$ is an equilibrium if and only if
+Any positive search cost, however small, lets every firm charge the monopoly price. Precisely, in the [sequential consumer search market](sequential-consumer-search-market.md) with $n\ge2$ firms and search cost $s\gt 0$, a price vector $(p_1,\dots,p_n)$ is an equilibrium if and only if
 
 $$p_1=p_2=\dots=p_n=v.$$
 
@@ -21,6 +21,6 @@ Let $\underline p=\min_jp_j$ in a candidate equilibrium and put $p'=\min\{\under
 
 ## Sources
 
-- Peter A. Diamond, *A Model of Price Adjustment*, *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5), for the original result; no section or page locator is given because the article was not read, and the proof above does not rely on it (not read; unverified).
-- Economic Sciences Prize Committee of the Royal Swedish Academy of Sciences, *Markets with Search Frictions*, Scientific Background on the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2010, [nobelprize.org](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2010.pdf), Section 2.1, for Diamond's result that with any positive search cost the unique equilibrium has every seller charging the monopoly price, and for the deviation argument of step 2: a price slightly above a common price below the monopoly price, by less than the search cost, keeps every buyer who visits.
-- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox), for a textbook treatment; not read, so the section is cited only by its listed title (not read; unverified).
+- Peter A. Diamond, *A Model of Price Adjustment*, *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5), for the original result; no section or page locator is given because the article was not read (not read; unverified).
+- Dale O. Stahl II, *Oligopolistic Pricing with Sequential Consumer Search*, *The American Economic Review* 79(4):700–712, 1989, [ideas.repec.org](https://ideas.repec.org/a/aea/aecrev/v79y1989i4p700-712.html), p. 700 (if search costs are bounded above zero, the unique Nash equilibrium is the monopoly price, the Diamond result) and p. 705 (in the model of pp. 700–701 with no zero-search-cost consumers, each store's expected profit is its monopoly revenue divided by $N$, so the unique equilibrium has every store charging the monopoly price).
+- Economic Sciences Prize Committee of the Royal Swedish Academy of Sciences, *Markets with Search Frictions*, Scientific Background on the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2010, [nobelprize.org](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2010.pdf), Section 2.1, for Diamond's result that with any positive search cost the unique equilibrium has every seller charging the monopoly price, which with unit demand at value $v$ is the reservation value, and for the deviation argument of step 2: a price slightly above a price below the monopoly price, by less than the search cost, keeps every buyer who visits.

@@ -25,6 +25,6 @@ distribution functions by inclusion–exclusion over the vertices of a box.
 - [Half-open intervals countably span $\mathbb{R}$](is-countably-spanning-c-ioc-pi.md): used in the proof.
 - [Half-open intervals generate the Borel σ-algebra on $\mathbb{R}$](generate-from-c-ioc-pi.md): used in the proof.
 - [Lower orthants generate the product σ-algebra on $\mathbb{R}^d$](generate-from-pi-iic.md): used for the orthant variant.
-- [Lower orthants form a π-system](is-pi-system-pi-iic.md): used for the orthant variant.
+- [Product boxes of π-systems form a π-system](is-pi-system-pi-iic.md): used for the orthant variant.
 - [Rectangle value of a function](rectangle-value.md): a definition used in the rectangle-value variant.
 - [Vertex of a rectangle](rectangle-vertex.md): a definition used in the rectangle-value variant.

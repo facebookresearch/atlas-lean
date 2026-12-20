@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/simulation-verification-and-validation/sub-mem-validation-interval-iff.md"}], "id": "af_65b8a3634d968d71b59600bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.ValidationConfidenceInterval.sub_mem_validationInterval_iff"}}]}

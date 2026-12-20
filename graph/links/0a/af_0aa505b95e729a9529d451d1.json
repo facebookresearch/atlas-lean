@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/generalized-hofstadter-functions/floor-mul-golden-ratio-le-iff.md"}], "id": "af_0aa505b95e729a9529d451d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.floor_mul_goldenRatio_le_iff"}}]}

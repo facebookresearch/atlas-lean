@@ -4,6 +4,8 @@ Let $X_1, \dots, X_n \in \{0,1\}$ indicate molecular properties of an unknown co
 
 $$P(X_1, \dots, X_n) = P(X_r)\prod_{(i,j)\in E} P(X_j \mid X_i) = P(X_r)\prod_{(i,j)\in E}\frac{P(X_i, X_j)}{P(X_i)} .$$
 
+At a value $x_i$ with $P(X_i = x_i) = 0$, which occurs when $p_i \in \{0, 1\}$, the quotient, and with it $P(X_j \mid X_i)$, is taken to be $0$.
+
 For an edge $(i,j)$ the pair table $q_{ab} = P(X_i = a, X_j = b)$ must satisfy $q_{11} + q_{10} = p_i$, $q_{11} + q_{01} = p_j$, $\sum q_{ab} = 1$, leaving one degree of freedom, which is used to match a target covariance $c_{ij} \in \mathbb{R}$ through $q_{11} = c_{ij} + p_i p_j$ when possible. Define the clamped choice
 
 $$q_{11} = \max\big\{0,\ p_i + p_j - 1,\ \min\{p_i,\ p_j,\ c_{ij} + p_i p_j\}\big\},$$

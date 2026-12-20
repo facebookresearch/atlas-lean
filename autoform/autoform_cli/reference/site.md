@@ -1,7 +1,7 @@
 # The published site
 
-What `render` publishes, and how the site is deployed and checked. The
-[CLI reference](../README.md#publishing-and-the-dashboard) gives the commands.
+What `render` publishes. The [CLI reference](../README.md#publishing) gives the
+commands.
 
 ## Rendered pages
 
@@ -87,28 +87,7 @@ breadcrumbs typeset publisher-derived title parts with project macros. A formula
 its own line and block, and an inline formula wider than its paragraph is cut at
 its edge, so write one that wide as a display, which scrolls.
 
-## Pages deploys
+## Subdirectory projects
 
-Pass a Lake project in a subdirectory, such as `v1/`, as `--lean-root v1`, also
-in place of the `--lean-root .` the generated `blueprint-pages.yml` passes to
+Pass a Lake project in a subdirectory, such as `v1/`, as `--lean-root v1` to
 `check`, `audit` and `render`; links name paths from the repository's top level.
-
-The generated `blueprint-pages.yml` deploys only a commit that the project's own
-`.github/workflows/autoform-verify.yml` (matched by file, not name) passed on a
-push to `main`, with code links rendered at that commit by `--ref` and, when
-that run uploaded its top-level Lake build's `.ilean` files (artifact
-`autoform-ileans`) and `AUTOFORM_REF`'s render takes `--ileans`, the names in
-its Lean linked by them. Pull requests and manual runs build the site but never
-deploy or cancel a waiting deploy. To redeploy, re-run the Pages run started by
-the newest successful verify push to `main`; an older one deploys its commit.
-Deleting, renaming or disabling `autoform-verify.yml` silently stops deploys.
-
-## Pages reports
-
-Pages gates on `check` and `render`, and runs `audit` after `check` and
-`site check` after the MkDocs build only as reports, with `continue-on-error`:
-`audit` logs every finding, or `OK: roadmap audit passed`. An invalid coverage
-contract fails `render` before it writes anything, but `MAPPED` rows (each an
-audit `declared-coverage-gap`; a new project lists the template's row) and
-coverage-role issues, which `render` prints as warnings, still publish. To block
-merges on findings, run `autoform audit` in CI without `continue-on-error`.

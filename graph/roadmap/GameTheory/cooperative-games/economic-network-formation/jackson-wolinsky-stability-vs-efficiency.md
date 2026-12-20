@@ -1,6 +1,6 @@
 # Jackson–Wolinsky theorem: pairwise stability versus efficiency
 
-No reasonable way of dividing value guarantees that some efficient network is stable. Precisely, in the [pairwise-stable network formation model](pairwise-stable-network-formation-model.md) with $n\ge3$ players, there is no allocation rule $Y$ that is anonymous and component balanced and such that, for every value function $v$, at least one efficient network is pairwise stable for $v$ and $Y$. The proof below exhibits, for each $n\ge3$, a component additive value function for which no efficient network is pairwise stable.
+No reasonable way of dividing value guarantees that some efficient network is stable. Precisely, in the [pairwise-stable network formation model](pairwise-stable-network-formation-model.md) with $n\ge3$ players, there is no allocation rule $Y$ that is anonymous and component balanced and such that, for every value function $v$, at least one efficient network is pairwise stable for $v$ and $Y$.
 
 In the connections model the efficient networks, called strongly efficient by Jackson and Wolinsky, are: the complete network alone if $c\lt \delta-\delta^2$; the stars with $n-1$ links, one for each choice of center, if $\delta-\delta^2\lt c\lt \delta+\frac{(n-2)\delta^2}{2}$; and the empty network alone if $c\gt \delta+\frac{(n-2)\delta^2}{2}$.
 
