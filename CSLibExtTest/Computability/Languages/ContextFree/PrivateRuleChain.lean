@@ -32,8 +32,9 @@ example : H.rules.card = 7 ∧ (chain a (.inl ()) a.output).length = 3 ∧
 example : (⟨.inr (a,suffix),[.terminal true,.nonterminal (.inr (b,[.terminal false,.terminal true]))]⟩ :
     ContextFreeRule Bool H.NT) ∉ H.rules := by decide
 
-example : Steps H 3 [.nonterminal (.inl ())]
-    [.terminal false,.terminal true,.terminal false,.terminal true] := (expansion G).2 a (by decide)
+example : Relation.RelatesInSteps H.Produces [.nonterminal (.inl ())]
+    [.terminal false,.terminal true,.terminal false,.terminal true] 3 :=
+  (expansion G).2 a (by decide)
 
 example : [] ∈ H.language ∧ H.language = G.language :=
   ⟨ContextFreeGrammar.Produces.single ⟨⟨.inl (),[]⟩,by decide,ContextFreeRule.Rewrites.input_output⟩,
