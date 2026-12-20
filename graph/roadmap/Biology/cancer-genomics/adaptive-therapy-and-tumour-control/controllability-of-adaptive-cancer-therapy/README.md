@@ -806,7 +806,6 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 
 ## Second-order sufficient conditions for chemotactic tumour control
 
-- [Second-order sufficient optimality condition for chemotactic tumour control](second-order-sufficient.md)
 
 ## Eradication of a lesion under combination therapy
 
