@@ -215,9 +215,12 @@ private def tab24 (n : ℕ) : ℤ := ((#[tab24Part0,tab24Part1,tab24Part2,tab24P
 private lemma case24 (n : Fin 199) : coeff n.val ((pentagonalSeries ℤ)^24)=tab24 n.val :=
   mult (u:=12) (v:=12) (by decide +kernel : ∀ n : Fin 199, convolution tab12 tab12
     n.val=tab24 n.val) case12 case12 n
+/-- Indices of the 45 odd primes from 3 to 199. -/
 public abbrev I := Fin 45
+/-- The `i`-th odd prime from 3 to 199, in increasing order. -/
 public def primeAt : I → ℕ := ![3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,
     83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199]
+/-- Ramanujan's $\tau(p)$, the coefficient `generalizedTau 24 p` of $q\prod_m(1-q^m)^{24}$. -/
 public noncomputable def tau (p : ℕ) := generalizedTau 24 p
 private def raw (p : ℕ) := tab24 (p-1)
 private lemma link (i : I) : tau (primeAt i)=raw (primeAt i) := by
@@ -226,11 +229,18 @@ private lemma link (i : I) : tau (primeAt i)=raw (primeAt i) := by
   have e : primeAt i=n.val+1 := by dsimp [n]; omega
   unfold tau; rw [show (24:ℤ)=((24:ℕ):ℤ) by rfl,generalizedTau_natCast,e,coeff_succ_X_mul,case24 n]
   rfl
+/-- The three differences for a prime `p` and a value `t`: `t - (1 + p^11)`,
+`t - p^2 * (1 + p^7)` and `t - p * (1 + p^9)`, indexed by `j = 0, 1, 2`. -/
 public def error (p : ℕ) (t : ℤ) : Fin 3 → ℤ := ![t-(1+(p:ℤ)^11),t-(p:ℤ)^2*(1+(p:ℤ)^7),
     t-(p:ℤ)*(1+(p:ℤ)^9)]
+/-- The moduli primes $2, 3, 5$ of the three congruences, indexed by `j = 0, 1, 2`. -/
 public def primes : Fin 3 → ℤ := ![2,3,5]
+/-- Ramanujan's exponents $8, 3, 2$ for the moduli $2^8$, $3^3$ and $5^2$. -/
 public def minimum : Fin 3 → ℕ := ![8,3,2]
+/-- The largest exponents $14, 6, 4$ of the three differences over the 45 primes. -/
 public def maximum : Fin 3 → ℕ := ![14,6,4]
+/-- The table of exponents: `depth i j` is the claimed exact power of `primes j` dividing the
+`j`-th difference at `primeAt i`, which the theorem proves. -/
 public def depth (i : I) (j : Fin 3) := (#[(![8,5,2]:Fin 3 → ℕ),(![10,3,2]:Fin 3 → ℕ),(![9,4,
     3]:Fin 3 → ℕ),(![8,3,4]:Fin 3 → ℕ),
     (![10,4,2]:Fin 3 → ℕ),(![11,4,2]:Fin 3 → ℕ),(![8,6,2]:Fin 3 → ℕ),(![9,3,2]:Fin 3 → ℕ),
@@ -245,9 +255,14 @@ public def depth (i : I) (j : Fin 3) := (#[(![8,5,2]:Fin 3 → ℕ),(![10,3,2]:F
     (![9,3,2]:Fin 3 → ℕ),(![10,3,2]:Fin 3 → ℕ),(![8,4,2]:Fin 3 → ℕ),(![10,6,3]:Fin 3 → ℕ),
     (![12,3,3]:Fin 3 → ℕ),(![11,4,3]:Fin 3 → ℕ),(![10,4,2]:Fin 3 → ℕ),(![9,6,3]:Fin 3 →
       ℕ)]:Array (Fin 3 → ℕ))[i.val]! j
+/-- A 3-bit index of the coordinates where `depth i` strictly exceeds `minimum`: 4 if the
+2-adic exponent exceeds 8, plus 2 if the 3-adic exponent exceeds 3, plus 1 if the 5-adic
+exponent exceeds 2 (the last coordinate is the lowest bit). -/
 public def liftClass (i : I) := (if 8<depth i 0 then 4 else 0)+(if 3<depth i 1 then 2 else
     0)+(if 2<depth i 2 then 1 else 0)
+/-- The number of primes in each of the eight classes `liftClass i = k`, for `k = 0, …, 7`. -/
 public def sizes : Fin 8 → ℕ := ![2,2,6,2,8,4,12,9]
+/-- For each `j`, the primes in range at which the `j`-th exponent equals `maximum j`. -/
 public def maximizers : Fin 3 → List ℕ := ![[113],[19,37,73,109,127,163,181,199],[11,43]]
 end MurtyTau
 open MurtyTau
