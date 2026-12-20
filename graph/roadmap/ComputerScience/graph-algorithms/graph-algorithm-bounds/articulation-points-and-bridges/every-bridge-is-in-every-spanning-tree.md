@@ -17,9 +17,9 @@ that $G$ has at most $|V| - 1$ bridges (Erickson, Chapter 6, Exercise 5(b), p. 2
 
 ## Depends on
 
-- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
+- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
   for bridges, here those of a connected graph
-- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md),
+- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md),
   for spanning trees
 
 ## Proof depends on
