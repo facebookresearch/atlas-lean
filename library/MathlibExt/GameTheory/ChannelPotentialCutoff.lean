@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.ExactPotentialRectangle
+import MathlibExt.GameTheory.SharedChannel
 public import Mathlib.Topology.UnitInterval
 import Mathlib.Tactic
 
@@ -240,46 +241,30 @@ theorem quadratic_solutions (s : Fin n → unitInterval) :
     refine ⟨feas, fun i a ha => ?_⟩
     simpa only [throughput, ite_eq_left ha, ite_eq_left feas] using neg_le_neg_iff.mp (hn i a)
 
+private lemma throughput_eq_payoff (i : Fin n) (s : Fin n → unitInterval) :
+    throughput i s = (SharedChannel.game n).payoff i s := by
+  change _ = (s i : ℝ) * max 0 (1 - ∑ j, (s j : ℝ))
+  unfold throughput signed
+  split_ifs with h
+  · rw [max_eq_right (by linarith)]
+  · rw [max_eq_left (by linarith), mul_zero]
+
 /-- **Pure equilibria with zero throughput above capacity.**
 For independently chosen unit-interval rates on a channel of capacity one, a profile is Nash
 for the zero-on-overload payoffs iff all rates equal $1/(n+1)$ or every player faces aggregate
 rate at least one from the other players alone. In the latter case no unilateral rate change
 can earn positive throughput. The Nash comparison allows even changes that overload the channel.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (cutoff and symmetric equilibrium). The full equivalence, including overloaded profiles, is proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (cutoff and symmetric equilibrium). The equivalence restates `MathlibExt.GameTheory.SharedChannel.isNash_iff`, since `throughput` equals the payoff of `SharedChannel.game`. -/
 theorem cutoff_nash (s : Fin n → unitInterval) : IsPureNash (fun i t => -throughput i t) s ↔
     (∀ i, (s i : ℝ) = 1 / ((n : ℝ) + 1)) ∨ ∀ i, 1 ≤ (∑ j, (s j : ℝ)) - (s i : ℝ) := by
-  constructor
-  · intro h; by_cases hs : total s ≤ 1
-    · left; apply (quadratic_solutions s).2.2.mp; exact ⟨hs, fun i a _ => neg_le_neg_iff.mp (h i a)⟩
-    · right; intro i; by_contra! lt
-      let y := total s - (s i : ℝ)
-      have yp : 0 ≤ y := sub_nonneg.mpr (single_le_sum (f := fun j => (s j : ℝ))
-        (fun j _ => (s j).property.1) (mem_univ i))
-      change y < 1 at lt
-      let a : unitInterval := ⟨(1 - y) / 2, by constructor <;> linarith⟩
-      have dev := change_total s i a
-      change total (update s i a) = y + (1 - y) / 2 at dev
-      have bound := neg_le_neg_iff.mp (h i a)
-      have room : total (update s i a) ≤ 1 := by linarith
-      simp only [throughput, ite_eq_right hs, ite_eq_left room, signed, update_self] at bound
-      change ((1 - y) / 2) * (1 - total (update s i a)) ≤ 0 at bound
-      have p : 0 < 1 - total (update s i a) := by linarith
-      exact (mul_pos (by linarith : 0 < (1 - y) / 2) p).not_ge bound
-  · rintro (h | sat) i a
-    · obtain ⟨hs, opt⟩ := (quadratic_solutions s).2.2.mpr h
-      by_cases ha : total (update s i a) ≤ 1
-      · exact neg_le_neg (opt i a ha)
-      · simp only [throughput, ite_eq_left hs, ite_eq_right ha, neg_le_neg_iff]
-        exact mul_nonneg (s i).property.1 (sub_nonneg.mpr hs)
-    · have zero (b : unitInterval) : throughput i (update s i b) = 0 := by
-        have eq := change_total s i b
-        have le : 1 ≤ total (update s i b) := by linarith [sat i, b.property.1]
-        unfold throughput; split_ifs with room
-        · change total (update s i b) ≤ 1 at room
-          change _ * (1 - total (update s i b)) = 0; rw [le_antisymm room le]; ring
-        · rfl
-      have old := zero (s i); rw [update_eq_self] at old; simp [old, zero]
+  have hnash : IsPureNash (fun i t => -throughput i t) s ↔ (SharedChannel.game n).IsNash s := by
+    simp only [IsPureNash, StrategicGame.IsNash, StrategicGame.IsBestResponse, neg_le_neg_iff,
+      update_eq_self, throughput_eq_payoff]
+  have erase (i : Fin n) : ∑ j ∈ univ.erase i, (s j : ℝ) = (∑ j, (s j : ℝ)) - s i := by
+    rw [← add_sum_erase univ (fun j => (s j : ℝ)) (mem_univ i)]; ring
+  rw [hnash, SharedChannel.isNash_iff]
+  simp only [erase]
 
 /-- **An improvement ranking for the clipped game.**
 For any finite number of independent unit-interval rate choices, use the quadratic on profiles
