@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/mono.md"}], "id": "af_46d22339b6916ac7cec73ad5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PositiveFormula.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/mem-vocab.md"}], "id": "af_9d7f55ad69370a49273aeaa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.Corpus.mem_vocab"}}]}

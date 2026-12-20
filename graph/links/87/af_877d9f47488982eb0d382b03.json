@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/circadian-pacemaker-models/light-fraction.md"}], "id": "af_877d9f47488982eb0d382b03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoPopulationSCNWanted.lightFraction"}}]}

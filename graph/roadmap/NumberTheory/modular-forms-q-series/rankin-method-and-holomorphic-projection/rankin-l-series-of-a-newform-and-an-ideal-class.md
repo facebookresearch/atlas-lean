@@ -23,7 +23,7 @@ The series defining $L_{\mathcal{A}}(f, s)$ converges absolutely for $\operatorn
 
 - [Theta series of an ideal class](theta-series-of-an-ideal-class.md), for $r_{\mathcal{A}}(n)$
 - [Quadratic Dirichlet character of a fundamental discriminant](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for $\varepsilon$
-- [Cusp form](../modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the weight-two forms on $\Gamma_0(N)$
+- [Cusp form](../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the weight-two forms on $\Gamma_0(N)$
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms
 
 ## Proof depends on

@@ -62,11 +62,6 @@ reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it wit
 NP-completeness.
 -/
 
-/-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted generalizedHypertreeWidthThree_mem_NP :
-    generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to GENERALIZED HYPERTREE WIDTH AT MOST 3.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

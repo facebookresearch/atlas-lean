@@ -24,7 +24,7 @@ equivalence stay undecidable on arbitrary languages and become decidable for let
 
 ## Proof depends on
 
-- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Expansion
 

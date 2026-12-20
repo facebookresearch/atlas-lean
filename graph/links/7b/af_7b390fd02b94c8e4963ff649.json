@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/var-list.md"}], "id": "af_7b390fd02b94c8e4963ff649", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.varList"}}]}

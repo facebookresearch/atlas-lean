@@ -15,8 +15,8 @@ The proof has two independent parts: [TRAVELING TOURNAMENT PROBLEM with maximum 
 
 - [TRAVELING TOURNAMENT PROBLEM with maximum streak 3 belongs to NP](traveling-tournament-three-mem-np.md)
 - [3SAT reduces to TRAVELING TOURNAMENT PROBLEM with maximum streak 3](sat3-dec-poly-many-one-red-traveling-tou.md)
-- [3SAT is NP-complete](../../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

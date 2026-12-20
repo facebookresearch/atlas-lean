@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/underlying-kleisli-functor-map-of.md"}], "id": "af_58ec5e4bbc2da59f68bd8782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.underlyingKleisliFunctor_map_of"}}]}

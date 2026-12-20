@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/slow-anim-reduced-graph-is-pposition-set.md"}], "id": "af_3aa71356f866d55d9887996a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.slowANimReducedGraph_isPPositionSet"}}]}

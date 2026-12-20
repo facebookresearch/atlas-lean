@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/vec-mul-mh-matrix.md"}], "id": "af_b758599933dc34dc30159274", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.vecMul_mhMatrix"}}]}

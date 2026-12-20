@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/bifurcation-coefficient.md"}], "id": "af_acf1bee068b8148f9c91a5cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmunityAgeReinfection.Params.bifurcationCoefficient"}}]}

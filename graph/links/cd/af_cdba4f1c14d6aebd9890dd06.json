@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/period-map-hecke/period-hom.md"}], "id": "af_cdba4f1c14d6aebd9890dd06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.Period.IsEquivariantPrimitive.periodHom"}}]}

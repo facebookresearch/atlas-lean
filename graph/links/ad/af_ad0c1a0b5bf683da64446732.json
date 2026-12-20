@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/digital-computer-design/rising-edge.md"}], "id": "af_ad0c1a0b5bf683da64446732", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ResetEnableRegister.risingEdge"}}]}

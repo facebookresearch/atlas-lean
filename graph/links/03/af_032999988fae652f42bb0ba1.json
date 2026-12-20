@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-additive-of-zero-sum.md"}], "id": "af_032999988fae652f42bb0ba1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.isAdditive_of_zeroSum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/erasure-of-occurrence-tags/erase-occurrence-comparator.md"}], "id": "af_272f49d0a481e3e97e885b77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.eraseOccurrenceComparator"}}]}
