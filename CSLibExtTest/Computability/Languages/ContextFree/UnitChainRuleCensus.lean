@@ -12,6 +12,6 @@ public import CSLibExt.Computability.Languages.ContextFree.UnitChainRuleCensus
 public meta import CSLibExt.Computability.Languages.ContextFree.UnitChainRuleCensus
 
 open ChainCensus
-#guard inherited 2 3 == [2,3,4]
-#guard ((List.range 4).map (fun i => (inherited i (4-i)).length)).sum == 10
-#guard (inherited 8 0).isEmpty
+#guard consecutive 2 3 == [2,3,4]
+#guard ((List.range 4).map (fun i => (consecutive i (4-i)).length)).sum == 10
+#guard (consecutive 8 0).isEmpty
