@@ -7,9 +7,25 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Land model of human cardiac active tension
+
+This module defines the Land model of human cardiac active tension, a system of ordinary
+differential equations for the active tension of a human cardiomyocyte, driven by the cell stretch
+and the intracellular calcium concentration. `landModel` bundles the model's dynamic relation at
+a time and its steady-state duty-ratio calibration relation, and its docstring states both.
+
+The other declarations, `Parameters` and `State` (the model's parameters and six state variables)
+and the formulas `unblocked`, `calciumSensitivity`, `unbindingW`, `unbindingS`, `hPrime`,
+`lengthFactor`, `activeTension` and `rates` (the right-hand sides of the six differential
+equations), are undocumented parts of the model that the docstring of `landModel` states.
+
+The declarations keep the namespace `WantedExt.Biology.LandModelWanted`, so their full names,
+and the page linked to `landModel`, are unchanged.
+-/
 
 @[expose] public noncomputable section
 
@@ -104,7 +120,7 @@ development in human cardiomyocytes", Journal of Molecular and Cellular Cardiolo
 (2017), 68–83, https://doi.org/10.1016/j.yjmcc.2017.03.008. Authors' accepted manuscript,
 Section 3.2.1, equations (9)–(10); Section 3.2.2, equations (11)–(17) and (20);
 Section 3.2.3, equations (29)–(32). -/
-def_wanted landModel (p : Parameters) :
+def landModel (p : Parameters) :
     { model :
         ((ℝ → ℝ) → (ℝ → ℝ) → (ℝ → State) → (ℝ → ℝ) → ℝ → Prop) ×
           (ℝ → ℝ → State → Prop) //
@@ -128,6 +144,7 @@ def_wanted landModel (p : Parameters) :
           0 < calciumSensitivity p stretch ∧ 0 < x.CaTRPN ∧ x.CaTRPN ≤ 1 ∧
           v.CaTRPN = 0 ∧ v.B = 0 ∧ v.W = 0 ∧ v.S = 0 ∧ v.ζw = 0 ∧ v.ζs = 0 ∧
           0 < unblocked x + x.W + x.S ∧
-          p.rs = x.S / (unblocked x + x.W + x.S)) }
+          p.rs = x.S / (unblocked x + x.W + x.S)) } :=
+  ⟨(_, _), fun _ _ _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.LandModelWanted
