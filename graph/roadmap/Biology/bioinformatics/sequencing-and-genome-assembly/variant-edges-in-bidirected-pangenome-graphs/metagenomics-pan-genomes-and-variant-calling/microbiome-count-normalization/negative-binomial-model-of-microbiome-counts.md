@@ -1,35 +1,22 @@
 # Negative binomial model of microbiome counts
 
-Let $K_{ij} \in \{0,1,2,\dots\}$ be the number of reads assigned to taxon (OTU) $i$ in sample $j$. Let $s_j > 0$ be a known or estimated **size factor** of sample $j$ (proportional to its library size), let $\mu_i > 0$ be the mean relative abundance of taxon $i$ among biological replicates, and let $\phi_i \ge 0$ be a taxon-specific **dispersion**. The gamma-Poisson (negative binomial) model is the hierarchy
+**Setting.** Let $K_{ij} \in \{0,1,2,\dots\}$ be the number of reads assigned to taxon (OTU) $i$ in sample $j$. Let $s_j > 0$ be a known or estimated **size factor** of sample $j$ (proportional to its library size), let $\mu_i > 0$ be the mean relative abundance of taxon $i$ among biological replicates, and let $\phi_i \ge 0$ be a taxon-specific **dispersion**.
+
+**Definition.** The gamma-Poisson (negative binomial) model is the hierarchy
 
 $$\Lambda_{ij} \sim \mathrm{Gamma}\big(\text{shape } 1/\phi_i,\ \text{scale } \phi_i \mu_i\big), \qquad K_{ij} \mid \Lambda_{ij} \sim \mathrm{Poisson}(s_j \Lambda_{ij}),$$
 
-with the convention that $\phi_i = 0$ means $\Lambda_{ij} = \mu_i$ almost surely.
-
-**Proposition.** Under this model $K_{ij}$ is negative binomial with
-
-$$\mathbb{E}[K_{ij}] = s_j \mu_i, \qquad \operatorname{Var}(K_{ij}) = s_j \mu_i + \phi_i\, s_j^2 \mu_i^2 ,$$
-
-and it reduces to $\mathrm{Poisson}(s_j\mu_i)$ when $\phi_i = 0$. Consequently the observed proportion $K_{ij}/s_j$ has mean $\mu_i$ and variance
-
-$$\operatorname{Var}\!\left(\frac{K_{ij}}{s_j}\right) = \frac{\mu_i}{s_j} + \phi_i \mu_i^2 ,$$
-
-which depends on the library size (heteroscedasticity) and does not vanish as $s_j \to \infty$ when $\phi_i > 0$.
-
-## Depends on
-
-- [Negative-binomial offspring probabilities](../../../../../epidemiology/stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pmf.md)
-
-## Proof depends on
-
-- [The marginal law of the hierarchy is negative binomial](../../../../../../Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/marginal-lik-eq-neg-binomial-real.md)
-- [Mean of the negative binomial law](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/has-sum-mul-neg-binomial-real.md)
-- [Variance of the negative binomial law](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/variance-neg-binomial.md)
+with the convention that $\phi_i = 0$ means $\Lambda_{ij} = \mu_i$ almost surely. The rate $\Lambda_{ij}$ is positive almost surely and $s_j > 0$, so the law of $K_{ij}$ is the mixture of the Poisson laws with means $s_j x$, where $x$ has the law of $\Lambda_{ij}$.
 
 ## Remarks
 
-The gamma variable has mean $\mu_i$ and variance $\phi_i \mu_i^2$. By the laws of total expectation and variance, $\mathbb{E}[K_{ij}] = s_j \mathbb{E}[\Lambda_{ij}] = s_j\mu_i$ and $\operatorname{Var}(K_{ij}) = \mathbb{E}[s_j\Lambda_{ij}] + \operatorname{Var}(s_j \Lambda_{ij}) = s_j\mu_i + s_j^2\phi_i\mu_i^2$; integrating the Poisson mass function against the gamma density gives the negative binomial law. The first variance term is technical (sampling) noise, which shrinks relative to the mean as the library grows; the second is biological variation among replicates, which does not. Ignoring $\phi_i > 0$ (testing proportions or Poisson counts directly) underestimates the variance and inflates false positives in differential-abundance tests. Pooling dispersion estimates across taxa through a mean-dispersion trend, as done in RNA-seq software, stabilizes the estimate of $\phi_i$ with few replicates.
+The source's claims beyond the statement above. The source says that "A Gamma mixture of Poisson variables gives the negative binomial (NB) distribution" and that "several RNA-Seq analysis packages now model the counts, $K$, for gene $i$, in sample $j$ according to: $K_{ij} \sim \mathrm{NB}(s_j \mu_i, \phi_i)$ (1) where $s_j$ is a linear scaling factor for sample $j$ that accounts for its library size, $\mu_i$ is the mean proportion for gene $i$, and $\phi_i$ is the dispersion parameter for gene $i$. The variance is $v_i = s_j \mu_i + \phi_i s_j^2 \mu_i^2$, with the NB distribution becoming Poisson when $\phi = 0$." (Introduction, second paragraph); there "a feature is a gene in the RNA-Seq context, and is a species or Operational Taxonomic Unit, OTU, in the context of microbiome sequencing" (Introduction, first paragraph). These claims are stated for the model above by [The count is negative binomial](../../count-law-eq-neg-binomial-measure.md), [Zero dispersion gives a Poisson count](../../count-law-zero-dispersion.md), [Mean of the count](../../integral-count-law.md) and [Variance of the count](../../variance-count-law.md).
+
+On the observed proportion the source says that "it is inappropriate to compare the proportions of OTU $i$, $p_i = K_{ij}/s_j$, without accounting for differences in the denominator value (the library size, $s_j$) because they have unequal variances. This problem of unequal variances is called heteroscedasticity." (Introduction, "Statistical motivation"). Under the model, the mean of $K_{ij}/s_j$ is stated by [Mean of the observed proportion](../../integral-proportion.md), its variance by [Variance of the observed proportion](../../variance-proportion.md), the strict decrease of that variance in the size factor by [Heteroscedasticity of proportions](../../variance-proportion-strict-anti-on.md), its limit as the size factor tends to $\infty$ by [Limit of the proportion variance](../../tendsto-variance-proportion-at-top.md), and that it does not vanish when $\phi_i > 0$ by [The proportion variance does not vanish](../../not-tendsto-variance-proportion-zero.md).
+
+On technical and biological variation it says: "Variation in the read counts of features between technical replicates have been adequately modeled by Poisson random variables [9]. However, we are usually interested in understanding the variation of features among biological replicates in order to make inferences that are relevant to the corresponding population; in which case a mixture model is necessary to account for the added uncertainty [10]." (Introduction, second paragraph). It also says: "Recognizing that $\phi > 0$ and estimating its value is necessary in gene-level tests in order to control the rate of false positive genes. Many false positive genes appear significantly differentially expressed between experimental conditions under the assumption of a Poisson distribution, but are nevertheless not-significant in tests that account for the larger variance that results from non-zero dispersion." (Introduction). On estimating $\phi_i$ with few samples it says that the uncertainty "can be mitigated by sharing information across the thousands of genes in an experiment, leveraging a systematic trend in the mean-dispersion relationship" (Introduction).
 
 ## Sources
 
-- P. J. McMurdie and S. Holmes, "Waste not, want not: why rarefying microbiome data is inadmissible", PLoS Computational Biology 10 (2014) e1003531, Introduction, Equation (1), and Results (overdispersion survey), <https://doi.org/10.1371/journal.pcbi.1003531>, PMCID PMC3974642.
+- P. J. McMurdie and S. Holmes, "Waste not, want not: why rarefying microbiome data is inadmissible", PLoS Computational Biology 10 (2014) e1003531, Introduction (the gamma-Poisson hierarchical model, Equation (1), the variance formula and the sentence after it) and "Statistical motivation" (unequal variances of proportions, heteroscedasticity), <https://doi.org/10.1371/journal.pcbi.1003531>, PMCID PMC3974642. For the observed proportion, the article does not state the variance of $K_{ij}/s_j$ under the model, its dependence on the size factor or its limit. It states that proportions of libraries of different sizes have unequal variances and, for a binomial sampling example, that the variance of a proportion estimate is $pq/n$ ("Statistical motivation").
+- The same article's Text S1, "Mathematical Supplement", <https://doi.org/10.1371/journal.pcbi.1003531.s002>: "Negative Binomial as a hierarchical mixture for read counts" (p. 2: the Poisson means are Gamma variables "with (hyper)parameters shape $r$ and scale $p/(1-p)$", which with the mean $m = rp/(1-p)$ and $\phi = 1/r$ of "Two parameterizations of the negative binomial", p. 1, is shape $1/\phi$ and scale $\phi m$) and "Modeling read counts" (p. 3: $K_{ij} \sim \mathrm{Poisson}(s_j u_i)$ for technical replicates, and for biological replicates the proportion $U_{ij}$ of taxon $i$ in sample $j$ is Gamma distributed and $K_{ij}$ is a Poisson-Gamma mixture).
