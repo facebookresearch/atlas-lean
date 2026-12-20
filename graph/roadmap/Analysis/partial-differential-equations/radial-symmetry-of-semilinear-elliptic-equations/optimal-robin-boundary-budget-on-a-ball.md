@@ -31,6 +31,19 @@ At the optimum every minimizing function is a scalar multiple of one strictly po
 - [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
+## Expansion
+
+A good expansion links:
+
+- Existence and uniqueness of the root $z\in(0,\pi)$ of $z\cot z=1-bR$ for $b>0$, and of the root $z>0$ of $z\coth z=1-bR$ for $b<0$.
+- Laplacian of a radial function on $\mathbb R^3$: for $w(x)=h(|x|)$, $\Delta w=\frac1r(rh)''$ away from the origin.
+- The strictly positive radial profile of the ball (a multiple of $\sin(\kappa r)/r$, the constant, or $\sinh(\kappa r)/r$) solving $-\Delta w=\lambda(b)w$ with the Robin condition of constant strength $b$.
+- Ground-state identity for the constant coefficient $b$: for $v\in H^1(B)$, the Robin energy of $v$ minus $\lambda(b)\int_Bv^2\,dx$ equals $\int_Bw^2|\nabla(v/w)|^2\,dx$.
+- Density in $H^1(B)$ of the restrictions to $B$ of smooth functions on $\mathbb R^3$.
+- Product rule in $H^1(B)$ for a multiplier smooth on a neighbourhood of $\overline B$.
+- A function of $H^1$ on a connected open set with zero weak gradient is almost everywhere constant.
+- Rotation invariance of surface measure on the sphere $S$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=369), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§13.1.1–13.1.3, (13.1.1)–(13.1.6), printed pp. 359–361, for the Robin boundary form; Ivrii writes the boundary condition with an inward normal.
