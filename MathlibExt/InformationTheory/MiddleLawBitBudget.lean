@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Option
+import Mathlib.Basic.Real.Sign
 import Mathlib.Tactic
 
 /-!
@@ -54,8 +55,6 @@ private theorem cut {I : Type*} [Fintype I] [Nonempty I] (z w : I → ℝ) (nw :
       dsimp [F,T]; rw [←sum_add_distrib]; apply sum_congr rfl; intro i _; split_ifs <;> grind
     have h := (mem_filter.mp hj).2; change _≤T; linarith
 
-private noncomputable def sgn (x : ℝ) : ℝ := if 0<x then 1 else if x<0 then -1 else 0
-
 private theorem kernel {I : Type*} [Fintype I] [Nonempty I] (a b : I → ℝ) :
     ∃ j : I, ∃ u : I → ℝ, (∀ i,|u i|≤1) ∧ (∑ i,b i*u i)=0 ∧
       ∑ i,a i*u i=∑ i,|a i-(a j/b j)*b i| := by
@@ -77,15 +76,15 @@ private theorem kernel {I : Type*} [Fintype I] [Nonempty I] (a b : I → ℝ) :
       exact ⟨abs_le.mpr ⟨(le_div_iff₀ pe).2 (by linarith only [mass,med.1,med.2]),
         (div_le_iff₀ pe).2 (by linarith only [mass,med.1,med.2])⟩,by dsimp [c]; field_simp⟩
   let v := fun i ↦ if z i<t then (-1:ℝ) else if t<z i then 1 else c
-  let u := fun i ↦ if b i=0 then sgn (a i) else sgn (b i)*v i
+  let u := fun i ↦ if b i=0 then Real.sign (a i) else Real.sign (b i)*v i
   have bounded (i) : |u i|≤1 := by
-    dsimp [u,v,sgn]; split_ifs <;> simp_all
+    dsimp [u,v,Real.sign]; split_ifs <;> simp_all
   have cost (i) : b i*u i=w i*v i := by
     by_cases zero : b i=0
     · simp [u,w,zero]
     · rcases lt_or_gt_of_ne zero with neg|pos
-      · simp [u,w,sgn,neg,neg.not_gt,zero,abs_of_neg neg]
-      · simp [u,w,sgn,pos,zero,abs_of_pos pos]
+      · simp [u,w,Real.sign_of_neg neg,zero,abs_of_neg neg]
+      · simp [u,w,Real.sign_of_pos pos,zero,abs_of_pos pos]
   have balance : ∑ i,b i*u i=0 := by
     simp only [cost]; have pts (i) : w i*v i= -(if z i<t then w i else 0)+
         (if t<z i then w i else 0)+(if z i=t then w i else 0)*c := by
@@ -94,7 +93,7 @@ private theorem kernel {I : Type*} [Fintype I] [Nonempty I] (a b : I → ℝ) :
   have gain (i) : (a i-t*b i)*u i=|a i-t*b i| := by
     by_cases zero : b i=0
     · simp only [u,zero,ite_true,mul_zero,sub_zero]
-      dsimp [sgn]
+      dsimp [Real.sign]
       split_ifs <;> grind [abs_of_pos,abs_of_neg]
     · have e : a i-t*b i=(z i-t)*b i := by dsimp [z]; field_simp
       rw [e,mul_assoc,cost,abs_mul]; dsimp [v,w]; split_ifs with h k
