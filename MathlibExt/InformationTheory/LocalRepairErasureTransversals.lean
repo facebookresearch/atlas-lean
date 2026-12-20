@@ -35,9 +35,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 systematic coordinates. The setwise repair predicate here is a deterministic span condition. -/
 def Repairs (g : I → V) (t : I) (A : Finset I) := g t ∈ span K (g '' (A : Set I))
 
-/-- **A transversal for all repairs.** On a finite coordinate set, select erasures other
-than the target. Every repair using only other coordinates must lose at least one member.
-The target itself is regarded as already unavailable, and is not charged to the erasure set.
+/-- **A transversal for all repairs.** For generator columns $g : I \to V$ over a field, a
+target coordinate $t$ and any finite set $E$ of erased coordinates, $E$ blocks $t$ when it meets
+every finite set $A$ of coordinates with $t \notin A$ that repairs $t$ (that is, $g(t)$ lies in
+the span of $g(A)$). Whether $E$ contains $t$ does not matter, since no such repair set
+contains $t$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.4(2)–(4), pp. 160–161; §7.5.1, Definition 7.37, p. 243. The source's local
@@ -81,9 +83,8 @@ theorem obstruction [Finite I] (g : I → V) (t : I) (E : Finset I) :
 
 /-- **Exact threshold for guaranteed repair.** Over a field, repair survives every set of
 at most $b$ additional helper erasures precisely when every codeword nonzero at the target
-has more than $b$ nonzero helper positions. Equivalently the minimum such codeword weight,
-including the target, is one more than the minimum size of a blocker. The quantified version
-also covers a target column identically zero, for which no obstruction exists.
+has more than $b$ nonzero helper positions. The quantified version also covers a target
+column identically zero, for which no obstruction exists.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.4(2)–(4), pp. 160–161; §7.5.1, Definition 7.37, p. 243. The book connects minimum
