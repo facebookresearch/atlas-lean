@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GraphColoringBZeroVPGDefs
 
+import CSLibExt.Complexity.NPComplete.GraphColoring.EdgeLoop
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
@@ -1408,34 +1409,20 @@ section Transducer
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open Cslib.Complexity.PolynomialEncoding
 
-private inductive Own | inp | cnt | uu | vv | rr | dd | pv | tmp | acc | pay | gb
+open GraphColoring.EdgeLoop (K Own Γ emb Labels IsLoop)
+
+/-- The gadget registers beyond the shared edge-loop stacks. -/
+private inductive Reg | rr | dd | pv
   deriving DecidableEq
 
-private instance instFintypeOwn : Fintype Own where
-  elems := ⟨↑[Own.inp, .cnt, .uu, .vv, .rr, .dd, .pv, .tmp, .acc, .pay, .gb], by decide⟩
+private instance instFintypeReg : Fintype Reg where
+  elems := ⟨↑[Reg.rr, .dd, .pv], by decide⟩
   complete := fun x => by cases x <;> decide
 
-private inductive K | ss (k : EmitSS.K) | own (o : Own)
-  deriving DecidableEq
-
-private noncomputable instance instFintypeK : Fintype K := Fintype.ofEquiv (EmitSS.K ⊕ Own)
-  { toFun := fun | .inl k => .ss k | .inr o => .own o
-    invFun := fun | .ss k => .inl k | .own o => .inr o
-    left_inv := fun x => by cases x <;> rfl
-    right_inv := fun x => by cases x <;> rfl }
-
-@[reducible] private def Γ : K → Type
-  | .ss k => EmitSS.Γ k
-  | .own _ => Bool
-
-private instance instFintypeΓ : ∀ k : K, Fintype (Γ k)
-  | .ss k => by cases k <;> infer_instance
-  | .own _ => inferInstanceAs (Fintype Bool)
-
-private def Src.stack : Src → Own
+private def Src.stack : Src → Own Reg
   | .c => .cnt
-  | .r => .rr
-  | .pv => .pv
+  | .r => .ex .rr
+  | .pv => .ex .pv
 
 private def siteSrc (j : Fin 75) : Src :=
   if h : j.val < 74 then
@@ -1475,12 +1462,7 @@ private def nextFr (k : Fin 37) : Lab :=
 private def unLabel (j : Fin 75) (l : UnaryNat.Lab) : Lab :=
   if l = .done then nextLab j else .un j l
 
-private def emb : SEmb EmitSS.Γ Γ where
-  e := K.ss
-  inj _ _ h := K.ss.inj h
-  ι _ := Equiv.refl _
-
-private def prog : Lab → TM2.Stmt Γ Lab Bool
+private def prog : Lab → TM2.Stmt (Γ Reg) Lab Bool
   | .rdN => moveB (.own .inp) (.own .cnt) dOne (fun _ => true) .rdN .popN
   | .popN => .pop (.own .inp) (fun _ o => o.isSome) <|
       .branch id (.goto fun _ => .top) (.goto fun _ => .done)
@@ -1496,18 +1478,18 @@ private def prog : Lab → TM2.Stmt Γ Lab Bool
       .branch id (.goto fun _ => .cmpV) (.goto fun _ => .cmpU0)
   | .cmpV => .pop (.own .vv) (fun _ o => o.isSome) <|
       .branch id
-        (.push (.own .rr) (fun _ => true) <| .push (.own .pv) (fun _ => true) <|
+        (.push (.own (.ex .rr)) (fun _ => true) <| .push (.own (.ex .pv)) (fun _ => true) <|
           .goto fun _ => .cmp)
-        (.push (.own .rr) (fun _ => true) <| .goto fun _ => .mvUD)
+        (.push (.own (.ex .rr)) (fun _ => true) <| .goto fun _ => .mvUD)
   | .cmpU0 => .pop (.own .vv) (fun _ o => o.isSome) <|
       .branch id
-        (.push (.own .rr) (fun _ => true) <| .goto fun _ => .mvVD)
+        (.push (.own (.ex .rr)) (fun _ => true) <| .goto fun _ => .mvVD)
         (.goto fun _ => .clEqR)
-  | .mvUD => moveB (.own .uu) (.own .dd) some id .mvUD .cloop
-  | .mvVD => moveB (.own .vv) (.own .dd) some id .mvVD .cloop
-  | .clEqR => moveB (.own .rr) (.own .gb) some id .clEqR .clEqP
-  | .clEqP => moveB (.own .pv) (.own .gb) some id .clEqP .top
-  | .cloop => .pop (.own .dd) (fun _ o => o.isSome) <|
+  | .mvUD => moveB (.own .uu) (.own (.ex .dd)) some id .mvUD .cloop
+  | .mvVD => moveB (.own .vv) (.own (.ex .dd)) some id .mvVD .cloop
+  | .clEqR => moveB (.own (.ex .rr)) (.own .gb) some id .clEqR .clEqP
+  | .clEqP => moveB (.own (.ex .pv)) (.own .gb) some id .clEqP .top
+  | .cloop => .pop (.own (.ex .dd)) (fun _ o => o.isSome) <|
       .branch id (.goto fun _ => .cp1 0) (.goto fun _ => .cp1 62)
   | .cp1 j => moveB (.own (siteSrc j).stack) (.own .tmp) some id (.cp1 j) (.cp2 j)
   | .cp2 j => splitB (.own .tmp) (.own (siteSrc j).stack) (.ss .A) some id (fun _ => EmitSS.U)
@@ -1515,14 +1497,14 @@ private def prog : Lab → TM2.Stmt Γ Lab Bool
   | .off j => emitR (.ss .A) (cnt EmitSS.U (siteOff j)) (.un j (.emit .hv))
   | .un j l => mapS emb (unLabel j) (UnaryNat.prog (siteFramed j) l)
   | .fr k => emitFrame (.ss .O) (.own .acc) some id (.fr k) (nextFr k)
-  | .clPv => moveB (.own .pv) (.own .gb) some id .clPv .cpPv1
+  | .clPv => moveB (.own (.ex .pv)) (.own .gb) some id .clPv .cpPv1
   | .cpPv1 => moveB (.own .cnt) (.own .tmp) some id .cpPv1 .cpPv2
-  | .cpPv2 => splitB (.own .tmp) (.own .cnt) (.own .pv) some id id .cpPv2 .incP
-  | .incP => emitR (.own .pv) (List.replicate 4 true) .incC
+  | .cpPv2 => splitB (.own .tmp) (.own .cnt) (.own (.ex .pv)) some id id .cpPv2 .incP
+  | .incP => emitR (.own (.ex .pv)) (List.replicate 4 true) .incC
   | .incC => emitR (.own .cnt) (List.replicate 16 true) .incR
-  | .incR => emitR (.own .rr) [true] .cloop
-  | .capClR => moveB (.own .rr) (.own .gb) some id .capClR .capClP
-  | .capClP => moveB (.own .pv) (.own .gb) some id .capClP .capInc
+  | .incR => emitR (.own (.ex .rr)) [true] .cloop
+  | .capClR => moveB (.own (.ex .rr)) (.own .gb) some id .capClR .capClP
+  | .capClP => moveB (.own (.ex .pv)) (.own .gb) some id .capClP .capInc
   | .capInc => emitR (.own .cnt) (List.replicate 3 true) .top
   | .f1 => emitR (.ss .O) (Computability.encodeNat 3) .f2
   | .f2 => moveB (.own .acc) (.own .pay) some id .f2 .f3
@@ -1537,28 +1519,29 @@ private theorem embeds (j : Fin 75) :
   · subst h; exact Or.inr rfl
   · left; simp [unLabel, h, prog]
 
-private def cfg (x : List Bool) (c u v r d pv : ℕ) (o acc pay g : List Bool) : ∀ k, List (Γ k)
+private def cfg (x : List Bool) (c u v r d pv : ℕ) (o acc pay g : List Bool) : ∀ k, List (Γ Reg k)
   | .ss .O => o
   | .ss _ => []
   | .own .inp => x
   | .own .cnt => List.replicate c true
   | .own .uu => List.replicate u true
   | .own .vv => List.replicate v true
-  | .own .rr => List.replicate r true
-  | .own .dd => List.replicate d true
-  | .own .pv => List.replicate pv true
+  | .own (.ex .rr) => List.replicate r true
+  | .own (.ex .dd) => List.replicate d true
+  | .own (.ex .pv) => List.replicate pv true
   | .own .tmp => []
   | .own .acc => acc
   | .own .pay => pay
   | .own .gb => g
 
-private theorem cfg_ext {S : ∀ k, List (Γ k)} {x : List Bool} {c u v r d pv : ℕ}
+private theorem cfg_ext {S : ∀ k, List (Γ Reg k)} {x : List Bool} {c u v r d pv : ℕ}
     {o acc pay g : List Bool}
     (hss : ∀ k, k ≠ EmitSS.K.O → S (.ss k) = []) (hO : S (.ss .O) = o)
     (hi : S (.own .inp) = x) (hc : S (.own .cnt) = List.replicate c true)
     (hu : S (.own .uu) = List.replicate u true) (hv : S (.own .vv) = List.replicate v true)
-    (hr : S (.own .rr) = List.replicate r true) (hd : S (.own .dd) = List.replicate d true)
-    (hpv : S (.own .pv) = List.replicate pv true) (ht : S (.own .tmp) = [])
+    (hr : S (.own (.ex .rr)) = List.replicate r true)
+    (hd : S (.own (.ex .dd)) = List.replicate d true)
+    (hpv : S (.own (.ex .pv)) = List.replicate pv true) (ht : S (.own .tmp) = [])
     (ha : S (.own .acc) = acc) (hp : S (.own .pay) = pay) (hg : S (.own .gb) = g) :
     S = cfg x c u v r d pv o acc pay g := by
   funext k
@@ -1566,7 +1549,7 @@ private theorem cfg_ext {S : ∀ k, List (Γ k)} {x : List Bool} {c u v r d pv :
   · by_cases hk : k = .O
     · subst hk; exact hO
     · rw [hss k hk]; cases k <;> first | rfl | exact absurd rfl hk
-  · cases q <;> assumption
+  · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> assumption
 
 private theorem cfg_ss_ne (x : List Bool) (c u v r d pv : ℕ) (o acc pay g : List Bool)
     (k : EmitSS.K) (hk : k ≠ .O) : cfg x c u v r d pv o acc pay g (.ss k) = [] := by
@@ -1613,88 +1596,25 @@ private theorem site_run (j : Fin 75) (x : List Bool) (c u v r d pv : ℕ)
     ∃ w', RunLe prog (720 * siteVal j c r pv + 400)
       ⟨some (.cp1 j), w, cfg x c u v r d pv o acc [] g⟩
       ⟨some (nextLab j), w', cfg x c u v r d pv (siteOut j c r pv ++ o) acc [] g⟩ := by
-  set s := (siteSrc j).val c r pv with hs
-  have hsrc : (siteSrc j).stack ≠ Own.tmp := by cases siteSrc j <;> decide
-  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := prog) (self := Lab.cp1 j)
-    (next := .cp2 j) (a := K.own (siteSrc j).stack) (b := .own .tmp) (d := some) (g := id) rfl
-    (by simp [hsrc]) (List.replicate s true) (List.replicate s true) [] w
-    (cfg x c u v r d pv o acc [] g) (by rw [cfg_src]; simp [hs]) (by simp [IsBitBlock]) rfl
-  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := prog) (self := Lab.cp2 j)
-    (next := .off j) (a := K.own .tmp) (b := .own (siteSrc j).stack) (c := .ss .A) (d := some)
-    (gb := id) (gc := fun _ => EmitSS.U) rfl (by simp [Ne.symm hsrc]) (by simp) (by simp)
-    id (fun _ => rfl) (List.replicate s true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
-  have r₃ := emitR_run (M := prog) (self := Lab.off j) (next := .un j (.emit .hv))
-    (k := K.ss .A) (ys := cnt EmitSS.U (siteOff j)) rfl false S₂
-  set S₃ := update S₂ (K.ss .A) (cnt EmitSS.U (siteOff j) ++ S₂ (K.ss .A)) with hS₃
-  have hA3 : S₃ (.ss .A) = cnt EmitSS.U (siteVal j c r pv) := by
-    rw [hS₃, update_self, h2c, h1f _ (by simp) (by simp)]
-    simp only [cfg, List.map_replicate, List.reverse_replicate, List.append_nil, cnt,
-      List.replicate_append_replicate, siteVal]
-    congr 1; omega
-  have hss3 : ∀ k, k ≠ EmitSS.K.A → S₃ (.ss k) = cfg x c u v r d pv o acc [] g (.ss k) := by
-    intro k hk
-    rw [hS₃, update_of_ne (by simpa using hk), h2f _ (by simp) (by simp) (by simpa using hk),
-      h1f _ (by simp) (by simp)]
-  have hown3 : ∀ q, S₃ (.own q) = cfg x c u v r d pv o acc [] g (.own q) := by
-    intro q
-    rw [hS₃, update_of_ne (by simp)]
-    by_cases hq : q = Own.tmp
-    · subst hq; rw [h2a]; rfl
-    by_cases hq' : q = (siteSrc j).stack
-    · subst hq'; rw [h2b, h1a, cfg_src]; simp [hs]
-    · rw [h2f _ (by simpa using hq) (by simpa using hq') (by simp),
-        h1f _ (by simpa using hq') (by simpa using hq)]
-  let Si : ∀ k, List (EmitSS.Γ k) := fun k => S₃ (.ss k)
-  have hag : Agree emb Si S₃ := fun k => by change S₃ (.ss k) = (S₃ (.ss k)).map id; simp
-  have hstart : unLabel j (.emit .hv) = .un j (.emit .hv) := by simp [unLabel]
-  have hdone : unLabel j .done = nextLab j := by simp [unLabel]
-  have finish : ∀ (w₂ : Bool) (U : ∀ k, List (EmitSS.Γ k)) (B : ℕ),
-      RunLe (UnaryNat.prog (siteFramed j)) B ⟨some (.emit .hv), false, Si⟩
-        ⟨some .done, w₂, U⟩ →
-      U .O = siteOut j c r pv ++ o → (∀ k, k ≠ EmitSS.K.O → U k = []) →
-      B ≤ 710 * siteVal j c r pv + 306 →
-      ∃ w', RunLe prog (720 * siteVal j c r pv + 400)
-        ⟨some (.cp1 j), w, cfg x c u v r d pv o acc [] g⟩
-        ⟨some (nextLab j), w', cfg x c u v r d pv (siteOut j c r pv ++ o) acc [] g⟩ := by
-    intro w₂ U B hr hUO hU hB
-    obtain ⟨T, hT, hTa, hTf⟩ := runLe_embed (unLabel j) (embeds j) hr hag
-    rw [hstart, hdone] at hT
-    have hTss : ∀ k, T (.ss k) = U k := fun k => by
-      have := hTa k; change T (.ss k) = (U k).map id at this; simpa using this
-    have hTeq : T = cfg x c u v r d pv (siteOut j c r pv ++ o) acc [] g := by
-      apply cfg_ext
-      · intro k hk; rw [hTss, hU k hk]
-      · rw [hTss, hUO]
-      all_goals first
-        | (rw [hTf _ (fun k => by simp [emb])]; exact hown3 _)
-    subst hTeq
-    refine ⟨w₂, ((((r₁.trans r₂).trans r₃).le le_rfl).trans hT).mono ?_⟩
-    have : s ≤ siteVal j c r pv := by simp [siteVal, hs]
-    simp only [List.length_replicate]
-    omega
-  cases hf : siteFramed j
-  · obtain ⟨w₂, U, hr, hUO, hUA, hUH, hUT, hUX, hUf⟩ := UnaryNat.run_raw (siteVal j c r pv) o
-      false Si hA3 ((hss3 .H (by decide)).trans rfl)
-      ((hss3 .T (by decide)).trans rfl) ((hss3 .O (by decide)).trans rfl)
-      ((hss3 .X (by decide)).trans rfl)
-    rw [hf] at finish
-    refine finish w₂ U _ hr (by simp [hUO, siteOut, hf]) (fun k hk => ?_) le_rfl
-    by_cases hkA : k = .A; · subst hkA; exact hUA
-    by_cases hkH : k = .H; · subst hkH; exact hUH
-    by_cases hkT : k = .T; · subst hkT; exact hUT
-    by_cases hkX : k = .X; · subst hkX; exact hUX
-    rw [hUf k hkA hkH hkT hk hkX]
-    exact (hss3 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
-  · obtain ⟨U, hr, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed (siteVal j c r pv) o
-      false Si hA3 ((hss3 .H (by decide)).trans rfl)
-      ((hss3 .T (by decide)).trans rfl) ((hss3 .O (by decide)).trans rfl)
-    rw [hf] at finish
-    refine finish false U _ hr (by simp [hUO, siteOut, hf]) (fun k hk => ?_) (by omega)
-    by_cases hkA : k = .A; · subst hkA; exact hUA
-    by_cases hkH : k = .H; · subst hkH; exact hUH
-    by_cases hkT : k = .T; · subst hkT; exact hUT
-    rw [hUf k hkA hkH hkT hk]
-    exact (hss3 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+  obtain ⟨w', hr⟩ := GraphColoring.EdgeLoop.site_run (M := prog) (cp1 := .cp1 j) (cp2 := .cp2 j)
+    (off := .off j) (start := .un j (.emit .hv)) (nxt := nextLab j) (lab := unLabel j)
+    (src := (siteSrc j).stack) (ofs := siteOff j) (fr := siteFramed j)
+    (by cases siteSrc j <;> decide) rfl rfl rfl (embeds j) (by simp [unLabel])
+    (by simp [unLabel]) ((siteSrc j).val c r pv) (cfg x c u v r d pv o acc [] g) w
+    (by rw [cfg_src]) rfl (fun k hk => cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
+  have e : update (cfg x c u v r d pv o acc [] g) (.ss .O)
+      (GraphColoring.EdgeLoop.numBits (siteFramed j) ((siteSrc j).val c r pv + siteOff j) ++
+        cfg x c u v r d pv o acc [] g (.ss .O)) =
+      cfg x c u v r d pv (siteOut j c r pv ++ o) acc [] g := by
+    funext k
+    rcases k with k | q
+    · by_cases hk : k = .O
+      · subst hk; simp [cfg, siteOut, siteVal, GraphColoring.EdgeLoop.numBits]
+      · rw [update_of_ne (by simpa using hk)]; cases k <;> first | rfl | exact absurd rfl hk
+    · rw [update_of_ne (by simp)]
+      rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> rfl
+  rw [e] at hr
+  exact ⟨w', hr⟩
 
 private theorem pair_run (k : Fin 37) (x : List Bool) (c u v r d pv : ℕ)
     (acc g : List Bool) (w : Bool) :
@@ -1870,40 +1790,26 @@ private theorem capBits_length_le (c b pv : ℕ) :
   have := rangeBits_length_le c b pv 6 31 (by omega)
   unfold capBits; omega
 
-private theorem cfg_update_inp (x x' : List Bool) (c u v r d pv : ℕ) (o acc pay g : List Bool) :
-    update (cfg x c u v r d pv o acc pay g) (.own .inp) x' = cfg x' c u v r d pv o acc pay g := by
-  funext k; rcases k with k | q
-  · rw [update_of_ne (by simp)]; cases k <;> rfl
-  · cases q <;> simp [cfg]
-
 private theorem cfg_update_cnt (x : List Bool) (c c' u v r d pv : ℕ) (o acc pay g : List Bool) :
     update (cfg x c u v r d pv o acc pay g) (.own .cnt) (List.replicate c' true) =
       cfg x c' u v r d pv o acc pay g := by
   funext k; rcases k with k | q
   · rw [update_of_ne (by simp)]; cases k <;> rfl
-  · cases q <;> simp [cfg]
+  · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
 
 private theorem cfg_update_rr (x : List Bool) (c u v r r' d pv : ℕ) (o acc pay g : List Bool) :
-    update (cfg x c u v r d pv o acc pay g) (.own .rr) (List.replicate r' true) =
+    update (cfg x c u v r d pv o acc pay g) (.own (.ex .rr)) (List.replicate r' true) =
       cfg x c u v r' d pv o acc pay g := by
   funext k; rcases k with k | q
   · rw [update_of_ne (by simp)]; cases k <;> rfl
-  · cases q <;> simp [cfg]
+  · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
 
 private theorem cfg_update_pv (x : List Bool) (c u v r d pv pv' : ℕ) (o acc pay g : List Bool) :
-    update (cfg x c u v r d pv o acc pay g) (.own .pv) (List.replicate pv' true) =
+    update (cfg x c u v r d pv o acc pay g) (.own (.ex .pv)) (List.replicate pv' true) =
       cfg x c u v r d pv' o acc pay g := by
   funext k; rcases k with k | q
   · rw [update_of_ne (by simp)]; cases k <;> rfl
-  · cases q <;> simp [cfg]
-
-private theorem cfg_update_O (x : List Bool) (c u v r d pv : ℕ) (o o' acc pay g : List Bool) :
-    update (cfg x c u v r d pv o acc pay g) (.ss .O) o' = cfg x c u v r d pv o' acc pay g := by
-  funext k; rcases k with k | q
-  · by_cases hk : k = .O
-    · subst hk; simp [cfg]
-    · rw [update_of_ne (by simpa using hk)]; cases k <;> first | rfl | exact absurd rfl hk
-  · rw [update_of_ne (by simp)]; cases q <;> rfl
+  · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
 
 /-- One crossover iteration from `.cloop` with `d + 1` remaining steps. -/
 private theorem cross_step_run (x : List Bool) (c r d pv : ℕ) (acc g : List Bool) (w : Bool) :
@@ -1915,20 +1821,20 @@ private theorem cross_step_run (x : List Bool) (c r d pv : ℕ) (acc g : List Bo
       ⟨some (.cp1 0), true, cfg x c 0 0 r d pv [] acc [] g⟩ := by
     apply Run.single
     simp only [prog, TM2.stepAux]
-    have hdd : cfg x c 0 0 r (d + 1) pv [] acc [] g (.own .dd) =
+    have hdd : cfg x c 0 0 r (d + 1) pv [] acc [] g (.own (.ex .dd)) =
         true :: List.replicate d true := rfl
     rw [hdd]
     simp only [List.head?_cons, List.tail_cons, Option.isSome_some, id_eq, Bool.cond_true]
     congr 1; funext k; rcases k with k | q
     · rw [update_of_ne (by simp)]; cases k <;> rfl
-    · cases q <;> simp [cfg]
+    · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
   obtain ⟨w₁, r₁⟩ := pairs_run_range x c 0 0 r d pv g 31 0 (by omega) (by omega)
     (fun i hi => by omega) acc true
   have hnf : nextFr ⟨0 + 31 - 1, by omega⟩ = .clPv := rfl
   rw [hnf] at r₁
   set acc1 := (crossBits c r pv).reverse ++ acc
   obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.clPv) (next := .cpPv1)
-    (a := K.own .pv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (a := K.own (.ex .pv)) (b := .own .gb) (d := some) (g := id) rfl (by simp)
     (List.replicate pv true) (List.replicate pv true) [] w₁
     (cfg x c 0 0 r d pv [] acc1 [] g) (by simp [cfg]) (by simp [IsBitBlock]) rfl
   have e₂ : S₂ = cfg x c 0 0 r d 0 [] acc1 [] (List.replicate pv true ++ g) := by
@@ -1945,7 +1851,7 @@ private theorem cross_step_run (x : List Bool) (c r d pv : ℕ) (acc g : List Bo
     (List.replicate c true) (List.replicate c true) [] w₂
     (cfg x c 0 0 r d 0 [] acc1 [] g') (by simp [cfg]) (by simp [IsBitBlock]) rfl
   obtain ⟨S₄, r₄, h4a, h4b, h4c, h4f⟩ := splitB_run (M := prog) (self := Lab.cpPv2) (next := .incP)
-    (a := K.own .tmp) (b := .own .cnt) (c := .own .pv) (d := some) (gb := id) (gc := id) rfl
+    (a := K.own .tmp) (b := .own .cnt) (c := .own (.ex .pv)) (d := some) (gb := id) (gc := id) rfl
     (by simp) (by simp) (by simp) id (fun _ => rfl) (List.replicate c true) [] w₃ S₃ rfl
     (by simpa [cfg] using h3b)
   have e₄ : S₄ = cfg x c 0 0 r d c [] acc1 [] g' := by
@@ -1967,8 +1873,8 @@ private theorem cross_step_run (x : List Bool) (c r d pv : ℕ) (acc g : List Bo
     · rw [h4f _ (by simp) (by simp) (by simp), h3f _ (by simp) (by simp)]; rfl
   subst e₄
   have r₅ := emitR_run (M := prog) (self := Lab.incP) (next := .incC)
-    (k := K.own .pv) (ys := List.replicate 4 true) rfl false (cfg x c 0 0 r d c [] acc1 [] g')
-  rw [show List.replicate 4 true ++ cfg x c 0 0 r d c [] acc1 [] g' (.own .pv) =
+    (k := K.own (.ex .pv)) (ys := List.replicate 4 true) rfl false (cfg x c 0 0 r d c [] acc1 [] g')
+  rw [show List.replicate 4 true ++ cfg x c 0 0 r d c [] acc1 [] g' (.own (.ex .pv)) =
     List.replicate (c + 4) true from
       (List.replicate_add 4 c true).symm.trans (by rw [Nat.add_comm]), cfg_update_pv] at r₅
   have r₆ := emitR_run (M := prog) (self := Lab.incC) (next := .incR)
@@ -1978,9 +1884,9 @@ private theorem cross_step_run (x : List Bool) (c r d pv : ℕ) (acc g : List Bo
     List.replicate (c + 16) true from
       (List.replicate_add 16 c true).symm.trans (by rw [Nat.add_comm]), cfg_update_cnt] at r₆
   have r₇ := emitR_run (M := prog) (self := Lab.incR) (next := .cloop)
-    (k := K.own .rr) (ys := [true]) rfl false
+    (k := K.own (.ex .rr)) (ys := [true]) rfl false
     (cfg x (c + 16) 0 0 r d (c + 4) [] acc1 [] g')
-  rw [show [true] ++ cfg x (c + 16) 0 0 r d (c + 4) [] acc1 [] g' (.own .rr) =
+  rw [show [true] ++ cfg x (c + 16) 0 0 r d (c + 4) [] acc1 [] g' (.own (.ex .rr)) =
     List.replicate (r + 1) true by simp [cfg, List.replicate_succ], cfg_update_rr] at r₇
   refine ⟨false, g', ((r0.le le_rfl).trans r₁ |>.trans
     ((((((r₂.trans r₃).trans r₄).trans r₅).trans r₆).trans r₇).le le_rfl)).mono ?_⟩
@@ -1996,19 +1902,19 @@ private theorem cap_step_run (x : List Bool) (c b pv : ℕ) (acc g : List Bool) 
       ⟨some (.cp1 62), false, cfg x c 0 0 b 0 pv [] acc [] g⟩ := by
     apply Run.single
     simp only [prog, TM2.stepAux]
-    have hdd : cfg x c 0 0 b 0 pv [] acc [] g (.own .dd) = [] := rfl
+    have hdd : cfg x c 0 0 b 0 pv [] acc [] g (.own (.ex .dd)) = [] := rfl
     rw [hdd]
     simp only [List.head?_nil, List.tail_nil, Option.isSome_none, id_eq, Bool.cond_false]
     congr 1; funext k; rcases k with k | q
     · rw [update_of_ne (by simp)]
-    · cases q <;> simp [cfg]
+    · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
   obtain ⟨w₁, r₁⟩ := pairs_run_range x c 0 0 b 0 pv g 6 31 (by omega) (by omega)
     (fun i hi => by omega) acc false
   have hnf : nextFr ⟨31 + 6 - 1, by omega⟩ = .capClR := rfl
   rw [hnf] at r₁
   set acc1 := (capBits c b pv).reverse ++ acc
   obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.capClR)
-    (next := .capClP) (a := K.own .rr) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (next := .capClP) (a := K.own (.ex .rr)) (b := .own .gb) (d := some) (g := id) rfl (by simp)
     (List.replicate b true) (List.replicate b true) [] w₁
     (cfg x c 0 0 b 0 pv [] acc1 [] g) (by simp [cfg]) (by simp [IsBitBlock]) rfl
   have e₂ : S₂ = cfg x c 0 0 0 0 pv [] acc1 [] (List.replicate b true ++ g) := by
@@ -2020,7 +1926,7 @@ private theorem cap_step_run (x : List Bool) (c b pv : ℕ) (acc g : List Bool) 
       | (rw [h2f _ (by simp) (by simp)]; rfl)
   subst e₂
   obtain ⟨w₃, S₃, r₃, h3a, h3b, h3f⟩ := moveB_run (M := prog) (self := Lab.capClP)
-    (next := .capInc) (a := K.own .pv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (next := .capInc) (a := K.own (.ex .pv)) (b := .own .gb) (d := some) (g := id) rfl (by simp)
     (List.replicate pv true) (List.replicate pv true) [] w₂
     (cfg x c 0 0 0 0 pv [] acc1 [] (List.replicate b true ++ g))
     (by simp [cfg]) (by simp [IsBitBlock]) rfl
@@ -2065,7 +1971,7 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_nil, List.tail_nil, Option.isSome_none, id_eq, Bool.cond_false]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp)]
-        · cases q <;> simp [cfg]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
       have r1 : Run prog 1 ⟨some .cmpU0, false, cfg x c 0 0 k 0 k [] acc [] g⟩
           ⟨some .clEqR, false, cfg x c 0 0 k 0 k [] acc [] g⟩ := by
         apply Run.single; simp only [prog, TM2.stepAux]
@@ -2074,9 +1980,9 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_nil, List.tail_nil, Option.isSome_none, id_eq, Bool.cond_false]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp)]
-        · cases q <;> simp [cfg]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
       obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.clEqR)
-        (next := .clEqP) (a := K.own .rr) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+        (next := .clEqP) (a := K.own (.ex .rr)) (b := .own .gb) (d := some) (g := id) rfl (by simp)
         (List.replicate k true) (List.replicate k true) [] false
         (cfg x c 0 0 k 0 k [] acc [] g) (by simp [cfg]) (by simp [IsBitBlock]) rfl
       have e₂ : S₂ = cfg x c 0 0 0 0 k [] acc [] (List.replicate k true ++ g) := by
@@ -2088,7 +1994,7 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
           | (rw [h2f _ (by simp) (by simp)]; rfl)
       subst e₂
       obtain ⟨w₃, S₃, r₃, h3a, h3b, h3f⟩ := moveB_run (M := prog) (self := Lab.clEqP)
-        (next := .top) (a := K.own .pv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+        (next := .top) (a := K.own (.ex .pv)) (b := .own .gb) (d := some) (g := id) rfl (by simp)
         (List.replicate k true) (List.replicate k true) [] w₂
         (cfg x c 0 0 0 0 k [] acc [] (List.replicate k true ++ g))
         (by simp [cfg]) (by simp [IsBitBlock]) rfl
@@ -2113,7 +2019,7 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_nil, List.tail_nil, Option.isSome_none, id_eq, Bool.cond_false]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp)]
-        · cases q <;> simp [cfg]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
       have r1 : Run prog 1 ⟨some .cmpU0, false, cfg x c 0 (v' + 1) k 0 k [] acc [] g⟩
           ⟨some .mvVD, true, cfg x c 0 v' (k + 1) 0 k [] acc [] g⟩ := by
         apply Run.single; simp only [prog, TM2.stepAux]
@@ -2123,9 +2029,10 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_cons, List.tail_cons, Option.isSome_some, id_eq, Bool.cond_true]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp), update_of_ne (by simp)]; cases s <;> rfl
-        · cases q <;> simp [cfg, List.replicate_succ]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;>
+            simp [cfg, List.replicate_succ]
       obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.mvVD)
-        (next := .cloop) (a := K.own .vv) (b := .own .dd) (d := some) (g := id) rfl (by simp)
+        (next := .cloop) (a := K.own .vv) (b := .own (.ex .dd)) (d := some) (g := id) rfl (by simp)
         (List.replicate v' true) (List.replicate v' true) [] true
         (cfg x c 0 v' (k + 1) 0 k [] acc [] g) (by simp [cfg]) (by simp [IsBitBlock]) rfl
       have e₂ : S₂ = cfg x c 0 0 (k + 1) v' k [] acc [] g := by
@@ -2149,7 +2056,7 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_cons, List.tail_cons, Option.isSome_some, id_eq, Bool.cond_true]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp)]; cases s <;> rfl
-        · cases q <;> simp [cfg]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
       have r1 : Run prog 1 ⟨some .cmpV, true, cfg x c u' 0 k 0 k [] acc [] g⟩
           ⟨some .mvUD, false, cfg x c u' 0 (k + 1) 0 k [] acc [] g⟩ := by
         apply Run.single; simp only [prog, TM2.stepAux]
@@ -2158,9 +2065,10 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_nil, List.tail_nil, Option.isSome_none, id_eq, Bool.cond_false]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp), update_of_ne (by simp)]; cases s <;> rfl
-        · cases q <;> simp [cfg, List.replicate_succ]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;>
+            simp [cfg, List.replicate_succ]
       obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.mvUD)
-        (next := .cloop) (a := K.own .uu) (b := .own .dd) (d := some) (g := id) rfl (by simp)
+        (next := .cloop) (a := K.own .uu) (b := .own (.ex .dd)) (d := some) (g := id) rfl (by simp)
         (List.replicate u' true) (List.replicate u' true) [] false
         (cfg x c u' 0 (k + 1) 0 k [] acc [] g) (by simp [cfg]) (by simp [IsBitBlock]) rfl
       have e₂ : S₂ = cfg x c 0 0 (k + 1) u' k [] acc [] g := by
@@ -2182,7 +2090,7 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         simp only [List.head?_cons, List.tail_cons, Option.isSome_some, id_eq, Bool.cond_true]
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp)]; cases s <;> rfl
-        · cases q <;> simp [cfg]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> simp [cfg]
       have r1 : Run prog 1 ⟨some .cmpV, true, cfg x c u' (v' + 1) k 0 k [] acc [] g⟩
           ⟨some .cmp, true, cfg x c u' v' (k + 1) 0 (k + 1) [] acc [] g⟩ := by
         apply Run.single; simp only [prog, TM2.stepAux]
@@ -2193,7 +2101,8 @@ private theorem cmp_run (x : List Bool) (c : ℕ) (acc : List Bool) :
         congr 1; funext s; rcases s with s | q
         · rw [update_of_ne (by simp), update_of_ne (by simp), update_of_ne (by simp)]
           cases s <;> rfl
-        · cases q <;> simp [cfg, List.replicate_succ]
+        · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;>
+            simp [cfg, List.replicate_succ]
       have ih := cmp_run x c acc u' v' (k + 1) g true
       by_cases heq : u' = v'
       · subst heq
@@ -2328,122 +2237,31 @@ private theorem oneEdgeBits_length_le (c u v : ℕ) :
           Nat.add_le_add hq1 hq3
       _ ≤ 700 * (c + 16 * (u + v) + 20) * (u + v + 2) := hq2
 
-private theorem pop_step (self yes : Lab) (hp : prog self = .pop (.own .inp) (fun _ o => o.isSome)
-      (.branch id (.goto fun _ => yes) (.goto fun _ => .done)))
-    (x : List Bool) (c u v r d pv : ℕ) (o acc pay g : List Bool) (w b : Bool) (rest : List Bool)
-    (hx : x = b :: rest) :
-    Run prog 1 ⟨some self, w, cfg x c u v r d pv o acc pay g⟩
-      ⟨some yes, true, cfg rest c u v r d pv o acc pay g⟩ := by
-  apply Run.single
-  subst hx
-  rw [← cfg_update_inp (b :: rest) rest]
-  simp only [hp, TM2.stepAux]
-  rw [show cfg (b :: rest) c u v r d pv o acc pay g (.own .inp) = b :: rest from rfl]
-  simp
+/-- At the edge loop's boundaries the gadget registers are empty, and the configuration is the
+shared edge loop's. -/
+private theorem cfg_zero (x : List Bool) (c u v : ℕ) (o acc pay g : List Bool) :
+    cfg x c u v 0 0 0 o acc pay g = GraphColoring.EdgeLoop.cfg x c u v o acc pay g := by
+  funext k
+  rcases k with k | q
+  · cases k <;> rfl
+  · rcases q with _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) <;> rfl
 
-private theorem pop_fail (self yes : Lab) (hp : prog self = .pop (.own .inp) (fun _ o => o.isSome)
-      (.branch id (.goto fun _ => yes) (.goto fun _ => .done)))
-    (c u v r d pv : ℕ) (o acc pay g : List Bool) (w : Bool) :
-    Run prog 1 ⟨some self, w, cfg [] c u v r d pv o acc pay g⟩
-      ⟨some .done, false, cfg [] c u v r d pv o acc pay g⟩ := by
-  apply Run.single
-  conv_rhs => rw [← cfg_update_inp [] []]
-  simp only [hp, TM2.stepAux]
-  rw [show cfg [] c u v r d pv o acc pay g (.own .inp) = [] from rfl]
-  simp
-
-private theorem top_step (x : List Bool) (hx : x ≠ []) (c : ℕ) (acc g : List Bool) (w : Bool) :
-    Run prog 1 ⟨some .top, w, cfg x c 0 0 0 0 0 [] acc [] g⟩
-      ⟨some .rdU, true, cfg x c 0 0 0 0 0 [] acc [] g⟩ := by
-  obtain ⟨b, r, rfl⟩ := List.exists_cons_of_ne_nil hx
-  exact Run.single (by simp [prog, TM2.stepAux, cfg])
-
-private theorem top_empty (c : ℕ) (acc g : List Bool) (w : Bool) :
-    Run prog 1 ⟨some .top, w, cfg [] c 0 0 0 0 0 [] acc [] g⟩
-      ⟨some .f1, false, cfg [] c 0 0 0 0 0 [] acc [] g⟩ :=
-  Run.single (by simp [prog, TM2.stepAux, cfg])
-
-private theorem rdU_run (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest) (c : ℕ)
-    (acc g : List Bool) (w : Bool) :
-    ∃ w', Run prog (n + 1)
-      ⟨some .rdU, w, cfg (List.replicate n true ++ rest) c 0 0 0 0 0 [] acc [] g⟩
-      ⟨some .popU, w', cfg rest c n 0 0 0 0 [] acc [] g⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := prog) (self := Lab.rdU) (next := .popU)
-    (a := K.own .inp) (b := .own .uu) (d := dOne) (g := fun _ => true) rfl (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) c 0 0 0 0 0 [] acc [] g) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest c n 0 0 0 0 [] acc [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
-
-private theorem rdV_run (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest) (c u : ℕ)
-    (acc g : List Bool) (w : Bool) :
-    ∃ w', Run prog (n + 1)
-      ⟨some .rdV, w, cfg (List.replicate n true ++ rest) c u 0 0 0 0 [] acc [] g⟩
-      ⟨some .popV, w', cfg rest c u n 0 0 0 [] acc [] g⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := prog) (self := Lab.rdV) (next := .popV)
-    (a := K.own .inp) (b := .own .vv) (d := dOne) (g := fun _ => true) rfl (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) c u 0 0 0 0 [] acc [] g) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest c u n 0 0 0 [] acc [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
-
-private theorem rdN_run (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest) (w : Bool) :
-    ∃ w', Run prog (n + 1)
-      ⟨some .rdN, w, cfg (List.replicate n true ++ rest) 0 0 0 0 0 0 [] [] [] []⟩
-      ⟨some .popN, w', cfg rest n 0 0 0 0 0 [] [] [] []⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := prog) (self := Lab.rdN) (next := .popN)
-    (a := K.own .inp) (b := .own .cnt) (d := dOne) (g := fun _ => true) rfl (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) 0 0 0 0 0 0 [] [] [] []) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest n 0 0 0 0 0 [] [] [] [] := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
-
-/-- One complete source edge `(u, v)` from `.top` back to `.top`. -/
-private theorem edge_run (u v : ℕ) (rest : List Bool) (c : ℕ) (acc g : List Bool) (w : Bool) :
+/-- One edge's gadget, from `.cmp` with the endpoints `u`, `v` read back to `.top`. -/
+private theorem gadget_run (rest : List Bool) (c u v : ℕ) (acc g : List Bool) (w : Bool) :
     ∃ w' g', RunLe prog (200000 * (c + 16 * (u + v) + 20) * (u + v + 2))
-      ⟨some .top, w,
-        cfg (List.replicate u true ++ false :: (List.replicate v true ++ false :: rest))
-          c 0 0 0 0 0 [] acc [] g⟩
-      ⟨some .top, w', cfg rest (oneEdgeBits c u v).1 0 0 0 0 0 []
+      ⟨some .cmp, w, GraphColoring.EdgeLoop.cfg rest c u v [] acc [] g⟩
+      ⟨some .top, w', GraphColoring.EdgeLoop.cfg rest (oneEdgeBits c u v).1 0 0 []
         ((oneEdgeBits c u v).2.reverse ++ acc) [] g'⟩ := by
-  have r₀ := top_step (List.replicate u true ++ false :: (List.replicate v true ++ false :: rest))
-    (by simp) c acc g w
-  obtain ⟨w₁, r₁⟩ := rdU_run u (false :: (List.replicate v true ++ false :: rest)) rfl c acc g true
-  have r₂ := pop_step .popU .rdV rfl (false :: (List.replicate v true ++ false :: rest))
-    c u 0 0 0 0 [] acc [] g w₁ false _ rfl
-  obtain ⟨w₃, r₃⟩ := rdV_run v (false :: rest) rfl c u acc g true
-  have r₄ := pop_step .popV .cmp rfl (false :: rest) c u v 0 0 0 [] acc [] g w₃ false _ rfl
-  have rpre := ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl
-  have hcmp := cmp_run rest c acc u v 0 g true
+  simp only [← cfg_zero]
+  have hcmp := cmp_run rest c acc u v 0 g w
   by_cases heq : u = v
   · subst heq
     simp only [↓reduceIte] at hcmp
     obtain ⟨w₅, g₅, r₅⟩ := hcmp
     refine ⟨w₅, g₅, ?_⟩
-    have hstep : 1 + (u + 1) + 1 + (u + 1) + 1 + (4 * u + 2 * 0 + 4) ≤
-        200000 * (c + 16 * (u + u) + 20) * (u + u + 2) := by nlinarith
-    simpa [oneEdgeBits] using (rpre.trans r₅).mono hstep
+    have hstep : 4 * u + 2 * 0 + 4 ≤ 200000 * (c + 16 * (u + u) + 20) * (u + u + 2) := by
+      nlinarith
+    simpa [oneEdgeBits] using r₅.mono hstep
   · simp only [heq, ↓reduceIte, Nat.zero_add] at hcmp
     obtain ⟨w₅, r₅⟩ := hcmp
     set a := min u v
@@ -2464,8 +2282,8 @@ private theorem edge_run (u v : ℕ) (rest : List Bool) (c : ℕ) (acc g : List 
       cases hd : d with
       | zero => simp [crossLoop]; omega
       | succ d' => rw [crossLoop_pv_succ]; omega
-    have hstep : 1 + (u + 1) + 1 + (v + 1) + 1 + (2 * (u + v) + 4) +
-        d * (46000 * (3 * B + 16)) + 10000 * (mid.1 + b + mid.2.1 + 16) ≤
+    have hstep : (2 * (u + v) + 4) + d * (46000 * (3 * B + 16)) +
+        10000 * (mid.1 + b + mid.2.1 + 16) ≤
         200000 * (c + 16 * (u + v) + 20) * (u + v + 2) := by
       have hq1 : d * (46000 * (3 * B + 16)) ≤ (u + v) * (46000 * (3 * B + 16)) :=
         Nat.mul_le_mul_right _ (by omega)
@@ -2474,249 +2292,58 @@ private theorem edge_run (u v : ℕ) (rest : List Bool) (c : ℕ) (acc g : List 
       nlinarith
     refine ⟨w₇, g₇, ?_⟩
     simpa [oneEdgeBits, heq, a, b, d, mid, List.reverse_append, List.append_assoc] using
-      (((rpre.trans r₅).trans r₆).trans r₇).mono hstep
+      ((r₅.trans r₆).trans r₇).mono hstep
 
-private theorem final_run (c : ℕ) (acc g : List Bool) (w : Bool) :
-    ∃ w' T, RunLe prog (4 * acc.length + 720 * c + 410)
-      ⟨some .top, w, cfg [] c 0 0 0 0 0 [] acc [] g⟩ ⟨some .done, w', T⟩ ∧
-      T (.ss .O) = delimit (Computability.encodeNat c) ++ delimit acc.reverse ++
-        Computability.encodeNat 3 := by
-  have r₀ := top_empty c acc g w
-  have r₁ := emitR_run (M := prog) (self := Lab.f1) (next := .f2) (k := K.ss .O)
-    (ys := Computability.encodeNat 3) rfl false (cfg [] c 0 0 0 0 0 [] acc [] g)
-  rw [cfg_update_O] at r₁
-  obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := prog) (self := Lab.f2) (next := .f3)
-    (a := K.own .acc) (b := .own .pay) (d := some) (g := id) rfl (by simp) acc acc [] false
-    (cfg [] c 0 0 0 0 0 (Computability.encodeNat 3 ++ []) acc [] g) (by simp [cfg])
-    (by simp [IsBitBlock]) rfl
-  have e₂ : S₂ = cfg [] c 0 0 0 0 0 (Computability.encodeNat 3) [] acc.reverse g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h2f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using h2a)
-      | (simpa [cfg] using h2b)
-      | (rw [h2f _ (by simp) (by simp)]; simp [cfg])
-  subst e₂
-  obtain ⟨S₃, r₃, h3a, h3b, h3f⟩ := emitFrame_run (M := prog) (self := Lab.f3) (next := .f4)
-    (a := K.own .pay) (b := .own .acc) (d := some) (g := id) rfl (by simp) id (fun _ => rfl)
-    acc.reverse [] w₂ (cfg [] c 0 0 0 0 0 (Computability.encodeNat 3) [] acc.reverse g) rfl
-    (by simp [cfg])
-  have e₃ : S₃ = cfg [] c 0 0 0 0 0 (Computability.encodeNat 3)
-      (delimit acc.reverse).reverse [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h3f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using h3a)
-      | (simpa [cfg] using h3b)
-      | (rw [h3f _ (by simp) (by simp)]; simp [cfg])
-  subst e₃
-  obtain ⟨w₄, S₄, r₄, h4a, h4b, h4f⟩ := moveB_run (M := prog) (self := Lab.f4) (next := .cp1 74)
-    (a := K.own .acc) (b := .ss .O) (d := some) (g := id) rfl (by simp)
-    (delimit acc.reverse).reverse (delimit acc.reverse).reverse [] false
-    (cfg [] c 0 0 0 0 0 (Computability.encodeNat 3) (delimit acc.reverse).reverse [] g)
-    (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  have e₄ : S₄ = cfg [] c 0 0 0 0 0 (delimit acc.reverse ++ Computability.encodeNat 3) [] [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h4f _ (by simp) (by simpa using hk)]
-         exact cfg_ss_ne _ _ _ _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using h4a)
-      | (simpa [cfg] using h4b)
-      | (rw [h4f _ (by simp) (by simp)]; simp [cfg])
-  subst e₄
-  obtain ⟨w₅, r₅⟩ := site_run 74 [] c 0 0 0 0 0 (delimit acc.reverse ++ Computability.encodeNat 3)
-    [] g w₄
+/-- The vertex count, written framed at the last call site. -/
+private theorem count_run (c : ℕ) (o g : List Bool) (w : Bool) :
+    ∃ w' T, RunLe prog (720 * c + 400)
+      ⟨some (.cp1 74), w, GraphColoring.EdgeLoop.cfg [] c 0 0 o [] [] g⟩ ⟨some .done, w', T⟩ ∧
+      T (.ss .O) = delimit (Computability.encodeNat c) ++ o := by
+  obtain ⟨w', r⟩ := site_run 74 [] c 0 0 0 0 0 o [] g w
+  have hv : siteVal 74 c 0 0 = c := by simp [siteVal, siteSrc, siteOff, Src.val]
+  have ho : siteOut 74 c 0 0 = delimit (Computability.encodeNat c) := by
+    simp [siteOut, siteFramed, siteVal, siteSrc, siteOff, Src.val]
   have hn : nextLab 74 = .done := rfl
-  rw [hn] at r₅
-  refine ⟨w₅, _, ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl |>.trans r₅ |>.mono ?_,
-    ?_⟩
-  · have : siteVal 74 c 0 0 = c := by simp [siteVal, siteSrc, siteOff, Src.val]
-    simp only [List.length_reverse, length_delimit, this]
-    omega
-  · have : siteOut 74 c 0 0 = delimit (Computability.encodeNat c) := by
-      simp [siteOut, siteFramed, siteVal, siteSrc, siteOff, Src.val]
-    simp [cfg, this]
+  rw [hv, ho, hn, cfg_zero, cfg_zero] at r
+  exact ⟨w', _, r, rfl⟩
 
-/-! ### The function computed by the transducer -/
+private def labels : Labels Lab where
+  rdN := .rdN
+  popN := .popN
+  top := .top
+  rdU := .rdU
+  popU := .popU
+  rdV := .rdV
+  popV := .popV
+  gadget := .cmp
+  f1 := .f1
+  f2 := .f2
+  f3 := .f3
+  f4 := .f4
+  count := .cp1 74
+  done := .done
 
-private def edgesF (c : ℕ) (x : List Bool) : Option (ℕ × List Bool) :=
-  if x = [] then some (c, []) else
-  match h₁ : x.dropWhile id with
-  | [] => none
-  | _ :: r =>
-    match h₂ : r.dropWhile id with
-    | [] => none
-    | _ :: t =>
-      have : t.length < x.length := by
-        have a := List.length_dropWhile_le id x
-        have b := List.length_dropWhile_le id r
-        rw [h₁] at a; rw [h₂] at b
-        simp only [List.length_cons] at a b
-        omega
-      let p := oneEdgeBits c (ones x) (ones r)
-      (edgesF p.1 t).map fun q => (q.1, p.2 ++ q.2)
-termination_by x.length
+private theorem isLoop : IsLoop prog labels 3 :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private theorem edgesF_nil {c : ℕ} : edgesF c [] = some (c, []) := by
-  rw [edgesF]; simp
-
-private theorem edgesF_none₁ {c : ℕ} {x : List Bool} (hx : x ≠ []) (h₁ : x.dropWhile id = []) :
-    edgesF c x = none := by
-  rw [edgesF]; simp only [hx, ite_false]
-  split
-  · rfl
-  · rename_i h; rw [h₁] at h; cases h
-
-private theorem edgesF_none₂ {c : ℕ} {x r : List Bool} {b : Bool} (hx : x ≠ [])
-    (h₁ : x.dropWhile id = b :: r) (h₂ : r.dropWhile id = []) : edgesF c x = none := by
-  rw [edgesF]; simp only [hx, ite_false]
-  split
-  · rfl
-  · rename_i r' h
-    rw [h₁] at h
-    obtain ⟨-, rfl⟩ := List.cons.inj h
-    split
-    · rfl
-    · rename_i h'; rw [h₂] at h'; cases h'
-
-private theorem edgesF_cons {c : ℕ} {x r t : List Bool} {b b' : Bool} (hx : x ≠ [])
-    (h₁ : x.dropWhile id = b :: r) (h₂ : r.dropWhile id = b' :: t) :
-    edgesF c x =
-      (edgesF (oneEdgeBits c (ones x) (ones r)).1 t).map fun q =>
-        (q.1, (oneEdgeBits c (ones x) (ones r)).2 ++ q.2) := by
-  rw [edgesF]; simp only [hx, ite_false]
-  split
-  · rename_i h; rw [h₁] at h; cases h
-  · rename_i r' h
-    rw [h₁] at h
-    obtain ⟨-, rfl⟩ := List.cons.inj h
-    split
-    · rename_i h'; rw [h₂] at h'; cases h'
-    · rename_i t' h'
-      rw [h₂] at h'
-      obtain ⟨-, rfl⟩ := List.cons.inj h'
-      rfl
-
-private def loopOut (c : ℕ) (acc x : List Bool) : List Bool :=
-  match edgesF c x with
-  | none => []
-  | some (N, be) => delimit (Computability.encodeNat N) ++ delimit (acc.reverse ++ be) ++
-      Computability.encodeNat 3
-
-private def convF (x : List Bool) : List Bool :=
-  match x.dropWhile id with
-  | [] => []
-  | _ :: r => loopOut (ones x) [] r
-
+/-- The step bound of the edge loop. -/
 private def bnd (c L A : ℕ) : ℕ :=
   300000 * (c + 18 * L + 20) * (L + 1) + 4 * A + 1000
 
-private theorem bnd_step (c c' u v L A G : ℕ) (hc' : c' ≤ c + 16 * (u + v) + 3)
-    (hG : G ≤ 700 * (c + 16 * (u + v) + 20) * (u + v + 2)) :
-    200000 * (c + 16 * (u + v) + 20) * (u + v + 2) + bnd c' L (G + A) ≤
+private theorem bnd_step (c u v L A : ℕ) :
+    u + v + 5 + 200000 * (c + 16 * (u + v) + 20) * (u + v + 2) +
+      bnd (oneEdgeBits c u v).1 L ((oneEdgeBits c u v).2.length + A) ≤
       bnd c (L + u + v + 2) A := by
+  have hc' := oneEdgeBits_fst_le c u v
+  have hG := oneEdgeBits_length_le c u v
   unfold bnd
-  have h1 : c' + 18 * L + 20 ≤ c + 18 * (L + u + v + 2) + 20 := by omega
+  have h1 : (oneEdgeBits c u v).1 + 18 * L + 20 ≤ c + 18 * (L + u + v + 2) + 20 := by omega
   have h2 : c + 16 * (u + v) + 20 ≤ c + 18 * (L + u + v + 2) + 20 := by omega
   nlinarith
 
-private theorem loop_run (x : List Bool) (c : ℕ) (acc g : List Bool) (w : Bool) :
-    ∃ w' T, RunLe prog (bnd c x.length acc.length)
-      ⟨some .top, w, cfg x c 0 0 0 0 0 [] acc [] g⟩ ⟨some .done, w', T⟩ ∧
-      T (.ss .O) = loopOut c acc x := by
-  by_cases hx : x = []
-  · subst hx
-    obtain ⟨w', T, r, hT⟩ := final_run c acc g w
-    refine ⟨w', T, r.mono ?_, ?_⟩
-    · simp only [bnd, List.length_nil]; nlinarith
-    · rw [hT, loopOut, edgesF_nil]; simp
-  have hsplit := ones_split x
-  have r₀ := top_step x hx c acc g w
-  cases h₁ : x.dropWhile id with
-  | nil =>
-    rw [h₁, List.append_nil] at hsplit
-    obtain ⟨w₁, r₁⟩ := rdU_run (ones x) [] rfl c acc g true
-    rw [List.append_nil, ← hsplit] at r₁
-    have r₂ := pop_fail .popU .rdV rfl c (ones x) 0 0 0 0 [] acc [] g w₁
-    refine ⟨false, _, ((r₀.trans r₁).trans r₂).le le_rfl |>.mono ?_, ?_⟩
-    · have : ones x ≤ x.length := by rw [length_split x]; omega
-      simp only [bnd]; nlinarith
-    · simp [loopOut, edgesF_none₁ hx h₁, cfg]
-  | cons b r =>
-    have hb := head_false h₁
-    subst hb
-    rw [h₁] at hsplit
-    have hrsplit := ones_split r
-    cases h₂ : r.dropWhile id with
-    | nil =>
-      rw [h₂, List.append_nil] at hrsplit
-      obtain ⟨w₁, r₁⟩ := rdU_run (ones x) (false :: r) (by simp [EndsBitBlock, dOne]) c acc g true
-      rw [← hsplit] at r₁
-      have r₂ := pop_step .popU .rdV rfl (false :: r) c (ones x) 0 0 0 0 [] acc [] g w₁ false r rfl
-      obtain ⟨w₃, r₃⟩ := rdV_run (ones r) [] rfl c (ones x) acc g true
-      rw [List.append_nil, ← hrsplit] at r₃
-      have r₄ := pop_fail .popV .cmp rfl c (ones x) (ones r) 0 0 0 [] acc [] g w₃
-      refine ⟨false, _, ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl |>.mono ?_, ?_⟩
-      · have : ones x + ones r ≤ x.length := by
-          have := length_split x; have := length_split r
-          rw [h₁] at *; simp at *; omega
-        simp only [bnd]; nlinarith
-      · simp [loopOut, edgesF_none₂ hx h₁ h₂, cfg]
-    | cons b' t =>
-      have hb' := head_false h₂
-      subst hb'
-      rw [h₂] at hrsplit
-      have hxlen : x.length = t.length + ones x + ones r + 2 := by
-        have a := length_split x; have b := length_split r
-        rw [h₁] at a; rw [h₂] at b
-        simp only [List.length_cons] at a b
-        omega
-      obtain ⟨w₁, g₁, r₁⟩ := edge_run (ones x) (ones r) t c acc g w
-      rw [← hrsplit, ← hsplit] at r₁
-      have hlt : t.length < x.length := by omega
-      obtain ⟨w₂, T, r₂, hT⟩ := loop_run t (oneEdgeBits c (ones x) (ones r)).1
-        ((oneEdgeBits c (ones x) (ones r)).2.reverse ++ acc) g₁ w₁
-      refine ⟨w₂, T, (r₁.trans r₂).mono ?_, ?_⟩
-      · simp only [List.length_append, List.length_reverse]
-        rw [hxlen]
-        exact bnd_step c (oneEdgeBits c (ones x) (ones r)).1 (ones x) (ones r) t.length acc.length
-          (oneEdgeBits c (ones x) (ones r)).2.length (oneEdgeBits_fst_le _ _ _)
-          (oneEdgeBits_length_le _ _ _)
-      · rw [hT, loopOut, loopOut, edgesF_cons hx h₁ h₂]
-        cases edgesF (oneEdgeBits c (ones x) (ones r)).1 t with
-        | none => rfl
-        | some p => simp [List.reverse_append, List.append_assoc]
-termination_by x.length
-
-private theorem start_run (x : List Bool) :
-    ∃ w' T, RunLe prog (10000000 * (x.length + 1) ^ 2)
-      ⟨some .rdN, false, cfg x 0 0 0 0 0 0 [] [] [] []⟩ ⟨some .done, w', T⟩ ∧
-      T (.ss .O) = convF x := by
-  have hsplit := ones_split x
-  cases h : x.dropWhile id with
-  | nil =>
-    rw [h, List.append_nil] at hsplit
-    obtain ⟨w₁, r₁⟩ := rdN_run (ones x) [] rfl false
-    rw [List.append_nil, ← hsplit] at r₁
-    have r₂ := pop_fail .popN .top rfl (ones x) 0 0 0 0 0 [] [] [] [] w₁
-    refine ⟨false, _, (r₁.trans r₂).le le_rfl |>.mono ?_, ?_⟩
-    · have : ones x ≤ x.length := by rw [length_split x]; omega
-      nlinarith
-    · simp [convF, h, cfg]
-  | cons b r =>
-    have hb := head_false h
-    subst hb
-    rw [h] at hsplit
-    obtain ⟨w₁, r₁⟩ := rdN_run (ones x) (false :: r) (by simp [EndsBitBlock, dOne]) false
-    rw [← hsplit] at r₁
-    have r₂ := pop_step .popN .top rfl (false :: r) (ones x) 0 0 0 0 0 [] [] [] [] w₁ false r rfl
-    obtain ⟨w₂, T, r₃, hT⟩ := loop_run r (ones x) [] [] true
-    refine ⟨w₂, T, (((r₁.trans r₂).le le_rfl).trans r₃).mono ?_, ?_⟩
-    · have hx : x.length = ones x + r.length + 1 := by
-        have := length_split x; rw [h] at this; simp at this; omega
-      simp only [bnd, List.length_nil]
-      nlinarith
-    · rw [hT]; simp [convF, h]
+/-- The transducer's function on all bit strings. -/
+private def convF : List Bool → List Bool :=
+  GraphColoring.EdgeLoop.convF oneEdgeBits (fun c => delimit (Computability.encodeNat c)) 3
 
 private noncomputable instance instFintypeLab : Fintype Lab := Fintype.ofList
   ([.rdN, .popN, .top, .rdU, .popU, .rdV, .popV, .cmp, .cmpV, .cmpU0, .mvUD, .mvVD,
@@ -2727,51 +2354,28 @@ private noncomputable instance instFintypeLab : Fintype Lab := Fintype.ofList
     ((List.finRange 75).flatMap fun j => (Finset.univ : Finset UnaryNat.Lab).toList.map (.un j)))
   (by intro l; cases l <;> simp)
 
-private noncomputable abbrev comp : Host.Comp where
-  K := K
-  Γ := Γ
-  L := Lab
-  prog := prog
-  ks := Finset.univ.toList
-  ks_nodup := Finset.nodup_toList _
-  mem_ks k := by simp
+private theorem isPolyTime_convF : IsPolyTime convF :=
+  GraphColoring.EdgeLoop.isPolyTime_convF isLoop
+    (fun c u v => 200000 * (c + 16 * (u + v) + 20) * (u + v + 2)) (fun c => 720 * c + 400) bnd
+    gadget_run count_run (fun c n A => by unfold bnd; nlinarith)
+    (fun c A => by unfold bnd; omega) bnd_step (fun c n n' A h => by unfold bnd; gcongr)
+    (Polynomial.C 10000000 * (Polynomial.X + 1) ^ 2) fun x => by
+      have : ones x ≤ x.length := by rw [length_split x]; omega
+      simp only [bnd, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+      nlinarith
 
-private theorem init_eq (x : List Bool) :
-    update (β := fun k => List (Γ k)) (fun _ => []) (K.own .inp) (x.map id) =
-      cfg x 0 0 0 0 0 0 [] [] [] [] := by
-  funext k
-  rcases k with k | q
-  · rw [update_of_ne (by simp)]; cases k <;> rfl
-  · cases q <;> simp [cfg]
-
-private theorem isPolyTime_convF : IsPolyTime convF := by
-  apply Host.isPolyTime_reduction (c := comp) (cX := K.own .inp) (cO := K.ss .O)
-    (gX := id) (start := Lab.rdN) (done := Lab.done) (Equiv.refl Bool) convF
-    (Polynomial.C 10000000 * (Polynomial.X + 1) ^ 2) rfl
-  intro x
-  obtain ⟨w, T, r, hT⟩ := start_run x
-  refine ⟨w, T, ?_, ?_⟩
-  · rw [init_eq]
-    simpa using r
-  · change T (.ss .O) = (convF x).map id
-    simpa using hT
-
-private theorem edgesF_edgeBits :
-    ∀ (es : List (ℕ × ℕ)) (c : ℕ),
-      edgesF c (edgeBits es) = some ((allEdges c es).1, bitEncode (allEdges c es).2)
-  | [], c => by simp [edgeBits, edgesF_nil, allEdges]; rfl
+private theorem allSteps_oneEdgeBits :
+    ∀ (es : List (ℕ × ℕ)) (c : ℕ), GraphColoring.EdgeLoop.allSteps oneEdgeBits c es =
+      ((allEdges c es).1, bitEncode (allEdges c es).2)
+  | [], c => by simp [GraphColoring.EdgeLoop.allSteps, allEdges]; rfl
   | (u, v) :: es, c => by
-      have hx : edgeBits ((u, v) :: es) =
-          List.replicate u true ++ false :: (List.replicate v true ++ false :: edgeBits es) := by
-        simp [edgeBits, List.append_assoc]
-      rw [hx, edgesF_cons (by simp) (dropWhile_unary _ _) (dropWhile_unary _ _),
-        ones_unary, ones_unary, oneEdgeBits_eq, edgesF_edgeBits es (oneEdge c u v).1]
-      simp only [Option.map_some, allEdges, bitEncode_append_edges]
+    simp only [GraphColoring.EdgeLoop.allSteps, oneEdgeBits_eq, allSteps_oneEdgeBits es, allEdges,
+      bitEncode_append_edges]
 
 private theorem convF_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     convF (encodeE n es) = bitEncode (target n es) := by
-  rw [encodeE_eq, convF, dropWhile_unary]
-  simp only [loopOut, ones_unary, edgesF_edgeBits, List.reverse_nil, List.nil_append]
+  rw [convF, GraphColoring.EdgeLoop.convF_encodeE, allSteps_oneEdgeBits]
   unfold target
   rw [show bitEncode (((allEdges n es).1, (allEdges n es).2, 3) : GraphColoringInstance) =
     delimit (bitEncode (allEdges n es).1) ++ (delimit (bitEncode (allEdges n es).2) ++
