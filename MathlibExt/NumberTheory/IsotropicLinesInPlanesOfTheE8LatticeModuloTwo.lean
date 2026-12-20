@@ -258,9 +258,10 @@ or. The three nonzero points of any plane are $x,y,x+y$. Ordering them by their 
 representatives counts each plane exactly once; when $x$ is fixed one orders just the other
 two points. Isotropy means that the reduction of half the squared norm vanishes.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=8),
-§3, formula (3.1) and the squared-norm expression on p. 8. The incidence counts are derived
-here from the integral Gram form. -/
+Source: Henry Cohn,
+[A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685v1#page=8),
+arXiv:1611.01685v1 (2016), §3, formula (3.1) and the squared-norm expression on p. 8. The
+incidence counts are derived here from the integral Gram form. -/
 public theorem isotropic_lines_in_planes_of_the_e8_lattice_modulo_two :
     let q (x : BitVec 8) : ℕ :=
       ((x.getLsbD 0).toNat + (x.getLsbD 1).toNat + (x.getLsbD 2).toNat + (x.getLsbD 3).toNat +
