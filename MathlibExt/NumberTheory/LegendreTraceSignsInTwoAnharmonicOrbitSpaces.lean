@@ -16,16 +16,28 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace SchoofLegendre
 open Finset
+/-- The prime of the computation: $73$ when `f` is true and $43$ when `f` is false. -/
 public def p (f : Bool) := if f then 73 else 43
+/-- Both values of `p` are prime. -/
 public instance primeFact (f : Bool) : Fact (p f).Prime := ⟨by cases f <;> decide +kernel⟩
+/-- The field $\mathbb F_p$ of integers modulo `p f`. -/
 public abbrev K (f : Bool) := ZMod (p f)
+/-- A Legendre parameter is admissible when it is neither $0$ nor $1$. -/
 public def good (f : Bool) (x : K f) := x ≠ 0 ∧ x ≠ 1
 private instance goodDec (f : Bool) (x : K f) : Decidable (good f x) := by
   unfold good; infer_instance
+/-- The parameter change $\lambda \mapsto 1 - \lambda$. -/
 public def flip (f : Bool) (x : K f) := 1 - x
+/-- The parameter change $\lambda \mapsto \lambda^{-1}$ (with $0^{-1} = 0$ in the field). -/
 public def inv (f : Bool) (x : K f) := x⁻¹
+/-- The value $256(1 - \lambda + \lambda^2)^3 / (\lambda^2 (1 - \lambda)^2)$ in $\mathbb F_p$,
+with division by zero giving zero. -/
 public def j (f : Bool) (x : K f) := 256 * (1 - x + x ^ 2) ^ 3 / (x ^ 2 * (1 - x) ^ 2)
+/-- One step of the parameter action: `y` is `flip f x` or `inv f x`. -/
 public def step (f : Bool) (x y : K f) := y = flip f x ∨ y = inv f x
+/-- The trace $p + 1 - \#E_t(\mathbb F_p)$ of $E_t : y^2 = x(x - 1)(x - t)$, computed as $p$ minus
+the number of affine solutions $(x, y) \in \mathbb F_p^2$, the point at infinity accounting for
+the $+1$. -/
 public def trace (f : Bool) (t : K f) : ℤ :=
   (p f : ℤ) - ((univ : Finset (K f × K f)).filter
     (fun v => v.2 ^ 2 = v.1 * (v.1 - 1) * (v.1 - t))).card
@@ -49,7 +61,12 @@ private def tag73 : Array ℕ :=
     15,3,2,3,15,16,17,16,17,5,6,14,14,15,3,4,11,8,7,11,4,5,17,16,15,14,6,7,11,8,9,8,7,6,5,
     4,3,2]
 private def sq (f : Bool) (x : K f) := (if f then sq73 else sq43).getD x.val 0
+/-- A precomputed integer for each parameter: the entry of index `x.val` of a fixed table for
+`p f` (zero past its end). The main theorem proves that it equals `trace f x` for every `x`. -/
 public def value (f : Bool) (x : K f) := (if f then vals73 else vals43).getD x.val 0
+/-- A precomputed natural number for each parameter: the entry of index `x.val` of a fixed
+table for `p f` (zero past its end). It is $0$ at $0$ and $1$; for admissible `x` the main theorem
+proves that it is the smallest `y.val` over admissible `y` with `j f y = j f x`. -/
 public def least (f : Bool) (x : K f) := (if f then tag73 else tag43).getD x.val 0
 private lemma calcTrace (f : Bool) (t : K f) : trace f t = value f t := by
   have h (v : K f) : (univ.filter (fun y : K f => y ^ 2 = v)).card = sq f v :=
@@ -95,6 +112,9 @@ private lemma orbit (f : Bool) (x y : K f) (hx : good f x) (hy : good f y) :
   · intro eq; apply path
     exact (by decide +kernel : ∀ (f : Bool) (x y : K f), good f x → good f y →
       j f x = j f y → y ∈ six f x) f x y hx hy eq
+/-- One table row, read in order as: least parameter of an orbit, its `j`-value (as a natural
+number below `p`), a first trace value $l$, a second trace value $h$, the number of parameters in
+the orbit with trace $l$, and the number with trace $h$ (zero when $h = l$). -/
 public abbrev Entry := ℕ × ℕ × ℤ × ℤ × ℕ × ℕ
 private def classes43 : List Entry :=
   [(2, 8, 0, 0, 3, 0),
@@ -119,7 +139,11 @@ private def classes73 : List Entry :=
    (15, 41, -2, 2, 2, 4),
    (16, 47, -10, 10, 2, 4),
    (17, 72, -6, 6, 4, 2)]
+/-- The table of orbit rows for `p f`: eight rows for $43$ and thirteen for $73$. -/
 public def classes (f : Bool) := if f then classes73 else classes43
+/-- For a least parameter `r`, values `l` and `h`, and a function `t`, the pair: the number of
+admissible `x` with `least f x = r` and `t x = l`, and the number of admissible `x` with
+`least f x = r` and `t x = h`, the second count being zero when `h = l`. -/
 public def multiplicities (f : Bool) (r : ℕ) (l h : ℤ) (t : K f → ℤ) : ℕ × ℕ :=
   ((univ.filter (fun x : K f => good f x ∧ least f x = r ∧ t x = l)).card,
    (univ.filter (fun x : K f => good f x ∧ least f x = r ∧ t x = h ∧ h ≠ l)).card)
