@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Immerman-Vardi: FO + least fixed point is P on ordered structures
+# Immerman-Vardi: definitions of FO + least fixed point on ordered graphs
 
 Source:
 N. Immerman, "Relational queries definable in polynomial time", Information and Control 68
@@ -17,7 +17,6 @@ Proceedings of the Fourteenth Annual ACM Symposium on Theory of Computing (STOC 
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
@@ -214,14 +213,5 @@ either $n > 0$ and $G$ satisfies $\varphi$, or $n = 0$ and $b$ is true. -/
 def ogLFPDefinable (K : Set OrderedGraph) : Prop :=
   ∃ φ, ∃ emptyIn : Bool, ∀ G : OrderedGraph, G.2.length = G.1 * G.1 →
     (G ∈ K ↔ (if h : 0 < G.1 then ogLFPSat G h φ else emptyIn = true))
-
-/-- **Immerman-Vardi: FO + least fixed point is P on ordered structures.** Source: N.
-Immerman, "Relational queries definable in polynomial time", Information and Control 68
-(1986), 193-243 (STOC 1983); M. Y. Vardi, "The complexity of relational query languages",
-Proceedings of the Fourteenth Annual ACM Symposium on Theory of Computing (STOC 1982),
-137-146. -/
-public theorem_wanted immerman_vardi :
-    ∀ K : Set OrderedGraph,
-      (ogEncodings K ∈ MetaMathlibExt.ComplexityTheory.P ↔ ogLFPDefinable K)
 
 end MetaMathlibExt.Complexity.KeyTheorems.ImmermanVardi
