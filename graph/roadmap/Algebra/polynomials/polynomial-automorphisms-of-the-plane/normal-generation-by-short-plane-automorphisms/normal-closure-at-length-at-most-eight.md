@@ -13,6 +13,7 @@ Give $f$ algebraic length $|f|=0$ if $f\in A\cap E$. Otherwise $|f|$ is the leas
 
 - [Jacobian matrix of a regular function](../../polynomial-maps-between-affine-spaces/jacobian.md) gives the matrix of polynomial partial derivatives whose determinant defines $G$.
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md) gives the conjugation condition: the normal closure here is the intersection of all normal subgroups of $G$ containing $f$.
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) identify plane polynomial maps with pairs of coordinate polynomials, and their composition with substitution (Furter–Lamy, v2, p. 1 and §1.1, p. 4).
 
 ## Proof depends on
 
