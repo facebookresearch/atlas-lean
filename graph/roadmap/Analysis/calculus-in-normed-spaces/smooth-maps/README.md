@@ -2,6 +2,7 @@
 
 Continuous derivatives of finite order, smooth maps and analytic maps on subsets of normed spaces. The derivative criterion and composition rule recover higher regularity of a local inverse from the regularity of operator inversion.
 
+- [Repeated differentiation in one variable](repeated-differentiation-in-one-variable/README.md)
 - [Higher differentiability in normed spaces](higher-differentiability-in-normed-spaces/README.md)
 - [Bumps supported in a prescribed neighbourhood](bumps-supported-in-a-prescribed-neighbourhood/README.md)
 - [Faà di Bruno formula](fa-di-bruno-formula/README.md)
