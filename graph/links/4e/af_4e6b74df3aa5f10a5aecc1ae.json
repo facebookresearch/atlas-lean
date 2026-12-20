@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-and-agreement/uniform-safety.md"}], "id": "af_4e6b74df3aa5f10a5aecc1ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.RotatingCoordinator.UniformSafety"}}]}

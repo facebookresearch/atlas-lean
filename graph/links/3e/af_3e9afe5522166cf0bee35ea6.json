@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/rank-law-apply.md"}], "id": "af_3e9afe5522166cf0bee35ea6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.Ranking.rankLaw_apply"}}]}

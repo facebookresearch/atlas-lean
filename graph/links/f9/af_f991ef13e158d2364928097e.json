@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/is-regular-local-ring-of-is-integrally-c.md"}], "id": "af_f991ef13e158d2364928097e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.isRegularLocalRing_of_isIntegrallyClosed"}}]}

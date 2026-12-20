@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/matching-lim-map-trivial-fibration.md"}], "id": "af_1f8c9b6580fc416f901df970", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.matchingLimMap_trivialFibration"}}]}

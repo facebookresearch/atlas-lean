@@ -5,7 +5,7 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Let $L(X)=\s
 ## Depends on
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md), only for the displayed general $q$-linearized form; monicity and divisibility are not hypotheses here.
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Submodule](../../modules/submodule.md)
 - [Field](../../rings-and-fields/field.md)
 

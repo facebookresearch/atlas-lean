@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/blum-mansour-swap-regret-decomposition/expected-loss-eq-sum-scaled.md"}], "id": "af_d94af95fa8f9e2ef83b9d394", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.expectedLoss_eq_sum_scaled"}}]}

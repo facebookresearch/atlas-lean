@@ -22,7 +22,7 @@ Only scalars from the base field index the sum. Their eigenspace dimensions are 
 
 ## Proof depends on
 
-- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md), in the cyclic extension $E/\mathbb F_q$, for the norm fibers in McGuire–Sheekey, Proposition 3, p. 10. The finite-field norm on units is surjective (`FiniteField.unitsMap_norm_surjective`); writing elements of the same norm as $\alpha\sigma(z)/z$ identifies nonzero parameters up to $\mathbb F_q^\times$.
+- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md), in the cyclic extension $E/\mathbb F_q$, for the norm fibers in McGuire–Sheekey, Proposition 3, p. 10. The finite-field norm on units is surjective (`FiniteField.unitsMap_norm_surjective`); writing elements of the same norm as $\alpha\sigma(z)/z$ identifies nonzero parameters up to $\mathbb F_q^\times$.
 - McGuire–Sheekey, §2.4, p. 9, and Theorem 5, pp. 11–12: if $\alpha\in E^\times$ has norm $\lambda$, the twist $L_\alpha(x)=\sum_i a_i\alpha^{[i]}\sigma^i(x)$ has $\mathbb F_q$-nullity $r_\lambda$.
 - Each line in an $r$-dimensional $\mathbb F_q$-space has $q-1$ nonzero vectors, giving $(q^r-1)/(q-1)$ lines, as used in Proposition 3, p. 10 (`Projectivization.card` at the Mathlib pin). For $L$ itself, count all vectors in its kernel, including zero.
 

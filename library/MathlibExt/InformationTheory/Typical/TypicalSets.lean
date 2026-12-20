@@ -78,7 +78,8 @@ private lemma mass_le_one {α : Type*} [Finite α] (p : PMF α) {n : ℕ} (S : F
     mass p S ≤ 1 := by
   let := Fintype.ofFinite α
   rw [← sum_blockInputProb p n]
-  exact sum_le_sum_of_subset_of_nonneg (subset_univ S) fun _ _ _ => blockInputProb_nonneg _ _
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ S) fun _ _ _ =>
+    Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
 
 -- Concentration of the sample entropy after applying a map to every letter of a block.
 open Classical in
@@ -124,7 +125,7 @@ private lemma typical_mapped (p : PMF α) (f : α → β) {ε : ℝ} (hε : 0 < 
           abs_mul, abs_of_pos hn', mul_comm]
         exact mul_le_mul_of_nonneg_right hnot.le hn'.le
       apply (le_div_iff₀ he).2
-      apply mul_le_mul_of_nonneg_left _ (blockInputProb_nonneg p w)
+      apply mul_le_mul_of_nonneg_left _ (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg)
       simpa only [sq_abs] using pow_le_pow_left₀ (mul_nonneg hn'.le hε.le) hdev 2
     have hm : mass p ((T n)ᶜ) ≤ V / ε ^ 2 / n := by
       calc
@@ -132,7 +133,8 @@ private lemma typical_mapped (p : PMF α) (f : α → β) {ε : ℝ} (hε : 0 < 
           sum_le_sum fun w hw => bad w (mem_compl.mp hw)
         _ ≤ ∑ w, blockInputProb p w * (score g w) ^ 2 / ((n : ℝ) * ε) ^ 2 :=
           sum_le_sum_of_subset_of_nonneg (subset_univ _) fun w _ _ => by
-            exact div_nonneg (mul_nonneg (blockInputProb_nonneg p w) (sq_nonneg _)) he.le
+            exact div_nonneg
+              (mul_nonneg (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg) (sq_nonneg _)) he.le
         _ = _ := by rw [← sum_div, (moments p g hg n).2]; dsimp [V]; field_simp
     have ht := sum_add_sum_compl (T n) (blockInputProb p)
     rw [sum_blockInputProb] at ht
@@ -259,7 +261,7 @@ theorem finite_iid_joint_typicality (p : PMF (α × β)) {ε : ℝ} (hε : 0 < �
       have hx := (mem_filter.mp (mem_inter.mp (mem_inter.mp hw).1).2).2
       have hy := (mem_filter.mp (mem_inter.mp hw).2).2
       exact mul_le_mul (atom_bounds (p.map Prod.fst) hn hx).2
-        (atom_bounds (p.map Prod.snd) hn hy).2 (blockInputProb_nonneg _ _)
+        (atom_bounds (p.map Prod.snd) hn hy).2 (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg)
         (inv_nonneg.mpr (Real.rpow_nonneg (by norm_num) _))
     _ = (T.card : ℝ) * (A⁻¹ * B⁻¹) := by simp
     _ ≤ 2 ^ (n * (shannonEntropy p + ε)) * (A⁻¹ * B⁻¹) :=

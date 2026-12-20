@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrgraded-section-families/forward-filtration.md"}], "id": "af_ba0f9b2972449d57bca0708e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRGradedSectionFamilies.TwoModels.forwardFiltration"}}]}

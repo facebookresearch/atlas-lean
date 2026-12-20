@@ -110,8 +110,8 @@ theorem of_injective (h : ρ₂.IsHodgeTate K) {f : ρ₁.IntertwiningMap ρ₂}
 surjective intertwining map, then `V₃` is Hodge–Tate over `K`. -/
 theorem of_surjective (h : ρ₂.IsHodgeTate K) {g : ρ₂.IntertwiningMap ρ₃}
     (hg : Function.Surjective g) : ρ₃.IsHodgeTate K :=
-  ((isRegularPeriodRing_hodgeTateAction p K).isAdmissible_of_exact g.ker.subtype_injective hg
-    (exact_subtype_ker g) h).2
+  ((isRegularPeriodRing_hodgeTateAction p K).isAdmissible_of_exact (f := g.ker.subtype)
+    Subtype.val_injective hg (exact_subtype_ker g) h).2
 
 /-- **Tensor products of Hodge–Tate representations are Hodge–Tate** (Fontaine–Ouyang,
 Theorem 3.14 (2); Fontaine, Astérisque 223, Exposé III, §1.5 pp. 124–125): for `K` finite over

@@ -12,6 +12,7 @@ public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
 public import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
 import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.Probability.CDF
+import MathlibExt.Probability.CdfContinuityPoints
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -65,21 +66,6 @@ private lemma measureReal_strictSale {ι : Type*} [Fintype ι] (μ : ι → Meas
   rw [hsale, measureReal_compl hm, probReal_univ]
   simp only [N, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
 
-/-- The left limit of `y ↦ μ ((-∞, y])` at `p` is `μ ((-∞, p))`. -/
-private lemma tendsto_measureReal_Iic_nhdsLT (μ : Measure ℝ) [IsProbabilityMeasure μ] (p : ℝ) :
-    Tendsto (fun y => μ.real (Iic y)) (𝓝[<] p) (𝓝 (μ.real (Iio p))) := by
-  have hl : Function.leftLim (cdf μ) p = μ.real (Iio p) := by
-    have h := (cdf μ).measure_Iio (tendsto_cdf_atBot μ) p
-    rw [measure_cdf, sub_zero] at h
-    have h0 : 0 ≤ Function.leftLim (cdf μ) p :=
-      (cdf_nonneg μ (p - 1)).trans ((monotone_cdf μ).le_leftLim (by linarith))
-    rw [measureReal_def, h, ENNReal.toReal_ofReal h0]
-  have h := (monotone_cdf μ).tendsto_leftLim p
-  rw [hl] at h
-  have he : (fun y => μ.real (Iic y)) = cdf μ := funext fun y => (cdf_eq_real μ y).symm
-  rw [he]
-  exact h
-
 /-- **Bounds at all anonymous prices above a threshold are closed under weak limits.** Let
 finitely many bidders `ι` have independent values, bidder `i`'s value having law `ν x i`, a
 probability measure on `ℝ` that depends on a parameter `x` in a topological space `X`; assume each
@@ -126,7 +112,8 @@ theorem isClosed_setOf_forall_integral_anonymousReceipt_le {ι X : Type*} [Finty
     have hlim : Tendsto (fun q => q * (1 - ∏ i, ((ν x i : Measure ℝ)).real (Iic q))) (𝓝[<] p)
         (𝓝 (p * (1 - ∏ i, ((ν x i : Measure ℝ)).real (Iio p)))) :=
       (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).mul (tendsto_const_nhds.sub
-        (tendsto_finsetProd _ fun i _ => tendsto_measureReal_Iic_nhdsLT _ p))
+        (tendsto_finsetProd _ fun i _ =>
+          MathlibExt.Probability.CdfContinuityPoints.tendsto_measureReal_Iic_nhdsLT _ p))
     obtain ⟨q, hqB, hq⟩ :=
       ((hlim.eventually (lt_mem_nhds hpB)).and (Ioo_mem_nhdsLT (max_lt hpc hp0))).exists
     have hq0 : 0 < q := lt_of_le_of_lt (le_max_right _ _) hq.1

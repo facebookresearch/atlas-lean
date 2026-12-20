@@ -13,7 +13,6 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 /-!
 # Triple convolution with two consecutive Fibonacci step sequences

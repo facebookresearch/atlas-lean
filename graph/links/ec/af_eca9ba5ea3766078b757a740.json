@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/ddh-advantage-ddh-of-cdh.md"}], "id": "af_eca9ba5ea3766078b757a740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.ddhAdvantage_ddhOfCdh"}}]}

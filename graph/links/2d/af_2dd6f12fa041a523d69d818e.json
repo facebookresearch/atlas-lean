@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a087207/prime-factor-iteration-terminates.md"}], "id": "af_2dd6f12fa041a523d69d818e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA087207Wanted.primeFactorIterationTerminates"}}]}

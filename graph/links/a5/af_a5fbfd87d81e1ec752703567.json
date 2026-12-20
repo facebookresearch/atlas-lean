@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-vector/nonunital-gnsvector-to-unitization.md"}], "id": "af_a5fbfd87d81e1ec752703567", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.nonunitalGNSVector_toUnitization"}}]}

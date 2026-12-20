@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/implicit-computational-complexity/bc-succ.md"}], "id": "af_8e210c9231bc35c46e412c23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BellantoniCookWanted.bcSucc"}}]}

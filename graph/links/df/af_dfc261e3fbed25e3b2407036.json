@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/map-targets-eq.md"}], "id": "af_dfc261e3fbed25e3b2407036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.map_targets_eq"}}]}

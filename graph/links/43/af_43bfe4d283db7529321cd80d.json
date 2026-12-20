@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/not-derivable-in-cpl-bot.md"}], "id": "af_43bfe4d283db7529321cd80d", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.not_derivableIn_cpl_bot"}}]}

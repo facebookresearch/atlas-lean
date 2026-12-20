@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/card-filter-div-eq.md"}], "id": "af_e05e12df5a881060e3328919", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LDPC.card_filter_div_eq"}}]}

@@ -14,15 +14,14 @@ These expressions agree on their overlap and define a smooth, $\bar\partial$-clo
 
 ## Proof depends on
 
+
 - [Bar Deriv Along eq zero of differentiable At](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-eq-zero-of-differentiabl.md): on $zw\ne0$ the first primitive minus the second is $1/(zw)$. This difference is holomorphic, so its barred differential vanishes and the two local forms agree.
 - [Bar Deriv Along comm](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-comm.md): on either chart $\bar\partial\eta=0$ because the mixed barred derivatives of its smooth primitive commute.
 - [Leibniz rule for Wirtinger derivatives](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): suppose $\bar\partial f=\eta$ and let $g=zf-\bar w/r$. On $z\ne0$, $g=z(f-\bar w/(zr))$ has zero barred differential by the product rule.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): $g$ is smooth throughout $U$, so its barred derivatives are continuous and vanish everywhere since $\{z\ne0\}$ is dense in $U$. The complex Cauchy–Riemann criterion then makes $g$ holomorphic on $U$.
 - [Hartogs extension theorem](hartogs-extension.md): $\mathbb C^2$ and its complement of the singleton origin are connected, so $g$ extends holomorphically across the origin. On the axis $z=0$, however, $g(0,w)=-\bar w/|w|^2=-1/w$ for $w\ne0$. This is incompatible with continuity of the extension at the origin.
-
-## Expansion
-
-Attach the several-variable Cauchy–Riemann criterion on an open set: a real-differentiable function on an open subset of $\mathbb C^2$ whose barred derivatives in both coordinates vanish is holomorphic there, as used in Example 4.4.3, p. 140.
+- [Holomorphy and the coordinate Cauchy–Riemann equations on an open set](../regularity-of-holomorphic-functions-of-several-v/holomorphy-and-the-coordinate-cauchy-riemann-equations-on-an-open-set.md)
+- [The reciprocal on a punctured coordinate axis has no holomorphic extension to punctured complex two-space](reciprocal-obstruction-on-punctured-axis.md)
 
 ## Sources
 

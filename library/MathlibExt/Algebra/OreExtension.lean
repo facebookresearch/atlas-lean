@@ -289,10 +289,6 @@ noncomputable def monomial (k : ℕ) (a : R) : OreExtension R σ δ := single k 
 
 theorem monomial_zero (k : ℕ) : (monomial k 0 : OreExtension R σ δ) = 0 := single_zero k
 
-theorem monomial_add (k : ℕ) (a b : R) :
-    (monomial k (a + b) : OreExtension R σ δ) = monomial k a + monomial k b :=
-  single_add k a b
-
 theorem smul_monomial (c : R) (k : ℕ) (a : R) :
     c • (monomial k a : OreExtension R σ δ) = monomial k (c * a) :=
   smul_single c k a

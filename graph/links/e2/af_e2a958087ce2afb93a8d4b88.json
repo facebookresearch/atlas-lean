@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/fixed-traction-displacement-const.md"}], "id": "af_e2a958087ce2afb93a8d4b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.fixedTractionDisplacement_const"}}]}

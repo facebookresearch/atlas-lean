@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/has-deriv-at-log-sum-exp-line.md"}], "id": "af_20433e87cf581facdc6b2b9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasDerivAt_logSumExp_line"}}]}

@@ -8,12 +8,12 @@ The pairs need not balance separately. Subtracting a multiple of $x^2-y^2$ gives
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Green's theorem](../../real-functions/multivariable-calculus/greens-theorem.md): for the classical rectangle considered here, Green’s theorem gives the total-flux identity (6.2.37).
+- [Green's theorem](../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md): for the classical rectangle considered here, Green’s theorem gives the total-flux identity (6.2.37).
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md): subtracting a scalar multiple of Ivrii’s harmonic polynomial preserves harmonicity. Its two opposite-side flux imbalances are nonzero and cancel, so one scalar can remove both imbalances of compatible data.
 
 ## Sources

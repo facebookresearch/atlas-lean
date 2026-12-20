@@ -18,14 +18,14 @@ The source states this step in its proof of Corollary 1.3: were the theory of $\
 ## Proof depends on
 
 - [The natural numbers are exactly the sums of four squares of integers](natural-numbers-are-sums-of-four-integer-squares.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
 The source's proof (p. 9) is one sentence. A good expansion adds pages, each resting on a source that proves it, for:
 
 - relativization to a defined subset: if an $\mathcal{L}_{\mathrm{ring}}$-formula $S(x)$ defines, in an $\mathcal{L}_{\mathrm{ring}}$-structure, a subset that contains the values of $0$ and $1$ and is closed under $+$ and $\cdot$, and $\varphi^S$ is obtained from $\varphi$ by replacing each subformula $\forall v\, \psi$ by $\forall v\, (S(v) \to \psi)$, then a sentence $\varphi$ holds in the substructure on that subset if and only if $\varphi^S$ holds in the structure; with $S(x)$ saying that $x$ is a sum of four squares, the substructure of $(\mathbb{Z}, +, \cdot, 0, 1)$ is $\mathcal{N}$ by [the four-squares page](natural-numbers-are-sums-of-four-integer-squares.md);
-- the computability of $\varphi \mapsto \varphi^S$ on codes, which with [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) gives the lemma.
+- the computability of $\varphi \mapsto \varphi^S$ on codes, which with [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) gives the lemma.
 
 The leads are the Open Logic Text, which states the relativization property of first-order logic for a fresh predicate symbol (Definition 28.3, item 7, p. 417, and Remark 5, p. 418 of release 17052d6, <https://builds.openlogicproject.org/open-logic-complete.pdf>), and the two pages the lemma lists.
 

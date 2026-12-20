@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/primrec-step.md"}], "id": "af_3314d6133b2ad7377d98cccd", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.primrec_step"}}]}

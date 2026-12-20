@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digit-carry-balance/sum-digits-add-le.md"}], "id": "af_2e9b786bb4cc7a663d848162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_digits_add_le"}}]}

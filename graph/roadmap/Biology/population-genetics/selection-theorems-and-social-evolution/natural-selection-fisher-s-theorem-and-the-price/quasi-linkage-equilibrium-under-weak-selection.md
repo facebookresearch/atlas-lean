@@ -22,7 +22,7 @@ The multilocus contraction of linkage disequilibrium, the multilocus quasi-linka
 ## Proof depends on
 
 - [A uniform weak-selection bound on two-locus linkage disequilibrium](two-locus-ld-contraction-under-weak-selection.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md), for comparing the recursion with the continuous-time LD-free flow $\dot p=g(p)$
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md), for comparing the recursion with the continuous-time LD-free flow $\dot p=g(p)$
 
 ## Expansion
 

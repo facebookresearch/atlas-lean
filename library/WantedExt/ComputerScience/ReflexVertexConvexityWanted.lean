@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.PolygonTriangulation
 public import WantedExt.ComputerScience.MonotonePolygonsWanted
-public import WantedExt.ComputerScience.PolygonTriangulationWanted
 
 /-!
 # The reflex test and local convexity of a polygon region

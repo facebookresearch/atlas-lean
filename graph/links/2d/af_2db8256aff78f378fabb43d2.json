@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md"}], "id": "af_2db8256aff78f378fabb43d2", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.regret_eq_sum_sub_mul_integral_pullCount"}}]}

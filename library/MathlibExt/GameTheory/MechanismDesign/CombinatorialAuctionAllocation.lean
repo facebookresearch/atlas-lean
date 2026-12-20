@@ -82,11 +82,6 @@ theorem disjoint_bundle {ι M : Type*} (A : Allocation ι M) {i j : ι} (h : i �
     Disjoint (A.bundle i) (A.bundle j) :=
   A.disjoint (Set.mem_univ i) (Set.mem_univ j) h
 
-/-- **An item has at most one owner.** -/
-theorem notMem_of_mem {ι M : Type*} (A : Allocation ι M) {i j : ι} (h : i ≠ j) {x : M}
-    (hx : x ∈ A.bundle i) : x ∉ A.bundle j :=
-  Finset.disjoint_left.1 (A.disjoint_bundle h) hx
-
 /-- **The empty allocation.** Every bidder receives the empty bundle. -/
 def empty {ι M : Type*} : Allocation ι M where
   bundle _ := ∅
@@ -195,7 +190,7 @@ theorem owner_eq_some_iff (A : Allocation ι M) (j : M) (i : ι) :
     split_ifs
     congr 1
     by_contra hne
-    exact A.notMem_of_mem hne hex.choose_spec hj
+    exact Finset.disjoint_left.1 (A.disjoint_bundle hne) hex.choose_spec hj
 
 /-- Give each bidder the goods labeled by that bidder; goods labeled `none` remain unsold. -/
 def ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) : Allocation ι M :=

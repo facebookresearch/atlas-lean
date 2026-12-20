@@ -13,3 +13,4 @@ Causal effects and their identification from observational data: structural equa
 - [Latent projection and c-components](latent-projection-and-c-components/README.md)
 - [Mediation effects in the additive linear mediation model](mediation-effects-in-the-additive-linear-mediati/README.md)
 - [Non-identifiability of causal effects under latent confounding](non-identifiability-of-causal-effects-under-late/README.md)
+- [The mediation formula with finite mediators and covariates](mediation-formula/README.md)

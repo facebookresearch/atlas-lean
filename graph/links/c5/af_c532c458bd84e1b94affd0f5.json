@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/root-height-bound/abs-log-height-pair-eq-abs-log-height.md"}], "id": "af_c532c458bd84e1b94affd0f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.absLogHeight_pair_eq_absLogHeight₁"}}]}

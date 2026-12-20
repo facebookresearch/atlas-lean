@@ -8,7 +8,7 @@ The degree in the denominator is a positive integer viewed in $F$. The definitio
 
 ## Related results
 
-- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md)
 
 ## Sources
 

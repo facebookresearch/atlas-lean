@@ -87,10 +87,6 @@ def torusVector (p : BerkovichAnalytification.Point K (complementScheme P)) :
     FiniteToricCoordinates.RealSpace m :=
   AnalyticTropicalSupport.valuationVector K m I (BerkovichAnalytification.mapPoint phi p)
 
-theorem torusVector_mem (p : BerkovichAnalytification.Point K (complementScheme P)) :
-    torusVector P m I phi p ∈ AnalyticTropicalSupport.tropicalization K m I :=
-  subset_closure ⟨BerkovichAnalytification.mapPoint phi p, rfl⟩
-
 def skeletalDomain : Set (BerkovichAnalytification.Point K (complementScheme P)) :=
   {p | BerkovichAnalytification.mapPoint (complementInclusion P) p ∈ skeleton P A}
 

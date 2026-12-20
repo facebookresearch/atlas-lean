@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/proartinian-algebras-and-deformations/proartinian-compact/finite-of-finite-residue-field.md"}], "id": "af_3637912f566a3d724709ca2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsArtinianRing.finite_of_finite_residueField"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficient-l1-norm-of-multivariate-polynomials/coeff-l1-norm-monomial-le.md"}], "id": "af_825edcf2dc7d348112ff0bec", "object": [{"location": {"declaration": "MvPolynomial.coeffL1Norm_monomial_le"}}]}

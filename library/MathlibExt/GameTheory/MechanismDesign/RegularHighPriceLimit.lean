@@ -44,41 +44,48 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 open RevenueCurveLaw (rightSlope quantileLaw valueLaw tendsto_mul_valueLaw_real_Ici)
 
-private noncomputable def inside (z t : ℝ) : ℝ := (1 - t) * z + t / 2
+/-- The point `(1 - t) * z + t / 2`, which moves from `z` toward `1 / 2` as `t` grows
+from `0`. -/
+noncomputable def towardHalf (z t : ℝ) : ℝ := (1 - t) * z + t / 2
 
-private theorem inside_mem {z t : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) (ht : t ∈ Ioo (0 : ℝ) 1) :
-    inside z t ∈ Ioo (0 : ℝ) 1 := by
+/-- For `z ∈ [0, 1]` and `t ∈ (0, 1)`, `towardHalf z t` lies in `(0, 1)`. -/
+theorem towardHalf_mem_Ioo {z t : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) (ht : t ∈ Ioo (0 : ℝ) 1) :
+    towardHalf z t ∈ Ioo (0 : ℝ) 1 := by
   obtain ⟨hz0, hz1⟩ := hz
   obtain ⟨ht0, ht1⟩ := ht
-  unfold inside
+  unfold towardHalf
   constructor <;> nlinarith [mul_nonneg (sub_nonneg.mpr ht1.le) hz0,
     mul_nonneg (sub_nonneg.mpr ht1.le) (sub_nonneg.mpr hz1)]
 
-private theorem inside_limit {f : ℝ → ℝ} (h : ContinuousOn f (Icc 0 1)) {z : ℝ}
-    (hz : z ∈ Icc (0 : ℝ) 1) : Tendsto (fun t => f (inside z t)) (𝓝[>] 0) (𝓝 (f z)) := by
-  have hc : Continuous (inside z) := by unfold inside; fun_prop
-  have ht : Tendsto (inside z) (𝓝[>] 0) (𝓝 z) := by
-    have hh : Tendsto (inside z) (𝓝[>] 0) (𝓝 (inside z 0)) :=
+/-- If `f` is continuous on `[0, 1]` and `z ∈ [0, 1]`, then `f (towardHalf z t)` tends to
+`f z` as `t` tends to `0` from the right. -/
+theorem tendsto_comp_towardHalf {f : ℝ → ℝ} (h : ContinuousOn f (Icc 0 1)) {z : ℝ}
+    (hz : z ∈ Icc (0 : ℝ) 1) : Tendsto (fun t => f (towardHalf z t)) (𝓝[>] 0) (𝓝 (f z)) := by
+  have hc : Continuous (towardHalf z) := by unfold towardHalf; fun_prop
+  have ht : Tendsto (towardHalf z) (𝓝[>] 0) (𝓝 z) := by
+    have hh : Tendsto (towardHalf z) (𝓝[>] 0) (𝓝 (towardHalf z 0)) :=
       hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    simpa only [inside, sub_zero, one_mul, zero_div, add_zero] using hh
+    simpa only [towardHalf, sub_zero, one_mul, zero_div, add_zero] using hh
   exact (h z hz).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨ht, by
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht'
-    exact Ioo_subset_Icc_self (inside_mem hz ht')⟩)
+    exact Ioo_subset_Icc_self (towardHalf_mem_Ioo hz ht')⟩)
 
-private theorem closed_concave {f : ℝ → ℝ} (hc : ContinuousOn f (Icc 0 1))
+/-- A function continuous on `[0, 1]` and concave on `(0, 1)` is concave on `[0, 1]`. -/
+theorem concaveOn_Icc_of_concaveOn_Ioo {f : ℝ → ℝ} (hc : ContinuousOn f (Icc 0 1))
     (hi : ConcaveOn ℝ (Ioo 0 1) f) : ConcaveOn ℝ (Icc 0 1) f := by
   refine ⟨convex_Icc 0 1, ?_⟩
   intro x hx y hy a b ha hb hab
   simp only [smul_eq_mul] at *
   have hz : a * x + b * y ∈ Icc (0 : ℝ) 1 :=
     (convex_Icc (0 : ℝ) 1) hx hy ha hb hab
-  have he t : a * inside x t + b * inside y t = inside (a * x + b * y) t := by
-    unfold inside
+  have he t : a * towardHalf x t + b * towardHalf y t = towardHalf (a * x + b * y) t := by
+    unfold towardHalf
     linear_combination (t / 2) * hab
-  apply le_of_tendsto_of_tendsto ((tendsto_const_nhds.mul (inside_limit hc hx)).add
-    (tendsto_const_nhds.mul (inside_limit hc hy))) (inside_limit hc hz)
+  apply le_of_tendsto_of_tendsto ((tendsto_const_nhds.mul (tendsto_comp_towardHalf hc hx)).add
+    (tendsto_const_nhds.mul (tendsto_comp_towardHalf hc hy))) (tendsto_comp_towardHalf hc hz)
   filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
-  simpa only [smul_eq_mul, he] using hi.2 (inside_mem hx ht) (inside_mem hy ht) ha hb hab
+  simpa only [smul_eq_mul, he] using
+    hi.2 (towardHalf_mem_Ioo hx ht) (towardHalf_mem_Ioo hy ht) ha hb hab
 
 /-- **Realizing a raw regular law by a continuous concave curve.** Let `μ` be a probability
 law supported on `[0, ∞)` with raw curve `g = revenueCurve μ` concave on `(0, 1]`. There exists
@@ -101,7 +108,7 @@ theorem exists_extension_valueLaw_eq {μ : Measure ℝ} [IsProbabilityMeasure μ
     (continuousOn_primitive_rightSlope hr hn)
   have he : EqOn g f (Ioo (0 : ℝ) 1) := fun _ hq =>
     eq_limitAtZero_add_integral hr hn hq.1 hq.2
-  have hh : ConcaveOn ℝ (Icc 0 1) f := closed_concave hc
+  have hh : ConcaveOn ℝ (Icc 0 1) f := concaveOn_Icc_of_concaveOn_Ioo hc
     ((hr.subset Ioo_subset_Ioc_self (convex_Ioo 0 1)).congr he)
   have hmap : valueLaw f = μ := by
     unfold valueLaw quantileLaw
