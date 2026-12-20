@@ -114,9 +114,9 @@ private lemma no733 : ¬∃ x y : ℤ, x^2-733*y^2=383 := by
   · exact (by decide +kernel : ¬(733*6533^2+383).sqrt^2=733*6533^2+383) T
 
 /-- **The Pell form of radicand 733 never represents 383 over the integers.**
-The unit with coordinates $(195307849,7213860)$ reduces the absolute second coordinate
-to at most $7143$. A square-residue sieve on this interval leaves just three candidates,
-and none gives a square.
+No integers $x,y$ satisfy $x^2-733y^2=383$. Moreover $195307849^2-733\cdot 7213860^2=1$, and
+for every integer $0\le y\le 7143$, the number $733y^2+383$ is a square modulo each of
+$16,9,5,7,11,13,17,19,23,29,31$ if and only if $y\in\{2069,5309,6533\}$.
 
 Source: K. Conrad, [*Pell’s equation, II*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn2.pdf),
 Example 4.7, p. 9. The modular sieve and its three survivors are derived here. -/
