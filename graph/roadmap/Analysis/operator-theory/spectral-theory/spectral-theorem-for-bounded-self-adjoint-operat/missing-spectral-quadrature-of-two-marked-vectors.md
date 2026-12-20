@@ -20,9 +20,9 @@ This compact set need not be an interval. Every feasible imaginary overlap outsi
 
 ## Depends on
 
-- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Radon–Nikodym theorem for finite signed measures](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
-- [Projection-valued measure with strong countable additivity](../../../not-yet-classified/basic/projection-valued-measure.md)
+- [Projection-valued measure with strong countable additivity](../spectral-measures-and-integrals/projection-valued-measures.md)
 
 ## Proof depends on
 
