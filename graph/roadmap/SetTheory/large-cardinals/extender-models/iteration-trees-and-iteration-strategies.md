@@ -24,7 +24,7 @@ If no one has lost after $\theta$ moves, II wins.
 
 **Definitions.** A *$k$-maximal iteration tree* on $\mathcal M$ is a partial play of $\mathcal G_k(\mathcal M, \theta)$ in which neither player has lost. Its length $\operatorname{lh}(\mathcal T)$ is the domain of its tree order, and $\mathcal M^{\mathcal T}_\alpha$, $E^{\mathcal T}_\alpha$ are its models and extenders. A *$(k, \theta)$-iteration strategy* for $\mathcal M$ is a winning strategy for II in $\mathcal G_k(\mathcal M, \theta)$, and $\mathcal M$ is *$(k, \theta)$-iterable* if it has one. A tree is *played according to* a strategy $\Sigma$ if II's choices in it are $\Sigma$'s. A branch $b$ *drops* (in model or degree) if $D \cap b \neq \emptyset$ or its eventual degree is below $k$.
 
-The rules guarantee agreement between models: for $\alpha < \beta < \operatorname{lh}(\mathcal T)$, $\mathcal M_\alpha$ and $\mathcal M_\beta$ agree below $\operatorname{lh}(E_\alpha)$, and $\operatorname{lh}(E_\alpha)$ is a cardinal of $\mathcal M_\beta$. “Mouse” is used informally for a sufficiently iterable premouse; how much iterability is meant has to be stated each time.
+The models of such a tree agree with one another below the lengths of its extenders, as on [agreement of models in an iteration tree](agreement-of-models-in-an-iteration-tree.md). “Mouse” is used informally for a sufficiently iterable premouse; how much iterability is meant has to be stated each time.
 
 ## Depends on
 
@@ -37,7 +37,7 @@ None.
 
 ## Expansion
 
-- Establish the closeness of $E_\alpha$ to $\mathcal M^*_{\alpha+1}$ (Lemma 3.6) and the preservation of soundness, projecta and standard parameters along branches without drops (Lemma 2.23 and Theorem 3.8). These results justify the degree and the iteration embeddings $i_{\alpha,\beta}$. Steel refers to Mitchell–Steel (1994), §6.1.5 and §§4.5–4.7, for the proofs.
+- Establish the preservation of soundness, projecta and standard parameters along branches without drops (Lemma 2.23 and Theorem 3.8). With the closeness of $E_\alpha$ to $\mathcal M^*_{\alpha+1}$, on [the extenders of an iteration tree are close to the models they apply to](extenders-of-an-iteration-tree-are-close.md), these results justify the degree and the iteration embeddings $i_{\alpha,\beta}$. Steel refers to Mitchell–Steel (1994), §§4.5–4.7, for the proofs.
 - Missing definitions used by the game and by $n$-embeddings: the $r\Sigma_n$ formulas over $C_0(\mathcal M)$, and the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal M), E)$ formed from $r\Sigma_n$-definable functions when $\operatorname{crit}(E) < \rho_n(\mathcal M)$ and $\mathcal M$ is $n$-sound (source p. 19, which refers to Mitchell–Steel 1994, §4). Their basic property, that the canonical embedding of a $\Sigma_n$ ultrapower is an $n$-embedding (source Lemma 2.21, p. 19), is a missing subresult too.
 
 ## Sources

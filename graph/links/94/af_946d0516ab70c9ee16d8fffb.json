@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-satterthwaite.md"}], "id": "af_946d0516ab70c9ee16d8fffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MyersonSatterthwaiteWanted.myerson_satterthwaite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/principal-value-pairing.md"}], "id": "af_860a4056834be87a6d73e70c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted.principalValuePairing"}}]}

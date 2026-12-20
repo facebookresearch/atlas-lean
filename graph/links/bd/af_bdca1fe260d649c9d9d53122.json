@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/tur-n-s-power-sum-method/is-turan-configuration.md"}], "id": "af_bdca1fe260d649c9d9d53122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.VanishingPowerSumRunsErdosProblem974Wanted.IsTuranConfiguration"}}]}

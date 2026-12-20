@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/copy-system-fixes-terminals.md"}], "id": "af_18553bc08d3b3da543f24d91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.copySystem_fixesTerminals"}}]}

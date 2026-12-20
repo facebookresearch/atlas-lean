@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/online-list-labeling/execution-law.md"}], "id": "af_7ee3f8b01ff082f2408720ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OnlineListLabeling.executionLaw"}}]}

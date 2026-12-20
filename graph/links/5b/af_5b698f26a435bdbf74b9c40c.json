@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/option-move-offset.md"}], "id": "af_5b698f26a435bdbf74b9c40c", "object": [{"location": {"declaration": "Cslib.Turing.BiTape.optionMoveOffset"}}]}

@@ -4,14 +4,20 @@ Kenah and Robins (2007) state large-population consequences of the [epidemic per
 
 ## Depends on
 
+
 - [Epidemic percolation network for SIR epidemics](../../../epidemics-on-networks/epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
+- [Outbreak size and epidemic probability under bond percolation on a configuration-model network](../../../epidemics-on-networks/stochastic-network-spatial-and-vector-models/bond-percolation-epidemics-on-configuration-networks/outbreak-size-and-epidemic-probability-under-bond-percolation.md)
 
 ## Expansion
 
-1. Giant components of random directed and semi-directed networks (in-, out- and strongly connected components) and the small-component size distribution, for an explicit network model.
-2. Rigorous versions of the four large-population claims of clause (1) as limits along a sequence of populations.
-3. Newman's bond percolation model and the computation showing equal mean outbreak size, threshold and final size.
-4. An explicit nondegenerate infectious period for which the outbreak size distribution and the epidemic probability differ.
+1. Specify explicit sequences of finite random directed and semi-directed networks and prove the limiting behavior of their giant in-, out-, and strongly connected components and the limiting size distribution of small components.
+2. Establish all four population limits in clause (1): the size distribution of self-limited outbreaks from small out-components, the identification of the epidemic threshold with the emergence of a giant strongly connected component, the epidemic probability from initial infections in the giant in-component, and the relative final size conditional on an epidemic from the giant out-component fraction.
+3. Use the equality of the root in-component and bond-cluster generating functions to justify the three comparisons separately: the subcritical mean outbreak size via equality of mean in- and out-component sizes, the critical transmissibility via the common divergence threshold, and the relative final epidemic size via the limiting mass outside finite in-components.
+4. State and prove the size-one probability discrepancy for the two-contact model with a two-point infectious-period law in Section 1. Give an explicit supercritical model with a nondegenerate infectious period and prove that both the outbreak-size distribution and the epidemic probability differ from their bond-percolation counterparts in that same model.
+
+## Proof depends on
+
+- [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md)
 
 ## Sources
 

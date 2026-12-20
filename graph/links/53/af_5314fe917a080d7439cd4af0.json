@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/gaussian-discriminant-analysis/pos-def-mle-cov-inv.md"}], "id": "af_5314fe917a080d7439cd4af0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianDiscriminant.Params.posDef_mleCov_inv"}}]}

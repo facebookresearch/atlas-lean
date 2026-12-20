@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/risk-var.md"}], "id": "af_1405e2da9657bbedde958fb5", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.riskVar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/exists-indexed-eulerian-connected-suppor.md"}], "id": "af_64ab37f8128150856f1f9b07", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.exists_indexedEulerian_connectedSupport"}}]}

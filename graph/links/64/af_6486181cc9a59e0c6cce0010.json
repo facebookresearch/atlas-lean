@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/tensor-eval-pi-injective.md"}], "id": "af_6486181cc9a59e0c6cce0010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.tensorEvalPi_injective"}}]}

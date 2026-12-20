@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/cont-diff-and-solves-sine-series.md"}], "id": "af_557becb0889b271583c57aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FourierSineODE.contDiff_and_solves_sine_series"}}]}

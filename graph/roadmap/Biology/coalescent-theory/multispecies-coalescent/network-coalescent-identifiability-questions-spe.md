@@ -4,6 +4,10 @@ This page covers a research programme: identifiability of the network topology a
 
 Each question fixes its network class and its data type, gene trees or quartet concordance factors, before it is stated.
 
+## Depends on
+
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+
 ## Expansion
 
 Split the programme into separately stated results, one per question, each with its network class, data type and hypotheses fixed from a source. Each question is counted only once it is a bounded statement of its own.

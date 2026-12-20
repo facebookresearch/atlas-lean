@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/not-is-best-response-to-belief-of-is-str.md"}], "id": "af_f6314cb843b3b85a33a30094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed"}}]}

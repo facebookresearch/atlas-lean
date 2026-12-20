@@ -10,7 +10,7 @@ Heilman, Jagannath and Naor (2013) proved the bound for every measurable partiti
 
 ## Remarks
 
-The source's claims beyond the statement above. OpenAI, [*The Gaussian propeller bound in every dimension*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/main.pdf) (24 September 2026), abstract: “We prove the Gaussian propeller conjecture: for every finite measurable partition of a Euclidean space, the sum of the squared lengths of its Gaussian first moments is at most 9/(8π).” The source is a preprint; no published version is listed.
+The source's claims beyond the statement above. OpenAI, [*The Gaussian propeller bound in every dimension*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/main.pdf) (24 September 2026), abstract. The source is a preprint; no published version is listed.
 
 ## Depends on
 
