@@ -27,6 +27,17 @@ The least time after which **every** finite-energy initial state has zero energy
 
 - [Strict exponential L² Lyapunov function for linear 1D hyperbolic systems](strict-exponential-l2-lyapunov-function-for-linear-hyperbolic-systems.md): gives exponential decay under a general dissipativity condition; it does not give the least extinction time when $a=1$ or $b=1$.
 
+## Expansion
+
+A good expansion links:
+
+- The wave equation on a bounded interval with velocity-dependent endpoint laws $cu_x=\pm a u_t$: its classical solutions and its finite-energy states (no page yet; a half-line endpoint law of this kind is in Ivrii, Problems to §2.6, Problem 5, printed p. 84).
+- Transport of the characteristic variables $u_t\mp cu_x$ along the two families of characteristics (no page yet; Ivrii, §2.3.2, (2.3.2)–(2.3.7), printed p. 46), and [Riemann invariants and characteristic coordinates for 2×2 hyperbolic systems](riemann-invariants-and-characteristic-coordinates.md).
+- Reflection of a characteristic variable at a passive end, with reflection coefficient $(1-a)/(1+a)$ (no page yet).
+- The unfolding of the pair $(R,S)$ on $(0,L)$ into one $2L$-periodic function on the line, under which the evolution is a translation times a reflection weight (no page yet).
+- The energy of the wave equation: [Wave Energy](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-energy.md) (Ivrii, §9.2.1, (9.2.2), printed p. 289).
+- [D'Alembert's formula for the wave equation on the line](../../../partial-differential-equations/wave-equation-on-the-line/d-alembert-s-formula.md), for the example whose final displacement is a nonzero constant.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=94), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.3.2, (2.3.2)–(2.3.7), printed p. 46, for the characteristic variables $u_t\pm cu_x$ of the wave equation; §9.2.1, (9.2.2), printed p. 289, for the energy density of the wave equation (in its local energy law); Problems to §2.6, Problem 5(a)–(b), printed p. 84, for a velocity-dependent endpoint law of the kind used here, on a half-line. The main result is derived here.
