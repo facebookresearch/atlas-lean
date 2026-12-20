@@ -125,8 +125,12 @@ $\prod_{j=1}^d(1-q^j)^{-1}$. Only $d=0,1,2,3,4,5$ can occur. At
 $n=22,23,24,25$ the fixed counts in this order are $(0,0,5,0,3,0),(0,1,0,8,0,0)$,
 $(0,0,6,0,5,0),(0,1,0,10,0,1)$.
 
-Source: M. Ram Murty, *Some Reflections on the Partition Function*,
-[§§6–8, pp. 43–46](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/Partitions.pdf#page=11). -/
+Source: M. Ram Murty, *Some Reflections on the Partition Function*, in *Some Contributions to
+Number Theory and Beyond*, Fields Inst. Commun. 90, Springer, 2026,
+[§6 (Durfee squares) and §8, Theorem 2, pp. 43–46](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/Partitions.pdf#page=11).
+Theorem 2 there states the signed identity summed over all partitions of $n$. The refinement
+by Durfee size, the count by partitions of $(n-d^2)/2$ into parts at most $d$ and the census
+through weight twenty-five are derived here. -/
 public theorem a_signed_durfee_census_through_weight_twenty_five :
     (∀ (n b:ℕ) (w:List ℕ),w∈parts n b ↔ w.sum=n ∧ legal b w) ∧ (∀ n b:ℕ,(parts n b).Nodup) ∧
     (∀ (n:Fin 26) (w:List ℕ),w.sum=n.val → legal n.val w → durfee w<6) ∧
