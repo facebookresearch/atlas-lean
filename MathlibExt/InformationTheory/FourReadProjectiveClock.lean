@@ -75,7 +75,8 @@ readings agree for every four consecutive ticks, a single positive multiplier an
 single additive offset relate the traces at every tick. No growth rate, equal spacing,
 or polynomial clock model is assumed. The unboundedness is essential: a bounded
 increasing fractional-linear remapping can preserve all four-tick readings without
-being affine. The proof uses positivity of ticks only to form reciprocal readings.
+being affine, for example the traces $n + 1$ and $1 - 1/(n + 2)$ (checked in the tests).
+The proof uses positivity of ticks only to form reciprocal readings.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along walks. Global affine
