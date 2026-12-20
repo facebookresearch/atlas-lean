@@ -14,6 +14,10 @@
 - [Extension of a disc automorphism to the closed disc](extension-of-a-disc-automorphism-to-the-closed-disc.md)
 - [Automorphisms of the unit polydisc](automorphisms-of-the-unit-polydisc.md)
 
+## Explicit plane maps
+
+- [Two rational maps biholomorphic on the open quarter-disc](two-rational-images-of-the-open-quarter-disc.md)
+
 ## MDifferentiable
 
 - [A left inverse of an injective holomorphic map is holomorphic on its range](range-mem-nhds-and-mdifferentiable-at-of.md)
