@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/chevalley-eilenberg-complexes/canonical-exterior-chevalley-eilenberg-models/canonical-map.md"}], "id": "af_78feea1d8c0561700c1c6105", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChevalleyEilenberg.canonicalMap"}}]}

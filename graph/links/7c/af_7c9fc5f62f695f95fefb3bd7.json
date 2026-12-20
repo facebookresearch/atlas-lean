@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/map-mixed-model-response.md"}], "id": "af_7c9fc5f62f695f95fefb3bd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.MixedModel.map_mixedModel_response"}}]}

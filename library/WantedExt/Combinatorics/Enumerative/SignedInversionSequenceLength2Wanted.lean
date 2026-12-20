@@ -112,25 +112,6 @@ public theorem_wanted signedWilfClassCount_three_to_twelve :
     signedWilfClassCount 9 = 22 ∧ signedWilfClassCount 10 = 8 ∧ signedWilfClassCount 11 = 3 ∧
     signedWilfClassCount 12 = 1
 
-/-- **Mansour–Safadi Class 141 Wilf-equivalence.** Length-2 signed patterns are written as in
-the paper, a bar marking a barred letter, and $B \sim C$ means that for every $n \ge 0$ the
-number $|\bar I_n(B)|$ of signed inversion sequences of length $n$ avoiding every pattern of $B$
-equals $|\bar I_n(C)|$. Then
-$\{\bar1\bar0, \bar10, \bar0\bar0, \bar00, 00\} \sim
-\{\bar1\bar0, \bar10, \bar0\bar1, 0\bar1, 00\}$.
-
-The paper leaves this equivalence (Class 141 of its Table 6) open; it is what remains to be shown
-for the number of Wilf classes of five-pattern sets to be exactly $239$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 1, closing remark
-(`integers-2026-A74-thm-1`). -/
-public theorem_wanted signedInvSeq_wilf_b1b0_b10_b0b0_b00_00 :
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
-        ⟨.eq, true, false⟩, ⟨.eq, false, false⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
-          ⟨.lt, false, true⟩, ⟨.eq, false, false⟩}
-
 /-- **Signed Wilf classes of sets of three patterns.** The number $\mathrm{sw}_3$ of
 Wilf-equivalence classes among the sets of $3$ length-2 signed patterns is $93$.
 
@@ -216,48 +197,6 @@ public theorem_wanted signedInvSeq_wilf_b1b0_b0b1_b00_b01_0b0 :
         ⟨.eq, true, false⟩, ⟨.eq, false, false⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
           ⟨.eq, false, true⟩, ⟨.eq, false, false⟩}
-
-/-- **Mansour–Safadi Theorem 14.** Write $\bar{I}_n(B)$ for the set of signed inversion
-sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
-one of $00$, $01$, $10$ with a bar over each barred letter. Let
-$B_1 = \{\bar{1}0, \bar{0}\bar{1}, 0\bar{1}, 0\bar{0}, 1\bar{0}\}$,
-$B_2 = \{\bar{1}\bar{0}, \bar{0}\bar{1}, 0\bar{1}, 0\bar{0}, 1\bar{0}\}$,
-$B_3 = \{\bar{1}\bar{0}, \bar{1}0, \bar{0}\bar{0}, \bar{0}0, 0\bar{0}\}$,
-$B_4 = \{\bar{1}\bar{0}, \bar{0}\bar{0}, 0\bar{1}, 0\bar{0}, 1\bar{0}\}$,
-$B_5 = \{\bar{1}\bar{0}, \bar{0}\bar{1}, \bar{0}\bar{0}, 0\bar{1}, 1\bar{0}\}$,
-$B_6 = \{\bar{1}0, \bar{0}\bar{1}, \bar{0}\bar{0}, 0\bar{1}, 1\bar{0}\}$, and
-$B_7 = \{\bar{1}\bar{0}, \bar{1}0, \bar{0}\bar{0}, \bar{0}0, \bar{0}1\}$.
-Then for every $n \ge 0$,
-$|\bar{I}_n(B_1)| = |\bar{I}_n(B_2)| = |\bar{I}_n(B_3)| = |\bar{I}_n(B_4)| = |\bar{I}_n(B_5)| =
-|\bar{I}_n(B_6)| = |\bar{I}_n(B_7)|$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 14 (`integers-2026-A74-thm-14`). -/
-public theorem_wanted signedInvSeq_wilf_b10_b0b1_0b1_0b0_1b0 :
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩,
-        ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩,
-          ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩,
-        ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
-          ⟨.eq, true, false⟩, ⟨.eq, false, true⟩} ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
-        ⟨.eq, true, false⟩, ⟨.eq, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, true⟩, ⟨.lt, false, true⟩,
-          ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, true⟩, ⟨.lt, false, true⟩,
-        ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
-          ⟨.lt, false, true⟩, ⟨.gt, false, true⟩} ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
-        ⟨.lt, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
-          ⟨.lt, false, true⟩, ⟨.gt, false, true⟩} ∧
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
-        ⟨.lt, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
-          ⟨.eq, true, false⟩, ⟨.lt, true, false⟩}
 
 end
 

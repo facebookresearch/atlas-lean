@@ -9,7 +9,7 @@ Neither exponential is discarded: the vertical interval is finite and there are 
 ## Depends on
 
 - [Dirichlet traces on a horizontal strip](dirichlet-traces-on-a-horizontal-strip.md)
-- [Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md)
+- [Exp Solution](../../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md)
 
 ## Expansion
 

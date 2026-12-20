@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/gaussian-skheat-bath-energy-eq.md"}], "id": "af_475ac3fe8b361236ea24469d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.gaussianSKHeatBath_energy_eq"}}]}

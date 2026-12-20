@@ -19,7 +19,7 @@ Graduate level. The page is a corrective to dose-escalation intuition imported f
 
 - [Regulatory T cells and the logic of local tolerance](./regulatory-t-cells-and-peripheral-tolerance.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
-- [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-survival.md)
 
 ## Proof depends on
 

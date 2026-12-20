@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-split-time.md"}], "id": "af_509f751dc842761ee92dbfc7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftSplit_time"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/to-nfa.md"}], "id": "af_8556b0567b30fc89b98e03dd", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.toεNFA"}}]}

@@ -69,18 +69,14 @@ variable {n : ℕ}
 
 instance : CoeOut (PoincareBall n) (EuclideanSpace ℝ (Fin n)) := ⟨toEuclidean⟩
 
-theorem coe_injective :
-    Function.Injective ((↑) : PoincareBall n → EuclideanSpace ℝ (Fin n)) :=
-  Subtype.val_injective
-
 @[simp, norm_cast]
 theorem coe_inj {x y : PoincareBall n} :
     (x : EuclideanSpace ℝ (Fin n)) = y ↔ x = y :=
-  coe_injective.eq_iff
+  Subtype.val_injective.eq_iff
 
 @[ext]
 theorem ext {x y : PoincareBall n} (h : (x : EuclideanSpace ℝ (Fin n)) = y) : x = y :=
-  coe_injective h
+  Subtype.val_injective h
 
 @[simp]
 theorem coe_mk (x : EuclideanSpace ℝ (Fin n)) (hx : ‖x‖ < 1) :
@@ -328,7 +324,7 @@ theorem dist_origin (x : PoincareBall n) :
 
 /-- The inclusion into `ℝⁿ` is a topological embedding. -/
 theorem isEmbedding_coe : IsEmbedding ((↑) : PoincareBall n → EuclideanSpace ℝ (Fin n)) :=
-  ⟨⟨rfl⟩, coe_injective⟩
+  ⟨⟨rfl⟩, Subtype.val_injective⟩
 
 theorem continuous_coe : Continuous ((↑) : PoincareBall n → EuclideanSpace ℝ (Fin n)) :=
   isEmbedding_coe.continuous

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/correctness-of-indexed-cyk/table-size.md"}], "id": "af_1acc8b0d048b37db504f566b", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.table_size"}}]}

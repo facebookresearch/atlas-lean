@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-on-cslib-s-single-tape-machines/input-sym-injective.md"}], "id": "af_8c31c384d294047efe781429", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.inputSym_injective"}}]}

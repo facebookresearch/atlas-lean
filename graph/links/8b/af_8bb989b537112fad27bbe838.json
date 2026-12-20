@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/wheel-admissible-iff-integral.md"}], "id": "af_8bb989b537112fad27bbe838", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.wheelAdmissible_iff_integral"}}]}

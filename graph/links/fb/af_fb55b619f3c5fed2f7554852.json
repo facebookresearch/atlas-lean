@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/list-update-problem/mtf-final.md"}], "id": "af_fb55b619f3c5fed2f7554852", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Algorithms.Lean.Online.CompetitiveFramework.mtfListAfter"]}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.ListUpdate.mtfFinal"}}]}

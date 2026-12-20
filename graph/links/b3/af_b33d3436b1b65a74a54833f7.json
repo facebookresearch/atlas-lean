@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/supply-demand-and-partial-equilibrium/strict-anti-on-excess-demand.md"}], "id": "af_b33d3436b1b65a74a54833f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.strictAntiOn_excessDemand"}}]}

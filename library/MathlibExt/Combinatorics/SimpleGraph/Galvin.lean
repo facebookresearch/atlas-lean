@@ -263,7 +263,7 @@ private lemma listColorable_maxDegree [Fintype V] [Finite E] (hb : M.underlying.
     refine le_trans (card_le_card (t := univ.filter (M.Inc v)) ?_) ?_
     · intro e he
       exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp he).2 ▸ hp e⟩
-    · rw [M.filter_inc_card]; exact M.degree_le_maxDegree v
+    · rw [M.filter_inc_card]; exact Finset.le_sup (f := M.degree) (Finset.mem_univ v)
   obtain ⟨c, hl, hr⟩ := multigraph_bounded_color M.maxDegree V V E l r
     (bound l (fun e => (hi _ e).mpr (Or.inl rfl))) (bound r (fun e => (hi _ e).mpr (Or.inr rfl)))
   have lr (e f : E) : l e ≠ r f := fun h =>

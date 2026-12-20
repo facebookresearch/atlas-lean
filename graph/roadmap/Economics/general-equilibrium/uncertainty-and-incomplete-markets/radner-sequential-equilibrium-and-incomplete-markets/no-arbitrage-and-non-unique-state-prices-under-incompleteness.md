@@ -20,7 +20,7 @@ Let $((p_0^*, p_1^*, q^*), (x_i^*, \theta_i^*)_{i \in I})$ be a [Radner sequenti
 ## Proof depends on
 
 - [One-period fundamental theorem of asset pricing](../../../../Probability/martingales/fundamental-theorem-of-asset-pricing/one-period-fundamental-theorem-asset-pri-2.md)
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md)
 
 ## Sources
 

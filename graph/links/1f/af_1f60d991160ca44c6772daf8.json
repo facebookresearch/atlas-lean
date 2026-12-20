@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/euler-s-identity-for-positively-homogeneous-func/eq-fderiv-zero.md"}], "id": "af_1f60d991160ca44c6772daf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsHomogeneousDegreeOne.eq_fderiv_zero"}}]}

@@ -17,8 +17,8 @@ System F. Call-by-value evaluation is one particular reduction sequence, so it t
 
 ## Proof depends on
 
-- [Progress for closed STLC terms](../operational-semantics-of-the-simply-typed-lambda/progress.md)
-- [Termination of the call-by-value simply typed lambda calculus](../normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md)
+- [Progress for closed STLC terms](../simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/progress.md)
+- [Termination of the call-by-value simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md)
 - [Strong normalization of System F](../normalization-and-logical-relations/strong-normalization-of-system-f.md)
 
 ## Sources

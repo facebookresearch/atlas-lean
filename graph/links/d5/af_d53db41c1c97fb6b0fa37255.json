@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peres-extractor/monotone-peres-rate.md"}], "id": "af_d53db41c1c97fb6b0fa37255", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.CoinExtraction.monotone_peresRate"}}]}

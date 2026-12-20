@@ -14,6 +14,7 @@ public import Mathlib.Computability.Partrec
 public import Mathlib.Order.Bounds.Defs
 public import CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast
 public import CSLibExt.Logic.AssociativeNormalModalLogicIsAssociativeNormalIff
+public import CSLibExt.Logic.AssociativeNormalModalLogicPowersetUnionFrameIsAssociative
 
 /-!
 # Associative normal modal logic
@@ -21,7 +22,9 @@ public import CSLibExt.Logic.AssociativeNormalModalLogicIsAssociativeNormalIff
 Equations, decidability on codes and effective translations between formulas and equations for
 the existing binary-diamond language and Boolean semigroups. Syntactic normality, the algebraic
 semantics in Boolean semigroups and the algebraic completeness theorem `mem_iff_varietyValid` are in
-`CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`.
+`CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`. The powerset-union frame and its
+associativity `powersetUnionFrame_isAssociative` are in
+`CSLibExt.Logic.AssociativeNormalModalLogicPowersetUnionFrameIsAssociative`.
 -/
 
 @[expose] public section
@@ -78,9 +81,6 @@ def EffectiveEquivalence (L : Set (Formula ℕ)) : Prop :=
     (∀ e, g (equationCode e) = formulaCode (equationToFormula e)) ∧
     (∀ φ, φ ∈ L ↔ EquationalTheory L (formulaToEquation φ)) ∧
     (∀ e, EquationalTheory L e ↔ equationToFormula e ∈ L)
-
-/-- **The powerset-union frame.** The frame on subsets of the natural numbers induced by union. -/
-def powersetUnionFrame : Frame (Set ℕ) := Frame.ofRelation (fun x y z => x = y ∪ z)
 
 /-- **The logic of the powerset-union frame.** The formulas valid on the powerset-union
 frame. -/

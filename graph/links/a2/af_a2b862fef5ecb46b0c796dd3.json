@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md"}], "id": "af_a2b862fef5ecb46b0c796dd3", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["MathlibExt.Geometry.CATZeroSpaceShared.IsGeodesicSpace"]}}, "object": [{"location": {"declaration": "Metric.IsGeodesicSpace"}}]}

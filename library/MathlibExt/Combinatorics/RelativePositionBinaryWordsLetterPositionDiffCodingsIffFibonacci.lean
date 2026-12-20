@@ -344,18 +344,6 @@ private theorem infinite_of_positive_gaps (w : ℕ → Bool) (α : Bool)
   rw [hzero, Nat.zero_sub] at hgap
   omega
 
-private theorem fibonacci_infinite : BothLettersInfinite (fun i => !fibInf i) := by
-  have h := fibonacciWord_letterPosition_diff
-  constructor
-  · apply infinite_of_positive_gaps
-    intro n hn
-    rw [h.1 n hn]
-    split <;> omega
-  · apply infinite_of_positive_gaps
-    intro n hn
-    rw [h.2.1 n hn]
-    split <;> omega
-
 private theorem alternating_count (α : Bool) (k : ℕ) :
     Nat.count (fun i => decide (i % 2 = 0) = α) (2 * k) = k := by
   induction k with
@@ -424,7 +412,7 @@ private theorem word_of_coding_values {w : ℕ → Bool} (hw : BothLettersInfini
   have hfirst := relativePosition_one_of_head_ab h₀ (coding_head hw h₀ ha)
   rcases coding_values hw h₀ σa σb ha hb with ⟨haa, hab, hba, hbb⟩ | ⟨haa, hab, hba, hbb⟩
   · left
-    apply (eq_iff_relativePosition_eq hw fibonacci_infinite).2
+    apply (eq_iff_relativePosition_eq hw bothLettersInfinite_fibonacciWord).2
     intro n hn
     rw [fibonacciWord_letterPosition_diff.2.2 n hn]
     have hr (k : ℕ) : relativePosition w (k + 1) = k + 1 := by

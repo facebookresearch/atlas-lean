@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/delimited-release-nil-iff.md"}], "id": "af_d7a8e46c3bf21f514b44caf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.delimitedRelease_nil_iff"}}]}

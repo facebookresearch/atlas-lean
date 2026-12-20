@@ -12,6 +12,7 @@ public import CSLibExt.MachineLearning.PACLearning.GrowthFunction
 public import CSLibExt.MachineLearning.PACLearning.SignNetworkGrowth
 public import CSLibExt.MachineLearning.PACLearning.TraceCard
 public import Cslib.MachineLearning.PACLearning.VCDimension
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # VC dimension of sign-activation networks
@@ -79,46 +80,6 @@ private theorem core_inequality (L2 t : ℝ) (hL2 : 0 < L2)
     linarith only [h12]
   rw [← hdecomp] at hpos
   exact sub_nonneg.mp hpos
-
-/-- Strict increase of `x ↦ x * L2 - E * log x` on points above `E / L2`. -/
-private theorem f_strict_mono_on (E L2 x x' : ℝ) (hE1 : 1 ≤ E)
-    (hL2 : 0 < L2) (hdiv : E / L2 ≤ x) (hlt : x < x') (hxpos : 0 < x) :
-    x * L2 - E * Real.log x < x' * L2 - E * Real.log x' := by
-  have hEpos : (0 : ℝ) < E := lt_of_lt_of_le zero_lt_one hE1
-  have hx'pos : (0 : ℝ) < x' := lt_trans hxpos hlt
-  have hstrict : Real.log (x' / x) < (x' - x) / x := by
-    have hgt : (1 : ℝ) < x' / x := by
-      rw [lt_div_iff₀ hxpos]
-      simpa using hlt
-    have hne : x' / x ≠ 1 := ne_of_gt hgt
-    have hle := Real.log_lt_sub_one_of_pos (div_pos hx'pos hxpos) hne
-    have heq : (x' - x) / x = x' / x - 1 := by
-      rw [sub_div, div_self hxpos.ne']
-    rw [heq]
-    exact hle
-  have hEmul : E * Real.log (x' / x) < E * ((x' - x) / x) :=
-    mul_lt_mul_of_pos_left hstrict hEpos
-  have hEx : E / x ≤ L2 := by
-    have h2 : E ≤ x * L2 := by
-      have hdiv' := hdiv
-      rwa [div_le_iff₀ hL2] at hdiv'
-    rwa [div_le_iff₀ hxpos, mul_comm L2 x]
-  have hfin : E * ((x' - x) / x) ≤ (x' - x) * L2 := by
-    have hnn : (0 : ℝ) ≤ x' - x := sub_nonneg.mpr hlt.le
-    calc E * ((x' - x) / x) = (x' - x) * (E / x) := by ring
-      _ ≤ (x' - x) * L2 := mul_le_mul_of_nonneg_left hEx hnn
-  have hchain : E * Real.log (x' / x) < (x' - x) * L2 :=
-    lt_of_lt_of_le hEmul hfin
-  have hlogeq : Real.log (x' / x) = Real.log x' - Real.log x :=
-    Real.log_div hx'pos.ne' hxpos.ne'
-  have hpos : (0 : ℝ) < (x' - x) * L2 - E * (Real.log x' - Real.log x) := by
-    rw [← hlogeq]
-    exact sub_pos.mpr hchain
-  have hdecomp : (x' - x) * L2 - E * (Real.log x' - Real.log x) =
-      (x' * L2 - E * Real.log x') - (x * L2 - E * Real.log x) := by
-    ring
-  rw [hdecomp] at hpos
-  exact sub_pos.mp hpos
 
 /-- Inversion of the exponential-polynomial bound: if
 `2 ^ m ≤ (e * m) ^ E` with `1 ≤ E`, then
@@ -189,7 +150,7 @@ private theorem le_of_two_pow_le_exp_mul_pow (E m : ℕ) (hE : 1 ≤ E)
     rw [not_le] at hcon
     have hmono : B * Real.log 2 - (E : ℝ) * Real.log B <
         (m : ℝ) * Real.log 2 - (E : ℝ) * Real.log (m : ℝ) :=
-      f_strict_mono_on _ _ _ _ hE1 hL2 hdivB hcon hx1pos
+      Real.mul_sub_mul_log_lt_mul_sub_mul_log _ _ _ _ hE1 hL2 hdivB hcon hx1pos
     have hlt1 : (E : ℝ) < (m : ℝ) * Real.log 2 - (E : ℝ) * Real.log (m : ℝ) :=
       lt_of_le_of_lt hAtB hmono
     have hElog : (E : ℝ) * Real.log (Real.exp 1 * (m : ℝ)) =

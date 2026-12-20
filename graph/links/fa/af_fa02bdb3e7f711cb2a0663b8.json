@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-num.md"}], "id": "af_fa02bdb3e7f711cb2a0663b8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_num"}}]}

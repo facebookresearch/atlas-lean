@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/exists-mul-eq-iff-forall-rows-proportion.md"}], "id": "af_3303442defcd981d230a8635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exists_mul_eq_iff_forall_rows_proportional"}}]}

@@ -16,7 +16,7 @@ In particular, in cases 2 and 3 there is no algorithm that takes a polynomial $F
 
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
