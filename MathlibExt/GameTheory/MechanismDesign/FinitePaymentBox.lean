@@ -60,10 +60,10 @@ theorem truthful_iff (n : ℕ) (v q p : ℕ → ℝ) (hv : Monotone v) (hq : Mon
     · linarith [(pair j i e hi).2]
 
 /-- **Sharp width of the normalized price set.** With weakly increasing real types and
-quantities on indices $0$ through $n$, normalize the lowest payment to zero. At every index
-$k≤n$ the smallest and largest truthful payments are the left and right sums of value times
-quantity increment. One schedule realizes all lower endpoints and another all upper endpoints.
-Their difference is the sum of products of the local type gaps and quantity gaps.
+quantities on indices $0$ through $n$, set the payment at index 0 to zero ($p_0 = 0$).
+At every index $k≤n$ the smallest and largest truthful payments are the left and right sums
+of value times quantity increment. One schedule realizes all lower endpoints and another all
+upper endpoints. Their difference is the sum of products of the local type gaps and quantity gaps.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 15.10, pp. 286–287, asks for payment
