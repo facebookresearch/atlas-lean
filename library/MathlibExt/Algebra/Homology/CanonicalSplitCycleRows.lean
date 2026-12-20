@@ -74,7 +74,7 @@ lemma epi_toCycleBoundaries (i j : ι) (hi : c.prev j = i) :
   let S := ShortComplex.mk (K.toCycles i j) (K.homologyπ j)
     (K.toCycles_comp_homologyπ i j)
   have hS : S.Exact :=
-    ShortComplex.exact_of_g_is_cokernel (K.homologyIsCokernel i j hi)
+    ShortComplex.exact_of_g_is_cokernel S (K.homologyIsCokernel i j hi)
   exact CategoryTheory.ShortComplex.Exact.epi_kernelLift (S := S) hS
 
 /-- At an outgoing neighbour, the cycles inclusion is the kernel of the term-to-boundaries map.
@@ -98,7 +98,9 @@ lemma shortExact_iCycles_toCycleBoundaries (i j : ι)
     (hi : c.prev j = i) (hj : c.next i = j) :
     (ShortComplex.mk (K.iCycles i) (K.toCycleBoundaries i j)
       (K.iCycles_toCycleBoundaries i j)).ShortExact where
-  exact := ShortComplex.exact_of_f_is_kernel (K.toCycleBoundariesIsKernel i j hj)
+  exact := ShortComplex.exact_of_f_is_kernel
+    (ShortComplex.mk (K.iCycles i) (K.toCycleBoundaries i j)
+      (K.iCycles_toCycleBoundaries i j)) (K.toCycleBoundariesIsKernel i j hj)
   mono_f := inferInstance
   epi_g := K.epi_toCycleBoundaries i j hi
 

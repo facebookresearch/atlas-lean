@@ -169,7 +169,8 @@ private lemma zeroModelHomotopy_eq {A B : ι → C}
   apply HomologicalComplex.hom_ext
   intro i
   have hi := h.comm i
-  dsimp only [dNext, prevD, zeroDifferentialFunctor] at hi
+  change f.f i = (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i +
+    h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i) + g.f i at hi
   simpa only [zero_comp, comp_zero, zero_add, add_zero] using hi
 
 /-- Composing a homotopy with the homology section and projection gives a homotopy of model maps.
@@ -226,7 +227,7 @@ Source: derived here. -/
 def sectionModelMapHomotopy (f : K ⟶ L) :
     Homotopy (R.modelMap S f ≫ S.homologySection) (R.homologySection ≫ f) := by
   let h := S.homotopyEquiv.homotopyHomInvId.compLeft (R.homologySection ≫ f)
-  exact (Homotopy.ofEq (by simp only [modelMap, Category.assoc])).trans
+  exact (Homotopy.ofEq (by simp only [modelMap, homotopyEquiv, Category.assoc])).trans
     (h.trans (Homotopy.ofEq (by simp only [Category.comp_id])))
 
 /-- Realizing the model readout of a chain map is homotopic to that chain map.
