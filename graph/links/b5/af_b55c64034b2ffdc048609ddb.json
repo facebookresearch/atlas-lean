@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/delay-differential-equations/eq-on.md"}], "id": "af_b55c64034b2ffdc048609ddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DiscreteDelay.IsDelaySolution.eqOn"}}]}

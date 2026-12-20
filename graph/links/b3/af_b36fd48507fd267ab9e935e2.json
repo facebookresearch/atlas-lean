@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/cost-polynomial-eq-zero-of-is-empty.md"}], "id": "af_b36fd48507fd267ab9e935e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.costPolynomial_eq_zero_of_isEmpty"}}]}

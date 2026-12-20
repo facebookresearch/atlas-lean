@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/ae-forall-visit-ne-top.md"}], "id": "af_99da44c82fb49837eb0b9c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNRegeneration.ae_forall_visit_ne_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/grothendieck-group/additive-invariant.md"}], "id": "af_8dde8e8257189f5130583b16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TriangulatedGrothendieck.AdditiveInvariant"}}]}

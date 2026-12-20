@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/tsum-inv-two-pow-succ.md"}], "id": "af_9c752eacbe9b50a6d468e8b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.tsum_inv_two_pow_succ"}}]}

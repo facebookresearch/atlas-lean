@@ -8,12 +8,12 @@ These estimates bound individual entries of the ordered sequence. They do not as
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/bounded-linear-operator.md): the bound uses the operator norm of the factor that need not be compact.
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): the singular values are read from the positive product with the Hilbert adjoint.
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the bound uses the operator norm of the factor that need not be compact.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the singular values are read from the positive product with the Hilbert adjoint.
 
 ## Proof depends on
 
-- [Compact operators as a closed star ideal](../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): both compositions and their adjoints are compact.
+- [Compact operators as a closed star ideal](../compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md): both compositions and their adjoints are compact.
 - [Maximum principle for compact self-adjoint operators](../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/exists-nonzero-eigenvalue-enumeration.md): apply the ordered eigenvalue decomposition to $K^*K$ and $(AK)^*(AK)$. If $s_j(AK)>0$, take a unit vector in the span of the first $j$ right singular vectors of $AK$ orthogonal to the first $j-1$ right singular vectors of $K$. Such a vector exists by the dimension count. On it $s_j(AK)\le\|AKx\|\le\|A\|\,\|Kx\|\le\|A\|s_j(K)$. If $K$ has rank less than $j$, then so does $AK$.
 - [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): the $j-1$ inner-product constraints on the $j$-dimensional span leave a nonzero vector. For the other composition use $(KA)^*=A^*K^*$: the positive eigenspaces of $T^*T$ and $TT^*$ at $s^2>0$ correspond via $T/s$ and $T^*/s$, so adjoints have the same ordered singular values and $\|A^*\|=\|A\|$.
 

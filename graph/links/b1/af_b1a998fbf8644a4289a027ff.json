@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/native-shift/native-shift-map-f.md"}], "id": "af_b1a998fbf8644a4289a027ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.nativeShift_map_f"}}]}

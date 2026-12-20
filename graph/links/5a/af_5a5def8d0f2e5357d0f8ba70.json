@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/to-sl.md"}], "id": "af_5a5def8d0f2e5357d0f8ba70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogicImperfectInformationWanted.Formula.toSL"}}]}

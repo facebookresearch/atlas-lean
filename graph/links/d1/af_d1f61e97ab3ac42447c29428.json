@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/circular-sequence-comparison/block-distance.md"}], "id": "af_d1f61e97ab3ac42447c29428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.BlockwiseQGram.blockDistance"}}]}

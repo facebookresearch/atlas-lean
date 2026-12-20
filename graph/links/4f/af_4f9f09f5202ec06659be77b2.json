@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/not-yet-classified/adelic-level/ideal-ball.md"}], "id": "af_4f9f09f5202ec06659be77b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.idealBall"}}]}

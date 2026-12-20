@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hopf-bifurcation-of-the-delayed-logistic-equatio/profile-diff-p.md"}], "id": "af_ded7c9ce79c6e3ac67d373a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogisticHopf.profileDiffP"}}]}

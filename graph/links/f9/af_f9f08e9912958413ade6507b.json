@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-kernel/uniformly-convergent-abel-fourier.md"}], "id": "af_f9f08e9912958413ade6507b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddCircle.uniformly_convergent_abel_fourier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/max-stable-matching-count.md"}], "id": "af_508cffa977f4ec0920d1de87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.maxStableMatchingCount"}}]}

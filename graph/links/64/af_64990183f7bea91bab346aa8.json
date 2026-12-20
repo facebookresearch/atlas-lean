@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/skew-heap/mem-to-multiset-iff-mem-to-set.md"}], "id": "af_64990183f7bea91bab346aa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkewHeap.mem_toMultiset_iff_mem_toSet"}}]}

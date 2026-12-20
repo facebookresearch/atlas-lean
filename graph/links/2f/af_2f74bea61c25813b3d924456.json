@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-hessian-models/chart-cotangent-map.md"}], "id": "af_2f74bea61c25813b3d924456", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalHessianModels.chartCotangentMap"}}]}

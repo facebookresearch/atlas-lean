@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/matrix-accumulate-time.md"}], "id": "af_56c7cf07e677d1d136ae53b2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.matrixAccumulate_time"}}]}

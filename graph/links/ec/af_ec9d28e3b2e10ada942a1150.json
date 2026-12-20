@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/minimum-hypergeometric-enrichment/m-hgscore.md"}], "id": "af_ec9d28e3b2e10ada942a1150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.MinimumHypergeometric.mHGScore"}}]}
