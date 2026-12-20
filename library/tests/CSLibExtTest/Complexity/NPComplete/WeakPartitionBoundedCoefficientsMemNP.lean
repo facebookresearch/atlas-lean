@@ -15,12 +15,13 @@ import Mathlib.Tactic.FinCases
 /-!
 # WEAK PARTITION with coefficients bounded by K: NP membership tests
 
-For `K = 2` the tests decide the yes-instance `[2, 3, 4]`, balanced by `2 · 2 - 1 · 4 = 0`, and
-the no-instance `[1, 3, 9]`. A verifier that the membership gives accepts a short certificate of
-the first, and every verifier with the property that the membership states rejects every short
-certificate of the second. The tests also decide `[2, 3, 4]` with the size `2` written as the
-noncanonical payload `false`, and they apply the membership for every natural number `K` to
-`K = 0`, for which the problem rejects every instance.
+For `K = 2` the tests show that `[2, 3, 4]` is a yes-instance, with the coefficients `2, 0, -1`,
+and that `[1, 3, 9]` is a no-instance. They show that a verifier that the membership gives for
+`K = 2` accepts a short certificate of `[2, 3, 4]`, and that every verifier with the property
+that the membership states for `K = 2` rejects every short certificate of `[1, 3, 9]`. They show
+that `[2, 3, 4]`, with the size `2` written as the noncanonical payload `false`, is accepted for
+`K = 2`. For `K = 0` they apply the membership for every natural number `K` and show that
+`[1, 1]` is rejected.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.WeakPartitionBoundedCoefficientsMemNP
@@ -95,8 +96,8 @@ example : weakPartitionBoundedCoefficientsDec 2
   rw [noncanonical_two]
   simp [hw, two_three_four]
 
--- For `K = 0` the membership for every natural number `K` applies, while the problem rejects
--- every instance, here `[1, 1]`: only the zero vector has all coefficients `0`.
+-- For `K = 0` the membership for every natural number `K` applies, and the problem rejects
+-- `[1, 1]`: only the zero vector has all coefficients `0`.
 example : weakPartitionBoundedCoefficientsDec 0 ∈ Cslib.Complexity.NP ∧
     weakPartitionBoundedCoefficientsDec 0 (bitEncode ([1, 1] : PartitionInstance)) = false := by
   refine ⟨weakPartitionBoundedCoefficientsDec_mem_NP 0, ?_⟩
