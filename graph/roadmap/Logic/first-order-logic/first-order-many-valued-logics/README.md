@@ -13,3 +13,4 @@ First-order t-norm based fuzzy logics over particular chains of truth values, an
 - [The value of a formula in a Gödel chain is the value of its translation in the connected rotation](rotation-transfers-values-of-translations.md)
 - [A formula is valid in a complete Gödel chain if and only if its translation is valid in the connected rotation](goedel-validity-via-connected-rotation.md)
 - [First-order tautologies of countably infinite complete NM-chains are not recursively enumerable](first-order-tautologies-of-infinite-nm-chains.md)
+- [Resolution for finitely-valued logics](resolution-for-finitely-valued-logics/README.md)
