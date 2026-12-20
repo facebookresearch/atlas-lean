@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/decode-p-eq-some.md"}], "id": "af_9be58b691e776d1f795dbcbc", "object": [{"location": {"declaration": "Cslib.Complexity.Path.decodeP_eq_some"}}]}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/polynomial-time-problems/graph-reachability/decode-p-eq-some.md"}], "id": "af_9be58b691e776d1f795dbcbc", "object": [{"location": {"declaration": "Cslib.Complexity.Path.decodeP_eq_some"}}]}

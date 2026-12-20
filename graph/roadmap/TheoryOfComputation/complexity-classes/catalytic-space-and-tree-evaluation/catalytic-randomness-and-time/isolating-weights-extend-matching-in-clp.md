@@ -18,7 +18,7 @@ Under isolation the Mulmuley–Vazirani–Vazirani argument identifies $M^k$ edg
 ## Proof depends on
 
 - [Isolation lemma](../../../../Combinatorics/probabilistic-combinatorics/isolation-lemma.md)
-- [General matching is in P (Edmonds' blossom algorithm)](../../../polynomial-time-problems/matching-in-general-graphs/matching-in-p.md)
+- [General matching is in P (Edmonds' blossom algorithm)](../../../computational-complexity/polynomial-time-problems/matching-in-general-graphs/matching-in-p.md)
 
 ## Sources
 

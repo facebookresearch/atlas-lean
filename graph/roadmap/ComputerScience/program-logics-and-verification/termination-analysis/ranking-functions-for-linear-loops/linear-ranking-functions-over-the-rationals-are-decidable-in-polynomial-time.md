@@ -11,7 +11,7 @@ The problem $\mathrm{LinRF}(\mathbb{Q})$, whether a rational multipath [linear-c
 ## Proof depends on
 
 - [Podelski–Rybalchenko certificates for linear ranking functions](podelski-rybalchenko-certificates-for-linear-ranking-functions.md)
-- [Linear programming is in P (Khachiyan)](../../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
+- [Linear programming is in P (Khachiyan)](../../../../TheoryOfComputation/computational-complexity/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
 
 ## Sources
 

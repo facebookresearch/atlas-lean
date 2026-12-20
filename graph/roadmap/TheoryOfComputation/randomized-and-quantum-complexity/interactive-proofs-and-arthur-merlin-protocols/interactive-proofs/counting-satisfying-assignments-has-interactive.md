@@ -9,7 +9,7 @@ The language $\{\langle \varphi, k\rangle : \varphi \text{ is a CNF formula with
 ## Proof depends on
 
 - [The sum-check protocol](the-sum-check-protocol.md)
-- [PRIMES is in P](../../../polynomial-time-problems/aks-primality-test/primes-in-p.md)
+- [PRIMES is in P](../../../computational-complexity/polynomial-time-problems/aks-primality-test/primes-in-p.md)
 
 ## Expansion
 
