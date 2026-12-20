@@ -54,7 +54,7 @@ private lemma jet (b c : ℝ) : iteratedDeriv 2 (atom b c) 0 = 2*c+b^2 ∧
     change deriv (fun t => 2*c*(1+log (q t))+(u t)^2/q t) 0 = _
     convert third.deriv using 1; simp [q,u]; ring
 
-/-- **The cubic response of a squared entropy perturbation records the score's skewness.**
+/-- **The cubic response of a squared entropy perturbation is four times the third central moment.**
 For a real score $X$ on a finite probability space put $Y=(1+tX)^2$ and
 $H(t)=E[Y\log Y]-E[Y]\log E[Y]$, using natural logs and $0\log0=0$. At $t=0$ its
 second derivative is four times the variance of $X$. Its third derivative is four times
