@@ -10,6 +10,10 @@ module
 
 public import MathlibExt.Probability.Process.PoissonProcess
 
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
 /-!
 # Simulating the coalescent with a variable population size by thinning
 
@@ -21,13 +25,14 @@ function `exp (-∫_{t_k}^t C_k / N_e)` and the density `C_k / N_e (t) · exp (-
 the coalescent times are a point process with conditional intensity `C_k / N_e (t)` on
 `(t_k, t_{k-1}]`.
 
-Palacios and Minin (2013, Algorithm 1) simulate these times by thinning, without computing the
-integrals, when `1 / N_e (t) ≤ λ`: starting from `k = n` and `t = 0`, repeatedly draw
-`E ∼ Exp(C_k λ)` and `U ∼ Uniform(0, 1)` and set `t ← t + E`; if `U ≤ 1 / (λ N_e (t))`, set
-`k ← k - 1` and `t_k ← t`; stop when `k = 1`. `thinningTime` is the output of this algorithm,
-with the random numbers drawn while there are `k` lineages taken from the sequences `E k` and
-`U k`. Their Proposition 1 (Appendix A) says that the algorithm generates `t_n < ⋯ < t_1` with
-`P(t_{k-1} > t | t_k) = exp (-∫_{t_k}^t C_k / N_e)`: exactly the coalescent with population size
+Palacios and Minin (arXiv:1112.4138v2, §2.6 and Algorithm 1) simulate these times by thinning,
+without computing the integrals, when `1 / N_e (t) ≤ λ`: starting from `k = n` and `t = 0`,
+repeatedly draw `E ∼ Exp(C_k λ)` and `U ∼ Uniform(0, 1)` and set `t ← t + E`; if
+`U ≤ 1 / (λ N_e (t))`, set `k ← k - 1` and `t_k ← t`; stop when `k = 1`. `thinningTime` is the
+output of this algorithm, with the random numbers drawn while there are `k` lineages taken from the
+sequences `E k` and `U k`. Under `∫_0^∞ du / N_e (u) = ∞` (§2.6), their Proposition 1 (Appendix A)
+says that Algorithm 1 generates `t_n < ⋯ < t_1 < ∞` almost surely with
+`P(t_{k-1} > t | t_k) = exp (-∫_{t_k}^t C_k / N_e)`: exactly the coalescent with population
 trajectory `N_e`.
 
 ## Main definitions
@@ -37,31 +42,33 @@ trajectory `N_e`.
 
 ## Main results
 
-* `thinningTime_coalescent`: almost surely `t_k < t_{k-1}` for `2 ≤ k ≤ n` while the times are
-  finite, and given `t_n, …, t_k`, or given `t_k` alone, `t_{k-1}` exceeds `x` with probability
-  `exp (-∫_{t_k}^x C_k / N_e)` for `t_k ≤ x`.
+* `thinningTime_coalescent`: general form without requiring `∫_0^∞ 1 / N_e = ∞` — almost surely
+  `t_k < t_{k-1}` for `2 ≤ k ≤ n` while `t_k ≠ ⊤`, and given `t_n, …, t_k`, or given `t_k` alone,
+  `t_{k-1}` exceeds `x` with probability `exp (-∫_{t_k}^x C_k / N_e)` where `t_k ≤ x` and `1`
+  otherwise.
+* `thinningTime_coalescent_finite`: under the divergent-integral hypothesis `∫_0^∞ 1 / N_e = ∞` of
+  Palacios and Minin (arXiv:1112.4138v2, §2.6), almost surely every `t_k` (`1 ≤ k ≤ n`) is finite
+  and strictly ordered `t_k < t_{k-1}` (`2 ≤ k ≤ n`), with the same conditional survival laws.
 
 ## Implementation notes
 
 Times are in `ℝ≥0∞`: when no proposal is ever kept, the algorithm does not stop and the remaining
-times are `⊤`. Palacios and Minin assume `∫_0^∞ 1 / N_e = ∞` so that the algorithm stops; the
-statements here do not need it. The algorithm
-draws a fresh pair `(E, U)` at each step; here the pairs drawn while there are `k` lineages are
-`(E k i, U k i)`, `i = 0, 1, …`, so that all the random numbers are mutually independent, with
-`E k i ∼ Exp(C_k λ)`. Each stage is the first point kept by thinning
-(`ProbabilityTheory.PoissonProcess.firstAccepted`) started at the previous time, and its
-conditional survival function is `ProbabilityTheory.PoissonProcess.condExp_lt_firstAccepted`
-(Lewis–Shedler thinning from a start that is independent of the stage's random numbers).
+times are `⊤`. `thinningTime_coalescent` keeps this general setting without requiring
+`∫_0^∞ 1 / N_e = ∞`, while `thinningTime_coalescent_finite` adds the §2.6 divergent-integral
+hypothesis to conclude almost sure finiteness and strict ordering down to one lineage. The
+algorithm draws a fresh pair `(E, U)` at each step; here the pairs drawn while there are `k`
+lineages are `(E k i, U k i)`, `i = 0, 1, …`, so that all the random numbers are mutually
+independent, with `E k i ∼ Exp(C_k λ)`. Each stage applies
+`ProbabilityTheory.PoissonProcess.firstAccepted` started at the previous time, and its conditional
+survival function is `ProbabilityTheory.PoissonProcess.condExp_lt_firstAccepted`.
 
 ## References
 
-* J. A. Palacios and V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
-  population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18,
-  https://doi.org/10.1111/biom.12003; arXiv:1112.4138, Algorithm 1 and Proposition 1 (Appendix A)
-  (not read; unverified).
-* P. A. W. Lewis and G. S. Shedler, *Simulation of nonhomogeneous Poisson processes by thinning*,
-  Naval Research Logistics Quarterly 26 (1979), 403–413,
-  https://doi.org/10.1002/nav.3800260304 (not read; unverified).
+* J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
+  Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), §2.6 (crediting Lewis
+  and Shedler 1979 and Ogata 1981 for thinning), Algorithm 1, and Appendix A, Proposition 1
+  (published in *Biometrics* 69 (2013), 8–18, https://doi.org/10.1111/biom.12003 (not read;
+  unverified)).
 -/
 
 @[expose] public section
@@ -73,20 +80,22 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.CoalescentThinning
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- **Coalescent times by thinning.** For a sample of `n`
-lineages, a population size trajectory `Ne` and a bound `lam` on `1 / Ne`,
-`thinningTime Ne lam n E U k ω` is the time `t_k` from which `k` lineages remain, for
-`1 ≤ k ≤ n`: `t_n = 0` is the sampling time, and for `k < n`, `t_k` is the coalescence at which
-the algorithm passes from `k + 1` to `k` lineages; `t_{k-1}` is the first proposal kept after
-`t_k` (`ProbabilityTheory.PoissonProcess.firstAccepted`) when the proposals are made at
-`t_k + E k 0 + ⋯ + E k j` and proposal `j` at time `t` is kept when `U k j ≤ 1 / (lam Ne(t))`
-(with `1 / 0 = 0`).
-It is `⊤` from the first stage at which no proposal is ever kept. The value is `0` for `k ≥ n`
-and for `k = 0`, which is not a time of the algorithm.
+/-- **Coalescent times by thinning.** For a sample size `n`, trajectory `Ne : ℝ → ℝ`, constant
+`lam : ℝ`, and real sequences `E, U : ℕ → ℕ → Ω → ℝ`, `thinningTime Ne lam n E U k ω` is `0` for
+`k ≥ n` or `k = 0`, and for `1 ≤ k < n` satisfies the backward recurrence
+`t_{k-1} = firstAccepted (fun t ↦ (lam * Ne t)⁻¹) t_k (E k) (U k)` (for `2 ≤ k ≤ n`).
 
-Source: J. A. Palacios and V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
-population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18 (Algorithm 1)
-(not read; unverified). -/
+Explicitly, at stage `k` with finite start `t_k ω` and partial sums
+`D j = E k 0 ω + ⋯ + E k j ω`, `t_{k-1} ω` is the infimum in `ℝ≥0∞` over `j : ℕ` of the candidates
+`t_k ω + max(D j, 0)` (via `ENNReal.ofReal`) among indices `j` satisfying
+`U k j ω ≤ (lam * Ne ((t_k ω).toReal + D j))⁻¹` (with `0⁻¹ = 0`), or `⊤` if no index satisfies the
+test or if `t_k ω = ⊤`. The definition accepts arbitrary real increments `E`, marks `U`, `Ne`, and
+`lam` without requiring nonnegative increments or a valid bound `1 / Ne ≤ lam`; when the increments
+`E k i ω` are nonnegative, the infimum is the earliest accepted proposal time in index order.
+
+Source: J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
+Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), §2.6 and Algorithm 1;
+the `ℝ≥0∞`-valued recursive infimum for arbitrary real increments and parameters is derived here. -/
 noncomputable def thinningTime (Ne : ℝ → ℝ) (lam : ℝ) (n : ℕ) (E U : ℕ → ℕ → Ω → ℝ) (k : ℕ) :
     Ω → ℝ≥0∞ :=
   if h : n ≤ k ∨ k = 0 then fun _ ↦ 0
@@ -95,13 +104,17 @@ noncomputable def thinningTime (Ne : ℝ → ℝ) (lam : ℝ) (n : ℕ) (E U : �
 termination_by n - k
 decreasing_by omega
 
-/-- The sample is taken at time `0`, and so are the junk values beyond it. -/
+/-- For `n ≤ k`, `thinningTime Ne lam n E U k` is constantly `0` (giving the sampling time
+`t_n = 0` at `k = n` and the junk value `0` for `k > n`). -/
 theorem thinningTime_of_le (Ne : ℝ → ℝ) (lam : ℝ) {n : ℕ} (E U : ℕ → ℕ → Ω → ℝ) {k : ℕ}
     (hk : n ≤ k) : thinningTime Ne lam n E U k = fun _ ↦ 0 := by
   rw [thinningTime]
   simp [hk]
 
-/-- The stage with `k` lineages starts at `t_k` and uses the random numbers `E k` and `U k`. -/
+/-- Stage recurrence for `thinningTime`: for `2 ≤ k ≤ n`, `thinningTime Ne lam n E U (k - 1)`
+equals `firstAccepted (fun t ↦ (lam * Ne t)⁻¹) (thinningTime Ne lam n E U k) (E k) (U k)`,
+starting from `thinningTime Ne lam n E U k` with increment stream `E k`, mark stream `U k`, and
+acceptance threshold `t ↦ (lam * Ne t)⁻¹`. -/
 theorem thinningTime_sub_one (Ne : ℝ → ℝ) (lam : ℝ) {n : ℕ} (E U : ℕ → ℕ → Ω → ℝ) {k : ℕ}
     (hk : k ∈ Finset.Icc 2 n) :
     thinningTime Ne lam n E U (k - 1) =
@@ -258,9 +271,12 @@ conditional survival functions that define the coalescent with population size t
 and given `t_n, …, t_k` the conditional law of `t_{k-1}` depends only on `t_k`. A time is `⊤`
 from the first stage at which no proposal is ever kept, where the algorithm does not stop.
 
-Source: J. A. Palacios and V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
-population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18 (Algorithm 1;
-arXiv:1112.4138, Proposition 1 in Appendix A) (not read; unverified). -/
+Source: generalized from J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian
+Nonparametric Inference of Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2
+(2012), §2.6, Algorithm 1, and Appendix A, Proposition 1; dropping the divergent-integral
+condition (with `⊤` for non-termination) and conditioning on the full history `t_n, …, t_k` are
+generalizations derived here (see `thinningTime_coalescent_finite` for the finite-termination
+statement under `∫_0^∞ 1 / Ne = ∞`). -/
 theorem thinningTime_coalescent {μ : Measure Ω} {Ne : ℝ → ℝ} {lam : ℝ} {n : ℕ}
     (hNe : Measurable Ne) (hNe_pos : ∀ t, 0 ≤ t → 0 < Ne t)
     (hNe_le : ∀ t, 0 ≤ t → (Ne t)⁻¹ ≤ lam) {E U : ℕ → ℕ → Ω → ℝ}
@@ -305,5 +321,175 @@ theorem thinningTime_coalescent {μ : Measure Ω} {Ne : ℝ → ℝ} {lam : ℝ}
   filter_upwards [(Filter.eventually_all_finset _).2 hpos] with ω hω k hk htop
   rw [thinningTime_sub_one Ne lam E U hk]
   exact lt_firstAccepted _ _ _ _ (hω k hk 0) (fun i ↦ (hω k hk i).le) htop
+
+/-- **The thinning algorithm reaches one lineage almost surely and simulates the coalescent.**
+Under the hypotheses of `thinningTime_coalescent` together with the divergent-integral condition
+`∫_0^∞ (Ne u)⁻¹ du = ∞` (expressed as `Tendsto (fun x ↦ ∫ u in 0..x, (Ne u)⁻¹) atTop atTop`),
+write `t_k` for `thinningTime Ne lam n E U k` (`t_n = 0`). Then:
+
+* almost surely, every coalescent time `t_k` (`1 ≤ k ≤ n`) is finite (`t_k ≠ ⊤`) and the times are
+  strictly increasing, `t_k < t_{k-1}` for all `2 ≤ k ≤ n`;
+* for `2 ≤ k ≤ n` and finite `x ≥ 0` (`x : ℝ≥0`), given `t_n, …, t_k`, the conditional probability
+  that `t_{k-1} > x` is almost surely `exp (-∫_{t_k}^x C(k, 2) / Ne)` where `t_k ≤ x` and `1` where
+  `t_k > x`;
+* the same conditional survival identity holds given `t_k` alone.
+
+Source: J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
+Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), §2.6, Algorithm 1, and
+Appendix A, Proposition 1 (the history-conditioned `t_n, …, t_k` clause is derived here). -/
+theorem thinningTime_coalescent_finite {μ : Measure Ω} {Ne : ℝ → ℝ} {lam : ℝ} {n : ℕ}
+    (hNe : Measurable Ne) (hNe_pos : ∀ t, 0 ≤ t → 0 < Ne t)
+    (hNe_le : ∀ t, 0 ≤ t → (Ne t)⁻¹ ≤ lam)
+    (hdiv : Filter.Tendsto (fun x : ℝ ↦ ∫ u in (0 : ℝ)..x, (Ne u)⁻¹) Filter.atTop Filter.atTop)
+    {E U : ℕ → ℕ → Ω → ℝ}
+    (hEm : ∀ k ∈ Finset.Icc 2 n, ∀ i, Measurable (E k i))
+    (hUm : ∀ k ∈ Finset.Icc 2 n, ∀ i, Measurable (U k i))
+    (hE : ∀ k ∈ Finset.Icc 2 n, ∀ i, HasLaw (E k i) (expMeasure ((k.choose 2 : ℝ) * lam)) μ)
+    (hU : ∀ k ∈ Finset.Icc 2 n, ∀ i, pdf.IsUniform (U k i) (Icc 0 1) μ)
+    (hind : iIndepFun (fun j : (Finset.Icc 2 n × ℕ) ⊕ (Finset.Icc 2 n × ℕ) ↦
+      Sum.elim (fun j ↦ E j.1 j.2) (fun j ↦ U j.1 j.2) j) μ) :
+    (∀ᵐ ω ∂μ, (∀ k ∈ Finset.Icc 1 n, thinningTime Ne lam n E U k ω ≠ ⊤) ∧
+      (∀ k ∈ Finset.Icc 2 n,
+        thinningTime Ne lam n E U k ω < thinningTime Ne lam n E U (k - 1) ω)) ∧
+    (∀ k ∈ Finset.Icc 2 n, ∀ x : ℝ≥0,
+      μ⟦{ω | (x : ℝ≥0∞) < thinningTime Ne lam n E U (k - 1) ω} |
+          ⨆ j ∈ Finset.Icc k n, MeasurableSpace.comap (thinningTime Ne lam n E U j) inferInstance⟧
+        =ᵐ[μ] fun ω ↦ if thinningTime Ne lam n E U k ω ≤ x then
+          Real.exp (-∫ u in (thinningTime Ne lam n E U k ω).toReal..x, (k.choose 2 : ℝ) / Ne u)
+        else 1) ∧
+    (∀ k ∈ Finset.Icc 2 n, ∀ x : ℝ≥0,
+      μ⟦{ω | (x : ℝ≥0∞) < thinningTime Ne lam n E U (k - 1) ω} |
+          MeasurableSpace.comap (thinningTime Ne lam n E U k) inferInstance⟧
+        =ᵐ[μ] fun ω ↦ if thinningTime Ne lam n E U k ω ≤ x then
+          Real.exp (-∫ u in (thinningTime Ne lam n E U k ω).toReal..x, (k.choose 2 : ℝ) / Ne u)
+        else 1) := by
+  have := hind.isProbabilityMeasure
+  have hcoal := thinningTime_coalescent hNe hNe_pos hNe_le hEm hUm hE hU hind
+  set t := thinningTime Ne lam n E U
+  have ht_meas : ∀ j, 1 ≤ j → j ≤ n → Measurable (t j) := fun j hj1 hjn ↦
+    measurable_thinningTime hNe lam n 1
+      (fun j' hj'1 hj'n i ↦ hEm j' (Finset.mem_Icc.2 ⟨by omega, hj'n⟩) i)
+      (fun j' hj'1 hj'n i ↦ hUm j' (Finset.mem_Icc.2 ⟨by omega, hj'n⟩) i)
+      (n - j) j rfl hj1
+  have hint : ∀ a b : ℝ, 0 ≤ a → a ≤ b → IntervalIntegrable (fun u ↦ (Ne u)⁻¹) volume a b := by
+    intro a b ha hab
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
+    refine Measure.integrableOn_of_bounded (M := lam) isCompact_Icc.measure_lt_top.ne
+      hNe.inv.aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Icc fun u hu ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.2 (hNe_pos u (ha.trans hu.1)).le)]
+    exact hNe_le u (ha.trans hu.1)
+  have hfin_ind : ∀ d j, n - j = d → 1 ≤ j → j ≤ n → ∀ᵐ ω ∂μ, t j ω ≠ ⊤ := by
+    intro d
+    induction d with
+    | zero =>
+      intro j hj _ hjn
+      have hjeq : n ≤ j := by omega
+      refine Filter.Eventually.of_forall fun ω ↦ ?_
+      change thinningTime Ne lam n E U j ω ≠ ⊤
+      rw [thinningTime_of_le Ne lam E U hjeq]
+      exact ENNReal.zero_ne_top
+    | succ d ih =>
+      intro j hj hj1 hjn
+      set k := j + 1 with hkdef
+      have hk : k ∈ Finset.Icc 2 n := Finset.mem_Icc.2 ⟨by omega, by omega⟩
+      have hkj : k - 1 = j := by omega
+      have hk_fin : ∀ᵐ ω ∂μ, t k ω ≠ ⊤ := ih k (by omega) (by omega) (by omega)
+      have htk_m : Measurable (t k) := ht_meas k (by omega) (by omega)
+      have htj_m : Measurable (t j) := ht_meas j hj1 hjn
+      have htk_le : MeasurableSpace.comap (t k) inferInstance ≤ mΩ := htk_m.comap_le
+      set g : ℕ → Ω → ℝ := fun m ω ↦
+        if t k ω ≤ ((m : ℝ≥0) : ℝ≥0∞) then
+          Real.exp (-∫ u in (t k ω).toReal..((m : ℝ≥0) : ℝ), (k.choose 2 : ℝ) / Ne u)
+        else 1 with hgdef
+      have hgm_eq : ∀ m : ℕ,
+          μ⟦{ω | ((m : ℝ≥0) : ℝ≥0∞) < t j ω} |
+            MeasurableSpace.comap (t k) inferInstance⟧ =ᵐ[μ] g m := fun m ↦ by
+        simpa only [t, g, hkj] using hcoal.2.2 k hk (m : ℝ≥0)
+      have hint_gm : ∀ m : ℕ,
+          ∫ ω, g m ω ∂μ = (μ {ω | ((m : ℝ≥0) : ℝ≥0∞) < t j ω}).toReal := fun m ↦ by
+        rw [← integral_congr_ae (hgm_eq m), integral_condExp htk_le,
+          integral_indicator_const _ (measurableSet_lt measurable_const htj_m), smul_eq_mul,
+          mul_one, Measure.real_def]
+      have hmeas_g : ∀ m : ℕ, AEStronglyMeasurable (g m) μ := fun m ↦
+        (stronglyMeasurable_condExp.mono htk_le).aestronglyMeasurable.congr (hgm_eq m)
+      have hbound_g : ∀ m : ℕ, ∀ᵐ ω ∂μ, ‖g m ω‖ ≤ (1 : ℝ) := fun m ↦
+        Filter.Eventually.of_forall fun ω ↦ by
+          simp only [hgdef]
+          split_ifs with hle
+          · have ham : (t k ω).toReal ≤ ((m : ℝ≥0) : ℝ) := by
+              simpa using ENNReal.toReal_mono ENNReal.coe_ne_top hle
+            have hI_nonneg :
+                0 ≤ ∫ u in (t k ω).toReal..((m : ℝ≥0) : ℝ), (k.choose 2 : ℝ) / Ne u := by
+              refine intervalIntegral.integral_nonneg ham fun u hu ↦ ?_
+              exact div_nonneg (Nat.cast_nonneg _)
+                (hNe_pos u (ENNReal.toReal_nonneg.trans hu.1)).le
+            rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+            exact Real.exp_le_one_iff.2 (neg_nonpos.2 hI_nonneg)
+          · norm_num
+      have hlim_g : ∀ᵐ ω ∂μ, Filter.Tendsto (fun m : ℕ ↦ g m ω) Filter.atTop (nhds 0) := by
+        filter_upwards [hk_fin] with ω hω
+        set a : ℝ := (t k ω).toReal
+        have ha : 0 ≤ a := ENNReal.toReal_nonneg
+        have hC : (0 : ℝ) < (k.choose 2 : ℝ) := by
+          exact_mod_cast Nat.choose_pos (by omega : 2 ≤ k)
+        have hbase : Filter.Tendsto
+            (fun m : ℕ ↦ Real.exp (-((k.choose 2 : ℝ) *
+              ((∫ u in (0 : ℝ)..(m : ℝ), (Ne u)⁻¹) - ∫ u in (0 : ℝ)..a, (Ne u)⁻¹))))
+            Filter.atTop (nhds 0) := by
+          have h1 : Filter.Tendsto (fun m : ℕ ↦ ∫ u in (0 : ℝ)..(m : ℝ), (Ne u)⁻¹)
+              Filter.atTop Filter.atTop := hdiv.comp tendsto_natCast_atTop_atTop
+          have h2 : Filter.Tendsto
+              (fun m : ℕ ↦ (∫ u in (0 : ℝ)..(m : ℝ), (Ne u)⁻¹) - ∫ u in (0 : ℝ)..a, (Ne u)⁻¹)
+              Filter.atTop Filter.atTop :=
+            Filter.tendsto_atTop_add_const_right _ (-(∫ u in (0 : ℝ)..a, (Ne u)⁻¹)) h1
+          have h3 : Filter.Tendsto
+              (fun m : ℕ ↦ (k.choose 2 : ℝ) *
+                ((∫ u in (0 : ℝ)..(m : ℝ), (Ne u)⁻¹) - ∫ u in (0 : ℝ)..a, (Ne u)⁻¹))
+              Filter.atTop Filter.atTop := Filter.Tendsto.const_mul_atTop hC h2
+          exact Real.tendsto_exp_atBot.comp (Filter.tendsto_neg_atTop_atBot.comp h3)
+        refine hbase.congr' ?_
+        filter_upwards [Filter.eventually_ge_atTop (Nat.ceil a)] with m hm
+        have ham : a ≤ (m : ℝ) := (Nat.le_ceil a).trans (Nat.cast_le.2 hm)
+        have hle : t k ω ≤ ((m : ℝ≥0) : ℝ≥0∞) := by
+          rw [← ENNReal.ofReal_toReal hω, ENNReal.coe_natCast, ← ENNReal.ofReal_natCast]
+          exact ENNReal.ofReal_le_ofReal ham
+        simp only [hgdef, hle, ↓reduceIte, NNReal.coe_natCast]
+        congr 2
+        have hmul : (∫ u in a..(m : ℝ), (k.choose 2 : ℝ) / Ne u) =
+            (k.choose 2 : ℝ) * ∫ u in a..(m : ℝ), (Ne u)⁻¹ := by
+          simp_rw [div_eq_mul_inv]
+          exact intervalIntegral.integral_const_mul _ _
+        have hadj := intervalIntegral.integral_add_adjacent_intervals
+          (hint 0 a le_rfl ha) (hint a (m : ℝ) ha ham)
+        rw [hmul]
+        congr 1
+        linarith
+      have htend : Filter.Tendsto
+          (fun m : ℕ ↦ (μ {ω | ((m : ℝ≥0) : ℝ≥0∞) < t j ω}).toReal) Filter.atTop (nhds 0) := by
+        have h := MeasureTheory.tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ))
+          hmeas_g (integrable_const 1) hbound_g hlim_g
+        simp_rw [hint_gm, integral_zero] at h
+        exact h
+      have htop_le : ∀ m : ℕ,
+          (μ {ω | t j ω = ⊤}).toReal ≤ (μ {ω | ((m : ℝ≥0) : ℝ≥0∞) < t j ω}).toReal := fun m ↦ by
+        refine ENNReal.toReal_mono (measure_ne_top μ _) (measure_mono fun ω hω ↦ ?_)
+        change ((m : ℝ≥0) : ℝ≥0∞) < t j ω
+        rw [show t j ω = ⊤ from hω]
+        exact ENNReal.coe_lt_top
+      have htop_toReal : (μ {ω | t j ω = ⊤}).toReal = 0 :=
+        le_antisymm (ge_of_tendsto htend (Filter.Eventually.of_forall htop_le))
+          ENNReal.toReal_nonneg
+      have htop_zero : μ {ω | t j ω = ⊤} = 0 :=
+        (ENNReal.toReal_eq_zero_iff _).1 htop_toReal |>.resolve_right (measure_ne_top μ _)
+      rw [ae_iff]
+      simpa using htop_zero
+  have hfin_all : ∀ᵐ ω ∂μ, ∀ k ∈ Finset.Icc 1 n, t k ω ≠ ⊤ :=
+    (Filter.eventually_all_finset _).2 fun k hk ↦ by
+      have hk' := Finset.mem_Icc.1 hk
+      exact hfin_ind (n - k) k rfl hk'.1 hk'.2
+  refine ⟨?_, hcoal.2.1, hcoal.2.2⟩
+  filter_upwards [hfin_all, hcoal.1] with ω hfin hlt
+  exact ⟨hfin, fun k hk ↦ hlt k hk (hfin k (Finset.mem_Icc.2
+    ⟨by have := (Finset.mem_Icc.1 hk).1; omega, (Finset.mem_Icc.1 hk).2⟩))⟩
 
 end Domains.Biology.PopulationGenetics.Coalescent.CoalescentThinning

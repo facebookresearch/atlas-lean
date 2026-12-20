@@ -195,4 +195,22 @@ example (x : ℝ≥0) :
   rw [thinningTime_of_le _ _ _ _ le_rfl]
   simp [Nat.choose, mul_comm]
 
+/-- Under `Ne ≡ 1`, `∫_0^x 1 = x → ∞`, so `thinningTime_coalescent_finite` concludes almost sure
+finiteness and strict ordering `0 = t_3 < t_2 < t_1 < ⊤`. -/
+example :
+    ∀ᵐ ω ∂(Measure.infinitePi (law 3)),
+      thinningTime (fun _ ↦ 1) 1 3 (coordE 3) (coordU 3) 3 ω <
+        thinningTime (fun _ ↦ 1) 1 3 (coordE 3) (coordU 3) 2 ω ∧
+      thinningTime (fun _ ↦ 1) 1 3 (coordE 3) (coordU 3) 2 ω <
+        thinningTime (fun _ ↦ 1) 1 3 (coordE 3) (coordU 3) 1 ω ∧
+      thinningTime (fun _ ↦ 1) 1 3 (coordE 3) (coordU 3) 1 ω ≠ ⊤ := by
+  obtain ⟨hEm, hUm, hE, hU, hind⟩ := thinningTime_coalescent_hyps 3
+  have hdiv : Filter.Tendsto (fun x : ℝ ↦ ∫ _ in (0 : ℝ)..x, ((1 : ℝ)⁻¹))
+      Filter.atTop Filter.atTop := by
+    exact Filter.tendsto_id.congr fun x ↦ by simp
+  have h := (thinningTime_coalescent_finite measurable_const (fun _ _ ↦ one_pos)
+    (fun _ _ ↦ by norm_num) hdiv hEm hUm hE hU hind).1
+  filter_upwards [h] with ω ⟨hfin, hlt⟩
+  exact ⟨hlt 3 (by simp), hlt 2 (by simp), hfin 1 (by simp)⟩
+
 end DomainsTest.Biology.PopulationGenetics.Coalescent.CoalescentThinning

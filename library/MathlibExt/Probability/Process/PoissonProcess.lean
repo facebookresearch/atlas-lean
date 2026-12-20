@@ -45,9 +45,9 @@ rate `r`: the `n`-th arrival happens at `S n = T 0 + ⋯ + T (n - 1)` and `N t =
 * `ProbabilityTheory.PoissonProcess.arrivalTime T n`: the `n`-th arrival time `S n`.
 * `ProbabilityTheory.PoissonProcess.count T t`: the number of arrivals in `[0, t]`.
 * `ProbabilityTheory.PoissonProcess.thinning N B`: keep the `i`-th point of `N` iff `B i`.
-* `ProbabilityTheory.PoissonProcess.firstAccepted p s T U`: started at `s`, the first arrival
-  `s + S (j + 1)` kept by thinning with the acceptance probability `p` and the marks `U`, i.e. with
-  `U j ≤ p (s + S (j + 1))`.
+* `ProbabilityTheory.PoissonProcess.firstAccepted p s T U`: infimum in `ℝ≥0∞` of the accepted
+  thinning candidates `s + max(D_j, 0)` with `D_j = T 0 + ⋯ + T j` and
+  `U j ≤ p (s.toReal + D_j)` (the first kept proposal in index order when `T` is nonnegative).
 
 ## Main results
 
@@ -64,11 +64,11 @@ rate `r`: the `n`-th arrival happens at `S n = T 0 + ⋯ + T (n - 1)` and `N t =
   Poisson process of rate `r` into a Poisson process of rate `p r`.
 * `PoissonProcess.setLIntegral_prod_arrivalTime`: the generating functional of the arrival times,
   `E[1{N t = n} ∏_{j = 1}^{n} g (S j)] = e^{-r t} r^n (∫_0^t g)^n / n!` for continuous `g ≥ 0`.
-* `PoissonProcess.measure_lt_firstAccepted` (Lewis–Shedler thinning): with i.i.d. uniform marks
-  on `[0, 1]` independent of the interarrival times and a measurable `p` with values in `[0, 1]`,
-  the first kept point after `s` exceeds `x ≥ s` with probability `exp (-r ∫_s^x p)`.
-* `PoissonProcess.condExp_lt_firstAccepted`: the same conditionally on a σ-algebra that is
-  independent of the interarrival times and marks, from a start measurable for it.
+* `PoissonProcess.measure_lt_firstAccepted`: with i.i.d. `Exp(r)` interarrivals `T`, i.i.d.
+  uniform `[0, 1]` marks `U`, and measurable `p` taking values in `[0, 1]` on `[0, ∞)`, for finite
+  `0 ≤ s ≤ x` the first kept point after `s` exceeds `x` with probability `exp (-r ∫_s^x p)`.
+* `PoissonProcess.condExp_lt_firstAccepted`: the same conditionally on an independent sub-σ-algebra
+  `m`, from an `m`-measurable random start `S : Ω → ℝ≥0∞` and finite `x ≥ 0`.
 
 ## Implementation notes
 
@@ -90,15 +90,11 @@ measurable `p`, on the events that exactly `m` arrivals fall in `(s, x]`.
 * J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), §2.2, ch. 4, §5.1.
 * S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
   (1975), ch. 4.
-* P. A. W. Lewis, G. S. Shedler, *Simulation of nonhomogeneous Poisson processes by thinning*,
-  Naval Research Logistics Quarterly 26 (1979), 403–413,
-  https://doi.org/10.1002/nav.3800260304 (not read; unverified).
-* Y. Ogata, *On Lewis' simulation method for point processes*, IEEE Transactions on Information
-  Theory 27 (1981), 23–31, https://doi.org/10.1109/TIT.1981.1056305 (not read; unverified).
-* J. A. Palacios, V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
-  population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18,
-  https://doi.org/10.1111/biom.12003; arXiv:1112.4138, proof of Proposition 1 in Appendix A:
-  the thinning computation (not read; unverified).
+* J. A. Palacios, V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
+  Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), §2.6 (crediting
+  Lewis and Shedler 1979 and Ogata 1981 for thinning), Algorithm 1, and Appendix A, Proposition 1
+  (published in *Biometrics* 69 (2013), 8–18, https://doi.org/10.1111/biom.12003 (not read;
+  unverified)).
 -/
 
 @[expose] public section
@@ -1868,24 +1864,29 @@ theorem setLIntegral_prod_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr
 
 /-! ### Thinning with a time-dependent acceptance probability
 
-Lewis and Shedler (1979) simulate a Poisson process of intensity `r p (y)`, with `0 ≤ p ≤ 1`, by
-thinning a Poisson process of rate `r`: a point at time `y` is kept with probability `p y`, by
-comparing an independent uniform mark with `p y`. Started at a time `s`, the first kept point is
-the first point after `s` of the thinned process, and it has the survival function
-`exp (-r ∫_s^x p)`. Ogata (1981) used the same construction, with the intensity recomputed at
-each kept point, to simulate point processes given by a conditional intensity.
+As summarized in Palacios and Minin (arXiv:1112.4138v2, §2.6, crediting Lewis and Shedler 1979
+and Ogata 1981), thinning simulates a Poisson process of intensity `r p (y)` (`0 ≤ p ≤ 1`) from a
+homogeneous Poisson process of rate `r` by keeping a proposal at time `y` when an independent
+`Uniform(0, 1)` mark is at most `p y`, and extends to point processes specified by a conditional
+intensity by restarting at each kept point. The definitions and theorems below formalize this
+construction for general measurable `p` and random independent starts.
 -/
 
-/-- **The first point kept by thinning.** Starting at time `s ω`, proposals
-are made at the times `s ω + S (j + 1)`, `j = 0, 1, …`, where `S = arrivalTime T` are the arrival
-times of the interarrival times `T`, and proposal `j` is kept when `U j ω ≤ p (s ω + S (j + 1))`.
-The value is the infimum in `ℝ≥0∞` of the kept proposal times: the earliest of them when the
-interarrival times are nonnegative, and `⊤` when no proposal is kept or `s ω = ⊤`. A negative
-arrival time (a null event for exponential interarrival times) enters the proposal time through
-`ENNReal.ofReal`, as `0`.
+/-- **The first point kept by thinning.** Let `D j = arrivalTime T (j + 1) ω = T 0 ω + ⋯ + T j ω`
+be the `(j + 1)`-th partial sum of `T`. For a finite start `s ω`, `firstAccepted p s T U ω` is the
+infimum in `ℝ≥0∞` over `j : ℕ` of the candidates `s ω + max(D j, 0)` (via `ENNReal.ofReal`) among
+indices `j` satisfying `U j ω ≤ p ((s ω).toReal + D j)`; it equals `⊤` if no index satisfies the
+test or if `s ω = ⊤`.
 
-Source: P. A. W. Lewis and G. S. Shedler, *Simulation of nonhomogeneous Poisson processes by
-thinning*, Naval Research Logistics Quarterly 26 (1979), 403–413 (not read; unverified). -/
+The definition accepts arbitrary real increments `T`, marks `U`, and threshold function `p` without
+requiring nonnegative increments or `0 ≤ p ≤ 1`. When all increments `T i ω` are nonnegative, `D j`
+is nondecreasing and nonnegative, so the infimum is the earliest accepted proposal time in index
+order.
+
+Source: generalized from the thinning step of J. A. Palacios and V. N. Minin, *Gaussian
+Process-Based Bayesian Nonparametric Inference of Population Trajectories from Gene Genealogies*,
+arXiv:1112.4138v2 (2012), §2.6 (crediting Lewis and Shedler 1979 and Ogata 1981) and Algorithm 1;
+the `ℝ≥0∞`-valued infimum for arbitrary real increments is derived here. -/
 noncomputable def firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ :=
   ⨅ j : ℕ, if U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω) then
     s ω + ENNReal.ofReal (arrivalTime T (j + 1) ω) else ⊤
@@ -1920,8 +1921,8 @@ theorem measurable_firstAccepted {p : ℝ → ℝ} {s : Ω → ℝ≥0∞} {T U 
     (measurableSet_le (hU j) (hp.comp (hs.ennreal_toReal.add (hS (j + 1)))))
     (hs.add (ENNReal.measurable_ofReal.comp (hS (j + 1)))) measurable_const
 
-/-- For nonnegative interarrival times and a finite start `s₀ ≤ x`, the first kept point is after
-`x` iff every proposal in `(s₀, x]` is rejected. -/
+/-- For nonnegative interarrival times and a finite start `s₀`, the first kept point is strictly
+after `x` iff every proposal at or before `x` (i.e. with `s₀ + S (j + 1) ≤ x`) is rejected. -/
 private lemma lt_firstAccepted_iff {p : ℝ → ℝ} {s : Ω → ℝ≥0∞} {T U : ℕ → Ω → ℝ} {ω : Ω}
     (hT : ∀ i, 0 ≤ T i ω) {s₀ : ℝ≥0} (hs : s ω = s₀) (x : ℝ≥0) :
     (x : ℝ≥0∞) < firstAccepted p s T U ω ↔
@@ -2027,8 +2028,10 @@ private lemma locallyIntegrable_of_mem_Icc {q : ℝ → ℝ} (hq : Measurable q)
   rw [Real.norm_eq_abs, abs_le]
   exact ⟨by linarith [(hq01 y).1], (hq01 y).2⟩
 
-/-- The thinning event on the canonical space: exactly `m` proposals fall in `(a, a + u]`, at the
-partial sums of the first sequence, and the marks of all of them exceed `q`. -/
+/-- The thinning event on the canonical space: `partialSum z.1 m ≤ u < partialSum z.1 (m + 1)`
+and the first `m` marks satisfy `q (a + partialSum z.1 (j + 1)) < z.2 j` for all `j < m`. When
+all interarrival times are strictly positive, this is the event that exactly `m` proposals fall in
+`(a, a + u]` and all are rejected. -/
 private def thinGap (q : ℝ → ℝ) (a u : ℝ) (m : ℕ) : Set ((ℕ → ℝ) × (ℕ → ℝ)) :=
   {z | partialSum z.1 m ≤ u ∧ u < partialSum z.1 (m + 1) ∧
     ∀ j < m, q (a + partialSum z.1 (j + 1)) < z.2 j}
@@ -2106,16 +2109,16 @@ private lemma tsum_thin (r u I : ℝ) (hr : 0 ≤ r) (hI : 0 ≤ I) :
     ring
 
 /-- **Survival function of the first kept point.** Let `T` be i.i.d. exponential interarrival
-times of rate `r > 0` and `U` i.i.d. uniform marks on `[0, 1]`, all measurable and mutually
-independent, and let `p` be measurable with `0 ≤ p y ≤ 1` for `y ≥ 0`. Thinning the proposals at
-the times `s + S (j + 1)` with the acceptance probability `p`, the first kept point after the start
-`s` exceeds `x ≥ s` with probability `exp (-r ∫_s^x p)`.
+times of rate `r > 0` with partial sums `S (j + 1) = T 0 + ⋯ + T j`, let `U` be i.i.d. uniform
+marks on `[0, 1]`, all measurable and mutually independent, and let `p : ℝ → ℝ` be measurable with
+`0 ≤ p y ≤ 1` for all `y ≥ 0`. For finite `0 ≤ s ≤ x < ∞` (`s x : ℝ≥0`, `s ≤ x`), thinning the
+proposals at `s + S (j + 1)` with acceptance probability `p` gives
+`P {ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} = ENNReal.ofReal (exp (-r ∫_s^x p))`.
 
-Source: P. A. W. Lewis and G. S. Shedler, *Simulation of nonhomogeneous Poisson processes by
-thinning*, Naval Research Logistics Quarterly 26 (1979), 403–413 (not read; unverified);
-J. A. Palacios and V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
-population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18 (arXiv:1112.4138,
-proof of Proposition 1 in Appendix A) (not read; unverified). -/
+Source: generalized from J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian
+Nonparametric Inference of Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2
+(2012), §2.6 (crediting Lewis and Shedler 1979 and Ogata 1981) and Appendix A, Proposition 1; the
+formulation for arbitrary measurable `p` with `0 ≤ p ≤ 1` on `[0, ∞)` is derived here. -/
 theorem measure_lt_firstAccepted {T U : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
     (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hU : ∀ i, pdf.IsUniform (U i) (Icc 0 1) P)
@@ -2272,11 +2275,19 @@ private lemma measure_inter_mk_mem_of_indep {Ω β : Type*} {m mΩ : MeasurableS
         refine lintegral_congr fun ω ↦ ?_
         by_cases hω : ω ∈ A <;> simp [hω]
 
-/-- **Conditional survival function of the first kept point.** Let `T`, `U` and `p` be as in
-`measure_lt_firstAccepted`, and let the start `S` be measurable for a sub-σ-algebra `m` that is
-independent of the interarrival times and marks. Given `m`, the first kept point after `S`
-exceeds `x` with probability `exp (-r ∫_S^x p)` where `S ≤ x`, and with probability `1` where
-`S > x` (including `S = ⊤`), as a conditional expectation of the indicator, almost surely. -/
+/-- **Conditional survival function of the first kept point.** Let `T` be i.i.d. exponential
+interarrival times of rate `r > 0` (with partial sums `D (j + 1) = T 0 + ⋯ + T j`), let `U` be
+i.i.d. uniform marks on `[0, 1]`, all measurable and mutually independent, and let `p : ℝ → ℝ` be
+measurable with `0 ≤ p y ≤ 1` for all `y ≥ 0`. Let the random start `S : Ω → ℝ≥0∞` be measurable
+for a sub-σ-algebra `m ≤ mΩ` independent of `(T, U)`. Then for every finite `x ≥ 0` (`x : ℝ≥0`),
+almost surely the conditional probability `P⟦{ω | (x : ℝ≥0∞) < firstAccepted p S T U ω} | m⟧`
+equals `exp (-r ∫_{(S ω).toReal}^x p)` where `S ω ≤ x`, and `1` where `x < S ω` (including
+`S ω = ⊤`).
+
+Source: derived here as the conditional-expectation form of `measure_lt_firstAccepted`, extending
+J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
+Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), Appendix A, Proposition 1
+to an arbitrary independent sub-σ-algebra `m` and `ℝ≥0∞`-valued start `S`. -/
 theorem condExp_lt_firstAccepted {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {T U : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
