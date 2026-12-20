@@ -18,16 +18,17 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset
 
-/-- **A fixed number of sign edits gives an exact discrete spectrum of variances.**
-Start with $a$ positive labels on $N>0$ equally likely points and flip exactly $k$ labels.
-The possible new counts are $s=a-j+(k-j)$ with $j\le a$, $j\le k$, and $k-j\le N-a$.
-Each occurs, and the possible variances are precisely $4s(N-s)/N^2$ at those counts.
-For an empty edit the formula is four times the product of the distances to the constant signs.
+/-- **A fixed number of sign edits gives an exact discrete set of variances.**
+On $N>0$ equally likely points, the sign table equal to $1$ on a set $P$ and $-1$ elsewhere has
+variance $4|P|(N-|P|)/N^2$. Start from the table of a set $A$ with $a$ elements and flip exactly
+$k$ labels. The variances that can result are exactly the values $4s(N-s)/N^2$ at
+$s=a-j+(k-j)$, where $j$ ranges over the natural numbers with $j\le a$, $j\le k$ and
+$k-j\le N-a$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.16, p. 37, asks for the variance in terms of the two
 distances to constant sign functions. The exact set of variances at a fixed edit count for a
-uniform finite sign table and its attainable positive-count parametrization are proved here. -/
+uniform finite sign table is proved here. -/
 theorem hamming_edit_variance_spectrum {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     (A : Finset I) (k : ℕ) :
     let N := Fintype.card I
