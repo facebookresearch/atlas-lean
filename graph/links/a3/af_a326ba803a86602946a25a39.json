@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/immediate-predecessor-3.md"}], "id": "af_a326ba803a86602946a25a39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OutTreeTimeLagLateness.ImmediatePredecessor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dual-certificates-for-ac-optimal-power-flow/two-bus-cert-example.md"}], "id": "af_a22f9d9c8de3ec9560d13201", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACVoltageCertificate.twoBusCertExample"}}]}

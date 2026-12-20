@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/per-unit-system-for-three-phase-quantities/voltage-per-unit.md"}], "id": "af_bde0c9665d759aefc635aeb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PerUnitBases.voltagePerUnit"}}]}

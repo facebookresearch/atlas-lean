@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/satisfies-at-of-ltl.md"}], "id": "af_4b629a4bcae7c2c96d005fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ATLStrategyContexts.PathFormula.satisfiesAt_ofLTL"}}]}

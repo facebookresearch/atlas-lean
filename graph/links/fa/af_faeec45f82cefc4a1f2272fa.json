@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/moving-step.md"}], "id": "af_faeec45f82cefc4a1f2272fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.movingStep"}}]}

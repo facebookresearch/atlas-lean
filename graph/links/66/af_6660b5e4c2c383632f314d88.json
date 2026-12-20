@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/order-word-lt.md"}], "id": "af_6660b5e4c2c383632f314d88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.orderWordLt"}}]}

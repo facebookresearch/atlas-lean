@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/message-sequence-chart-graphs/communicates.md"}], "id": "af_f9ec8baf0c565e4e8d7a904e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MessageSequenceCharts.Graph.Communicates"}}]}

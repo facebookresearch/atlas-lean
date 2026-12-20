@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/holds.md"}], "id": "af_5662d7a80bed20209796249d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCTL.Constraint.holds"}}]}

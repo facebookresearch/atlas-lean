@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/x-mul-x-eq-zero-of-incomparable.md"}], "id": "af_6553aab1d765c2b454e712ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.Chow.x_mul_x_eq_zero_of_incomparable"}}]}

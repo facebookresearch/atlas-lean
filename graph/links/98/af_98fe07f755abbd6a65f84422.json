@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/deletion-iter-succ-sum-eq.md"}], "id": "af_98fe07f755abbd6a65f84422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteRationalizability.deletionIter_succ_sum_eq"}}]}

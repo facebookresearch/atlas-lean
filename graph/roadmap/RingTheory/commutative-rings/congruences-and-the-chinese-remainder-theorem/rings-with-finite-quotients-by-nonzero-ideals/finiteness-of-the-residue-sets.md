@@ -1,6 +1,6 @@
 # Finiteness of the residue sets
 
-A commutative ring $R$ has finite quotients if $R/I$ is a finite set for each nonzero ideal $I$ of $R$. No condition is imposed on the quotient by the zero ideal.
+A commutative ring $R$ has finite quotients if and only if $R/I$ is a finite set for each nonzero ideal $I$ of $R$. No condition is imposed on the quotient by the zero ideal.
 
 ## Sources
 

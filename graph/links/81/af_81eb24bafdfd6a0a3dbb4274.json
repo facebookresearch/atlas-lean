@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/functor-presentability/multicospan-arrow-equiv-fst.md"}], "id": "af_81eb24bafdfd6a0a3dbb4274", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.FunctorPresentability.multicospanArrowEquiv_fst"}}]}

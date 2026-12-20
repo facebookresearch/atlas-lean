@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/acyclic-orientations/reverse-arc.md"}], "id": "af_10c7033615e27d2f6507ca63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ReversibleAcyclicOrientationGirthErdosProblem1006Wanted.reverseArc"}}]}

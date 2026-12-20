@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/continuous-riesz-measure-real-univ.md"}], "id": "af_4acacc742bc08175d0ad9112", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.continuousRieszMeasure_real_univ"}}]}

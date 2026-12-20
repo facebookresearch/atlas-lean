@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/coaugmented-functors-and-replacements/factorization-through-a-natural-unit/factor-comp.md"}], "id": "af_9dea8b0fae2e71523daa2d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PointedEndofunctor.factor_comp"}}]}

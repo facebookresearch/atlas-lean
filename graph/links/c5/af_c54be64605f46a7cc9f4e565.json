@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/is-nilpotent.md"}], "id": "af_c54be64605f46a7cc9f4e565", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.CellularAutomaton.IsNilpotent"}}]}

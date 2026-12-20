@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/is-mgu-unify.md"}], "id": "af_82ea60aed8a7276e23c9b4d9", "object": [{"location": {"declaration": "Cslib.Unification.isMGU_unify"}}]}

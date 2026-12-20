@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/infinite-sites-sampling-formula/seg-sites-prob-two.md"}], "id": "af_fb9fc8d72cdfd2eeb17b6e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.segSitesProb_two"}}]}

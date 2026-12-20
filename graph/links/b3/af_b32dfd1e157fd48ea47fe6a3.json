@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/sqrt-smul-sub-bounded-prod-mk.md"}], "id": "af_b32dfd1e157fd48ea47fe6a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.sqrt_smul_sub_bounded_prodMk"}}]}
