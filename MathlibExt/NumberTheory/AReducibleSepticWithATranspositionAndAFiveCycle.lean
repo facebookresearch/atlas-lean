@@ -147,10 +147,15 @@ private lemma cycleProfile (σ : Perm (Fin 7)) (a : 2 ∣ orderOf σ) (b : 5 ∣
 
 open Classical in
 /-- **A reducible rational septic has a transposition and a five-cycle but not the full group.**
-The polynomial $X^7-7X+10=(X^2-X+2)(X^5+X^4-X^3-3X^2-X+5)$ has two irreducible factors over $\mathbb
-Q$, so its roots form two orbits; modulo $3$ it factors into distinct irreducibles of degrees $2$
-and $5$. A single element acts with cycle type $(2,5)$, so its square and fifth power witness the
-two cycles without giving transitivity.
+Let $P=X^7-7X+10$ over $\mathbb Q$ and let $L$ be its splitting field. Then
+$P=(X^2-X+2)(X^5+X^4-X^3-3X^2-X+5)$ with both factors irreducible over $\mathbb Q$; the
+quadratic factor has $2$ roots in $L$ and the quintic factor has $5$. For every root $x$ of $P$ in
+$L$, the set of images of $x$ under the $\mathbb Q$-automorphisms of $L$ is the root set of the
+factor that vanishes at $x$, so the two orbits are the quadratic and quintic root sets, of sizes
+$2$ and $5$. For some numbering of the seven roots, some element of the Galois group of $P$ acts
+on them with cycle type $(2,5)$; its square has cycle type $(5)$ and its fifth power has cycle
+type $(2)$. The action of the Galois group of $P$ on its seven roots is not onto the group of all
+permutations of the roots.
 
 Source: K. Conrad, [*Recognizing Galois groups Sₙ and Aₙ*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisSnAn.pdf),
 Example 2.5, p. 3; [*Galois groups over ℚ and factorizations mod p*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/galois-Q-factor-mod-p.pdf),
@@ -166,6 +171,7 @@ public theorem a_reducible_septic_with_a_transposition_and_a_five_cycle :
       τ.cycleType={2,5} ∧ (τ^2).cycleType={5} ∧ (τ^5).cycleType={2}) ∧
       ¬Function.Surjective (Gal.galActionHom P L) := by
   classical
+  -- Modulo `3`, `P` factors into distinct irreducibles of degrees `2` and `5`.
   let P : ℚ[X] := X^7-7*X+10; let Q := q (X:ℚ[X]); let G := g (X:ℚ[X]); let L := P.SplittingField
   let _ : Fact ((P.map (algebraMap ℚ L)).Splits) := ⟨SplittingField.splits P⟩
   let dg := (show G.natDegree=5 by dsimp [G,g]; compute_degree!)
