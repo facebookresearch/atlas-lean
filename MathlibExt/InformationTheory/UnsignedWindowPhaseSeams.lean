@@ -54,7 +54,7 @@ private theorem orient (a b x y : ℤ) (sx : x = 1 ∨ x = -1) (sy : y = 1 ∨ y
   rcases sx with rfl|rfl <;> rcases sy with rfl|rfl <;> nlinarith only [full,short]
 
 /-- **Adjacent unsigned scans allow only stride-periodic sign changes at balanced seams.**
-Consider two tapes taking only the values $-1,1$, with an even width $k=2m≥4$ and the
+Consider two tapes taking only the values $-1,1$, with an even width $k=2m$ and the
 next odd width $k+1$. Let $e_i=x_i y_i$ say whether the rival reverses the sign at
 site $i$. All the separately unsigned readings agree exactly when three conditions
 hold: $e$ repeats after $k$ sites; it can change between $i$ and $i+1$ only if the
@@ -62,12 +62,11 @@ shorter window beginning at $i+1$ is balanced; and the very first short window o
 the rival equals the original signed total times $e_0$. Checking the seam restriction
 alone does not impose that initial weighted balance. The unknown signs are unrelated
 to any common rotation or assumed periodicity of the tapes themselves.
-The proof does not need the four-site minimum; it excludes the width-two adjacent-pair test.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan discusses agreement between binary strings. The full
 compatibility criterion for two unsigned window widths is proved here. -/
-theorem seams (m : ℕ) (_width : 2 ≤ m) (x y : ℕ → ℤ)
+theorem seams (m : ℕ) (x y : ℕ → ℤ)
     (sx : ∀ i, x i = 1 ∨ x i = -1) (sy : ∀ i, y i = 1 ∨ y i = -1) :
     let k := 2*m; let e := fun i ↦ x i*y i
     (∀ i, |scan x i k|=|scan y i k| ∧ |scan x i (k+1)|=|scan y i (k+1)|) ↔
