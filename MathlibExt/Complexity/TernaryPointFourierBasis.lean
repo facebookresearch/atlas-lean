@@ -17,7 +17,7 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset Matrix Real
 
-/-- **Three orthonormal contrasts reconstruct every point cell of the uniform ternary square.**
+/-- **Three orthonormal basis functions rebuild every point cell of the uniform ternary square.**
 Use the constant one, the contrast $(\sqrt2,-\sqrt2/2,-\sqrt2/2)$ and the contrast
 $(0,\sqrt6/2,-\sqrt6/2)$ on three equally likely symbols. Their uniform Gram matrix is the
 identity, and the three coefficients reconstruct every one-symbol score. In two independent
