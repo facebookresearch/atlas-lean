@@ -19,7 +19,7 @@ Assume first that every agent has positive value, fix $i$, and for each $j \ne i
 
 ## Proof depends on
 
-- [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
+- [Exchange le](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/exchange-le.md)
 - [Maximum Nash welfare implies EF1](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/is-ef1-of-is-max-nash-welfare.md)
 
 ## Sources

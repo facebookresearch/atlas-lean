@@ -21,21 +21,21 @@ For the companion sequence $a_n = \sum_{k=0}^{n} \binom{n}{k}^2 \binom{n+k}{k}^2
 ## Depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/irrationality-exponent/irrationality-exponent.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/irrationality-exponent/irrationality-exponent.md)
 - [Exact Poincaré–Perron growth of Apéry's $\zeta(3)$ sequences](apery-zeta-three-asymptotic-growth.md)
-- [A integral](../../../../not-yet-classified/integrality/a-integral.md)
-- [B integral](../../../../not-yet-classified/integrality/b-integral.md)
+- [A integral](../../../../diophantine-approximation/transcendence-irrationality/integrality/a-integral.md)
+- [B integral](../../../../diophantine-approximation/transcendence-irrationality/integrality/b-integral.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
 - [Irrationality measure from exponential integer linear forms](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/irrationality-measure-from-exponential-forms.md)
 
 ## Proof route
 
-Set $q_n = 2 d_n^3 b_n \in \mathbb{Z}$ and $p_n = 2 d_n^3 a_n \in \mathbb{Z}$ (using the denominator bounds [A integral](../../../../not-yet-classified/integrality/a-integral.md) and [B integral](../../../../not-yet-classified/integrality/b-integral.md), noting that the symbols `a` and `b` denote $b_n$ and $a_n$ there). By the prime-number-theorem asymptotic $d_n^{1/n} \to e$ and the exact Poincaré–Perron growth limits $b_n^{1/n} \to (1 + \sqrt{2})^4$ and $(b_n \zeta(3) - a_n)^{1/n} \to (\sqrt{2} - 1)^4$, one obtains $\frac{1}{n} \log q_n \to 4 \log(1 + \sqrt{2}) + 3 = \sigma$ and $\frac{1}{n} \log |q_n \zeta(3) - p_n| \to -(4 \log(1 + \sqrt{2}) - 3) = -\tau < 0$. Applying the exponential irrationality-measure criterion yields $\mu(\zeta(3)) \le 1 + \sigma / \tau = 1 + \frac{4 \log(1 + \sqrt{2}) + 3}{4 \log(1 + \sqrt{2}) - 3}$.
+Set $q_n = 2 d_n^3 b_n \in \mathbb{Z}$ and $p_n = 2 d_n^3 a_n \in \mathbb{Z}$ (using the denominator bounds [A integral](../../../../diophantine-approximation/transcendence-irrationality/integrality/a-integral.md) and [B integral](../../../../diophantine-approximation/transcendence-irrationality/integrality/b-integral.md), noting that the symbols `a` and `b` denote $b_n$ and $a_n$ there). By the prime-number-theorem asymptotic $d_n^{1/n} \to e$ and the exact Poincaré–Perron growth limits $b_n^{1/n} \to (1 + \sqrt{2})^4$ and $(b_n \zeta(3) - a_n)^{1/n} \to (\sqrt{2} - 1)^4$, one obtains $\frac{1}{n} \log q_n \to 4 \log(1 + \sqrt{2}) + 3 = \sigma$ and $\frac{1}{n} \log |q_n \zeta(3) - p_n| \to -(4 \log(1 + \sqrt{2}) - 3) = -\tau < 0$. Applying the exponential irrationality-measure criterion yields $\mu(\zeta(3)) \le 1 + \sigma / \tau = 1 + \frac{4 \log(1 + \sqrt{2}) + 3}{4 \log(1 + \sqrt{2}) - 3}$.
 
 ## Sources
 
