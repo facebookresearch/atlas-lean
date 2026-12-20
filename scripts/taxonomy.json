@@ -895,9 +895,7 @@
    "title": "Order Theory",
    "description": "Order theory studies comparison relations, lattices, intervals, monotonicity, and order-complete constructions.",
    "fields": [
-    {"slug": "ordered-sets", "title": "Ordered sets", "description": "Partial, strict and total orders, dense linear orders, monotone maps and sequences, and representations of finite posets.", "msc": ["06A05", "06A06", "06A07", "06A11"], "subfields": [
-     {"slug": "order-categories", "title": "Order homomorphisms and categories of orders", "description": "Monotone maps bundled as order homomorphisms, embeddings and isomorphisms, bounded and lexicographic variants, order-continuous maps, and the categories of preorders, partial orders and linear orders."}
-    ]},
+    {"slug": "ordered-sets", "title": "Ordered sets", "description": "Partial, strict and total orders, dense linear orders, monotone maps and sequences, and representations of finite posets.", "msc": ["06A05", "06A06", "06A07", "06A11"], "subfields": []},
     {"slug": "well-founded-orders", "title": "Well-founded orders and order types", "description": "Well-founded relations and well-orders, well-founded and partially well-ordered sets, well-quasi-orders, initial and principal segments, order types and their arithmetic, and transfinite constructions along well-orders. Ordinals and cardinals are under Set Theory.", "msc": ["06A05", "06A06", "03E10"], "subfields": []},
     {"slug": "intervals-and-graded-orders", "title": "Intervals, covers and graded orders", "description": "Intervals and order-connected sets, locally finite orders, the covering relation, successor and predecessor orders, chains and relation series, graded orders, and the height and Krull dimension of partially ordered sets.", "msc": ["06A06", "06A07", "06A11"], "subfields": []},
     {"slug": "lattices-boolean-algebras", "title": "Lattices and Boolean algebras", "description": "Lattices and Boolean algebras, their representation theorems, and Boolean functions viewed as maps between Boolean lattices.", "msc": ["06B05", "06E05", "06E15", "06E30"], "subfields": []},
