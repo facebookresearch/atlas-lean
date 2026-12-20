@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/tilings-of-grids-cylinders-and-tori-up-to-symmet/fixed-tiling-count-of-involution.md"}], "id": "af_0d6d1825a2e160463ab2ca5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fixedTilingCount_of_involution"}}]}

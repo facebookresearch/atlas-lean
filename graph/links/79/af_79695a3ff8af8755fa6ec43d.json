@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/weiss-zone-law.md"}], "id": "af_79695a3ff8af8755fa6ec43d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.weissZoneLaw"}}]}

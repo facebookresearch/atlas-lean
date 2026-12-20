@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/first-order-sol-half-life.md"}], "id": "af_84bb2d31ab7b224f4280b0c7", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["EarthScience.decay_halfLife_value"]}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.firstOrderSol_halfLife"}}]}

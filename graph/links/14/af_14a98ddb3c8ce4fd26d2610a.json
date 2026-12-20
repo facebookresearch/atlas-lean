@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-random-phylogenies/ford-s-alpha-model/ford-tau-sq.md"}], "id": "af_14a98ddb3c8ce4fd26d2610a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FordAlphaModel.fordTauSq"}}]}

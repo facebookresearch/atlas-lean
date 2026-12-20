@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/is-lm-model/islm-monetary-expansion.md"}], "id": "af_2139d128eac088a8973c9373", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ISLM.islm_monetary_expansion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-tensor-models/inverse-edge-source.md"}], "id": "af_6805c009b25865306945e4ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotiveTensorModels.inverseEdgeSource"}}]}

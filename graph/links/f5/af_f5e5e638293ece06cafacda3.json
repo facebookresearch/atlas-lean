@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/kotzig-bridge/bridge-check.md"}], "id": "af_f5e5e638293ece06cafacda3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Kotzig.bridgeCheck"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-sum-smul-neg-binomial.md"}], "id": "af_e39250ffdd26fc3a3f26e690", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.binomialThinning_sum_smul_negBinomialMeasure"}}]}

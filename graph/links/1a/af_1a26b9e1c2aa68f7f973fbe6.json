@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/kinetic-proofreading/two-stage-steady.md"}], "id": "af_1a26b9e1c2aa68f7f973fbe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.KineticProofreadingWanted.TwoStageSteady"}}]}
