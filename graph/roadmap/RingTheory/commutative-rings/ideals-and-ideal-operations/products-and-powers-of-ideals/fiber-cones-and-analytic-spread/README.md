@@ -13,6 +13,7 @@ The fiber cone collects the spaces $I^d/\mathfrak m I^d$ of an ideal in a Noethe
 ## Minimal reductions
 
 - [Minimal reductions and basic ideals](minimal-reduction.md)
+- [A Jacobson radical criterion for changing a reduction](reduction-modulo-a-subideal.md)
 - [Generators of a minimal reduction extend to intermediate ideals](generators-of-a-minimal-reduction.md)
 - [Every reduction contains a minimal reduction in a Noetherian local ring](existence.md)
 - [What happens when a reduction attains the generator bound](attaining-the-bound.md)

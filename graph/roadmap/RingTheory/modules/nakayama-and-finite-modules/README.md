@@ -20,6 +20,7 @@ separate condition, that the relations too have a finite generating set.
 ## Nakayama and local generators
 
 - [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
+- [Nakayama's lemma for containment of submodules](nakayama-for-containment.md)
 - [Nakayama's lemma for maps onto a finite module](../../local-rings/nakayama-surjectivity-criterion.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Local Nakayama: vanishing over the residue field](local-nakayama.md)
