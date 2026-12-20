@@ -19,8 +19,9 @@ import Mathlib.Tactic
 namespace TourLabels
 
 /-- **Choose a starting position and direction in an indexed cyclic tour.**
-A false direction traverses the original order and a true direction traverses it backwards.
-The index space is cyclic, so the edge connecting the last entry to the first is included.
+For any $n$, a sequence $w$ indexed by `ZMod n` and a key $(a, d)$, the listing sends $i$ to
+$w(a+i)$ when the direction $d$ is false and to $w(a-i)$ when $d$ is true. When $n>0$ the
+index space is cyclic, so the indices wrap around from the last entry to the first.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.3, Example 6.3.2 and the verification paragraph, pp. 204–205,
