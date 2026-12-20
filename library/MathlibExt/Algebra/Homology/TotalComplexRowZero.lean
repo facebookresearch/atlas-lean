@@ -49,7 +49,7 @@ theorem totalAugmentationDownInt_unique
   change p + q = n at hpq
   by_cases hq : q = 0
   · subst q
-    obtain rfl : n = p := by omega
+    obtain rfl : p = n := by omega
     simpa only [totalAugmentationDownInt] using
       (h0 p).trans (ι_totalAugmentationComponentDownInt_zero B K a p).symm
   · obtain rfl : n = p + q := hpq.symm
@@ -70,29 +70,33 @@ theorem totalAugmentationDownInt_comp
         exact congrArg (fun g : B.flip.X 1 ⟶ L => g.f p)
           (show B.flip.d 1 0 ≫ (a ≫ f) = 0 by
             rw [← Category.assoc, ha, zero_comp])) := by
-  apply totalAugmentationDownInt_unique B L (a ≫ f)
-    (by rw [← Category.assoc, ha, zero_comp])
-  · intro p
-    change B.ιTotal (ComplexShape.down ℤ) p 0 p (by simp) ≫
-      (B.totalAugmentationComponentDownInt K a p ≫ f.f p) = a.f p ≫ f.f p
-    rw [← Category.assoc, ι_totalAugmentationComponentDownInt_zero]
-  · intro p q hq
-    change B.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl ≫
-      (B.totalAugmentationComponentDownInt K a (p + q) ≫ f.f (p + q)) = 0
-    rw [← Category.assoc, ι_totalAugmentationComponentDownInt_ne_zero
-      B K a p q (p + q) rfl hq, zero_comp]
+  have h := HomologicalComplex₂.totalAugmentationDownInt_naturality
+    (K := B) (A := K) (α := a) (L := B) (B := L) (a ≫ f)
+    (by
+      intro p
+      exact congrArg (fun g : B.flip.X 1 ⟶ K => g.f p) ha)
+    (by
+      intro p
+      exact congrArg (fun g : B.flip.X 1 ⟶ L => g.f p)
+        (show B.flip.d 1 0 ≫ (a ≫ f) = 0 by
+          rw [← Category.assoc, ha, zero_comp]))
+    (𝟙 B) f (by
+      dsimp only [HomologicalComplex₂.flipFunctor]
+      change (𝟙 (B.flip.X 0)) ≫ (a ≫ f) = a ≫ f
+      exact Category.id_comp _)
+  simpa only [HomologicalComplex₂.total.map_id, Category.id_comp] using h.symm
 
 /-- The zero row map has zero integer total augmentation. -/
 theorem totalAugmentationDownInt_zero
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (K : ChainComplex C ℤ) [B.HasTotal (ComplexShape.down ℤ)] :
-    B.totalAugmentationDownInt K 0 (by intro p; simp) = 0 := by
+    B.totalAugmentationDownInt K 0 (by intro p; exact Limits.comp_zero) = 0 := by
   symm
-  apply totalAugmentationDownInt_unique B K 0 (by simp) 0
+  apply totalAugmentationDownInt_unique B K 0 (by exact Limits.comp_zero) 0
   · intro p
-    simp
+    simp <;> rfl
   · intro p q hq
-    simp
+    simp <;> rfl
 
 /-- Adding the row maps adds their integer total augmentations. -/
 theorem totalAugmentationDownInt_add
@@ -119,7 +123,7 @@ theorem totalAugmentationDownInt_add
       (B.totalAugmentationComponentDownInt K a p +
         B.totalAugmentationComponentDownInt K b p) = a.f p + b.f p
     rw [Preadditive.comp_add, ι_totalAugmentationComponentDownInt_zero,
-      ι_totalAugmentationComponentDownInt_zero]
+      ι_totalAugmentationComponentDownInt_zero] <;> rfl
   · intro p q hq
     change B.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl ≫
       (B.totalAugmentationComponentDownInt K a (p + q) +

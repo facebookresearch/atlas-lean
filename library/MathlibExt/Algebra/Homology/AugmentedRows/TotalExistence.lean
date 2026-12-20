@@ -71,6 +71,7 @@ def diagonalInj :
                 (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ)
                   (n - 1) (by
                     change p + ((m + 1 : ℕ) : ℤ) = n at hpq
+                    show p + (m : ℤ) = n - 1
                     omega) ≫ biprod.inl
 
 /-- The cofan with the biproduct of the unaugmented diagonal and augmentation target as apex. -/
@@ -115,12 +116,40 @@ theorem diagonalInj_desc (s : Cofan (diagonalFamily P A ε hε n)) (d : Diagonal
       | zero =>
           have hpn : p = n := by change p + 0 = n at hpq; omega
           subst p
-          simp only [diagonalInj, diagonalDesc, targetDesc, Category.assoc,
-            eqToHom_refl, Category.id_comp, biprod.inr_desc, Iso.hom_inv_id_assoc]
+          have hInj :
+              diagonalInj P A ε hε n ⟨⟨n, Int.ofNat 0⟩, hpq⟩ =
+                (augmentedZeroIso P A ε hε n).hom ≫ biprod.inr := by
+            have hraw :
+                diagonalInj P A ε hε n ⟨⟨n, Int.ofNat 0⟩, hpq⟩ =
+                  (augmentedZeroIso P A ε hε n).hom ≫ 𝟙 (A.X n) ≫ biprod.inr := by
+              rfl
+            simpa only [Category.id_comp] using hraw
+          rw [hInj]
+          simp only [diagonalDesc, targetDesc, Category.assoc, biprod.inr_desc,
+            Iso.hom_inv_id_assoc, Int.ofNat_eq_natCast, Int.ofNat_zero]
       | succ m =>
-          simp only [diagonalInj, diagonalDesc, Category.assoc, biprod.inl_desc,
-            originalDesc, HomologicalComplex₂.ι_totalDesc, originalLeg,
-            Iso.hom_inv_id_assoc]
+          have hp : p + (m : ℤ) = n - 1 := by
+            change p + ((m + 1 : ℕ) : ℤ) = n at hpq
+            omega
+          have hInj :
+              diagonalInj P A ε hε n ⟨⟨p, Int.ofNat (m + 1)⟩, hpq⟩ =
+                (augmentedOriginalIso P A ε hε p m).hom ≫
+                  (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ) (n - 1) hp ≫
+                    biprod.inl := by
+            rfl
+          have hLeg : originalLeg P A ε hε n s p (m : ℤ) hp =
+              (augmentedOriginalIso P A ε hε p m).inv ≫
+                s.inj ⟨⟨p, Int.ofNat (m + 1)⟩, hpq⟩ := by
+            have hraw : originalLeg P A ε hε n s p (Int.ofNat m) hp =
+                (augmentedOriginalIso P A ε hε p m).inv ≫
+                  s.inj ⟨⟨p, ((m + 1 : ℕ) : ℤ)⟩, hpq⟩ := by
+              rfl
+            simpa only [Int.ofNat_eq_natCast] using hraw
+          rw [hInj]
+          simp only [diagonalDesc, Category.assoc, biprod.inl_desc,
+            originalDesc, HomologicalComplex₂.ι_totalDesc]
+          rw [hLeg]
+          simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
 /-- No other morphism from the diagonal biproduct has all the prescribed component values. -/
 theorem diagonalDesc_unique (s : Cofan (diagonalFamily P A ε hε n))
@@ -135,18 +164,35 @@ theorem diagonalDesc_unique (s : Cofan (diagonalFamily P A ε hε n))
     | negSucc m =>
         exact (originalPoint_negative P p (Int.negSucc m) (by omega)).eq_of_src _ _
     | ofNat m =>
-        let d : Diagonal n := ⟨⟨p, ((m + 1 : ℕ) : ℤ)⟩, by
+        have hp : p + (m : ℤ) = n - 1 := by
           change p + (m : ℤ) = n - 1 at hpq
-          omega⟩
+          exact hpq
+        let d : Diagonal n := ⟨⟨p, ((m + 1 : ℕ) : ℤ)⟩, by omega⟩
+        have hInj : diagonalInj P A ε hε n d =
+            (augmentedOriginalIso P A ε hε p m).hom ≫
+              (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ) (n - 1) hpq ≫
+                biprod.inl := by
+          dsimp only [d]
+          simp (config := { autoUnfold := true }) only
+            [diagonalInj, Nat.casesAuxOn, Nat.casesOn, Int.casesOn,
+            ← Int.ofNat_eq_natCast, ← Nat.succ_eq_add_one, eqToHom_refl,
+            Category.id_comp, Category.comp_id]
         have h := (hf d).trans (diagonalInj_desc P A ε hε n s d).symm
-        have h' := congrArg
-          (fun g => (augmentedOriginalIso P A ε hε p m).inv ≫ g) h
-        simpa only [d, diagonalInj, Category.assoc, Iso.inv_hom_id_assoc] using h'
-  · let d : Diagonal n := ⟨⟨n, 0⟩, by simp⟩
+        rw [hInj] at h
+        simp only [Category.assoc] at h
+        simpa only [Int.ofNat_eq_natCast] using
+          (cancel_epi (augmentedOriginalIso P A ε hε p m).hom).1 h
+  · let d : Diagonal n := ⟨⟨n, Int.ofNat 0⟩, by simp⟩
+    have hInj : diagonalInj P A ε hε n d =
+        (augmentedZeroIso P A ε hε n).hom ≫ biprod.inr := by
+      have hraw : diagonalInj P A ε hε n d =
+          (augmentedZeroIso P A ε hε n).hom ≫ 𝟙 (A.X n) ≫ biprod.inr := by
+        rfl
+      simpa only [Category.id_comp] using hraw
     have h := (hf d).trans (diagonalInj_desc P A ε hε n s d).symm
-    have h' := congrArg (fun g => (augmentedZeroIso P A ε hε n).inv ≫ g) h
-    simpa only [d, diagonalInj, Category.assoc, eqToHom_refl, Category.id_comp,
-      Iso.inv_hom_id_assoc] using h'
+    rw [hInj] at h
+    simp only [Category.assoc] at h
+    exact (cancel_epi (augmentedZeroIso P A ε hε n).hom).1 h
 
 /-- The diagonal biproduct satisfies the complete coproduct universal property. -/
 def diagonalIsColimit : IsColimit (diagonalCofan P A ε hε n) :=

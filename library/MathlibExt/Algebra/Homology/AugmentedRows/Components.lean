@@ -52,6 +52,7 @@ def originalInclusion (n : ℤ) :
             (augmentedBicomplex P A ε hε).ιTotal (ComplexShape.down ℤ) p
               ((m + 1 : ℕ) : ℤ) n (by
                 change p + (m : ℤ) = n - 1 at hpq
+                change p + ((m + 1 : ℕ) : ℤ) = n
                 omega))
 
 /-- The signed map sends augmented target and positive rows to the two cofiber summands. -/
@@ -75,6 +76,7 @@ def toCofiber (n : ℤ) :
                   (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ)
                     (n - 1) (by
                       change p + ((m + 1 : ℕ) : ℤ) = n at hpq
+                      change p + (m : ℤ) = n - 1
                       omega) ≫
                     HomologicalComplex.homotopyCofiber.inlX
                       (totalAugmentation P A ε hε) (n - 1) n
@@ -97,7 +99,7 @@ theorem originalInclusion_ι (p : ℤ) (m : ℕ) (n : ℤ)
         originalInclusion P A ε hε n =
       (augmentedOriginalIso P A ε hε p m).inv ≫
         (augmentedBicomplex P A ε hε).ιTotal (ComplexShape.down ℤ) p
-          ((m + 1 : ℕ) : ℤ) n (by omega) := by
+          ((m + 1 : ℕ) : ℤ) n (by change p + ((m + 1 : ℕ) : ℤ) = n; omega) := by
   simp only [originalInclusion, HomologicalComplex₂.ι_totalDesc]
 
 /-- The zeroth augmented component maps to the second cofiber summand. -/
@@ -119,7 +121,7 @@ theorem toCofiber_ι_succ (p : ℤ) (m : ℕ) (n : ℤ)
       (n - 1).negOnePow •
         ((augmentedOriginalIso P A ε hε p m).hom ≫
           (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ)
-            (n - 1) (by omega) ≫
+            (n - 1) (by change p + (m : ℤ) = n - 1; omega) ≫
             HomologicalComplex.homotopyCofiber.inlX (totalAugmentation P A ε hε)
               (n - 1) n (by change (n - 1) + 1 = n; omega)) := by
   simp only [toCofiber, HomologicalComplex₂.ι_totalDesc]

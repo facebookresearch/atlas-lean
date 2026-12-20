@@ -101,8 +101,10 @@ theorem extendRestrictionRowsIso_hom_f_negative (q : ℤ) (hq : q < 0) :
   ((integerRowsRestriction B).isZero_extend_X ComplexShape.embeddingDownNatToInt q
     (by intro m; change (m : ℤ) ≠ q; omega)).eq_of_src _ _
 
-/-- An existing integer total supplies the total of the recovered natural-number rows. -/
-instance restrictedOriginalHasTotal [B.HasTotal (ComplexShape.down ℤ)] :
+/-- An integer total with zero negative rows supplies the total of the recovered rows. -/
+theorem restrictedOriginalHasTotal
+    (hB : ∀ (p q : ℤ), q < 0 → IsZero ((B.X p).X q))
+    [B.HasTotal (ComplexShape.down ℤ)] :
     (originalBicomplex (integerRowsRestriction B)).HasTotal (ComplexShape.down ℤ) := by
   exact GradedObject.hasMap_of_iso
     (((HomologicalComplex₂.toGradedObjectFunctor C (ComplexShape.down ℤ)
