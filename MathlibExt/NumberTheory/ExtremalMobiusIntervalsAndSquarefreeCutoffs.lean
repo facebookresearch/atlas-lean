@@ -16,10 +16,18 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace ClarkMertens
 open ArithmeticFunction Finset
+/-- The Mertens function, indexed so that `M n = ∑_{k=1}^{n} μ(k)` (so `M 0 = 0`). -/
 public def M (n : ℕ) : ℤ := ∑ k ∈ range n, moebius (k+1)
+/-- The number of squarefree integers in `[1, n]`, written as `Q n = ∑_{k=1}^{n} |μ(k)|`. -/
 public def Q (n : ℕ) : ℕ := ∑ k ∈ range n, (moebius (k+1)).natAbs
+/-- The starts `a` of the largest rise `M b - M a = 64` over `0 ≤ a < b ≤ 10000`:
+`{7021, 7027, 7028, 7029}`. -/
 public def bottom : Finset ℕ := {7021,7027,7028,7029}
+/-- The ends `b` of the largest rise `M b - M a = 64` over `0 ≤ a < b ≤ 10000`, which are also
+the starts `a` of the largest fall `M b - M a = -78`: `{8511, 8512, 8554, 8557, 8561}`. -/
 public def crest : Finset ℕ := {8511,8512,8554,8557,8561}
+/-- The ends `b` of the largest fall `M b - M a = -78` over `0 ≤ a < b ≤ 10000`:
+`{9861, 9889}`. -/
 public def trough : Finset ℕ := {9861,9889}
 private def fastPrime (n : ℕ) : Bool :=
   if n ≤ 100 then decide n.Prime else decide (n.Coprime 2305567963945518424753102147331756070)
@@ -3507,7 +3515,7 @@ Clark defines both sums and discusses the historical bound through $10^4$; these
 finite extrema are derived here.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Chapter 11, §2, pp. 148–150](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=149). -/
+[Chapter 11, §2, pp. 148–150](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=149) (not read; unverified). -/
 public theorem sharp_interval_sums_of_the_mobius_function_through_10000 :
     (∀ a b : ℕ, a < b → b ≤ 10000 → -78 ≤ M b - M a ∧ M b - M a ≤ 64 ∧
       (M b - M a = 64 ↔ a ∈ bottom ∧ b ∈ crest) ∧
