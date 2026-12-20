@@ -7,6 +7,6 @@
 - [Harmonic lifting on a ball](harmonic-lifting-on-a-ball.md)
 - [Harmonicity of the lower Perron envelope](harmonicity-of-the-lower-perron-envelope.md)
 - [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
-- [Marked domains from arclength harmonic measure](marked-domains-from-arclength-harmonic-measure.md)
 - [Boundary values of the Perron envelope at barrier points](boundary-values-of-the-perron-envelope.md)
 - [Harmonic measure](is-harmonic-measure.md)
+- [Marked domains from arclength harmonic measure](marked-domains-from-arclength-harmonic-measure.md)
