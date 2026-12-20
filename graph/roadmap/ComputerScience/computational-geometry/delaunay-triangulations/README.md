@@ -27,6 +27,6 @@ Triangulations of planar point sets with empty circumcircles: edge flips, angle 
 - [Euclidean minimum spanning tree in O(n log n) time](euclidean-minimum-spanning-tree-in-o-n-log-n-time.md)
 - [Existence of constrained Delaunay triangulations](existence-of-constrained-delaunay-triangulations.md)
 - [Alpha complex](alpha-complex.md)
-- [The union of disks deformation retracts to the alpha shape](the-union-of-disks-deformation-retracts-to-the-alpha-shape.md)
+- [The union of disks deformation retracts to the alpha shape](union-of-disks-retracts-onto-the-alpha-shape.md)
 - [Least Vertex Angle](least-vertex-angle.md)
 - [Diagonal Min Angle](diagonal-min-angle.md)

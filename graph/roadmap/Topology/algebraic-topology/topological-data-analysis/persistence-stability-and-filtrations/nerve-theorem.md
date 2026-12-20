@@ -6,7 +6,7 @@ If a paracompact space is covered by a good open cover whose nonempty finite int
 
 $$|N(\mathcal{U})| \simeq X.$$
 
-**Convex closed-cover nerve theorem.** Independently of the open-cover hypothesis, let $\mathcal{F} = (F_i)_{i=1}^m$ be a finite family of compact convex subsets of $\mathbb{R}^d$ ($d \ge 1$, $m \ge 1$), such as closed Euclidean balls $\bar{B}_{\mathbb{R}^d}(p_i, r)$ or Voronoi-restricted closed balls, and set $X = \bigcup_{i=1}^m F_i$. Then $|N(\mathcal{F})| \simeq X$ (providing the homotopy equivalence underlying [the deformation retraction of a planar union of disks onto its alpha shape](../../../../ComputerScience/computational-geometry/delaunay-triangulations/the-union-of-disks-deformation-retracts-to-the-alpha-shape.md)).
+**Convex closed-cover nerve theorem.** Independently of the open-cover hypothesis, let $\mathcal{F} = (F_i)_{i=1}^m$ be a finite family of compact convex subsets of $\mathbb{R}^d$ ($d \ge 1$, $m \ge 1$), such as closed Euclidean balls $\bar{B}_{\mathbb{R}^d}(p_i, r)$ or Voronoi-restricted closed balls, and set $X = \bigcup_{i=1}^m F_i$. Then $|N(\mathcal{F})| \simeq X$ (providing the homotopy equivalence underlying [the deformation retraction of a planar union of disks onto its alpha shape](../../../../ComputerScience/computational-geometry/delaunay-triangulations/union-of-disks-retracts-onto-the-alpha-shape.md)).
 
 ## Depends on
 
