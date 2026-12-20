@@ -13,9 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecur
 /-!
 # Fibonacci numbers from compositions with colors 3 and 4
 
-Write `c n` for `ccoAllowed 3 n`. Adding `c (k + 3)` to both sides of the recurrence
-`c (k + 5) = c (k + 4) + c (k + 2) + c (k + 1)` gives the Fibonacci recurrence for
-`c (k + 3) + c (k + 1)`.
+For `n ≥ 3`, `ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)`.
 -/
 
 set_option autoImplicit false
