@@ -197,6 +197,44 @@ example : (loopGame .even 1).IsTreeProgressMeasure one 1 fun _ => ⊤ :=
 example : Monotone ((loopGame .odd 3).treeProgressOperator fig 2) :=
   ((loopGame .odd 3).isTreeProgressMeasure_iff_le_and_monotone fig 2).2
 
+/-! ### Two edges with the same endpoints but different priorities -/
+
+private abbrev parallelLoops (player : Player) : Arena where
+  Vertex := Unit
+  Edge := Bool
+  source _ := ()
+  target _ := ()
+  total _ := ⟨true, rfl⟩
+  owner _ := player
+
+private def loopPriority : Bool → Set.Icc 1 (2 * 1 : ℕ)
+  | false => ⟨1, by decide⟩
+  | true => ⟨2, by decide⟩
+
+private abbrev oneTree : {t : Tree // HasHeight t 1} := ⟨one, hasHeight_fan 0⟩
+
+-- Eve can choose the priority-two loop, so the unique leaf is a pre-fixed point.
+example : (parallelLoops .even).treeProgressOperator loopPriority oneTree toLeaf₀ ≤ toLeaf₀ := by
+  rw [← ((parallelLoops .even).isTreeProgressMeasure_iff_le_and_monotone loopPriority oneTree).1]
+  rintro ⟨⟩
+  refine ⟨fun _ => ⟨⟨true, rfl⟩, ?_⟩, fun h => by cases h⟩
+  rw [Tree.leafRel_coe_coe]
+  decide
+
+-- At Adam's vertex the priority-one loop rules out the very same labelling.
+example : ¬ (parallelLoops .odd).IsTreeProgressMeasure loopPriority oneTree toLeaf₀ := by
+  intro h
+  have hrel := (h ()).2 rfl ⟨false, rfl⟩
+  rw [Tree.leafRel_coe_coe] at hrel
+  exact (by decide : ¬ Tree.TruncRel 1 1 [0] [0]) hrel
+
+-- Top still passes both comparisons, including the strict one.
+example : (parallelLoops .odd).IsTreeProgressMeasure loopPriority oneTree (fun _ => ⊤) := by
+  intro u
+  exact ⟨(fun h => by cases h), fun _ _ => one.leafRel_top _ _ _⟩
+
 #print axioms Cslib.Games.ParityGame.isTreeProgressMeasure_iff_le_and_monotone
+#print axioms Cslib.Games.Arena.isTreeProgressMeasure_iff_le_and_monotone
+#print axioms Cslib.Games.Arena.isTreeProgressMeasure_source_iff
 
 end CSLibExtTest.Computability.Games.TreeProgressMeasureTests
