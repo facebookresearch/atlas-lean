@@ -25,8 +25,12 @@ equations on numbered table entries.
 * `noisyQuery π u y z` is the third query `i ↦ (u i == y (π i)) != z i`.
 * `localBlock` lists, with multiplicity `flipWeight p q z`, the equation of one test.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §2.5, Definition 2.31 (folding) and §5 (the test of Theorem 5.4).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§2.5, Definition 2.31)][hastad2001optimal]:
+  folding.
+* [J. Håstad, *Some optimal inapproximability results* (§5, Theorem 5.4)][hastad2001optimal]: the
+  test.
 -/
 
 @[expose] public section

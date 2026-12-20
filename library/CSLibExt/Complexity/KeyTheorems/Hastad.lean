@@ -66,8 +66,9 @@ The proof reduces 3-colorability, which is NP-complete, to the gap version of MA
    `hastadInstance P x` that `A` satisfies and comparing with `c_N` times the number of clauses
    decides 3-colorability in polynomial time (`col3Dec_mem_P_of_gap`), so `P = NP`.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859 (STOC 1997), Theorem 6.1.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Theorem 6.1)][hastad2001optimal].
 -/
 
 @[expose] public section

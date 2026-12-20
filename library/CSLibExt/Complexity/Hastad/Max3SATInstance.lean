@@ -21,8 +21,10 @@ per satisfied equation. On the encoding of `(true^n, xorSysCNF S)` with all vari
 the MAX-3SAT value is the number of satisfied clauses, so equation gaps `1 - δ` versus `1/2 + δ`
 become clause gaps `1 - δ/4` versus `7/8 + δ/4`.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 6.1 and its proof (the four-clause gadget).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Theorem 6.1 and its
+  proof)][hastad2001optimal]: the four-clause gadget.
 -/
 
 @[expose] public section

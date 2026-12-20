@@ -24,8 +24,12 @@ an entry `(j, i₁, i₂, b)` stands for the equation `A[j] ⊕ B[i₁] ⊕ B[i�
 absorbed into `b`. Each test appears with multiplicity proportional to its probability, and tests
 with `i₁ = i₂` are omitted.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §5 (the test of Theorem 5.4) and §2.5, Definition 2.31 (folding).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§5, Theorem 5.4)][hastad2001optimal]: the
+  test.
+* [J. Håstad, *Some optimal inapproximability results* (§2.5, Definition 2.31)][hastad2001optimal]:
+  folding.
 -/
 
 @[expose] public section

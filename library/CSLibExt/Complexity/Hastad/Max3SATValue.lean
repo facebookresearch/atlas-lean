@@ -30,8 +30,10 @@ satisfies a nondegenerate clause with probability exactly `7/8`, while `(x ∨ x
 with probability `3/4`, `(x ∨ x ∨ x)` with probability `1/2` and a clause with a complementary pair
 always.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §2.2 (the problem Max-E3-Sat) and Theorem 6.1.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§2.2, Theorem 6.1)][hastad2001optimal]: the
+  problem Max-E3-Sat.
 -/
 
 @[expose] public section

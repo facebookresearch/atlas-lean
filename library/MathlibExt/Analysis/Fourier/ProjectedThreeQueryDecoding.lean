@@ -43,10 +43,10 @@ The definition of `coefficient` uses a sign and a Walsh character that its file 
 this file imports it with `import all`; the single lemma `coefficient_eq_expect` restates the
 coefficient through the public `bitSign` and `walsh`, and everything else is proved from it.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Lemma 5.3 and the proof of Lemma 5.2 (decoding by the Fourier weights, used in Theorem
-5.4); S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
-Press 2009, §22.5, Lemma 22.17.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Lemma 5.3; the proof of Lemma
+  5.2)][hastad2001optimal]: decoding by the Fourier weights, used in Theorem 5.4.
 -/
 
 @[expose] public section

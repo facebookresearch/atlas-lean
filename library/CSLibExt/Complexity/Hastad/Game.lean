@@ -30,10 +30,12 @@ question law is the uniform law on an explicit edge list (so it is a list of dat
 multiplicities), and every constraint is a projection `Fin LA → Fin LB`, the special form that the
 long-code test and the parallel-repetition bound for projection games use.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §3 (the basic two-prover protocol, its `u`-parallel version and the corresponding PCP);
-I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3 (2014;
-STOC 2014), §2.1-2.2 (projection games and playing them in parallel).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§3)][hastad2001optimal]: the basic
+  two-prover protocol, its `u`-parallel version and the corresponding PCP.
+* [I. Dinur and D. Steurer, *Analytical approach to parallel repetition*
+  (§2.1–2.2)][dinur2014analytical]: projection games and playing them in parallel.
 -/
 
 @[expose] public section

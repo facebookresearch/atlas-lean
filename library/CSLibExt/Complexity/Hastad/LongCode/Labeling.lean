@@ -25,9 +25,6 @@ payoffs `∑_e F_e (σ (vi e)) (τ (vk e))` is `∑_e ∑_{a,b} P (vi e) a · Q 
 deterministic labelings reach it. We also record, in the `List` namespace, the list form of the
 Cauchy–Schwarz inequality `(∑ x)² ≤ n ∑ x²` and two list-sum identities that pinned Mathlib does
 not state for lists.
-
-Source: N. Alon and J. H. Spencer, *The Probabilistic Method*, 4th ed., Wiley 2016, §1.1 (the
-first-moment principle) and §2.1 (linearity of expectation).
 -/
 
 @[expose] public section

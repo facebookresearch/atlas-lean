@@ -27,9 +27,11 @@ The reduction composes four maps.
 4. `hastadSys` writes Håstad's long-code test on every edge as equations `x ⊕ y ⊕ z = b`, and the
    four-clause gadget (`xorSysCNF`) turns each equation into four 3-clauses.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 5.4 (the long-code test) and Theorem 6.1; I. Dinur, "The PCP theorem by gap
-amplification", Journal of the ACM 54 (2007), 12:1-12:44.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Theorem 5.4, Theorem
+  6.1)][hastad2001optimal]: the long-code test and the gadget reduction.
+* [I. Dinur, *The PCP theorem by gap amplification*][dinur2007pcp].
 -/
 
 @[expose] public section

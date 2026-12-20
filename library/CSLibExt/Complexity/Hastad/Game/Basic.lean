@@ -24,8 +24,10 @@ Basic facts about the indexed projection games of `CSLibExt.Complexity.Hastad.Ga
   well-formed game with at least one edge and nonempty alphabets is well formed, has an edge, a
   nonempty right alphabet and a left alphabet of size at least the padding.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §3 (the two-prover protocol and its `u`-fold parallel repetition).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§3)][hastad2001optimal]: the two-prover
+  protocol and its `u`-fold parallel repetition.
 -/
 
 @[expose] public section

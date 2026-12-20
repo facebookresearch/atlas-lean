@@ -23,9 +23,10 @@ On a projection game with a large enough left alphabet, Håstad's system of equa
 is satisfiable, and no assignment satisfying more than a `1/2 + δ` fraction when the game has
 small value. Every equation has three distinct variables, all below `numVars G`.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 5.4 and Lemmas 5.1-5.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press 2009, §22.5 (Theorem 22.16 and Lemma 22.17).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Theorem 5.4, Lemmas
+  5.1–5.3)][hastad2001optimal].
 -/
 
 @[expose] public section
@@ -74,8 +75,7 @@ least one edge, a nonempty right alphabet and left alphabet of size at least `M`
 satisfiable, and every assignment satisfies at most `(1/2 + δ) |S|` of them if `G` has value at
 most `η`.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 5.4. -/
+Source: [J. Håstad, *Some optimal inapproximability results* (Theorem 5.4)][hastad2001optimal]. -/
 theorem hastad_test_gap (δ : ℝ) (hδ : 0 < δ) :
     ∃ p q : ℕ, 0 < p ∧ p < q ∧ ∃ η : ℝ, 0 < η ∧ ∃ M : ℕ, ∀ G : IGame, G.WellFormed →
       0 < G.edges.length → 0 < G.LB → M ≤ G.LA →

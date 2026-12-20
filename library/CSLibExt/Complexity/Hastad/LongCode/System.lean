@@ -31,9 +31,10 @@ assignment `a` gives to the left vertex `u` and the right vertex `v`. This file 
 * soundness: if the tests accept with average probability above `1/2 + κ`, decoding the tables
   by their Fourier weights gives labelings passing at least `16 ρ κ² |edges|` edges.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Lemmas 5.1-5.3 and Theorem 5.4; S. Arora and B. Barak, *Computational Complexity: A Modern
-Approach*, Cambridge University Press 2009, §22.5, Lemma 22.17.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (Lemmas 5.1–5.3, Theorem
+  5.4)][hastad2001optimal].
 -/
 
 @[expose] public section

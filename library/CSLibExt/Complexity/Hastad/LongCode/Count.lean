@@ -34,8 +34,11 @@ corresponding queries. Writing `W = 2^m 2^n q^n` and `D = 2^m 2^n · 2 (q - p)^n
 
 Dictator tables `dictTable n b` fold to the long code `x ↦ x b`.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §2.5, Definition 2.31 (folding) and §5.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§2.5, Definition 2.31)][hastad2001optimal]:
+  folding.
+* [J. Håstad, *Some optimal inapproximability results* (§5)][hastad2001optimal]: the test.
 -/
 
 @[expose] public section

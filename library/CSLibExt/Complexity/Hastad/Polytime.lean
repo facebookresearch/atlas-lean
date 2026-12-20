@@ -27,8 +27,10 @@ table (`isPolyTime_ite_mem`), whatever the body of `localTests`. The number of v
 written in unary from the number of constraints, using that Dinur's system has at most as many
 variables as constraints.
 
-Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §5-6 (the reduction has polynomial size for fixed parameters).
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§5–6)][hastad2001optimal]: the reduction has
+  polynomial size for fixed parameters.
 -/
 
 @[expose] public section

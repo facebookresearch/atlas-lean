@@ -38,9 +38,12 @@ the number encodings that `IGame` needs for its polynomial-time construction
 (`IGame.toPG` translates). Unlike `Cslib.Complexity.PCP.TwoProverGame`, the constraints are
 projections and the question law is uniform on the edges, the setting of the analytic bound.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
-(2014; STOC 2014), §2.1 and §2.3 (games as linear operators, the collision value, Claim 2.3) and
-Lemma 4.1 (making a vector assignment deterministic).
+## References
+
+* [I. Dinur and D. Steurer, *Analytical approach to parallel repetition* (§2.1, §2.3, Claim
+  2.3)][dinur2014analytical]: games as linear operators and the collision value.
+* [I. Dinur and D. Steurer, *Analytical approach to parallel repetition* (Lemma
+  4.1)][dinur2014analytical]: making a vector assignment deterministic.
 -/
 
 @[expose] public section

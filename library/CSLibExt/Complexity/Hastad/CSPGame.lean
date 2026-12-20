@@ -19,9 +19,10 @@ two edges per constraint, is satisfiable when the system is, and has value at mo
 when every assignment violates a `δ` fraction of the constraints. Products, powers and padding of
 games are treated in `CSLibExt.Complexity.Hastad.Game.Basic`.
 
-Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
-University Press 2009, §22.4 (Label Cover from a constraint system); J. Håstad, "Some optimal
-inapproximability results", Journal of the ACM 48 (2001), 798-859, §3.
+## References
+
+* [J. Håstad, *Some optimal inapproximability results* (§3)][hastad2001optimal]: the basic
+  two-prover protocol.
 -/
 
 @[expose] public section
