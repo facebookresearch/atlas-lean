@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/negative-triangle-reductions/mem-negative-triangle-pairs.md"}], "id": "af_d18c5bf7393dfb0fa0d217b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.mem_negativeTrianglePairs"}}]}

@@ -12,7 +12,7 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 - [Basis of a vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [Eigenvector of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Matrix Operator](../../matrix-operator.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the lower bound is the time at which the initial state is prescribed.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the lower bound is the time at which the initial state is prescribed.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): continuity of the forcing suffices for the displayed integrals and the classical scalar equations.
 
 ## Proof depends on

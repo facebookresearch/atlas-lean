@@ -20,16 +20,16 @@ For two admissible cycles $(D_1, g_1)$ and $(D_2, g_2)$ whose finite parts inter
 ## Depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
-- [Arithmetic Chow groups](../../../arakelov-geometry/arithmetic-chow-group.md)
-- [Arithmetic intersection product](../../../arakelov-geometry/arithmetic-intersection-product.md)
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md)
+- [Arithmetic Chow groups](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-chow-group.md)
+- [Arithmetic intersection product](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-product.md)
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
 
 ## Proof depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
-- [Arithmetic intersection product](../../../arakelov-geometry/arithmetic-intersection-product.md)
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md)
-- [Poincaré–Lelong formula on arithmetic cycles](../../../arakelov-geometry/poincare-lelong-formula-on-arithmetic-cycles.md)
+- [Arithmetic intersection product](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-product.md)
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
+- [Poincaré–Lelong formula on arithmetic cycles](../../../arakelov-geometry/arithmetic-intersection-theory/poincare-lelong-formula-on-arithmetic-cycles.md)
 
 ## Sources
 

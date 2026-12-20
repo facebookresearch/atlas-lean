@@ -14,7 +14,7 @@ For any subset $A\subseteq\mathbb R^n$ put $\mu^*(A)=\inf\{V(U):A\subseteq U,\ U
 - [Regular measure](../radon-measures/regular.md)
 - [Borel σ-algebra](../../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Metric outer measure](../../../geometric-measure-theory/hausdorff-measure/metric-outer-measure/is-metric.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

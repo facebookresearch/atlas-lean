@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/p-simulates-refl.md"}], "id": "af_575a8d513ec2fdec13809711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CookReckhowSystem.pSimulates_refl"}}]}

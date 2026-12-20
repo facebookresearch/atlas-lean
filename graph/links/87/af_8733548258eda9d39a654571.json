@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/generation-intensities-of-branching-processes/dynkin-test.md"}], "id": "af_8733548258eda9d39a654571", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkedBranching.DynkinTest"}}]}

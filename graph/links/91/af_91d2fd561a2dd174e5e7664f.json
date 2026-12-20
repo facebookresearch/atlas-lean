@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/field-chow-operators/complex-chow-equiv.md"}], "id": "af_91d2fd561a2dd174e5e7664f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FieldChowOperators.complexChowEquiv"}}]}

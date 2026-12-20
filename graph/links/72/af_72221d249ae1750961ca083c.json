@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/mean-pressure-uniaxial.md"}], "id": "af_72221d249ae1750961ca083c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.meanPressure_uniaxial"}}]}

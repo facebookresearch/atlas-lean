@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/raw-projection-of-the-canonical-pair-frame/run-decoded.md"}], "id": "af_2032180550fa4f55ac6bc54d", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.PairSplit.run_decoded"}}]}

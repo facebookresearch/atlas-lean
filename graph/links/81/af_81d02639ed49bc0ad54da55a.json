@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/map-eval-one-path-law.md"}], "id": "af_81d02639ed49bc0ad54da55a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher.map_eval_one_pathLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/prefix-run.md"}], "id": "af_93a9ea86e6dc9f3790246a72", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Verifier.prefix_run"}}]}

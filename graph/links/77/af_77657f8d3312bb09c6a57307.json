@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-dimensional-extend-scalars.md"}], "id": "af_77657f8d3312bb09c6a57307", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IntermediateField.finiteDimensional_extendScalars"}}]}

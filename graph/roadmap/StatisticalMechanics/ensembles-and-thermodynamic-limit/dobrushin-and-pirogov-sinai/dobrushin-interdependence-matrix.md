@@ -27,12 +27,12 @@ holds. Summing it over $j$ gives $\sum_j C_{ij}(\gamma) \le \frac{\beta}{2} \sum
 ## Depends on
 
 - [Gibbs specifications and the general DLR equation](gibbs-specification-and-dlr-equation.md): single-site kernels $\gamma_{\{i\}}(\cdot \mid \eta)$ of a Gibbs specification
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md): total-variation distance $d_{\mathrm{TV}}(\mu, \nu)$ between probability measures
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md): total-variation distance $d_{\mathrm{TV}}(\mu, \nu)$ between probability measures
 
 ## Proof depends on
 
 - [Gibbs specifications and the general DLR equation](gibbs-specification-and-dlr-equation.md): single-site kernel dependence on exterior spins
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md): total-variation distance convention $d_{\mathrm{TV}}(\mu,\nu)$
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md): total-variation distance convention $d_{\mathrm{TV}}(\mu,\nu)$
 
 ## Sources
 

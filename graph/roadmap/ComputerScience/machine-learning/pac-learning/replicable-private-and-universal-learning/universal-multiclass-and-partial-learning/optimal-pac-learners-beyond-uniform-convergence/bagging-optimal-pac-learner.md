@@ -14,11 +14,11 @@ Following Hanneke's analysis of recursive subsample majorities, a point is miscl
 
 ## Depends on
 
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 
-- [Optimal sample complexity of realizable PAC learning](../../../optimal-sample-complexity-of-realizable-pac-learning.md)
+- [Optimal sample complexity of realizable PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/optimal-sample-complexity-of-realizable-pac-learning.md)
 - [Fundamental theorem of statistical learning (binary, 0-1 loss)](../../../../generalization-bounds-and-concentration/vc-and-natarajan-classes/fundamental-theorem-of-statistical-learning.md)
 
 ## Sources

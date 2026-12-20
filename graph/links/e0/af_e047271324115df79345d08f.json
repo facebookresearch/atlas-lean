@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/total.md"}], "id": "af_e047271324115df79345d08f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.Cost.total"}}]}

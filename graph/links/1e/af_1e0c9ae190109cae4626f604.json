@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/dirichlet-eval-dirichlet-kernel.md"}], "id": "af_1e0c9ae190109cae4626f604", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.dirichletEval_dirichletKernel"}}]}

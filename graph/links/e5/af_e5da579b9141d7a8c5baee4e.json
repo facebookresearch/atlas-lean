@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/galerkin-solution-eq-of-forall.md"}], "id": "af_e5da579b9141d7a8c5baee4e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.galerkinSolution_eq_of_forall"}}]}

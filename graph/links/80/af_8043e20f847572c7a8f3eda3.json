@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/is-blocking-pair.md"}], "id": "af_8043e20f847572c7a8f3eda3", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GaleShapley.IsBlockingPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable-matrix-mutation.md"}], "id": "af_5d1ff8a156f1e129bb647014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.IsSkewSymmetrizable.matrixMutation"}}]}

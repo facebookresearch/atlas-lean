@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/deriv-deriv-weierstrass-p-ne-zero.md"}], "id": "af_f2f844f9e0a235ffd5508d8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.deriv_derivWeierstrassP_ne_zero"}}]}

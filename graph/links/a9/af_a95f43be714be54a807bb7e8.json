@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operator/exists-projection-factor-has-finite-rang.md"}], "id": "af_a95f43be714be54a807bb7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCompactOperator.exists_projectionFactor_hasFiniteRange_adjoint_norm_sub_lt"}}]}

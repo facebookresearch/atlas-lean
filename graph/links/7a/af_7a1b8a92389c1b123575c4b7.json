@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/robust-linear-programming/robust-objective-le-iff.md"}], "id": "af_7a1b8a92389c1b123575c4b7", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.RobustLinearProgramming.robust_objective_le_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/partition-identities/merca-s-identities-for-sums-of-different-parts/dyson-rank-le-neg-two-iff.md"}], "id": "af_44f1dcd486295dc762697097", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dyson_rank_le_neg_two_iff"}}]}

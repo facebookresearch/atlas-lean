@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/is-strictly-serial.md"}], "id": "af_0989ac2603c4b22436735b64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SerialParallelEpistasisWanted.IsStrictlySerial"}}]}
