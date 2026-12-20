@@ -7,10 +7,10 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 - [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md)
 - [Near-pencils of projective lines](kelly-moser-near-pencil.md)
 
-## Expansion
+## Proof depends on
 
-Link the arrangement fact used in Theorem 2.2 (not read; unverified): two neighbours imply that the connecting lines avoiding $p$ form a pencil, meaning that they all pass through one point $q$.
+- [Two neighbours make the lines avoiding a point concurrent](kelly-moser-two-neighbours-concurrent-lines.md)
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 and Theorem 2.2 (p. 211) (not read; unverified).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (pp. 210–211) and Theorem 2.2 with its proof (p. 211).
