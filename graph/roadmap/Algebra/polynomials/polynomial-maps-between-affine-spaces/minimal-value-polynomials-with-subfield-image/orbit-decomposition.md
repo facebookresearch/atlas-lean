@@ -31,7 +31,7 @@ $$
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md) supplies fields of the given sizes; the [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4, describes the Frobenius generator for a finite-field extension.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the coefficient ring construction here with coefficients in $E$, and [Evaluation of a regular function at a point](../aeval.md) specializes to the evaluation used in $V_F$.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) gives the orbits for cyclic rotation; [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) supplies the setting over $K$, with dimension measured by the size of a basis.
-- In (13) and §4.1 of v1, the derivative sends $cX^i$ to $icX^{i-1}$ for $i>0$ and constants to zero, and each orbit term uses the unique remainder of degree less than $q^n$ modulo the monic polynomial $X^{q^n}-X$.
+- The derivative is the standard formal derivative, sending $cX^i$ to $icX^{i-1}$ for $i>0$ and constants to zero. [Uniqueness of quotient and remainder for a monic divisor](../../univariate-polynomial-arithmetic/monic-division-uniqueness.md) gives $\operatorname{rem}$: each orbit term uses the unique remainder of degree less than $q^n$ modulo the monic polynomial $X^{q^n}-X$.
 
 ## Proof depends on
 
