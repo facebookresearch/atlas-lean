@@ -17,6 +17,7 @@ Random matrix characteristic polynomials as one-dimensional log-correlated Gauss
 - [Existence of 1D critical Gaussian multiplicative chaos and Seneta–Heyde equivalence](critical-gmc-existence-and-seneta-heyde-equivalence.md)
 - [Convergence of CUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-cue-characteristic-polynomials.md)
 - [Convergence of GUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-gue-characteristic-polynomials.md)
+- [Excursion estimate above a regular profile for a 1D scale-invariant Gaussian field](log-correlated-gaussian-excursion-above-profile.md)
 - [Randomly shifted Gumbel limit of the maximum of a 1D ⋆-scale invariant field](critical-gmc-bridge-for-log-correlated-maxima.md)
 - [Strong Szegő limit theorem and linear statistics of the CUE](strong-szego-limit-theorem-and-cue-linear-statistics.md)
 - [Mesoscopic linear-statistics CLT and scale invariance of log-correlated fluctuations](mesoscopic-clt-for-gue-and-wigner-linear-statistics.md)
