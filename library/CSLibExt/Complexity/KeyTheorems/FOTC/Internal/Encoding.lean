@@ -101,12 +101,6 @@ theorem length_le_size_decodeNat (b : List Bool) :
   · simp only [List.length_append, List.length_singleton] at h; omega
   · omega
 
-theorem size_decodeNat_le (b : List Bool) :
-    (Computability.decodeNat b).size ≤ b.length + 1 := by
-  have h := congrArg List.length (normalizeNat_eq_encode_decode b)
-  rw [length_encodeNat] at h
-  exact h ▸ length_normalizeNat_le b
-
 -- Decoding of `List Bool` and `TCOrderedGraph` bitstring encodings.
 
 theorem bitDecode_list_bool_eq_some_iff (y T : List Bool) :
