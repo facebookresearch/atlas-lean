@@ -30,7 +30,7 @@ private def S₀ : Fin 3 → Finset (Fin 5) := fun i =>
 
 /-- Both pooled rows record `1`, so pooling drops its incidence frequency from two to one. -/
 example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 1 = 1 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 1).1
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 1).1
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 1 = 2 := by decide
   have hinter : (1 : Fin 5) ∈ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_left hinter] at h
@@ -38,7 +38,7 @@ example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 1 = 1 :=
 
 /-- Only the first pooled row records `0`, so its incidence frequency stays at one. -/
 example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 0 = 1 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 0).1
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 0).1
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 0 = 1 := by decide
   have hinter : (0 : Fin 5) ∉ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_right hinter, Nat.sub_zero] at h
@@ -47,7 +47,7 @@ example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 0 = 1 :=
 /-- Only the second pooled row records `2`, and the retained row records it too, so its
 incidence frequency stays at two. -/
 example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 2 = 2 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 2).1
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 2).1
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 2 = 2 := by decide
   have hinter : (2 : Fin 5) ∉ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_right hinter, Nat.sub_zero] at h
@@ -56,7 +56,7 @@ example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 2 = 2 :=
 /-- Neither pooled row records `3`, but the retained row does, so its incidence frequency
 stays at one. -/
 example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 3 = 1 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 3).1
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 3).1
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 3 = 1 := by decide
   have hinter : (3 : Fin 5) ∉ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_right hinter, Nat.sub_zero] at h
@@ -64,7 +64,7 @@ example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 3 = 1 :=
 
 /-- No row records `4`, so its pooled incidence frequency is zero. -/
 example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 4 = 0 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 4).1
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 4).1
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 4 = 0 := by decide
   have hinter : (4 : Fin 5) ∉ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_right hinter, Nat.sub_zero] at h
@@ -72,13 +72,13 @@ example : sizeCurves.frequency (fun i f => f ∈ pooledRows S₀ 0 1 i) 4 = 0 :=
 
 /-- Pooling leaves two rows. -/
 example : Fintype.card {i : Fin 3 // i ≠ 1} = 2 := by
-  have h := (observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).1
+  have h := (observedPrevalence_pooling S₀ 0 1 (by decide)).1
   exact h
 
 /-- The pooled prevalence of `1` is `1 / 2` while its original prevalence is `2 / 3`. -/
 example : observedPrevalence (pooledRows S₀ 0 1) 1 = 1 / 2 ∧
     observedPrevalence S₀ 1 = 2 / 3 := by
-  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.1 1).2
+  have h := ((observedPrevalence_pooling S₀ 0 1 (by decide)).2.1 1).2
   have hfreq : sizeCurves.frequency (fun i f => f ∈ S₀ i) 1 = 2 := by decide
   have hinter : (1 : Fin 5) ∈ S₀ 0 ∩ S₀ 1 := by decide
   rw [hfreq, ite_eq_left hinter] at h
@@ -92,7 +92,7 @@ example : observedPrevalence (pooledRows S₀ 0 1) 1 = 1 / 2 ∧
 
 /-- Pooling does not change the union of all rows, here `{0, 1, 2, 3}`. -/
 example : Finset.univ.biUnion (pooledRows S₀ 0 1) = {0, 1, 2, 3} := by
-  have h := (observedPrevalence_pooling S₀ 0 1 (by decide) (by decide)).2.2.1
+  have h := (observedPrevalence_pooling S₀ 0 1 (by decide)).2.2.1
   rw [h]
   decide
 
