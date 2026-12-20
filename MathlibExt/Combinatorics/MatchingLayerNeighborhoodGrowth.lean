@@ -20,6 +20,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 variant. Vadhan discusses unions of random perfect matchings in random expander constructions. The
 exact hypergeometric transition and finite failure recurrence here concern a single fixed input
 set, not all small sets at once.
+
+Interpretation: with a uniform perfect matching, the image of a fixed $k$-set of left vertices
+is a uniform $k$-subset of the right vertices, so `step` gives the hypergeometric law of the
+number of newly reached vertices in one layer. With independent layers, dividing the count in
+`reduce` by the $n$-th power of the number of $k$-subsets gives the probability that the
+neighborhood of the fixed set after $n$ layers has size at most the cap. These probabilistic
+readings are not formalized here; the declarations state counts only.
 -/
 
 @[expose] public section
@@ -38,10 +45,9 @@ variant. Vadhan suggests taking independent perfect matchings as layers. This is
 count for the image of one fixed left set. -/
 def transition (N u k j : ℕ) := if j ≤ k then (N-u).choose j*u.choose (k-j) else 0
 
-/-- **Hypergeometric transition law.** For a finite right universe and a previously
-reached subset, a fresh size-$k$ subset has the above number of choices to add exactly $j$
-new vertices. With a uniform matching, the image of a fixed $k$-set is uniformly distributed
-among these subsets; this count is for image sets, not permutations of the whole graph.
+/-- **Hypergeometric transition count.** Let $G$ be a finite set and $U \subseteq G$. For all
+$k$ and $j$, the number of $k$-element subsets $T$ of $G$ with $|T \setminus U| = j$ is
+$\binom{|G|-|U|}{j}\binom{|U|}{k-j}$ when $j \le k$, and zero when $j > k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.1, Definition 4.3 and Theorem 4.4, pp. 82–83, including the independent perfect-matching
@@ -97,11 +103,12 @@ def extensions (G : Finset I) (k cap : ℕ) : ℕ → Finset I → ℕ
   | 0,U => if U.card ≤ cap then 1 else 0
   | n+1,U => ∑ T ∈ G.powersetCard k,extensions G k cap n (U ∪ T)
 
-/-- **Only neighborhood size is needed for all remaining layers.** The scalar recurrence
-uses one state per possible number of occupied right vertices, with transition counts from
-the one-layer law. It returns the exact count of image-set histories ending below a finite
-cap. For a feasible $k$, divide by the $n$-th power of the number of size-$k$ subsets for
-the probability. This concerns a fixed left set and does not union-bound over many such sets.
+/-- **Only neighborhood size is needed for all remaining layers.** Let $G$ be a finite set,
+$U \subseteq G$, and $k$, $\mathrm{cap}$, $n$ natural numbers. Define $F_0(u) = 1$ if
+$u \le \mathrm{cap}$ and $0$ otherwise, and
+$F_{m+1}(u) = \sum_{j=0}^{k} t(u, j) F_m(u + j)$, where $t(u, j) = \binom{|G|-u}{j}\binom{u}{k-j}$
+for $j \le k$. Then the number of sequences $(T_1, \dots, T_n)$ of $k$-element subsets of $G$
+with $|U \cup T_1 \cup \dots \cup T_n| \le \mathrm{cap}$ equals $F_n(|U|)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.1, Definition 4.3 and Theorem 4.4, pp. 82–83, including the independent perfect-matching
