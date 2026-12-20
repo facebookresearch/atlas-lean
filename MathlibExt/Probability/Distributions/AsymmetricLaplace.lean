@@ -240,8 +240,6 @@ the strict lower tail at $0<y\le M$ is $\frac{\alpha}{\alpha+\beta}(y/M)^\beta$.
 
 For each $0<p<1$, the auxiliary geometric law is supported on the positive
 integers. Its mass at $n\ge1$ is $(1-p)^{n-1}p$, and its mean is $1/p$.
-At the junction the two strict tails have respective masses $\beta/(\alpha+\beta)$
-and $\alpha/(\alpha+\beta)$; there is no atom there.
 
 Source: A. A. Toda, “Incomplete market dynamics and cross-sectional distributions”,
 *Journal of Economic Theory* 154 (2014), 310–348, https://doi.org/10.1016/j.jet.2014.09.015.
