@@ -17,9 +17,12 @@ open Finset
 open scoped BigOperators
 
 /-- **Walsh dependencies determine the exact masses of simultaneous parity sign patterns.**
-For $k$ parity tests, a relation is a subfamily whose product is identically one. A requested
-sign pattern occurs precisely when its product on each relation is one. When it occurs, its
-probability is the number of relations divided by $2^k$, even with empty or repeated labels.
+For $k$ parity tests on the $n$-dimensional Boolean cube, a relation is a subfamily whose
+product is identically one; let $R$ be the set of relations. Choose the input uniformly from the
+cube. For prescribed signs $s_i\in\{-1,1\}$, the probability of matching all $k$ tests is
+$2^{-k}\sum_{U\in R}\prod_{i\in U}s_i$. The pattern occurs for some input precisely when its
+product on each relation is one; then its probability is $|R|/2^k$, and otherwise it is zero.
+This holds even with empty or repeated labels.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.43(a), p. 90, asks for the agreement probability of two
