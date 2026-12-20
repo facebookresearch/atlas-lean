@@ -1,6 +1,6 @@
 # Covariance bilinear forms
 
-For a finite Borel measure on a real Hilbert space with square-integrable identity map, the covariance form on two vectors $x,y$ equals the covariance of the two real functions $u\mapsto\langle x,u\rangle$ and $u\mapsto\langle y,u\rangle$. For this finite measure the centring constants are the integrals of those functions against the measure itself, without division by its total mass.
+Let $μ$ be a finite Borel measure on a real Hilbert space. Assume the identity map $u↦u$ is square-integrable: it is almost everywhere strongly measurable under $μ$, and the nonnegative integral of $‖u‖^2$ is finite. For vectors $x,y$, the covariance form evaluated on $x,y$ is the covariance of the real functions $u↦\langle x,u\rangle$ and $u↦\langle y,u\rangle$. Each centring constant is the integral of its function against $μ$, without division by the total mass.
 
 ## Idea
 
