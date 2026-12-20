@@ -14,6 +14,7 @@ Almost-sure behaviour of sums of independent variables: strong and weak laws of 
 - [L² weak law of large numbers](l2-weak-law-of-large-numbers/README.md)
 - [Sequence of independent uniform random signs](is-random-sign-sequence.md)
 - [Longest matching subsequences](longest-matching-subsequences/README.md)
+- [The strong law for pairwise independent identically distributed variables](the-strong-law-for-pairwise-independent-identica/README.md)
 
 ## Related topics
 
