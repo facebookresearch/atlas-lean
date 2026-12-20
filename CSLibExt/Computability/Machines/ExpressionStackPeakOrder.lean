@@ -42,15 +42,21 @@ entries with the chosen operand convention. The stack top is its list head.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.4, arithmetic-expression grammar, p. 9,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This implements a
-stack evaluation of the binary expression grammar. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This compiles a
+single-operation abstraction inspired by that grammar (one binary operation throughout, the bit
+selecting only the order), not the cited grammar itself. -/
 def code {A : Type*} : Expr A → List (A ⊕ Bool)
   | .lit a => [.inl a]
   | .bin b l r => (if b then code r++code l else code l++code r)++[.inr b]
 
-/-- **Execute postfix instructions, keeping the greatest observed stack height.**
-A missing operand aborts the run. The caller supplies the initial stack and a prior peak;
-we count its initial height separately in the theorem's formula through the working height.
+/-- **Execute postfix instructions, recording the stack height after each push.**
+A push puts the literal on top of the stack and replaces the recorded value by its maximum
+with the new height; a combine pops two entries, pushes their combination and leaves the
+recorded value unchanged. A combine with fewer than two entries aborts the run (`none`).
+The caller supplies the initial stack and a prior value `p`. On success the result records the
+maximum of `p` and the heights immediately after pushes; this is the greatest stack height of
+the whole run when `p` already covers the starting stack, or for `code t`, which always starts
+with a push.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.4, arithmetic-expression grammar, p. 9,
