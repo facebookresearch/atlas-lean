@@ -20,8 +20,8 @@ character into the complex unit circle, and $\psi(k)=1$ for every diagonally emb
 
 ## Proof depends on
 
-- [Base change to a finite completion](../../discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md), to express the rational trace in $\mathbb Q_p$ as the sum of the traces above $p$.
-- [Archimedean base change](../adeles-and-ideles/arch-base-change.md), for the map to the product of the archimedean factors; the trace there counts both members of a complex pair.
+- [Global trace as a sum of local traces](../../discriminants-ramification/completions-of-number-fields-at-finite-places/global-norm-and-trace-as-products-and-sums-over/algebra-map-trace-eq-sum-adic-completion.md), for $K/\mathbb Q$: the sum of the traces of $k$ over the places above $p$ is the image of $\operatorname{Tr}_{K/\mathbb Q}(k)$ in $\mathbb Q_p$.
+- [Trace as a sum over embeddings](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-sum-of-embeddings.md), for $K/\mathbb Q$ with target $\mathbb C$: each real embedding contributes once and each conjugate pair contributes twice the real part of either value.
 
 ## Sources
 
