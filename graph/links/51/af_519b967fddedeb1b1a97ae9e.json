@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/supersingular-elliptic-curves/ss-jset-finite.md"}], "id": "af_519b967fddedeb1b1a97ae9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.ssJSet_finite"}}]}

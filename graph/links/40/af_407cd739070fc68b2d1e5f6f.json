@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/of-finite-gram-apply.md"}], "id": "af_407cd739070fc68b2d1e5f6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.ofFiniteGram_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/top-owner-mem.md"}], "id": "af_2c964fd2e74dcbd727e4eb3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.topOwner_mem"}}]}

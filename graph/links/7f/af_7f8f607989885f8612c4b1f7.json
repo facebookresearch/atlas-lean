@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-of-random-variables/variance-integral.md"}], "id": "af_7f8f607989885f8612c4b1f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_integral"}}]}

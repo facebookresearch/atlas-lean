@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/energy-dual-lamina-rotation-and-finite-laminate/coupling-stiffness.md"}], "id": "af_4366f1a0bfcb660c6d4a44a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.LaminateModels.couplingStiffness"}}]}

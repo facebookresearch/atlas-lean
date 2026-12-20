@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/real-valued-measurable-cardinals/least-cardinal-carrying-a-nontrivial-measure.md"}], "id": "af_ba99a46452cd74a7b628fdea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsLeastCardinalWithNontrivialMeasure"}}]}

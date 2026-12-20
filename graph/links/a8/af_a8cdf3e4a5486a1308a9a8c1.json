@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/exists-derives-of-forall.md"}], "id": "af_a8cdf3e4a5486a1308a9a8c1", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.exists_derives_of_forall"}}]}

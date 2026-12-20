@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/logical-merge-replay-and-final-collapse-cost-dom/adjacent.md"}], "id": "af_12800e90df9c3e57a048875b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.RunSpan.Adjacent"}}]}

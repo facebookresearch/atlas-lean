@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/taxonomic-classifier-evaluation/mem-singleton-queries-iff.md"}], "id": "af_b7dbfb84bf58443c9a65fce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Bioinformatics.TaxonomicEvaluation.mem_singletonQueries_iff"}}]}

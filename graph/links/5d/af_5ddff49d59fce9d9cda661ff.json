@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/mc-cann-condition-entropy.md"}], "id": "af_5ddff49d59fce9d9cda661ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.mcCannCondition_entropy"}}]}

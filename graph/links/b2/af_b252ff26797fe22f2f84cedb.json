@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/best-argmax.md"}], "id": "af_b252ff26797fe22f2f84cedb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bestArgmax"}}]}

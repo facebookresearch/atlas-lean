@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/point-cutoff/point-cutoff-apply.md"}], "id": "af_f8300b0ffa54cd80d59785eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.pointCutoff_apply"}}]}

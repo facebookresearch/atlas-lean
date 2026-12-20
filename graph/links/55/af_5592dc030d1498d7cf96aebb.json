@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-functor/local-cohomology-zero-iso.md"}], "id": "af_5592dc030d1498d7cf96aebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.localCohomologyZeroIso"}}]}

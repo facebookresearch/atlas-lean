@@ -20,7 +20,7 @@ $$
 ## Proof depends on
 
 - [Partial derivatives preserve test functions](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-test-function-on-partial-deriv.md): apply this once per coordinate differentiation. For each test $\varphi$ on $\Omega$, $D^\beta\varphi$ is a test supported in the support of $\varphi$.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): adjacent derivatives commute on the smooth test. Thus $\int_\Omega D^\alpha u\,D^\beta\varphi=(-1)^{|\alpha|}\int_\Omega u D^{\alpha+\beta}\varphi=(-1)^{|\beta|}\int_\Omega D^{\alpha+\beta}u\,\varphi$. The derivative of combined order is already in $L^p(\Omega)$ and represents the iterated weak derivative. Exchanging the two indices gives the reverse order. By weak-derivative uniqueness (Lemma 1.4 and Corollary 1.6), representatives with these test integrals agree almost everywhere.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): adjacent derivatives commute on the smooth test. Thus $\int_\Omega D^\alpha u\,D^\beta\varphi=(-1)^{|\alpha|}\int_\Omega u D^{\alpha+\beta}\varphi=(-1)^{|\beta|}\int_\Omega D^{\alpha+\beta}u\,\varphi$. The derivative of combined order is already in $L^p(\Omega)$ and represents the iterated weak derivative. Exchanging the two indices gives the reverse order. By weak-derivative uniqueness (Lemma 1.4 and Corollary 1.6), representatives with these test integrals agree almost everywhere.
 
 ## Sources
 

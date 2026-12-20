@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/differential-maps/shuffle-boundary-term-positive-right-bou.md"}], "id": "af_c10cdebc9aa20a1c95f545af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialEilenbergZilber.shuffleBoundaryTermPositive_rightBoundary"}}]}

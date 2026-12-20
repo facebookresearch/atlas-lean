@@ -195,9 +195,9 @@ example (X Z : C) (hZ : W (η.app Z)) :
 
 variable (P : C → Prop) (himage : ∀ X, P (F.obj X))
 variable (hfixed : ∀ Z, P Z → W (η.app Z))
-include η hpreserve hunit hmap himage hfixed in
+include η hpreserve hmap himage hfixed in
 example {X Y : C} (f : X ⟶ Y) : IsIso (W.Q.map (F.map f)) ↔
     ∀ Z, P Z → Function.Bijective (fun g : W.Q.obj Y ⟶ W.Q.obj Z => W.Q.map f ≫ g) :=
-  map_isIso_iff_homtests W F η hpreserve hunit hmap P himage hfixed f
+  map_isIso_iff_homtests W F η hpreserve hmap P himage hfixed f
 
 end MathlibExtTest.CoaugmentedLocalization

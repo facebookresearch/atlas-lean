@@ -15,7 +15,7 @@ For a homeomorphism $f$ of the circle, consider continuous complex functions $v\
 
 ## Proof depends on
 
-- [Uniform approximation by Cesàro–Fourier means](../../../Analysis/harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+- [Uniform approximation by Cesàro–Fourier means](../../../Analysis/harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
 ## Sources
 

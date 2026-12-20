@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/legendre-modulus-of-a-weierstrass-curve/legendre-variable-change.md"}], "id": "af_d5171f0c2a317ea1cf69e93a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.legendreVariableChange"}}]}

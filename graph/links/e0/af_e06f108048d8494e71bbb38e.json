@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/equalizers-kernels-and-images/cokernel-adjunction/zero-to-functor.md"}], "id": "af_e06f108048d8494e71bbb38e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Arrow.zeroToFunctor"}}]}

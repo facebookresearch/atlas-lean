@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/weight/sum-bweight-union.md"}], "id": "af_789748491129d4b4a6a1572e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KahnKalai.sum_bweight_union"}}]}

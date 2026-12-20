@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/mem-report-iff.md"}], "id": "af_10f5d96486aaa11241dbfc03", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.mem_report_iff"}}]}

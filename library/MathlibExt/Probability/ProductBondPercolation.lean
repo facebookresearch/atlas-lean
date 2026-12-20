@@ -64,10 +64,6 @@ theorem configGraph_adj {V : Type u} (G : SimpleGraph V) (ω : Sym2 (V × ℤ) �
   · rintro ⟨hG, hω⟩
     exact ⟨⟨hω, (prodGraph G).ne_of_adj hG⟩, hG⟩
 
-theorem configGraph_le_prodGraph {V : Type u} (G : SimpleGraph V)
-    (ω : Sym2 (V × ℤ) → Bool) :
-    configGraph G ω ≤ prodGraph G := inf_le_right
-
 /-- **Open cluster in the product graph.** Let $G$ be a simple graph on $V$, let
 $G \times \mathbb{Z}$ denote the box product of $G$ with the integer line, let $\omega$ assign
 true or false to every unordered pair of points of $V \times \mathbb{Z}$, and let

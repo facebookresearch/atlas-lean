@@ -2,7 +2,7 @@
 
 For a ribbon fusion category $\mathcal{B}$ over $\mathbb{C}$, the unnormalized $S$-matrix records the categorical traces of double braidings $\tilde{S}_{ab} = \operatorname{tr}(c_{X_b, X_a} \circ c_{X_a, X_b})$ and the diagonal $T$-matrix records the topological twists $\theta_a$.
 
-Let $\mathcal{B}$ be a [ribbon fusion category](ribbon-categories-and-topological-twists.md) over $\mathbb{C}$ of [rank](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md) $r \ge 1$, with simple objects $\mathrm{Irr}(\mathcal{B})$, [fusion rules](fusion-ring-and-fusion-rules.md) $N_{ab}^c$, [quantum dimensions](quantum-dimension-and-global-dimension.md) $d_a \ne 0$, total quantum dimension $\mathcal{D} = \sqrt{\dim(\mathcal{B})} > 0$, and topological twists $\theta_a \in \mathbb{C}^\times$.
+Let $\mathcal{B}$ be a [ribbon fusion category](ribbon-categories-and-topological-twists.md) over $\mathbb{C}$ of [rank](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md) $r \ge 1$, with simple objects $\mathrm{Irr}(\mathcal{B})$, [fusion rules](fusion-ring-and-fusion-rules.md) $N_{ab}^c$, [quantum dimensions](quantum-dimension-and-global-dimension.md) $d_a \ne 0$, total quantum dimension $\mathcal{D} = \sqrt{\dim(\mathcal{B})} > 0$, and topological twists $\theta_a \in \mathbb{C}^\times$.
 
 The **unnormalized $S$-matrix** $\tilde{S} \in M_r(\mathbb{C})$ and **normalized $S$-matrix** $S = \mathcal{D}^{-1} \tilde{S}$ have entries for $a, b \in \mathrm{Irr}(\mathcal{B})$ defined by
 
@@ -22,14 +22,14 @@ When $\mathcal{B}$ is non-degenerate (modular), $\tau_+ \tau_- = \dim(\mathcal{B
 
 ## Depends on
 
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 - [Quantum dimensions and global categorical dimension](quantum-dimension-and-global-dimension.md)
 - [Ribbon fusion categories and topological twists](ribbon-categories-and-topological-twists.md)
 
 ## Proof depends on
 
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 - [Quantum dimensions and global categorical dimension](quantum-dimension-and-global-dimension.md)
 - [Ribbon fusion categories and topological twists](ribbon-categories-and-topological-twists.md)
