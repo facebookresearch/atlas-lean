@@ -10,7 +10,13 @@ Wold decomposition, causality and invertibility of ARMA processes, asymptotics o
 - [Weak convergence by successive approximation](weak-convergence-by-successive-approximation.md)
 - [Central limit theorem for stationary $m$-dependent sequences](stationary-m-dependent-clt.md)
 - [Box–Pierce and Ljung–Box portmanteau asymptotics](box-pierce-ljung-box-portmanteau-asymptotics.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Stationary solution of a scalar ARMA equation](stationary-solution-of-an-arma-equation.md)
+- [Causal filter representation of an ARMA solution](causal-filter-representation.md)
+- [Invertible filter representation of an ARMA solution](invertible-filter-representation.md)
+- [A two-sided moving average of white noise is stationary](two-sided-moving-average-of-white-noise.md)
+- [Existence and uniqueness of a stationary ARMA solution](stationary-solution-criterion-for-arma.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md)
+- [Invertibility criterion for a stationary ARMA solution](invertibility-criterion-for-arma.md)
 - [Block update of the regression noise quadratic form](block-update-of-the-regression-noise-quadratic-form.md)
 - [Central limit theorem for mixing vector martingale differences](mixing-martingale-difference-clt.md)
 - [Lai–Wei strong consistency of least squares in stochastic regression](lai-wei-strong-consistency-of-stochastic-regression.md)
@@ -20,3 +26,7 @@ Wold decomposition, causality and invertibility of ARMA processes, asymptotics o
 - [One-step innovations and their lag covariances](one-step-innovations-and-lag-covariances.md)
 - [Innovation basis of the past orthogonal to the remote past](innovation-basis-of-the-past.md)
 - [Wold decomposition and uniqueness for weakly stationary processes](wold-representation-and-uniqueness.md)
+
+## Causality and invertibility criteria for ARMA processes
+
+For the coprime scalar model above, with the driving white noise fixed, the two filter criteria refer to the stationary solution when it exists. An ARMA equation has a causal stationary solution exactly when its autoregressive polynomial has no zeros in the closed unit disc, and the solution is invertible exactly when the moving-average polynomial has none there.

@@ -17,12 +17,13 @@ For the stationary solution $(Y_t)_{t \in \mathbb Z}$ with the same coefficients
 ## Depends on
 
 - [Independent random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md): innovations
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md): stationary reference solution
+- [Stationary solution of a scalar ARMA equation](stationary-solution-of-an-arma-equation.md): stationary reference solution
 - [Multivariate normal distribution](../../../distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md): limiting law
 
 ## Proof depends on
 
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md): summable impulse response
+- [Existence and uniqueness of a stationary ARMA solution](stationary-solution-criterion-for-arma.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md): summable impulse response
 - [Bernoulli shifts are ergodic](../../../../Dynamics/ergodic-theory/mixing/ergodic-shift.md): one-sided innovation sequence
 - [Birkhoff pointwise ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md): finite-window products and innovation squares
 - [Young’s inequality with one $\ell^1$ factor](../../../../Analysis/banach-spaces/sequence-spaces/convolution-on-p/norm-l1-conv-le.md): filter tails and fixed initial values

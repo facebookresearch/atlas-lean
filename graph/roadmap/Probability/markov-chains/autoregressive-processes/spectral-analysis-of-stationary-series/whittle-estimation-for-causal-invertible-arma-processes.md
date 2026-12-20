@@ -30,7 +30,8 @@ Write $\beta_0$ for the true parameter and $f$ for the corresponding spectral de
 
 ## Depends on
 
-- [Causality and invertibility criteria for ARMA processes](../arma-models-and-autoregressive-inference/causality-and-invertibility-of-arma-processes.md) for the polynomial conventions and the causal and invertible parameter domain.
+- [Causality criterion for a stationary ARMA solution](../arma-models-and-autoregressive-inference/causality-criterion-for-arma.md)
+- [Invertibility criterion for a stationary ARMA solution](../arma-models-and-autoregressive-inference/invertibility-criterion-for-arma.md) for the polynomial conventions and the causal and invertible parameter domain.
 - [Asymptotic distribution of the periodogram](asymptotic-distribution-of-the-periodogram.md) for the definition and normalization of $I_n$.
 
 ## Proof depends on

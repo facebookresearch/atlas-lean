@@ -25,7 +25,8 @@ $\Sigma_m$ has eigenvalue $1$ with multiplicity $m - p - q$ and $p + q$ further 
 
 - [Pearson's chi-square theorem](../../../hypothesis-testing/score-wald-and-likelihood-ratio-tests/pearson-s-chi-square-goodness-of-fit-test/tendsto-in-distribution-pearson-statisti.md)
 - [Bartlett's formula for sample autocorrelations](bartlett-formula-for-sample-autocorrelations.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md)
+- [Invertibility criterion for a stationary ARMA solution](invertibility-criterion-for-arma.md)
 - [Separated times and Bernoulli blocks](../../../../Dynamics/ergodic-theory/mixing/correlation-transfer/separated-times-and-bernoulli-blocks.md)
 - [Central limit theorem for mixing vector martingale differences](mixing-martingale-difference-clt.md)
 - [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)

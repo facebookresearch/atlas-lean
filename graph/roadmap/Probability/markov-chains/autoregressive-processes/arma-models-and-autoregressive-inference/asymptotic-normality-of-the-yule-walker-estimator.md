@@ -24,13 +24,14 @@ $S_n = n^{-1/2}\sum_{t=1}^n \mathbf X_{t-1} Z_t$. The remaining results are:
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
 - [Multivariate Yule–Walker equations and block-Toeplitz positive definiteness](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-yule-walker-equations.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Causal filter representation of an ARMA solution](causal-filter-representation.md)
 
 ## Proof depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
 - [Multivariate Yule–Walker equations and block-Toeplitz positive definiteness](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-yule-walker-equations.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Existence and uniqueness of a stationary ARMA solution](stationary-solution-criterion-for-arma.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md)
 - [Martingale CLT under the conditional-variance normalization](../../../central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md)
 - [Cramér–Wold device](../../../convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
 - [Continuity of matrix inversion](continuity-of-matrix-inversion.md)
