@@ -29,6 +29,16 @@ The ratio is positive even when the kernel values are negative. There is no hypo
 - [Two-solution formula for the Dirichlet Green function](../green-functions-for-dirichlet-problems/two-solution-dirichlet-green-formula.md)
 - [Abel’s identity for solutions of a scalar linear equation](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/abel-identity-for-scalar-solutions.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating the transpose identity $G(x,y)\,W(y)=G(y,x)\,W(x)$ for the Dirichlet Green function of $L$ on $[a,b]$, where $W=\varphi\psi'-\varphi'\psi$ is the Wronskian of the solutions $\varphi$ and $\psi$ of $Lu=0$ with $\varphi(a)=0$ and $\psi(b)=0$.
+- A page stating that, for every interior $x$, some interior $y\ne x$ has $G(x,y)\ne0$.
+- A page stating that, for fixed interior $y$, $p(x)=-\frac{d}{dx}\log\big(G(x,y)/G(y,x)\big)$ at every interior $x\ne y$ with $G(x,y)\ne0$.
+- A page stating that, for fixed $y$, $x\mapsto G(x,y)$ solves $Lu=0$ on each side of $y$, which gives the formula for $q(x)$ wherever $G(x,y)\ne0$.
+- A page stating that the Dirichlet Green function of $L$ is symmetric if and only if $p$ vanishes identically.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=249), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 6.A, (6.A.1)–(6.A.3), printed p. 239; (6.A.12)–(6.A.17), pp. 240–241, for the setting: the second-order linear equation, the Wronskian of two solutions, and the Dirichlet problem with its Green kernel.
