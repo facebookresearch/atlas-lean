@@ -28,7 +28,9 @@ variable {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
 
 /-- **Signed cell discrepancy in ticket units.** Compare a label count $c$ in a pool
 of size $n$ with reference proportion $q$. This is the numerator of its deviation from
-reference mass. The half-sum of absolute numerators divided by $n$ is total variation.
+reference mass. When $q$ is a probability vector on the labels, half the sum of the absolute
+numerators, divided by $n$, is the statistical difference between the label proportions and
+$q$ (Vadhan, Lemma 6.3(7)).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, flat-source discussion, pp. 173–174. Vadhan
@@ -36,13 +38,14 @@ measures statistical distance by an absolute-sum formula. Ticket units make it p
 compare sizes before and after deletion explicitly. -/
 def dev (n c : ℕ) (q : ℝ) := (c:ℝ)-n*q
 
-/-- **Cancellation loss after deleting one ticket.** For $n \ge 2$ uniform source tickets and
-a finite target alphabet, let $c$ be the number of tickets with the given label. Deleting one
-inside the cell reduces its count by one; deleting one outside leaves it unchanged. The two
-weighted post-deletion signed deviations may have opposite signs. The increase in mean
-absolute error is exactly the corresponding cancelled mass; it vanishes iff the two weighted
-deviations have the same weak sign. The weights make this test valid even for absent labels
-and cells containing every ticket.
+/-- **Cancellation loss after deleting one ticket.** Let $X$ have $n \ge 2$ elements, and
+let $f : X \to Y$ and $q : Y \to \mathbb R$ with $Y$ finite. Write $c_y = \#\{x \mid f(x) = y\}$,
+$z_y = c_y - n q_y$, $a_y = c_y (z_y + q_y - 1)$ and $b_y = (n - c_y)(z_y + q_y)$. Let
+`before` be half the $\ell^1$ distance between $(c_y / n)_y$ and $q$, and `after` the mean
+over $x \in X$ of half the $\ell^1$ distance between $((c_y - [f(x) = y])/(n - 1))_y$ and $q$,
+where $[f(x) = y]$ is $1$ if $f(x) = y$ and $0$ otherwise. Then
+$\mathrm{after} - \mathrm{before} = \sum_y (|a_y| + |b_y| - |a_y + b_y|) / (2n(n-1))$, so
+$\mathrm{before} \le \mathrm{after}$, with equality iff $a_y b_y \ge 0$ for every label $y$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, flat-source discussion, pp. 173–174. The
