@@ -4,5 +4,5 @@ Uniqueness of the `ℓ`-adic cyclotomic character: for a prime `ℓ` with `(ℓ 
 element `α ∈ ℤ_ℓ` such that `σ ζ = ζ ^ (α mod ℓ ^ n)` for every `n` and every `ζ` with
 `ζ ^ ℓ ^ n = 1` is `χ_ℓ(σ)`.
 
-Page `af_04b38c0b2968aca1898d6fbe`: the character is "determined by" this relation
+Page `af_dfbd019737548874d211e42f`: the character is "determined by" this relation
 (Neukirch–Schmidt–Wingberg, text before (7.3.6) Definition, p. 397).
