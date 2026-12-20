@@ -28,8 +28,8 @@ open WeierstrassCurve
 
 /-- **Every smooth rational short curve has infinitely many geometrically isomorphic twists.**
 The positive primes index models no two of which have a rational Weierstrass change of
-variables between them. Neither the cubic coefficient nor the constant coefficient is
-assumed nonzero individually.
+variables between them. For the curve $y^2=x^3+Ax+B$, either $A$ or $B$ may vanish, provided
+$4A^3+27B^2 \ne 0$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 8, §8.5,
 p. 5, footnote 1, <https://math.mit.edu/classes/18.783/2017/LectureNotes8.pdf>.
