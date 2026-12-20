@@ -11,3 +11,4 @@
 - [Separable measures](separable-measures/README.md)
 - [Additive contents on a family of sets](additive-contents-on-a-family-of-sets/README.md)
 - [Pullback of a measure along a function](pullback-of-a-measure-along-a-function/README.md)
+- [Sums of indexed families of measures](sums-of-indexed-families-of-measures/README.md)
