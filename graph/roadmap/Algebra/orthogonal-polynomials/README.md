@@ -13,6 +13,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Kassel–Reutenauer polynomials](kassel-reutenauer-polynomials/README.md)
 - [Signed discriminants of the Fibonacci and Lucas polynomials](signed-discriminants-of-fibonacci-and-lucas-polynomials.md)
 - [Moment generating functions as J-fractions](moment-generating-functions-as-j-fractions/README.md)
+- [Neighboring multiple orthogonal polynomials](neighboring-multiple-orthogonal-polynomials/README.md)
 - [Polynomial sequences as bases](polynomial-sequences-as-bases/README.md)
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Rising factorial polynomials and their roots](rising-and-falling-factorial-polynomials/README.md)
