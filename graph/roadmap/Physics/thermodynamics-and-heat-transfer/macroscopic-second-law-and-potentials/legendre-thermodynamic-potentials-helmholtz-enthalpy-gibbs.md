@@ -2,9 +2,9 @@
 
 Taking partial Legendre–Fenchel transforms of the convex internal energy $U(S, V, N)$ with respect to entropy $S$ and volume $V$ defines the Helmholtz free energy $F(T, V, N)$, enthalpy $H(S, P, N)$, and Gibbs free energy $G(T, P, N)$ with exact first-order differential identities.
 
-Let $U(S, V, N)$ be the differentiable convex internal-energy fundamental relation of a simple single-component thermodynamic system on an open convex domain in $(S, V, N) \in \mathbb{R} \times (0, \infty)^2$, with temperature $T = (\partial U/\partial S)_{V,N} > 0$, pressure $P = -(\partial U/\partial V)_{S,N} > 0$, and chemical potential $\mu = (\partial U/\partial N)_{S,V}$ obeying the first law $dU = T\,dS - P\,dV + \mu\,dN$.
+Let $U(S, V, N)$ be the internal-energy fundamental relation of a simple single-component thermodynamic system on an open convex domain $D \subseteq \mathbb{R} \times (0, \infty)^2$ of states $(S, V, N)$. Assume that $U$ is convex and of class $C^2$ on $D$ and that its Hessian in $(S, V)$, the $2 \times 2$ matrix of second partial derivatives in $S$ and $V$ at fixed $N$, is positive definite at every point of $D$ (so $U$ is strictly convex in $(S, V)$ on each slice of $D$ at fixed $N$). Assume also that the temperature $T = (\partial U/\partial S)_{V,N}$ and the pressure $P = -(\partial U/\partial V)_{S,N}$ are positive on $D$, and let $\mu = (\partial U/\partial N)_{S,V}$ be the chemical potential, so that $U$ obeys the first law $dU = T\,dS - P\,dV + \mu\,dN$.
 
-In the physics sign convention for partial Legendre–Fenchel transforms (taking infima over replaced extensive variables):
+In the physics sign convention for partial Legendre–Fenchel transforms (taking infima over replaced extensive variables, each over the points of $D$ with the other variables fixed), each potential is defined where its intensive variables are attained by the gradient: $F$ at $(T, V, N)$ with $T = \partial_S U(S, V, N)$ for some $(S, V, N) \in D$, $H$ at $(S, P, N)$ with $-P = \partial_V U(S, V, N)$ for some $(S, V, N) \in D$, and $G$ at $(T, P, N)$ with $(T, -P) = \nabla_{(S,V)} U(S, V, N)$ for some $(S, V, N) \in D$. On the right of each formula, $U$ and its derivatives are evaluated at that point of $D$:
 
 **1. Helmholtz free energy $F(T, V, N)$** (conjugating $S \leftrightarrow T$):
 
@@ -24,18 +24,18 @@ $$
 G(T, P, N) = \inf_{S, V} \big(U(S, V, N) - T S + P V\big) = U - T S + P V, \qquad dG = -S\,dT + V\,dP + \mu\,dN.
 $$
 
-When $U$ is strictly convex and $C^2$ in $(S, V)$ and $(T, -P)$ lies in the range of $\nabla_{(S,V)} U$, each infimum is uniquely attained where $\partial_S U = T$ and $\partial_V U = -P$, and the inverse Legendre transform recovers $U$ as $\sup_T(F + TS) = \sup_P(H - PV) = \sup_{T,P}(G + TS - PV)$.
+Each infimum is attained at a unique point: where $\partial_S U=T$ for $F$, where $\partial_V U=-P$ for $H$, and where both hold for $G$. At a state $(S,V,N)\in D$, the inverse transforms give $U=\sup_T(F+TS)=\sup_P(H-PV)=\sup_{T,P}(G+TS-PV)$, with each supremum over the domain of its potential at the fixed variables.
 
 ## Depends on
 
 - [Equilibrium postulates for the entropy](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/fundamental-relation.md)
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 - [Gibbs Energy Differential](../../../EarthScience/not-yet-classified/gibbs-energy-differential.md)
 
 ## Proof depends on
 
-None.
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 
