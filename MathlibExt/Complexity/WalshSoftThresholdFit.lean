@@ -26,9 +26,11 @@ squared distance to the fit, proving uniqueness even at threshold ties and at pr
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.16, p. 87, asks for spectral concentration in terms of the
-Fourier one-norm. The squared-error problem with a one-norm penalty, its unique soft-threshold
-solution and the exact rule for vanishing coefficients are proved here, not asserted in the
-exercise. -/
+Fourier one-norm. R. Tibshirani, *Regression shrinkage and selection via the lasso*, J. R. Stat.
+Soc. B 58 (1996), §2.2, eq. (3), and §10, eq. (13) (not read; unverified): for an orthonormal
+design the lasso estimate is the soft threshold of the least-squares coefficients. The Walsh
+characters are orthonormal under the uniform expectation: Parseval's Theorem, O'Donnell, §1.4,
+p. 26 (not read; unverified). -/
 theorem walsh_soft_threshold_fit {n : ℕ} (f : BoolCube n → ℝ) (u : ℝ) (hu : 0 ≤ u) :
     let c := boolFourierCoeff n f
     let soft := fun a : ℝ => if u<a then a-u else if a< -u then a+u else 0
