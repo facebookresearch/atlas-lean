@@ -226,6 +226,8 @@ private lemma ideals (a b : 𝓞 K) (A : a ^ 2 = 5 * b) (B : b ^ 2 = 7 * a) (C :
 Use the integral basis $1,\alpha,\beta$ with $\alpha^2=5\beta$, $\beta^2=7\alpha$ and
 $\alpha\beta=35$. The trace-dual basis in that coordinate order is
 $1/3,\beta/105,\alpha/105$. The different has basis $105,21\alpha,15\beta$.
+The ideal $P=(5,\alpha,\beta)$ is maximal and nonprincipal, has absolute norm $5$, and the
+different is $(3\beta)P$; the different has absolute norm $33075$ and is not principal.
 
 Source: K. Conrad, [*The different ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
 Example 4.21, (4.11) and Method 2, pp. 15–16. The coordinate bases are derived here. -/
