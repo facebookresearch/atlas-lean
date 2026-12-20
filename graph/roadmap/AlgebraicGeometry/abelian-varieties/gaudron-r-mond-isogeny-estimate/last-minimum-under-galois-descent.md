@@ -3,7 +3,7 @@
 Let $K_1/K$ be a finite Galois extension of fields of characteristic zero. Let $A$ and $B$ be
 abelian varieties over $K$ with polarizations defined over $K$. For $F = K$ or $K_1$, let
 $A_F$ and $B_F$ be their base changes to $F$ and write $\operatorname{Hom}_F(A,B)$ for the group
-of homomorphisms $A_F \to B_F$ over $F$. Use the [Rosati metric](rosati-metric-on-homomorphisms.md)
+of homomorphisms $A_F \to B_F$ over $F$. Use the [Rosati metric](rosati-metric-on-homomorphism-lattices.md)
 of the base-changed polarizations and the [last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md)
 $\Lambda$, with $\Lambda(0)=0$ for the zero lattice. Then
 
@@ -15,7 +15,7 @@ $$\Lambda\bigl(\operatorname{Hom}_K(A,B)\bigr) \le [K_1 : K]\,
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties and homomorphisms
 - [Base change](../abelian-schemes/abelian-schemes-and-relative-poincare-families/base-change.md)
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md)
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md)
 - [Last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md), including the rank-zero convention
 
 ## Proof depends on
@@ -25,7 +25,7 @@ $$\Lambda\bigl(\operatorname{Hom}_K(A,B)\bigr) \le [K_1 : K]\,
   for the homomorphism property of the descended maps
 - [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md), for the order of the Galois group
 - [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for duality under field extension
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the trace and the Rosati involution
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the trace and the Rosati involution
 - [The last minimum through spanning sets](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum-eq-s-inf-span.md)
 
 ## Sources

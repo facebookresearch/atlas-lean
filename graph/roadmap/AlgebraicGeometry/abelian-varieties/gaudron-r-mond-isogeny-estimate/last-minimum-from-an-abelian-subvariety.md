@@ -15,7 +15,7 @@ Then
 
 $$\Lambda(\operatorname{Hom}_K(A, B)) \le \Bigl( \frac{\deg H}{\deg A} \Bigr)^2,$$
 
-where $\Lambda$ is the last minimum for the [Rosati metric](rosati-metric-on-homomorphisms.md) of
+where $\Lambda$ is the last minimum for the [Rosati metric](rosati-metric-on-homomorphism-lattices.md) of
 $\lambda_A$ and $\lambda_B$, and the degrees are taken for $\lambda_A$ and for the product
 polarization of $A \times B^n$: over an algebraic closure $\bar K$, with ample invertible sheaves
 $L$ on $A_{\bar K}$ and $M$ on $B_{\bar K}$ such that $\lambda_A = \phi_L$ and $\lambda_B = \phi_M$,
@@ -45,14 +45,14 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for
   $\operatorname{Hom}_K(A, B)$ and $\Lambda$
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Proof depends on
 
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the last
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the last
   minimum, which is bounded by exhibiting elements $q_j \circ \psi$ that span
   $\operatorname{Hom}_K(A, B) \otimes \mathbb{Q}$
 - [Twice a product is at most the sum of the squares](../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/twice-a-product-and-the-sum-of-squares.md)

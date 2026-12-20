@@ -57,7 +57,7 @@ any missing prerequisites:
   for $B_{\bar k}$
 - [Quotient of an abelian variety by an abelian subvariety](../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for the definition of an abelian subvariety over $k$
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the groups
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the groups
   of homomorphisms and the ranks of the endomorphism rings
 - [The degree ratio of a polarized abelian variety](period-theorem-proof/degree-ratio.md), for
   the degree of a subvariety with respect to a polarization

@@ -8,7 +8,11 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 
 - [Isogeny of abelian schemes](is-isogeny.md)
 - [The Gaudron–Rémond constant](gaudron-remond-kappa.md)
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md)
+- [Rosati form on a product](rosati-form-on-a-product/README.md)
+- [Base change of the trace and Rosati adjoint](base-change-of-trace-and-rosati-adjoint.md)
+- [Positivity of the Rosati form on endomorphisms](rosati-positivity-on-endomorphisms.md)
+- [The Rosati pairing on homomorphisms is an inner product](rosati-pairing-on-homomorphisms.md)
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md)
 - [Rosati norm of a composite](rosati-norm-of-a-composite.md)
 - [Galois descent bound for the last minimum of a homomorphism lattice](last-minimum-under-galois-descent.md)
 - [Submultiplicativity of last minima of homomorphism lattices](last-minimum-under-composition.md)
