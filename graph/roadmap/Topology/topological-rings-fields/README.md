@@ -1,0 +1,28 @@
+# Topological rings, fields and algebras
+
+Rings, fields and algebras with compatible topologies: ideals, localization and completion of topological rings, adic and linear topologies, nonarchimedean and valued rings and fields, topological algebras and star algebras, and topological monoids with zero; topological modules and vector spaces have their own field.
+
+- [Adic topology and completion](adic-topology-and-completion/README.md)
+- [Topologies defined by ideal filters](topologies-defined-by-ideal-filters/README.md)
+- [Topologies on formal power series rings](topologies-on-formal-power-series-rings/README.md)
+- [Topological algebras and their homomorphisms](topological-algebras-and-their-homomorphisms/README.md)
+- [Topological fields](topological-fields/README.md)
+- [Topological groups with zero and open unit groups](topological-groups-with-zero-and-open-unit-group/README.md)
+- [Linear topologies on rings and modules](linear-topologies-on-rings-and-modules/README.md)
+- [Localization of topological rings](localization-of-topological-rings/README.md)
+- [Character spaces and the Gelfand transform](character-spaces-and-the-gelfand-transform/README.md)
+- [Continuity and limits of polynomials](continuity-and-limits-of-polynomials/README.md)
+- [Topological star algebras](topological-star-algebras/README.md)
+- [Ordered topological fields](ordered-topological-fields/README.md)
+- [Topological rings and semirings](topological-rings-and-semirings/README.md)
+- [Compact Hausdorff rings](compact-hausdorff-rings/README.md)
+- [Ideals and quotients of topological rings](ideals-and-quotients-of-topological-rings/README.md)
+- [Continuous arithmetic on real and extended real numbers](continuous-arithmetic-on-real-and-extended-real/README.md)
+- [Topologically nilpotent elements](topologically-nilpotent-elements/README.md)
+- [Completion of topological rings and fields](completion-of-topological-rings-and-fields/README.md)
+- [Completion of valued fields](completion-of-valued-fields/README.md)
+- [Valuation topologies on rings](valuation-topologies-on-rings/README.md)
+- [Locally compact valued fields](locally-compact-valued-fields/README.md)
+- [Rank-one valuations and nonarchimedean norms](rank-one-valuations-and-nonarchimedean-norms/README.md)
+- [Category of topological commutative rings](category-of-topological-commutative-rings/README.md)
+- [Closed subfields and continuous endomorphisms of ℂ](closed-subfields-and-continuous-endomorphisms-of/README.md)
