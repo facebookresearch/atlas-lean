@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/source-has-coproducts.md"}], "id": "af_6872b374bdad9bd3868736a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.CofibrantGenerationData.Equivalence.source_hasCoproducts"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-splits-2.md"}], "id": "af_1986c2c170f1b78a8aba5865", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.hasAtMostOrbits_splits"}}]}

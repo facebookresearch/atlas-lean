@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/derived-brackets-of-differential-batalin-vilkovi/two-smul-bracket-bracket-self.md"}], "id": "af_3a52689622dd956d93927fdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.two_smul_bracket_bracket_self"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homological-complex-image-cokernel/coimage-cokernel-homology-iso-naturality.md"}], "id": "af_d656b99c23656d2dea26a8aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.coimageCokernelHomologyIso_naturality"}}]}

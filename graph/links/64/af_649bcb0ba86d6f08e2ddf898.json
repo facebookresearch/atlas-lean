@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/single-sink-edge-installation/uses-edge.md"}], "id": "af_649bcb0ba86d6f08e2ddf898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SingleSinkEdgeInstallation.UsesEdge"}}]}

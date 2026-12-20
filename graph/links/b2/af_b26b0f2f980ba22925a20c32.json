@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/outgoing-labels-saturate-eq.md"}], "id": "af_b26b0f2f980ba22925a20c32", "object": [{"location": {"declaration": "Cslib.LTS.HomWeakBisimilarity.outgoingLabels_saturate_eq"}}]}

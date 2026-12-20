@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-replacement-and-cellular-approximatio/cell-approximation-left.md"}], "id": "af_8d9e0ad2cac098bf7c15a7e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.OriginalICellApproximation.cellApproximation_left"}}]}

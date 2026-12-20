@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/disjunctive-reduct.md"}], "id": "af_de5163c04efbfa2cc071218e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.disjunctiveReduct"}}]}

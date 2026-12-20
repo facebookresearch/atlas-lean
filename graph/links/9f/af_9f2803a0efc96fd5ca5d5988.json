@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md"}], "id": "af_9f2803a0efc96fd5ca5d5988", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.DSPACE"}}]}

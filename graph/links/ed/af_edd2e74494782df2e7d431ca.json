@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/distances-between-orbits/orbit-dist-eq-zero-iff.md"}], "id": "af_edd2e74494782df2e7d431ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsometryEquiv.orbitDist_eq_zero_iff"}}]}

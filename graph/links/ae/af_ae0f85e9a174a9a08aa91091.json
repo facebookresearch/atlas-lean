@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/hopf-spec/module-flat-iff-flat-hopf-spec.md"}], "id": "af_ae0f85e9a174a9a08aa91091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.moduleFlat_iff_flat_hopfSpec"}}]}

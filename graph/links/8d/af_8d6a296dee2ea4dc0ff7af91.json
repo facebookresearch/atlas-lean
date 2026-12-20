@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/neg-one-pow-mul-prod-sub-pos.md"}], "id": "af_8d6a296dee2ea4dc0ff7af91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.neg_one_pow_mul_prod_sub_pos"}}]}

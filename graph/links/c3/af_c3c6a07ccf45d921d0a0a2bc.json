@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/is-nash-equilibrium.md"}], "id": "af_c3c6a07ccf45d921d0a0a2bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.FiniteStateGraphonGame.Model.IsNashEquilibrium"}}]}

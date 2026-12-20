@@ -17,7 +17,7 @@ Proof: with $g = \nabla f(x')$ and $a = A' - A$, expand $\tfrac12\|z' - u\|^2 = 
 ## Informally uses
 
 - [Sufficient decrease of a gradient step](../gradient-descent/gradient-descent-sufficient-decrease.md): $f(y') \le f(x') - \|\nabla f(x')\|^2/(2L)$ for the step $1/L$.
-- [First-order condition for convexity](../../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md): $f(x') + \langle \nabla f(x'), w - x'\rangle \le f(w)$ at $w = y$ and $w = u$.
+- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md): $f(x') + \langle \nabla f(x'), w - x'\rangle \le f(w)$ at $w = y$ and $w = u$.
 
 ## Background
 

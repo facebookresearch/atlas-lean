@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/public-key-encryption-notions-and-relations/pub-cca1-secure.md"}], "id": "af_b5ef8c99157b8f876d8c6d07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCCA1Secure"}}]}

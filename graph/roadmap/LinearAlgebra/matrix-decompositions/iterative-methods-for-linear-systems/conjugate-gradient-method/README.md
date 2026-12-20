@@ -31,7 +31,7 @@ The conjugate gradient method solves $Ax = b$ for positive definite $A$ using on
 - [The Arnoldi relation](../arnoldi-and-lanczos-iterations/arnoldi-relation.md): the Lanczos recurrence, the Arnoldi process for symmetric operators, generates the Krylov spaces in which the conjugate gradient method works.
 - [GMRES iterate](../gmres/is-gmresiterate.md): the Krylov method for general invertible systems, which minimizes the residual; its bound is also a polynomial approximation problem.
 - [Minimax property of the Chebyshev polynomials](../../../../Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/README.md)
-- [Effective resistance and electrical networks](../../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/README.md): Laplacian systems $Lv = b$ compute electrical potentials; fast Laplacian solvers precondition such iterative methods.
+- [Effective resistance and electrical networks](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/README.md): Laplacian systems $Lv = b$ compute electrical potentials; fast Laplacian solvers precondition such iterative methods.
 - [Nonlinear conjugate gradient methods](../../../../Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/nonlinear-conjugate-gradient-methods/README.md):
   the extension to smooth unconstrained minimisation, which reduces to this method on strictly
   convex quadratics with exact line searches.

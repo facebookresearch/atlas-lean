@@ -9,8 +9,8 @@ $$
 ## Depends on
 
 - [Gâteaux derivative on an open subset of a Banach space](gateaux-derivative-on-a-banach-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

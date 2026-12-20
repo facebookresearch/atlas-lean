@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/exists-tendsto-system-residual-eq-zero.md"}], "id": "af_ac5b5463725a13d734fe7255", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.exists_tendsto_systemResidual_eq_zero"}}]}

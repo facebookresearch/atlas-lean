@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/stem-cell-lineage-branching/clone-noise.md"}], "id": "af_d97c1add39107b3d7ef06cdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NeutralClonalDriftWanted.CloneNoise"}}]}

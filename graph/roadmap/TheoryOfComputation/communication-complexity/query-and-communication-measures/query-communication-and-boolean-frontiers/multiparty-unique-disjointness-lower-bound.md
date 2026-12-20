@@ -21,7 +21,7 @@ Decompose the Gronemeier / Jayram proof into three modules:
 
 ## Depends on
 
-- [Set intersection function](../../randomized-communication-protocols/disj-fn.md)
+- [Set intersection function](../../randomized-and-distributional-communication/randomized-communication-protocols/disj-fn.md)
 
 ## Proof depends on
 
