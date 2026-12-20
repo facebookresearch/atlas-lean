@@ -78,20 +78,6 @@ private lemma slice_odd {R : Type*} [CommRing R] (A B : R⟦X⟧) :
   simp only [slice, coeff_mk, map_add, coeff_succ_X_mul, coeff_expand_mul]
   rw [coeff_expand_of_not_dvd _ _ _ (by omega), zero_add]
 
-private lemma euler_hasProd (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (qEulerProduct k) := by
-  have hc : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro A
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto A
-    · simp [coeff_expand, hd]
-  simpa only [Function.comp_def, map_sub, map_one, map_pow, expand_X, ← pow_mul,
-    ← qEulerProduct_eq_expand k hk] using
-    (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hc
-
 private lemma euler_multiples_hasProd (k : ℕ) (hk : k ≠ 0) :
     HasProd (fun i : ℕ => if k ∣ i + 1 then (1 : ℤ⟦X⟧) - X ^ (i + 1) else 1)
       (qEulerProduct k) := by
@@ -112,7 +98,7 @@ private lemma euler_multiples_hasProd (k : ℕ) (hk : k ≠ 0) :
       rw [← Nat.add_right_cancel_iff (n := 1), hshift,
         Nat.sub_add_cancel (Nat.pos_of_ne_zero hm0), hm]
     simp [hnd]
-  · simpa [Function.comp_def, hshift] using euler_hasProd k hk
+  · simpa [Function.comp_def, hshift] using hasProd_qEulerProduct k hk
 
 private lemma regular_generating :
     (mk fun n => (regularPartitionCount 4 9 n : ℤ)) * qEulerProduct 1 *
@@ -122,7 +108,7 @@ private lemma regular_generating :
   change HasProd (fun i : ℕ => if ¬ 4 ∣ i + 1 ∧ ¬ 9 ∣ i + 1 then
     ∑' m : ℕ, X ^ ((i + 1) * m) else 1)
     (mk fun n => (regularPartitionCount 4 9 n : ℤ)) at hG
-  refine ((hG.mul (euler_hasProd 1 one_ne_zero)).mul
+  refine ((hG.mul (hasProd_qEulerProduct 1 one_ne_zero)).mul
     (euler_multiples_hasProd 36 (by decide))).unique
     (((euler_multiples_hasProd 4 (by decide)).mul
       (euler_multiples_hasProd 9 (by decide))).congr_fun ?_)

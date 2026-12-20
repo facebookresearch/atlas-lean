@@ -13,8 +13,9 @@ public import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
 /-! Tests for the `tanh`/`artanh` bounds: `tanh' 0 = 1` and `tanh' (artanh (1/2)) = 3/4`;
 `|tanh x| ≤ |x|` at a negative point; the cubic lower bound at `x = 1`; oddness and the series
 bounds of `artanh` at `1/2`, which give `13/12 ≤ log 3 ≤ 4/3`; the bounds for
-`artanh x / x` at `x = -1/2`; smoothness of `tanh`; the half-argument formula at `log 3`; and
-the strict upper bound for `artanh` at `1/2`. -/
+`artanh x / x` at `x = -1/2`; smoothness of `tanh`; the half-argument formula at `log 3`; the
+strict upper bound for `artanh` at `1/2`; and the exponential form, strict monotonicity and the
+limits at `±∞` of `tanh`. -/
 
 @[expose] public section
 
@@ -105,5 +106,23 @@ example : artanh (1 / 2) < 2 / 3 := by
   have h := artanh_lt_div_one_sub_sq (x := 1 / 2) (by norm_num) (by norm_num)
   norm_num at h ⊢
   linarith
+
+/-- The exponential form at `x = log 3`: `tanh (log 3) = (9 - 1) / (9 + 1) = 4 / 5`. -/
+example : tanh (Real.log 3) = 4 / 5 := by
+  have h9 : 2 * Real.log 3 = Real.log 9 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  rw [tanh_eq_one_sub_two_div, h9, Real.exp_log (by norm_num)]
+  norm_num
+
+/-- `tanh` is strictly increasing: `tanh (-1) < tanh 0 < tanh 1`. -/
+example : tanh (-1 : ℝ) < tanh 0 ∧ tanh (0 : ℝ) < tanh 1 :=
+  ⟨strictMono_tanh (by norm_num), strictMono_tanh (by norm_num)⟩
+
+/-- The limits of `tanh` at `±∞`. -/
+example : Filter.Tendsto tanh Filter.atTop (nhds 1) ∧
+    Filter.Tendsto tanh Filter.atBot (nhds (-1)) :=
+  ⟨tendsto_tanh_atTop, tendsto_tanh_atBot⟩
 
 end MathlibExtTest.Analysis.SpecialFunctions.ArtanhBounds

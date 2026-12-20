@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.DeBruijnExtension
+import Mathlib.Data.Fintype.Vector
 
 /-!
 # Tests for extending a de Bruijn sequence to a larger alphabet
@@ -23,7 +24,8 @@ Concrete checks, by evaluation, of cyclic windows, de Bruijn sequences and the c
 * explicit extensions for the binary sequences `[0011]` of order `2` and `[00010111]` of order
   `3`, and, for each, a ternary de Bruijn sequence of the same order that contains it as a
   subsequence but has `n + 2k - 1` consecutive symbols without the new symbol;
-* the theorem applied to `[0011]`;
+* the theorem applied to `[0011]`, its distinct heads, one in each block, and the extension with
+  the petals spliced at chosen heads;
 * the boundary cases `n = 0` and the empty alphabet, where the conclusion fails.
 -/
 
@@ -201,6 +203,35 @@ theorem w3bad_not_spread : IsDeBruijn 3 w3bad ∧ (v3.map some).Sublist w3bad �
 example : ∃ w : List (Option (Fin 2)), IsDeBruijn 2 w ∧ (v2.map some).Sublist w ∧
     ∀ i < w.length, none ∈ cyclicWindow w i (2 + 2 * Fintype.card (Fin 2) - 1) :=
   IsDeBruijn.exists_option_extension (by omega) v2_isDeBruijn
+
+/-- `v2` has one distinct head word in each of its blocks of two edges. -/
+example : ∃ (g : Fin (Fintype.card (Fin 2) ^ 1) → List.Vector (Fin 2) 1)
+    (p : Fin (Fintype.card (Fin 2) ^ 1) → ℕ), Function.Bijective g ∧
+      ∀ j : Fin (Fintype.card (Fin 2) ^ 1), (j : ℕ) * Fintype.card (Fin 2) ≤ p j ∧
+        p j < (j : ℕ) * Fintype.card (Fin 2) + Fintype.card (Fin 2) ∧
+        cyclicWindow v2 (p j + 1) 1 = (g j).toList :=
+  IsDeBruijn.exists_bijective_heads v2_isDeBruijn
+
+/-- The heads `0` and `1` of the edges of `v2` at the positions `0` and `2`, one in each block. -/
+def g2 : Fin (Fintype.card (Fin 2) ^ 1) → List.Vector (Fin 2) 1 := fun j =>
+  ⟨[if (j : ℕ) = 0 then 0 else 1], rfl⟩
+
+/-- The positions `0` and `2` of the chosen edges of `v2`. -/
+def p2 : Fin (Fintype.card (Fin 2) ^ 1) → ℕ := fun j => 2 * j
+
+/-- The chosen heads are distinct, each in its block, and are the heads of the chosen edges. -/
+theorem g2_p2_heads : Function.Bijective g2 ∧
+    (∀ j : Fin (Fintype.card (Fin 2) ^ 1), (j : ℕ) * Fintype.card (Fin 2) ≤ p2 j ∧
+      p2 j < (j : ℕ) * Fintype.card (Fin 2) + Fintype.card (Fin 2)) ∧
+    ∀ j, cyclicWindow v2 (p2 j + 1) 1 = (g2 j).toList := by
+  decide
+
+/-- Splicing the petals at those heads extends `v2`. -/
+example : ∃ w : List (Option (Fin 2)), IsDeBruijn 2 w ∧ (v2.map some).Sublist w ∧
+    ∀ i, none ∈ cyclicWindow w i (1 + 2 * Fintype.card (Fin 2)) := by
+  obtain ⟨w, -, h1, h2, h3, -⟩ := IsDeBruijn.exists_option_extension_of_heads v2_isDeBruijn g2
+    g2_p2_heads.1 p2 g2_p2_heads.2.1 g2_p2_heads.2.2
+  exact ⟨w, h1, h2, h3⟩
 
 /-! ### Boundary cases -/
 

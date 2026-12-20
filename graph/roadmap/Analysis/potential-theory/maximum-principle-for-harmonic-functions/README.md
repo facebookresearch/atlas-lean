@@ -17,6 +17,7 @@ the real part of a holomorphic one and applying the maximum modulus principle. T
 mean-value property in dimension $n$, Harnack's inequality and the strong maximum principle in
 every dimension are stated as well.
 
+- [Sharp disc comparison and monotone limits of harmonic functions](sharp-disc-comparison-and-monotone-limits/README.md)
 - [Second derivative along a line](iterated-fderiv-two-apply-eq-deriv-deriv.md)
 - [Nonpositive second derivatives at a local maximum](iterated-fderiv-two-nonpos-of-is-local-m.md)
 - [The Laplacian is nonpositive at an interior maximum](laplacian-nonpos-of-is-local-max.md)
@@ -32,15 +33,20 @@ every dimension are stated as well.
 - [A plurisubharmonic function attaining its maximum is constant](a-plurisubharmonic-function-attaining-its-maximum-is-constant.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
 
+## Radial profiles on spherical shells
+
+- [Radial harmonic profile between two isothermal spheres](radial-harmonic-profile-on-a-spherical-shell.md)
+- [Gaussian barrier on the annulus between radii one-half and one](gaussian-barrier-on-an-annulus.md)
+
 ## Related topics
 
 - [Subharmonic functions](../subharmonic-functions/README.md): subharmonicity through the
   sub-mean-value property, the setting in which the maximum principle extends beyond $C^2$.
 - [Fundamental solutions of the Laplacian](../fundamental-solutions-of-the-laplacian/README.md):
   the explicit harmonic functions behind Green's representation and the mean-value formulas.
-- [Heat equation](../../partial-differential-equations/heat-equation/README.md): the parabolic
+- [Heat equation](../../partial-differential-equations/parabolic-equations/heat-equation/README.md): the parabolic
   maximum principle on space-time cylinders, proved by the same perturbation argument.
-- [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):
+- [Weak solutions of elliptic equations](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/README.md):
   existence for the Dirichlet problem in $H^1_0(U)$, complementing the uniqueness of classical
   solutions above.
 - [Viscosity solutions of Hamilton–Jacobi equations](../../partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/README.md):

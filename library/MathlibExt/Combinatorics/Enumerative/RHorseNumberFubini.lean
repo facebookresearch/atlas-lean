@@ -202,18 +202,21 @@ private theorem rHorse_pow_eq_sum_choose (k m : ℕ) :
   rw [Nat.descFactorial_eq_factorial_mul_choose]
   ring
 
+/-- For `m ≤ N`, a sum of `Nat.stirlingSecond m i * g i` over `i < N + 1` equals the same sum
+over `i < m + 1`, since `Nat.stirlingSecond m i = 0` for `m < i`. -/
+private theorem rHorse_sum_range_stirlingSecond_extend (m N : ℕ) (hmN : m ≤ N) (g : ℕ → ℕ) :
+    ∑ i ∈ Finset.range (N + 1), Nat.stirlingSecond m i * g i =
+      ∑ i ∈ Finset.range (m + 1), Nat.stirlingSecond m i * g i :=
+  Finset.eventually_constant_sum
+    (fun i hi => by rw [Nat.stirlingSecond_eq_zero_of_lt (by omega), zero_mul]) (by omega)
+
 private theorem rHorse_sum_choose_stirlingSecond (k m : ℕ) :
     (∑ i ∈ Finset.range (k + 1),
       k.choose i * (Nat.factorial i * Nat.stirlingSecond m i)) = k ^ m := by
   rw [rHorse_pow_eq_sum_choose]
   rcases le_total m k with hmk | hkm
-  · symm
-    apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hmk))
-    intro i hik him
-    rw [Finset.mem_range] at hik
-    simp only [Finset.mem_range, not_lt] at him
-    have hmi : m < i := by omega
-    rw [Nat.stirlingSecond_eq_zero_of_lt hmi, mul_zero, mul_zero]
+  · simpa only [← mul_assoc, Nat.mul_comm _ (Nat.stirlingSecond m _)] using
+      rHorse_sum_range_stirlingSecond_extend m k hmk (fun i => k.choose i * Nat.factorial i)
   · apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hkm))
     intro i him hik
     rw [Finset.mem_range] at him
@@ -233,11 +236,7 @@ private theorem rHorse_pow_eq_sum_stirlingSecond_descFactorial
     k ^ m = ∑ i ∈ Finset.range (N + 1),
       Nat.stirlingSecond m i * k.descFactorial i := by
   rw [Nat.pow_eq_sum_stirlingSecond_mul_descFactorial]
-  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hmN))
-  intro i hiN him
-  simp only [Finset.mem_range, not_lt] at him
-  have hmi : m < i := by omega
-  rw [Nat.stirlingSecond_eq_zero_of_lt hmi, zero_mul]
+  exact (rHorse_sum_range_stirlingSecond_extend m N hmN k.descFactorial).symm
 
 private theorem rHorse_pow_eq_sum_stirlingSecond_descFactorial_rat
     (k m N : ℕ) (hmN : m ≤ N) :
@@ -458,13 +457,8 @@ private theorem rHorse_fubini_sum_extend {n j : ℕ} (hj : j ≤ n) :
         intro i _
         ring
       _ = ∑ i ∈ Finset.range (n - j + 1),
-            Nat.stirlingSecond (n - j) i * Nat.factorial i := by
-        symm
-        apply Finset.sum_subset (Finset.range_mono (by omega))
-        intro i hin hij
-        simp only [Finset.mem_range, not_lt] at hij
-        have hlt : n - j < i := by omega
-        rw [Nat.stirlingSecond_eq_zero_of_lt hlt, zero_mul]
+            Nat.stirlingSecond (n - j) i * Nat.factorial i :=
+        rHorse_sum_range_stirlingSecond_extend (n - j) n (by omega) Nat.factorial
   exact_mod_cast hnat
 
 /-- **Schreyer's Fubini formula for r-horse numbers.** Let $r \le n$ be natural numbers. For each
