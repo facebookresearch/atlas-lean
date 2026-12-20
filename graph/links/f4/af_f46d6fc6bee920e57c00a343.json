@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtcountable-swindle-models/injection.md"}], "id": "af_f46d6fc6bee920e57c00a343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTCountableSwindleModels.CountableSumSource.injection"}}]}

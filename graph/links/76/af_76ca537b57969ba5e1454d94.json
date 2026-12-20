@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stabilization/free-evaluation-adjunction-hom-equiv-sta.md"}], "id": "af_76ca537b57969ba5e1454d94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.freeEvaluationAdjunction_homEquiv_stabilization"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/level-1-network-identifiability/exists-is-chain-leaf.md"}], "id": "af_6fa61c4f0384332e721bca27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork.exists_isChain_leaf"}}]}

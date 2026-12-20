@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/parity-selector.md"}], "id": "af_a4ff8df58ef7ad660e27f94d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.XorConstruction.ParitySelector"}}]}

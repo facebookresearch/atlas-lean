@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-unique-is-idempotent-elem-mk-eq-o.md"}], "id": "af_25d2cfdfc28a72decf0860b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HenselianLocalRing.existsUnique_isIdempotentElem_mk_eq_of_moduleFinite"}}]}

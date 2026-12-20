@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-monoid-inverse-image/etale-base-change.md"}], "id": "af_9208eb16dda8ef4e1bad3162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleMonoidInverseImage.etaleBaseChange"}}]}

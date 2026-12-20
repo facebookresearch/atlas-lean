@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/busy-beaver/decides-halting-of-succ.md"}], "id": "af_d6204053e9b547ee9bf13049", "object": [{"location": {"declaration": "Cslib.BusyBeaver.decidesHalting_of_succ"}}]}

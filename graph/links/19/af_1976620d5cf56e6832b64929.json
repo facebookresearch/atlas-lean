@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/expected-count.md"}], "id": "af_1976620d5cf56e6832b64929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.expectedCount"}}]}

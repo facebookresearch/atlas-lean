@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/mutation-selection-balance/duality-and-absorption.md"}], "id": "af_8e9520d8701374c9f1f79fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KilledAncestralSelectionGraph.duality_and_absorption"}}]}

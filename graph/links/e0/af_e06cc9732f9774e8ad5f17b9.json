@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/sum-local-share-le-revenue-side-prices.md"}], "id": "af_e06cc9732f9774e8ad5f17b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.sum_localShare_le_revenue_sidePrices"}}]}

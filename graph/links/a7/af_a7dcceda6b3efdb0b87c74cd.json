@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/vector-identities-and-inequalities/orthogonally-equivariant/mem-span.md"}], "id": "af_a7dcceda6b3efdb0b87c74cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrthogonallyEquivariant.mem_span"}}]}

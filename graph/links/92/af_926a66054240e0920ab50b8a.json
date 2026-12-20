@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/card-matched-flip-flatten.md"}], "id": "af_926a66054240e0920ab50b8a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.card_matched_flip_flatten"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/eq-zero-of-k-first-eq-kj.md"}], "id": "af_ee6b7477deaec80c14159634", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.eq_zero_of_kFirst_eq_kj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/l-roth-series/denominator-pos.md"}], "id": "af_637e6c82832369d6256dfff0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero.denominator_pos"}}]}

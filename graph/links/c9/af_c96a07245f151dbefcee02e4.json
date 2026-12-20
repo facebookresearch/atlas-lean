@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/periodic-approx-is-periodic-point.md"}], "id": "af_c96a07245f151dbefcee02e4", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.periodicApprox_isPeriodicPoint"}}]}

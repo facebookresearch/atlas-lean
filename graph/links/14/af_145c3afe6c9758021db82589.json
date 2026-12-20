@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/circular-represents-nil.md"}], "id": "af_145c3afe6c9758021db82589", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.CircularRepresents_nil"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/arrhenius-conductance-eq-arrhenius-rate.md"}], "id": "af_8f639986e7c3761e090ea7c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.arrheniusConductance_eq_arrheniusRateConstant"}}]}
