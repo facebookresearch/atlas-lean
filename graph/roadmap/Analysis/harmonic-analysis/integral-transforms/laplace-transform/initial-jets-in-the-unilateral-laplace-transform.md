@@ -33,6 +33,15 @@ In particular, the discrepancies $p^n\mathcal L[u](p)-\mathcal L[u^{(n)}](p)$ at
 - [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 
+## Expansion
+
+A good expansion links:
+
+- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md) and [Laplace transform of a derivative](laplace-transform-of-a-derivative.md), iterated $n$ times for the transform identity;
+- the jump formula $D(Ev)=E(v')+v(0)\,\delta_0$ for $v$ continuously differentiable on $[0,\infty)$ (no page yet);
+- linear independence of $\delta_0,D\delta_0,\ldots,D^{n-1}\delta_0$ as distributions on $\mathbb R$ (no page yet);
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), for recovering $B_n$ from its values at $n$ distinct points.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Laplace transform,” (5.2.B.10), printed p. 193, for the extension by zero from the half-line and the point mass at zero. The main result is derived here.
