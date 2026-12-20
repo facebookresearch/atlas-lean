@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/holomorphic-sheaf-higgs-models/determinant-sheaf.md"}], "id": "af_2b83353e973a4416b486a3da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicSheafHiggsModels.determinantSheaf"}}]}

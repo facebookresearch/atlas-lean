@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/strongly-joinable-rbt/tsize-sblacken.md"}], "id": "af_1ec6c2e5764053a32d658979", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.JoinableBinarySearchTree.tsize_sblacken"}}]}

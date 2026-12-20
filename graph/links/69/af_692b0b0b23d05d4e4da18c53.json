@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/donor-agent.md"}], "id": "af_692b0b0b23d05d4e4da18c53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyCycleElimination.Cycle.donor_agent"}}]}

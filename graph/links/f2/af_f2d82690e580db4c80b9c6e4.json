@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/aalen-johansen-estimator-and-multi-state-models/part-02/cell-vector.md"}], "id": "af_f2d82690e580db4c80b9c6e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AalenJohansenCLT.cellVector"}}]}

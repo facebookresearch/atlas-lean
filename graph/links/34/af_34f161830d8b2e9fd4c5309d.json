@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/unimodal-and-log-concave-sequences/choose-is-log-concave.md"}], "id": "af_34f161830d8b2e9fd4c5309d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sequences.Unimodal.choose_isLogConcave"}}]}

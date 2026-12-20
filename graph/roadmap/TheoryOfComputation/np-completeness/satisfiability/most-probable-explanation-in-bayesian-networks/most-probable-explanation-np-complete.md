@@ -19,4 +19,4 @@ The proof has two independent parts: [MOST PROBABLE EXPLANATION (D-MPE) in Bayes
 - [MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks belongs to NP](most-probable-explanation-mem-np.md)
 - [SAT reduces to MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks](sat-dec-poly-many-one-red-most-probable.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

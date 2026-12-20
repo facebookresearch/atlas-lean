@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-complex-augmentation/quasi-iso-at-zero-iff-exact-and-epi-augm.md"}], "id": "af_0ca8b84ea41e0a1137c9a831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.quasiIsoAt_zero_iff_exact_and_epi_augmentation"}}]}

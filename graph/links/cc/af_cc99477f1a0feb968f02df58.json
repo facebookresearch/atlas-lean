@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/phase.md"}], "id": "af_cc99477f1a0feb968f02df58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.SingleQubitEuler.phase"}}]}

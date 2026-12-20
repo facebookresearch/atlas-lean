@@ -1,6 +1,6 @@
 # Coordinates of constructible points
 
-Let $U=\{(0,0),(1,0)\}\subset\mathbb R^2$, and let $C(U)$ be its [straightedge-and-compass closure](straightedge-and-compass-closure.md). Let $K\subseteq\mathbb R$ be the field of [constructible real numbers](../../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md): the smallest subfield containing $\mathbb Q$ and closed under square roots of its nonnegative elements.
+Let $U=\{(0,0),(1,0)\}\subset\mathbb R^2$, and let $C(U)$ be its [straightedge-and-compass closure](straightedge-and-compass-closure.md). Let $K\subseteq\mathbb R$ be the field of [constructible real numbers](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md): the smallest subfield containing $\mathbb Q$ and closed under square roots of its nonnegative elements.
 
 For every $x,y\in\mathbb R$,
 
@@ -17,7 +17,7 @@ In coordinates, line-line intersections solve linear equations, line-circle inte
 ## Depends on
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md).
-- [Constructible real numbers](../../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
+- [Constructible real numbers](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
 
 ## Proof depends on
 

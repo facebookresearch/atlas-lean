@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/affine-dilatations/finite-type-of-fg.md"}], "id": "af_fa6faf52b588639232593be7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineDilatation.finiteType_of_fg"}}]}

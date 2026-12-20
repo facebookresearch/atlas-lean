@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/is-trap-compl-attractor.md"}], "id": "af_c4c50b2add72f33d2d97120e", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.isTrap_compl_attractor"}}]}

@@ -13,7 +13,7 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 ## Depends on
 
 - [CTL formulas](../../../../Logic/temporal-logic/computation-tree-logic/formula.md)
-- [Epistemic formulas](../../../../Logic/modal-logic/epistemic-logic/formula.md)
+- [Epistemic formulas](../../../../Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/formula.md)
 - [Relational schema](../../../databases/dependencies-and-the-chase/relational-schema.md)
 - [Database instance](../../../databases/dependencies-and-the-chase/instance.md)
 - [Active domain of a database instance](../../../databases/dependencies-and-the-chase/active-domain.md)
@@ -21,7 +21,7 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

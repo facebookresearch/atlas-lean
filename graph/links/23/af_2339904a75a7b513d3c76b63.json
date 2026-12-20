@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/weighted-polymatroid-game/is-base.md"}], "id": "af_2339904a75a7b513d3c76b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedPolymatroidGame.IsBase"}}]}

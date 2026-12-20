@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/secret-shared-inference/exact-share-truncation-correction.md"}], "id": "af_672f7f3dfa1d7e42bceaa8c3", "object": [{"location": {"declaration": "Cslib.Crypto.PPML.ShareDivision.rdiv_pow_two_add_rdiv_pow_two_add_correction"}}]}

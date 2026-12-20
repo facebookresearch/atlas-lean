@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/highly-arc-transitive-digraphs/is-sarc.md"}], "id": "af_bb31b25a751f88d1da2b587c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.UniversalHighlyArcTransitiveOpenGardenProblem677Wanted.IsSArc"}}]}

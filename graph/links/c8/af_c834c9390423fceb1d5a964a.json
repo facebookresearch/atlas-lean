@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/card-roots-filter-lt-norm-le-log-sup-nor.md"}], "id": "af_c834c9390423fceb1d5a964a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.card_roots_filter_lt_norm_le_log_supNorm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/infinite-pcp-iff-forall-prefix.md"}], "id": "af_2af4e4ba421c6b7c3ee0fb87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.infinitePCP_iff_forall_prefix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/operational-semantics-of-imp/terminates-iff-big-step.md"}], "id": "af_4ed9ca048a175ab236c985b2", "object": [{"location": {"declaration": "Cslib.IMP.terminates_iff_bigStep"}}]}
