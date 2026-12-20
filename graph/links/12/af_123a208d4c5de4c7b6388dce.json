@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-zero.md"}], "id": "af_123a208d4c5de4c7b6388dce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.IsSolution.tendsto_infected_zero"}}]}

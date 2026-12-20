@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-proofs/seq-cheat-game.md"}], "id": "af_40f5c2733edbbcb15c93d00f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.seqCheatGame"}}]}

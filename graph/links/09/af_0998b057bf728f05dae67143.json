@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/alc-tableau-algorithm-in-lean/step.md"}], "id": "af_0998b057bf728f05dae67143", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.Step"}}]}

@@ -6,7 +6,7 @@ For $0\le j<m$, write $a_j$ for the conditional probability that a second copy e
 
 ## Depends on
 
-- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 - [Number of pattern occurrences](pattern-occurrence-moments/occurrences.md)
 - [Pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md)
 - [Chain weight of a word](pattern-occurrence-moments/markov-prob.md)

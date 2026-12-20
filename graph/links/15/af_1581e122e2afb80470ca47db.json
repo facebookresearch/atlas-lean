@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/group-tiling-input.md"}], "id": "af_1581e122e2afb80470ca47db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TranslationalTilingsWanted.GroupTilingInput"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/king-permutations/contains-flat-popbelow-iff.md"}], "id": "af_30d64b77580d6f9c4602b2d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.containsFlatPOPBelow_iff"}}]}

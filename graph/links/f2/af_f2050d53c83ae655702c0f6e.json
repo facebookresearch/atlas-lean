@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/convex-projection-inner-le-zero.md"}], "id": "af_f2050d53c83ae655702c0f6e", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.convexProjection_inner_le_zero"}}]}

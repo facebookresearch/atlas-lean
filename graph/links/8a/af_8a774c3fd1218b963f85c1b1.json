@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/two-processor-scheduling/weight.md"}], "id": "af_8a774c3fd1218b963f85c1b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoProcessorTaskSizeWeightedCompletion.weight"}}]}

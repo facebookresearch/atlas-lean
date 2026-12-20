@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/natural-deduction-for-propositional-logic/efq-ctx.md"}], "id": "af_4e7eb0b04be2f5a8b9e031bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.IsIntuitionistic.efqCtx"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/planner-completeness-notions/robustly-feasible.md"}], "id": "af_ef3258a3d6c6c9717e26e791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PathProblem.RobustlyFeasible"}}]}

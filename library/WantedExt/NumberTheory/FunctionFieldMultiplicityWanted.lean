@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Polynomial.FieldDivision
+public import MathlibExt.NumberTheory.FunctionField.Multiplicity
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -36,102 +36,6 @@ namespace MetaMathlibExt
 attribute [local instance] Classical.propDecidable
 
 @[expose] public section
-
-/--
-**Monic polynomials of fixed degree.** For a finite field $F$ and a natural number $n$, $M_n$ is
-the finite set of monic polynomials of degree $n$ over $F$: the polynomials
-$X^n + c_{n-1} X^{n-1} + \dots + c_1 X + c_0$ with $c_0, \dots, c_{n-1} \in F$.
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public noncomputable def fixedDegreeMonic (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (n : ℕ) :
-    Finset (Polynomial F) :=
-  Finset.univ.image fun c : Fin n → F =>
-    X ^ n + ∑ i : Fin n, C (c i) * X ^ (i : ℕ)
-
-/--
-**Membership in $M_n$.** Let $F$ be a finite field and $n \in \mathbb{N}$. A polynomial $f$ over
-$F$ lies in the set $M_n$ of monic polynomials of degree $n$ over $F$ if and only if there are
-$c_0, \dots, c_{n-1} \in F$ with $f = X^n + \sum_{i=0}^{n-1} c_i X^i$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem mem_fixedDegreeMonic_iff (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (n : ℕ) (f : Polynomial F) :
-    f ∈ fixedDegreeMonic F n ↔
-      ∃ c : Fin n → F, X ^ n + ∑ i : Fin n, C (c i) * X ^ (i : ℕ) = f := by
-  simp [fixedDegreeMonic]
-
-/--
-**The only monic polynomial of degree zero.** For every finite field $F$, the set $M_0$ of monic
-polynomials of degree $0$ over $F$ is $\{1\}$.
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem fixedDegreeMonic_zero (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
-    fixedDegreeMonic F 0 = {1} := by
-  ext f
-  simp [fixedDegreeMonic]
-
-/--
-**Monic irreducible polynomials.** For a field $F$, $\mathcal{P}$ is the set of polynomials over
-$F$ that are monic and irreducible; these are the prime polynomials of the paper.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public def monicIrreducible (F : Type*) [Field F] : Set (Polynomial F) :=
-  {P | P.Monic ∧ Irreducible P}
-
-/--
-**Membership in the set of monic irreducible polynomials.** Let $F$ be a field. A polynomial $P$
-over $F$ lies in the set $\mathcal{P}$ of monic irreducible polynomials over $F$ if and only if
-$P$ is monic and irreducible.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem mem_monicIrreducible_iff (F : Type*) [Field F] (P : Polynomial F) :
-    P ∈ monicIrreducible F ↔ P.Monic ∧ Irreducible P := by
-  rfl
-
-/--
-**$h$-free polynomials.** Let $F$ be a field and $h$ a natural number. The set $S_h$ of
-$h$-free polynomials over $F$ consists of the monic polynomials $f$ over $F$ such that no monic
-irreducible polynomial $P$ over $F$ satisfies $P^h \mid f$.
-
-The condition makes sense for every natural number $h$; the paper's asymptotic theorems
-separately assume $h \ge 2$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public def hFree (F : Type*) [Field F] (h : ℕ) : Set (Polynomial F) :=
-  {f | f.Monic ∧ ∀ P ∈ monicIrreducible F, ¬P ^ h ∣ f}
-
-/--
-**The polynomial $1$ is $h$-free.** For every field $F$ and every natural number $h \ge 1$,
-the constant polynomial $1 \in F[X]$ is $h$-free: it is monic and no $h$-th power of a monic
-irreducible polynomial divides it.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem one_mem_hFree (F : Type*) [Field F] (h : ℕ) (hh : 0 < h) :
-    (1 : Polynomial F) ∈ hFree F h := by
-  refine ⟨monic_one, ?_⟩
-  intro P hP hdiv
-  have hpow : IsUnit (P ^ h) := isUnit_iff_dvd_one.mpr hdiv
-  exact hP.2.not_isUnit ((isUnit_pow_iff hh.ne').mp hpow)
 
 /--
 **$h$-full polynomials.** Let $F$ be a field and $h \in \mathbb{N}$. The set $N_h$ of $h$-full
@@ -163,50 +67,6 @@ public theorem one_mem_hFull (F : Type*) [Field F] (h : ℕ) :
   refine ⟨monic_one, ?_⟩
   intro P hP hdiv
   exact False.elim (hP.2.not_isUnit (isUnit_iff_dvd_one.mpr hdiv))
-
-/--
-**Number of prime factors of given multiplicity.** Let $F$ be a field and $k \in \mathbb{N}$. For a
-nonzero polynomial $f$ over $F$, $\omega_k(f)$ is the number of distinct monic irreducible
-polynomials $P$ dividing $f$ whose multiplicity in $f$ (the largest $m$ with $P^m \mid f$) is
-exactly $k$. For the zero polynomial, $\omega_k(0) = 0$ by convention.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public noncomputable def omegaMult (F : Type*) [Field F] (k : ℕ) (f : Polynomial F) : ℕ := by
-  classical
-  exact if f = 0 then 0 else
-    ((normalizedFactors f).toFinset.filter fun P => (normalizedFactors f).count P = k).card
-
-/--
-**$\omega_k$ vanishes at the zero polynomial.** For every field $F$ and every natural number $k$,
-$\omega_k(0) = 0$. Here $\omega_k(f)$ is the number of distinct monic irreducible polynomials
-dividing a nonzero polynomial $f$ over $F$ with multiplicity exactly $k$, and $\omega_k(0) = 0$
-by convention, so this records that convention.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem omegaMult_zero (F : Type*) [Field F] (k : ℕ) :
-    omegaMult F k 0 = 0 := by
-  simp [omegaMult]
-
-/--
-**$\omega_k$ vanishes at the polynomial $1$.** For every field $F$ and every natural number $k$,
-$\omega_k(1) = 0$, where $\omega_k(f)$ is the number of distinct monic irreducible polynomials
-dividing a nonzero polynomial $f$ over $F$ with multiplicity exactly $k$.
-
-The polynomial $1$ is a unit, so it has no monic irreducible factors.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem omegaMult_one (F : Type*) [Field F] (k : ℕ) :
-    omegaMult F k 1 = 0 := by
-  simp [omegaMult, normalizedFactors_one]
 
 /--
 **Degree-nondecreasing functions.** Let $F$ be a field, $U$ a set of polynomials over $F$ and
@@ -446,35 +306,6 @@ public theorem_wanted perron_formula_polynomial_degree_slice
         ∮ u in C(0, r), A u / u ^ (n + 1)
 
 
-/-- **The polynomial norm $q^{\deg f}$ over a finite field.** Let $F$ be a finite field with
-$q$ elements. The norm of a polynomial $f \in F[X]$ is the real number $|f| = q^{\deg f}$ if
-$f \neq 0$, and $|0| = 0$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Introduction. -/
-public noncomputable def polyNorm (F : Type*) [Field F] [Fintype F] (f : Polynomial F) : ℝ :=
-  if f = 0 then 0 else (Fintype.card F : ℝ) ^ f.natDegree
-
-/-- **The zero polynomial has norm $0$.** For every finite field $F$, the norm of the zero
-polynomial in $F[X]$ is $|0| = 0$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Introduction. -/
-public theorem polyNorm_zero (F : Type*) [Field F] [Fintype F] : polyNorm F 0 = 0 := by
-  simp [polyNorm]
-
-/-- **A nonzero polynomial has norm $q^{\deg f}$.** Let $F$ be a finite field with $q$
-elements. Every nonzero polynomial $f \in F[X]$ has norm $|f| = q^{\deg f}$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Introduction. -/
-public theorem polyNorm_of_ne_zero (F : Type*) [Field F] [Fintype F] {f : Polynomial F}
-    (hf : f ≠ 0) : polyNorm F f = (Fintype.card F : ℝ) ^ f.natDegree := by
-  simp [polyNorm, hf]
-
 /-- **Function field Mertens constant.** For a finite field $F$ with $q$ elements, the analogue
 of the first Mertens constant is
 $$B_1 = \gamma + \sum_P \left(\log\left(1 - \frac{1}{|P|}\right) + \frac{1}{|P|}\right),$$
@@ -500,39 +331,6 @@ Introduction. -/
 public theorem functionFieldMertensConstant_eq (F : Type*) [Field F] [Fintype F] :
     functionFieldMertensConstant F = Real.eulerMascheroniConstant +
       ∑' P : monicIrreducible F, (Real.log (1 - 1 / polyNorm F P) + 1 / polyNorm F P) := rfl
-
-/-- **Moments of $\omega_k$ over $h$-free polynomials.** Let $F$ be a finite field and let $h$,
-$k$, $j$, $n$ be natural numbers. Let $S_h$ be the set of $h$-free monic polynomials over $F$
-(those divisible by no $P^h$ with $P$ monic irreducible), $M_n$ the set of monic polynomials of
-degree $n$ over $F$, and $\omega_k(f)$ the number of distinct monic irreducible factors of $f$
-whose multiplicity is exactly $k$. The $j$-th moment of $\omega_k$ over the $h$-free monic
-polynomials of degree $n$ is the real number
-$$\frac{1}{|S_h \cap M_n|} \sum_{f \in S_h \cap M_n} \omega_k(f)^j,$$
-which is $0$ when $S_h \cap M_n$ is empty.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorems 1 and 3. -/
-public noncomputable def hFreeMoment (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k j n : ℕ) : ℝ :=
-  (∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F k f : ℝ) ^ j) /
-    (((fixedDegreeMonic F n).filter (· ∈ hFree F h)).card : ℝ)
-
-/-- **Explicit formula for the moments over h-free polynomials.** Let $F$ be a finite field and
-let $h, k, j, n$ be natural numbers. Write $M_n$ for the monic polynomials of degree $n$ over
-$F$, $S_h$ for the $h$-free monic polynomials (those divisible by the $h$-th power of no monic
-irreducible polynomial) and $\omega_k(f)$ for the number of distinct monic irreducible factors of
-$f$ of multiplicity exactly $k$. Then the $j$-th moment of $\omega_k$ over $S_h \cap M_n$ equals
-$$\frac{1}{|S_h \cap M_n|} \sum_{f \in S_h \cap M_n} \omega_k(f)^j,$$
-which is $0$ when $S_h \cap M_n$ is empty.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorems 1 and 3. -/
-public theorem hFreeMoment_eq (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k j n : ℕ) : hFreeMoment F h k j n =
-      (∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F k f : ℝ) ^ j) /
-        (((fixedDegreeMonic F n).filter (· ∈ hFree F h)).card : ℝ) := rfl
 
 /-- **The prime sum $T_h$.** Let $F$ be a finite field with $q$ elements, let $h$ be a natural
 number, and write $|P| = q^{\deg P}$ for a monic irreducible polynomial $P$ over $F$. The prime
@@ -596,34 +394,6 @@ Theorem 1. -/
 public theorem hFreeOmegaOneSqSum_eq (F : Type*) [Field F] [Fintype F] (h : ℕ) :
     hFreeOmegaOneSqSum F h = ∑' P : monicIrreducible F,
       (polyNorm F P ^ (h - 2) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
-
-/-- **The prime sum $S_{h,k}$ for multiplicity $k$ on $h$-free polynomials.** Let $F$ be a finite
-field with $q$ elements and let $h$, $k$ be natural numbers. For a monic irreducible polynomial
-$P$ over $F$ write $|P| = q^{\deg P}$ and $a_P = |P|^{\max(h-k-1,\,0)} (|P| - 1)/(|P|^h - 1)$,
-read as $0$ when the denominator vanishes (only when $h = 0$). Then $S_{h,k}$ is the real number
-$\sum_P a_P$, the sum over all monic irreducible $P$, taken to be $0$ when the series does not
-converge absolutely.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3. -/
-public noncomputable def hFreeOmegaMultSum (F : Type*) [Field F] [Fintype F] (h k : ℕ) : ℝ :=
-  ∑' P : monicIrreducible F,
-    polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)
-
-/-- **Series formula for the prime sum $S_{h,k}$.** Let $F$ be a finite field with $q$ elements
-and let $h$, $k$ be natural numbers. For a monic irreducible polynomial $P$ over $F$ write
-$|P| = q^{\deg P}$ and $a_P = |P|^{\max(h-k-1,\,0)} (|P| - 1)/(|P|^h - 1)$, read as $0$ when the
-denominator vanishes (only when $h = 0$). Then the prime sum $S_{h,k}$ for multiplicity $k$ on
-$h$-free polynomials equals $\sum_P a_P$, the sum over all monic irreducible $P$, taken to be $0$
-when the series does not converge absolutely.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3. -/
-public theorem hFreeOmegaMultSum_eq (F : Type*) [Field F] [Fintype F] (h k : ℕ) :
-    hFreeOmegaMultSum F h k = ∑' P : monicIrreducible F,
-      polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1) := rfl
 
 /-- **Squared prime sum for multiplicity $k$ on $h$-free polynomials.** Let $F$ be a finite field
 with $q$ elements and let $h$, $k$ be natural numbers. For a monic irreducible polynomial $P$
@@ -722,24 +492,6 @@ public theorem_wanted omegaOne_hFree_variance_asymptotic
         (Real.log n + (functionFieldMertensConstant F - Real.pi ^ 2 / 6 -
           hFreeOmegaOneSqSum F h - hFreeOmegaOneSum F h)))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (ε - 1))
-
-/-- **Mean of $\omega_k$ over $h$-free polynomials.** Let $F$ be a finite field with $q$ elements,
-let $h, k$ be natural numbers with $1 < k < h$, and let $\varepsilon > 0$. Write $S_h \cap M_n$ for
-the set of monic polynomials $f$ of degree $n$ over $F$ that are $h$-free (no $P^h$ with $P$ monic
-irreducible divides $f$), and $\omega_k(f)$ for the number of monic irreducible $P$ that divide $f$
-exactly $k$ times. For monic irreducible $P$ put $|P| = q^{\deg P}$ and
-$a_P = |P|^{h-k-1}(|P| - 1)/(|P|^h - 1)$, and let $S_{h,k} = \sum_P a_P$, the sum over monic
-irreducible $P$. Then, as $n \to \infty$, the mean of $\omega_k$ over
-$S_h \cap M_n$ is $S_{h,k} + O(q^{n/k - n + \varepsilon n})$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3, Equation (6) (`integers-2025-A9-thm-3`). -/
-public theorem_wanted omegaMult_hFree_mean_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h k : ℕ) (hk : 1 < k) (hkh : k < h)
-    (ε : ℝ) (hε : 0 < ε) :
-    (fun n : ℕ => hFreeMoment F h k 1 n - hFreeOmegaMultSum F h k)
-      =O[atTop] (fun n : ℕ => (Fintype.card F : ℝ) ^ ((n : ℝ) / k - n + ε * n))
 
 /-- **Second moment of $\omega_k$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
 elements, let $h, k$ be natural numbers with $1 < k < h$, and let $\varepsilon > 0$. Write
@@ -870,7 +622,8 @@ h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article
 Section 3.1 (definition preceding Lemma 2). -/
 public theorem hFreeOmegaOneB_zero (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     (h : ℕ) (hh : 0 < h) (z : ℂ) : hFreeOmegaOneB F h z 0 = 1 := by
-  simp only [hFreeOmegaOneB, zero_add, Finset.range_one, Finset.sum_singleton, fixedDegreeMonic_zero]
+  simp only [hFreeOmegaOneB, zero_add, Finset.range_one, Finset.sum_singleton,
+    fixedDegreeMonic_zero]
   rw [Finset.filter_singleton]
   simp [one_mem_hFree F h hh, omegaMult_one]
 

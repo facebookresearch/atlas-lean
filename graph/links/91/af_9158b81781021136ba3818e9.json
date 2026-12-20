@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-compression-marginals/not-mem-of-compress-not-mem.md"}], "id": "af_9158b81781021136ba3818e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.notMem_of_compress_notMem"}}]}

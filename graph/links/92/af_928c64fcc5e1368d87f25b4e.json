@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-pivotal-large-party-game-iff.md"}], "id": "af_928c64fcc5e1368d87f25b4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LargePartyVoting.isPivotal_largePartyGame_iff"}}]}

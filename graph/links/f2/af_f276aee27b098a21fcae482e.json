@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md"}], "id": "af_f276aee27b098a21fcae482e", "object": [{"location": {"declaration": "Matrix.cholesky_factorization"}}]}

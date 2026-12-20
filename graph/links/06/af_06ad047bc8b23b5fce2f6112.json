@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/shamir-trick-common-root.md"}], "id": "af_06ad047bc8b23b5fce2f6112", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.exists_polyTime_shamir_trick"}}]}

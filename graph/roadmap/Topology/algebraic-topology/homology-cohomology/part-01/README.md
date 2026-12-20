@@ -18,3 +18,4 @@
 - [Torsion lift of a class vanishing on integral cycles](torsion-lift-of-a-class-vanishing-on-integral-cycles.md)
 - [Exactness for the integral Bockstein at two](integral-bockstein-at-two.md)
 - [Local coefficients and monodromy](local-coefficients-and-monodromy/README.md)
+- [Singular cochains and rational and real singular cohomology of topological spaces](singular-cochains-and-rational-and-real-singular/README.md)

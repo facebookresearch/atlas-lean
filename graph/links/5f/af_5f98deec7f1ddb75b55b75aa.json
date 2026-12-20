@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/convolution-on-p/l1-conv-smul-right.md"}], "id": "af_5f98deec7f1ddb75b55b75aa", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.IntConvolution.l1Conv_smul_right"}}]}
