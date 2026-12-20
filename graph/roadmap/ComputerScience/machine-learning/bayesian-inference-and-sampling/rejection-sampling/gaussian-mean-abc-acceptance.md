@@ -17,15 +17,15 @@ where $\Phi$ is the cumulative distribution function of $\mathcal N(0,1)$.
 
 ## Depends on
 
-- [Normal location family with fixed variance](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/gaussian-mean-family.md)
-- [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
+- [Normal location family with fixed variance](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/gaussian-mean-family.md)
+- [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
 - [Standard normal CDF](../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
 ## Proof depends on
 
 - [Rejection ABC weights from a difference of distribution function values](abc-cdf-weights.md)
 - [Law of the Gaussian sample mean](../../../../Probability/linear-models-multivariate/cochran-s-theorem/has-law-sample-mean.md)
-- [Cdf gaussian Real eq std](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md)
+- [Cdf gaussian Real eq std](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md)
 
 ## Sources
 

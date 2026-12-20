@@ -19,16 +19,16 @@ $x^+=\max(x,0)$.
 ## Depends on
 
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
-- [Normal location family with fixed variance](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/gaussian-mean-family.md)
-- [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Normal location family with fixed variance](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/gaussian-mean-family.md)
+- [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Rejection ABC weights from a difference of distribution function values](abc-cdf-weights.md)
 - [Rejection ABC acceptance probability for a Gaussian sample mean](gaussian-mean-abc-acceptance.md)
 - [Law of the Gaussian sample mean](../../../../Probability/linear-models-multivariate/cochran-s-theorem/has-law-sample-mean.md)
-- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-real-ioi-le-half-exp.md)
+- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-real-ioi-le-half-exp.md)
 
 ## Expansion
 

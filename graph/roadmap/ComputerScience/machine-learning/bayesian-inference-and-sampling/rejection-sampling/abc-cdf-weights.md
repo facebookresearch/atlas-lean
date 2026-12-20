@@ -23,7 +23,7 @@ chosen to give integral one.
 
 ## Depends on
 
-- [Normalized density family](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/normalized-density-family.md)
+- [Normalized density family](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/normalized-density-family.md)
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
 
 ## Proof depends on
