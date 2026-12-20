@@ -559,9 +559,8 @@ coordinate. After the initial levels, successive counts grow by the cube of the 
 by the modulus cubed gives exactly one half, two thirds and twenty-four twenty-fifths. These are
 counts before quotienting by scalar multiplication.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 18, §4, Theorem
-18.9(b), p. 232,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=232>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 18, §4,
+Theorem 18.9(b), p. 232 (not read; unverified).
 The local existence statement is attributed there to Bremner. The primitive counts are derived;
 the global obstruction is not needed. -/
 public theorem bremner_cubic_bad_prime_fibers :
