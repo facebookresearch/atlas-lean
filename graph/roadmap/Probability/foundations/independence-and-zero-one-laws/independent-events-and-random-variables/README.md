@@ -14,6 +14,7 @@
 - [Upper tail of a sum of finitely many independent random variables](prod-measure-ge-le-measure-sum-ge.md)
 - [Measure of a box in a finite product](measure-pi-pi.md)
 - [Expectation of a simple function on a box partition](expectation-of-a-finite-box-partition.md)
+- [Finite intersections for independent functions](i-indep-fun-meas-bi-inter.md)
 - [Coordinates of a product of probability spaces are independent](i-indep-fun-infinite-pi.md)
 - [Independent random variables with prescribed laws](exists-has-law-indep-fun.md)
 - [Independence of a doubly indexed family from independence within and across its rows](i-indep-fun-uncurry.md)
