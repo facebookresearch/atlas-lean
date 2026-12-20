@@ -236,6 +236,10 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-foundations/membrane-equilibria-and-permeation/van-t-hoff-osmotic-pressure.md"}], "id": "af_97a33d7493ac48f59dbb29b3", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/purine-synthesis/README.md"}], "id": "af_9deeeec93b95850a19224764"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/purine-synthesis/steps-of-de-novo-imp-synthesis-and-of-hypoxanthine-salvage.md"}], "id": "af_7b6bd3260a09ec89cf22640c"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/nucleotide-synthesis/README.md"}], "id": "af_bc153487b361b8516d16dc48"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/nucleotide-synthesis/amp-and-gmp-synthesis-from-imp.md"}], "id": "af_ba9327a179fbdab6aff00cc5"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/nucleotide-synthesis/ribonucleotide-reduction-and-the-thioredoxin-cycle.md"}], "id": "af_b03cf402c94de0ac83e869f5"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/nucleotide-synthesis/dtmp-synthesis-with-folate-regeneration.md"}], "id": "af_17bd1ac9f8738560d0084134"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/spatial-biochemistry/README.md"}], "id": "af_35f4e52bc6500573e32274b9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/spatial-biochemistry/condensates-and-phase-separation/README.md"}], "id": "af_4bd71c80a873277729c70c7c"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/spatial-biochemistry/condensates-and-phase-separation/material-exchange-eigenvalue-of-equal-droplets-with-first-order-reactions.md"}], "id": "af_db4a59610a662afd9b9ae385", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "theorem"}}}
