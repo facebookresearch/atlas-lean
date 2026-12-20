@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-induction-and-invariant-principles-for/satisfies-at-zero.md"}], "id": "af_16f87c2fc0fe3b7bbd47b142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.satisfiesAt_zero"}}]}

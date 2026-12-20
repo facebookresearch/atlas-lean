@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/feasible-subset-singleton.md"}], "id": "af_3ebcac4cc90b559450b95619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.HistoryMatrix.feasible_subset_singleton"}}]}

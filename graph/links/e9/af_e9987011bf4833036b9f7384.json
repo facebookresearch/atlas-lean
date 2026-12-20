@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/exists-is-forward-solution.md"}], "id": "af_e9987011bf4833036b9f7384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KilledLinearBirthDeath.exists_isForwardSolution"}}]}

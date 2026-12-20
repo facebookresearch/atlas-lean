@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/jaccard-distance-between-pwm-binding-site-models/binding-models.md"}], "id": "af_0dd68988ad5e4a29038c6bd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Alignment.BindingModels"}}]}

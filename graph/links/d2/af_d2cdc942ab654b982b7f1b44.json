@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bimodule/to-bimod-comp-to-left-mod-iso.md"}], "id": "af_d2cdc942ab654b982b7f1b44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.toBimodCompToLeftModIso"}}]}

@@ -13,11 +13,11 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 ## Depends on
 
 - [Area variation with the boundary held fixed](area-variation.md)
-- [Smooth compactly supported test functions](../../../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Smooth compactly supported test functions](../../../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 
-- [Interchanging the coordinate integrations](../../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): Fubini first identifies the plane integral of each compactly supported partial derivative with its iterated integral; choose the order with the differentiated variable innermost, where the fundamental theorem of calculus applies.
+- [Interchanging the coordinate integrations](../../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): Fubini first identifies the plane integral of each compactly supported partial derivative with its iterated integral; choose the order with the differentiated variable innermost, where the fundamental theorem of calculus applies.
 - [Smooth localised test functions](../../../../../../Analysis/distributions/test-function-partition-of-unity.md) (apply the construction to a one-point compact set in a sign neighbourhood)
 
 ## Sources

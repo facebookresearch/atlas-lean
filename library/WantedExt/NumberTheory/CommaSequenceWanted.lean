@@ -1,0 +1,60 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Data.Finset.Sigma
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.Lattice.Nat
+public import MathlibExt.NumberTheory.CommaSequence
+public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
+public import MathlibExt.NumberTheory.Digits.CommaDangerIntervalCount
+public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
+public import MathlibExt.NumberTheory.CommaSequenceCommaNotReachUncoveredCard
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Comma sequences terminate in bases 3 to 633.** For every base $b$ with $3 \le b \le 633$
+and every positive integer $v$, the comma sequence in base $b$ starting at $v$ terminates, that
+is, there is no infinite comma sequence in base $b$ starting at $v$.
+
+Source: Dougherty, *Comma Sequences*, JIS 28, lines 134–137. -/
+public theorem_wanted commaSequence_terminates_of_base_le_633
+    (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
+    IsCommaTerminating b v
+
+/-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
+`0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through
+`k mod L(b)`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+Proposition 8 (`jis-2025-25.5.5-prop-8`). -/
+public theorem_wanted commaIntervalStep_eventually_periodic (b : ℕ) (hb : 2 ≤ b) :
+    ∃ L, 0 < L ∧ ∃ K, ∀ d u u' k k₂, 1 ≤ d → d < b → 0 < u → u ≤ b ^ 2 → K ≤ k → K ≤ k₂ →
+      k % L = k₂ % L → (commaIntervalStep b d u k u' ↔ commaIntervalStep b d u k₂ u')
+
+/-- For `b ≥ 2`, all base-`b` comma sequences with positive initial values terminate if and only if
+`G_b'` has no cycle.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+Proposition 11 (`jis-2025-25.5.5-prop-11`). -/
+public theorem_wanted commaTerminating_iff_no_cycle (b : ℕ) (hb : 2 ≤ b) :
+    (∀ v, 0 < v → IsCommaTerminating b v) ↔
+      ¬ ∃ x, Relation.TransGen (commaReducedGraphEdge b) x x
+
+end
+
+end MetaMathlibExt

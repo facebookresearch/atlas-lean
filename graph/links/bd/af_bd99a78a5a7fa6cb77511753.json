@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/horner-s-method/horner-eval-singleton.md"}], "id": "af_bd99a78a5a7fa6cb77511753", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.hornerEval_singleton"}}]}

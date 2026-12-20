@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/is-stable-symm-iff.md"}], "id": "af_ad94e84bb3f07863a93e47c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GaleShapley.isStable_symm_iff"}}]}

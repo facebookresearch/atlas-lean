@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/is-diagonalizable.md"}], "id": "af_ee6971c537e4055669899ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted.IsDiagonalizable"}}]}

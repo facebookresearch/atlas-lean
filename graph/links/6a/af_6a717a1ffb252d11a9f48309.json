@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/explicit-euler-steps-can-destabilize-a-stable-linear-equation.md"}], "id": "af_6a717a1ffb252d11a9f48309", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.TimeStepping.scalarDecay_euler_vs_exact"}}]}

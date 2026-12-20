@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bimodule/reconstructed-module-smul.md"}], "id": "af_92e542ee02a00e64fcba57dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Bimodule.reconstructedModule_smul"}}]}

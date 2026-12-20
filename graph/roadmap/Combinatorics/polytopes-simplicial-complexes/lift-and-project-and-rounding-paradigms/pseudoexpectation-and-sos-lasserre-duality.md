@@ -19,13 +19,13 @@ Evaluating $\tilde{\mathbb{E}}[p^2]$ on $p(x) = \sum_{|I| \le D} c_I \prod_{i \i
 ## Depends on
 
 - [Lasserre moment semidefinite relaxation hierarchy](lasserre-moment-sdp-hierarchy.md)
-- [Sums-of-Squares proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
+- [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
 
 ## Proof depends on
 
 - [Lasserre moment semidefinite relaxation hierarchy](lasserre-moment-sdp-hierarchy.md)
-- [Sums-of-Squares proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
-- [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
+- [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
+- [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
 
 ## Sources
 

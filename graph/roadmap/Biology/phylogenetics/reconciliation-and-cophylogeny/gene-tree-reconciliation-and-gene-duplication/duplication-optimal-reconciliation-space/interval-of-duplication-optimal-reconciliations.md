@@ -12,7 +12,9 @@ $$M \preceq f \preceq M^* ,$$
 
 so $M^*$ is the unique maximal duplication-optimal reconciliation and the duplication-optimal reconciliations form an interval of the reconciliation poset.
 
-**Enumeration.** The nearest-mapping-change operator $f \mapsto f[u]$ (moving $f(u)$ one step up, allowed when $f(u) < f(p(u))$) organizes all reconciliations into a tree rooted at $M$, and those with $\mathrm{gd}(f) \le \mathrm{gd}(M) + \varepsilon$ form a subtree; they can be listed in $O(|V(G)|\cdot|\Gamma_\varepsilon|)$ time plus preprocessing, where $\Gamma_\varepsilon$ is the set listed.
+## Remarks
+
+The source's claims beyond the statement above. A nearest mapping change at an internal vertex $u$ sends $u$ to the parent of $f(u)$ in $S$ and leaves the other images unchanged. This move is allowed when $f(u) < f(p(u))$ at a non-root vertex, or when $f(r(G)) < r(S)$ at the root (Wu and Zhang, section "Enumerate nearly-optimal reconciliations"). In the tree $T(G,S)$, a child is obtained by an allowed move at a vertex no earlier in prefix order than the vertex used in the last move. The root $M$ has no such order restriction. By Theorem 2, restricting this tree to the reconciliations $\Gamma_\varepsilon$ with $\mathrm{gd}(f) \le \mathrm{gd}(M) + \varepsilon$ gives a subtree for $\varepsilon > 0$. The authors' traversal lists $\Gamma_\varepsilon$ in $O(|V(G)|\cdot|\Gamma_\varepsilon|)$ time after computing the prefix order and $\delta_M$. The running-time paragraph defers the constant-time justification for lines 5(a) and 5(b) to a fuller version.
 
 ## Depends on
 
