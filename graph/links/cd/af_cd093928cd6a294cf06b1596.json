@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/hopf-spec/hom-ext-of-preimage-unop-eq.md"}], "id": "af_cd093928cd6a294cf06b1596", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.hom_ext_of_preimage_unop_eq"}}]}

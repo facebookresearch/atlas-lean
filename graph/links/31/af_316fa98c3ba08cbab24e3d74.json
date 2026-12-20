@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/functional-scores-enrichment-and-networks/not-is-proximal-univ.md"}], "id": "af_316fa98c3ba08cbab24e3d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.NetworkProximity.not_isProximal_univ"}}]}

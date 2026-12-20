@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/is-quotient-map.md"}], "id": "af_3c361fe86aab4c70ba7307ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.IsSubmersion.isQuotientMap"}}]}

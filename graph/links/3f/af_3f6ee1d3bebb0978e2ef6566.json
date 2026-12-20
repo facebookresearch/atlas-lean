@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/cash-conversion-cycle/payables-deferral-period.md"}], "id": "af_3f6ee1d3bebb0978e2ef6566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.WorkingCapitalData.payablesDeferralPeriod"}}]}

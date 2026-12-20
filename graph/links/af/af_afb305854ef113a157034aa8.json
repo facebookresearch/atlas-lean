@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-measure-image-sphere-complex.md"}], "id": "af_afb305854ef113a157034aa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Isometry.hausdorffMeasure_image_sphere_complex"}}]}

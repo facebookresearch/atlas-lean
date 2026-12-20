@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/dcj-indel-distance-of-natural-genomes/indel-potential.md"}], "id": "af_f099d5ec945a0176bb3eaf4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.DCJIndelDistanceWanted.indelPotential"}}]}

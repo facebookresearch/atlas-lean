@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/cubic-minus-thirty-one-splitting/cubic-minus-thirty-one-splitting.md"}], "id": "af_96f8537234b9cb8d839269a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.cubic_minus_thirty_one_splitting"}}]}

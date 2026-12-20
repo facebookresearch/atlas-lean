@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/vulnerability-uniform-fintype.md"}], "id": "af_168fcf4f2a96f8883c41befe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.vulnerability_uniformFintype"}}]}
