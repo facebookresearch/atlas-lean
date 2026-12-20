@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/radon-riesz-property/tendsto-iff-tendsto-inner-and-tendsto-no.md"}], "id": "af_db6ac1c696614cdde96defdf", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RadonRiesz.tendsto_iff_tendsto_inner_and_tendsto_norm"}}]}

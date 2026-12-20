@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/ear-contraction/dart-orbit-period-trans.md"}], "id": "af_d2805681ab0d0db3069dfc62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.dartOrbitPeriod_trans"}}]}

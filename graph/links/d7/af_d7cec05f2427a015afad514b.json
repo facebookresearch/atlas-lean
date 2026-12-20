@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bubble-sorting-network/pass-spec.md"}], "id": "af_d7cec05f2427a015afad514b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bubble.pass_spec"}}]}

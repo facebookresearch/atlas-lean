@@ -1,0 +1,5 @@
+# The fourth antipode power in co-Frobenius Hopf algebras
+
+Let $H$ be a co-Frobenius Hopf algebra over a field, with distinguished grouplike element $g\in H$ and distinguished character $\alpha:H\to k$, where $k$ is the scalar field. Beattie, Bulacu and Torrecillas show that $S^4(h)=g((\alpha\rightharpoonup h)\leftharpoonup\alpha^{-1})g^{-1}$ for every $h\in H$: first apply the two winding actions, then conjugate by $g$. The formula applies even when $H$ is infinite-dimensional.
+
+- [The fourth iterate of the antipode of a co-Frobenius Hopf algebra](distinguished-grouplikes.md)

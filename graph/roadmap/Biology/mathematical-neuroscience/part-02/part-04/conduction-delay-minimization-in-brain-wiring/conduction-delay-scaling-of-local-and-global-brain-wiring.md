@@ -30,17 +30,8 @@ independent of the global axon diameter.
 
 ## Expansion
 
-Because $t_{\min}$ grows like $n^{2/3}$, a tolerable delay bounds the size of an all-to-all
-network. With $v_s$ a fraction of a cubic micrometre, $\beta \sim 1\ \mathrm{m\,s^{-1}\,\mu m^{-1/2}}$
-and a delay budget of about a millisecond, $n_{\max} \sim 10^4$ neurons, the size of a cortical
-column; all-to-all wiring of the $10^{10}$ neurons of human neocortex would cost delays of seconds.
-Sparse global wiring escapes this: $T \sim N^{1/2}/B$ with $B \sim 5\ \mathrm{m\,s^{-1}\,\mu m^{-1}}$
-gives about $20$ ms for $N \sim 10^{10}$ and about $0.6$ ms for mouse neocortex ($N \sim 10^7$),
-because thicker myelinated axons speed conduction exactly as fast as they inflate the brain. The two
-requirements then compete: global axons running through gray matter lengthen local wires, which
-raises local delay in proportion to the volume fraction they occupy, and segregating them into
-white-matter tracts, at the cost of a gray–white boundary effect, is what keeps both delays short.
-All estimates are order-of-magnitude scaling laws.
+Because $t_{\min}$ grows like $n^{2/3}$, a tolerable mean delay bounds the size of an all-to-all
+network, while the global delay $T \sim N^{1/2}/B$ does not depend on the global axon diameter.
 
 ## Sources
 

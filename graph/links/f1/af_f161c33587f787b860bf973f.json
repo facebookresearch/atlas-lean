@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/clarke-pivot-eq-max-welfare-others.md"}], "id": "af_f161c33587f787b860bf973f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.clarkePivot_eq_maxWelfare_others"}}]}

@@ -14,12 +14,14 @@ Let $M=(m_{ij})$ be a Coxeter matrix on a set $B$ and let $W(M)$ be its Coxeter 
 ## Proof depends on
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
+- [The canonical form and simple reflections of a Coxeter matrix](../../coxeter-matrices-and-coxeter-systems/canonical-form-and-simple-reflections.md)
+- [Order of two simple reflections on their coordinate plane](../../coxeter-matrices-and-coxeter-systems/order-of-two-geometric-reflections-on-their-plane.md)
 
 Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the sign homomorphism $W(M)\to\{\pm1\}$ (part 2); the geometric representation on $\bigoplus_{i\in B}\mathbb{R}e_i$ with the bilinear form $B(e_i,e_j)=-\cos(\pi/m_{ij})$ (and $-1$ for $m_{ij}=\infty$) and its reflections $\sigma_i$ (Milne, proof of Theorem 2.16); positive definiteness or semidefiniteness of the form on $\mathbb{R}e_i\oplus\mathbb{R}e_j$ (Milne, Lemma 2.17); and the order of $\sigma_i\sigma_j$ on that plane (Milne, Lemma 2.18).
+Attach the sign homomorphism and the extension of the simple-reflection assignment to the geometric representation (Milne, proof of Theorem 2.16, p. 40).
 
 ## Sources
 

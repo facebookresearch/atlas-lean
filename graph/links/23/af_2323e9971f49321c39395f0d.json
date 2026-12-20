@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/language-to-dfa.md"}], "id": "af_2323e9971f49321c39395f0d", "object": [{"location": {"declaration": "Cslib.Automata.DA.FinAcc.language_toDFA"}}]}

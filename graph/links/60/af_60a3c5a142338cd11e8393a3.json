@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-transport/hom-equiv-apply.md"}], "id": "af_60a3c5a142338cd11e8393a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsoRepresentationTransport.homEquiv_apply"}}]}

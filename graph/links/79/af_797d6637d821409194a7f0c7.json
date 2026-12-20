@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/geometry/lifted-simplex-top-map.md"}], "id": "af_797d6637d821409194a7f0c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.liftedSimplexTopMap"}}]}

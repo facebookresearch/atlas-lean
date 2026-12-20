@@ -10,7 +10,7 @@ The ensemble is **$\eta$-close to global** if some $G : [n] \to \Sigma$ satisfie
 
 ## Depends on
 
-- [Pure weighted simplicial complexes and their face distributions](../../../Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](../../../Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/pure-weighted-complex-2.md)
 
 ## Sources
 

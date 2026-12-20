@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/get-neg-correct.md"}], "id": "af_eca19256ede2065abecd2f96", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.get_neg_correct"}}]}

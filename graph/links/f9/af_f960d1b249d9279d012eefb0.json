@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/gaussian-free-field/dirichlet-laplacian.md"}], "id": "af_f960d1b249d9279d012eefb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "WantedExt.Probability.DiscreteGaussianFreeField.dirichletLaplacian"}}]}

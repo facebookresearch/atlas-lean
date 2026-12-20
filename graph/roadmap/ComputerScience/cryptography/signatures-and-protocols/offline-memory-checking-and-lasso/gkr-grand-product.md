@@ -12,7 +12,7 @@ The layer identity is the multilinear-extension form of $V_i(x)=V_{i+1}(x,0)V_{i
 
 ## Proof depends on
 
-- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/the-sum-check-protocol.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/linearization-at-ideal-naturality.md"}], "id": "af_8a0115a7abcd6eae150c11e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.linearizationAtIdeal_naturality"}}]}

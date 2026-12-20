@@ -2,11 +2,11 @@
 
 $\mathit{Sat}(\mathcal{B}c^\circ, \mathrm{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c^\circ, \mathrm{RCP}(\mathbb{R}^2))$, the sets of $\mathcal{B}c^\circ$-formulas satisfiable over the regular closed subsets and over the polygons of the plane (as on the page on [the languages and their satisfiability](languages-and-satisfiability.md)), are both r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
-The source states: "**Theorem 5.11.** *The problems $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard.*" (p. A:39), and its proof begins: "We begin with the $\mathcal{C}c^\circ$-formula $\psi^\circ_{\mathsf{W}}$ constructed in the proof of the r.e.-hardness result in Corollary 5.9. We proceed by eliminating occurrences of $C$." (p. A:39) and uses "**Lemma 5.12.** *Let $F$, $G$ be disjoint, closed subsets of $\mathbb{R}^2$ such that both $\mathbb{R}^2 \setminus F$ and $\mathbb{R}^2 \setminus G$ are connected. Then $\mathbb{R}^2 \setminus (F \cup G)$ is connected.*" (p. A:39), credited to "[Newman 1964, p. 137]" (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+The source's Theorem 5.11 says that $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard (p. A:39). Its proof starts from the $\mathcal{C}c^\circ$-formula $\psi^\circ_{\mathsf{W}}$ built for the r.e.-hardness part of Corollary 5.9 and removes the occurrences of $C$ (p. A:39), using its Lemma 5.12: for disjoint closed $F, G \subseteq \mathbb{R}^2$ with $\mathbb{R}^2 \setminus F$ and $\mathbb{R}^2 \setminus G$ both connected, $\mathbb{R}^2 \setminus (F \cup G)$ is connected (p. A:39), which it credits to [Newman 1964, p. 137] (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The source states: "**Theorem 5.11.** *The problems $\mathit{Sat}(\mathcal{B}c^\
 - [Polyhedra in ℝⁿ](polyhedra.md)
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

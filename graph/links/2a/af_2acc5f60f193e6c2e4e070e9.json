@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/beam-stiffness-pos-semidef.md"}], "id": "af_2acc5f60f193e6c2e4e070e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.beamStiffness_posSemidef"}}]}

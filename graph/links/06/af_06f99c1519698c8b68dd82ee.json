@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/regularized-hypergeometric-series/has-sum-regularized-hgfun-singleton.md"}], "id": "af_06f99c1519698c8b68dd82ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hasSum_regularizedHGFun_singleton"}}]}

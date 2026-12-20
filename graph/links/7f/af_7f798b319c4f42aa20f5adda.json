@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/oaxaca-blinder-decomposition/mean-gap-eq.md"}], "id": "af_7f798b319c4f42aa20f5adda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.OaxacaBlinder.meanGap_eq"}}]}

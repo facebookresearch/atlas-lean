@@ -28,7 +28,7 @@ the total root-to-tip mutation count over both regions divided by the number of 
 
 ## Remarks
 
-The source's claims beyond the statement above. Behar et al. (2008), Materials and Methods, "Coalescence analysis": "Assume also that mutation counts have a Poisson distribution, which is exactly true under simple substitution models (Kimura's 3 parameter model or simpler), and approximately true under more complicated models."
+The source's claims beyond the statement above. Behar et al. (2008), Materials and Methods, "Coalescence analysis": mutation counts are also assumed Poisson-distributed, which holds exactly for substitution models no richer than Kimura's 3-parameter model and approximately for more complex ones.
 
 ## Expansion
 

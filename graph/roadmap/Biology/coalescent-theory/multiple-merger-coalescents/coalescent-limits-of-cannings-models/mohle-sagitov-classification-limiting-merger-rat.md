@@ -12,6 +12,16 @@ where $\nu$ is the offspring vector and $(x)_k$ the falling factorial.
 
 3. **Representation.** The limiting rates are those of a [Ξ-coalescent](../../coalescents/xi-coalescent-partition-valued-ctmc-and-restrict.md) for a unique finite measure $\Xi$ on the infinite simplex, through the moment problem on the simplex. This gives the trichotomy: Kingman's coalescent, a Λ-coalescent when simultaneous multiple mergers vanish in the limit, or a general Ξ-coalescent.
 
+## Depends on
+
+- [Cannings model of a haploid population](../cannings-models/cannings-model.md)
+- [The Ξ-coalescent rate matrix on partitions of a finite sample](../../coalescents/xi-coalescent-partition-valued-ctmc-and-restrict.md)
+
+## Proof depends on
+
+- [Convergence of Cannings ancestral partition chains for a fixed sample size](mohle-sagitov-fixed-n-cannings-partition-generat.md)
+- [Generator convergence of Cannings ancestral partition chains under pattern limits](generator-convergence-of-cannings-partition-chai.md)
+
 ## Expansion
 
 Split the programme into separately stated results, each with hypotheses fixed from a source:

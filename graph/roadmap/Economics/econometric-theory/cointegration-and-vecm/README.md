@@ -3,7 +3,11 @@
 Nonstationary vector time series: $I(1)$ processes and Engle–Granger cointegration, Phillips's spurious-regression pathology, the Granger representation theorem for VECMs, Stock's $T$-superconsistency of OLS cointegrating regression, and Johansen's reduced-rank likelihood-ratio trace test.
 
 - [Integrated vector processes and Engle–Granger cointegration](integrated-processes-and-cointegration.md)
-- [Phillips spurious-regression limit for independent random walks](spurious-regression-of-independent-random-walks.md)
+- [Phillips's weak-dependence conditions on innovations](phillips-weak-dependence-conditions.md)
+- [Multivariate invariance principle for weakly dependent innovations](multivariate-invariance-principle-for-weakly-dependent-innovations.md)
+- [Limits of sample moments of two independent random walks](sample-moments-of-independent-random-walks.md)
+- [Residual variance of the regression of one independent random walk on another](residual-variance-of-the-spurious-regression.md)
+- [Phillips spurious-regression limits for independent random walks](phillips-spurious-regression-limits.md)
 - [Granger representation theorem and vector error-correction equivalence](granger-representation-theorem-vecm.md)
 - [Superconsistency of the OLS cointegrating regression](engle-granger-two-step-superconsistency.md)
 - [Johansen reduced-rank MLE and likelihood-ratio trace test for cointegration](johansen-reduced-rank-mle-and-trace-test.md)

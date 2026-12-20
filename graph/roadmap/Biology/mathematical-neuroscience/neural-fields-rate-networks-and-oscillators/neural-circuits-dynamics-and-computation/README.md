@@ -12,3 +12,4 @@ Models of neural circuits and of the computations attributed to them: excitatory
 - [Continuous ring attractors](continuous-ring-attractors/README.md)
 - [Balanced excitation–inhibition networks](balanced-excitation-inhibition/README.md)
 - [Chaotic rate-network dynamical mean-field theory](chaotic-rate-network-dmft/README.md)
+- [The model-based value is a Bellman backup](two-step-model-based-value-eq-q-bellman.md)
