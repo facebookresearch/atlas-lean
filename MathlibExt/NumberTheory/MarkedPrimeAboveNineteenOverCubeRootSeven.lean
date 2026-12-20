@@ -38,7 +38,7 @@ private lemma makeMap {R : Type*} [CommRing R] {n p : ℕ} (e : Basis (Fin n) �
       conv_rhs => rw [← e.sum_repr x,← e.sum_repr y]
       simp only [map_sum,Finset.sum_mul,Finset.mul_sum,smul_mul_assoc,mul_smul_comm,map_smul,M] }
   exact ⟨f,e.constr_basis ℤ t⟩
-private lemma kernelLabels {R : Type*} [CommRing R] {p : ℕ} [NeZero p]
+private lemma kernelLabels {R : Type*} [CommRing R] {p : ℕ}
     (f g : R →+* ZMod p) (eq : RingHom.ker f = RingHom.ker g) (z : R) : f z=g z := by
   obtain ⟨c,H⟩ := ZMod.intCast_surjective (f z)
   have M : z-(c:R)∈RingHom.ker f := by change f _=0; rw [map_sub,map_intCast,H,sub_self]
@@ -139,7 +139,7 @@ private lemma table {K : Type*} [Field K] [NumberField K] (x w y : 𝓞 K)
     _ = (3*e i)*(3*e j) := by ring
     _ = 3*(∑ k, mc i j k • v k) := by rw [V,V,M]
     _ = _ := by simp only [← V,← mul_smul_comm,← Finset.mul_sum,mul_assoc]
-private lemma elementNorm {K : Type*} [Field K] [NumberField K] (y : 𝓞 K)
+private lemma elementNorm {K : Type*} [Field K] (y : 𝓞 K)
     (e : Basis (Fin 6) ℤ (𝓞 K)) (yE : e 2 = y) (C : ∀ i j, e i * e j = ∑ k, mc i j k • e k) :
     Algebra.norm ℤ (y-1)=532 := by
   let m : Matrix (Fin 6) (Fin 6) ℤ := Matrix.of (fun i j ↦ mc 2 j i) - 1
@@ -169,9 +169,17 @@ private lemma regular {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K] (R 
       k).symm.trans D))
 
 /-- **The prime over nineteen selected by a marked integer in the cubic normal closure.**
-Let $t^3=7$, $\omega^2+\omega+1=0$ and $\theta=(\omega-1)(1-t)^2/3$ in the splitting field of
-$X^3-7$, and label each of the six primes above $19$ by the residues of $t$ and $\omega$. Only the
-prime with residues $(t,ω)=(6,11)$ divides $(θ-1)$, and it divides only once.
+Let $K$ be a Galois number field and let $t,\omega,\theta$ be integers of $K$ with $t^3=7$,
+$\omega^2+\omega+1=0$ and $3\theta=(\omega-1)(1-t)^2$, such that
+$(1,t,\theta,\omega,\omega t,\omega\theta)$ is a $\mathbb Z$-basis of the ring of integers of $K$
+(this integral basis is a hypothesis; the theorem does not construct it). Then there are six ring
+homomorphisms from the ring of integers to $\mathbb F_{19}$ that send $(t,\omega)$ to the six pairs
+of $\{4,6,9\}\times\{7,11\}$, taken in lexicographic order, and send $\theta$ to
+$18,11,12,1,14,17$ respectively. Their kernels are six distinct maximal ideals, each of norm $19$,
+and their product is $(19)$. The norm of $\theta-1$ over $\mathbb Z$ is $532$. The only one of
+these kernels that divides $(\theta-1)$ is the one with $(t,\omega)\mapsto(6,11)$, and its square
+does not divide $(\theta-1)$. For every ordered pair of these kernels there is exactly one
+$\mathbb Q$-automorphism of $K$ taking the first to the second.
 
 Source: K. Conrad, [*The splitting field of X³−7 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw7.pdf),
 pp. 3–4, (7), and Theorem 3, p. 5. The six residue labels and regular action are derived here. -/
