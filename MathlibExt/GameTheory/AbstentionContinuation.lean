@@ -30,10 +30,7 @@ def risk (B g c x z : ℝ) := max (B + g + 1 - x - z + c * z) (B + x + c * z)
 
 /-- **Minimax value of prediction with an abstention option.** For real baseline $B$,
 continuation gap $g≥0$ and nonnegative abstention cost $c$, the optimal worst cost is
-$B+g+\min(c,1/2)\max(0,1-g)$. If $g≥1$ always guess the larger-continuation outcome.
-For $g<1$, use abstention probability $1-g$ when $c≤1/2$, guessing that outcome otherwise;
-when $c≥1/2$, a mixture of just the guesses attains the same minimax formula. Boundary ties
-are allowed.
+$B+g+\min(c,1/2)\max(0,1-g)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Proposition 18.1.3, p. 313, treats a binary
