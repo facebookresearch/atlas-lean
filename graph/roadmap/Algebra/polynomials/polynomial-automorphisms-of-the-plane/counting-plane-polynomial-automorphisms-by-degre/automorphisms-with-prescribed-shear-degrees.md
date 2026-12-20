@@ -27,7 +27,7 @@ $$
 - [Counting normalized shears of prescribed degree](normalized-shears-of-prescribed-degree.md)
 - [Counting the affine terminal factor](affine-automorphisms-of-the-finite-plane.md)
 - [Counting finite dependent tuples](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-dependent-tuples.md)
-- [Cardinality of a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/cardinality-of-a-cartesian-product.md)
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md)
 - [Counting finite types by a bijection](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-using-a-bijection.md)
 
 ## Sources

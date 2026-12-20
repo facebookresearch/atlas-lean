@@ -18,7 +18,7 @@ choices of an affine $\mathbb F_q$-algebra automorphism of $\mathbb F_q[x,y]$. I
 
 - [Normalized factors and the degree of a plane polynomial automorphism](normalized-triangular-factors.md), for the case with no shear factors.
 - [Order of the general linear group over a finite field](../../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md), with dimension two.
-- [Cardinality of a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/cardinality-of-a-cartesian-product.md)
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md)
 - [Counting finite types by a bijection](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-using-a-bijection.md)
 
 ## Sources
