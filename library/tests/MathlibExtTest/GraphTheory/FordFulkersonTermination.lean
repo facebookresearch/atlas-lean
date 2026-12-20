@@ -96,7 +96,7 @@ private theorem every_run_has_value_two (fs : ℕ → Fin 2 → Fin 2 → ℝ)
       (¬∃ n vv, IsResidualPath capacity 0 1 (fs k) n vv) ∧
       ∀ j, k ≤ j → fs j = fs k := by
   obtain ⟨F, hF⟩ := ford_fulkerson_terminates_integral capacity 0 1
-    (by norm_num) (by decide) capacity_feasible.1 capacity_integral
+    (by decide) capacity_integral
   obtain ⟨k, hk, hf, _, hvalue, hmax, hn, hstay⟩ := hF fs hr
   have hv : flowValue 0 capacity = 2 := by norm_num [flowValue, capacity, Fin.sum_univ_succ]
   have hlow : 2 ≤ flowValue 0 (fs k) := by simpa only [hv] using hmax capacity capacity_feasible

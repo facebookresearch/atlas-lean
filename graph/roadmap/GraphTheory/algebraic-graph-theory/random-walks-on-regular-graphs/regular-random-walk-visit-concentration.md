@@ -12,7 +12,7 @@ By the maximum principle the fixed vectors of the walk operator are the constant
 
 ## Depends on
 
-- [Rotation map of a regular multigraph](../../graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
+- [Rotation map of a regular multigraph](../../graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/rotation-map.md)
 
 ## Proof depends on
 

@@ -9,19 +9,19 @@ Total disconnectedness means that no connected subset has more than one point.
 
 ## Depends on
 
-- [Maximal ideal of a commutative ring](../prime-ideals-and-radicals/maximal-ideal.md)
-- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Clean commutative ring](clean-decomposition.md)
 - [Gelfand ring](gelfand.md)
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Proof depends on
 
 - Couchot uses the cleanness of every commutative local ring in the proof of Theorem 1.1, (2) ⇒ (3) (arXiv v2, p. 2).
-- [Ideal of a ring](../ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
 ## Expansion
@@ -32,7 +32,7 @@ For this proof the graph still needs the Zariski topology on the maximal spectru
 
 - [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md)
 - [The complement of an idempotent](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/complement-of-idempotent.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 

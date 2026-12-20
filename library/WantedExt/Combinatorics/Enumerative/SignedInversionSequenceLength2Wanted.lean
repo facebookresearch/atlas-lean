@@ -112,25 +112,6 @@ public theorem_wanted signedWilfClassCount_three_to_twelve :
     signedWilfClassCount 9 = 22 ∧ signedWilfClassCount 10 = 8 ∧ signedWilfClassCount 11 = 3 ∧
     signedWilfClassCount 12 = 1
 
-/-- **Mansour–Safadi Class 141 Wilf-equivalence.** Length-2 signed patterns are written as in
-the paper, a bar marking a barred letter, and $B \sim C$ means that for every $n \ge 0$ the
-number $|\bar I_n(B)|$ of signed inversion sequences of length $n$ avoiding every pattern of $B$
-equals $|\bar I_n(C)|$. Then
-$\{\bar1\bar0, \bar10, \bar0\bar0, \bar00, 00\} \sim
-\{\bar1\bar0, \bar10, \bar0\bar1, 0\bar1, 00\}$.
-
-The paper leaves this equivalence (Class 141 of its Table 6) open; it is what remains to be shown
-for the number of Wilf classes of five-pattern sets to be exactly $239$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 1, closing remark
-(`integers-2026-A74-thm-1`). -/
-public theorem_wanted signedInvSeq_wilf_b1b0_b10_b0b0_b00_00 :
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
-        ⟨.eq, true, false⟩, ⟨.eq, false, false⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
-          ⟨.lt, false, true⟩, ⟨.eq, false, false⟩}
-
 /-- **Signed Wilf classes of sets of three patterns.** The number $\mathrm{sw}_3$ of
 Wilf-equivalence classes among the sets of $3$ length-2 signed patterns is $93$.
 

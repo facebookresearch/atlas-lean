@@ -10,7 +10,7 @@ For any integer $r\ge 0$ and any fixed tuple $(a_1,\ldots,a_r)$ in $A$, the prim
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 
 ## Proof depends on
 
