@@ -49,9 +49,11 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition. Fact 4.10, p. 96, gives the acceptance probability $1-(1-2^{-w})^n$
 when no coordinate is fixed, which is the case $S_i=\emptyset$ of the first two formulas. The
 formulas with fixed coordinates extend it tribe by tribe. Exercise 9.25(d,g), pp. 274–275, defines
-coalitional influence toward a value and asks for asymptotic bounds on it for tribes. The optimal
-downward gain for a budget of touched bits is proved here; no asymptotic choice of the balanced
-tribes parameters is assumed. -/
+coalitional influence toward a value and asks for asymptotic bounds on it for tribes; the book's
+notes to Chapter 9, p. 281, attribute the content of Exercise 9.25 to M. Ben-Or and N. Linial,
+*Collective coin flipping, robust voting schemes and minima of Banzhaf values*, FOCS 1985, and
+*Collective coin flipping*, 1990 (not read; unverified). The statements here are exact for all
+$n$ and $w$; no asymptotic choice of the balanced tribes parameters is assumed. -/
 theorem tribes_coalition_gains {n w : ℕ} (S : Fin n → Finset (Fin w)) :
     let t := (univ.filter (fun i => (S i).Nonempty)).card
     let q := 1-(1/2:ℝ)^w
