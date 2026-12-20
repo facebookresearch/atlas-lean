@@ -34,12 +34,18 @@ private lemma fiber (p : ℕ) [Fact p.Prime] (x a : ℚ_[p]) (hx : x ≠ 0)
   refine ⟨(z:ℚ_[p])*x^2,?_⟩; rw [mul_pow,eq]; field_simp
 
 /-- **The quartic has a local point at each abscissa satisfying the prime-dependent bound.**
-For the fiber $y^2=x^4+a$, odd primes require $|a|<|x|^4$, whereas at $2$ the sufficient
-condition is $8|a|\le |x|^4$. Neither bound is a claim about all abscissas.
+For an odd prime $p$ and $x, a \in \mathbb{Q}_p$ with $x \ne 0$ and $|a|_p < |x|_p^4$, there is
+$y \in \mathbb{Q}_p$ with $y^2 = x^4 + a$. For $x, a \in \mathbb{Q}_2$ with $x \ne 0$ and
+$8|a|_2 \le |x|_2^4$, there is $y \in \mathbb{Q}_2$ with $y^2 = x^4 + a$. Both bounds are sufficient
+conditions. There is no $y \in \mathbb{Q}_3$ with $y^2 = 1^4 + 1$, and no $y \in \mathbb{Q}_2$ with
+$y^2 = 1^4 + 4$; so, with $x = 1$, the bound cannot be relaxed to $|a|_3 \le |x|_3^4$ at $p = 3$, or
+to $4|a|_2 \le |x|_2^4$ at $p = 2$.
 
 Source: K. Conrad, [*Hensel’s lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
-Examples 2.11 and 4.6, pp. 4, 7. The counterexamples at the indicated weakened bounds are
-derived here. -/
+Examples 2.11 and 4.6, pp. 4, 7, for the two existence statements; Example 2.9, p. 4, with $u = 2$
+and $p = 3$ (not read; unverified), and Theorem 4.5, p. 7, with $u = 5$ (not read; unverified), for
+the two non-existence statements. The choice of the witnesses $x = 1$, $a = 1$ and $x = 1$, $a = 4$
+is made here. -/
 public theorem quartic_fibers_at_large_padic_abscissas :
     (∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ x a : ℚ_[p], x ≠ 0 → ‖a‖ < ‖x‖^4 →
       ∃ y : ℚ_[p], y^2=x^4+a) ∧
