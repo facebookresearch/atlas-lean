@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/min-two-le-depth-of-is-integrally-closed.md"}], "id": "af_9fce27404dc92389755c0bda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.min_two_le_depth_of_isIntegrallyClosed"}}]}

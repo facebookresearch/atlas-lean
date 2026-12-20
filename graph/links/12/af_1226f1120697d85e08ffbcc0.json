@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/skip-list/height-of-insert-of-present.md"}], "id": "af_1226f1120697d85e08ffbcc0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkipList.heightOf_insert_of_present"}}]}

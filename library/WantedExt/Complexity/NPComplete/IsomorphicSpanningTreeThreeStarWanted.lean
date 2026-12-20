@@ -50,15 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+This module states the hardness half of NP-completeness: a polynomial-time many-one reduction
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **ISOMORPHIC SPANNING TREE belongs to NP for 3-stars.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted isomorphicSpanningTreeThreeStar_mem_NP :
-    isomorphicSpanningTreeThreeStarDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ISOMORPHIC SPANNING TREE for 3-stars.** The reduction is polynomial-time and
 preserves the decision on every bit string.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/kernel.md"}], "id": "af_fda42fba9165482b8d08c7b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MellinInversePowerOfLinear.kernel"}}]}

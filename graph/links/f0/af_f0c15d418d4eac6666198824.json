@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/continuous-const-mul.md"}], "id": "af_f0c15d418d4eac6666198824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.SkorokhodSpace.continuous_constMul"}}]}

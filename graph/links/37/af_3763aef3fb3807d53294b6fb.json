@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/generation-of-the-special-linear-group-by-elemen/special-linear-group-generated-by-conjugates-of-unitriangular-matrices.md"}], "id": "af_3763aef3fb3807d53294b6fb", "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.range_toGL_eq_closure_conj_upperTriangular"}}]}

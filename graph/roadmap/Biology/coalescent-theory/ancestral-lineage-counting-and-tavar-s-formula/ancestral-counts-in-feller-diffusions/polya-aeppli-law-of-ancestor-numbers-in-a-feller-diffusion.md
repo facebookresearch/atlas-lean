@@ -30,7 +30,7 @@ A random variable $Q = \sum_{i=0}^{N} M_i$ ($M_0 := 0$) with $N \sim \mathrm{Poi
 
 ## Informally uses
 
-- [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
+- [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 
 ## Expansion
 

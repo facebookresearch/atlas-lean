@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/exists-is-list-decodable.md"}], "id": "af_f7f28b449c191c0c8aa4e7f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ListDecodingCapacity.exists_isListDecodable"}}]}

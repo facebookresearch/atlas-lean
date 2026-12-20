@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-a-bijection/weierstrass-param-surjective.md"}], "id": "af_dcbe9caea867acf42769259f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.weierstrassParam_surjective"}}]}

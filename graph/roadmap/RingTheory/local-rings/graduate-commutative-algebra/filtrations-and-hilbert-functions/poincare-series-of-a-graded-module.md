@@ -12,7 +12,7 @@ $$
 - [Graded Module Cat](../../../../Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-module-cat.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Finite generation of the homogeneous pieces](finite-graded-pieces.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 

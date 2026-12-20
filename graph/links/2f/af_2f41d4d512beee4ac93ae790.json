@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-derived-spectrum-models/circle-spectrum.md"}], "id": "af_2f41d4d512beee4ac93ae790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeDerivedSpectrumModels.circleSpectrum"}}]}

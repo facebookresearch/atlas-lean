@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-not-mem-support-of-isolated.md"}], "id": "af_5ca68b9c34d5056b0c43a013", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.ftt_not_mem_support_of_isolated"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-leibniz/parameter-boundary-lifting-iff.md"}], "id": "af_e77b428e74de0435f7c0ae67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterBoundary_lifting_iff"}}]}

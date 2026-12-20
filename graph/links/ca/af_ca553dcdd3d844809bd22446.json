@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/height-balance-le.md"}], "id": "af_ca553dcdd3d844809bd22446", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.height_balance_le"}}]}

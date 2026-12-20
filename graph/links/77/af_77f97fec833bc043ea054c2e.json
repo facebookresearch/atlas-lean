@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/lifting-layer-for-functor-coherence/lift.md"}], "id": "af_77f97fec833bc043ea054c2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mathlib.Tactic.FunctorCoherence.lift₂"}}]}

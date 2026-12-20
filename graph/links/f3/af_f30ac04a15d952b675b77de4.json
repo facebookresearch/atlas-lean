@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-neighbors-separated.md"}], "id": "af_f30ac04a15d952b675b77de4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.ftt_neighbors_separated"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/first-order-stochastic-domination/is-stochastically-dominated-to-measure-i.md"}], "id": "af_c21d7657c6319d8f78fba014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.isStochasticallyDominated_toMeasure_iff"}}]}

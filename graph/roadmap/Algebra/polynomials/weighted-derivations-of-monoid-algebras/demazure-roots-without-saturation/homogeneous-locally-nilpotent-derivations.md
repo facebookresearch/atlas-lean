@@ -29,7 +29,7 @@ Interpret the integer coefficient in $k$ and extend $k$-linearly. The zero case 
 ## Proof depends on
 
 
-- In Lemma 3.8 the [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md) detects the last nonzero iterate of a product with a monomial, so if the derivation kills a nonzero product of that form it kills both factors.
+- In Lemma 3.8 the [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md) detects the last nonzero iterate of a product with a monomial, so if the derivation kills a nonzero product of that form it kills both factors.
 - Lemma 3.9 gives local nilpotence of the displayed operator: each nonzero step lowers the nonnegative integer weight by one.
 - Lemma 3.10 uses homogeneity and the product property to identify the kernel of a homogeneous locally nilpotent derivation with $k[F]$ for a face $F$ of $S$.
 - In the proof of Theorem 3.11, the additive coefficient on monomials extends to a map $\gamma:M\to(k,+)$, and dividing by $\gamma(-\alpha)\ne0$ gives the primitive ray generator $\rho$, with $m+\alpha\in S$ whenever $\rho(m)>0$.

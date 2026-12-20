@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/thermodynamic-systems-and-cycles/energy-residual-single-inlet-two-outlets.md"}], "id": "af_56c843fc80b83b0e15c53883", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExergyAndLosses.energyResidual_single_inlet_two_outlets"}}]}

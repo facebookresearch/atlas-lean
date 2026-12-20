@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/computes-iff.md"}], "id": "af_58ce0d416b7f02b4eb6f25c1", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.IsRelabelling.computes_iff"}}]}
