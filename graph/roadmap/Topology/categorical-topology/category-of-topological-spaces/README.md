@@ -4,7 +4,7 @@ An object of the category of topological spaces is a type together with a topolo
 
 ## Idea
 
-Many topological constructions are universal properties in this category: discrete and indiscrete topologies are adjoints of the forgetful functor, and quotient maps are its effective epimorphisms.
+Many topological constructions are universal properties in this category: discrete and indiscrete topologies are adjoints of the forgetful functor, and the effective epimorphisms of the category are the quotient maps.
 
 ## Statements
 
