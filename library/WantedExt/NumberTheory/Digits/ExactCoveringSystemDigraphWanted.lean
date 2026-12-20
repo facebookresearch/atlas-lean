@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingl
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoTwoSubCycles
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoDescendantModEq
 
 /-!
 # Exact covering system digraphs of degree 2
@@ -62,6 +63,9 @@ theorem `ecsd_single_component_relIso` is proved in
 theorem `ecsd_two_two_sub_cycles` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoTwoSubCycles`.
 
+The theorem `ecsd_neg_two_descendant_modEq` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoDescendantModEq`.
+
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
 for each `n` and each `i`; the paper writes it `G(d₁n + a₁, …, d_r n + a_r)`. Here it is
@@ -86,23 +90,6 @@ The finite digit representation criterion is proved in
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Descendants modulo the difference of offsets.** Let $a_1, a_2, x, y$ be integers and
-$k \in \mathbb{N}$. If $y$ is a $k$-descendant of $x$ in $G(-2n + a_1, -2n + a_2)$, that is,
-the end of a directed walk of exactly $k$ edges from $x$, then
-$$y \equiv (-2)^k x + a_1 \cdot \frac{1 - (-2)^k}{3} \pmod{|a_1 - a_2|}.$$
-The quotient is an integer because $3$ divides $1 - (-2)^k$.
-
-The exact-covering condition on $a_1, a_2$ is not needed.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 8
-(`integers-2026-A107-thm-8`). -/
-theorem_wanted ecsd_neg_two_descendant_modEq (a₁ a₂ m n : ℤ) (k : ℕ)
-    (h : IsKDescendant (ecsdAdj ![-2, -2] ![a₁, a₂]) k m n) :
-    n ≡ (-2) ^ k * m + a₁ * ((1 - (-2) ^ k) / 3) [ZMOD |a₁ - a₂|]
-
-
 
 /-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ and their residues when $a \equiv 2 \pmod 3$.** Let
 $a$ be an even integer with $a \equiv 2 \pmod 3$, and call an integer $m$ cyclic if the digraph
