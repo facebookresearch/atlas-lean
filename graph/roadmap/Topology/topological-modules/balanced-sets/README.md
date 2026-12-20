@@ -1,4 +1,4 @@
-# Balanced sets and local convexity
+# Balanced sets
 
 Let $R$ be a seminormed ring with scalar multiplication on a set $E$. A subset $A$ of $E$ is balanced if for every $a\in R$ with $\lVert a\rVert\le1$ and every $x\in A$, the element $a\cdot x$ belongs to $A$. No topology on $E$ is required.
 
@@ -13,4 +13,3 @@ In a real vector space, a balanced set containing $x$ contains the entire segmen
 ## In Mathlib
 
 - [Closing a set under the balanced-set condition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/BalancedCoreHull.lean#L78 "balancedHull")
-- [Neighbourhood bases consisting of convex sets at every point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/LocallyConvex.lean#L50 "LocallyConvexSpace")

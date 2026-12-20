@@ -1,4 +1,4 @@
-# Topologies on spaces of continuous linear maps
+# Operator neighbourhoods for uniform convergence on a family
 
 Let $E,F$ be vector spaces over normed fields $k,l$, with topologies on $E,F$ making $F$ an additive topological group. Fix a ring homomorphism $\sigma:k\to l$. Give the continuous $\sigma$-semilinear maps $E\to F$ the topology of uniform convergence on a nonempty family $\mathcal S$ of subsets of $E$ directed by inclusion. A basis of neighbourhoods of the zero map consists of all sets of maps carrying $S$ into $V$, where $S\in\mathcal S$ and $V$ is a neighbourhood of zero in $F$.
 

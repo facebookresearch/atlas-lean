@@ -1,4 +1,4 @@
-# Continuous affine maps and equivalences
+# Continuous affine maps
 
 Let $P,Q$ be nonempty affine spaces over modules $V,W$ over the same ring $R$: their additive groups act freely and transitively by translations. Equip $P,Q$ with topologies. A continuous affine map consists of a continuous function $f:P\to Q$ with an $R$-linear part $L:V\to W$ such that $f(v+p)=L(v)+f(p)$ for every vector $v$ and point $p$. No topology on the translation modules is required here.
 
