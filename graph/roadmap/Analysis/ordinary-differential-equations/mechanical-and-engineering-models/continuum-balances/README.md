@@ -11,6 +11,7 @@
 
 - [Diffusivity and reaction from two traveling fronts](diffusivity-and-reaction-from-two-traveling-fronts.md)
 - [Product rule for the diffusion term](deriv-mul-deriv.md)
+- [Periodic potentials from marked current curves](periodic-potentials-from-marked-current-curves.md)
 - [Stationary current through periodic two-height barriers](stationary-current-through-periodic-two-height-barriers.md)
 - [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
 - [Conductivity from one harmonic temperature amplitude](conductivity-from-one-harmonic-temperature-amplitude.md)
