@@ -2,7 +2,6 @@
 
 Resolvent differential equations and limit theorems for Brownian path integrals: additive functional Laplace transforms, Kac's Schrödinger-type resolvent formula, Kac's occupation-time derivation of the arcsine law, Brownian area functionals in terms of Airy functions, the Kallianpur–Robbins and Darling–Kac law, and constrained backward Feynman–Kac methods.
 
-- [Additive functionals of Brownian motion and their exponential resolvents](brownian-additive-functional-laplace-transform.md)
 - [Kac's resolvent Feynman–Kac formula for Brownian functionals](feynman-kac-for-brownian-additive-functionals.md)
 - [Kac's Laplace transform of Brownian positive occupation time](kac-derivation-of-positive-occupation-time-laplace-transform.md)
 - [Kac's Airy-function Laplace transforms for Brownian area functionals](kac-area-functionals-of-brownian-motion.md)
