@@ -13,5 +13,5 @@ import Mathlib.Tactic
 
 open MathlibExt.GameTheory.LayeredFacilityCharges MathlibExt.GameTheory.ShapleyValue
 
-example : shapleyFormula (activation (Finset.univ : Finset Bool)) true = 1 / 2 := by
-  rw [single_layer _ (by simp)]; norm_num
+example : shapleyFormula (intersectionGame (Finset.univ : Finset Bool)) true = 1 / 2 := by
+  rw [shapleyFormula_intersectionGame (by simp)]; norm_num
