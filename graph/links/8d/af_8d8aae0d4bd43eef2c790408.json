@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/sum-le-ex-ante-revenue.md"}], "id": "af_8d8aae0d4bd43eef2c790408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.sum_le_exAnteRevenue"}}]}

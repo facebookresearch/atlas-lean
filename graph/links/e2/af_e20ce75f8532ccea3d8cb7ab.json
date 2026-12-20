@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/passivity-of-network-plants/plant-storage.md"}], "id": "af_e20ce75f8532ccea3d8cb7ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkPlantPassivity.plantStorage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/algebra-valued-two-sided-monadic-bar-constructio/algebra-bar-functor.md"}], "id": "af_dd227fca3d71edb2f9556d55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.algebraBarFunctor"}}]}

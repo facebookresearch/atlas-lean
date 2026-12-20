@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/sym-set-x.md"}], "id": "af_952969467cfc27f2643e2617", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.symSetX"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible/is-cardinal-accessible-iteration.md"}], "id": "af_9c38b6f3626bcd9a8770a18e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.SuccStruct.isCardinalAccessible_iteration"}}]}

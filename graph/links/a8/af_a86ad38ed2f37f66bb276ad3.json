@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md"}], "id": "af_a86ad38ed2f37f66bb276ad3", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.DistributionOfFitnessEffects.hasFDerivAt_poissonLogLik"}}]}

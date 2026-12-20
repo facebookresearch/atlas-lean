@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/mathlib-s-universe-of-sets-as-a-bundled.md"}], "id": "af_ef2d82e213046f836d52f90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.zfSetMembershipStructure"}}]}

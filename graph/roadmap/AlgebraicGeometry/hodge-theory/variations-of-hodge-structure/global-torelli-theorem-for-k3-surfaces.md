@@ -21,13 +21,13 @@ A full expansion should decompose the proof into:
 ## Depends on
 
 - [Local Torelli theorem for K3 surfaces](local-torelli-for-k3-surfaces.md)
-- [Integral cup-product lattice of a K3 surface](../k3-integral-lattice/integral-k3-cup-lattice.md)
+- [Integral cup-product lattice of a K3 surface](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/integral-k3-cup-lattice.md)
 - [Hodge–Riemann bilinear relations](../kahler-hodge-theory/hodge-riemann-bilinear-relations.md)
 
 ## Proof depends on
 
 - [Local Torelli theorem for K3 surfaces](local-torelli-for-k3-surfaces.md)
-- [Integral cup-product lattice of a K3 surface](../k3-integral-lattice/integral-k3-cup-lattice.md)
+- [Integral cup-product lattice of a K3 surface](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/integral-k3-cup-lattice.md)
 - [Hodge–Riemann bilinear relations](../kahler-hodge-theory/hodge-riemann-bilinear-relations.md)
 
 ## Sources

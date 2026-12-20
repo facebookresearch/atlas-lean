@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/unsteady-aerodynamics-and-flutter/typical-section-static-divergence-and-circulator/circulatory-j.md"}], "id": "af_2c124968dd6ae0cea8bdab0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.AeroelasticModels.circulatoryJ"}}]}

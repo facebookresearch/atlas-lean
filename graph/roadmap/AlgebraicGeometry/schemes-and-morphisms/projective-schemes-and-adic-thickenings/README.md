@@ -14,3 +14,5 @@ Projective space and morphisms into Proj over a base ring, points of the Hilbert
 - [Relative Projectivity](is-hprojective-over.md)
 - [Projective space over a field and projective morphisms to affine schemes](projective-space/README.md)
 - [Projectivity via polynomial Proj over an arbitrary ring](relative-polynomial-projectivity/README.md)
+- [Projective spectrum of a graded ring](projective-spectrum-of-a-graded-ring/README.md)
+- [Projectivity of complex projective space](is-projective-projective-space.md)

@@ -14,7 +14,7 @@ In a second Gale–Stewart game the adversary presents tuples of growing length 
 ## Proof depends on
 
 - [Gale–Stewart theorem, open case](../../../../../../SetTheory/determinacy/gale-stewart-games/determined-of-is-open.md)
-- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
+- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 
 ## Sources
 

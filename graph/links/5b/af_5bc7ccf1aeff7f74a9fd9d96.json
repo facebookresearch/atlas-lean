@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/units-or-scaling/celsius-to-kelvin-affine-equiv-apply.md"}], "id": "af_5bc7ccf1aeff7f74a9fd9d96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.celsiusToKelvinAffineEquiv_apply"}}]}

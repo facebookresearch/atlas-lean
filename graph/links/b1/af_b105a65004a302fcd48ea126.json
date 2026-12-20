@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/solute-transport-with-linear-sorption/concentration-step-total.md"}], "id": "af_b105a65004a302fcd48ea126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.FixedCarrierTransport.concentrationStep_total"}}]}
