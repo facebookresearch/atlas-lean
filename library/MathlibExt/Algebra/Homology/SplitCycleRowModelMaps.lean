@@ -169,8 +169,12 @@ private lemma zeroModelHomotopy_eq {A B : ι → C}
   apply HomologicalComplex.hom_ext
   intro i
   have hi := h.comm i
-  change f.f i = (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i +
-    h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i) + g.f i at hi
+  change (show A i ⟶ B i from f.f i) =
+    (show A i ⟶ B i from
+      (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i) +
+    (show A i ⟶ B i from
+      h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i)) +
+    (show A i ⟶ B i from g.f i) at hi
   simpa only [zero_comp, comp_zero, zero_add, add_zero] using hi
 
 /-- Composing a homotopy with the homology section and projection gives a homotopy of model maps.
