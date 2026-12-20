@@ -54,8 +54,11 @@ private theorem effect (a : Fin 3) (w u : List (Option (Fin 3))) (ok : strike a 
 /-- **Run synchronized cancellations with a finite round budget.**
 Seek one letter of each kind, in order zero, one, two, marking the found cells. If zero is
 absent, accept exactly if both other letters remain. If either partner of a zero is missing,
-reject. Zero fuel is a timeout returning false. The second result counts marking searches,
-including unsuccessful ones; it does not count individual head moves.
+reject. Zero fuel is a timeout returning false. The second result is a charge for marking
+searches, not a count of head moves: zero fuel charges nothing; each round charges three when
+no zero is found (even when the search for two is skipped because one is missing), two when a
+zero is found but no one, three when zero and one are found but no two, and three plus the
+charge of the remaining rounds after a full cancellation.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 4, Exercise 4.3, p. 153,
