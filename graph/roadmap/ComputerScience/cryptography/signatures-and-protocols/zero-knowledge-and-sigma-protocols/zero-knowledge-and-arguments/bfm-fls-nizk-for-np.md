@@ -11,7 +11,7 @@ With a shared uniformly random Common Reference String (CRS), interaction is unn
 ## Depends on
 
 - [Zero-knowledge interactive proofs](zero-knowledge-interactive-proofs.md)
-- [Trapdoor permutations](../../public-key/hardness-assumptions/trapdoor-permutations.md)
+- [Trapdoor permutations](../../../public-key/hardness-assumptions/trapdoor-permutations.md)
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-Add planned prerequisite pages for NIZK proof systems in the Common Reference String model, enhanced trapdoor permutations (refining [trapdoor permutations](../../public-key/hardness-assumptions/trapdoor-permutations.md) with oblivious domain sampling per Goldreich, 2004, Appendix C.1), and the hidden-bits model (HBM). Prove the two-stage Feige–Lapidot–Shamir construction: (1) construct an unconditional information-theoretic adaptive NIZK proof for Graph Hamiltonicity in the hidden-bits model using random permutation-matrix blocks encoded in the hidden bit string; and (2) compile any hidden-bits NIZK into a CRS-model NIZK using an enhanced trapdoor permutation $f$ with a Goldreich–Levin hard-core predicate $B$ (interpreting blocks of the CRS as $y_i = f(x_i)$ whose hidden bits are $B(x_i)$, opened by revealing $x_i$), and extend to multi-theorem adaptive NIZK.
+Add planned prerequisite pages for NIZK proof systems in the Common Reference String model, enhanced trapdoor permutations (refining [trapdoor permutations](../../../public-key/hardness-assumptions/trapdoor-permutations.md) with oblivious domain sampling per Goldreich, 2004, Appendix C.1), and the hidden-bits model (HBM). Prove the two-stage Feige–Lapidot–Shamir construction: (1) construct an unconditional information-theoretic adaptive NIZK proof for Graph Hamiltonicity in the hidden-bits model using random permutation-matrix blocks encoded in the hidden bit string; and (2) compile any hidden-bits NIZK into a CRS-model NIZK using an enhanced trapdoor permutation $f$ with a Goldreich–Levin hard-core predicate $B$ (interpreting blocks of the CRS as $y_i = f(x_i)$ whose hidden bits are $B(x_i)$, opened by revealing $x_i$), and extend to multi-theorem adaptive NIZK.
 
 ## Sources
 

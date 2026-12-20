@@ -10,7 +10,7 @@ Unless $\mathsf{NP} \subseteq \mathsf{BPP}$, non-black-box simulation strictly e
 
 - [Interactive arguments](interactive-arguments.md)
 - [Zero-knowledge interactive proofs](zero-knowledge-interactive-proofs.md)
-- [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
+- [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Proof depends on
 
