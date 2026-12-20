@@ -23,7 +23,7 @@ The tangential term is zero at $w=\pm u$; no azimuth is needed there.
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/legendre-polynomial-eigenmodes.md): the polynomial differential equation.
+- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): the polynomial differential equation.
 - [Radial and unit-sphere parts of the Euclidean Laplacian](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md): the angular operator on zonal functions.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): differentiation along the dipole moment.
 - [The Weierstrass bound for an indexed family](../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md): uniform convergence on compact source balls.

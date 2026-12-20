@@ -15,7 +15,7 @@ The shift $-I-A:D(A)\to H$ is bijective, where $I$ is the identity on $H$ restri
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md): $\lambda_n=n(n+1)$ for $n=0,1,\ldots$.
+- [Legendre polynomial eigenmodes](finite-energy-legendre-polynomial-basis.md): $\lambda_n=n(n+1)$ for $n=0,1,\ldots$.
 - [Bounded multipliers preserve $\ell^2$](../../../integral-and-multiplication/diagonal-operators/mem-p-diagonal.md): for the inverse coefficients $b_n=-1/(1+\lambda_n)$ and the domain test with $\lambda_n b_n$.
 - [Diagonal operator on ℓ²](../../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): for the bounded inverse multiplier, not the unbounded eigenvalue sequence.
 - [Coordinates of a diagonal operator on ℓ²](../../../integral-and-multiplication/diagonal-operators/diagonal-clm-apply.md): for the bounded diagonal with entries $b_n$.

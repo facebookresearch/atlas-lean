@@ -25,7 +25,7 @@ $$
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md): the finite-energy modes and their eigenvalues.
+- [Legendre polynomial eigenmodes](finite-energy-legendre-polynomial-basis.md): the finite-energy modes and their eigenvalues.
 
 ## Sources
 

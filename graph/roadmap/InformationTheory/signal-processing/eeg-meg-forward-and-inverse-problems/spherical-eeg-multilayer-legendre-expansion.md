@@ -31,7 +31,7 @@ Here $f_n=\sigma_M/(\sigma_1 B_1)>0$, with $B_1$ the second component of the [in
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md): uniqueness up to a constant for the difference of two solutions with the same singularity.
 - [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md): the infinite-medium solution.
 - [Legendre expansion of a current dipole in a homogeneous medium](dipole-legendre-expansion-in-a-homogeneous-medium.md): the decaying coefficients in the innermost layer outside the source radius.
-- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/legendre-polynomial-eigenmodes.md): orthogonality to the constant mode.
+- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): orthogonality to the constant mode.
 - [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md): the weak interface law.
 - [Green's first identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the boundary terms in the weak Neumann equation.
 - [Smooth approximation up to the boundary](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): density of smooth tests in $H^1$ on the ball.

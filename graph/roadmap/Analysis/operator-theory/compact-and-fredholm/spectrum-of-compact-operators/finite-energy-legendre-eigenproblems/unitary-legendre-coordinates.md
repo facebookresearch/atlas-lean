@@ -23,7 +23,7 @@ is unitary, that is, a linear isometry onto the space of square-summable complex
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md): nonzero, mutually orthogonal polynomials with dense span on the open interval.
+- [Legendre polynomial eigenmodes](finite-energy-legendre-polynomial-basis.md): nonzero, mutually orthogonal polynomials with dense span on the open interval.
 
 ## Sources
 

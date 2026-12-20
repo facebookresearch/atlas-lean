@@ -22,7 +22,7 @@ Here hats denote unit coordinate vectors, $i^2=-1$, and each sum is the limit of
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/legendre-polynomial-eigenmodes.md): expand the scalar exponential in ordinary Legendre polynomials.
+- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): expand the scalar exponential in ordinary Legendre polynomials.
 - [Associated Legendre functions on the interval](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/associated-legendre-functions-on-the-interval.md): the Rodrigues formula for the coefficients.
 - [An entire solution pair for the free radial equation](../../../Analysis/special-functions/bessel-functions/energy-normalized-free-radial-solutions/an-entire-solution-pair-for-the-free-radial-equation.md): the differential formula for $j_n$.
 - [Product rule in integral form](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): repeated integration by parts for the scalar coefficients.

@@ -14,7 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md): only the order-zero differential equation for $P_n$.
+- [Legendre polynomial eigenmodes](finite-energy-legendre-polynomial-basis.md): only the order-zero differential equation for $P_n$.
 - [Evaluating the formal derivative](../../../../calculus-in-normed-spaces/frechet-derivatives/differentiation-of-polynomial-functions/evaluating-the-formal-derivative.md)
 - [Derivative of a product of functions with values in a normed algebra](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
 - [Fréchet derivative of a composition](../../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
