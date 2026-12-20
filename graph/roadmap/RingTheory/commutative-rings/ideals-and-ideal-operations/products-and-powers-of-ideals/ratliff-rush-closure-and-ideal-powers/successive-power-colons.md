@@ -8,9 +8,9 @@ $$
 
 ## Depends on
 
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
 - [The unit ideal is the whole semiring](one-as-an-ideal.md)

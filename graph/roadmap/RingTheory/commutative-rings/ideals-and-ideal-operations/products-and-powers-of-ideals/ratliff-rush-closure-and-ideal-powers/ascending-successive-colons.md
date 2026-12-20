@@ -11,7 +11,7 @@ There is no regularity assumption on $I$.
 ## Depends on
 
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Colons of consecutive ideal powers](successive-power-colons.md)
 
 ## Proof depends on

@@ -4,9 +4,9 @@ For an ideal $I$ of a commutative Noetherian ring $R$ with identity, **Ratliffâ€
 
 ## Depends on
 
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Ratliffâ€“Rush closure as a union of colons](colon-union.md)
 
 ## Proof depends on

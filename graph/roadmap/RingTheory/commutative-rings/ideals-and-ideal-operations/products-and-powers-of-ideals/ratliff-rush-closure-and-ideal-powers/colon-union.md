@@ -10,11 +10,11 @@ The union starts at $k=1$ and does not require a non-zero-divisor in $I$.
 
 ## Depends on
 
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Colons of consecutive ideal powers](successive-power-colons.md)
-- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Non-zero-divisor](../../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 
 ## Proof depends on
 
