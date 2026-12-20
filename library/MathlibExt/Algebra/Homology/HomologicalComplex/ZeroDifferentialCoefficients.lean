@@ -45,12 +45,12 @@ def zeroDifferentialCoefficientIso (H : ι → C) :
 /-- The comparison has identity forward components at every original degree. -/
 @[simp]
 lemma zeroDifferentialCoefficientIso_hom_f (H : ι → C) (i : ι) :
-    (zeroDifferentialCoefficientIso F H).hom.f i = 𝟙 (F.obj (H i)) := rfl
+    (zeroDifferentialCoefficientIso (c := c) F H).hom.f i = 𝟙 (F.obj (H i)) := rfl
 
 /-- The comparison has identity inverse components at every original degree. -/
 @[simp]
 lemma zeroDifferentialCoefficientIso_inv_f (H : ι → C) (i : ι) :
-    (zeroDifferentialCoefficientIso F H).inv.f i = 𝟙 (F.obj (H i)) := rfl
+    (zeroDifferentialCoefficientIso (c := c) F H).inv.f i = 𝟙 (F.obj (H i)) := rfl
 
 /-- The comparison retains every original graded-family map. -/
 lemma zeroDifferentialCoefficientIso_naturality {A B : ι → C}
@@ -79,7 +79,7 @@ lemma zeroDifferentialCoefficientIso_natTrans (G : C ⥤ D) [G.PreservesZeroMorp
 /-- Identity coefficients give the existing native complex-functor identity comparison. -/
 lemma zeroDifferentialCoefficientIso_id (H : ι → C) :
     zeroDifferentialCoefficientIso (𝟭 C) H =
-      (Functor.mapHomologicalComplexIdIso c).app ((zeroDifferentialFunctor c).obj H) := by
+      (Functor.mapHomologicalComplexIdIso C c).app ((zeroDifferentialFunctor c).obj H) := by
   apply Iso.ext
   apply HomologicalComplex.hom_ext
   intro i
