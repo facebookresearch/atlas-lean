@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/exists-base-change-eq-of-is-minimal.md"}], "id": "af_508068bff2d8aed7afa97b4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.exists_baseChange_eq_of_isMinimal"}}]}

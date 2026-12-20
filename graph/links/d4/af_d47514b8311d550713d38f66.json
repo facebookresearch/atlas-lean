@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/is-lub-abs-sum-apply-sum-op-norm.md"}], "id": "af_d47514b8311d550713d38f66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isLUB_abs_sum_apply_sum_opNorm"}}]}

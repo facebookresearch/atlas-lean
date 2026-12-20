@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/concave-on-cost.md"}], "id": "af_ae72c8e8cd39fbc8b9e70922", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EquityConstrainedDistancing.Model.concaveOn_cost"}}]}

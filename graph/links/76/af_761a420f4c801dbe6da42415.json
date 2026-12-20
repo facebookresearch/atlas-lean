@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/retraction-nat-trans.md"}], "id": "af_761a420f4c801dbe6da42415", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.SplitObject.retractionNatTrans"}}]}

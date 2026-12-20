@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/enc-in-diag-arg.md"}], "id": "af_21cea2dd983ad39fffe43755", "object": [{"location": {"declaration": "Cslib.Turing.Universal.encIn_diagArg"}}]}

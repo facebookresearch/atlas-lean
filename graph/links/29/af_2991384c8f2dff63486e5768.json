@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/thompson-sampling/bernoulli-environment.md"}], "id": "af_2991384c8f2dff63486e5768", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.bernoulliEnvironment"}}]}

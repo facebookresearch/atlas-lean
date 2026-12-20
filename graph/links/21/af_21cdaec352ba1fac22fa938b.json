@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/mem-faces-of-is-exposed.md"}], "id": "af_21cdaec352ba1fac22fa938b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.mem_faces_of_isExposed"}}]}

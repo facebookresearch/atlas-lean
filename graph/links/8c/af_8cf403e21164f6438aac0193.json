@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/column-lik.md"}], "id": "af_8cf403e21164f6438aac0193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.BranchLengthTree.columnLik"}}]}

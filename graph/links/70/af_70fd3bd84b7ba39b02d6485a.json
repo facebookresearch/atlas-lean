@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/partition-congruences/partitions-with-designated-summands/odd-designated-summands-count-three.md"}], "id": "af_70fd3bd84b7ba39b02d6485a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.oddDesignatedSummandsCount_three"}}]}

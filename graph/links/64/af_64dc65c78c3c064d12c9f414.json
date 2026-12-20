@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangulated/dg-comp-extension-inl-cone-comp-hom.md"}], "id": "af_64dc65c78c3c064d12c9f414", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.dgComp_extensionInl_coneCompHom"}}]}

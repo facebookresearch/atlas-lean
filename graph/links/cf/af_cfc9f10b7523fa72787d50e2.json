@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/discretized-biot-consolidation/biot-pressure-rate-eq.md"}], "id": "af_cfc9f10b7523fa72787d50e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.biot_pressure_rate_eq"}}]}

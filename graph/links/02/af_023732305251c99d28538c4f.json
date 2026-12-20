@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/biquadratic-frobenius-signs-mod-twenty.md"}], "id": "af_023732305251c99d28538c4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ZMod.biquadratic_frobenius_signs_mod_twenty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/differential-and-integral-lane-emden-equations/local-classical-exists-unique.md"}], "id": "af_0b2cb3d1ed347ebb72e3f28d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3.local_classical_exists_unique"}}]}

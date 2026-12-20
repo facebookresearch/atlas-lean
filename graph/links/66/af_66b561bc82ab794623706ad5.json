@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/nonlinear-stability/dissipative-system.md"}], "id": "af_66b561bc82ab794623706ad5", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.IsDissipativeSystem"}}]}

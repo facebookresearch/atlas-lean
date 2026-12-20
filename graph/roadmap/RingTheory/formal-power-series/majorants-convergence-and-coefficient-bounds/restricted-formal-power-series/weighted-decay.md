@@ -10,7 +10,7 @@ The series is **restricted at $c$** if for each $\varepsilon>0$ there are only f
 
 ## Remarks
 
-For the complete-field, positive-polyradius construction see [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md).
+For the complete-field, positive-polyradius construction see [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-spaces/tate-algebra-and-gauss-norm.md).
 
 ## Sources
 

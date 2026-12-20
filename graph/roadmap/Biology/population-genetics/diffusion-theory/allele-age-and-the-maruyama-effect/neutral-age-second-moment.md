@@ -20,7 +20,7 @@ This argument is the page's own; Kimura and Ohta (1973) instead solve (9) with $
 
 $$E_x[\tau^2;\ T_0 < T_1] = 2E_x\int_0^\tau h(X_t)\,dt = 2\int_0^1 G(x, y)\,h(y)\,dy,$$
 
-which is finite since $h \le 2/e$ and $\tau$ is integrable. With $G(x, y) = 2(1 - x)/(1 - y)$ for $y \le x$ and $2x/y$ for $y > x$, and $\int_x^1 \log y\,dy = x - 1 - x\log x$, the right side is $8(1 - x)\bigl(-\int_0^x y\log y/(1 - y)\,dy\bigr) + 8x(1 - x + x\log x)$, and dividing by $1 - x$ and using $y/(1 - y) = 1/(1 - y) - 1$ gives the display. Durrett's Theorem 7.13 (if $f(x) = E_x\tau^k/k!$, then $E_x\tau^{k+1}/(k + 1)!$ solves $Lg = -f$), with $k = 1$ for the [diffusion conditioned on loss](diffusion-conditioned-on-loss.md), whose Green's function is $G(x, y)(1 - y)/(1 - x)$, gives the same integral. By [uniqueness in law](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md) it suffices to argue for the continuous realization, whose [whole-path Markov property](../strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md) at the deterministic time $t$ gives the first step, applied to the bounded functionals $(\tau \wedge n)\mathbf 1\{T_0 < T_1\}$ and then by monotone convergence.
+which is finite since $h \le 2/e$ and $\tau$ is integrable. With $G(x, y) = 2(1 - x)/(1 - y)$ for $y \le x$ and $2x/y$ for $y > x$, and $\int_x^1 \log y\,dy = x - 1 - x\log x$, the right side is $8(1 - x)\bigl(-\int_0^x y\log y/(1 - y)\,dy\bigr) + 8x(1 - x + x\log x)$, and dividing by $1 - x$ and using $y/(1 - y) = 1/(1 - y) - 1$ gives the display. Durrett's Theorem 7.13 (if $f(x) = E_x\tau^k/k!$, then $E_x\tau^{k+1}/(k + 1)!$ solves $Lg = -f$), with $k = 1$ for the [diffusion conditioned on loss](diffusion-conditioned-on-loss.md), whose Green's function is $G(x, y)(1 - y)/(1 - x)$, gives the same integral. By [uniqueness in law](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md) it suffices to argue for the continuous realization, whose [whole-path Markov property](../construction-and-markov-properties-of-wright-fisher/strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md) at the deterministic time $t$ gives the first step, applied to the bounded functionals $(\tau \wedge n)\mathbf 1\{T_0 < T_1\}$ and then by monotone convergence.
 
 ## Expansion
 
@@ -37,8 +37,8 @@ Derived here; no cited source states the following.
 
 ## Proof depends on
 
-- [Uniqueness in law for the neutral Wright–Fisher martingale problem](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
-- [Whole-path strong Markov property of the neutral realization](../strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md)
+- [Uniqueness in law for the neutral Wright–Fisher martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
+- [Whole-path strong Markov property of the neutral realization](../construction-and-markov-properties-of-wright-fisher/strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md)
 - [Kimura's loss probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-loss.md)
 - [Kimura–Ohta mean absorption time, process form](../fixation-and-absorption-in-the-wright-fisher-dif/integral-absorption-time.md)
 - [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)

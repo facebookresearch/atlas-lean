@@ -18,11 +18,11 @@ Consider a disturbed discrete-time linear time-invariant system $x_{k+1} = A x_k
 
 ## Depends on
 
-- [Discrete-time LTI control systems](../../../Analysis/control-theory/discrete-time-systems-and-safety/reachability-and-stability-decision-problems/discrete-time-lti-control-systems.md)
+- [Discrete-time LTI control systems](../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/reachability-and-stability-decision-problems/discrete-time-lti-control-systems.md)
 
 ## Proof depends on
 
-- [Discrete-time LTI control systems](../../../Analysis/control-theory/discrete-time-systems-and-safety/reachability-and-stability-decision-problems/discrete-time-lti-control-systems.md)
+- [Discrete-time LTI control systems](../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/reachability-and-stability-decision-problems/discrete-time-lti-control-systems.md)
 
 ## Background
 

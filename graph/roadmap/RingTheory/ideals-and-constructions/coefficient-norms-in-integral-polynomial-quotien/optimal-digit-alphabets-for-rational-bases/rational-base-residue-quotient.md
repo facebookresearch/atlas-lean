@@ -10,7 +10,7 @@ Let $a,b\in\mathbb Z$ satisfy $a>|b|\ge 1$ and have no common positive divisor o
 ## Proof depends on
 
 - [A primitive polynomial that divides over the field of fractions divides over the ring](../../../factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
-- [First isomorphism theorem for commutative rings](../../../commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
+- [First isomorphism theorem for commutative rings](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
 
 ## Sources
 

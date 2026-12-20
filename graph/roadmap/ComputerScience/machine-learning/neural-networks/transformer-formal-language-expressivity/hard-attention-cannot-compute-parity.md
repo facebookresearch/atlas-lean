@@ -18,7 +18,7 @@ The proof rests on Hahn's Theorem 1, a random-restriction induction on depth: fo
 
 ## Background
 
-- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md): classical circuit lower bound placing Parity outside AC0
+- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md): classical circuit lower bound placing Parity outside AC0
 
 ## Sources
 

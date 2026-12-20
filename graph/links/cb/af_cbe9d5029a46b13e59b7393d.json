@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/adjoint-shift-clm.md"}], "id": "af_cbe9d5029a46b13e59b7393d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.adjoint_shiftCLM"}}]}
