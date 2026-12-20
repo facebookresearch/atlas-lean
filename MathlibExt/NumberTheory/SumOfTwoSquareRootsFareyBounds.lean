@@ -11,6 +11,9 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
+import Mathlib.Algebra.ContinuedFractions.Computation.Translations
+import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
 import Mathlib.Tactic
 
 namespace MetaMathlibExt
@@ -48,7 +51,7 @@ private lemma dec : |alpha-(decimalNumerator:ℝ)/10^40|<1/(10:ℝ)^40 := by
     linarith [h.2]
 public def digit : Fin 40 → ℤ := ![3,6,1,5,7,1,1,4,1,38,43,1,3,2,1,1,1,1,2,4,1,4,5,1,5,1,7,22,
     2,5,1,1,2,1,1,31,2,1,1,3]
-public noncomputable def tail : ℕ → ℝ
+private noncomputable def tail : ℕ → ℝ
   | 0 => alpha
   | n+1 => 1/(tail n-⌊tail n⌋)
 private def box : ℕ → ℚ × ℚ
@@ -73,10 +76,54 @@ private lemma actual (i : Fin 40) : ⌊tail i.val⌋=digit i := by
   have l : (digit i:ℝ)<((box i.val).1:ℝ) := by exact_mod_cast (test i).1
   have h : ((box i.val).2:ℝ)<(digit i:ℝ)+1 := by exact_mod_cast (test i).2
   exact Int.floor_eq_iff.mpr ⟨(l.trans a.1).le,a.2.trans h⟩
-public def continuant : ℕ → (ℤ×ℤ) × (ℤ×ℤ)
+private def continuant : ℕ → (ℤ×ℤ) × (ℤ×ℤ)
   | 0 => ((1,0),(0,1))
   | n+1 => let ((p,q),(r,s)):=continuant n; let a:=digit (Fin.ofNat 40 n)
            ((a*p+r,a*q+s),(p,q))
+open GenContFract in
+private lemma fract_ne (n : ℕ) (hn : n < 40) : Int.fract (tail n) ≠ 0 := by
+  have a := realBox n hn.le
+  have l : (digit ⟨n, hn⟩ : ℝ) < ((box n).1 : ℝ) := by exact_mod_cast (test ⟨n, hn⟩).1
+  have f := actual ⟨n, hn⟩
+  rw [Int.fract, f]; linarith [a.1]
+open GenContFract in
+private lemma streamEq (n : ℕ) (hn : n < 40) :
+    IntFractPair.stream alpha n = some (IntFractPair.of (tail n)) := by
+  induction n with
+  | zero => exact IntFractPair.stream_zero alpha
+  | succ n ih =>
+    rw [IntFractPair.stream_succ_of_some (ih (by omega)) (fract_ne n (by omega))]
+    congr 2
+    change (Int.fract (tail n))⁻¹ = 1 / (tail n - ⌊tail n⌋)
+    rw [Int.fract, one_div]
+open GenContFract in
+private lemma sEq (n : ℕ) (hn : n < 39) :
+    (GenContFract.of alpha).s.get? n = some ⟨1, (digit ⟨n + 1, by omega⟩ : ℝ)⟩ := by
+  rw [get?_of_eq_some_of_succ_get?_intFractPair_stream (streamEq (n + 1) (by omega))]
+  change some (⟨1, ((⌊tail (n + 1)⌋ : ℤ) : ℝ)⟩ : GenContFract.Pair ℝ) = _
+  rw [actual ⟨n + 1, by omega⟩]
+private lemma contStep (n : ℕ) : continuant (n + 1) =
+    ((digit (Fin.ofNat 40 n) * (continuant n).1.1 + (continuant n).2.1,
+      digit (Fin.ofNat 40 n) * (continuant n).1.2 + (continuant n).2.2), (continuant n).1) := by
+  conv_lhs => rw [continuant]
+open GenContFract in
+private lemma contsEq (n : ℕ) (hn : n ≤ 39) :
+    (GenContFract.of alpha).contsAux n =
+        ⟨((continuant n).1.1 : ℝ), ((continuant n).1.2 : ℝ)⟩ ∧
+      (GenContFract.of alpha).contsAux (n + 1) =
+        ⟨((continuant (n + 1)).1.1 : ℝ), ((continuant (n + 1)).1.2 : ℝ)⟩ := by
+  induction n with
+  | zero =>
+    refine ⟨by simp [continuant, contsAux], ?_⟩
+    rw [first_contAux_eq_h_one, of_h_eq_floor, contStep]
+    change (⟨((⌊tail 0⌋ : ℤ) : ℝ), 1⟩ : Pair ℝ) = _
+    rw [show ⌊tail 0⌋ = digit 0 from actual 0]; simp [continuant]
+  | succ n ih =>
+    obtain ⟨h0, h1⟩ := ih (by omega)
+    refine ⟨h1, ?_⟩
+    rw [contsAux_recurrence (sEq n (by omega)) h0 h1, contStep (n + 1), contStep n]
+    have e : Fin.ofNat 40 (n + 1) = ⟨n + 1, by omega⟩ := Fin.ext (Nat.mod_eq_of_lt (by omega))
+    rw [e]; push_cast; ring_nf
 public abbrev I := Fin 4
 public def cap : I → ℕ := ![100,10000,1000000,100000000]
 private def leftN : I → ℤ := ![280,10949,2986173,241985545]
@@ -137,8 +184,10 @@ open FriendlyRadicals
 /-- **Best rational approximations to the sum of two square roots.**
 For $x=\sqrt2+\sqrt3$ and $N=31462643699419723423291350657155704455124$ one has
 $|x-N/10^{40}|<10^{-40}$. Its first forty regular continued-fraction quotients are
-$3,6,1,5,7,1,1,4,1,38,43,1,3,2,1,1,1,1,2,4,1,4,5,1,5,1,7,22,2,5,1,1,2,1,1,31,2,1,1,3$.
-The fortieth convergent is $45477385440835578540/14454406907221955387$.
+$3,6,1,5,7,1,1,4,1,38,43,1,3,2,1,1,1,1,2,4,1,4,5,1,5,1,7,22,2,5,1,1,2,1,1,31,2,1,1,3$:
+in Mathlib's `GenContFract.of x` these are the integer part `h` and the first 39 partial
+denominators. The convergent formed from these forty quotients (index 39 of `nums` and `dens`)
+has numerator $45477385440835578540$ and denominator $14454406907221955387$.
 Among all rational numbers with positive denominator at most $100,10^4,10^6,10^8$,
 the unique nearest values are respectively $129/41,10949/3480,425032/135091$ and
 $241985545/76912019$.
@@ -147,12 +196,23 @@ Source: The underlying problem is posed as an exercise in Joseph H. Silverman,
   *A Friendly Introduction to Number Theory*, 4th edition, online supplement,
 [ch. 47, exercise 47.3, pp. 422–423](https://www.math.brown.edu/johsilve/frintonlinechapters.pdf#page=13). -/
 public theorem best_rational_approximations_to_the_sum_of_two_square_roots :
-    |alpha-(decimalNumerator:ℝ)/10^40|<1/(10:ℝ)^40 ∧ (∀ i : Fin 40, ⌊tail i.val⌋=digit i) ∧
-    (continuant 40).1=(45477385440835578540,14454406907221955387) ∧
+    |alpha-(decimalNumerator:ℝ)/10^40|<1/(10:ℝ)^40 ∧
+    (GenContFract.of alpha).h = digit 0 ∧
+    (∀ n : Fin 39, (GenContFract.of alpha).partDens.get? n.val = some (digit n.succ : ℝ)) ∧
+    (GenContFract.of alpha).nums 39 = 45477385440835578540 ∧
+    (GenContFract.of alpha).dens 39 = 14454406907221955387 ∧
     (∀ i:I, ∃ (p:ℤ) (q:ℕ), 0<q ∧ q≤cap i ∧ (p:ℚ)/q=near i) ∧
     (∀ (i:I) (p:ℤ) (q:ℕ), 0<q → q≤cap i → (p:ℚ)/q≠near i → |alpha-(near i:ℝ)|
       < |alpha-(p:ℝ)/q|) := by
-  refine ⟨dec,actual,by decide +kernel,?_,nearest⟩
+  have c40 : (continuant 40).1 = (45477385440835578540, 14454406907221955387) := by
+    decide +kernel
+  have k := (contsEq 39 le_rfl).2
+  rw [c40] at k
+  refine ⟨dec, ?_, fun n ↦ ?_, ?_, ?_, ?_, nearest⟩
+  · rw [GenContFract.of_h_eq_floor]; exact_mod_cast actual 0
+  · exact GenContFract.partDen_eq_s_b (sEq n.val n.isLt)
+  · rw [GenContFract.num_eq_conts_a, GenContFract.nth_cont_eq_succ_nth_contAux, k]; norm_num
+  · rw [GenContFract.den_eq_conts_b, GenContFract.nth_cont_eq_succ_nth_contAux, k]; norm_num
   intro i; fin_cases i
   · exact ⟨129,41,by decide,by decide,by decide +kernel⟩
   · exact ⟨10949,3480,by decide,by decide,by decide +kernel⟩
