@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/strongly-joinable-rbt/tsjoin.md"}], "id": "af_ee9dd29731b53b3ad6e8e7b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.JoinableBinarySearchTree.Tsjoin"}}]}

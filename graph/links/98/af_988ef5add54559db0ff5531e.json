@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/pair-likelihood-nonneg.md"}], "id": "af_988ef5add54559db0ff5531e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Immunology.HLAReadLikelihood.pairLikelihood_nonneg"}}]}

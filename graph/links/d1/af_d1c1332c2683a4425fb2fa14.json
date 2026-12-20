@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/effective-size-estimate.md"}], "id": "af_d1c1332c2683a4425fb2fa14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SoftSweepMutationSupply.effectiveSizeEstimate"}}]}

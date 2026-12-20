@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/chiu-jain-aimd-congestion-control/aiad-cycle-not-tendsto-one.md"}], "id": "af_c92aa5723aed148af399cdad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.Aimd.aiad_cycle_not_tendsto_one"}}]}

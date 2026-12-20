@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/tag.md"}], "id": "af_75895f2d5031209b76ae87cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMACBytes.tag"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/branch-law.md"}], "id": "af_1de449c1d3834235053a5bef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.PhyCConvergenceTest.branchLaw"}}]}

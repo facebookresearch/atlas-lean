@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/finite-resolution.md"}], "id": "af_ffc48e43a43db347605f96aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.finiteResolution"}}]}

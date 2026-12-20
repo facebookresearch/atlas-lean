@@ -12,14 +12,14 @@ The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including eq
 
 ## Depends on
 
-- [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-on-with-speed.md) (in the induced length metric)
+- [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md) (in the induced length metric)
 - [Curvature of a regular space curve](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/curvature.md) (at unit speed this is the norm of the acceleration)
 
 ## Proof depends on
 
 The small-slope criterion uses two estimates on compact arclength intervals: Usov's bound on the turn of a geodesic on a convex graph (Petrunin–Zamora Barrera, Theorem 15.24), and the strict lower bound for the turn of a regular arc with a repeated position (Exercise 3.22(b)).
 
-- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
+- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/discrete-dirac/discrete-dirac-point-spectrum.md"}], "id": "af_bf0baba6cbf13363e5e9fe4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.discreteDiracPointSpectrum"}}]}

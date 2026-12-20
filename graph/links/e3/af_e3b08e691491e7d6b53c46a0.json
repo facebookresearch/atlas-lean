@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/price-log-return-add.md"}], "id": "af_e3b08e691491e7d6b53c46a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.Returns.priceLogReturn_add"}}]}

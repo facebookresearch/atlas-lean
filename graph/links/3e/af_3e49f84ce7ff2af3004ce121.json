@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/weighted-lattice-tiling/exists-containing-lattice-tiling.md"}], "id": "af_3e49f84ce7ff2af3004ce121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.IsWeightedTiling.exists_containing_lattice_tiling"}}]}

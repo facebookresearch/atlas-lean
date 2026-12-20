@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/max-weight.md"}], "id": "af_9a400b21ec269f7fb2e99370", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TreeModel.maxWeight"}}]}

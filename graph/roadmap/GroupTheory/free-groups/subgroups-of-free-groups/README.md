@@ -2,6 +2,7 @@
 
 Subgroup and element structure inside free and free metabelian groups: rank, inertness and compressedness, derived subgroups, retracts, primitive and equally distributed elements, independent sets, separation, Cayley–Hamilton analogues and characteristic quotients.
 
+- [Vertex groups of connected free groupoids are free](vertex-groups-of-connected-free-groupoids-are-fr/README.md)
 - [Cayley–Hamilton analogue for free groups](cayley-hamilton-analogue-for-free-groups/README.md)
 - [Characteristic quotients of free groups](characteristic-quotients-of-free-groups/README.md)
 - [Derived subgroups of subgroups of free groups](derived-subgroups-of-subgroups-of-free-groups/README.md)
@@ -18,4 +19,6 @@ Subgroup and element structure inside free and free metabelian groups: rank, ine
 - [Subgroups of free groups with normal derived subgroup](subgroups-of-free-groups-with-normal-derived-sub/README.md)
 - [Test elements](test-elements/README.md)
 - [Marshall Hall's free-factor theorem](hall-free-factor-theorem.md)
+- [Schreier bases and presentations of subgroups](schreier-bases-and-subgroup-presentations/README.md)
 - [Schreier index formula](schreier-index-formula.md)
+- [Subgroup separability of free groups](rose-separation/README.md)

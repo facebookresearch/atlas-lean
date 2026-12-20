@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/preimage-subspace-pullback/is-pullback-preimage-subspace-of-comm.md"}], "id": "af_511d95572f0a859a7672d6f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isPullback_preimageSubspace_of_comm"}}]}

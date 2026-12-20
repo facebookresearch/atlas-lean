@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/split-score-le-nw-score-xs.md"}], "id": "af_fd2451c9462ad9a8ab0e11da", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.splitScore_le_nwScore_xs"}}]}
