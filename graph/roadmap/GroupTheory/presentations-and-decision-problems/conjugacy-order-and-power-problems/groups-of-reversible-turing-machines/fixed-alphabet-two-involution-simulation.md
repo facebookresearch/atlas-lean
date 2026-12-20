@@ -4,12 +4,15 @@ Fix a finite alphabet $A$ of size $n\ge 2$. Let $T$ be a reversible classical ma
 
 ## Depends on
 
-- [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md)
-- [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
+- [Is Classical](classical-turing-machines.md)
+- [Reversible Machines](reversible-turing-machine-group.md)
+- [Local Permutations](local-permutations.md)
+- [Finite State Machines](reversible-finite-state-automata.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
 
 ## Sources
 
