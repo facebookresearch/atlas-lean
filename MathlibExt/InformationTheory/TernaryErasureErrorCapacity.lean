@@ -33,7 +33,11 @@ The information is evaluated as output entropy minus mean row entropy for the th
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise IV.14, p. 464, asks for the capacity of the displayed erasure-error
-channel. The formula in nats and its maximizing-input characterization are proved here.
+channel. Section 19.4 (pp. 382–383) of the same book shows that a capacity-achieving input
+of a channel with a symmetry group acting transitively on its inputs, as this one has, can be
+taken uniform; Corollary 5.5 (p. 94) shows that the capacity-achieving output distribution is
+unique, which gives the uniqueness of the maximizing input when $d\ne1/3$. The closed-form
+value in nats is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem ternary_erasure_error_capacity (d : ℝ) (hd : d ∈ Set.Icc 0 (1 / 2 : ℝ)) :
     let W := fun (x : Bool) (y : Option Bool) => match y with
