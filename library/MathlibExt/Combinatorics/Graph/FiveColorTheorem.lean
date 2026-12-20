@@ -461,10 +461,12 @@ private def mkProbe {p q : V} (h : G.Adj p q) (s t : ℝ) (hst : s ≤ t)
     (hs : Span D p q s) (ht : Span D p q t) : Probe D :=
   ⟨p, q, h, s, t, hst, fun _ hl hr ↦ ⟨hs.1.trans hl, hr.trans ht.2⟩⟩
 
-private theorem span_first (a b : V) : Span D a b (D.x a) :=
+/-- The first endpoint lies in the closed horizontal span. -/
+public theorem span_first (a b : V) : Span D a b (D.x a) :=
   ⟨min_le_left .., le_max_left ..⟩
 
-private theorem span_last (a b : V) : Span D a b (D.x b) :=
+/-- The last endpoint lies in the closed horizontal span. -/
+public theorem span_last (a b : V) : Span D a b (D.x b) :=
   ⟨min_le_right .., le_max_right ..⟩
 
 private theorem probe_no_contact (S : Probe D) {a b : V} (hab : G.Adj a b)
@@ -476,7 +478,8 @@ private theorem probe_no_contact (S : Probe D) {a b : V} (hab : G.Adj a b)
   obtain ⟨w, hw, hw', hx⟩ := shared_of_equal D hab S.adj hne hz (S.within z hs ht) he.symm
   exact hn w hw hw' (hx.symm ▸ ⟨hs, ht⟩)
 
-private theorem pair_ne_of_mem_notMem {a b p q w : V} (hw : w ∈ ({a, b} : Set V))
+/-- Two endpoint sets differ if one contains a vertex absent from the other. -/
+public theorem pair_ne_of_mem_notMem {a b p q w : V} (hw : w ∈ ({a, b} : Set V))
     (hw' : w ≠ p ∧ w ≠ q) : ({a, b} : Set V) ≠ {p, q} := by
   intro he
   rw [he, Set.mem_insert_iff, Set.mem_singleton_iff] at hw

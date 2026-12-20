@@ -31,6 +31,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathCubicPlanarMemNP
 public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
 
 @[expose] public section
@@ -69,28 +70,9 @@ NP-completeness proof") describes: membership of `hamiltonianPathCubicPlanarDec`
 to `hamiltonianPathCubicPlanarDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
 NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+NP-completeness. Membership is proved in
+`CSLibExt.Complexity.NPComplete.HamiltonianPathCubicPlanarMemNP`.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN PATH instance whose graph is
-cubic (every vertex has degree exactly `3`) and planar. -/
-def CubicPlanarWellFormed (i : HamiltonianPathUndirectedInstance) : Prop :=
-  WellFormed i ∧ (Graph i).IsRegularOfDegree 3 ∧ (Graph i).IsPlanar
-
-open Classical in
-/-- HAMILTONIAN PATH on cubic planar graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathCubicPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathUndirectedInstance) x with
-  | some i => decide (CubicPlanarWellFormed i ∧ HamiltonianPathUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN PATH on cubic planar graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianPathCubicPlanar_mem_NP :
-    hamiltonianPathCubicPlanarDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN PATH on cubic planar graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

@@ -15,7 +15,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.NatFrames
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.OfFn
 
@@ -180,12 +180,6 @@ private theorem compatible_iff {x : List Bool} {es : List (ℕ × ℕ)} (h : bit
     Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, Prod.ext_iff]
   tauto
 
-private def rankAt (r : List Bool) (j : ℕ) := decodeNat (frameAt (encodeNat j) r)
-
-private theorem readRank (r j : List Bool) :
-    decodeNat (frameAt j r) = rankAt r (decodeNat j) := by
-  simp only [rankAt, frameAt, decode_encodeNat]
-
 private def cell (rows : List (List ℕ)) (j p : ℕ) := (rows.getD j []).getD p 0
 
 private theorem readCell {rows : List (List ℕ)} {x j p : List Bool} (hx : bitDecode x = some rows)
@@ -258,13 +252,6 @@ private theorem ranks_exist (i : TwoProcessorFlowShopChainsInstance)
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp ha).2.tail hjk⟩
     exact (Finset.ssubset_iff_of_subset sub).mpr
       ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, .single hjk⟩, notMem j⟩
-
-private theorem rank_ofFn {n : ℕ} (r : Fin n → ℕ) (j : Fin n) :
-    rankAt (bitEncode (List.ofFn r)) j = r j := by
-  have hj : decodeNat (encodeNat j) < (List.ofFn r).length := by simp [decode_encodeNat]
-  have h := frameAt_decode (bitDecode_bitEncode (List.ofFn r)) hj
-  unfold rankAt
-  exact (Option.some.inj h).trans (by simp [decode_encodeNat])
 
 /-! ### Recovering a schedule -/
 
