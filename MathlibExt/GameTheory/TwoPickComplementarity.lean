@@ -34,14 +34,16 @@ def mean {I : Type*} [Fintype I] (w : I → ℝ) (f : I → Bool → Bool → �
 /-- **Correlation correction and exact extremes.** Let $p,q∈[0,1]$ be the named players'
 inclusion probabilities and $D$ the background-weighted payoff for both plus neither minus
 the two singleton payoffs. Relative to independent inclusion, the score change is $(z-pq)D$.
-Among laws with the same marginal probabilities in every background state, both extremes occur
-at $z=\max(0,p+q-1)$ or $z=\min(p,q)$. The order reverses when $D<0$, and if $D=0$ the score
-is insensitive to this correlation. The formulas hold for arbitrary real background weights.
+Among the laws of this family, in which the joint inclusion probability $z$ is the same in
+every background state and lies in $[\max(0,p+q-1),\min(p,q)]$, the least and greatest scores
+are the smaller and the larger of the scores at the two endpoints; within this family the
+score does not depend on $z$ when $D=0$. The formulas hold for arbitrary real background
+weights.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 9.2.1, p. 173, gives an expectation under
-independent inclusion. These sharp bounds for other terminal laws are proved here; they do
-not assert a game value for a correlated sequence of turns. -/
+independent inclusion. These sharp bounds for this family of terminal laws are proved here;
+they do not assert a game value for a correlated sequence of turns. -/
 theorem extremes {I : Type*} [Fintype I] (w : I → ℝ) (f : I → Bool → Bool → ℝ) (p q : ℝ)
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hq : q ∈ Set.Icc (0 : ℝ) 1) :
     let D := ∑ i, w i * (f i true true + f i false false - f i true false - f i false true)
