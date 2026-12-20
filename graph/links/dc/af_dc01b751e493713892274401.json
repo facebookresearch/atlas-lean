@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-modules-and-their-homotopy-theory/dgmodel-contracts/dgcat.md"}], "id": "af_dc01b751e493713892274401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DGModelContracts.DGCat"}}]}

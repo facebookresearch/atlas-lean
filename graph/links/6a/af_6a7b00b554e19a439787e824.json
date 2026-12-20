@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/is-solution-exp.md"}], "id": "af_6a7b00b554e19a439787e824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DistributedDelayLinear.isSolution_exp"}}]}

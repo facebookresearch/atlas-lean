@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/length-tokens.md"}], "id": "af_29dbfbac3287db86164a3cfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Formula.length_tokens"}}]}

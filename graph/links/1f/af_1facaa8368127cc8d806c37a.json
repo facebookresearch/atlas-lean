@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/pair-key-comm.md"}], "id": "af_1facaa8368127cc8d806c37a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.BentleyOttmann.pairKey_comm"}}]}

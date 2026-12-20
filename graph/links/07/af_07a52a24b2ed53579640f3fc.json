@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/sample-tree-prob-eq-to-outer-measure.md"}], "id": "af_07a52a24b2ed53579640f3fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.sampleTreeProb_eq_toOuterMeasure"}}]}

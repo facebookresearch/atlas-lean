@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/add-const.md"}], "id": "af_adfdf82ea24de73ba32eff46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.IsFreeFreeSolution.add_const"}}]}

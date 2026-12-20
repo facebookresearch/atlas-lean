@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/tendsto-riemann-theta-two-pow-smul.md"}], "id": "af_295babb5d78b7ad0f4b19b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Siegel.tendsto_riemannTheta_two_pow_smul"}}]}

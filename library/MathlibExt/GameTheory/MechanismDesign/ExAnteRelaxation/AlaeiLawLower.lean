@@ -42,7 +42,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Set MeasureTheory Finset
 open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-  (R strictAntiOn_R hasDerivAt_R' tendsto_R_atTop R_pos)
+  (R strictAntiOn_R)
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
   (TriParam triLaw acceptProb_triLaw revenueCurve_triLaw isRegular_triLaw triLaw_Iio_zero
     acceptProb revenueCurve IsRegular anonymousReceipt acceptProb_le_one acceptProb_nonneg)
@@ -155,78 +155,6 @@ theorem GridParams.exAnteRevenue_law_ge :
 end Grid
 
 /-! ### Choosing the parameters -/
-
-/-- For every `ε > 0`, there are parameters `U, us, δ, ζ` and a finite grid size `m`
-satisfying `GridParams` for which `ρ - ε ≤ 1 - δ + (1 - 2 ζ)² (R(us) - R(U))`. This is a
-lower estimate for the explicitly constructed objective. -/
-theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
-    ∃ (U us δ ζ : ℝ) (m : ℕ), GridParams U us δ ζ m ∧
-      alaeiRho - ε ≤ 1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) := by
-  set ps := alaeiThreshold
-  have hps := one_lt_alaeiThreshold
-  have hcont : ContinuousAt R ps := (hasDerivAt_R' hps).continuousAt
-  obtain ⟨η, hη, hηV⟩ := Metric.continuousAt_iff.1 hcont (ε / 4) (by positivity)
-  set us := ps + η / 2
-  have hus : 1 < us := by simp only [us]; linarith
-  have hVus : R ps - ε / 4 ≤ R us := by
-    have := hηV (x := us) (by
-      simp only [us, Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hη)]; linarith)
-    rw [Real.dist_eq] at this
-    linarith [neg_abs_le (R us - R ps)]
-  set κ := 1 - alaeiQ us
-  have hκ : 0 < κ := by
-    have := strictAntiOn_alaeiQ hps hus (show ps < us by simp only [us]; linarith)
-    rw [alaeiQ_alaeiThreshold] at this
-    simp only [κ]; linarith
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
-    (tendsto_R_atTop.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
-  set U := max (us + 1) N
-  have hU : us < U := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hVU : R U ≤ ε / 4 := (hN U (le_max_right _ _)).le
-  set B := us / (us ^ 2 - 1)
-  have hB : R us ≤ B := alaeiV_le hus
-  have hB0 : 0 < B := div_pos (by linarith) (sq_sub_one_pos hus)
-  set ζ := min (min (κ / 9) (ε / (16 * (B + 1)))) (1 / 4)
-  have hζ0 : 0 < ζ := lt_min (lt_min (by positivity) (by positivity)) (by norm_num)
-  have hζκ : ζ ≤ κ / 9 := (min_le_left _ _).trans (min_le_left _ _)
-  have hζε : ζ ≤ ε / (16 * (B + 1)) := (min_le_left _ _).trans (min_le_right _ _)
-  have hζ4 : ζ ≤ 1 / 4 := min_le_right _ _
-  set C := 2 / (us ^ 2 - 1)
-  have hC : 0 < C := div_pos two_pos (sq_sub_one_pos hus)
-  obtain ⟨m, hm⟩ := exists_nat_gt ((U - us) * (1 + C) / ζ)
-  have hm0 : 0 < m := by
-    have : (0 : ℝ) < m := lt_trans (div_pos (mul_pos (by linarith) (by linarith)) hζ0) hm
-    exact_mod_cast this
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm0
-  have hmesh : (U - us) / m * (1 + C) ≤ ζ := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hmR]
-    rw [div_lt_iff₀ hζ0] at hm
-    linarith
-  set δ := min (min (κ / 3) (ε / 4)) (1 / (U + 1))
-  have hU1 : 0 < U + 1 := by linarith
-  have hδ0 : 0 < δ := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
-  have hδκ : δ ≤ κ / 3 := (min_le_left _ _).trans (min_le_left _ _)
-  have hδε : δ ≤ ε / 4 := (min_le_left _ _).trans (min_le_right _ _)
-  have hh0 : 0 < (U - us) / m := div_pos (by linarith) hmR
-  have H : GridParams U us δ ζ m := by
-    refine ⟨hus, hU, hm0, hζ0, hζ4, ?_, ?_, hδ0, min_le_right _ _, ?_⟩
-    · nlinarith
-    · nlinarith
-    · have hQ : alaeiQ us = 1 - κ := by simp only [κ]; ring
-      rw [hQ]
-      have hκ1 : κ ≤ 1 := by simp only [κ]; linarith [alaeiQ_pos hus]
-      have : (1 + ζ) ^ 2 ≤ 1 + κ / 3 := by nlinarith
-      nlinarith
-  refine ⟨U, us, δ, ζ, m, H, ?_⟩
-  have hX0 : 0 ≤ R us - R U :=
-    sub_nonneg.2 (strictAntiOn_R.antitoneOn hus (lt_trans hus hU) hU.le)
-  have hθ : 1 - 4 * ζ ≤ (1 - 2 * ζ) ^ 2 := by nlinarith
-  have hζB : 4 * ζ * B ≤ ε / 4 := by
-    rw [le_div_iff₀ (by positivity)] at hζε
-    nlinarith
-  have hXB : R us - R U ≤ B := by linarith [(R_pos (lt_trans hus hU)).le]
-  unfold alaeiRho
-  nlinarith [mul_le_mul_of_nonneg_right hθ hX0, mul_le_mul_of_nonneg_left hXB hζ0.le]
 
 /-! ### The supremum over actual laws -/
 

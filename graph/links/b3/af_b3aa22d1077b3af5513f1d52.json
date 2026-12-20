@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/dirichlet-mean-eq-paper-mix.md"}], "id": "af_b3aa22d1077b3af5513f1d52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SNVMix.dirichlet_mean_eq_paperMix"}}]}

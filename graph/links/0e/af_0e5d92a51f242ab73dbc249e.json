@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-limits/is-limit.md"}], "id": "af_0e5d92a51f242ab73dbc249e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedLimit.isLimit"}}]}

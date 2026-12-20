@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/finite-invariant-quotients/spec-action-apply.md"}], "id": "af_5dfca61665d15032cfb4e191", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.AffineInvariantQuotient.specAction_apply"}}]}

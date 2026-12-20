@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/conv-shift.md"}], "id": "af_6e1174a11973e8b7f361ccf8", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ConvolutionPWM.conv_shift"}}]}

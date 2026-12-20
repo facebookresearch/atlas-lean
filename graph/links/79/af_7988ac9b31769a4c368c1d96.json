@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/covariance-hit-is-big-o.md"}], "id": "af_7988ac9b31769a4c368c1d96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PopulationGenetics.Coalescent.DetectableIBD.covariance_hit_isBigO"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/discrete-laplace-distribution.md"}], "id": "af_0defb52da66172448fc19c5e", "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.discreteLaplace_characterization"}}]}

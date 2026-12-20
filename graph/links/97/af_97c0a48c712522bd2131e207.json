@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/infinity-sentence-mem-zermelo-theory.md"}], "id": "af_97c0a48c712522bd2131e207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.infinitySentence_mem_zermeloTheory"}}]}

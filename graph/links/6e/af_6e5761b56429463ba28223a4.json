@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/curvature-of-the-central-path-in-linear-programm/objective.md"}], "id": "af_6e5761b56429463ba28223a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LPBarrier.objective"}}]}

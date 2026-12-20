@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/derived-choice-iso.md"}], "id": "af_9ce11dd557d833ac2febf3ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.EnrichedReplacementChoiceIso.derivedChoiceIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/weakly-unitary-equivalent-symm.md"}], "id": "af_b75712bc4ebf5221344f771e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.weakly_unitary_equivalent_symm"}}]}

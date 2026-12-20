@@ -29,7 +29,7 @@ Sending $D = D_{\mathrm{fin}} + \sum_\sigma \lambda_\sigma F_\sigma$ to $\mathca
 
 - [Regular arithmetic surface](regular-arithmetic-surface.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md)
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md)
 
 ## Proof depends on
 

@@ -23,25 +23,29 @@ $$
 
 ## Depends on
 
+
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
 - [Differentially private stochastic gradient descent](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sgd.md)
 - [The Gaussian mechanism](../../../../ComputerScience/cryptography/differential-privacy/gaussian-mechanism-differentially-privat.md)
 - [Tight privacy amplification by subsampling](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
+- [Bounded gradient dissimilarity across clients](bounded-federated-gradient-dissimilarity.md)
 
 ## Proof depends on
+
 
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
 - [Differentially private stochastic gradient descent](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sgd.md)
 - [Tight privacy amplification by subsampling](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
+- [Rényi privacy of a client's adaptive local releases](local-subsampled-renyi-composition.md)
+- [Conditional moments of a Gaussian-perturbed minibatch gradient](noisy-local-gradient-moments.md)
+- [Control lag in warm-started SCAFFOLD](warm-scaffold-control-lag.md)
 
 ## Expansion
 
-Break down into three self-contained components following Noble, Bellet, and Dieuleveut (2022), Section 4 and Appendices B–C:
-
-1. **Combined data-subsampling RDP and user-subsampling DP accounting (Theorem 4.1):** combine Rényi DP amplification for local data subsampling at ratio $s$ across $K$ local steps with server aggregation noise reduction by $\sqrt{l M}$ and strong composition over $T$ user-subsampled rounds to derive $\sigma_g$.
-2. **Convex DP-SCAFFOLD-warm convergence bound (Theorem 4.2, Appendix C):** incorporate local Gaussian perturbation variance proportional to $d S_{\mathrm{sens}}^2 \sigma_g^2$ into the warm-started SCAFFOLD convex Lyapunov recursion to separate the privacy bound $O(D_0 C \sqrt{d \log(T l / \delta) \log(1/\delta)} / (\varepsilon M R_{\mathrm{loc}}))$ from the stochastic and deterministic optimization terms.
-3. **Convex DP-FedAvg heterogeneity comparison (Theorem 4.2):** contrast the heterogeneity-free DP-SCAFFOLD-warm bound with the $G$-dependent client-drift and user-sampling terms in DP-FedAvg, plus the strongly convex and non-convex extensions in Appendix C.
+1. **Combined privacy accounting (Theorem 4.1 and Appendix B).** The local transcript bound takes the one-step Rényi privacy estimate as a hypothesis. Establish that estimate for data subsampling at ratio $s$ and specify the admissible Rényi orders. Justify the aggregate privacy estimate by tracking both the reduction in Gaussian standard deviation by $\sqrt{lM}$ and the change in sensitivity. Convert the per-round Rényi bound to approximate DP, apply amplification at user sampling ratio $l$ and strong adaptive composition over $T$ rounds, and optimize and invert the resulting bound to obtain the stated $\sigma_g$. Account separately for the server, which observes individual contributions and the selected users.
+2. **Convex DP-SCAFFOLD-warm convergence (Theorem 4.2 and Appendix C).** Use the conditional noisy-gradient moment bound and the control-lag definition to establish the server-update, lag, and local-drift estimates and the warm-started Lyapunov recursion. Unroll the recursion with the step-size and averaging choices, then substitute the privacy calibration to separate the privacy contribution from sampling error and deterministic optimization error.
+3. **DP-FedAvg comparison and extensions (Theorem 4.2 and Appendix C).** Starting from bounded gradient dissimilarity, derive the convex DP-FedAvg terms due to user sampling and client drift, including why the sampling term vanishes at full participation while the drift term can remain. Compare those terms with the heterogeneity-free convex DP-SCAFFOLD-warm bound, and develop the strongly convex and nonconvex extensions for both methods.
 
 ## Sources
 

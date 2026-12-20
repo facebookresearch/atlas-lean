@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-and-lotka-volterra-equivalence/has-deriv-at-of-lv.md"}], "id": "af_f66d3db7a1a100ab0a2475a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra.hasDerivAt_ofLV"}}]}

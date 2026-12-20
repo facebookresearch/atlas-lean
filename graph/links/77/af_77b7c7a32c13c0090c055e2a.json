@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/flux-rotational-gibbs.md"}], "id": "af_77b7c7a32c13c0090c055e2a", "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.flux_rotational_gibbs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/limits-and-colimits-of-sheaves/cartesian-monoidal.md"}], "id": "af_aab5aa6d194fd4981cc714af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.cartesianMonoidal"}}]}

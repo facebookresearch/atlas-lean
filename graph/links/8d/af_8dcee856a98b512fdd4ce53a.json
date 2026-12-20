@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/invariance-of-domain/invariance-of-domain-charted-space.md"}], "id": "af_8dcee856a98b512fdd4ce53a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Manifold.InvarianceOfDomainWanted.invarianceOfDomain_chartedSpace"}}]}
