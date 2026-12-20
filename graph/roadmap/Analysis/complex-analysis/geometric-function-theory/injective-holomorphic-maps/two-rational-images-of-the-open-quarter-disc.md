@@ -13,7 +13,7 @@ are holomorphic and injective on $S$, and each is a biholomorphism from $S$ onto
 
 ## Proof depends on
 
-- [Multiplication in polar form](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md), to see that the power maps in the two compositions are injective on the regions where they are applied.
+- [Multiplication in polar form](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md), to see that the power maps in the two compositions are injective on the regions where they are applied.
 - [A Möbius map from the unit disk onto the upper half-plane](../bij-on-cayley-ball-upper-half-plane.md): the linked map is $iT$ with $T(v)=(1-v)/(1+v)$, so $T$ is injective on the disc.
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md), applied to $f$ and $g$, whose denominators do not vanish on $S$.
 
