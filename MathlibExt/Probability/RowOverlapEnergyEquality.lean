@@ -47,10 +47,11 @@ contraction in the regular graph setting. The marginal-weighted observable loss 
 noncomputable def loss (p : I → ℝ) (P : I → J → ℝ) (f : J → ℝ) :=
   (∑ j, (∑ i, p i*P i j)*(f j)^2) - ∑ i, p i*(∑ j, P i j*f j)^2
 
-/-- **Energy lost is the average within-row variance.** For a finite row-stochastic table,
-loss is the sum of squared differences of scores of two possible destinations, weighted by
-half the product of their row probabilities and the starting mass. This identity uses only
-unit row sums; nonnegative entries are needed for the variance interpretation.
+/-- **Energy lost is the starting-mass-weighted within-row variance.**
+For a finite row-stochastic table, loss is the sum of squared differences of scores of
+two possible destinations, weighted by half the product of their row probabilities and the
+starting mass. This identity uses only unit row sums; nonnegative entries are needed for the
+variance interpretation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.1, Definition 4.5, p. 84. Definition 2.50
