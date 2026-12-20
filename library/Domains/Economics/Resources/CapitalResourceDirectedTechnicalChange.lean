@@ -8,11 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Order.Bounds.Defs
+
+/-!
+# Directed technical change in a capital–resource economy
+
+`capitalResourceDirectedTechnicalChange` pairs the production-side predicate with the
+balanced-growth predicate. Only the latter uses the remaining equilibrium conditions `C`.
+-/
 
 @[expose] public section
 
@@ -238,10 +244,13 @@ Extraction is optimized over nonnegative feasible paths with finite present
 value. Time derivatives are within nonnegative time; individual varieties use
 real-valued extensions and impose growth only at active times. Balanced-growth
 levels are nonzero so proportional growth is defined. -/
-def_wanted capitalResourceDirectedTechnicalChange (γ β σ : ℝ)
+def capitalResourceDirectedTechnicalChange (γ β σ : ℝ)
     (C : EconomyPath → Prop) :
     { predicates : (EconomyPath → Prop) × (EconomyPath → Prop) //
       (∀ p, predicates.1 p ↔ ProductionConditions γ β σ p) ∧
-      (∀ p, predicates.2 p ↔ predicates.1 p ∧ C p ∧ BalancedGrowthConditions γ β σ p) }
+      (∀ p, predicates.2 p ↔ predicates.1 p ∧ C p ∧ BalancedGrowthConditions γ β σ p) } :=
+  ⟨(ProductionConditions γ β σ,
+    fun p => ProductionConditions γ β σ p ∧ C p ∧ BalancedGrowthConditions γ β σ p),
+    fun _ => Iff.rfl, fun _ => Iff.rfl⟩
 
 end WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted
