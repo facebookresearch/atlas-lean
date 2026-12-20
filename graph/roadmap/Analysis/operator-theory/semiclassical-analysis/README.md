@@ -32,3 +32,4 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [One-term Weyl counting error on a cube](cube-weyl-counting-error.md)
 - [Inner-cube Dirichlet lower bracket](inner-cube-dirichlet-bracket.md)
 - [Covering-cube Neumann upper bracket](covering-cube-neumann-bracket.md)
+- [Dirichlet and Neumann counts on boxes](dirichlet-and-neumann-counts-on-boxes/README.md)
