@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/gaussian-series.md"}], "id": "af_df5a56de9bbe5376406fec3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixLaplaceTransform.gaussianSeries"}}]}

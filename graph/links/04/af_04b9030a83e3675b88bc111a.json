@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/not-is-acyclic-cycle3.md"}], "id": "af_04b9030a83e3675b88bc111a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.not_isAcyclic_cycle3"}}]}

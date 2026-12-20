@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/matroid-intersection-theorem/packing-criterion.md"}], "id": "af_17d48d1c78d8b5c6ad5c936b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.SeparatePackingCovering.PackingCriterion"}}]}

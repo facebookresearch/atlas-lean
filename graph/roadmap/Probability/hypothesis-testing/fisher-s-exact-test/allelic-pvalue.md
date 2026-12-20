@@ -6,7 +6,7 @@ the one-sided exact allelic p-value at an outcome `ω` is the
 [upper Fisher exact p-value](fisher-upper-pvalue.md)
 of `X` with group sizes `n₁`, `n₂` and margin `t = min(X ω + Y ω, n₁ + n₂)`: the probability
 `H{j ≥ X ω}` of a count at least `X ω` under the
-[hypergeometric law](../../distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+[hypergeometric law](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 `H = H(n₁ + n₂, n₁, t)`. The margin is capped at `n₁ + n₂` so that the definition is total. When
 `X ω ≤ n₁` and `Y ω ≤ n₂`, which holds almost surely under the binomial null of the
 [validity theorem](is-valid-pvalue-allelic-pvalue.md), the cap changes nothing. Otherwise the value

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/trisection-whole.md"}], "id": "af_7eb41bcf56a8cb7d160f9ac7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.trisection_whole"}}]}

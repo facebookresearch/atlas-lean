@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/log-norm-le-circle-average-log-norm.md"}], "id": "af_a38d7146f14e0e02d4f82a90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AnalyticOnNhd.log_norm_le_circleAverage_log_norm"}}]}

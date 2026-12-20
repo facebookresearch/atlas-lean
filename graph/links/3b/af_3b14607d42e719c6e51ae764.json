@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/exists-norm-fourier-to-lp-le-norm-to-lp.md"}], "id": "af_3b14607d42e719c6e51ae764", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.HausdorffYoungSchwartzWanted.exists_norm_fourier_toLp_le_norm_toLp_of_holderConjugate"}}]}

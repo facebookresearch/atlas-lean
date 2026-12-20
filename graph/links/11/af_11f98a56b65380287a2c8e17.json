@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/completed-by-iff.md"}], "id": "af_11f98a56b65380287a2c8e17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule.completedBy_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/poly-length-eq-of-real-poly-len.md"}], "id": "af_fa63ed2681b9dcf6f13ac3b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.polyLength_eq_ofReal_polyLen"}}]}

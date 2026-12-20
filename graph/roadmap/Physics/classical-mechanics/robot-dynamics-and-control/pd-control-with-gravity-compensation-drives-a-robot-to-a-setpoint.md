@@ -18,7 +18,7 @@ In K. M. Lynch and F. C. Park, *Modern Robotics*, December 2019 preprint of the 
 
 Proof prerequisites:
 
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): global existence from boundedness
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): global existence from boundedness
 - [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md): convergence to the largest invariant subset of $\{\dot\theta = 0\}$
 
 ## Sources

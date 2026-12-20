@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/hamming-input-distortion.md"}], "id": "af_c05e1bb1984bed2d4cae79bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.hamming_input_distortion"}}]}

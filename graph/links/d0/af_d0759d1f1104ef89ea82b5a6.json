@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/universality-of-nash-equilibria/expected-cost-and-deviation-cost-polynomials-of-a-finite-game.md"}], "id": "af_d0759d1f1104ef89ea82b5a6", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.costPolynomial"}}]}

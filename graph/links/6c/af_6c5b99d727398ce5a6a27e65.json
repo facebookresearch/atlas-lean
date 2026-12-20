@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/kemeny-agreement-and-reinforcement/kemeny-score-sum-elim.md"}], "id": "af_6c5b99d727398ce5a6a27e65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.kemenyScore_sumElim"}}]}

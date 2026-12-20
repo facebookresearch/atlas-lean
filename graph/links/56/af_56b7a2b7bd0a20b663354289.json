@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/ultrametric-root-cluster.md"}], "id": "af_56b7a2b7bd0a20b663354289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ultrametric_root_cluster"}}]}

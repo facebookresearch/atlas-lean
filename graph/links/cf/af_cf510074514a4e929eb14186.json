@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/primrec-step-states.md"}], "id": "af_cf510074514a4e929eb14186", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.primrec_stepStates"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/weighted-polymatroid-game/value-and-saddle.md"}], "id": "af_cfa4819db757f6633a5e178c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedPolymatroidGame.value_and_saddle"}}]}

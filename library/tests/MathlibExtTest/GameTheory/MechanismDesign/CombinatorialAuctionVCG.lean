@@ -49,7 +49,7 @@ private theorem allocate_bids : allocate bids = winner0 := by
     have e0 : bids 0 (B.bundle 0) = 0 := by simp [bids, h0]
     have e1 : bids 1 (B.bundle 1) ≤ 2 := by unfold bids; split_ifs <;> norm_num
     linarith
-  have h1 : (0 : Fin 1) ∉ B.bundle 1 := B.notMem_of_mem (by decide) h0
+  have h1 : (0 : Fin 1) ∉ B.bundle 1 := Finset.disjoint_left.1 (B.disjoint_bundle (by decide)) h0
   ext i x
   fin_cases i <;> fin_cases x <;> simp_all [winner0]
 

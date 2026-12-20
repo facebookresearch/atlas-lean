@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/volterra-operator-unit-ball/complex-volterra.md"}], "id": "af_c61b332c1abb286304174860", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ContinuousMap.complexVolterra"}}]}

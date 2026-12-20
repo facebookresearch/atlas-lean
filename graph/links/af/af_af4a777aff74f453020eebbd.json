@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/anytime-online-gradient-descent/ogd-iter-varying.md"}], "id": "af_af4a777aff74f453020eebbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineGradientDescentAnytime.ogdIterVarying"}}]}

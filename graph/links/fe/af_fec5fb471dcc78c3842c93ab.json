@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/to-chunks-uniform/to-chunks-flat-map-of-const-length.md"}], "id": "af_fec5fb471dcc78c3842c93ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.toChunks_flatMap_of_const_length"}}]}

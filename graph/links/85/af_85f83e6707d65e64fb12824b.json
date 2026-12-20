@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/nat-card-add-subgroup-eq-sigma-one.md"}], "id": "af_85f83e6707d65e64fb12824b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.natCard_addSubgroup_eq_sigma_one"}}]}

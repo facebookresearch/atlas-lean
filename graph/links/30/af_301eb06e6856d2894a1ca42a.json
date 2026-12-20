@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/card-vars-restrict-lt.md"}], "id": "af_301eb06e6856d2894a1ca42a", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.card_vars_restrict_lt"}}]}
