@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/block-embedding.md"}], "id": "af_883663356b250c3482d89778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD.blockEmbedding"}}]}

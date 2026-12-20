@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/value-query-complexity-le.md"}], "id": "af_97a449840ff140239808419c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.valueQueryComplexity_le"}}]}

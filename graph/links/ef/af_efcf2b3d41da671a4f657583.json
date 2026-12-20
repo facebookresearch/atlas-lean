@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/monochromatic-tournament-paths/tournament-forces-paths-iff.md"}], "id": "af_efcf2b3d41da671a4f657583", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.tournamentForcesPaths_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/samuelson-condition-for-public-goods/is-complementary-2.md"}], "id": "af_b2709e079ae377a7067f1f1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkPublicGoods.IsTight.isComplementary"}}]}

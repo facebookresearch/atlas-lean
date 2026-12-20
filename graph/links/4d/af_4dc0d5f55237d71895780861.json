@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/polygonal-torus/exists-isometry-mem-regular-polygonal-to.md"}], "id": "af_4dc0d5f55237d71895780861", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.exists_isometry_mem_regularPolygonalTorus"}}]}

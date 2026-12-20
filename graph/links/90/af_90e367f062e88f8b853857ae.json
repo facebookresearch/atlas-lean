@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/chemotactic-phase-field-tumour-control/interval.md"}], "id": "af_90e367f062e88f8b853857ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ChemotacticTumourControl.Model.interval"}}]}

@@ -2,17 +2,12 @@
 
 Representing integers as sums from special sets, and the density of integer sets: sumsets of integers, subset sums and complete sequences, primitive sets, natural and logarithmic density, Romanoff's theorem; additive bases and complements and zero-sum constants go to additive combinatorics.
 
-- [Distinct multiples in an interval](distinct-multiples-in-an-interval/README.md)
+- [Primitive sets and multiplicative conditions on sets of integers](primitive-sets-and-multiplicative-conditions/README.md)
 - [Equal differences in sparse sets](equal-differences-in-sparse-sets/README.md)
 - [Erdős minimum overlap problem](erd-s-minimum-overlap-problem/README.md)
 - [Geometric-progression-free sets of Hurwitz quaternions](geometric-progression-free-sets-of-hurwitz-quate/README.md)
 - [Natural and logarithmic density](natural-and-logarithmic-density/README.md)
-- [Primitive sets](primitive-sets/README.md)
-- [Quotients a/gcd(a, b) in sets of integers](quotients-a-gcd-a-b-in-sets-of-integers/README.md)
-- [Reciprocal lcm sums of integer sets](reciprocal-lcm-sums-of-integer-sets/README.md)
-- [Reciprocal sums of integer sets](reciprocal-sums-of-integer-sets/README.md)
 - [Romanoff's theorem](romanoff-s-theorem/README.md)
-- [Sets with no element dividing a product of two others](sets-with-no-element-dividing-a-product-of-two-o/README.md)
 - [Strongly complete sequences](strongly-complete-sequences/README.md)
 - [Sums of consecutive terms of a sequence](sums-of-consecutive-terms-of-a-sequence/README.md)
 - [Sums of numbers of the form 2^k 3^l](sums-of-numbers-of-the-form-2-k-3-l/README.md)
@@ -24,4 +19,6 @@ Representing integers as sums from special sets, and the density of integer sets
 - [Additive indecomposability of the primes](additive-indecomposability-of-the-primes/README.md)
 - [Complete sequences](complete-sequences/README.md)
 - [Subset sums of sets of integers](subset-sums-of-sets-of-integers/README.md)
-- [Divisibility and products in sets of integers](divisibility-and-products-in-sets-of-integers/README.md)
+- [Gaps between subset sums of powers of q near one (Erdős Problem 1096)](erdos-problem1096/README.md)
+- [Sums of distinct polynomial values (Erdős Problem 283)](erdos-problem283/README.md)
+- [Density Liminf](lower-density-eq-liminf-icc.md)

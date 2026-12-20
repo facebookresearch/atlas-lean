@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/to-grammar.md"}], "id": "af_364f7700467d30acede4e0f7", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.toGrammar"}}]}

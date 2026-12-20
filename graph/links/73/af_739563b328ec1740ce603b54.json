@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/longest-path/longest-path-dec.md"}], "id": "af_739563b328ec1740ce603b54", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.LongestPath.longestPathDec"}}]}

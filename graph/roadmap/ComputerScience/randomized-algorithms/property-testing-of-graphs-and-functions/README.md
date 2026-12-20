@@ -1,6 +1,6 @@
 # Property Testing of Graphs and Boolean Functions
 
-- [Affinity testing and its Fourier formula](affinity-testing.md)
+- [Four-query affinity test](affinity-testing.md)
 - [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 - [Homomorphism testing over finite abelian groups and plurality correction](homomorphism-testing-over-finite-abelian-groups.md)
 - [The edge tester for monotonicity of Boolean functions](edge-tester-for-monotonicity.md)

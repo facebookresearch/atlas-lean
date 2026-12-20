@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/rational-transfer-matrices/rational-transfer-matrix.md"}], "id": "af_4dc954d204345570fdb75ba8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.RatMatrix.rationalTransferMatrix"}}]}

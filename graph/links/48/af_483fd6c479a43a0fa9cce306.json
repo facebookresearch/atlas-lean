@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/contact-force.md"}], "id": "af_483fd6c479a43a0fa9cce306", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.contactForce"}}]}

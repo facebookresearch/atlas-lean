@@ -1,4 +1,4 @@
-# Structure groupoid
+# Axioms for admissible coordinate changes
 
 Let $H$ be a topological space. A structure groupoid on $H$ is a set $G$ of open partial homeomorphisms from $H$ to $H$ (homeomorphisms from an open subset of $H$ onto an open subset of $H$) such that:
 

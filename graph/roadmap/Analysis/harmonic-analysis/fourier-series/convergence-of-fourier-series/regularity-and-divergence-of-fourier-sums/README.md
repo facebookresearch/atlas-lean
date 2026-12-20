@@ -1,0 +1,8 @@
+# Regularity and divergence of Fourier sums
+
+Pointwise convergence at a differentiability point, uniform convergence under a Lipschitz bound, and divergence examples for continuous and integrable data.
+
+- [Fourier convergence at a point of differentiability](fourier-convergence-at-a-point-of-differentiability.md)
+- [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
+- [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
+- [Everywhere Fourier divergence for an integrable function](everywhere-fourier-divergence-for-an-integrable-function.md)

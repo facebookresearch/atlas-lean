@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-orbit-fills-winding-of-match.md"}], "id": "af_8ccd48ba15add64623aecb53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_orbitFillsWinding_of_match"}}]}

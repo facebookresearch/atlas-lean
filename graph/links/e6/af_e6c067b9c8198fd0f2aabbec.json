@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/out-c-axis-far-left-mem-compl.md"}], "id": "af_e6c067b9c8198fd0f2aabbec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.outC_axisFarLeft_mem_compl"}}]}
