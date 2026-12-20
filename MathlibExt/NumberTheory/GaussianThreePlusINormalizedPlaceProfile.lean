@@ -58,11 +58,14 @@ private lemma val (w : S) (r : R) (nr : r ≠ 0) (hp : (span {r}).IsPrime) :
     exact H (mx.eq_of_le w.isPrime.ne_top ((span_singleton_le_iff_mem _).mpr m)).symm
 
 open scoped Classical in
-/-- **The Gaussian element three plus i has precisely two nontrivial finite place factors.**
-Use the norm of the residue field raised to the logarithm of the multiplicative adic
-valuation. For $3+i$ the factors at $(1+i)$ and $(1+2i)$ are $1/2$ and $1/5$;
-the squared complex factor is $10$. Dividing by the conjugate cancels the dyadic place
-and leaves opposite orders at the two primes above five.
+/-- **Normalized place factors of the Gaussian integer three plus i.**
+For a height-one prime $w$ of $\mathbb Z[i]$ and $x$ in the fraction field, let $|x|_w$ be the
+cardinality of $\mathbb Z[i]/w$ raised to the logarithm of the multiplicative $w$-adic valuation
+of $x$. Let $z = 3+i$, $\bar z = 3-i$, $D = (1+i)$, $P = (1+2i)$ and $Q = (1-2i)$. Then $D$, $P$
+and $Q$ are prime ideals and $P \ne Q$; for the complex absolute value, $|z|^2 = 10$ and
+$|z/\bar z|^2 = 1$; and for every height-one prime $w$, $|z|_w$ is $1/2$ if $w = D$, otherwise
+$1/5$ if $w = P$, otherwise $1$, while $|z/\bar z|_w$ is $1/5$ if $w = P$, otherwise $5$ if
+$w = Q$, otherwise $1$.
 
 Source: K. Conrad, [*Ostrowski’s theorem for number fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf),
 §4, Example 4.2, p. 6. The full quotient-by-conjugate profile is derived here. -/
