@@ -25,10 +25,8 @@ conditional variance law and records the full penalty for sampling outside the t
 namespace MathlibExt.Probability.AdjacentSampleBudgetRisk
 open Finset
 
-/-- **Line through two adjacent reciprocal sample sizes.** At sizes $k$ and $k+1$
-this line has values $1/k$ and $1/(k+1)$. For positive integral $k$, no integer lies
-strictly between its contact points. This fact, not just continuous convexity, determines
-the optimal randomization at a fractional budget.
+/-- **Line through two adjacent reciprocal sample sizes.** For a natural number $k$ this is
+the affine function $x\mapsto(2k+1-x)/(k(k+1))$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance calculation, pp.
