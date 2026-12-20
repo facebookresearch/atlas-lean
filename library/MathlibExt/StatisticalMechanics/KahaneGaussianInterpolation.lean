@@ -282,7 +282,7 @@ end Helpers
 /-- **Kahane's Gaussian interpolation identity and sign-comparison inequality** (J.-P. Kahane,
 "Une inégalité du type de Slepian et Gordon sur les processus gaussiens", _Israel Journal of
 Mathematics_ 55 (1986), Theorem; R. Vershynin, _High-Dimensional Probability_, Cambridge
-University Press, 2018, Lemma 7.2.7).
+University Press, 2018, Lemma 7.2.7 (not read; unverified)).
 
 Let $n \ge 1$, let $\Sigma^X, \Sigma^Y$ be positive semidefinite real $n \times n$ matrices (the
 arguments `SX` and `SY`), the covariance matrices of independent centered Gaussian vectors $X, Y$
