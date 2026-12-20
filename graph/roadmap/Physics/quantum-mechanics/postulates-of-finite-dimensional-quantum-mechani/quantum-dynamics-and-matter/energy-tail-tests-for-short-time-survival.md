@@ -28,6 +28,17 @@ Let $P_\psi$ be the orthogonal projection onto the initial line $\mathbb C\psi$.
 - [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 - [Orthogonal projection onto the line of a unit vector](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
 
+## Expansion
+
+A good expansion links:
+
+- The survival amplitude as a Fourier transform: $\langle\psi,e^{-itA}\psi\rangle=\int e^{-it\lambda}\,d\mu(\lambda)$.
+- Domain and moments from the spectral measure: $\psi\in D(A)$ exactly when $\int\lambda^2\,d\mu<\infty$ (Teschl, §3.1, (3.26), pp. 103–104), and then $\|A\psi\|^2=\int\lambda^2\,d\mu$ and $\langle\psi,A\psi\rangle=\int\lambda\,d\mu$.
+- The survival probability through the difference distribution: $p(t)=\int\cos(td)\,d\nu(d)$, where $\nu$ is the law of $\lambda-\lambda'$ under $\mu\otimes\mu$.
+- Tails of the difference distribution: $R\,\mu(\{|\lambda|>R\})\to0$ exactly when $R\,\nu(\{|d|>R\})\to0$.
+- A tail criterion for characteristic functions: for a probability measure $\nu$ on $\mathbb R$, $\int(1-\cos(td))\,d\nu(d)=o(|t|)$ exactly when $R\,\nu(\{|d|>R\})\to0$.
+- The spectral measure of a multiplication operator: multiplication by $x$ on $L^2(\mathbb R,m)$ has spectral projections given by multiplication by indicator functions.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for transition probabilities; §3.1, (3.26), pp. 103–104, for the domain in terms of the spectral measure. The main result is derived here.
