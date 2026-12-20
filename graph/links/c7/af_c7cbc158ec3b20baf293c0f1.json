@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/a-finite-filtration-with-one-possible-graded-deg/finite-filtration-single-grade-iso-2.md"}], "id": "af_c7cbc158ec3b20baf293c0f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subobject.finiteFiltrationSingleGradeIso_π"}}]}

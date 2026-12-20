@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-cochain-shift/cochain-shift-is-zero-above.md"}], "id": "af_2f697e74278998cbdb331cb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.cochainShift_isZero_above"}}]}

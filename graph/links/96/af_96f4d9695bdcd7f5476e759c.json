@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a002407/is-cuban-prime.md"}], "id": "af_96f4d9695bdcd7f5476e759c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA002407Wanted.IsCubanPrime"}}]}

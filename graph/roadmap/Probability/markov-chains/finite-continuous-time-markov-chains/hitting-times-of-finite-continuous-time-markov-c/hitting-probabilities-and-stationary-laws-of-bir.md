@@ -25,8 +25,8 @@ not an assumption about the model's absolute clock.
 
 ## Proof depends on
 
-- [Geometric tail of the absorption time](../../finite-markov-chains/geometric-tail-of-the-absorption-time.md)
-- [Dirichlet equation for absorption probabilities](../../finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+- [Geometric tail of the absorption time](../../stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](../../stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 
 ## Expansion

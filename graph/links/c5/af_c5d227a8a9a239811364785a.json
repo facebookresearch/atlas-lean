@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/coe-le-split-conformal-threshold-iff.md"}], "id": "af_c5d227a8a9a239811364785a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformal.coe_le_splitConformalThreshold_iff"}}]}

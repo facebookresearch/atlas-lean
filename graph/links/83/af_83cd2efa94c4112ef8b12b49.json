@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/winners-fin-range-to-finset-eq-greedy-pa.md"}], "id": "af_83cd2efa94c4112ef8b12b49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.winners_finRange_toFinset_eq_greedyPacking"}}]}

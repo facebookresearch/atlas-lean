@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/block-sums-and-reindexing-of-finite-matrix-proje/block-diagonal-nat-add-nat-add.md"}], "id": "af_54d41b8779d710e931dcf7ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.blockDiagonal_natAdd_natAdd"}}]}

@@ -2,9 +2,9 @@
 
 Let $K \ge 2$, and consider a [Bernoulli bandit](bernoulli-environment.md) with $K$ arms of means
 $\mu_1, \dots, \mu_K$, numbered so that $\mu_1 > \mu_2 \ge \dots \ge \mu_K$: arm $1$ is the only arm of largest
-[mean](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md). Run [Thompson sampling](thompson-sampling.md) with uniform priors, and for
-$t \ge 1$ let $N_{1,t}$ be the [number of pulls](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md) of arm $1$ in the rounds
-$1, \dots, t$, under the [law of the run](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Then there are a
+[mean](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md). Run [Thompson sampling](thompson-sampling.md) with uniform priors, and for
+$t \ge 1$ let $N_{1,t}$ be the [number of pulls](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/pull-count.md) of arm $1$ in the rounds
+$1, \dots, t$, under the [law of the run](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Then there are a
 constant $b \in (0, 1)$, depending on $\mu_1$ and $\mu_2$ only, and a constant $C_b < \infty$, depending on $K$, $\mu_1$
 and $\mu_2$, such that
 
@@ -16,9 +16,9 @@ $$
 
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
-- [Mean of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
-- [Pull count of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md)
-- [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
+- [Mean of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md)
+- [Pull count of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/pull-count.md)
+- [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 
 ## Proof depends on
 

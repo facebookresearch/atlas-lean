@@ -8,7 +8,7 @@ The hypothesis $|G| \ge 3$ is necessary because a simple graph requires at least
 
 ## Depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Graph with a Hamiltonian cycle](../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md)
 
 ## Proof depends on

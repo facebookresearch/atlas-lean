@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/trans.md"}], "id": "af_51af100bc96fb29f8ce7f1c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Path.IsPiecewiseC1.trans"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/exists-poly-query-bounded-cca.md"}], "id": "af_c6f25b38fbd0c8d6b58e246f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.exists_polyQueryBounded_cca"}}]}

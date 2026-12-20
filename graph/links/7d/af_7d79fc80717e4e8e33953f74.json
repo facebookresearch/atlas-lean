@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/coalgebra-projector-idempotent.md"}], "id": "af_7d79fc80717e4e8e33953f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.Coseparable.coalgebraProjector_idempotent"}}]}

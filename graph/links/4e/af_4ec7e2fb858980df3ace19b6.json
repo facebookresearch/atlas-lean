@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/language-is-regular.md"}], "id": "af_4ec7e2fb858980df3ace19b6", "object": [{"location": {"declaration": "Cslib.Automata.TwoWayDFA.language_isRegular"}}]}

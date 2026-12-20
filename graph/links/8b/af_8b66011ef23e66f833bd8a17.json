@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/trotter-product-of-commute.md"}], "id": "af_8b66011ef23e66f833bd8a17", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula.trotter_product_of_commute"}}]}

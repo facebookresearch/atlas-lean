@@ -32,7 +32,7 @@ Neither case treats a logarithmic primitive at exponent $-1$.
 
 ## Depends on
 
-- [Delta domains](../transfer-theorems/delta-domain.md)
+- [Delta domains](../transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Algebraic and logarithmic model functions](../transfer-theorems/algebraic-logarithmic-models.md)
 
 ## Proof depends on

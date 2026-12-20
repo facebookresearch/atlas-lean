@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/upward-closed-eq-iff-minimal.md"}], "id": "af_c61bea936f8770add7d5d2ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal"}}]}

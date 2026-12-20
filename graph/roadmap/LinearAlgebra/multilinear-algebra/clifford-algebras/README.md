@@ -1,0 +1,18 @@
+# Clifford algebras
+
+Let $Q$ be a quadratic form on a module $M$ over a commutative ring $R$. The Clifford algebra of $Q$ is the quotient of the tensor algebra of $M$ by the relations $i(v)^2=Q(v)1$ for all $v\in M$, where $i(v)$ denotes the generating vector and $1$ the algebra unit.
+
+## Idea
+
+A product of two copies of a vector is replaced by a scalar. This permits simplification of words without requiring the generating vectors to commute.
+
+## Statements
+
+- [The algebra presented by a quadratic form](the-algebra-presented-by-a-quadratic-form.md) (`CliffordAlgebra`)
+
+## In Mathlib
+
+- [`QuadraticModuleCat.cliffordAlgebra`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/CategoryTheory.lean#L31 "QuadraticModuleCat.cliffordAlgebra"): the Clifford algebra as a functor of quadratic modules.
+- [`CliffordAlgebraRing.equiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/Equivs.lean#L105 "CliffordAlgebraRing.equiv"): identifying the Clifford algebra on the zero module with the coefficient ring.
+- [`CliffordAlgebra.foldr`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/Fold.lean#L51 "CliffordAlgebra.foldr"): evaluating Clifford words recursively from the right.
+- [`CliffordAlgebra.isUnit_ι_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/Inversion.lean#L72 "CliffordAlgebra.isUnit_ι_iff"): detecting when a generating vector is invertible.

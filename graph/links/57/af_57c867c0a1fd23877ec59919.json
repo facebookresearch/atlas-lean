@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/partition-rate-mul-restrict-matrix.md"}], "id": "af_57c867c0a1fd23877ec59919", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent.partitionRate_mul_restrictMatrix"}}]}

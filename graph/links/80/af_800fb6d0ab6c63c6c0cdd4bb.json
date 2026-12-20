@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/is-stable-submonoid.md"}], "id": "af_800fb6d0ab6c63c6c0cdd4bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeMonoid.IsStableSubmonoid"}}]}

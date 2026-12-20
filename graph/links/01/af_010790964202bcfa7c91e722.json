@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/first-kind-lucas-polynomial-evaluations/pq-rlucas-order-add-one.md"}], "id": "af_010790964202bcfa7c91e722", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pqRLucas_order_add_one"}}]}

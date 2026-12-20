@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/n-bit-primes-eq-filter-ioo.md"}], "id": "af_359b37b33badbd754d7713b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.nBitPrimes_eq_filter_Ioo"}}]}

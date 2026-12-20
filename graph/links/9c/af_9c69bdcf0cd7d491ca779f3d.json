@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/sequence-and-structure-models/sojourn-prob.md"}], "id": "af_9c69bdcf0cd7d491ca779f3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HMMSegmentDuration.sojournProb"}}]}

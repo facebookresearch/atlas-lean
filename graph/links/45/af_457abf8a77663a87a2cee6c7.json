@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/roots-of-unity-functor.md"}], "id": "af_457abf8a77663a87a2cee6c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootsOfUnityScheme.rootsOfUnityFunctor"}}]}

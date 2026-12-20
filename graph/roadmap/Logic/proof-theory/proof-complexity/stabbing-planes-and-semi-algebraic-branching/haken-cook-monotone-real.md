@@ -12,7 +12,7 @@ Extend Razborov's method of approximations to monotone real gates: the key obser
 
 ## Proof depends on
 
-- [Alon–Boppana: monotone circuits for clique need exponential size](../../../../TheoryOfComputation/circuit-complexity/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
+- [Alon–Boppana: monotone circuits for clique need exponential size](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
 
 ## Sources
 

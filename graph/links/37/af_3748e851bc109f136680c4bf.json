@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/polynomial-identity-soundness-on-basic-closed-se/basic-closed-set.md"}], "id": "af_3748e851bc109f136680c4bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.basicClosedSet"}}]}

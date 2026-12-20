@@ -16,7 +16,7 @@ For $E>0$ this gives a nonzero eigenvector of the other product; for $E=0$ the i
 
 - [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md): nonnegativity gives $E\ge0$, and the zero-energy space is precisely the kernel of $A$.
 - [Unitary equivalence off the two nullspaces](unitary-equivalence-off-the-two-nullspaces.md)
-- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md): on a vector of energy $E$, the nonnegative square root acts by $\sqrt E$.
+- [Polar decomposition of a closed densely defined operator](../../spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): on a vector of energy $E$, the nonnegative square root acts by $\sqrt E$.
 
 ## Sources
 

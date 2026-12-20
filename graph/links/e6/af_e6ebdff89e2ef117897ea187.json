@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/ignorability-of-the-missingness-mechanism-for-li/i-sup-likelihood-eq-mul.md"}], "id": "af_e6ebdff89e2ef117897ea187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.iSup_likelihood_eq_mul"}}]}

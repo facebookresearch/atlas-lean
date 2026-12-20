@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/inclusion-projection-sum.md"}], "id": "af_b017ac8291c72f47030880df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.inclusion_projection_sum"}}]}
