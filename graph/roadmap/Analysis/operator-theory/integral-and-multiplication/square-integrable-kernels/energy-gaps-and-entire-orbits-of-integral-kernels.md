@@ -27,6 +27,16 @@ It is the energy difference on the part of $X\times X$ carrying the kernel, not 
 - [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
 - [Topological coannihilator of the whole dual](../../../banach-spaces/duality-and-weak-topologies/annihilators-and-the-bipolar-theorem/topological-coannihilator-top.md)
 
+## Expansion
+
+A good expansion links:
+
+- Conjugating an integral operator by multiplication operators multiplies its kernel: $U(t)T_KU(-t)=T_{e^{-it\Delta}K}$ (no page yet), with [Operators determined by square-integrable kernels](operators-and-kernel-norms.md) for $\|T_L\|_{\rm HS}=\|L\|_2$.
+- Entire functions with values in a Hilbert space, and their uniqueness from values on the real line (no page yet), extending [the identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md).
+- The kernel orbit $z\mapsto e^{-iz\Delta}K$ is an entire $L^2$-valued function when $K$ vanishes where $|\Delta|$ is large, with $\|e^{-i(t+is)\Delta}K\|_2^2=\int e^{2s\Delta}\,d\nu$ (no page yet).
+- The exponential growth rate of a Laplace transform of a finite measure: $\lim_{s\to\infty}\frac1{2s}\log\int e^{2s\Delta}\,d\nu=\operatorname{ess\,sup}_\nu\Delta$ (no page yet).
+- [Norm of an L² multiplication operator with measurable multiplier](../multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=175), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.3, (6.11), printed p. 163, for the convention defining the integral operator $T_K$ of a kernel $K$. The main result is derived here.
