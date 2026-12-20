@@ -23,10 +23,10 @@ At level $0\le a\le1$, rejecting with probability $\min(1,\max(0,(a-b)/e))$ has 
 $a$. In contrast, rejecting only when the inclusive upper rank $b+e$ is at most $a$ has
 mean at most $a$. The equal-score mass is always positive, including on a constant table.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.29, p. 167, considers function classes invariant under
-shifts. The exact level calibration of a finite translation-rank test with arbitrary ties and
-the deterministic test bound are proved here. -/
+Source: J. Hemerik and J. Goeman, *Exact testing with random permutations*, TEST 27 (2018),
+§2.1, Theorem 1 and the randomized test after Proposition 1, which the paper credits to
+Hoeffding (1952) (not read; unverified), for a finite group acting on data with invariant law;
+here the group is the translations of the cube acting on a uniform site. -/
 theorem cube_translation_rank_calibration {n : ℕ} (f : BoolCube n → ℝ) (a : ℝ)
     (ha : a ∈ Set.Icc (0 : ℝ) 1) :
     let B := fun x => 𝔼 z : BoolCube n,if f x<f (cubeMul z x) then (1:ℝ) else 0
