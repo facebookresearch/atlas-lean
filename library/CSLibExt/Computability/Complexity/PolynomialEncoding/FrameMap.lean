@@ -319,22 +319,22 @@ theorem frameMarks_frames (ps : List (List Bool)) :
   | nil => rfl
   | cons p ps ih => simp [one, ih, List.replicate_succ]
 
-/-- **Closing bit of a canonical binary natural.** `closeBit l` is `[true]` when `l = some false`
-and `[]` otherwise. Appended to a payload whose last bit is `l`, it gives the canonical code of the
-natural the payload decodes to, since `decodeNat` reads a missing most significant bit as `1`
-(`append_closeBit`).
+/-- **Closing bit of a canonical binary natural.** `canonCloseBit l` is `[true]` when
+`l = some false` and `[]` otherwise. Appended to a payload whose last bit is `l`, it gives the
+canonical code of the natural the payload decodes to, since `decodeNat` reads a missing most
+significant bit as `1` (`append_canonCloseBit`).
 
 Source: derived here. -/
-def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
 
 /-- **Appending the closing bit gives the canonical code.** For every bit string `p`,
-`p ++ closeBit p.getLast? = bitEncode (decodeNat p)`.
+`p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p)`.
 
 Source: derived here. -/
-theorem append_closeBit (p : List Bool) :
-    p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
+theorem append_canonCloseBit (p : List Bool) :
+    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
   rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
     Cslib.Complexity.FramedCNF.normalizeNat]
   split_ifs <;> simp
 

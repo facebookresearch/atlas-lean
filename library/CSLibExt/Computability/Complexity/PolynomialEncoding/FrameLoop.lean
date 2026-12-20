@@ -1002,7 +1002,7 @@ theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
     have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
     simp [this]
 
-theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le_length_add_one (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
@@ -1183,7 +1183,7 @@ theorem undelimitBlocks_of_decode {α : Type} [BitstringEncoding α] {x : List B
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
-theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
+theorem eq_flatten_delimit_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode (α := List α) x = some as) :
     ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
