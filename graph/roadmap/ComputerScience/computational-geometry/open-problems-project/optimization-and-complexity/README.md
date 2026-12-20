@@ -10,4 +10,5 @@
 - TOPP 54: [Shortest tours of solid grid graphs](shortest-tours-of-solid-grid-graphs.md)
 - TOPP 55: [Packing congruent rectangles on a pallet](packing-congruent-rectangles-on-a-pallet.md)
 - TOPP 56: [Unit-square packing inside a simple polygon](unit-square-packing-inside-a-simple-polygon.md)
-- TOPP 68: [A rolling die on a fully labeled rectangle](a-rolling-die-on-a-fully-labeled-rectangle.md)
+- [Rolling a die over a fully labeled rectangular board](rolling-a-die-over-a-fully-labeled-rectangular-board.md) (TOPP 68)
+- [Rolling a die over a fully labeled board in polynomial time](rolling-a-die-over-a-fully-labeled-board-in-polynomial-time.md) (TOPP 68)
