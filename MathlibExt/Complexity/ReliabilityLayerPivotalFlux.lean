@@ -18,15 +18,14 @@ import Mathlib.Tactic
 namespace PivotalFlux
 open Finset
 
-/-- **Count upgrades that turn a failed component mask into a successful one.**
-A mask contains precisely the live components. One previously absent component is added.
-The sum distinguishes the pre-upgrade mask and the component switched on.
+/-- **Count one-component upgrades from failing size-$k$ subsets to successful ones.**
+For a finite component set `U`, a success test `ok` and a size `k`, the number of pairs
+`(s, i)` with `s ⊆ U` of size `k`, `ok s` false, `i ∈ U \ s`, and `ok (insert i s)` true.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
 passage motivates the count: it counts the subgraphs in which node 1 has a path to node n.
-It does not define this statistic. This statistic refines survival counts
-by the location of the success boundary. -/
+It does not define this statistic. -/
 def flux {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool) (k : Nat) :=
   ∑ s ∈ U.powersetCard k, if ok s then 0 else ((U \ s).filter (fun i => ok (insert i s))).card
 
