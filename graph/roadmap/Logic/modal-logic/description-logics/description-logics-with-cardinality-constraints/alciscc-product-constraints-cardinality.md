@@ -19,7 +19,7 @@ $$
 ## Proof depends on
 
 - [Inverse-role constraints force a Cartesian-product role extension](alciscc-product-role-equals-cartesian-product.md)
-- [Cardinality of the Cartesian product of two finite sets](../../../../SetTheory/finite-sets/card-product.md)
+- [Cardinality of the Cartesian product of two finite sets](../../../../SetTheory/finite-sets/cartesian-products-of-finite-families/card-product.md)
 - [Counting a finite set by its fibers](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/card-eq-sum-card-fiberwise.md)
 - [Bijections between finite sets preserve cardinality](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-nbij.md)
 
