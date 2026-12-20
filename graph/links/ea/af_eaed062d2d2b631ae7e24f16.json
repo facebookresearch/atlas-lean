@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/numerical-methods/weak-div.md"}], "id": "af_eaed062d2d2b631ae7e24f16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeaklyPenalizedElasticityWanted.weakDiv"}}]}

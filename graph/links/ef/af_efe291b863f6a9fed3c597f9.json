@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournament-pancyclic/moon-vertex-pancyclic.md"}], "id": "af_efe291b863f6a9fed3c597f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.moon_vertex_pancyclic"}}]}

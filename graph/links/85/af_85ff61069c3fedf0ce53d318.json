@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/structured-motif-extraction/quorum-le-suffix-mul.md"}], "id": "af_85ff61069c3fedf0ce53d318", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.StructuredMotifSupport.quorum_le_suffix_mul"}}]}

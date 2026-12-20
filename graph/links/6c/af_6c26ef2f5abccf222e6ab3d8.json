@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/dc-branch-flow-apply.md"}], "id": "af_6c26ef2f5abccf222e6ab3d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.dcBranchFlow_apply"}}]}

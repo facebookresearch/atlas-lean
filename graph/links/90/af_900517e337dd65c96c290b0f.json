@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/exists-price-ratio-le.md"}], "id": "af_900517e337dd65c96c290b0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEisenbergGaleOptimal.exists_price_ratio_le"}}]}

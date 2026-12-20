@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/invert-bwt.md"}], "id": "af_60e8867314dd9fcee77a6141", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.invert_bwt"}}]}

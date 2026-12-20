@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-bayes-incentive-compatible.md"}], "id": "af_d4312699da773a39bf724620", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.IsBayesIncentiveCompatible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/concave-social-welfare-and-equalization/le-welfare-equalize.md"}], "id": "af_52953c2a11006bab496bd514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.SocialWelfare.le_welfare_equalize"}}]}

@@ -4,7 +4,7 @@ Let $f:R\to S$ preserve zero, one, addition and multiplication between unital se
 
 ## Related results
 
-- [First isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
+- [First isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
 
 ## Sources
 

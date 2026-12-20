@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/axiom-derived-cohomology.md"}], "id": "af_639e3d0fc66077d889a693db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteGModules.axiomDerivedCohomology"}}]}

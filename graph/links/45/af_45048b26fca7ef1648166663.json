@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/karatsuba-algorithm/karatsuba-cost-two-pow.md"}], "id": "af_45048b26fca7ef1648166663", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.karatsubaCost_two_pow"}}]}

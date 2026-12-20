@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-array-eq-none-iff.md"}], "id": "af_2a32cc0832dff2ebad73661d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftArray_eq_none_iff"}}]}

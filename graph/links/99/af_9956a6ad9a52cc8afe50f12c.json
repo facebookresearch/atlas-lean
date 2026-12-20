@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/two-dose-vaccination-measles-model/admissible.md"}], "id": "af_9956a6ad9a52cc8afe50f12c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoDoseMeaslesThresholdWanted.Params.Admissible"}}]}

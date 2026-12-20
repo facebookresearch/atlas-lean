@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/fine-compactified-jacobian.md"}], "id": "af_47adc5c9969e8d91a3056e66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.FineCompactifiedJacobians.fineCompactifiedJacobian"}}]}

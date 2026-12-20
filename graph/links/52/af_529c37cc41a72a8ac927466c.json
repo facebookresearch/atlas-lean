@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/compiling-imp-to-a-stack-machine/fetch-segment.md"}], "id": "af_529c37cc41a72a8ac927466c", "object": [{"location": {"declaration": "Cslib.IMP.StackMachine.fetch_segment"}}]}

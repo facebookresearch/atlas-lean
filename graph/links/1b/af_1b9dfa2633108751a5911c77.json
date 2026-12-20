@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/forward-eq-sum.md"}], "id": "af_1b9dfa2633108751a5911c77", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ProfileHMM.forward_eq_sum"}}]}

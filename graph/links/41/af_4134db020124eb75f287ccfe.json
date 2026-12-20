@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/conjugacy-by-eigenvalues-in-sl/charpoly-rev-fin-two.md"}], "id": "af_4134db020124eb75f287ccfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.charpolyRev_fin_two"}}]}
