@@ -188,8 +188,8 @@ Let $X,Z,W$ be independent uniform draws from nonempty finite alphabets $A,Z,B$.
 be any disclosure with labels in a finite set $V$. Suppose $E:A\times Z\to B$ extracts within
 variation distance $\eta\ge0$ of uniform from every source with atoms at most $1/K$, $K>0$.
 Then the distance between $(f(X),E(X,Z))$ and $(f(X),W)$ is at most
-$\eta+|V|\max\{\lceil K\rceil-1,0\}/|A|$. This counts integer-sized bad fibers, including
-zero-sized ones; no uniformity of the disclosure is required.
+$\eta+|V|\max\{\lceil K\rceil-1,0\}/|A|$. Here $|V|$ is the number of all labels, attained or
+not; no uniformity of the disclosure is required.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma 16.49 and equation (21), p. 314,
@@ -244,7 +244,7 @@ put $k=n-(s+1)-\log_2(1/\varepsilon)$, with real subtraction. Assume that every 
 largest atom is at most $2^{-k}$ yields output within total variation $\varepsilon/2$ of uniform
 using an independent uniform seed. For independent uniform $X,Z,W$ of lengths $n,t,m$, the
 joint laws of $(f(X),E(X,Z))$ and $(f(X),W)$ are within $\varepsilon$. There is no requirement
-that $k$ be integral: the least sufficient integer fiber size is $\lceil2^k\rceil$.
+that $k$ be integral.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma 16.49, printed p. 314,
