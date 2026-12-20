@@ -17,15 +17,15 @@ This implication assumes a preimage. It asserts neither that every vertex occurs
 - [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
 - [Supersingular l-isogeny graphs](supersingular-isogeny-graph.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
-- [Isogeny of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
-- [Composition of isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/comp.md)
-- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
-- [Cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/cyclic-isogeny.md)
+- [Isogeny of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Composition of isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/comp.md)
+- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
+- [Cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/cyclic-isogeny.md)
 
 ## Proof depends on
 
-- [A chain without backtracking composes to a cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/non-backtracking-chain-composes-to-cyclic-isogeny.md)
-- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
+- [A chain without backtracking composes to a cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/non-backtracking-chain-composes-to-cyclic-isogeny.md)
+- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
 - Equal $j$-invariants give an isomorphism over the algebraic closure (Galbraith, Theorem 9.3.6).
 
 ## Sources

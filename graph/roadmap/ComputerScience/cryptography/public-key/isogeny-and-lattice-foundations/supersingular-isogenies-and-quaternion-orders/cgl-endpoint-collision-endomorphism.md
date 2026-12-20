@@ -20,21 +20,21 @@ The collision must be on the full endpoint $j$-invariant, not merely on a compre
 - [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
 - [Supersingular l-isogeny graphs](supersingular-isogeny-graph.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
-- [Isogeny of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
-- [Composition of isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/comp.md)
-- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
-- [Cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/cyclic-isogeny.md)
-- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md)
-- [Automorphism groups of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
+- [Isogeny of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Composition of isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/comp.md)
+- [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
+- [Cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/cyclic-isogeny.md)
+- [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/dual-isogeny.md)
+- [Automorphism groups of elliptic curves](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 
 ## Proof depends on
 
 - [A CGL endpoint preimage gives an isogeny chain of the prescribed length](cgl-endpoint-preimage-isogeny.md)
-- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
-- [Cyclic prime-power isogenies correspond to chains without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/cyclic-isogenies-correspond-to-non-backtracking-chains.md)
-- [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
-- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
-- [Multiplication by m has degree m squared](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
+- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
+- [Cyclic prime-power isogenies correspond to chains without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/cyclic-isogenies-correspond-to-non-backtracking-chains.md)
+- [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-chains-and-supersingular-graphs/distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
+- [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
+- [Multiplication by m has degree m squared](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
 
 ## Sources
 
