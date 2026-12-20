@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/ackermann-s-reduction-to-equality-logic/flat-2.md"}], "id": "af_3a9144e79748ea509daa8b59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Ackermann.UFFormula.flat"}}]}

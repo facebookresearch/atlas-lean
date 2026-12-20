@@ -10,7 +10,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
 - [Transversal arcs for a planar vector field](transversal-arcs.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Successor criterion for monotone or antitone sequences](../../../Order/ordered-sets/monotone-sequences/monotone-or-antitone-nat-iff.md)
+- [Successor criterion for monotone or antitone sequences](../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-or-antitone-nat-iff.md)
 
 ## Proof depends on
 

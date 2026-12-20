@@ -128,7 +128,7 @@ private theorem eq_of_all_zipWith_xor {a b : List Bool} (hl : a.length = b.lengt
           rw [hxy, ih (by simpa using hl) h.2]
 
 -- Equality of two bit strings is decidable in polynomial time.
-private theorem polyListEq : IsPolyTime (fun q : List Bool × List Bool => decide (q.1 = q.2)) := by
+theorem polyListEq : IsPolyTime (fun q : List Bool × List Bool => decide (q.1 = q.2)) := by
   have h₁ : IsPolyTime (fun q : List Bool × List Bool => decide (q.2.length ≤ q.1.length)) :=
     polyLengthLe
   have h₂ : IsPolyTime (fun q : List Bool × List Bool => decide (q.1.length ≤ q.2.length)) :=

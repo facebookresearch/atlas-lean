@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/dirichlet-eval-zero.md"}], "id": "af_c2a15c92ad5873769dcc19d0", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.dirichletEval_zero"}}]}

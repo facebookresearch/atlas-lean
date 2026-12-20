@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/curry-eq-tensor-hom-equiv.md"}], "id": "af_cc2e11d707c891b211ea1336", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.curry_eq_tensorHomEquiv"}}]}

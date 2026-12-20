@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/bounds-under-maps/not-has-polynomial-growth.md"}], "id": "af_9a05d0d8719a9062cb4b255b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.not_hasPolynomialGrowth"}}]}

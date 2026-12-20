@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/symmetry/exists-phi-irreducible-eval-symm.md"}], "id": "af_c0c83c7353ce28879db49b0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.exists_phiIrreducible_evalSymm"}}]}

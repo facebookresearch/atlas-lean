@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/split-tori/finrank-kernel-mul-by-n.md"}], "id": "af_225514803e122e92392cf54f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidAlgebra.finrank_kernel_mulByN"}}]}

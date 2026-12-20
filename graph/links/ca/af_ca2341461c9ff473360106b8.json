@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/liquidity-pool/greedy-optimal.md"}], "id": "af_ca2341461c9ff473360106b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiquidityPool.greedy_optimal"}}]}

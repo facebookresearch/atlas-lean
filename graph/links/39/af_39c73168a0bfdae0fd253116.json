@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/the-right-module-action-on-hom-cochains/hom-cochain-eval.md"}], "id": "af_39c73168a0bfdae0fd253116", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.homCochainEval"}}]}

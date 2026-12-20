@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/farey-sequences-and-the-stern-brocot-tree/next-term.md"}], "id": "af_7539dc2c55df3aeeae6eecf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Farey.next_term"}}]}

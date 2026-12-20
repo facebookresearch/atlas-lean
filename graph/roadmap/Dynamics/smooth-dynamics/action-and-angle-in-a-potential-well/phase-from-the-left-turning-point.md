@@ -10,7 +10,7 @@ $$
 
 - [Action of a periodic oscillation](action-of-a-periodic-oscillation.md) (the family of orbits indexed by energy)
 - [Hamiltonian Vector Field](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/hamiltonian-vector-field.md)
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Action integral between the turning points](action-between-the-turning-points.md)
 - [The principal real representative of an angle](../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/principal-real-angle.md)
 

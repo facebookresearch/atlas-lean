@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/term-sym.md"}], "id": "af_416365b68b01f1746fae8e7c", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.termSym"}}]}

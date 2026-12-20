@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/finite-ideles-and-the-ideal-class-group/fractional-ideal-eq-of-count-eq.md"}], "id": "af_93170b66e58175e329d4a5a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDedekindDomain.FiniteAdeleRing.fractionalIdeal_eq_of_count_eq"}}]}

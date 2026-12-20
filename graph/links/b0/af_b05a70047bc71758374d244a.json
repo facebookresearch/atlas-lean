@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/matrix-star-mul-mixed-inner.md"}], "id": "af_b05a70047bc71758374d244a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.matrix_star_mul_mixed_inner"}}]}

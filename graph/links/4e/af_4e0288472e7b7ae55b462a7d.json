@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/primitive-triple-of-no-common-irreducibl.md"}], "id": "af_4e0288472e7b7ae55b462a7d", "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllipticCurve.ManinProjectiveDegree.primitiveTriple_of_no_common_irreducible"}}]}

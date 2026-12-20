@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-09/col3-dec-np-hard.md"}], "id": "af_ac99bb67a19332cb9eeb170e", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.col3Dec_npHard"}}]}

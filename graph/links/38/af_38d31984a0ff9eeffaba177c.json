@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/duality-gap-pennies-half-two-thirds.md"}], "id": "af_38d31984a0ff9eeffaba177c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.Examples.dualityGap_pennies_half_twoThirds"}}]}
