@@ -90,7 +90,7 @@ public theorem perimeterDistinctCount_eq_perimeterResidueCount {d a n : ℕ} (hd
         (a + d * j ≤ n - j → distinct j = (n - j - a - (d - 1) * j).choose j) := by
     simpa only [distinct, Nat.add_one_sub_one] using
       (perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose
-        (m := n - j) (k := j + 1) hd ha (by omega) (Nat.succ_pos _) had)
+        (m := n - j) (k := j + 1) hd ha (Nat.succ_pos _))
   have hR (i : ℕ) (hi : i < n) :
       (residue i ≠ 0 ↔ a ≤ n - i ∧ n - i ≡ a [MOD d + 1]) ∧
         (a ≤ n - i → n - i ≡ a [MOD d + 1] →
