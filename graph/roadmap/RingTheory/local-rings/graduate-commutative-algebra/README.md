@@ -1,7 +1,7 @@
 # Graduate commutative algebra
 
-A reading route through graduate commutative algebra, with topics on supports and annihilators,
-Hilbert functions and multiplicities, and local cohomology and duality. The route also links the pages on depth,
+A reading route through graduate commutative algebra, with topics on regular sequences under quotient,
+permutation and base change, supports and annihilators, Hilbert functions and multiplicities, and local cohomology and duality. The route also links the pages on depth,
 Cohen–Macaulay, Gorenstein and regular local rings, completion, homological dimension,
 differentials and Gröbner bases.
 
