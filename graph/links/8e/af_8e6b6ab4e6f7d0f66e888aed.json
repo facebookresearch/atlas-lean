@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-homotopy/map-linear-over-pre.md"}], "id": "af_8e6b6ab4e6f7d0f66e888aed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.mapLinearOver_pre"}}]}

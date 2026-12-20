@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/non-trivial-circuit-analysis/satisfying-assignment-count-pos-iff.md"}], "id": "af_138e0d44164d7389fccefea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NontrivialCircuitAnalysis.satisfyingAssignmentCount_pos_iff"}}]}

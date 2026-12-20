@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/frobenius-numbers-of-compound-sequences/compound-sequence-succ-of-le.md"}], "id": "af_9621ffdc00d139d2798da398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.compoundSequence_succ_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/divergence-flux-rotational-gibbs.md"}], "id": "af_5dc01841bdf482668a8789c2", "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.divergence_flux_rotational_gibbs"}}]}

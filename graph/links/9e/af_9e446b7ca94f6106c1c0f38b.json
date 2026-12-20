@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/prefix-cell.md"}], "id": "af_9e446b7ca94f6106c1c0f38b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.prefixCell"}}]}

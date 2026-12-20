@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/closure-op.md"}], "id": "af_1032da82ddbdf784a9a89e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CompositionalCoherence.closureOp"}}]}

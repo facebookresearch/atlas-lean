@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-family-2-2.md"}], "id": "af_c23417fb07436f87ed71a55d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.Rationals.hasAtMostOrbits_family"}}]}

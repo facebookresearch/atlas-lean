@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sfunctor-maps/multi-gap-functor-restriction.md"}], "id": "af_3a1e0a52826e5dc154a9c3db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySFunctorMaps.multiGapFunctor_restriction"}}]}

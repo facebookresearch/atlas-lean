@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/closure-conversion/closure-convert-scoped.md"}], "id": "af_41f5d8cd73153b182344aa5a", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ClosureConversion.closureConvert_scoped"}}]}

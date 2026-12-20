@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/is-solution.md"}], "id": "af_edd904bbb71a3cc548c0a41b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ProportionateMixingSIS.IsSolution"}}]}

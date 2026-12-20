@@ -9,7 +9,7 @@ Let $A$ be a commutative ring with identity and let $S$ be a multiplicatively cl
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 

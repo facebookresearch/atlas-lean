@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/quotient-power-module.md"}], "id": "af_f17b004cae11f93b2671c4ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.quotientPowerModule"}}]}

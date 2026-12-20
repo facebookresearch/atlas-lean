@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-07/ents-of-map-length.md"}], "id": "af_ba05a1d1ebab2978633855f8", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.entsOf_map_length"}}]}

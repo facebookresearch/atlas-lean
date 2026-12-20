@@ -20,7 +20,7 @@ trivial module $\mathbb{Z}$, which is not $S$-torsion, $A_0 = 0$ and $H^1(G, \ma
 
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
   $H^n(G, A)$ and the inhomogeneous cocycles
-- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for the groups
+- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md), for the groups
   $\mathbb{Z}_p$
 
 ## Proof depends on

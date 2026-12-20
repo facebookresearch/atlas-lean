@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/block-and-offset-diagonal-means/phase-by-eq-or-eq-neg.md"}], "id": "af_e670a58ca0aa915782aaf7ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.phaseBy_eq_or_eq_neg"}}]}

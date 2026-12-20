@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-07/clause-sat-iff.md"}], "id": "af_40534f6d71ee83ef13ebd58e", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Situation.clauseSat_iff"}}]}

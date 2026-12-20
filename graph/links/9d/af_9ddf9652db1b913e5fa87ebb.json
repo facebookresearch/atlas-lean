@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/fri-proximity-protocol/reed-solomon-proximity-gaps.md"}], "id": "af_9ddf9652db1b913e5fa87ebb", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.correlatedAgreement_of_proximity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/pushouts-along-a-biproduct-inclusion/is-split-mono-biprod-inr-corner.md"}], "id": "af_6140fd3c271f84f616b1acc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsPushout.isSplitMono_biprodInrCorner"}}]}

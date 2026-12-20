@@ -14,7 +14,7 @@ The first factor is $v$ itself, not an instance of the displayed cosine product 
 
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)
 - [Factors appearing for the first time in a Pell solution](new-part.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 

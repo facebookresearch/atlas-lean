@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/composition-of-binary-quadratic-forms/gcd-eq-one.md"}], "id": "af_c468f93f357cddd3c197eee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.ProperlyEquivalent.gcd_eq_one"}}]}

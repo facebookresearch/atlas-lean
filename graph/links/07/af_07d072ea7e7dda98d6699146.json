@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/euler-step.md"}], "id": "af_07d072ea7e7dda98d6699146", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.euler_step"}}]}

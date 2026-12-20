@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/functional-scores-enrichment-and-networks/mem-ranked-hits.md"}], "id": "af_8a0b4b90db3930ec37362d37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.MiRNADuplexScore.mem_rankedHits"}}]}

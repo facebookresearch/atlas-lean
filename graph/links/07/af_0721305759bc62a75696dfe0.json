@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/par-swap-rate/swap-fixed-leg.md"}], "id": "af_0721305759bc62a75696dfe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.swapFixedLeg"}}]}
