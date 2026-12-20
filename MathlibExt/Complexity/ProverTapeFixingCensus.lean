@@ -31,8 +31,11 @@ def play {V P Q A : Type*} (ask : V → List (Q × A) → Q) (answer : P → Lis
   | n+1 => let h := play ask answer v p n; let q := ask v h; (q,answer p h q)::h
 
 /-- **Count accepted verifier tapes for a single prover tape.**
-The seed list represents a finite uniform choice over entries; repetitions may be used
-as integer weights. Acceptance may use the verifier seed as well as the final transcript.
+The number of entries $v$ of the verifier seed list (counted with repetition) for which
+`ok v` accepts the transcript of `play` with seeds $v$ and $p$ after $n$ rounds. Acceptance may
+use the verifier seed as well as the final transcript. The empty list gives zero wins. For a
+nonempty list, dividing the count by its length gives the acceptance probability under a uniform
+draw of a list position, so repeated seeds count with multiplicity.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.2, Remark 8.6(1), p. 149, <https://theory.cs.princeton.edu/complexity/book.pdf>.
