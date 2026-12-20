@@ -20,7 +20,7 @@ A Littlewood polynomial has a coefficient at every degree through its leading te
 ## The degree-twelve computation
 
 - [Classification by positions of the negative coefficients](classification-by-negative-positions.md)
-- [Number of monic Littlewood divisors through degree twelve](cardinality-of-the-littlewood-divisor-set.md)
+- [Counting monic Littlewood divisors with a Newman multiple through degree twelve](count-through-degree-twelve.md)
 
 ## Related results
 
