@@ -119,7 +119,9 @@ constants in $|x+y|\le C\max(|x|,|y|)$ and $|x+y|\le C(|x|+|y|)$ are $a^{m-1}$ a
 without finite residue field. No multiplicativity of the truncated weight is asserted.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, Example 18.23,
-p. 148, <https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=148>. The example uses the square of a uniformizer; unbounded distortion and the optimal quotient constants are derived here. -/
+p. 148 (not read; unverified).
+The example uses the square of a uniformizer; unbounded distortion and the optimal quotient
+constants are derived here. -/
 public theorem reciprocal_valuation_triangle_constants (a : ℝ) (ha : 2 ≤ a) {π : R}
     (hp : Irreducible π) (m : ℕ) (hm : 2 ≤ m) :
     (∀ C : ℝ, ∃ x y : R, reciprocalOrderWeight a x = 1 ∧ reciprocalOrderWeight a y = 1 ∧
