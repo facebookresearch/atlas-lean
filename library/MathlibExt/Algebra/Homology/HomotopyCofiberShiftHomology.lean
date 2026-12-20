@@ -80,6 +80,7 @@ lemma cofiberShiftShortComplexIso_middle (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 _ := by
   simp [cofiberShiftShortComplexIso, cofiberShiftExplicitShortComplexIso,
     HomologicalComplex.isoSc']
+  rfl
 
 noncomputable def cofiberShiftHomologyIso (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homology i ≅ F.homology (i - 1) :=
