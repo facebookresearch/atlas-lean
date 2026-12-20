@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/unbounded-first-failure-of-top.md"}], "id": "af_9c09b19560f597f666b17983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.unboundedFirstFailure_of_top"}}]}

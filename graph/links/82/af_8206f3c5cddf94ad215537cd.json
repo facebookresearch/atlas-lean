@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/estimate-eq-callable.md"}], "id": "af_8206f3c5cddf94ad215537cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PedigreeSiteRate.estimate_eq_callable"}}]}

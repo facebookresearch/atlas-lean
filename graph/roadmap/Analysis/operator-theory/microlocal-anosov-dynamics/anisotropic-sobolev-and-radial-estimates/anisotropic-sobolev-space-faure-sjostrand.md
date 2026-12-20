@@ -8,13 +8,13 @@ $$
 A_{G} \in \Psi^{m(x, \xi)}_{1-\delta, \delta}(M; \mathcal{E})
 $$
 
-with principal symbol $\exp(G(x, \xi)) = \langle \xi \rangle^{m(x, \xi)} \mathrm{id}_{\mathcal{E}}$ that is invertible on $C^\infty(M; \mathcal{E})$ and $\mathcal{D}'(M; \mathcal{E})$ (which exists because $A_G$ is elliptic of index $0$ by homotopy to $\mathrm{id}$ along $t \mapsto t m$, so adding a finite-rank smoothing operator makes it invertible). The **variable-order Sobolev space** $H^{G}(M; \mathcal{E})$ is defined as the Hilbert space
+with principal symbol $\exp(G(x, \xi)) = \langle \xi \rangle^{m(x, \xi)} \mathrm{id}_{\mathcal{E}}$ that is invertible on $C^\infty(M; \mathcal{E})$ and $\mathcal{D}'(M; \mathcal{E})$. The **variable-order Sobolev space** $H^{G}(M; \mathcal{E})$ is defined as the Hilbert space
 
 $$
 H^{G}(M; \mathcal{E}) := A_{G}^{-1}\bigl(L^2(M; \mathcal{E})\bigr), \qquad \|u\|_{H^{G}} := \|A_{G} u\|_{L^2(M; \mathcal{E})}.
 $$
 
-When $G = s G_m$ ($s > 0$) is a scaled Faure–Sjöstrand escape function for an Anosov flow with $-1 \le m \le 1$, $H^{sG}(M; \mathcal{E})$ is the **Faure–Sjöstrand anisotropic Sobolev space** satisfying $H^s \hookrightarrow H^{sG} \hookrightarrow H^{-s}$. Given a first-order generator $\mathbf{P} = -i \mathcal{L}_X$ of a smooth flow lift on $\mathcal{E}$, its **graph domain** is defined as
+When $G = G_m$ is a Faure–Sjöstrand escape function for an Anosov flow with $-1 \le m \le 1$ (taking $\langle \xi \rangle = (1 + |\xi|^2)^{1/2}$ from the same smooth fiber norm $|\cdot|$, so $m \log \langle \xi \rangle$ agrees with $m \log |\xi|$ up to lower order) and $s > 0$, $H^{sG}(M; \mathcal{E})$ is the **Faure–Sjöstrand anisotropic Sobolev space** satisfying $H^s \hookrightarrow H^{sG} \hookrightarrow H^{-s}$. Given a first-order generator $\mathbf{P} = -i \mathcal{L}_X$ of a smooth flow lift on $\mathcal{E}$, its **graph domain** is defined as
 
 $$
 \mathcal{D}_{sG} := \bigl\{u \in H^{sG}(M; \mathcal{E}) : \mathbf{P} u \in H^{sG}(M; \mathcal{E})\bigr\}, \qquad \|u\|_{\mathcal{D}_{sG}} := \|u\|_{H^{sG}} + \|\mathbf{P} u\|_{H^{sG}}.
@@ -22,7 +22,7 @@ $$
 
 ## Expansion
 
-This definition relies on variable-order pseudodifferential calculus not yet in the base graph:
+A complete expansion of this definition should supply:
 
 - **Variable-order symbol classes $S^{m(x,\xi)}_{1-\delta,\delta}(M)$:** define variable-order symbols and quantizations $\Psi^{m(x,\xi)}_{1-\delta,\delta}(M; \mathcal{E})$ ($0 < \delta < \frac{1}{2}$) and establish composition, formal adjoints, and $L^2$-boundedness of order-$0$ operators.
 - **Elliptic parametrices and invertible weights:** prove existence of a variable-order elliptic parametrix for $A_G$, index-$0$ homotopy invariance along $t m$, and invertibility after finite-rank smoothing perturbation, yielding norm equivalence independent of the choice of $A_G$.

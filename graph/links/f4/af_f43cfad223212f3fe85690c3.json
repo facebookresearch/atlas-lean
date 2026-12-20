@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/eval-cost-polynomial-some-eq-of-block-af.md"}], "id": "af_f43cfad223212f3fe85690c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.eval_costPolynomial_some_eq_of_blockAffine"}}]}

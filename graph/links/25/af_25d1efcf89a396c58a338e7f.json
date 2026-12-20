@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/umlaufsatz-base-cases/um-base-square-left-count.md"}], "id": "af_25d1efcf89a396c58a338e7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.umBase_square_leftCount"}}]}

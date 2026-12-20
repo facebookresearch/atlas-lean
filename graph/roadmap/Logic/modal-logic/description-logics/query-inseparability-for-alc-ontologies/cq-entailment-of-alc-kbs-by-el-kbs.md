@@ -4,7 +4,7 @@ There is no algorithm that [decides](../../../../TheoryOfComputation/computabili
 
 ## Remarks
 
-The source states: "Theorem 20. The problem whether an $\mathcal{EL}$ KB $\Sigma$-CQ entails an $\mathcal{ALC}$ KB is undecidable." (p. 14). Its proof is "by reduction of the undecidable *rectangle tiling problem*" (p. 10).
+Theorem 20 of the source (p. 14): whether an $\mathcal{EL}$ KB $\Sigma$-CQ entails an $\mathcal{ALC}$ KB cannot be decided. The proof reduces from the rectangle tiling problem, which is undecidable (p. 10).
 
 ## Depends on
 
@@ -17,7 +17,7 @@ The source states: "Theorem 20. The problem whether an $\mathcal{EL}$ KB $\Sigma
 ## Proof depends on
 
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

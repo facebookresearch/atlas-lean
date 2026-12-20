@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/log-neg-binomial-real-inv.md"}], "id": "af_899cf9daf898b08e8aca2be6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.log_negBinomialReal_inv"}}]}

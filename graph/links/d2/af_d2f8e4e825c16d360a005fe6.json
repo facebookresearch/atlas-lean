@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/formal-models-and-semistable-skeletons/padic-formal-schemes/base.md"}], "id": "af_d2f8e4e825c16d360a005fe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PadicFormalSchemes.FormalScheme.Hom.base"}}]}

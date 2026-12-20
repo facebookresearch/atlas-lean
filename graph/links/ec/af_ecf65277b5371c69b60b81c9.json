@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/few-reticulation-network-counts/reticulation-count.md"}], "id": "af_ecf65277b5371c69b60b81c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FewReticulationNetworkCounts.reticulationCount"}}]}

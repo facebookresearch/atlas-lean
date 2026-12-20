@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-05/cons-edges-same.md"}], "id": "af_bffea7178f87594add546754", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.consEdges_same"}}]}

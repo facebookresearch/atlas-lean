@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/structural-ramsey/arithmetic-progressions-in-cr-sets/is-crset-iff-fintype.md"}], "id": "af_b23f7a50f238f0f965f316c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isCRSet_iff_fintype"}}]}

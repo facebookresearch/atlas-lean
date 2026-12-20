@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-deontic-logic/neg-box-bot-kd.md"}], "id": "af_835ff3a587d208a031e0765b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.neg_box_bot_KD"}}]}

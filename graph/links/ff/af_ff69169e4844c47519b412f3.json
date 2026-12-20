@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/exists-suffix-of-cons-sublist.md"}], "id": "af_ff69169e4844c47519b412f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.exists_suffix_of_cons_sublist"}}]}

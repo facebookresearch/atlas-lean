@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/composition-of-binary-quadratic-forms/exists-gcd-eq-one-value.md"}], "id": "af_822f705db93e467294b6eed1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.exists_gcd_eq_one_value"}}]}

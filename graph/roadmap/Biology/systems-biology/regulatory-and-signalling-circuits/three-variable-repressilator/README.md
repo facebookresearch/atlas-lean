@@ -57,5 +57,6 @@
 ## Periodic orbits from the Hopf theorem
 
 - [Statement of the local Hopf bifurcation theorem on ℝᴺ](hopf-bifurcation-theorem.md)
+- [The local Hopf bifurcation theorem holds on `ℝ³`](hopf-bifurcation-theorem-three.md)
 - [Parameters and states with positive concentrations](pos-orthant.md)
 - [Periodic orbits near a Hopf point, assuming the Hopf theorem](exists-periodic-orbit.md)

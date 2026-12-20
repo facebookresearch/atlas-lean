@@ -9,7 +9,7 @@ Fix $i$. If fewer than $2^n$ communications were possible for $i$, some communic
 ## Depends on
 
 - [Private information retrieval schemes](pir-schemes.md)
-- [Communication cost of a protocol](../../../../TheoryOfComputation/communication-complexity/deterministic-communication-protocols/depth.md)
+- [Communication cost of a protocol](../../../../TheoryOfComputation/communication-complexity/rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/depth.md)
 
 ## Proof depends on
 

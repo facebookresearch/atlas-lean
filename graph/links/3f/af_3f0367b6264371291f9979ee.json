@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/total-degree-aeval-x-add-c.md"}], "id": "af_3f0367b6264371291f9979ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.totalDegree_aeval_X_add_C"}}]}
