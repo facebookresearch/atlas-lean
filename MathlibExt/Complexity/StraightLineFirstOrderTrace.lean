@@ -61,8 +61,6 @@ def liftStep {R : Type*} [Semiring R] (v : Nat → R × R) (g : Gate) : Nat → 
 Take any instruction list over a commutative semiring. Initialize each polynomial register
 with its input value plus its input direction times an indeterminate. After that list,
 every lifted register agrees with the first two coefficients of the exact polynomial run.
-Charging as specified, the scalar-operation total is twice the number of original gates
-plus twice the number of multiplication gates. This bound covers one direction only.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §14.1, arithmetic circuit model, p. 256,
@@ -71,10 +69,8 @@ cited draft does not state this coefficient identity. This coefficient proof doe
 simultaneous computation of all partials. -/
 theorem trace {R : Type*} [CommSemiring R] (x dx : Nat → R) (gs : List Gate) :
     let p := fun i => C (x i)+C (dx i)*X
-    (∀ i, (gs.foldl liftStep (fun j => (x j,dx j))) i =
-      (((gs.foldl step p) i).coeff 0,((gs.foldl step p) i).coeff 1)) ∧
-    (gs.map (fun g => if g.product then 4 else 2 )).sum=
-      2*gs.length+2*(gs.filter (·.product)).length := by
+    ∀ i, (gs.foldl liftStep (fun j => (x j,dx j))) i =
+      (((gs.foldl step p) i).coeff 0,((gs.foldl step p) i).coeff 1) := by
   intro p
   let coeffs := fun (v : Nat → R[X]) (i : Nat) => ((v i).coeff 0,(v i).coeff 1)
   have sim (u : List Gate) (v : Nat → R[X]) :
@@ -88,10 +84,6 @@ theorem trace {R : Type*} [CommSemiring R] (x dx : Nat → R) (gs : List Gate) :
         · simp [coeffs,liftStep,step,Function.update_of_ne eq]
       simpa only [List.foldl_cons,same] using ih (step v g)
   have base : (fun i => (x i,dx i))=coeffs p := by funext i; simp [coeffs,p]
-  constructor
-  · intro i; rw [base,sim]
-  · induction gs with
-    | nil => rfl
-    | cons g gs ih => cases h : g.product <;> simp [h,Nat.mul_add] <;> omega
+  intro i; rw [base,sim]
 
 end FirstOrderTrace
