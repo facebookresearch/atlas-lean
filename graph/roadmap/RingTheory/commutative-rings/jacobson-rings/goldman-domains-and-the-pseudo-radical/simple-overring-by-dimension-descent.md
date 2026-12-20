@@ -25,11 +25,11 @@ where the simple overring $D[t]$ is the smallest subring of $K$ containing $D$ a
 
 - [The pseudo-radical stays zero in the Jacobson radical construction](zero-pseudo-radical-after-inversion.md), for the pseudo-radical at the next step.
 - [The dimension drops on inverting a Jacobson radical element in Gilmer’s construction](dimension-drop-after-inversion.md), for strict descent in finite Krull dimension.
-- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the subring obtained by adjoining an inverse.
-- [Inverting a nonzero element preserves the domain property](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/domain-after-inverting-a-nonzero-element.md), for the domain hypothesis at each step.
-- [The total ring of fractions after localization at non-zero-divisors](../../../ideals-and-constructions/localization-of-ideals-and-submodules/total-ring-of-fractions-after-localization.md), for using the same fraction field throughout.
+- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the subring obtained by adjoining an inverse.
+- [Inverting a nonzero element preserves the domain property](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/domain-after-inverting-a-nonzero-element.md), for the domain hypothesis at each step.
+- [The total ring of fractions after localization at non-zero-divisors](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/total-ring-of-fractions-after-localization.md), for using the same fraction field throughout.
 - [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), for choosing each new denominator in $D$ when the current Jacobson radical is nonzero.
-- [Successive principal localizations invert the product](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/successive-principal-localizations.md), for keeping a single denominator from $D$.
+- [Successive principal localizations invert the product](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/successive-principal-localizations.md), for keeping a single denominator from $D$.
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md), for the existence of a nonzero prime when the pseudo-radical vanishes.
 - [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md), for the zero prime in a domain.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for the lower bound from a strict chain of two primes.
