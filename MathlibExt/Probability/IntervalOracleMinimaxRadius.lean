@@ -27,9 +27,10 @@ namespace MathlibExt.Probability.IntervalOracleMinimaxRadius
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Uninspected width.** Coordinates may vary independently throughout their respective
-intervals $[0,w_i]$. Removing the inspected coordinates leaves this much possible spread
-in the sum. For nonzero lower endpoints subtract their known contributions first.
+/-- **Uninspected width.** For real weights `w` and a set `S` of coordinates, `width w S` is the
+sum of `w i` over the coordinates `i` outside `S`. When every `w i` is nonnegative and each
+coordinate `i` ranges over $[0,w_i]$, this is the possible spread of the sum once the coordinates
+in `S` are known.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Proposition 2.25, pp. 24–25. Vadhan asks about an unknown
@@ -50,13 +51,12 @@ independent of a particular tree encoding. -/
 def certified (k : ℕ) (alg : (I → ℝ) → ℝ) := ∀ x, ∃ S : Finset I,S.card ≤ k ∧
   ∀ y, (∀ i ∈ S,y i=x i) → alg y=alg x
 
-/-- **Sharp deterministic inspection radius.** For nonnegative widths over finitely
-many coordinates, fix a budget and a legal query set minimizing the remaining total width.
-Every certified adaptive estimator suffers error at least half this remaining width on
-some legal input. Conversely inspecting this one fixed set and filling unobserved coordinates
-at their midpoints has error at most that radius on all inputs. An optimal set exists by
-finiteness and is obtained by querying largest widths. Randomized average error and prior
-information linking different coordinates are not part of this claim.
+/-- **Sharp deterministic inspection radius.** Let finitely many widths `w i` be nonnegative,
+let `k` be a budget, and let `best` be a set of at most `k` coordinates with
+`width w best ≤ width w S` for every set `S` of at most `k` coordinates. Call an input `x` legal
+when $0 \le x_i \le w_i$ for every `i`. Then every estimator `alg` with `certified k alg` has
+error $|\mathrm{alg}(x)-\sum_i x_i|$ at least `width w best / 2` on some legal input, and some
+estimator with `certified k alg` has error at most `width w best / 2` on every legal input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Proposition 2.25, pp. 24–25. Proposition 2.25 uses an
