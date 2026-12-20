@@ -27,6 +27,17 @@ Thus **every maximizing sequence of images** converges to $R_0$ in trace norm, w
 - [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating the layer-cake expansions $R_0=\sum_ma_mP_m$ and $URU^*=\sum_ma_mQ_m$, with $P_m$ the projection onto $\operatorname{span}\{e_1,\ldots,e_m\}$ and $Q_m$ the projection onto the span of the images of the first $m$ eigenvectors of $R$, both converging in trace norm.
+- A page stating that two orthogonal projections $P,Q$ of rank $m$ satisfy $\|Q-P\|_1\le2\sqrt{m(m-\operatorname{tr}(PQ))}$.
+- A page stating the prefix-loss bound $\sum_{i\le m}r_i-\sum_{j\le m}\langle e_j,Se_j\rangle\ge a_m\bigl(m-\operatorname{tr}(P_mQ_m)\bigr)$.
+- A page stating the deficit identity $D=\sum_mb_m\bigl(\sum_{i\le m}r_i-\sum_{j\le m}\langle e_j,Se_j\rangle\bigr)$.
+- A page stating that $R_0$ lies in the trace-norm closure of the unitary orbit of $R$, using [an infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md).
+- A page stating that $URU^*=R_0$ exactly when $U$ maps each positive eigenspace of $R$ onto the matching eigenspace of $R_0$ and $\ker R$ onto $\ker R_0$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=179), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.3, Lemma 6.15, printed pp. 167–168, for the setting: trace-class operators and their trace.
