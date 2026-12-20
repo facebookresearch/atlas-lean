@@ -21,7 +21,7 @@ A constant-factor estimator run in parallel selects a subsampling level at which
 
 - [Constant-factor estimation of the number of distinct elements](../../streaming-and-memory-hierarchy-models/constant-factor-estimation-of-the-number-of.md)
 - [Universal hash family](../../../../data-structures/hashing/universal-hashing/is-universal.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/computational-complexity/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 - [Chebyshev's inequality](../../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources

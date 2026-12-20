@@ -24,3 +24,8 @@
 - [Counting Dichotomies and Holographic Methods](counting-dichotomies-and-holographic-methods/README.md)
 - [Permanents of subdivided cycle covers](cycle-cover-subdivision/README.md)
 - [Counting surviving vertex masks for reliability](vertex-reliability/README.md)
+
+For an example of counting votes in randomized computation, see
+[Majority vote over framed coin strings](../../randomized-and-quantum-complexity/majority-verifier.md),
+[The majority verifier runs in polynomial time](../../randomized-and-quantum-complexity/is-poly-time-majority-verifier.md),
+and [Adleman's theorem: BPP is contained in P/poly](../../randomized-and-quantum-complexity/adleman.md).

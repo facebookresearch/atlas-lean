@@ -20,7 +20,7 @@ Reduce each $x_i$ to an instance $C_i$ of $\mathrm{AI}_\delta$. For permutations
 ## Proof depends on
 
 - [Kaslasi et al.: Approximate Injectivity is NISZK-complete](approximate-injectivity-niszk-complete.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../computational-complexity/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

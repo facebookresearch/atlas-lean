@@ -24,7 +24,7 @@ Prove that the canonical code round trips including empty clauses, unused variab
 
 ## Related topics
 
-- [ETH and SETH](../../fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md). The displayed bound is subexponential in the variable count in the specified model with a polynomial input-length factor. Comparison with other statements of ETH requires a model and encoding bridge.
+- [ETH and SETH](../../../fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md). The displayed bound is subexponential in the variable count in the specified model with a polynomial input-length factor. Comparison with other statements of ETH requires a model and encoding bridge.
 
 ## Sources
 

@@ -13,11 +13,11 @@ The proof removes one $\exists$ or $\forall$ quantifier at a time, replacing it 
 
 ## Depends on
 
-- [The polynomial hierarchy](../complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/ph.md)
 
 ## Proof depends on
 
-- [Valiant-Vazirani: SAT reduces to UniqueSAT](../randomized-and-quantum-complexity/valiant-vazirani-theorem/valiant-vazirani.md)
+- [Valiant-Vazirani: SAT reduces to UniqueSAT](../../randomized-and-quantum-complexity/valiant-vazirani-theorem/valiant-vazirani.md)
 
 ## Sources
 
