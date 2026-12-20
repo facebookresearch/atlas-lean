@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-lattice-definitions/is-unimodular-at-iff.md"}], "id": "af_3dd6c9ce0f3538a282346b4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermitianLattice.isUnimodularAt_iff"}}]}

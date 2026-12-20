@@ -10,7 +10,7 @@ For an everywhere-defined linear map $S:E\to F$, continuity is equivalent to eac
 
 ## Remarks
 
-The source's claims beyond the statement above. For Banach spaces, Paulin, Porism 6.27, p. 198: [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md). Paulin's proof of Theorem 6.29 (p. 198) recalls, from E.77, fourth part (stated p. 277, solution p. 293), that every continuous map into a Hausdorff space has a closed graph.
+The source's claims beyond the statement above. For Banach spaces, Paulin, Porism 6.27, p. 198: [Bounded inverse theorem](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md). Paulin's proof of Theorem 6.29 (p. 198) recalls, from E.77, fourth part (stated p. 277, solution p. 293), that every continuous map into a Hausdorff space has a closed graph.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/cone-to-double.md"}], "id": "af_e0d4917ec186b24cfc47c5eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.coneToDouble"}}]}

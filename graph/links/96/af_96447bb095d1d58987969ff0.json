@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/specht-representation.md"}], "id": "af_96447bb095d1d58987969ff0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SignedSpechtSweep.spechtRepresentation"}}]}

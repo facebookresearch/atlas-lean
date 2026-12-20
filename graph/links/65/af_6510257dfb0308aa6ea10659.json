@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optional-stopping-theorem/integral-stopped-value-at-top-mono-of-un.md"}], "id": "af_6510257dfb0308aa6ea10659", "object": [{"location": {"declaration": "MeasureTheory.Submartingale.integral_stoppedValueAtTop_mono_of_uniformIntegrable"}}]}

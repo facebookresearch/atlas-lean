@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/recession.md"}], "id": "af_3eb53d3f365222c9354e1b55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.HalfPlaneShape.recession"}}]}

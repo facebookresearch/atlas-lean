@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/flip-coord-apply-self.md"}], "id": "af_0da8b61c093c4f3d378b6162", "object": [{"location": {"declaration": "BooleanCube.flipCoord_apply_self"}}]}

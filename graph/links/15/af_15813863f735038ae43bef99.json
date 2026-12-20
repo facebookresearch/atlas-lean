@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/cost-threshold-set-le.md"}], "id": "af_15813863f735038ae43bef99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.SetCoverDeterministicRounding.cost_thresholdSet_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/euler-pressure.md"}], "id": "af_e92042a4f2503b252f715358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.eulerPressure"}}]}

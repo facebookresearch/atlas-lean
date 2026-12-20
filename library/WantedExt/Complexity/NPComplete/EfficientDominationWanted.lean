@@ -35,24 +35,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining statement is membership in `Cslib.Complexity.NP`. The reduction from SAT is
+`satDec_polyManyOneRed_efficientDomination` in
+`CSLibExt.Complexity.NPComplete.EfficientDominationHardness`.
 -/
 
 /-- **EFFICIENT DOMINATION (PERFECT CODE) belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted efficientDomination_mem_NP :
     efficientDominationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EFFICIENT DOMINATION (PERFECT CODE).** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), EFFICIENT DOMINATION; D. G. Corneil and Y. Perl, "Clustering and
-domination in perfect graphs" (1984) and the perfect-code literature. -/
-public theorem_wanted satDec_polyManyOneRed_efficientDomination :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec efficientDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.EfficientDomination

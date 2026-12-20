@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-yoneda-cochain-pairing/linear-yoneda-cochain-graded-pairing-coe.md"}], "id": "af_d71b8a8ad843507bede3e50e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearYonedaCochainGradedPairing_coefficient_naturality"}}]}

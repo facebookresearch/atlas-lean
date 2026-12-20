@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/min-max-multicenter/min-max-multicenter-dec.md"}], "id": "af_0ff52c6e6d811e1c0ddbf04f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenter.minMaxMulticenterDec"}}]}

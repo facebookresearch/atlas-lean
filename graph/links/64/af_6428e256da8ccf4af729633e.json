@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology/reduced-sphere-fundamental-class-hom-nat.md"}], "id": "af_6428e256da8ccf4af729633e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.reducedSphereFundamentalClassHom_naturality_coefficient"}}]}

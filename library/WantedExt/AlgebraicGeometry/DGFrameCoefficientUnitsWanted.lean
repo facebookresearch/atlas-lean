@@ -54,12 +54,6 @@ def_wanted native_moduli_simplex_module (k : Type u) [CommRing k]
     (A : SAlg k) (n : SimplexCategory) (e : ((moduliFunctor F P).obj A).obj (op n)) :
   SimplexModulePoint F P A n e
 
-/-- The actual source endpoint and degeneracy maps induce their fixed tensor-generator envelope maps. -/
-def_wanted native_frame_envelope_retraction (k : Type u) [CommRing k]
-    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (A : SAlg k) :
-  FrameEnvelopeRetraction F (N := N) A
-
 variable {k : Type u} [CommRing k] {T : DGCat k} (F : DGFrame k (oppositeCategory T))
   {N : ShuffleAlgebraFunctor k} (A : SAlg k)
   (B : FrameEnvelopeRetraction F (N := N) A)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/is-alignment-append.md"}], "id": "af_8fd7c64b78f937584c666455", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_append"}}]}

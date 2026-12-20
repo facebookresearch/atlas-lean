@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/rounding-error-analysis/softmax-and-log-sum-exp/rounding-error-of-the-shifted-softmax.md"}], "id": "af_18570ba3e47953ae70c742b0", "object": [{"location": {"declaration": "Cslib.MachineLearning.softmax_shifted_rounding_error"}}]}

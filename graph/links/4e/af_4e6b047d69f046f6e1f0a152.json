@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/fib-step-gf-triple-identity.md"}], "id": "af_4e6b047d69f046f6e1f0a152", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.fibStepGF_triple_identity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/hom/to-hom.md"}], "id": "af_ca1adbfb03f64d9807a05d52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GroupExtension.Equiv.toHom"}}]}

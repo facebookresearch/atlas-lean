@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/sequence-and-structure-models/ladder.md"}], "id": "af_5690a89266c2c901e5a2f97e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HMMSegmentDuration.ladder"}}]}

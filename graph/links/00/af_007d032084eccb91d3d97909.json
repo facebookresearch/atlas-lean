@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/card-cyclic-rel-eq-trace-pow.md"}], "id": "af_007d032084eccb91d3d97909", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.card_cyclic_rel_eq_trace_pow"}}]}

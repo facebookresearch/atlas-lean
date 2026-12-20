@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/quasi-isometries/dist-le.md"}], "id": "af_b444b4a5d6b7c2e736c3b3df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsQuasiIsometricEmbedding.dist_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/pumping-lemma-for-context-free-languages/length-le-of-yields-h.md"}], "id": "af_37da57b047f532f09627855b", "object": [{"location": {"declaration": "Cslib.Language.List.length_le_of_yieldsH"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/has-edge-empty.md"}], "id": "af_9f8b996d5a99559236c6c861", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.hasEdge_empty"}}]}

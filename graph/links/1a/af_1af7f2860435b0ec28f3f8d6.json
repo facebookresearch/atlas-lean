@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/walk-step.md"}], "id": "af_1af7f2860435b0ec28f3f8d6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.Filter3.walk_step"}}]}

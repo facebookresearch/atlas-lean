@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/eq-cantilever-root-of-mem-ioo.md"}], "id": "af_bd5d666d2030cc45eeb9a042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.eq_cantileverRoot_of_mem_Ioo"}}]}

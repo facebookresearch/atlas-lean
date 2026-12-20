@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/enumerators/exists-enumerator.md"}], "id": "af_72e92ee6a791757761fa9c4b", "object": [{"location": {"declaration": "Cslib.Decidability.TM2Recognizable.exists_enumerator"}}]}

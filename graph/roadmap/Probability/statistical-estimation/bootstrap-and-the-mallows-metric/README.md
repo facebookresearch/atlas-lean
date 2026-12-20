@@ -36,4 +36,4 @@ Efron's bootstrap estimates the sampling distribution of a statistic by recomput
 - [Wasserstein distances](../../../MeasureTheory/optimal-transport/wasserstein-distances/README.md): the definition of $W_p$, the triangle inequality and the characterisation of convergence in $W_p$ used in the bootstrap limit theorems.
 - [Glivenko–Cantelli theorem](../../nonparametric-survival/glivenko-cantelli-theorem/README.md): uniform convergence of the empirical distribution function, the classical form of the consistency of the empirical law.
 - [Lindeberg–Feller central limit theorem](../../central-limit-theorems/lindeberg-feller-central-limit-theorem/README.md): the limit law that the bootstrap reproduces.
-- [Permutation tests](../../hypothesis-testing/permutation-tests/README.md): exact resampling inference under exchangeability, in contrast with the asymptotic validity of the bootstrap.
+- [Permutation tests](../../hypothesis-testing/rank-and-permutation-tests/permutation-tests/README.md): exact resampling inference under exchangeability, in contrast with the asymptotic validity of the bootstrap.
