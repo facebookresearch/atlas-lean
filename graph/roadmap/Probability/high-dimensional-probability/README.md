@@ -21,3 +21,4 @@ Probability in high dimension and on geometric objects: log-concave and uniform 
 - [Gaussian partitions](gaussian-partitions/README.md)
 - [Noiseless Gaussian regression](noiseless-gaussian-regression/README.md)
 - [Symmetric Half Space](to-real-measure-inner-add-le-zero-eq-hal.md)
+- [Fernique's exponential integrability theorem](fernique-s-exponential-integrability-theorem/README.md)
