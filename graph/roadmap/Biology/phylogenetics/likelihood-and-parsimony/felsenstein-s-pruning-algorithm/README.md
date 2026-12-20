@@ -26,7 +26,8 @@
 
 - [Likelihood of independent sites is the product of site likelihoods](sum-prod-site-weight-eq-prod-likelihood.md)
 
-- [Site likelihoods under discrete rate heterogeneity](discrete-rate-heterogeneity-mixtures-of-site-lik.md)
+- [Site likelihood under a discrete mixture of rates](discrete-rate-column-likelihood.md)
+- [Alignment likelihood with independent rate categories at the sites](independent-rate-categories.md)
 
 - [Certified likelihood comparison for a three-taxon Jukes–Cantor example](certified-likelihood-comparison-for-a-3-taxon-ju.md)
 
