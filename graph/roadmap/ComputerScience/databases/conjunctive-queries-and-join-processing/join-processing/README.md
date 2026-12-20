@@ -14,7 +14,7 @@
 - [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
 - [Matching databases](matching-databases.md)
 - [MPC(eps) model](mpc-model.md)
-- [Physical join operators refine the logical join](physical-join-operators-refine-the-logical-join.md)
+- [Physical join operators](physical-join-operators/README.md)
 - [Output-polynomial evaluation of acyclic conjunctive queries](output-polynomial-evaluation-of-acyclic-conjunctive-queries.md)
 - [Conjunctive query answers as a projection of a join](conjunctive-query-answers-as-a-projected-join.md)
 - [Projected CQ prefix enumeration and correctness](projected-cq-prefix-enumeration-and-correctness.md)
