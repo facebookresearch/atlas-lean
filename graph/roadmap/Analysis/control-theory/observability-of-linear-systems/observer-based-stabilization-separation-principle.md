@@ -21,8 +21,8 @@ No reachability, observability or pole placement is assumed here: the gains are 
 ## Proof depends on
 
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md): the error $e = z - x$ obeys the observer error equation
-- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): stability of the Hurwitz closed loop
-- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): stability of the convergent closed loop
+- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): stability of the Hurwitz closed loop
+- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): stability of the convergent closed loop
 
 ## Sources
 

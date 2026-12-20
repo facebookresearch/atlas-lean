@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/complex-measure-small-sets/absolutely-continuous-iff-variation-ac.md"}], "id": "af_171f84ea36081d14f3f1fdd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.VectorMeasure.absolutelyContinuous_iff_variation_ac"}}]}

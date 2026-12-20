@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/tlwe-law.md"}], "id": "af_5ebfd2fe0060ada2a562093c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.tlweLaw"}}]}

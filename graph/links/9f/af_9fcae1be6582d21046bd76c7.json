@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/head-to-list-blank-2.md"}], "id": "af_9fcae1be6582d21046bd76c7", "object": [{"location": {"declaration": "Cslib.Turing.StackTape.head_toListBlank"}}]}

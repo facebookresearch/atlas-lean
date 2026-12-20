@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-finset-bi-union-eq-compl.md"}], "id": "af_7eae0bcf7dd3dde81e92c9d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.Rationals.exists_finset_biUnion_eq_compl"}}]}

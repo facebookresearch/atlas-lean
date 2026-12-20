@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/measurable-set-success-event.md"}], "id": "af_a231f3b17aae5a82fe1f5a66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteKernelLearner.measurableSet_successEvent"}}]}

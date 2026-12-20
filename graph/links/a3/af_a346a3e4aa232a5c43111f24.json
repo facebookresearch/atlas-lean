@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nearest-mean-equilibria/is-nash-iff-consensus.md"}], "id": "af_a346a3e4aa232a5c43111f24", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NearestMean.isNash_iff_consensus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/safety-of-sorting-routines-and-merge-memory/binarysort-safety/binarysort-traced.md"}], "id": "af_4b7d09a1f4827a30f25bc6d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.binarysortTraced?"}}]}

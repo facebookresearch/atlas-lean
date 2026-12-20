@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/satisfies-at-zero.md"}], "id": "af_472212eab2e8c19c5c9fd1eb", "object": [{"location": {"declaration": "Cslib.LTL.Word.satisfiesAt_zero"}}]}

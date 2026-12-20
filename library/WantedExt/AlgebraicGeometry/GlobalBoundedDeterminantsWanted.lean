@@ -46,10 +46,6 @@ public def_wanted scalarComparison {R S : CommRingCat.{0}} (g : R ⟶ S)
     (C : MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants.Complex R)
     (D : ScalarPresentation g C) (T : TermSources g C D) : ScalarComparison g C D T
 
-/-- Normalize native scalar tensor, unit and finite-projective dual comparisons. -/
-public def_wanted scalarTensorSources {R S : CommRingCat.{0}} (g : R ⟶ S) :
-    ScalarTensorSources g
-
 /-- Transport determinant modules on actual arbitrary-amplitude derived isomorphisms. -/
 public def_wanted boundedTransport (R : Type) [CommRing R] : TransportSystem R
 

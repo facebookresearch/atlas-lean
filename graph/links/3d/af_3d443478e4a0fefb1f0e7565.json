@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/loop-energy-eq-hairpin.md"}], "id": "af_3d443478e4a0fefb1f0e7565", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Zuker.loopEnergy_eq_hairpin"}}]}

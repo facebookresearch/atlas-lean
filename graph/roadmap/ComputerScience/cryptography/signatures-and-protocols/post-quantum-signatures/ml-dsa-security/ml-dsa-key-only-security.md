@@ -17,7 +17,7 @@ Replace $\mathbf{t} = \mathbf{A}\mathbf{s}_1 + \mathbf{s}_2$ by a uniform vector
 - [The ML-DSA signature scheme](../ml-dsa-signatures/ml-dsa-scheme.md)
 - [Decision Module-LWE](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/decision-module-lwe.md)
 - [The SelfTargetMSIS problem](../../../hash-functions/lattice-based-hashing/self-target-module-sis.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
 
 ## Proof depends on
 

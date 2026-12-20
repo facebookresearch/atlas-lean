@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/signed-rayleigh-sup-eq-s-sup.md"}], "id": "af_efcbcbd86182fab58b3de224", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AbsoluteSpectralGap.signedRayleighSup_eq_sSup"}}]}

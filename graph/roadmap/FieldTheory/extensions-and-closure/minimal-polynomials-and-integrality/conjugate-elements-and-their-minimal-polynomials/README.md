@@ -10,7 +10,7 @@ No integrality assumption is part of this definition. In particular the comparis
 
 The relation compares minimal polynomials over a specified base field. Under the stated normality and separability hypotheses it can also be read from roots or from automorphism orbits.
 
-Related reading: [Separable extension](../../separable-extension.md).
+Related reading: [Separable extension](../../separable-and-purely-inseparable-extensions/separable-extension.md).
 
 ## Statements
 

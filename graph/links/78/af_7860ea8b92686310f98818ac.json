@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quicksort/quick-sort-expected-time-uniform-permuta.md"}], "id": "af_7860ea8b92686310f98818ac", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickSort_expectedTime_uniformPermutation"}}]}

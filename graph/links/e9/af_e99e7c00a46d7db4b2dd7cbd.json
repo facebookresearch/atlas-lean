@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/outer-matrix-circuit-correct.md"}], "id": "af_e99e7c00a46d7db4b2dd7cbd", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.outerMatrixCircuit_correct"}}]}

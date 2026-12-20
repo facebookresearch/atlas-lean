@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/groups-and-monoids/additive-universal-property-of-grothendieck-grou/lift-add-monoid-of.md"}], "id": "af_ef95a49e51ac200ab0e995e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.GrothendieckAddGroup.lift_addMonoidOf"}}]}
