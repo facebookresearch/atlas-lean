@@ -21,7 +21,7 @@ A list replicable learner with list size $L$ outputs one of $L$ hypotheses with 
 
 ## Proof depends on
 
-- [Global stability of a learning rule on realizable distributions](global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](globally-stable-learning-rule.md)
 - [List replicability of a learning rule](list-replicable-learning-rule.md)
 
 ## Sources
