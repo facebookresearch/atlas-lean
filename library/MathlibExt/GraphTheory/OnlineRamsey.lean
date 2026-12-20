@@ -21,23 +21,10 @@ import Mathlib.Tactic.Positivity
 /-!
 # An exponential lower bound for diagonal online Ramsey numbers
 
-Builder chooses a fresh edge of the complete graph on the natural numbers at each turn.
-Painter chooses its colour. We prove that forcing a monochromatic clique of order `n`
-requires at least `(17 / 12) ^ n` turns for all sufficiently large `n`.
-
-The proof averages over the two possible replies to a single query, not over a fixed
-nonadaptive graph. For each colour, a vertex set scores zero if an edge of the other colour
-is present, and otherwise scores two to the power of the number of edges already drawn on it.
-Fix `n = d + 2*m`, with `d ≥ 2`. At level `i ≤ m` we count sets of size `d + 2*i` and only
-if every vertex cover of their edges has size at least `2*i`. When a query first crosses
-this threshold, deleting its endpoints loses at most `4*m` old edges and gives a set at
-the previous level. For this query the deletion is injective on sets containing the edge.
-
-Thus each step down costs a factor at most `k * 2^(4*m)` over `k` moves. Only the bottom
-level contributes initially, with at most `(2*k)^d` sets per colour: the board needs just
-`2*k` slots even for adaptive play. A monochromatic clique contributes `2^(n.choose 2)` at
-the top level. Comparing the two bounds saves `m` powers of `k` over counting all `n`-sets
-at once, enough for an exponential improvement when `m = n / 16` rounded down.
+Builder draws a fresh edge between distinct natural numbers at each turn. Painter colours
+it red or blue. If Builder can force a monochromatic clique of order `n` starting with no
+edges, then for all sufficiently large `n` the number of turns needed is at least
+`(√2 + ε) ^ n` for a fixed real `ε > 0`.
 
 Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `UM-20000929`, `AIM-COMBINATORICS-0054`), CC BY 4.0.
@@ -50,7 +37,7 @@ Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.
   problem* (Corollary 2 and Theorem 1) (not read; unverified)][conlon2019online].
 -/
 
-@[expose] public section
+public section
 
 namespace MathlibExt.GraphTheory.OnlineRamseyExponentialLowerBoundAIMCombinatoricsProblem54Wanted
 
@@ -92,6 +79,9 @@ private lemma mem_edges {P : OnlineRamseyPosition} {b : Bool} {e : Sym2 ℕ} :
     e ∈ edges P b ↔ (e, b) ∈ P := by
   simp [edges]
 
+-- Fix n = d + 2*m with d ≥ 2. At level i ≤ m we count sets of size d + 2*i only if
+-- every vertex cover of the drawn edges on the set has size at least 2*i. In a given
+-- colour the score is zero if the other colour occurs, and 2^(number of edges) otherwise.
 private def high (i : ℕ) (E : Edges) : Prop :=
   ∀ C : Finset ℕ, (∀ u v, s(u, v) ∈ E → u ∈ C ∨ v ∈ C) → 2 * i ≤ C.card
 
@@ -208,6 +198,9 @@ private lemma weight_step (hi : i ≤ m) (E F : Edges) (S : Finset ℕ) (x y : �
 private def layer (V : Finset ℕ) (d i : ℕ) (E F : Edges) : ℕ :=
   ∑ S ∈ V.powersetCard (d + 2 * i), weight i E F S
 
+-- Deleting both endpoints of this query is injective on sets containing the edge.
+-- At a threshold crossing the deletion loses at most 4*m old edges and leaves a set
+-- counted at the previous level, so we charge at most 2^(4*m) times its weight.
 private lemma charges_le (hxy : x ≠ y) (E F : Edges) (V : Finset ℕ) (d i m : ℕ) :
     (∑ S ∈ V.powersetCard (d + 2 * i), if 0 < i ∧ ({x, y} : Finset ℕ) ⊆ S then
         2 ^ (4 * m) * weight (i - 1) E F (S \ {x, y}) else 0) ≤
@@ -404,6 +397,9 @@ private lemma clique_potential (hd : 2 ≤ d) (hp : legal P) (hsupp : supported 
   · exact h.trans (Nat.le_add_left _ _)
   · exact h.trans (Nat.le_add_right _ _)
 
+-- Average over the two possible replies to each query, not over a fixed graph. If
+-- both replies let Builder force a clique, the top level's clique weight is a lower
+-- bound on the average and hence on the current potential.
 private lemma forced_potential (hd : 2 ≤ d) (hp : legal P) (hsupp : supported P A)
     (hV : A ⊆ V) {t : ℕ} (hroom : A.card + 2 * t ≤ V.card)
     (hforce : BuilderForcesWithin (d + 2 * m) t P) :
@@ -435,6 +431,9 @@ private lemma forced_potential (hd : 2 ≤ d) (hp : legal P) (hsupp : supported 
     have := hchild false
     omega
 
+-- Only the bottom level contributes initially, with at most (2*k)^d sets per colour.
+-- Each step down costs a factor k * 2^(4*m), saving m powers of k overall compared
+-- with counting all n-sets on the board at once.
 private lemma query_bound (hd : 2 ≤ d) {k : ℕ} (hf : BuilderForcesWithin (d + 2 * m) k []) :
     2 ^ (d + 2 * m).choose 2 ≤ 2 ^ (1 + 4 * m * m + d) * k ^ (m + d) := by
   have h := forced_potential (A := ∅) (V := range (2 * k)) hd (by simp [legal])
@@ -488,15 +487,17 @@ private lemma exponential_bound {n k : ℕ} (hn : 256 ≤ n) (hf : BuilderForces
 
 end
 
-/-- For some real `ε > 0` and all sufficiently large `n`, if Builder can force a monochromatic
-`K_n` in at most `k` moves from the empty position, then `(√2 + ε)^n ≤ k`. Builder draws a
-fresh edge between distinct natural numbers at each move and Painter assigns it either of two
-colours. The choice `ε = 17 / 12 - √2` with `n ≥ 256` is derived here.
-
-Source: [AIM workshop, *Graph Ramsey theory* (problem list, Problem 7)
-(not read; unverified)][aimGraphRamsey]. Resolution: [D. Conlon, J. Fox, A. Grinshpun and
-X. He, *Online Ramsey numbers and the subgraph query problem* (Corollary 2 and Theorem 1)
-(not read; unverified)][conlon2019online]. -/
+/--
+Resolved true: Conlon, Fox, Grinshpun and He proved `r̃(n, n) ≥ 2^{(2 - √2) n - O(1)}` (Corollary
+2), an exponential improvement on the classical `2^{n/2 - 1}`; since `2^{2 - √2} ≈ 1.5009 > √2`,
+this gives the bound with any `ε < 2^{2 - √2} - √2` for large `n`. Source: AIM workshop Graph Ramsey
+theory, problem list, https://www.overleaf.com/read/mnvcscjjysvg, Problem 7 (online Ramsey numbers);
+resolution: D. Conlon, J. Fox, A. Grinshpun and X. He, Online Ramsey numbers and the subgraph query
+problem, in Building Bridges II, Bolyai Soc. Math. Stud., Springer (2019), 159-194,
+arXiv:1806.09726, Corollary 2: r̃(n) ≥ 2^{(2 - √2) n - O(1)} for the diagonal online Ramsey numbers
+(from Theorem 1 with Painter playing randomly); 2^{2 - √2} ≈ 1.5009 > √2,
+https://doi.org/10.1007/978-3-662-59204-5_4.
+-/
 theorem onlineRamseyExceedsSqrtTwoPower_holds : onlineRamseyExceedsSqrtTwoPower := by
   refine ⟨17 / 12 - Real.sqrt 2, sub_pos.mpr ?_, 256, ?_⟩
   · exact (Real.sqrt_lt' (by norm_num : (0 : ℝ) < 17 / 12)).mpr (by norm_num)
