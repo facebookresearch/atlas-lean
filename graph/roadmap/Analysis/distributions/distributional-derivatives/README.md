@@ -9,6 +9,7 @@
 - [Testing an equation in double-divergence form](testing-an-equation-in-double-divergence-form.md)
 - [Vanishing derivatives of distributions](vanishing-derivatives-of-distributions/README.md)
 - [Boundary flux of a split first-order drift](boundary-flux-of-a-split-drift.md)
+- [How the cutoff shape changes the point mass in the Newtonian Hessian](shape-dependent-contact-terms-in-the-newtonian-hessian.md)
 - [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](ae-eq-quadratic-of-integral-mul-iterated.md)
 - [Higher-order weak derivatives of Sobolev functions](higher-order-sobolev-differentiation/README.md)
 - [Densities from lower-orthant masses](densities-from-lower-orthant-masses/README.md)
