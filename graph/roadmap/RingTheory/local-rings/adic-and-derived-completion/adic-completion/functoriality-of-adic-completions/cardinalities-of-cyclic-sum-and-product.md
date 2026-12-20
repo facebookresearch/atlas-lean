@@ -13,6 +13,7 @@ is countable, whereas the direct product $\prod_{n\ge 1}\mathbb Z/p\mathbb Z$ is
 - [Prime number](../../../../../NumberTheory/primes-primality/prime-number.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [The external direct sum — definition](../../../../../Algebra/graded-structures/the-external-direct-sum/statement.md)
+- [Products of semimodules — definition](../../../../../Algebra/modules/products-of-semimodules/statement.md)
 - [Definition of countable types](../../../../../SetTheory/sets-functions-relations/countable-types/definition-of-countable-types.md)
 
 ## Proof depends on

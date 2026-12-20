@@ -21,6 +21,7 @@ that sends a sequence $(a_n)_{n\ge 1}$ to the family whose term at $m$ is the cl
 ## Depends on
 
 - [The completion of a sum of cyclic groups for the induced filtration](induced-completion-of-cyclic-summands.md)
+- [Products of semimodules — definition](../../../../../Algebra/modules/products-of-semimodules/statement.md)
 - [Semilinear equivalences — definition](../../../../../Algebra/modules/semilinear-equivalences/statement.md)
 - [Extending finite coordinate data by zero](../../../../../SetTheory/finitely-supported-functions/extending-finite-coordinate-data-by-zero/the-construction-in-detail.md)
 
