@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/detection-prob.md"}], "id": "af_b9a413fad7f899baacbe45f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.detectionProb"}}]}

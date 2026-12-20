@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/the-kock-lawvere-axiom/lift.md"}], "id": "af_c24e8eed64cd77a68889ca4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.firstOrderInfinitesimals.lift"}}]}

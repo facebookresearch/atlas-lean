@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-density-and-flag-algebras/card-ordered-triangles.md"}], "id": "af_0996c771b91698f89c1a8ddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GoodmanTriangleBound.card_orderedTriangles"}}]}

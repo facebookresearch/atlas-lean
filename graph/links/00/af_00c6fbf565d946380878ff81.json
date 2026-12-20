@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/almost-complex-structures-on-vector-spaces/to-linear-equiv.md"}], "id": "af_00c6fbf565d946380878ff81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlmostComplexStructure.toLinearEquiv"}}]}

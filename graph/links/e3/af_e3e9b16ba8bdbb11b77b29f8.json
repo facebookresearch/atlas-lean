@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/coe-bot.md"}], "id": "af_e3e9b16ba8bdbb11b77b29f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.FaceLattice.coe_bot"}}]}

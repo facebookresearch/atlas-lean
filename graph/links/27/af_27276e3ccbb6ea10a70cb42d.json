@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/directed-configuration-model/matching-law-apply.md"}], "id": "af_27276e3ccbb6ea10a70cb42d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.matchingLaw_apply"}}]}

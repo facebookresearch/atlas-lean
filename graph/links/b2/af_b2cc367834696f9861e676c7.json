@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/map-sup-eq-top-of-sup-eq-top.md"}], "id": "af_b2cc367834696f9861e676c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.map_sup_eq_top_of_sup_eq_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/allele-count-law-singleton.md"}], "id": "af_6be7dd47ec4f94574aeab7f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SoftSweepMutationSupply.alleleCountLaw_singleton"}}]}

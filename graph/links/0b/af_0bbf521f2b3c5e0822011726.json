@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/scalar-hom-injective.md"}], "id": "af_0bbf521f2b3c5e0822011726", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.scalarHom_injective"}}]}

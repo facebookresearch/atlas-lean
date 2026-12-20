@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/ordered-label-refinements/score-table.md"}], "id": "af_7a8da0e9b411c4003f44a2a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LabelSetAlignment.scoreTable"}}]}

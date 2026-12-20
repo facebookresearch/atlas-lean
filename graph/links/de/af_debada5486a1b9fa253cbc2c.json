@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/state-space-systems/dt-traj-growth.md"}], "id": "af_debada5486a1b9fa253cbc2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.dtTraj_growth"}}]}

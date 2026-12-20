@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/cramer-lower-bound-ball.md"}], "id": "af_c53344dd4b6ad067c147f407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPLowerBound.le_liminf_log_empiricalMeanMeasureVec_ball"}}]}

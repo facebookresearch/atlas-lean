@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/pre-run.md"}], "id": "af_b8a77f7dad4087a39040270e", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.pre_run"}}]}

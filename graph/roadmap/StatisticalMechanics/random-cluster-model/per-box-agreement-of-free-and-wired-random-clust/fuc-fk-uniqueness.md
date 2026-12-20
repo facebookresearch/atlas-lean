@@ -13,6 +13,6 @@ Let $d, N \in \mathbb{N}$ and suppose the [homogeneous free-energy data](fuc-hom
 - [Free $q = 2$ infinite-volume mass function on a box](fuc-free-mass.md)
 - [Wired $q = 2$ infinite-volume mass function on a box](fuc-wired-mass.md)
 - [Mass of an event under a mass function](../fkg-inequality-and-monotonicity-of-random-cluste/event-mass-prob.md)
-- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
+- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
 - [Increasing event](../../../Probability/correlation-inequalities/harris-fkg-bk/increasing-events-and-the-fkg-lattice-condition/is-increasing.md)
 - [Configuration space of a statistical-mechanics model](../../../Probability/random-fields/spin-and-bond-configuration-spaces/config-space.md)

@@ -24,14 +24,14 @@ If for each pair of distinct points the drift satisfies $\langle x-y,\nabla U(x)
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 
 - [Multidimensional Itô formula and covariation](../../../../stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Itô's formula for a function of the reflection-coupled distance](langevin-reflection-distance-ito-formula.md), for the drift bound with a $C^1$ function.
 - [Lévy's characterisation of Brownian motion](../../../../stochastic-calculus/it-s-formula/is-brownian-real-of-martingale-sq-sub.md), for the one-dimensional Brownian motion $W$.
-- [Lévy's characterization of multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md), for the Brownian motion that drives the second diffusion.
+- [Lévy's characterization of multidimensional Brownian motion](../../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md), for the Brownian motion that drives the second diffusion.
 
 ## Expansion
 

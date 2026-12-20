@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/eval-derivative-extrema-nodal-node.md"}], "id": "af_c3981e98fe208bdcbad702c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.Chebyshev.eval_derivative_extremaNodal_node"}}]}

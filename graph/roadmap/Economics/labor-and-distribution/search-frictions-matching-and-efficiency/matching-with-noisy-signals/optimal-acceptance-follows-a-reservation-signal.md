@@ -12,7 +12,7 @@ In the [marriage market with noisy signals](marriage-market-with-noisy-signals.m
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): a proof prerequisite, for item 1.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): a proof prerequisite, for item 1.
 - [An integral identity for products of integrals](an-integral-identity-for-products-of-integrals.md): a proof prerequisite, for the strict increase of $\gamma$ in $\theta$.
 
 The proof is not yet broken down into graph pages; see Expansion.

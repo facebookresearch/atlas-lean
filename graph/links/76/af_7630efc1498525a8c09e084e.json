@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/graph-clutching-models/graph-clutching-data.md"}], "id": "af_7630efc1498525a8c09e084e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GraphClutchingModels.GraphClutchingData"}}]}

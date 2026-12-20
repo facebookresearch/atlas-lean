@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/orbit-projection-deck/orbit-projection-deck-equiv-smul.md"}], "id": "af_ce27c5c50ff739f44333c2e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MulAction.orbitProjectionDeckEquiv_smul"}}]}
