@@ -18,7 +18,7 @@ Both comparisons with the positive roots are strict; the negative roots need not
 
 ## Proof depends on
 
-- [Symmetric polynomials in the roots are polynomials in the coefficients](../../polynomials/symmetric-polynomial-in-esymm.md), for Viète's coefficient identities. Kostov uses the coefficients of $X^{d-1}$ and $X$ to compare sums of root moduli and sums of their reciprocals in (4.1) (v1, p. 8).
+- [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), applied to the factors $X-r_i$ (indexed by position, so repeated roots stay repeated) at degrees $d-1$ and $1$: this gives $a_{d-1}=-\sum_i r_i$ and, since $a_0>0$ rules out a zero root, $a_1=-a_0\sum_i 1/r_i$. Kostov uses the coefficients of $X^{d-1}$ and $X$ to compare sums of root moduli and sums of their reciprocals in (4.1) (v1, p. 8).
 - Kostov's proof of Theorem 2 (v1, pp. 8–9) uses both inequalities of (4.1). In degree four it separately rules out the ordering $\gamma_1\le\beta\le\alpha\le\gamma_2$.
 
 ## Expansion
