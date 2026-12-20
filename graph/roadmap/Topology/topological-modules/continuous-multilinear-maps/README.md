@@ -1,0 +1,16 @@
+# Continuous multilinear maps
+
+Let $R$ be a semiring, let $(M_i)_{i\in I}$ be a family of $R$-modules, and let $N$ be another $R$-module, all with topologies on their underlying additive commutative monoids. A continuous multilinear map $\prod_i M_i\to N$ is linear over $R$ in each argument separately with the others fixed and is jointly continuous for the product topology. The index set need not be finite, and no compatibility of the module operations with the topologies is required to state the definition.
+
+## Idea
+
+Separate linearity is an algebraic test in one slot at a time. Joint continuity is stronger than testing continuity only along each slot: it controls simultaneous changes in the input tuple.
+
+## Statements
+
+- [Jointly continuous multilinear maps on a product (`ContinuousMultilinearMap`)](jointly-continuous-multilinear-maps-on-a-product.md)
+
+## In Mathlib
+
+- [Preservation of von Neumann bounded sets by continuous multilinear maps when scalar multiplication on the target is continuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Bounded.lean#L97 "Bornology.IsVonNBounded.image_multilinear")
+- [Uniform convergence of multilinear maps on von Neumann bounded subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Topology.lean#L64 "ContinuousMultilinearMap.instTopologicalSpace")
