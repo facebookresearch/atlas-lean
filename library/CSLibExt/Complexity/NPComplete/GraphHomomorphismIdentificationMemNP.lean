@@ -7,16 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Complexity.NPComplete.GraphHomomorphismIdentificationDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.SSVerifierSum
@@ -104,7 +104,7 @@ private def check : GraphHomomorphismIdentificationInstance → Witness → Bool
 -- Adapted from the public `GraphColoring.Verification.map_recs`, for the color pairs.
 /-- The color pairs of the records of an edge list and an equally long list `C` of color pairs
 are `C`. -/
-private theorem recs_colors {E C : List (ℕ × ℕ)} (h : E.length = C.length) :
+public theorem recs_colors {E C : List (ℕ × ℕ)} (h : E.length = C.length) :
     (recs E C).map (fun r => (r.2.2.1, r.2.2.2)) = C := by
   induction E generalizing C with
   | nil => cases C with
@@ -121,7 +121,7 @@ private theorem recs_colors {E C : List (ℕ × ℕ)} (h : E.length = C.length) 
 /-- The GRAPH COLORING check passes on a well-formed instance `(n, E, K)` with `n = 0` or `K ≠ 0`
 and the colors `(g u, g v)` of each edge `(u, v)` of `E`, when `g` gives the two endpoints of each
 edge different colors below `K`. -/
-private theorem ok_map {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K))
+public theorem ok_map {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K))
     (hnK : n = 0 ∨ K ≠ 0) (g : ℕ → ℕ)
     (hg : ∀ e ∈ E, g e.1 < K ∧ g e.2 < K ∧ g e.1 ≠ g e.2) :
     ok n K E (E.map fun e => (g e.1, g e.2)) = true := by
@@ -537,9 +537,9 @@ private theorem check_complete {i : GraphHomomorphismIdentificationInstance} (hw
 
 /-! ### The check on raw bit strings -/
 
-/-- The pairs read on `a = δ(p₁) p₂` and `b = δ(q₁) q₂` are equal up to the order of their entries,
-where `δ` frames a bit string. -/
-private def sameEdgeRaw (a b : List Bool) : Bool :=
+/-- Compare two unordered pairs of natural numbers. For each bit string, read its first frame
+and the remaining bits with `decodeNat`; this comparison does not check decodability. -/
+public def sameEdgeRaw (a b : List Bool) : Bool :=
   decide (s(decodeNat (firstFrame a), decodeNat (afterFrame a)) =
     s(decodeNat (firstFrame b), decodeNat (afterFrame b)))
 
@@ -608,7 +608,7 @@ private theorem ssCheck_ones {x : List Bool} {k : ℕ}
   simp
 
 /-- On decoded pairs, the raw comparison of pairs is the comparison of unordered pairs. -/
-private theorem sameEdgeRaw_eq {a b : List Bool} {p e : ℕ × ℕ} (ha : bitDecode a = some p)
+public theorem sameEdgeRaw_eq {a b : List Bool} {p e : ℕ × ℕ} (ha : bitDecode a = some p)
     (hb : bitDecode b = some e) : sameEdgeRaw a b = decide (s(p.1, p.2) = s(e.1, e.2)) := by
   obtain ⟨p₁, p₂⟩ := p
   obtain ⟨e₁, e₂⟩ := e
@@ -736,6 +736,18 @@ private theorem checkRaw_eq {x w : List Bool} {i : GraphHomomorphismIdentificati
 
 /-! ### The raw check is polynomial-time -/
 
+/-- Comparing the unordered pairs read from the first frame and the remaining bits of a
+bit string by `sameEdgeRaw` takes polynomial time. -/
+public theorem polySameEdgeRaw : IsPolyTime fun s => sameEdgeRaw (firstFrame s) (afterFrame s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  convert combine Bool.or
+    (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hF))
+      (polyNatEq (hF.comp hA) (hA.comp hA)))
+    (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hA))
+      (polyNatEq (hF.comp hA) (hA.comp hF))) using 2 with s
+  simp only [sameEdgeRaw, Sym2.eq_iff, Bool.decide_or, Bool.decide_and, Function.comp_apply]
+
 /-- The raw check of polynomial-time functions `X` and `W` of the input is polynomial-time. -/
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
@@ -769,13 +781,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have wd := ((((hW.comp hA).comp hA).comp hA).comp hA).comp hF
   have ws := ((((hW.comp hA).comp hA).comp hA).comp hA).comp hA
   -- The predicates read on frames.
-  have hSE : IsPolyTime fun s => sameEdgeRaw (firstFrame s) (afterFrame s) := by
-    convert combine Bool.or
-      (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hF))
-        (polyNatEq (hF.comp hA) (hA.comp hA)))
-      (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hA))
-        (polyNatEq (hF.comp hA) (hA.comp hF))) using 2 with s
-    simp only [sameEdgeRaw, Sym2.eq_iff, Bool.decide_or, Bool.decide_and, Function.comp_apply]
+  have hSE := polySameEdgeRaw
   have hEq : IsPolyTime fun s => decide (decodeNat (afterFrame s) = decodeNat (firstFrame s)) :=
     polyNatEq hA hF
   have hEnd : IsPolyTime fun s => decide (decodeNat (firstFrame (afterFrame s)) =
