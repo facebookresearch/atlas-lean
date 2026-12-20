@@ -47,8 +47,8 @@ the total before job `j`, and `tot` the total after job `j`.
   (`length_certificate_le`).
 * `verify`: the check on bit strings, composed from `Cslib.Complexity.PolynomialEncoding.FrameLoop`,
   the multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on projected
-  canonical endpoint codes (using `Cslib.Complexity.PolynomialEncoding.FrameMap.canonCloseBit`), and
-  the binary addition test
+  canonical endpoint codes (using the local closing bit `canonCloseBit`), and the binary addition
+  test
   `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq`.
 * `o3UnitChainsNoWaitWeightedCompletion_mem_NP`: NO-WAIT OPEN SHOP
   `O3|p_ij=1;chains;no-wait|Σw_iC_i` belongs to NP.
@@ -66,7 +66,8 @@ open F3UnitChainsLateJobs (ChainsWellFormed)
 open O3UnitChainsNoWaitLateJobs (IsNoWaitSchedule)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling (polyAddEq)
+open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
+  (polyAddEq size_decodeNat_le blocks_of_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
@@ -689,6 +690,26 @@ private theorem check_complete {w : List ℕ} {chains : List (ℕ × ℕ)} {K : 
   intro a ha
   simpa [Bool.and_eq_true, decide_eq_true_eq] using hbounds a ha
 
+/-! ### Local decoding helpers -/
+
+private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp [this]
+
+-- The closing bit that turns a binary payload into the canonical code of its value.
+private def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+
+private theorem append_canonCloseBit (p : List Bool) :
+    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
+  rw [BinaryNatEncoding.bitEncode_nat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
+    Cslib.Complexity.FramedCNF.normalizeNat]
+  split_ifs <;> simp
+
 /-! ### Canonical endpoint projection scans for `chains` -/
 
 /-- Finite-state scan projecting a framed pair `delimit q ++ r` to the canonical code of `q`
@@ -878,7 +899,7 @@ private theorem decode_entry_fields {p : List Bool} {e : Entry} (h : bitDecode p
 private theorem firstFrame_steps_decode {s : List Bool} {M : List ℕ}
     (h : bitDecode (α := List ℕ) s = some M) :
     decodeNat (firstFrame s) = M.headD 0 := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode h
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
   cases hf with
   | nil => rfl
   | cons hb _ =>
@@ -888,7 +909,7 @@ private theorem firstFrame_steps_decode {s : List Bool} {M : List ℕ}
 private theorem afterFrame_steps_append_decode {s t : List Bool} {M : List ℕ} {tot : ℕ}
     (hM : bitDecode (α := List ℕ) s = some M) (ht : bitDecode (α := ℕ) t = some tot) :
     bitDecode (α := List ℕ) (afterFrame s ++ delimit t) = some (M.tail ++ [tot]) := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode hM
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hM
   have hdec : ∀ (cs : List (List Bool)) (ns : List ℕ),
       List.Forall₂ (fun b a => bitDecode (α := ℕ) b = some a) cs ns →
       bitDecode (α := List ℕ) ((cs.map delimit).flatten) = some ns := by
@@ -930,7 +951,7 @@ private theorem entryRaw_eq {p q : List Bool} {e : Entry} {wj : ℕ}
 private theorem chainRaw_eq {KRaw w : List Bool} {K : ℕ} {C : Certificate}
     (hK : bitDecode KRaw = some K) (hw : bitDecode w = some C) :
     all2 chainStepRaw KRaw (delimit [] ++ w) (w ++ delimit []) = chainOk K C := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode hw
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hw
   have hL : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
   have hR : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
   rw [hL, hR, all2_frames]
@@ -1247,7 +1268,7 @@ private theorem length_certificate_le {x : List Bool} {w : List ℕ} {chains : L
     omega
   have hn : w.length ≤ ww.length := decoded_list_length_le hww
   have hKS : K.size ≤ y := by
-    have := size_decodeNat_le_length_add_one Kw
+    have := size_decodeNat_le Kw
     rw [Option.some.inj hKw] at this
     omega
   have hsmall : ∀ m, m ≤ 3 * w.length → m.size ≤ 3 * y := fun m hm => by
