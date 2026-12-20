@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/yamada-watanabe-approximating-functions/exists-yamada-watanabe-approx.md"}], "id": "af_9850954a1c0e8f3e313613db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SDE.exists_yamadaWatanabe_approx"}}]}

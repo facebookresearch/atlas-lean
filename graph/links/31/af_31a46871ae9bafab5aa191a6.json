@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/sharpness-fk/subcritical-decay.md"}], "id": "af_31a46871ae9bafab5aa191a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.SharpnessFK.subcritical_decay"}}]}

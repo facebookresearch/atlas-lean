@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/function-unit/unit-iso-adjoint-of-hom-eq.md"}], "id": "af_16a9c1af3918bfd1c2e7034b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctionUnitAdjunction.unitIso_adjoint_of_hom_eq"}}]}

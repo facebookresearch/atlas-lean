@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/ell-adic-cyclotomic-character-spec-pow-v.md"}], "id": "af_a2b5a0957c85cdc8bed6127b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Field.ellAdicCyclotomicCharacter_spec_pow_val"}}]}

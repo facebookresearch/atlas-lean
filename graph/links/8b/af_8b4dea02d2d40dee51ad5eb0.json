@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/matrix-semigroup-membership-problem.md"}], "id": "af_8b4dea02d2d40dee51ad5eb0", "object": [{"location": {"declaration": "Cslib.Decidability.MatrixSemigroupMembership.membership"}}]}

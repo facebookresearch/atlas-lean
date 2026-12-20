@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/integral-bernoulli-squared-error.md"}], "id": "af_37f8eb12d78d3fdf2c9f83fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.integral_bernoulli_squared_error"}}]}

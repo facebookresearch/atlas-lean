@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/value-of-information-for-finite-decisions/commit-value.md"}], "id": "af_474c9cb6236358d966cde915", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.ValueOfInformation.commitValue"}}]}

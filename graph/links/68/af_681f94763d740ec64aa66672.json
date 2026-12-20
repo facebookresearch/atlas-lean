@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/limits-of-coherent-retract-prefixes/of-cocone-comp.md"}], "id": "af_681f94763d740ec64aa66672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.SuccStruct.ofCocone_comp"}}]}

@@ -10,9 +10,9 @@ $$\sum_{x, y} \bigl(\psi(x) - \psi(y)\bigr)^2 \pi(x)\pi(y) \le B \sum_{x, y} \bi
 
 This Poincaré inequality is the hypothesis of Sinclair's spectral-gap and mixing bounds ([a
 Poincaré inequality bounds the spectral
-gap](../canonical-paths-and-multicommodity-flow/one-le-mul-one-sub-of-poincare.md), [a Poincaré
+gap](../mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/one-le-mul-one-sub-of-poincare.md), [a Poincaré
 inequality bounds the mixing time of the lazy
-chain](../mixing-times-of-markov-chains/is-mixed-at-of-poincare.md)).
+chain](../mixing-times-and-card-shuffling/mixing-times-of-markov-chains/is-mixed-at-of-poincare.md)).
 
 ## Sources
 

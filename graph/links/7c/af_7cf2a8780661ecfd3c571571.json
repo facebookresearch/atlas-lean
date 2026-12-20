@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/contractive-solutions/are-contractive-of-is-star-normal.md"}], "id": "af_7cf2a8780661ecfd3c571571", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.areContractive_of_isStarNormal"}}]}

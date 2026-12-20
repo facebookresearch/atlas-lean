@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/fiber-to-structured-arrow-of-is-discrete.md"}], "id": "af_56e386fc9f9e66aa2af9dd13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.fiberToStructuredArrowOfIsDiscrete"}}]}

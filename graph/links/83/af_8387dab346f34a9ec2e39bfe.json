@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/tendsto-endemic-of-lyapunov.md"}], "id": "af_8387dab346f34a9ec2e39bfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.IsSolution.tendsto_endemic_of_lyapunov"}}]}

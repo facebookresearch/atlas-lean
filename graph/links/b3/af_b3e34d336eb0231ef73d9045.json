@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/e-g1-g2-ne-one.md"}], "id": "af_b3e34d336eb0231ef73d9045", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.e_g1_g2_ne_one"}}]}

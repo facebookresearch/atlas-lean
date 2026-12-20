@@ -34,9 +34,9 @@ from __future__ import annotations
 
 import sys
 
-# The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not.
+# The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not. The taxonomy,
+# its bibliography and its links rows are in the wiki's folder since the graph data cutover.
 GRAPH_FILES = frozenset({
-    "scripts/taxonomy.json",
     "scripts/card-moves.jsonl",
     "scripts/mathgraph-map.jsonl",
 })

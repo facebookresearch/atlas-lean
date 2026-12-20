@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/lower-box-load-attains-box-lower.md"}], "id": "af_7599b0258eac2b21f023a29d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LoadEnvelope.lowerBoxLoad_attains_boxLower"}}]}

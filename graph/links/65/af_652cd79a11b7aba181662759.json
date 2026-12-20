@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/rabin-karp-matches-ret-eq-occurrences.md"}], "id": "af_652cd79a11b7aba181662759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_ret_eq_occurrences"}}]}

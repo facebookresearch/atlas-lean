@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dedekind-zeta-functions/split-prime-euler-factors-le-abs-moebius.md"}], "id": "af_4fc93d11032ea23552f6c316", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.splitPrime_eulerFactors_le_absMoebius_mul_kroneckerSym"}}]}

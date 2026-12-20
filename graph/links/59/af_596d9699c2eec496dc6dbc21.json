@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-pullback/exists-pullback-homotopy-inverse.md"}], "id": "af_596d9699c2eec496dc6dbc21", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.exists_pullbackHomotopyInverse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtcountable-swindle-models/is-swindle-equivalence.md"}], "id": "af_4168ff9f3b8b7d4254eacd93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTCountableSwindleModels.IsSwindleEquivalence"}}]}

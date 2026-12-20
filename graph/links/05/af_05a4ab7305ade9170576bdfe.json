@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/exists-is-max-on-gauss-likelihood.md"}], "id": "af_05a4ab7305ade9170576bdfe", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.exists_isMaxOn_gaussLikelihood"}}]}

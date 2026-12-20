@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/inverse-cheeger-constant.md"}], "id": "af_94d34cd36c1d30c774ff1ccc", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.inverseCheegerConstant"}}]}

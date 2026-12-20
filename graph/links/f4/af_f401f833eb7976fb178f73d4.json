@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/exists-alg-hom-apply-x-eq.md"}], "id": "af_f401f833eb7976fb178f73d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.exists_algHom_apply_X_eq"}}]}

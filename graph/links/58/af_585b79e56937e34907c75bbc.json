@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/symmetric-peaks-and-valleys-in-compositions/symmetric-peak-height-sum-eq-sum-drop.md"}], "id": "af_585b79e56937e34907c75bbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.symmetricPeakHeightSum_eq_sum_drop"}}]}
