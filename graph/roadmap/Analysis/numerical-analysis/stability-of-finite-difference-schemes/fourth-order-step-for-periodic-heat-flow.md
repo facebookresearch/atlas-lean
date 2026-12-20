@@ -36,6 +36,15 @@ $$
 
 - [Local truncation error and Lax–Richtmyer convergence of periodic 1D FTCS](ftcs-heat-consistency-and-lax-richtmyer-convergence.md): gives the general consistency and convergence estimate in terms of the time step and squared spatial step, without resolving their cancellation.
 
+## Expansion
+
+A good expansion links:
+
+- a page expanding the local truncation error of the explicit periodic heat scheme to order $h^6$, whose $h^4$ coefficient is $(r^2/2-r/12)\,\partial_x^4u$ and vanishes exactly at $r=1/6$;
+- [Exact Fourier amplification factor and L²/L∞ stability of periodic 1D FTCS](ftcs-heat-fourier-amplification-and-stability.md), for the maximum-norm stability and the exact action of the scheme on the cosine mode;
+- [Local truncation error and Lax–Richtmyer convergence of periodic 1D FTCS](ftcs-heat-consistency-and-lax-richtmyer-convergence.md), for summing local errors into a global error bound;
+- a page expanding $n\log\bigl(1-4r\sin^2(h/2)\bigr)+\kappa t_n$ in powers of $h$ with $n=\kappa t_n/(rh^2)$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=124), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 3.A, (3.A.1), printed p. 114, for the three-point update specialized to equal left and right probabilities. The main result is derived here.
