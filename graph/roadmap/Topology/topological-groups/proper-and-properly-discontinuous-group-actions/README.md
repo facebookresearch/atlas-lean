@@ -24,6 +24,6 @@ A subgroup of finite index leaves only finitely many cosets to test. Translating
 ## In Mathlib
 
 - [Properness of the action-pair map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperAction/Basic.lean#L55 "ProperSMul")
-- [A discrete-group criterion equating proper discontinuity with properness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperAction/CompactlyGenerated.lean#L95 "properlyDiscontinuousSMul_iff_properSMul")
-- [Properness of a topological torsor action (the torsor instance)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperAction/Torsor.lean#L26 "ProperSMul")
+- [Proper discontinuity is equivalent to properness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperAction/CompactlyGenerated.lean#L95 "properlyDiscontinuousSMul_iff_properSMul") when a discrete group acts on a Hausdorff space $X$, each fixed group element acts continuously, and $X\times X$ is compactly coherent (closedness can be tested on compact subsets).
+- [Properness of a topological torsor action](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperAction/Torsor.lean#L26 "instProperSMul")
 - [Properness of each fixed-scalar map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ProperConstSMul.lean#L40 "ProperConstSMul")
