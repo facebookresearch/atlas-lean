@@ -18,9 +18,9 @@ import Mathlib.Tactic
 @[expose] public section
 namespace LayerDecay
 
-/-- **Number of partial Boolean assignments with exactly a given number of fixed bits.**
-Choose $t$ of $n$ positions, then assign one bit to each. The count is zero beyond dimension
-$n$ and is one when no positions are fixed.
+/-- **Size of a restriction layer.** For natural numbers $n$ and $t$, `layer n t` is the
+number $\binom{n}{t}2^t$, which the source gives as the number $|R_t|$ of restrictions fixing
+$t$ of $n$ variables.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §13.1.2, p. 237, and Chapter 13 exercises, Exercise 3, p. 252,
@@ -34,8 +34,8 @@ private theorem step (n j : Nat) : layer n (j+1)*(j+1) = layer n j*(2*(n-j)) := 
        _ = _ := by rw [h]; ring
 
 /-- **Geometric majorant for all subsequent fixed-coordinate layers.**
-For any dimension $n$, starting level $t$ and offset $k$, the size of layer $t+k$ is at
-most the size of layer $t$ times $r^k$, where $r=2(n-t)/(t+1)$ with natural subtraction.
+For any dimension $n$, starting level $t$ and offset $k$, $\binom{n}{t+k}2^{t+k}$ is at
+most $\binom{n}{t}2^t$ times $r^k$, where $r=2(n-t)/(t+1)$ with natural subtraction.
 The ratio need not be below one for the inequality; when it is, the bound decays.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
@@ -62,9 +62,9 @@ theorem decay (n t k : Nat) :
     exact (scale _ (by omega)).trans (mul_le_mul_of_nonneg_right ih (by dsimp [r]; positivity))
 
 /-- **Finite upper-tail estimate for a contracting restriction layer.**
-When $2(n-t)<t+1$, every sum of consecutive layers starting at $t+s$ is bounded by
-$|R_t|r^s/(1-r)$ for the same ratio $r$. This includes empty sums and ranges extending
-beyond $n$; the extra layers then contribute zero.
+When $2(n-t)<t+1$, every finite sum of the consecutive values $\binom{n}{j}2^j$ starting at
+$j=t+s$ is bounded by $\binom{n}{t}2^t r^s/(1-r)$, where $r=2(n-t)/(t+1)$ with natural
+subtraction. This includes empty sums and ranges extending beyond $n$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §13.1.2, p. 237, and Chapter 13 exercises, Exercise 3, p. 252,
