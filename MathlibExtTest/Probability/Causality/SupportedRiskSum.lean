@@ -24,7 +24,7 @@ example {S : Type*} [Fintype S] (p : PMF ((S × Bool) × Bool)) (t : Bool) :
   classical
   change 0 ≤ supportedRiskSum p t ∧ supportedRiskSum p t + missingArmMass p t ≤ 1
   have hw (x : S) : 0 ≤ stratumMass p x :=
-    add_nonneg (armMass_nonneg p x false) (armMass_nonneg p x true)
+    add_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
   have total : ∑ x, stratumMass p x = 1 := by
     have h := (p.map Prod.fst).tsum_coe
     rw [tsum_fintype] at h
@@ -33,7 +33,7 @@ example {S : Type*} [Fintype S] (p : PMF ((S × Bool) × Bool)) (t : Bool) :
     simpa [armMass, stratumMass, Fintype.sum_bool, add_comm] using e
   constructor
   · apply sum_nonneg; intro x _
-    exact mul_nonneg (hw x) (div_nonneg ENNReal.toReal_nonneg (armMass_nonneg p x t))
+    exact mul_nonneg (hw x) (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
   · rw [supportedRiskSum, missingArmMass, sum_filter, sum_filter, ← sum_add_distrib, ← total]
     apply sum_le_sum; intro x _
     by_cases h : 0 < armMass p x t
@@ -41,7 +41,7 @@ example {S : Type*} [Fintype S] (p : PMF ((S × Bool) × Bool)) (t : Bool) :
       apply mul_le_of_le_one_right (hw x); apply (div_le_one h).mpr
       rw [armMass, PMF.toReal_map_fst_apply, Fintype.sum_bool]
       exact le_add_of_nonneg_right ENNReal.toReal_nonneg
-    · simp [le_antisymm (not_lt.mp h) (armMass_nonneg p x t)]
+    · simp [le_antisymm (not_lt.mp h) ENNReal.toReal_nonneg]
 
 -- Population weights 1/2, 1/2. Only the first stratum receives arm true, with
 -- successes and failures equally often. In arm false the two risks are 1 and 0.
