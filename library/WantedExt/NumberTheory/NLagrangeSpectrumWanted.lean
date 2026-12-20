@@ -42,15 +42,6 @@ public theorem_wanted nLagrangeSpectrum_subset_nMarkoffSpectrum_attained (n : �
           (((Int.gcd t n : ℝ) * |ξ - ξ'| /
             (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
 
-/-- **The $n$-Markoff spectrum is closed.** For every integer $n \ge 1$, the $n$-Markoff spectrum
-$M_n$ is a closed subset of $\mathbb{R}$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 11 (`integers-2025-A47-prop-11`). -/
-public theorem_wanted isClosed_nMarkoffSpectrum (n : ℕ) (hn : 1 ≤ n) :
-    IsClosed (nMarkoffSpectrum n)
-
 /-- **Scaled classical spectra lie in the $n$-spectra.** Let $n \ge 1$ be a natural number and
 write $L_k$ and $M_k$ for the $k$-Lagrange and $k$-Markoff spectra, so that $L_1$ and $M_1$
 are the classical Lagrange and Markoff spectra. Then $n\alpha \in L_n$ for every
