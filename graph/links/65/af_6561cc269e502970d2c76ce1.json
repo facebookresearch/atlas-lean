@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/forge-run.md"}], "id": "af_6561cc269e502970d2c76ce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.forgeRun"}}]}

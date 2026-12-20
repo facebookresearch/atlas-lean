@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/all-pay-utility-eq.md"}], "id": "af_1063a4d2974c7f8323eef796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.allPay_utility_eq"}}]}

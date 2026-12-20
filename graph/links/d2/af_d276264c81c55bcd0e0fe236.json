@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/symmetric-powers-as-nondecreasing-finite-tuples/sorted-tuple-equiv.md"}], "id": "af_d276264c81c55bcd0e0fe236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Sym.sortedTupleEquiv"}}]}

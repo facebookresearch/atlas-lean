@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-normalization/tensor-insertion-apply.md"}], "id": "af_f4e098146ac3ffddbf8b4aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.tensorInsertion_apply"}}]}

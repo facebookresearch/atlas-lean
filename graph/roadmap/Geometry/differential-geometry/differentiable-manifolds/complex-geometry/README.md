@@ -4,6 +4,7 @@ Manifolds with complex or almost complex structures and Riemann surfaces, with s
 
 - [Complex variety germs in real-analytic hypersurfaces](complex-variety-germs-in-real-hypersurfaces/README.md)
 - [Maximum modulus principle on complex manifolds](maximum-modulus-principle-on-complex-manifolds/README.md)
+- [Local polynomial approximation of smooth CR functions](local-polynomial-approximation-of-cr-data/README.md)
 - [Almost complex structures on vector spaces](almost-complex-structures-on-vector-spaces/README.md)
 - [Ample rank-two bundles without Griffiths-positive metrics](ample-quadric-bundles-without-positive-curvature.md)
 - [Automorphisms of Riemann surfaces](automorphisms-of-riemann-surfaces/README.md)

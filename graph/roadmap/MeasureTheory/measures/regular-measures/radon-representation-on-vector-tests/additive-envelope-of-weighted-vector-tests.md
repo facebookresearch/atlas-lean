@@ -14,7 +14,7 @@ The envelope is monotone, additive and nonnegatively homogeneous on this cone: f
 - [Compact-by-compact bounds on vector tests](compact-by-compact-bounds-on-vector-tests.md)
 - [Regular measure](../radon-measures/regular.md)
 - [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

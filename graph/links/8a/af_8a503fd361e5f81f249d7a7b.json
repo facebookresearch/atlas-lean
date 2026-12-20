@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/nat-cast-smul-average.md"}], "id": "af_8a503fd361e5f81f249d7a7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.natCast_smul_average"}}]}

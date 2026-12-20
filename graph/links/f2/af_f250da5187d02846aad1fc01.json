@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/the-unit-tangent-bundle/is-compact-unit-tangent-bundle.md"}], "id": "af_f250da5187d02846aad1fc01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.isCompact_unitTangentBundle"}}]}

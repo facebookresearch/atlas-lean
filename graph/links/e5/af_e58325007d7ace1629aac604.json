@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/heat-mode-space-one.md"}], "id": "af_e58325007d7ace1629aac604", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ContinuumBalances.heatMode_space_one"}}]}

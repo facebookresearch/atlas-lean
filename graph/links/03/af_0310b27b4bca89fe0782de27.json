@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/step-mem-states.md"}], "id": "af_0310b27b4bca89fe0782de27", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.step_mem_states"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/geometric-modeling-and-rendering/curve-de-casteljau-left.md"}], "id": "af_dc1fdcaf4f07fe6a85d8cb31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.Bezier.curve_deCasteljau_left"}}]}

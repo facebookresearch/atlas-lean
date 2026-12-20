@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/is-correctable-bit-flip.md"}], "id": "af_b03bb3240d9bfad164755873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BitFlip.isCorrectable_bitFlip"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-repeat-law-acceptance-power.md"}], "id": "af_f16c4a84ac4744c3e2f9cae8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsRepeatLaw_acceptance_power"}}]}

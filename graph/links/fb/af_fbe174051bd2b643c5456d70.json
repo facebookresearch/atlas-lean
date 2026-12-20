@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/tendsto-mul-norm-fourier-coeff-on-of-has.md"}], "id": "af_fbe174051bd2b643c5456d70", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.tendsto_mul_norm_fourierCoeffOn_of_hasDerivAt"}}]}

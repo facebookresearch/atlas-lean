@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/vertex-naming/exists-winning-opening.md"}], "id": "af_2d158ec2ef6672a66644ad80", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.VertexNaming.exists_winning_opening"}}]}

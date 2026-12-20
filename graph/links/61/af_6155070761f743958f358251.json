@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-graded-pairing-homology-heterogeneous/pair-homology-left-unit.md"}], "id": "af_6155070761f743958f358251", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.pairHomology_left_unit"}}]}

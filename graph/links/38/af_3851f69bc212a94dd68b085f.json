@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/n-lagrange-and-n-markoff-spectra/badly-approximable.md"}], "id": "af_3851f69bc212a94dd68b085f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BadlyApproximable"}}]}

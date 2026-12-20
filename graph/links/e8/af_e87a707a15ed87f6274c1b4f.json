@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/cpaadversary.md"}], "id": "af_e87a707a15ed87f6274c1b4f", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.CPAAdversary"}}]}

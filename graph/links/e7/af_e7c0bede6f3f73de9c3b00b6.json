@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/suffix-max-le.md"}], "id": "af_e7c0bede6f3f73de9c3b00b6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.suffixMax_le"}}]}

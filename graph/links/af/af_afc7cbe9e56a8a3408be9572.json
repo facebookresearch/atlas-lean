@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/dual-hochschild-forms/hkr-cochain.md"}], "id": "af_afc7cbe9e56a8a3408be9572", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DualHochschildForms.hkrCochain"}}]}

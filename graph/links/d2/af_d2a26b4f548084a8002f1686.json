@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/multi-key-prf-hybrid.md"}], "id": "af_d2a26b4f548084a8002f1686", "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.severalIndependentKeys"}}]}

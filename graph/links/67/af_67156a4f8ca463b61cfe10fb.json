@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descents-and-rotations/cyclic-descent-number.md"}], "id": "af_67156a4f8ca463b61cfe10fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.cyclicDescentNumber"}}]}

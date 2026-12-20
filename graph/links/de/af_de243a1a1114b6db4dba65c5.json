@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-bicomplex/mem-ker-cyclic-total-differential-iff.md"}], "id": "af_de243a1a1114b6db4dba65c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.mem_ker_cyclicTotalDifferential_iff"}}]}
