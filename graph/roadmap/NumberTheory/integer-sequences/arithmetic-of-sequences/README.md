@@ -24,3 +24,5 @@ Dold, Newton and realizable sequences, Sylvester, Euclid and Göbel sequences, g
 - [Primes in the sequence aₙ₊₁ = aₙ² + 2 (conjecture)](oeis-a102847/README.md)
 - [Exact divisibility fails in a power recurrence (OEIS A078590)](oeis-a78590/README.md)
 - [The Scholz–Brauer conjecture on addition chains](scholz-brauer-conjecture/README.md)
+
+- [Strong divisibility sequences](strong-divisibility-sequences/README.md)

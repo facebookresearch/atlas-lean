@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/direct-connect/path-correct.md"}], "id": "af_72c059f282817a465e7fe70f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.DirectConnect.path_correct"}}]}

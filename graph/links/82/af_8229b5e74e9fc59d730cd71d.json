@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/staged-waning-immunity-and-booster-schemes/is-hurwitz-susc-matrix.md"}], "id": "af_8229b5e74e9fc59d730cd71d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.StagedWaningImmunity.isHurwitz_suscMatrix"}}]}

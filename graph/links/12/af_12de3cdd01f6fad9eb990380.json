@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/snd-apply-scalar-function.md"}], "id": "af_12de3cdd01f6fad9eb990380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.snd_apply_scalarFunction"}}]}

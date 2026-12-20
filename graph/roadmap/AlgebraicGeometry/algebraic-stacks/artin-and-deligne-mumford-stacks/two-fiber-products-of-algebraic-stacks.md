@@ -15,15 +15,15 @@ Moreover, being an algebraic stack (and being a Deligne–Mumford stack) is inva
 
 - [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Is Artin Stack](../general-stack-geometry/is-artin-stack.md)
-- [Smooth Atlas](../general-stack-geometry/smooth-atlas.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
+- [Smooth Atlas](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/smooth-atlas.md)
 
 ## Proof depends on
 
 - [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 - [Étale-local representability bootstrap for algebraic spaces](../algebraic-spaces/etale-local-representability-bootstrap-for-algebraic-spaces.md)
-- [Two Fibre Square](../general-stack-geometry/two-fibre-square.md)
+- [Two Fibre Square](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/two-fibre-square.md)
 
 ## Sources
 

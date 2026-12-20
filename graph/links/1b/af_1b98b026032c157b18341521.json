@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/generic-reed-solomon-list-decoding-capacity/gm-mds-zero-patterns.md"}], "id": "af_1b98b026032c157b18341521", "object": [{"location": {"declaration": "Cslib.CodingTheory.GMMDS.zero_pattern_criterion"}}]}

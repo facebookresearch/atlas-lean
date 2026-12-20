@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/graph-saturation/is-saturated.md"}], "id": "af_ded22f443d27fee94763c987", "object": [{"location": {"declaration": "SimpleGraph.IsSaturated"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/face-chomp-involution/equiv-heap.md"}], "id": "af_5521f102e72b1f166c31056a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FaceChompInvolution.equiv_heap"}}]}

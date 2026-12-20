@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/the-asynchronous-disk-model-of-crash-hoare-logic.md"}], "id": "af_d1f660a8b763b788fb994301", "object": [{"location": {"declaration": "Cslib.Hoare.AsyncDisk.model"}}]}

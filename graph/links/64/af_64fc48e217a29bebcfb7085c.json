@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/garbage-collection/correctness-of-mark-sweep-collection.md"}], "id": "af_64fc48e217a29bebcfb7085c", "object": [{"location": {"declaration": "Cslib.GarbageCollection.mark_sweep_correct"}}]}

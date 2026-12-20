@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/integer-values-of-recurrence-generating-function/fibonacci-pair-step-step-back.md"}], "id": "af_59187635624f33376321f1c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fibonacciPairStep_stepBack"}}]}

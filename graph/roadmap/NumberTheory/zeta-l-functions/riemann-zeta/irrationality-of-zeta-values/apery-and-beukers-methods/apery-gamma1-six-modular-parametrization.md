@@ -28,16 +28,16 @@ An analogous modular parametrization on $\Gamma_1(5)$ applies to Apéry's $\zeta
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
 - [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
-- [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
 - [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
-- [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [Picard–Fuchs differential equations for the Apéry generating functions](apery-picard-fuchs-differential-equations.md)
 
 ## Expansion

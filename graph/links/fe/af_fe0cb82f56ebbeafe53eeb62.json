@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/simultaneous-alignment-and-folding-of-rnas/represented-set.md"}], "id": "af_fe0cb82f56ebbeafe53eeb62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseSankoff.Ensemble.representedSet"}}]}

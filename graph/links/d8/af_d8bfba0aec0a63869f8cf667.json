@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/quasi-pfister-forms/pfister-apply.md"}], "id": "af_d8bfba0aec0a63869f8cf667", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticForm.pfister_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/weak-compactness/exists-chain.md"}], "id": "af_29e0644d0c865b13f730f680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HasTreeProperty.exists_chain"}}]}

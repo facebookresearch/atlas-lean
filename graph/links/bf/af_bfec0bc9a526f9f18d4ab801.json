@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/cyclic-graded-linear-map/sub.md"}], "id": "af_bfec0bc9a526f9f18d4ab801", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.LinearMap.IsHomogeneous.sub"}}]}

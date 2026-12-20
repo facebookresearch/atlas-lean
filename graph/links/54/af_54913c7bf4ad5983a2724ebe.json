@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/add-pow-three-div-three-le-artanh.md"}], "id": "af_54913c7bf4ad5983a2724ebe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.add_pow_three_div_three_le_artanh"}}]}

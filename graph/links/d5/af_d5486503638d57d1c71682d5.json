@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/length-to-list-of-valid.md"}], "id": "af_d5486503638d57d1c71682d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.length_toList_of_valid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chromatic-number-girth-and-cycle-lengths/erdos-high-girth-chromatic.md"}], "id": "af_48a6c0d1697e9a6dcabfd294", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.ErdosGirthChromaticWanted.erdos_high_girth_chromatic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/prefix-dependent-finite-horizon-probability-law/prefix-prod.md"}], "id": "af_750a46312d2017b0760918bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FinitePrefix.prefixProd"}}]}

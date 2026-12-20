@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/index-range-pow-monoid-hom-eq-mul-of-exa.md"}], "id": "af_9aa2035eef859e724879ad15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.index_range_powMonoidHom_eq_mul_of_exact"}}]}

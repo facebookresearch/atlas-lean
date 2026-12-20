@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-equivalence/c-int-minrun-mask-to-nat-lt-pow.md"}], "id": "af_5b1745db3ebc0c0ba3feafe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.cIntMinrunMask_toNat_lt_pow"}}]}

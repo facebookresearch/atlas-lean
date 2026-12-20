@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/group-zero-cotangent-models/cotangent-2.md"}], "id": "af_3384b68c87244b432bbf3025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupZeroCotangentModels.AugmentedMap.cotangent"}}]}

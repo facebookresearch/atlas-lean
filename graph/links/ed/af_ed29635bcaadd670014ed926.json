@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/arithmetic-progressions-in-reduced-residue-syste/le-abs-least-aplength-iff.md"}], "id": "af_ed29635bcaadd670014ed926", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_absLeastAPLength_iff"}}]}

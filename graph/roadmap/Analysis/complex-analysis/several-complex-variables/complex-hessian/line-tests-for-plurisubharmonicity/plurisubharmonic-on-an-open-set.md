@@ -10,7 +10,7 @@ Let $U\subseteq\mathbb C^n$ be open. A function $u:U\to\mathbb R\cup\{-\infty\}$
 
 ## Related topics
 
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous predicate uses the complex-line submean inequality.
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous predicate uses the complex-line submean inequality.
 
 ## Sources
 

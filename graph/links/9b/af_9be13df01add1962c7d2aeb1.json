@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/similarity-and-homothety/external-similitude-center-eq-line-map.md"}], "id": "af_9be13df01add1962c7d2aeb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.externalSimilitudeCenter_eq_lineMap"}}]}
