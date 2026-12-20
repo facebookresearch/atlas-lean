@@ -582,8 +582,8 @@ Z[\sqrt{4729494}]$. Exactly its powers $\varepsilon^n$ with $2329\mid n$ have se
 divisible by $9314$. Hence $\varepsilon^{2329}$, with its second coefficient divided by $9314$, is
 the least positive solution of $x^2-9314^2\cdot4729494\,y^2=1$.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 7, §6, pp. 95–96,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=96>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 7, §6,
+pp. 95–96 (not read; unverified).
 Clark reports the larger period. The squarefree computation and conductor index are derived. -/
 public theorem archimedes_cattle_period_and_unit_index :
     let T := fun x : ℝ ↦ (Int.fract x)⁻¹
