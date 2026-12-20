@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/categories-of-partitions/even-word-subgroup-invariance.md"}], "id": "af_4c95e6528e1d116ff0e53a31", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/categories-of-partitions/even-word-subgroup-invariance.md"}], "id": "af_4c95e6528e1d116ff0e53a31", "object": [{"location": {"declaration": "InvolutionFreeProduct.normal_and_relabel_of_fullyInvariant"}}]}
