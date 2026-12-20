@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/dominating-sets/indep-domination-number-le-card.md"}], "id": "af_8778c7d703f2e847a2f27d71", "object": [{"location": {"declaration": "SimpleGraph.indepDominationNumber_le_card"}}]}

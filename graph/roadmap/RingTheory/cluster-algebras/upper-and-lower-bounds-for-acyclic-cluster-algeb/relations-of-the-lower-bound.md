@@ -11,7 +11,7 @@ where $P_j$ is the exchange polynomial of the chosen seed. Thus these $n$ equati
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
 - [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

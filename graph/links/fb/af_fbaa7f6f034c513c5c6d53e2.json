@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/energy-dual-lamina-rotation-and-finite-laminate/strain-voigt-in-plane-two.md"}], "id": "af_fbaa7f6f034c513c5c6d53e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.LaminateModels.strainVoigt_inPlane_two"}}]}

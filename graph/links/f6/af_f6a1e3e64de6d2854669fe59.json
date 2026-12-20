@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/integrating-a-noise-stability-bound-over-the-noi/roe-lhs.md"}], "id": "af_f6a1e3e64de6d2854669fe59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.roe_lhs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/int-bit-size.md"}], "id": "af_8ce3ea8634137135782d9a38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.intBitSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/word-inversions/sum-pow-inversion-count-binary.md"}], "id": "af_08730a4ccfd5b3a001fff83e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.sum_pow_inversionCount_binary"}}]}

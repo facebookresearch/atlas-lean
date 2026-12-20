@@ -29,7 +29,7 @@ The source's proof (p. 12).
 
 - [Finite iteration unsatisfiability of temporal normal forms over all structures with a homeomorphism is not recursively enumerable](temporal-normal-forms-unsatisfiable-not-re.md)
 - [The finite iteration dynamic topological logics of all spaces, ℝⁿ, Aleksandrov spaces and unit n-balls (n ≥ 2) with homeomorphisms coincide and are not recursively enumerable](finite-iteration-logics-are-not-recursively-enumerable.md)
-- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

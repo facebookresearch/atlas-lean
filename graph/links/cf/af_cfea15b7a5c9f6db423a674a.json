@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/sierpi-ski-and-riesel-numbers/repunit-ge-length.md"}], "id": "af_cfea15b7a5c9f6db423a674a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.repunit_ge_length"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/revelation-principle-bayes-nash.md"}], "id": "af_ef0d7aba99194b835df3efa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.revelationPrinciple_bayesNash"}}]}

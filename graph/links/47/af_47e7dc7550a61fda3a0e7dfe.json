@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/sequencing-with-costs-and-set-up-times/graph.md"}], "id": "af_47e7dc7550a61fda3a0e7dfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StorageTimeSequencing.Graph"}}]}

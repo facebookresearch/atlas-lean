@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/maximal-invariant-set.md"}], "id": "af_00842cde43b3204ad49f4f43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.SmaleHorseshoeMapWanted.maximalInvariantSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/ranks-at-least.md"}], "id": "af_cf91805fc490e95db585d02e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialForest.RanksAtLeast"}}]}
