@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/operation-state.md"}], "id": "af_e94c7812548207b3152744e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PartiallyPersistentLinkedStructures.OperationState"}}]}

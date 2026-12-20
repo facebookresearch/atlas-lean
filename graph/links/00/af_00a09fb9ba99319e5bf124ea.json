@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/stable-interval-graded/stable-interval-image-to-stable-is-coker.md"}], "id": "af_00a09fb9ba99319e5bf124ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.stableIntervalImageToStableIsCokernel"}}]}

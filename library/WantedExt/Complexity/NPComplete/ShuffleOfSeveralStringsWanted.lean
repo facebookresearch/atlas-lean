@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Languages.RegularShuffle
+public import CSLibExt.Complexity.NPComplete.ShuffleOfSeveralStringsDefs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
@@ -55,11 +55,6 @@ reduction from every language in `NP`
 
 /-- An instance: the strings `u₁, …, u_k` and the string `w`. -/
 abbrev ShuffleOfSeveralStringsInstance := List (List ℕ) × List ℕ
-
-/-- The shuffle `u₁ ⧢ u₂ ⧢ ⋯ ⧢ u_k` of the strings of the list, as a language: the
-right-nested shuffle of the singleton languages `{uᵢ}`, ending with `{ε}`. -/
-def shuffleAll (us : List (List ℕ)) : Language ℕ :=
-  us.foldr (fun u L => Cslib.Language.shuffle {u} L) 1
 
 /-- `w` is in the shuffle of `u₁, …, u_k`. -/
 def ShuffleOfSeveralStringsFeasible (i : ShuffleOfSeveralStringsInstance) : Prop :=

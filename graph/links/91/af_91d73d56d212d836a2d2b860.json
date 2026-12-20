@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/to-array-to-list.md"}], "id": "af_91d73d56d212d836a2d2b860", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.toArray_toList"}}]}

@@ -17,7 +17,7 @@ The period need not be the smallest positive period. No convergence at $s=0$ is 
 
 - [Convergence of the Laplace transform under an exponential bound](../laplace-convergent-of-norm-le-exp.md): a piecewise continuous function on one closed period is bounded and measurable; periodicity gives the same bound on the half-line, so use exponential growth rate zero.
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): split the absolutely convergent integral at $P$ and translate the tail by $P$. The real translation has derivative one.
-- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): scalar exponential addition across consecutive periods.
+- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): scalar exponential addition across consecutive periods.
 
 ## Sources
 

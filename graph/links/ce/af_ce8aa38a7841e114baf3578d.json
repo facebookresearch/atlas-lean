@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/block-and-offset-diagonal-means/offset-pairs.md"}], "id": "af_ce8aa38a7841e114baf3578d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.offsetPairs"}}]}

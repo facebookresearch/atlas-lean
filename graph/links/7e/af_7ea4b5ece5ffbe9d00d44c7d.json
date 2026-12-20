@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/not-yet-classified/decimal-diagonal-escape/escape-value.md"}], "id": "af_7ea4b5ece5ffbe9d00d44c7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "DecimalDiagonal.escape_value"}}]}

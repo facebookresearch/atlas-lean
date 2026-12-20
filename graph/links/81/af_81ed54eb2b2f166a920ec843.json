@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/local-triviality/is-locally-trivial-at.md"}], "id": "af_81ed54eb2b2f166a920ec843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.IsLocallyTrivialAt"}}]}

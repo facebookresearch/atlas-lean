@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-normalization/tensor-basis-of-list.md"}], "id": "af_730528e874ed3c4900625f67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.tensorBasis_ofList"}}]}

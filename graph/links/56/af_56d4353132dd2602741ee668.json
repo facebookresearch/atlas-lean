@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-derived-minus/left-derived-functor-minus-counit.md"}], "id": "af_56d4353132dd2602741ee668", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftDerivedFunctorMinusCounit"}}]}

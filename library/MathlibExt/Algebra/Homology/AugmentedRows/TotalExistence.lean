@@ -71,6 +71,7 @@ def diagonalInj :
                 (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p (m : ℤ)
                   (n - 1) (by
                     change p + ((m + 1 : ℕ) : ℤ) = n at hpq
+                    show p + (m : ℤ) = n - 1
                     omega) ≫ biprod.inl
 
 /-- The cofan with the biproduct of the unaugmented diagonal and augmentation target as apex. -/

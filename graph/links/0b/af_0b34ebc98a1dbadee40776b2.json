@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/chevalley-eilenberg-complexes/exterior-chain-complexes-and-lie-map-compatibili/comp.md"}], "id": "af_0b34ebc98a1dbadee40776b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChevalleyEilenberg.ChainData.Hom.comp"}}]}

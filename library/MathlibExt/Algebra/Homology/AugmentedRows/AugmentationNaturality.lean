@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.AugmentedRows.Morphisms
+public import MathlibExt.Algebra.Homology.HomotopyCofiberReindex
 
 /-!
 # Naturality of the total augmentation
 
 A compatible augmentation square gives a commuting square between the
-unaugmented total complexes and the targets. The proof uses the row-zero
-total-map characteristics. The induced cofiber map is the map
+unaugmented total complexes and the targets. The general total-augmentation
+square applies after the row-zero compatibility calculation. The induced cofiber map is the map
 of homotopy cofibers of arrows; its identity and composition laws are
 those of that construction.
 -/
@@ -69,23 +70,23 @@ theorem totalAugmentation_naturality
     (u : P ⟶ Q) (v : A ⟶ B) (w : u.f 0 ≫ δ = ε ≫ v) :
     originalTotalMap u ≫ totalAugmentation Q B δ hδ =
       totalAugmentation P A ε hε ≫ v := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply HomologicalComplex₂.total.hom_ext (K := originalBicomplex P)
-    (c₁₂ := ComplexShape.down ℤ)
-  intro p q hpq
-  change p + q = n at hpq
-  subst n
-  by_cases hq : q = 0
-  · subst q
-    simp only [add_zero, HomologicalComplex.comp_f, Category.assoc,
-      originalTotalMap_ι_assoc, original_zero_totalAugmentation,
-      original_zero_totalAugmentation_assoc]
-    simpa only [Category.assoc] using rowZeroAugmentation_component_naturality u v w p
-  · simp only [HomologicalComplex.comp_f, Category.assoc, originalTotalMap_ι_assoc,
-      original_nonzero_totalAugmentation P A ε hε p q hq,
-      original_nonzero_totalAugmentation Q B δ hδ p q hq,
-      original_nonzero_totalAugmentation_assoc P A ε hε p q hq, comp_zero, zero_comp]
+  exact HomologicalComplex₂.totalAugmentationDownInt_naturality
+    (K := originalBicomplex P) (A := A) (α := rowZeroAugmentation P A ε)
+    (L := originalBicomplex Q) (B := B) (rowZeroAugmentation Q B δ)
+    (by
+      intro p
+      exact congrArg (fun f : (originalBicomplex P).flip.X 1 ⟶ A => f.f p)
+        (rowZeroAugmentation_boundary P A ε hε))
+    (by
+      intro p
+      exact congrArg (fun f : (originalBicomplex Q).flip.X 1 ⟶ B => f.f p)
+        (rowZeroAugmentation_boundary Q B δ hδ))
+    (originalBicomplexMap u) v (by
+      apply HomologicalComplex.hom_ext
+      intro p
+      change ((originalBicomplexMap u).f p).f 0 ≫ (rowZeroAugmentation Q B δ).f p =
+        (rowZeroAugmentation P A ε).f p ≫ v.f p
+      exact rowZeroAugmentation_component_naturality u v w p)
 
 /-- The total map of an unaugmented row identity is the identity. -/
 @[simp] theorem originalTotalMap_id : originalTotalMap (𝟙 P) = 𝟙 (originalTotal P) := by
@@ -118,9 +119,9 @@ theorem augmentedTotalMap_comp (u : P ⟶ Q) (u' : Q ⟶ T)
   simp only [augmentedTotalMap, augmentedBicomplexMap_comp,
     HomologicalComplex₂.total.map_comp]
 
-/-- Each integer degree has its preceding degree in the down complex shape. -/
+/-- The integer-chain predecessor property, specialized from the cofiber reindexing API. -/
 theorem downInt_predecessor (n : ℤ) : ∃ m, (ComplexShape.down ℤ).Rel m n :=
-  ⟨n + 1, by change n + 1 = n + 1; rfl⟩
+  HomologicalComplex.homotopyCofiber.chainToCochainDownHasPrev n
 
 /-- The augmentation square is a morphism of arrows of chain complexes. -/
 def augmentationArrowMap (u : P ⟶ Q) (v : A ⟶ B)

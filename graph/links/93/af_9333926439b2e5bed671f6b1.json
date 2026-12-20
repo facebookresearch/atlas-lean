@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/has-rip.md"}], "id": "af_9333926439b2e5bed671f6b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.SparseRestrictedIsometry.HasRIP"}}]}

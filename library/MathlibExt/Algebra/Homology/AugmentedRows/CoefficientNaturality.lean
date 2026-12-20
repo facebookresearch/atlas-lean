@@ -113,7 +113,8 @@ theorem coefficientDegreeIso_naturality (θ : H ⟶ K) (n : ℤ) :
       (coefficientDegreeIso P A ε hε H n).hom ≫
         (coefficientCofiberMap P A ε hε θ).f n := by
   rw [coefficientDegreeIso_hom, coefficientDegreeIso_hom, ← Category.assoc,
-    θ.naturality, Category.assoc, cofiberComparison_naturality, ← Category.assoc]
+    ← θ.naturality (toCofiber P A ε hε n), Category.assoc,
+    cofiberComparison_naturality, ← Category.assoc]
 
 /-- The inverse signed coefficient charts commute with the same transformations. -/
 @[reassoc]

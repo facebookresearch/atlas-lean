@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/free-spanning-forests/to-simple-graph.md"}], "id": "af_4388bfa2bd9d2c46c2c19831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FreeSpanningForest.GraphCode.toSimpleGraph"}}]}
