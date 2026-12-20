@@ -6,7 +6,7 @@ This guide organizes the standard graduate course on adjoint functors and Kan ex
 
 - The foundational guides [Categories, functors and natural transformations: a curriculum guide](../../categories-and-functors/curriculum/README.md) and [Limits and colimits: a curriculum guide](../../limits-and-colimits/curriculum/README.md).
 - Categories, functors and natural transformations: [Category](../../categories-and-functors/category.md), [Functor](../../categories-and-functors/functor.md), [Natural transformation](../../categories-and-functors/natural-transformation.md).
-- Representability: [Yoneda lemma, covariant form](../../categories-and-functors/yoneda-lemma.md) and [Representing objects are unique up to isomorphism](../../categories-and-functors/uniqueness-of-representing-objects.md).
+- Representability: [Yoneda lemma, covariant form](../../categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md) and [Representing objects are unique up to isomorphism](../../categories-and-functors/yoneda-lemma-and-representable-functors/uniqueness-of-representing-objects.md).
 - Limits and colimits, with comma and structured-arrow categories: [Limits and colimits](../../limits-and-colimits/README.md).
 - Size: locally small categories and the difference between small and large limits (Leinster, Section 3.2).
 
@@ -43,7 +43,7 @@ Examples to work: abelian groups inside groups (abelianization), sheaves inside 
 
 Given adjunctions $F \dashv G$ and $F' \dashv G'$ and functors $H, K$ between their domains and codomains, natural transformations $F' H \Rightarrow K F$ correspond bijectively to natural transformations $H G \Rightarrow G' K$ ([CategoryTheory.mateEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L84 "CategoryTheory.mateEquiv")). When $H$ and $K$ are identities this is the conjugation bijection [CategoryTheory.conjugateEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L271 "CategoryTheory.conjugateEquiv"), which restricts to isomorphisms ([CategoryTheory.conjugateIsoEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L412 "CategoryTheory.conjugateIsoEquiv")). Mates are the standard tool for Beck–Chevalley conditions and for exact squares (Unit 8).
 
-Further developments in this wiki: [Adjunction Product Mate](../adjunction-product-mate/README.md), [Canonical Adjunction Base Change](../canonical-adjunction-base-change/README.md) and [Triple Composition](../triple-composition/README.md).
+Further developments in this wiki: [Adjunction Product Mate](../mates-base-change-and-beck-chevalley/adjunction-product-mate/README.md), [Canonical Adjunction Base Change](../mates-base-change-and-beck-chevalley/canonical-adjunction-base-change/README.md) and [Triple Composition](../adjoint-strings-and-cohesion/triple-composition/README.md).
 
 ### 5. Adjoints and limits
 

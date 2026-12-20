@@ -16,7 +16,7 @@ The proof has two independent parts: [SERIAL-BATCHING TOTAL WEIGHTED COMPLETION 
 - [SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME belongs to NP](serial-batching-weighted-completion-mem.md)
 - [SAT reduces to SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-serial-batchin-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

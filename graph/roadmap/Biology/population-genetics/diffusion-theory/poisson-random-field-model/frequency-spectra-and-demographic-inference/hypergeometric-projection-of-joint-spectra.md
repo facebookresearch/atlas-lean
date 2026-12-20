@@ -4,7 +4,7 @@ Let $P \ge 1$ populations be sampled with $n_1, \dots, n_P$ gene copies, and let
 
 $$(\Pi^\alpha_m S)[i, d_{-\alpha}] = \sum_{d=i}^{n_\alpha - m + i} \frac{\binom{m}{i}\binom{n_\alpha - m}{d - i}}{\binom{n_\alpha}{d}}\, S[d, d_{-\alpha}].$$
 
-The weight of $S[d, d_{-\alpha}]$ equals $\binom{d}{i}\binom{n_\alpha - d}{m - i}\big/\binom{n_\alpha}{m}$, the [hypergeometric probability](../../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md) that a subsample of $m$ of the $n_\alpha$ copies from population $\alpha$, drawn uniformly without replacement, contains exactly $i$ of the $d$ copies that carry the derived allele. So the projection of observed counts is their expected spectrum when such a subsample is drawn at every site.
+The weight of $S[d, d_{-\alpha}]$ equals $\binom{d}{i}\binom{n_\alpha - d}{m - i}\big/\binom{n_\alpha}{m}$, the [hypergeometric probability](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md) that a subsample of $m$ of the $n_\alpha$ copies from population $\alpha$, drawn uniformly without replacement, contains exactly $i$ of the $d$ copies that carry the derived allele. So the projection of observed counts is their expected spectrum when such a subsample is drawn at every site.
 
 Let $\phi \ge 0$ be a measurable function on $[0, 1]^P$, and let $M_n$ be the [expected joint spectrum](../expected-joint-allele-frequency-spectrum-and-poisson-likelihood.md) that binomial sampling of $n = (n_1, \dots, n_P)$ copies gives from it,
 
@@ -15,7 +15,7 @@ Then $\Pi^\alpha_m M_n = M_{n'}$, entry by entry in $[0, \infty]$, where $n'$ is
 ## Depends on
 
 - [Expected joint allele-frequency spectrum and its Poisson likelihood](../expected-joint-allele-frequency-spectrum-and-poisson-likelihood.md)
-- [Marked items in a uniform random sample](../../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Marked items in a uniform random sample](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
 
 ## Proof sketch
 

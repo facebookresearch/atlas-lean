@@ -4,7 +4,7 @@ Let $R$ be a commutative local ring. Suppose $I=(a_1,\ldots,a_k)$ needs at least
 
 ## Depends on
 
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to an ideal as an $R$-module.
 
@@ -12,7 +12,7 @@ Let $R$ be a commutative local ring. Suppose $I=(a_1,\ldots,a_k)$ needs at least
 
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

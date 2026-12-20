@@ -15,5 +15,5 @@ Temporal error analysis connects to Mathlib's discrete Gronwall inequality ([`di
 
 ## Related topics
 
-- [Phase-field gradient flows](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
-- [Stability of finite-difference schemes](../../stability-of-finite-difference-schemes/README.md)
+- [Phase-field gradient flows](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
+- [Stability of finite-difference schemes](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/README.md)
