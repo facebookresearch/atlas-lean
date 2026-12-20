@@ -2250,9 +2250,10 @@ A necessary condition for an integer to win is that $\sigma(n)/n$ exceed every e
 value. Among the strict records up to 5040, precisely $4,24,36,48,180,240,720,840,1260,1680$
 never win at any of the 64 penalties. Both maxima and comparisons are finite.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=45),
-§3.7, p. 45, for the penalized divisor sum before (3.7.3). The finite winners and omitted
-records are derived here. -/
+Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments,
+arXiv:1303.1856v6 (2013)](https://arxiv.org/pdf/1303.1856v6#page=45), §3.7, p. 45, for the
+penalized divisor sum before (3.7.3). The finite winners and omitted records are derived
+here. -/
 public theorem nine_winners_for_penalized_divisor_sums_through_five_thousand_forty :
     let s (n : ℕ) : ℕ := ArithmeticFunction.sigma 1 n
     let score (k n : ℕ) : ℚ := (s n : ℚ) ^ k / (n : ℚ) ^ (k + 1)
