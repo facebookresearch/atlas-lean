@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/map-sub-sub-add-eq.md"}], "id": "af_6d0fede8b58332bc09cd7eb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.map_sub_sub_add_eq"}}]}

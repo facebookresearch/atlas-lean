@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/hopcroft-s-algorithm/hopcroft-cost-eq-zero-of-card-le-one.md"}], "id": "af_d3dc22fb3bd5a2599ff862aa", "object": [{"location": {"declaration": "DFA.Hopcroft.hopcroftCost_eq_zero_of_card_le_one"}}]}

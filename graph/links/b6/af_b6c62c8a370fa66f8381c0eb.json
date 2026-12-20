@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/sentinel-insert.md"}], "id": "af_b6c62c8a370fa66f8381c0eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.sentinelInsert"}}]}

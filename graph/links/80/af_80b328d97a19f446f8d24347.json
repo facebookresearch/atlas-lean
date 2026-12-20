@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/daughter.md"}], "id": "af_80b328d97a19f446f8d24347", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.PairedSample.daughter"}}]}

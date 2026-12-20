@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/minkowski-space-and-causal-cones/convex-set-of-is-past-timelike.md"}], "id": "af_eba7df4fd9bb05945c45b000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.convex_setOf_isPastTimelike"}}]}

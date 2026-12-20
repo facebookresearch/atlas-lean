@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/filtration-and-sedimentation/viscosity-product.md"}], "id": "af_c2c327583277894f5f41d5b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MolecularDimensions.viscosityProduct"}}]}

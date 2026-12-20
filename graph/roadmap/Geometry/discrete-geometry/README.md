@@ -26,10 +26,8 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## [Part 2 of 4](part-02/README.md)
 
-- [Bravais lattices and lattice relabeling](part-02/bravais-lattices-and-lattice-relabeling/README.md)
 - [Metric tensors, Miller indices and interplanar spacing](part-02/metric-tensors-miller-indices-and-interplanar-sp/README.md)
 - [Reciprocal lattices and Brillouin zones](part-02/reciprocal-lattices-and-brillouin-zones/README.md)
-- [Unit cells and Bravais types](part-02/unit-cells-and-bravais-types/README.md)
 - [Center](part-02/center.md)
 - [Center zero](part-02/center-zero.md)
 - [Center one](part-02/center-one.md)
@@ -44,8 +42,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Squaring the square with distinct squares](part-02/squaring-the-square-distinct-squares.md)
 - [Sylvester–Gallai theorem](part-02/sylvester-gallai.md)
 - [No proper five-coloring of the unit-distance plane](part-02/no-five-coloring.md)
-- [Derivatives of model trigonometry](part-02/derivatives-of-model-trigonometry/README.md)
-- [Four-point comparison for curvature bounded below](part-02/four-point-comparison-for-curvature-bounded-belo/README.md)
 
 ## [Acute triangulations of the cube to Integral heptagons in general position](part-03/README.md)
 
@@ -90,6 +86,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Steinhaus lattice point problem](part-04/steinhaus-lattice-point-problem/README.md)
 - [Density of sets avoiding unit distances](part-04/density-of-sets-avoiding-unit-distances/README.md)
 - [Unit squares in the complement of a set](part-04/unit-squares-in-the-complement-of-a-set/README.md)
+- [Ordinary lines forcing ordinary cliques (Erdős Problem 960, question 2)](part-04/ordinary-lines-forcing-ordinary-cliques-erd-s-pr/README.md)
 
 ## Research directions
 
@@ -112,3 +109,4 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Polygonal Torus](polygonal-torus/README.md)
 - [Small Triangles Unit Disk](small-triangles-unit-disk/README.md)
 - [Three-coloring of coverings by convex homothets](three-coloring-of-coverings-by-convex-homothets/README.md)
+- [Lattices and point patterns](lattices-and-point-patterns/README.md)

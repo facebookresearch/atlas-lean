@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/thermodynamic-loop-law-in-constraint-based-models/loopless-flux-constraint-is-equivalent-to-absence-of-loops.md"}], "id": "af_8ddbf8729d12ac689ac43cce", "object": [{"location": {"declaration": "WantedExt.Biology.LooplessFluxWanted.not_containsLoop_iff_certificates"}}]}

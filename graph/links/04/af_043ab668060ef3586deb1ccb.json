@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-exit-loop-is-cycle-of-turning.md"}], "id": "af_043ab668060ef3586deb1ccb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_exitLoop_isCycle_of_turning"}}]}

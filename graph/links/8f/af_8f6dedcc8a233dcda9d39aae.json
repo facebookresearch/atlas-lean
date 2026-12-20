@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/linear-arrangement/thistles-of-maximum-linear-arrangement.md"}], "id": "af_8f6dedcc8a233dcda9d39aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTree.thistles_of_maximum_linearArrangement"}}]}

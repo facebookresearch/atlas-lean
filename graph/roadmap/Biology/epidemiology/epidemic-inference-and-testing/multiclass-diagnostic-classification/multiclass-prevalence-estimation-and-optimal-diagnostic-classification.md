@@ -1,26 +1,20 @@
 # Multiclass prevalence estimation and optimal diagnostic classification
 
-**Setting.** A diagnostic assay returns a measurement $\mathbf r$ in a measurement space $\Omega\subseteq\mathbb R^d$. The tested population consists of $n\ge2$ classes $C_1,\dots,C_n$ (for an antibody test: naive, previously infected, vaccinated, ...) with unknown **generalized prevalences** $q_1,\dots,q_n\ge0$, $\sum_kq_k=1$, and known class-conditional densities $P_1,\dots,P_n$ (bounded and integrable, with single points of measure zero). The measurement density of a random sample is the mixture $Q(\mathbf r)=\sum_kq_kP_k(\mathbf r)$.
+**Setting.** A diagnostic assay returns a measurement $\mathbf r$ in a measurable space $X$ carrying a reference measure $\mu$. The tested population consists of $N \ge 1$ classes $1, \dots, N$ (for an antibody test: naive, previously infected, vaccinated, ...) with class-conditional densities $P_1, \dots, P_N$ with respect to $\mu$, that is, measurable functions $P_k \ge 0$ with $\int P_k \, d\mu = 1$, and with **generalized prevalences** $q = (q_1, \dots, q_N)$, $q_k \ge 0$, $\sum_k q_k = 1$. A random sample has measurement density $Q = \sum_k q_k P_k$ with respect to $\mu$, so its measurement has the probability law $Q\,\mu$.
 
-**Prevalence estimation.** Fix any partition $\{D_j\}_{j=1}^n$ of $\Omega$ into nonempty measurable sets (not necessarily classification domains) and let $P_{j,k}=\int_{D_j}P_k$ and $Q_j=\int_{D_j}Q=\sum_kP_{j,k}q_k$. Eliminating $q_n=1-\sum_{k<n}q_k$ gives
+**Prevalence estimation.** Fix a measurable bin label $b : X \to \{1, \dots, N\}$, with bins $D_j = \{\mathbf r : b(\mathbf r) = j\}$ (possibly empty), and let $P_{j,k} = \int_{D_j} P_k \, d\mu$ and $Q_j = \int_{D_j} Q \, d\mu = \sum_k P_{j,k} q_k$. Let $\mathbf A$ be the $(N-1) \times (N-1)$ matrix with entries $P_{j,k} - P_{j,N}$ ($j, k < N$) and $\overline{\mathbf P_N} = (P_{j,N})_{j<N}$. For $\mathbf m \in \mathbb R^{N-1}$ put $\mathbf v = \mathbf A^{-1}(\mathbf m - \overline{\mathbf P_N})$ and let $\operatorname{rec}(\mathbf m) \in \mathbb R^N$ have coordinates $v_1, \dots, v_{N-1}$ and $1 - \sum_{k<N} v_k$; it is not projected onto the simplex. If $\det \mathbf A \ne 0$, then:
 
-$$\mathbf q=(\mathbf P-\mathbf P_n)^{-1}\bigl(\overline{\mathbf Q}-\overline{\mathbf P_n}\bigr),$$
+1. $\operatorname{rec}(Q_1, \dots, Q_{N-1}) = q$;
+2. for $S \ge 1$ independent samples $\mathbf r_1, \dots, \mathbf r_S$ with law $Q\,\mu$, the estimate $\hat q = \operatorname{rec}(\hat Q_1, \dots, \hat Q_{N-1})$, with the empirical fractions $\hat Q_j = S^{-1}\#\{i : b(\mathbf r_i) = j\}$, is unbiased, $\mathbb E[\hat q_k] = q_k$ for every $k$ and every $S \ge 1$, and $\mathbb E[(\hat q_k - q_k)^2] \to 0$ as $S \to \infty$ for every $k$, including $k = N$.
 
-where $\mathbf q=(q_1,\dots,q_{n-1})$, $\mathbf P=(P_{i,j})_{i,j<n}$, $\mathbf P_n$ is the $(n-1)\times(n-1)$ matrix with entries $P_{i,n}$, $\overline{\mathbf Q}=(Q_j)_{j<n}$ and $\overline{\mathbf P_n}=(P_{j,n})_{j<n}$, assuming $\mathbf P-\mathbf P_n$ is invertible. Replacing $Q_j$ by the empirical fraction $\hat Q_j=S^{-1}\sum_{i=1}^S\mathbf 1\{\mathbf r_i\in D_j\}$ of $S$ samples gives estimates $\hat q_k$ that are unbiased, $\mathbb E[\hat q_k]=q_k$, and converge in mean square as $S\to\infty$. No classification of individual samples is needed.
+**Optimal classification.** For sets $D_1, \dots, D_N \subseteq X$, the prevalence-weighted total misclassification is
 
-**Optimal classification (Lemma, Appendix A).** Among partitions $\{D_j\}$ of $\Omega$ (each measurement assigned to exactly one class up to null sets), the prevalence-weighted total misclassification
+$$\mathscr L(D_1, \dots, D_N) = \sum_{j=1}^N q_j \int_{X \setminus D_j} P_j \, d\mu .$$
 
-$$\mathscr L(D_1,\dots,D_n)=\sum_{j=1}^nq_j\int_{\Omega\setminus D_j}P_j(\mathbf r)\,d\mathbf r$$
+Call $(D_j)$ *admissible* if each $D_j$ is measurable and, for each class $l$, almost every measurement with respect to $P_l\,\mu$ lies in exactly one $D_j$. Let $c(\mathbf r)$ be the least $j$ that maximizes $q_j P_j(\mathbf r)$. Then $c$ is measurable, and:
 
-is minimized by
-
-$$D_j^\star=\{\mathbf r:q_jP_j(\mathbf r)>q_kP_k(\mathbf r)\ \text{for all }k\ne j\},$$
-
-provided the tie sets $\mathscr E_j=\bigcup_{k\ne j}\{q_kP_k=q_jP_j=\max_iq_iP_i\}$ have measure zero; otherwise ties may be assigned arbitrarily (for instance to the lowest-indexed tied class) without changing the loss.
-
-## Expansion
-
-$\mathscr L=1-\sum_jq_j\int_{D_j}P_j$, so minimizing it means maximizing $\int\sum_j\mathbf 1_{D_j}(\mathbf r)\,q_jP_j(\mathbf r)\,d\mathbf r$, which is achieved pointwise by assigning each $\mathbf r$ to a class with maximal $q_jP_j(\mathbf r)$; this is the Bayes classifier with prior $q$, and it shows that the same measurement can be classified differently as prevalence changes. Prevalence estimation inverts the linear map from class proportions to bin probabilities; any partition works, but the conditioning of $\mathbf P-\mathbf P_n$ (how well the bins separate the classes) controls the variance, so a natural choice is a preliminary classification partition. For $n=2$ the formula reduces to the classical Rogan-Gladen correction of an apparent prevalence by sensitivity and specificity.
+3. for every admissible $(D_j)$, the cells $\{c = j\}$ have loss at most $\mathscr L(D_1, \dots, D_N)$, and so do the cells $\{a = j\}$ of every measurable $a : X \to \{1, \dots, N\}$ with $q_{a(\mathbf r)} P_{a(\mathbf r)}(\mathbf r) = \max_j q_j P_j(\mathbf r)$ for all $\mathbf r$;
+4. if, for each class $l$, almost every measurement with respect to $P_l\,\mu$ has a unique maximizer of $q_j P_j$, the strict-winner cells $D_j^\star = \{\mathbf r : q_k P_k(\mathbf r) < q_j P_j(\mathbf r) \text{ for all } k \ne j\}$ have the same loss as the cells $\{c = j\}$.
 
 ## Sources
 

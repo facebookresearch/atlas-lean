@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-balanced-iff-forall-is-balanced-weigh.md"}], "id": "af_f476c2cd4f2002bd9aa42b22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.isBalanced_iff_forall_isBalancedWeights"}}]}

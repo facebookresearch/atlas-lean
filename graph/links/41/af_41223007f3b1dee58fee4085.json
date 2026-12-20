@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/transfinite-completion/coe-prefix-equiv.md"}], "id": "af_41223007f3b1dee58fee4085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.GenericCompletion.coePrefixEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/time-make.md"}], "id": "af_772c89b65fdccb7f4cfb2e82", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.time_make"}}]}
