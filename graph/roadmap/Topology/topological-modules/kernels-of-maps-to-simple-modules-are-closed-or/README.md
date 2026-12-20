@@ -1,4 +1,4 @@
-# Closed submodules and closures of kernels
+# Kernels of maps to simple modules are closed or dense
 
 Let $R$ be a ring with a topology, $M$ a topological space and an $R$-module with continuous addition and jointly continuous scalar multiplication, and $N$ a simple $R$-module (nonzero with no proper nonzero submodules). For every $R$-linear map $f:M\to N$, the kernel is either closed in $M$ or dense in $M$. Neither continuity of $f$ nor a topology on $N$ is assumed.
 
