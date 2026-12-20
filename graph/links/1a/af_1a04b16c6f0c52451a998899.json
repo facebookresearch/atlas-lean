@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/sorted-le-doubled-word.md"}], "id": "af_1a04b16c6f0c52451a998899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sortedLE_doubledWord"}}]}

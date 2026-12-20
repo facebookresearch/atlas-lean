@@ -5,7 +5,7 @@ Let $p:E\to B$ be a holomorphic covering map between plane domains. If $B$ is si
 ## Depends on
 
 - [Holomorphic covering maps and universal covers of plane domains](holomorphic-covering-map.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Biholomorphic maps between open sets of the plane](../../geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 

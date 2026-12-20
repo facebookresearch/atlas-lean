@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-orbit-count/same-orbit-iff-orbit-key.md"}], "id": "af_c90158fd5764e19fdf6f72f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.sameOrbit_iff_orbitKey"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/diagonal/diagonal-const-iso.md"}], "id": "af_d292e9bf4a5b72ad71d30313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.diagonalConstIso"}}]}

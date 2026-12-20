@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/map-orig-encode-cells-aux.md"}], "id": "af_832e0a577fbcb82827573b25", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.map_orig_encodeCellsAux"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/blelloch-eq-seg.md"}], "id": "af_52e43d8a8e5a7ee70bd48eee", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.blelloch_eq_seg"}}]}

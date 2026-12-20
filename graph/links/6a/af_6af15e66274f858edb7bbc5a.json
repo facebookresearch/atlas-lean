@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/code-time-ssubset-of-diag-mem.md"}], "id": "af_6af15e66274f858edb7bbc5a", "object": [{"location": {"declaration": "Cslib.Turing.Universal.codeTime_ssubset_of_diag_mem"}}]}

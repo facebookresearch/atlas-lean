@@ -27,7 +27,7 @@ Multiplicative weights has average external regret at most $\varepsilon/2$ after
 ## Proof depends on
 
 - [Swap regret of the path mixture is controlled by external regret of the levels](treeswap-path-mixture-lemma.md)
-- [The $\sqrt{T}$ regret bound of Hedge](../hedge-algorithm/regret-le-two-sqrt.md)
+- [The $\sqrt{T}$ regret bound of Hedge](../prediction-with-expert-advice/hedge-algorithm/regret-le-two-sqrt.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/smaller-child-gt.md"}], "id": "af_e8bc25cc14b9715dccc9899d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.smallerChild_gt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/braided-and-symmetric-monoidal-categories/coefficient-shuffle/map.md"}], "id": "af_5e6d44cda9dcacd6c3413e8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.CoefficientShuffle.map"}}]}

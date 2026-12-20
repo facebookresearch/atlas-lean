@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/orbit-tail-winding-witness/jsp-tail-odd-of-orbit-winds.md"}], "id": "af_6b46767ff11ec6924ec595b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsp_tailOdd_of_orbitWinds"}}]}

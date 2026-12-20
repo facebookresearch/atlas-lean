@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.SylvesterSchur.ErdosLayers
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.SylvesterSchur.ResidualLarge.PowerBounds
 
 /-!
 # Power-of-four bounds for Sylvester-Schur
@@ -19,6 +20,8 @@ import Mathlib.Tactic.Ring
 This file proves reusable power-of-four bounds for the Erdős layer products
 that occur in the residual Sylvester--Schur estimates.
 -/
+
+open Nat.SylvesterSchur.Internal (self_le_four_pow_div_one_twenty_eight_add_one)
 
 @[expose] public section
 
@@ -93,27 +96,6 @@ private lemma log_two_two_mul_add_two_le_nthRoot_three {n : ℕ} (hn : 512 ≤ n
     Nat.log_lt_of_lt_pow (by dsimp [N]; omega) hNpow
   dsimp [c, N] at hlog ⊢
   omega
-
-private lemma self_le_four_pow_div_one_twenty_eight_add_one {n : ℕ} (hn : 512 ≤ n) :
-    n ≤ 4 ^ (n / 128 + 1) := by
-  let m := n / 128
-  have hm4 : 4 ≤ m := by
-    dsimp [m]
-    rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 128)]
-    omega
-  have hnlt : n < 128 * (m + 1) := by
-    dsimp [m]
-    exact Nat.lt_mul_div_succ n (by norm_num : 0 < 128)
-  have hmul_general : ∀ m : ℕ, 4 ≤ m → 128 * (m + 1) ≤ 4 ^ (m + 1) := by
-    intro m hm
-    induction m, hm using Nat.le_induction with
-    | base => norm_num
-    | succ m hm ih =>
-        calc
-          128 * (m + 1 + 1) ≤ 4 * (128 * (m + 1)) := by nlinarith
-      _ ≤ 4 * 4 ^ (m + 1) := Nat.mul_le_mul_left 4 ih
-      _ = 4 ^ (m + 1 + 1) := by ring
-  exact hnlt.le.trans (hmul_general m hm4)
 
 private lemma nthRoot_two_le_sqrt (N : ℕ) : Nat.nthRoot 2 N ≤ Nat.sqrt N := by
   rw [Nat.le_sqrt']

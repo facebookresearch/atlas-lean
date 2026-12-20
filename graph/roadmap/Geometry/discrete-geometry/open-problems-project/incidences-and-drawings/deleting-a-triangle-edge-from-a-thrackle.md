@@ -5,7 +5,7 @@ If a finite simple graph with a topological thrackle drawing contains a triangle
 ## Depends on
 
 - [Topological thrackle drawing](topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): the deleted edge belongs to a cycle subgraph of length three.
+- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): the deleted edge belongs to a cycle subgraph of length three.
 
 ## Proof depends on
 

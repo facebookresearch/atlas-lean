@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/of-comm-ring.md"}], "id": "af_ca4452cc3c9780bd7cbe5cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperCommAlgebra.ofCommRing"}}]}

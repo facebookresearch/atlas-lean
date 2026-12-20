@@ -60,7 +60,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 /-- The certificate: the value `e` of the variable `y_v` for pairs `(v, e)`. -/
-private abbrev Certificate := List (ℕ × ℕ)
+abbrev Certificate := List (ℕ × ℕ)
 
 /-- An argument term `u` takes the value `e`: `(v, e) ∈ T` for the variable `y_v`, and `e = c`
 for the domain element `c`. -/
@@ -495,6 +495,19 @@ private theorem length_certificateOf_le (atoms : List (ℕ × List (Bool × ℕ)
     have := List.length_filter_le (fun u : Bool × ℕ => u.1) a.2
     simp only [certificateOf, List.flatMap_cons, List.length_append, List.length_map,
       List.map_cons, List.sum_cons] at ih ⊢
+    omega
+
+theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
+    (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
+    (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
+  induction T with
+  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
+  | cons p T ih =>
+    have hp := h p (by simp)
+    have hT := ih fun q hq => h q (by simp [hq])
+    change (delimit (bitEncode p) ++ bitEncode T).length ≤ _
+    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
+      List.length_cons, Nat.add_mul]
     omega
 
 /-- **The certificate is short.** The certificate of an assignment that keeps the variables of a

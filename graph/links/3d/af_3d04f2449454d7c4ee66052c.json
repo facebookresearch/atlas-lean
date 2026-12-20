@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/not-is-strictly-dominated-in-of-eq-singl.md"}], "id": "af_3d04f2449454d7c4ee66052c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.not_isStrictlyDominatedIn_of_eq_singleton"}}]}

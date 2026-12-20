@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/equivalence/is-noetherian-object-of-map.md"}], "id": "af_f32a78d8c579a49934ea9120", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.isNoetherianObject_of_map"}}]}
