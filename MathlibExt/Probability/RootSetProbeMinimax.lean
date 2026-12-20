@@ -19,6 +19,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.1, Lemma 2.4 and its univariate specialization, p. 14. Vadhan bounds error for a uniform point.
 The finite subset minimax game and its equality case are derived here; for univariate polynomials
 the allowed root sets are attained by products of linear factors.
+
+Interpretation: a tester using $r$ distinct points of a finite field grid is represented by a
+ticket count for each $r$-subset of the grid, and it misses when every probed value is a root.
+For a one-sided adaptive tester with fixed random tape, take the probe set met on the all-zero
+answer path; the count charges that transcript. On the grid, a univariate polynomial of degree
+at most $d$ can have any $d$-subset as its root set there (multiply the linear factors), so
+`game` says that some admissible root set catches at least the uniform tester's miss fraction,
+and that a design attains that worst fraction only when its miss weight is constant over all
+$d$-subsets. The integer form needs no normalisation and covers zero total weight.
 -/
 
 @[expose] public section
@@ -26,10 +35,9 @@ namespace MathlibExt.Probability.RootSetProbeMinimax
 open Finset
 variable {A : Type*} [DecidableEq A]
 
-/-- **Miss weight on a root set.** A tester using $r$ distinct field points can be
-represented by a ticket count for each $r$-subset of its finite grid. It misses when every
-probed value is a root. For a one-sided adaptive tester with fixed random tape, use the
-probe set encountered on the all-zero answer path; the calculation charges that transcript.
+/-- **Miss weight on a root set.** For a finite set $G$, a natural number $r$, natural-number
+weights $w$ on finite sets and a finite set $Z$, `miss G r w Z` is the sum of the weights
+$w(T)$ of the $r$-element subsets $T$ of $G$ that are contained in $Z$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4 and its univariate specialization, p. 14. Lemma 2.4 uses a uniform evaluation
@@ -37,35 +45,12 @@ point. This subset test gives the exact without-replacement combinatorics. -/
 def miss (G : Finset A) (r : ℕ) (w : Finset A → ℕ) (Z : Finset A) :=
   ∑ T ∈ G.powersetCard r, if T ⊆ Z then w T else 0
 
-private theorem extensions (G T : Finset A) (sub : T ⊆ G) (d : ℕ) (le : T.card ≤ d) :
-    #((G.powersetCard d).filter (T ⊆ ·))=(G.card-T.card).choose (d-T.card) := by
-  classical
-  let V := (G \ T).powersetCard (d-T.card)
-  have eq : ((G.powersetCard d).filter (T ⊆ ·)) = V.image (T ∪ ·) := by
-    ext Z; simp only [mem_filter,mem_powersetCard,mem_image]; constructor
-    · rintro ⟨⟨zg,sz⟩,tz⟩
-      refine ⟨Z \ T,mem_powersetCard.mpr ⟨?_,?_⟩,union_sdiff_of_subset tz⟩
-      · intro i hi; exact mem_sdiff.mpr ⟨zg (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩
-      · rw [card_sdiff_of_subset tz,sz]
-    · rintro ⟨U,hu,rfl⟩; obtain ⟨small,c⟩ := mem_powersetCard.mp hu
-      have dis : Disjoint T U := disjoint_left.mpr fun i ht ui ↦ (mem_sdiff.mp (small ui)).2 ht
-      refine ⟨⟨union_subset sub (small.trans sdiff_subset),?_⟩,subset_union_left⟩
-      rw [card_union_of_disjoint dis,c]; omega
-  rw [eq,card_image_of_injOn,card_powersetCard,card_sdiff_of_subset sub]
-  intro U hu V hv e; have a := (mem_powersetCard.mp hu).1; have b := (mem_powersetCard.mp hv).1
-  ext i; have z := Finset.ext_iff.mp e i; simp only [mem_union] at z
-  by_cases it : i ∈ T
-  · have no (S : Finset A) (s : S ⊆ G \ T) : i ∉ S := fun m ↦ (mem_sdiff.mp (s m)).2 it
-    simp [no _ a,no _ b]
-  · simpa [it] using z
-
-/-- **Minimax identity probing by uniform subsets.** On a finite field evaluation grid
-with $r≤d≤N$, a polynomial in one variable with degree bounded by $d$ can realize any
-$d$-subset as its root set there, by multiplying the corresponding linear factors. For
-any finite probe-ticket weights some such root set catches at least the uniform tester's
-miss fraction. The uniform tester misses on exactly $\binom d r$ subsets at every root set;
-any design attaining its worst fraction must have equal miss weight at all these sets. The
-integer certificate below is unnormalized and also applies to zero total ticket weight.
+/-- **Minimax identity probing by uniform subsets.** Let $G$ be a finite set with $N$
+elements and let $r \le d \le N$. With all weights equal to $1$, the miss weight of every
+$d$-element subset of $G$ is $\binom d r$. For any natural-number weights $w$ on finite sets,
+let $W$ be the sum of $w$ over the $r$-element subsets of $G$. Then some $d$-element subset
+$Z$ of $G$ satisfies $\binom N r \cdot \mathrm{miss}(Z) \ge W \binom d r$, and for this $Z$
+equality holds if and only if every $d$-element subset of $G$ has the same miss weight as $Z$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4 and its univariate specialization, p. 14. Vadhan bounds error via degree for
@@ -87,7 +72,7 @@ theorem game (G : Finset A) (r d : ℕ) (rd : r ≤ d) (dg : d ≤ G.card) (w : 
   have sum (v : Finset A → ℕ) : (∑ Z ∈ R,miss G r v Z) = (G.card-r).choose (d-r)*(∑ T ∈ Q,v T) := by
     unfold miss; rw [sum_comm,mul_sum]; apply sum_congr rfl; intro T ht
     obtain ⟨tg,tc⟩ := mem_powersetCard.mp ht; rw [← sum_filter,sum_const,nsmul_eq_mul]
-    rw [extensions G T tg d (tc ▸ rd),tc]; simp
+    rw [Finset.card_filter_powersetCard_subset T G d tg (tc ▸ rd), tc]; simp
   have double := sum (fun _ ↦ 1); rw [sum_eq_card_nsmul uniform] at double
   simp only [sum_const,nsmul_eq_mul,mul_one] at double
   have rp : 0 < R.card := by dsimp [R]; rw [card_powersetCard]; exact Nat.choose_pos dg
