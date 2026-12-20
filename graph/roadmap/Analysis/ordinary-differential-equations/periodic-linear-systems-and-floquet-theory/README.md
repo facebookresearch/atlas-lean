@@ -8,6 +8,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Short-time heat traces determine the cell length and the boundary phase up to conjugation](heat-trace-recovery-of-a-quasiperiodic-boundary-phase.md)
 - [Floquet's theorem](floquet-s-theorem.md)
+- [Peak spatial attenuation in a two-layer periodic string](peak-attenuation-in-a-two-layer-periodic-string.md)
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
 - [Extremal Floquet growth at fixed potential mass](extremal-floquet-growth-at-fixed-potential-mass.md)
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
