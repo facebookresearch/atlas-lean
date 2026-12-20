@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-products/comparison-iso-hom.md"}], "id": "af_1813e1f5932326e7d5716dec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.FiniteProducts.comparisonIso_hom"}}]}

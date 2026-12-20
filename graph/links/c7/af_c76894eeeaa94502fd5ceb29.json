@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/nonneg-virtual-set.md"}], "id": "af_c76894eeeaa94502fd5ceb29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.nonnegVirtualSet"}}]}

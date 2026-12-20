@@ -93,7 +93,7 @@ theorem isSpectralBound_of_abs_dotProduct_le {ι : Type*} [Fintype ι] {A : Matr
 variable {V K L : Type*} [Fintype V] [Fintype K] [Fintype L] [DecidableEq V] [DecidableEq K]
 
 /-- The rows-sum-to-degree identity in summed form: `∑ (A x) = |L| ∑ x`. -/
-private lemma sum_adjMatrix_mulVec {W : Type*} [Fintype W] [DecidableEq W] (G : RotationMap W L)
+lemma sum_adjMatrix_mulVec {W : Type*} [Fintype W] [DecidableEq W] (G : RotationMap W L)
     (x : W → ℝ) : ∑ i, (G.adjMatrix *ᵥ x) i = Fintype.card L * ∑ i, x i := by
   have : ∑ i, (G.adjMatrix *ᵥ x) i = (1 : W → ℝ) ⬝ᵥ (G.adjMatrix *ᵥ x) := by
     simp [dotProduct]

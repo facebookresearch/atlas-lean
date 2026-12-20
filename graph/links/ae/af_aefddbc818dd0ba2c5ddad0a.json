@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/couette-velocity-lower-wall.md"}], "id": "af_aefddbc818dd0ba2c5ddad0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.couetteVelocity_lower_wall"}}]}

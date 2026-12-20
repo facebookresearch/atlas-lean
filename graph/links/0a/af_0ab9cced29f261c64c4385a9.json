@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-step-halt-word.md"}], "id": "af_0ab9cced29f261c64c4385a9", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.not_step_haltWord"}}]}

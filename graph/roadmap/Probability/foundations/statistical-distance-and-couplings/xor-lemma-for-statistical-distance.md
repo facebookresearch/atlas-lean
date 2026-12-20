@@ -15,7 +15,7 @@ Expanding the parity-restricted averages as $\frac{1}{2^{k}}\sum_b (1 \pm (-1)^{
 ## Depends on
 
 - [XOR construction of two distributions](xor-construction.md)
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

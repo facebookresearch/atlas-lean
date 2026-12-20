@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/local-global-pow/exists-pow-eq-iff-exists-pow-eq-real-and.md"}], "id": "af_c0d420b972ca8538979c6873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.exists_pow_eq_iff_exists_pow_eq_real_and_forall_padic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/surjective-completion-left-tensor-embedd.md"}], "id": "af_8e97c5a5deb896a19487a8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.surjective_completionLeftTensorEmbedding"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/sauer-spencer/not-packing-of-large-clique.md"}], "id": "af_109fd80f0f9d2b522798dd45", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsRegularOfDegree.not_packing_of_large_clique"}}]}

@@ -16,6 +16,7 @@ J. Kölker, "The Magnets puzzle is NP-complete", Journal of Information Processi
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.MagnetsDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -46,61 +47,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`)
+to MAGNETS. Membership in NP is proved by `magnets_mem_NP` in
+`CSLibExt.Complexity.NPComplete.MagnetsMemNP`.
 -/
-
-/-- An instance `(w, h, D, R, C)`: the width `w`, the height `h`, the dominoes `D` (each a
-pair of squares `(row, column)`), the row counts `R = [(r₀⁺, r₀⁻), …]` (one pair per row) and
-the column counts `C = [(c₀⁺, c₀⁻), …]` (one pair per column). -/
-abbrev MagnetsInstance :=
-  ℕ × ℕ × List ((ℕ × ℕ) × (ℕ × ℕ)) × List (ℕ × ℕ) × List (ℕ × ℕ)
-
-/-- The grid graph of the rectangle: squares `(i, j)` with `i < h`, `j < w`, adjacent when
-horizontally or vertically adjacent. -/
-def Grid (i : MagnetsInstance) : SimpleGraph (Fin i.2.1 × Fin i.1) :=
-  SimpleGraph.pathGraph i.2.1 □ SimpleGraph.pathGraph i.1
-
-/-- A square of the grid as a pair of natural numbers `(row, column)`. -/
-def toNatPair {h w : ℕ} (a : Fin h × Fin w) : ℕ × ℕ := ((a.1 : ℕ), (a.2 : ℕ))
-
-/-- Well-formedness of an instance `(w, h, D, R, C)`: there are `h` row counts and `w` column
-counts, every domino is a pair of adjacent squares of the grid, and the dominoes subdivide the
-rectangle (every square lies in exactly one domino). -/
-def WellFormed (i : MagnetsInstance) : Prop :=
-  i.2.2.2.1.length = i.2.1 ∧ i.2.2.2.2.length = i.1 ∧
-    (∀ d ∈ i.2.2.1, ∃ a b : Fin i.2.1 × Fin i.1,
-      toNatPair a = d.1 ∧ toNatPair b = d.2 ∧ (Grid i).Adj a b) ∧
-    (i.2.2.1.flatMap fun d => [d.1, d.2]).Perm
-      ((List.range i.2.1).flatMap fun r => (List.range i.1).map fun c => (r, c))
-
-/-- Some assignment of `-1`, `0`, `+1` to the squares satisfies rules (1)-(3). -/
-def MagnetsFeasible (i : MagnetsInstance) : Prop :=
-  ∃ v : Fin i.2.1 × Fin i.1 → SignType,
-    (∀ d ∈ i.2.2.1, ∀ a b : Fin i.2.1 × Fin i.1,
-      toNatPair a = d.1 → toNatPair b = d.2 → (v a : ℤ) + (v b : ℤ) = 0) ∧
-    (∀ a b, (Grid i).Adj a b → (v a = 0 ∧ v b = 0) ∨ v a ≠ v b) ∧
-    (∀ r : Fin i.2.1,
-      (Finset.univ.filter fun c => v (r, c) = 1).card = (i.2.2.2.1.getD r (0, 0)).1 ∧
-        (Finset.univ.filter fun c => v (r, c) = -1).card = (i.2.2.2.1.getD r (0, 0)).2) ∧
-    ∀ c : Fin i.1,
-      (Finset.univ.filter fun r => v (r, c) = 1).card = (i.2.2.2.2.getD c (0, 0)).1 ∧
-        (Finset.univ.filter fun r => v (r, c) = -1).card = (i.2.2.2.2.getD c (0, 0)).2
-
-open Classical in
-/-- MAGNETS as a decision problem over bitstrings. -/
-noncomputable def magnetsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MagnetsInstance) x with
-  | some i => decide (WellFormed i ∧ MagnetsFeasible i)
-  | none => false
-
-/-- **MAGNETS belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted magnets_mem_NP :
-    magnetsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MAGNETS.** The reduction is polynomial-time and preserves the decision on
 every bit string.

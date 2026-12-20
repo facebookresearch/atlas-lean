@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/embedding-projection-pairs/arrow-map-apply.md"}], "id": "af_abbcd4b1a6ae2e93b5720765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.ContinuousHom.arrowMap_apply"}}]}

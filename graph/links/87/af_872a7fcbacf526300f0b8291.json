@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/mem-walls-of-event.md"}], "id": "af_872a7fcbacf526300f0b8291", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.CrossingTrapezoidalMap.mem_walls_of_event"}}]}

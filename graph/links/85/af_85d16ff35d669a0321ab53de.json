@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/moon-moser/is-greatest-maximal-clique-count.md"}], "id": "af_85d16ff35d669a0321ab53de", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isGreatest_maximalClique_count"}}]}

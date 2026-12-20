@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/comparing-an-established-unit-witness-with-a-sup/comparison-weak.md"}], "id": "af_f792f506cdff01b994f4ec4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalUnitAxiomWitness.comparison_weak"}}]}

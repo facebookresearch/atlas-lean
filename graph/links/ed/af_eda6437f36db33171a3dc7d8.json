@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/step-of-deletion-eq-two.md"}], "id": "af_eda6437f36db33171a3dc7d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TagSystem.step_of_deletion_eq_two"}}]}

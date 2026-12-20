@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/strong-pseudoprimes/not-prime.md"}], "id": "af_1f0d04329e4a665f4b5e8d2a", "object": [{"location": {"declaration": "MetaMathlibExt.IsStrongPseudoprime.not_prime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/gcd-sums-and-unitary-divisors/pillai-s-gcd-sum-function/gcd-sum-mean-prime-pow.md"}], "id": "af_d83063456a4e9cb7ed5381eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gcdSumMean_prime_pow"}}]}
