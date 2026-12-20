@@ -27,6 +27,17 @@ These are the two-variable Fourier coefficients, in the basis $e^{inx}e^{-imy}$,
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that for each $t>0$ the profile $u_f(t,\cdot)$ extends to an entire function, and so does its intensity $|u_f(t,\cdot)|^2$ (as $z\mapsto U_t(z)\overline{U_t(\bar z)}$).
+- A page stating that, at one time $t>0$, equal intensities on a set with an accumulation point give equal intensities on the whole circle.
+- A page stating that the $k$-th Fourier coefficient of $|u_f(t,\cdot)|^2$ is $\sum_{n-m=k}a_n\overline{a_m}e^{-\kappa(n^2+m^2)t}$.
+- A page stating that the values of $\sum_{q\ge0}D_qe^{-\kappa qt}$, with $\sum_q|D_q|<\infty$, along a sequence of times tending to infinity determine every $D_q$.
+- A page stating that two families of vectors in $\mathbb R^2$ with the same Gram matrix differ by one orthogonal map of $\mathbb R^2$.
+- A page stating that $1$, $\sqrt2\cos(nx)$, $\sqrt2\sin(nx)$ ($n\ge1$) form an orthonormal basis of $L^2(\mu;\mathbb R)$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5, (4.5.18)–(4.5.22), printed p. 162, for complex Fourier modes and their coefficients; §6.1.1, (6.1.4)–(6.1.5), printed p. 209, for the time decay of separated heat modes. The main result is derived here.
