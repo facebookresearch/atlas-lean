@@ -2,7 +2,7 @@
 
 At one position and time, the density counts particles, the first velocity moment transports them, and the centered second moment measures momentum carried by motion relative to the flow.
 
-Fix a species of mass $m>0$ and charge $q\in\mathbb R$. Its velocity density is a measurable nonnegative real function $f$ on $\mathbb R^3$. All integrals are with respect to Lebesgue measure $d^3v$. Assume $f$ and $v\mapsto |v|^2 f(v)$ are integrable. Write $v_i$ for the Cartesian coordinates, $i\in\{1,2,3\}$. The number density and particle flux are
+Fix a species with real mass parameter $m\in\mathbb R$ (physically $m > 0$) and charge $q\in\mathbb R$. Its velocity density is a measurable nonnegative real function $f$ on $\mathbb R^3$. All integrals are with respect to Lebesgue measure $d^3v$. Assume $f$ and $v\mapsto |v|^2 f(v)$ are integrable. Write $v_i$ for the Cartesian coordinates, $i\in\{1,2,3\}$. The number density and particle flux are
 
 $$
 n=\int f(v)\,d^3v,\qquad \Gamma_i=\int v_i f(v)\,d^3v.
@@ -23,3 +23,5 @@ All the component integrals are absolute integrals. For the first moments use $2
 ## Sources
 
 - Richard Fitzpatrick, *Plasma Physics*, [Moments of Distribution Function](https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html), Eqs. (4.4)–(4.8) for the raw moments and sources; Eqs. (4.11)–(4.14) for the centered tensor and its trace. His bold lowercase pressure tensor is denoted by $P$ here.
+
+The physical model takes positive species mass $m > 0$; the algebraic moment identities for arbitrary real $m$ are derived here.

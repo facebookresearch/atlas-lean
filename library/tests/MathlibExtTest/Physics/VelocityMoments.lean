@@ -211,7 +211,7 @@ private theorem zero_density_zero_sources :
     testQ 0 * (∫ v, testF 0 v) = 0 := by
   have n0 : (∫ v, testF 0 v) = 0 := by rw [testF_zero]; simp
   have hvel := MathlibExt.Physics.velocity_moments testM testQ testF
-    testM_pos testF_meas testF_nonneg testF_int testF_second
+    testF_meas testF_nonneg testF_int testF_second
   obtain ⟨hρ, hJ, hs⟩ := hvel
   have hz := (hs 0).2.2.1 n0
   have hΓ0 : (fun i => ∫ v, v i * testF 0 v) = 0 := hz.2.1
@@ -224,7 +224,7 @@ private theorem box_density_eight : (∫ v, testF 1 v) = 8 := by
 private theorem box_flux_finite :
     (∀ i, Integrable (fun v => v i * testF 1 v) volume) ∧ 0 ≤ (∫ v, testF 1 v) := by
   have hvel := MathlibExt.Physics.velocity_moments testM testQ testF
-    testM_pos testF_meas testF_nonneg testF_int testF_second
+    testF_meas testF_nonneg testF_int testF_second
   obtain ⟨hρ, hJ, hs⟩ := hvel
   have h1 := hs 1
   exact ⟨fun i => h1.2.1 i, h1.1⟩
@@ -252,7 +252,7 @@ private theorem box_bulk_pressure :
         2 * ∫ v, (v 0 - u hn 0) * (v 0 - u hn 0) * testF 1 v) ∧
       (∀ hn, p hn = (1 / 3 : ℝ) * (P hn 0 0 + P hn 1 1 + P hn 2 2)) := by
   have hvel := MathlibExt.Physics.velocity_moments testM testQ testF
-    testM_pos testF_meas testF_nonneg testF_int testF_second
+    testF_meas testF_nonneg testF_int testF_second
   obtain ⟨hρ, hJ, hs⟩ := hvel
   obtain ⟨u, P, p, hu, hP, hp⟩ := (hs 1).2.2.2
   refine ⟨u, P, p, ?_, ?_, ?_, ?_⟩
