@@ -36,6 +36,24 @@ This is exact identification, not a uniform stability estimate from four derivat
 - [Uniqueness for scalar linear equations through an integrating factor](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md)
 - [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md)
 
+## Expansion
+
+A good expansion links:
+
+- The form $\int_I p\,\overline{g'}f'\,dx$ on $H^1_0(I)$ is closed, and the operator $A$ it represents has spectrum bounded below by a positive constant.
+- The profiles are the Dirichlet solutions: $Lu=-1$ and $Lw=-2u$ with $u=w=0$ at both endpoints, i.e. $u=A^{-1}1$ and $w=2A^{-2}1$.
+- Existence and uniqueness of smooth solutions of $Lf=-\psi$ with zero endpoint values.
+- The equation $Lv=-2a(u')^2$ for $v=w-u^2$.
+- $v'$ has a unique zero, an interior strict maximum of $v$.
+- The formulas for $c$, $a$ and $b$ away from $z$, and for $c(z)$ when $u'(z)\ne0$ and when $u'(z)=0$.
+- Necessity and sufficiency of the three conditions of the range test.
+- The family $(a_\delta,b_\delta)$ on $(-1,1)$ with records converging in $C^4$ and constant $b_\delta(0)>0$.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../weak-solutions-of-elliptic-equations/weak-h10.md)
+- [Poincaré inequality on W^{1,p}_0(U)](../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md)
+- [Uniqueness for scalar linear equations through an integrating factor](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md)
+- [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md)
+- [Representation of a densely defined closed nonnegative form](../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=229), §9.1, (9.1)–(9.2), printed p. 217, for the weighted Sturm–Liouville expression and Hilbert space. The main result is derived here.
