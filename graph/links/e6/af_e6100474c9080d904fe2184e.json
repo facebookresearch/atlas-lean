@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count-of-card-le.md"}], "id": "af_e6100474c9080d904fe2184e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.PhilipHall.mu_eq_sum_chainCount_of_card_le"}}]}

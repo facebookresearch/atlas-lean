@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/equilibrium-point/monomial-term.md"}], "id": "af_5c6c7269f0448c7f2e9390fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EquilibriumPoint.MonomialTerm"}}]}

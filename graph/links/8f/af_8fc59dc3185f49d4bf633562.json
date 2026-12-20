@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/ranking-and-recovery-motif-enrichment/leading-edge-spec.md"}], "id": "af_8fc59dc3185f49d4bf633562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.MotifLeadingEdge.leadingEdge_spec"}}]}

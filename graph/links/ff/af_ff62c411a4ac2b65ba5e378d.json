@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/integral-eq-zero.md"}], "id": "af_ff62c411a4ac2b65ba5e378d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.IsStandardBrownianMotion.integral_eq_zero"}}]}

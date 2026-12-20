@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/pareto-tail/integral-ioi-pareto-pdfreal.md"}], "id": "af_1ea8cc79c26d2c95b997c410", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_Ioi_paretoPDFReal"}}]}

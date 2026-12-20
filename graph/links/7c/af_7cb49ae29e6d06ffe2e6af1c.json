@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/non-liveness-of-free-choice-petri-nets/fire.md"}], "id": "af_7cb49ae29e6d06ffe2e6af1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NonLivenessOfFreeChoicePetriNets.fire"}}]}

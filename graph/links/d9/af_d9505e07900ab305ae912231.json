@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/exists-ext-of-refl-trans-gen.md"}], "id": "af_d9505e07900ab305ae912231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.exists_ext_of_reflTransGen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-fault-current/sequence-single-phase.md"}], "id": "af_d4713f56dacfff1bb05774e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedFaultCurrent.sequence_singlePhase"}}]}

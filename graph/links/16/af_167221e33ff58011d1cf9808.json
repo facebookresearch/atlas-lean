@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/is-perfect.md"}], "id": "af_167221e33ff58011d1cf9808", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatchingLowerBound.IsPerfect"}}]}

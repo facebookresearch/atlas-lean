@@ -13,8 +13,8 @@ The main ingredient is a core decomposition of a dense graph computed in time $\
 
 ## Proof depends on
 
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
-- [Cut conductance, phi-expanders and degree-preserving induced subgraphs](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/conductance-and-phi-expanders.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Cut conductance, phi-expanders and degree-preserving induced subgraphs](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/conductance-and-phi-expanders.md)
 - [Even-Shiloach: exact decremental BFS trees in O(mD) total update time](even-shiloach-total-time.md)
 
 ## Sources

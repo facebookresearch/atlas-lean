@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/stack-with-multipop/execute-push-eq-bind-push.md"}], "id": "af_dc9a589ae5ba8a066f956822", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Stack.execute_push_eq_bind_push"}}]}

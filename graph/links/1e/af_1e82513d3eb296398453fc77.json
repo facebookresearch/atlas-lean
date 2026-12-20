@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-kummer-map-of-an-elliptic-curve/ker-kummer-map.md"}], "id": "af_1e82513d3eb296398453fc77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.ker_kummerMap"}}]}

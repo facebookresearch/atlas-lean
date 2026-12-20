@@ -16,7 +16,7 @@ with $\lambda^{1/k}>0$. In the notation of the cited source, $(c_k\lambda)^{1/k}
 
 - [Laplace expansion at a finite-order minimum of a smooth real phase](real-laplace-expansion-at-a-finite-order-minimum.md)
 - [Laplace expansion with a monomial phase](monomial-phase-laplace-expansion.md)
-- [Local normal form](../../../../../Analysis/complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
+- [Local normal form](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
 - [Change of variables in a complex line integral](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/curve-integral-map-eq-comp-mul-deriv.md)
 - [Fundamental theorem of contour integration](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/coeff-to-polynomial.md"}], "id": "af_3fbb14ce343b110e84ad6b4f", "object": [{"location": {"declaration": "BitVec.coeff_toPolynomial"}}]}

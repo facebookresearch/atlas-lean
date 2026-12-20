@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/tendsto-posterior.md"}], "id": "af_2ca60d9c772075e97f37b2ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.ContextPairHMMConsistencyWanted.tendsto_posterior"}}]}

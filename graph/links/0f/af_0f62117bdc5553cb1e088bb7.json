@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/orbit-zero.md"}], "id": "af_0f62117bdc5553cb1e088bb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.BevertonHoltCushingHenson.orbit_zero"}}]}

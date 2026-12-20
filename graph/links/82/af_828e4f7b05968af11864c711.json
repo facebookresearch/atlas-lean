@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangle/cone-triangle-mem-distinguished-triangle.md"}], "id": "af_828e4f7b05968af11864c711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.coneTriangle_mem_distinguishedTriangles"}}]}

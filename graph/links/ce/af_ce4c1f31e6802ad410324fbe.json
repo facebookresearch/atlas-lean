@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy/hom-induction.md"}], "id": "af_ce4c1f31e6802ad410324fbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SemiSimplexCategory.hom_induction"}}]}

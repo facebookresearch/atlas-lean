@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/basic-log-map-families/stable-log-map.md"}], "id": "af_a03ab8861c7d113537d1387d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BasicLogMapFamilies.StableLogMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/cohesive-modal-absorption/sharp-modality.md"}], "id": "af_5ef9ff92b78c33aa916ee358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Cohesive.sharpModality"}}]}

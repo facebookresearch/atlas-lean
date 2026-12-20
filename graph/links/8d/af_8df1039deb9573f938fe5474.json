@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-tape-automata/append-stream.md"}], "id": "af_8df1039deb9573f938fe5474", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeInfiniteWordsWanted.appendStream"}}]}

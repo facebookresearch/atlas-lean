@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/parity-agreement-interpolation/sign-point.md"}], "id": "af_7514c48e575d5f1a9ae2f9a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ParityAgreement.signPoint"}}]}

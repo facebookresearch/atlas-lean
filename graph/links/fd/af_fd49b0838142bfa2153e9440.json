@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/inst-fintype.md"}], "id": "af_fd49b0838142bfa2153e9440", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.Sym.instFintype"}}]}

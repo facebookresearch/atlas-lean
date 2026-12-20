@@ -82,10 +82,6 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
-lemma bas_sameArm_symm (ω : ConfigSpace (Sym2 (Site d))) (x u v : Site d)
-    (h : fsp_sameArm ω x u v) : fsp_sameArm ω x v u :=
-  Connected.symm h
-
 /-- Rooted tree arm selection for `B_n`: arm sites `b x ∈ B_n` connected to each trifurcation `x` of
 `B_n`, with clusters infinite after all trifurcations of `B_n` are removed, and a relation `lt`
 comparing any two distinct connected trifurcations (not required to be an order), such that `lt x y`
@@ -110,7 +106,7 @@ lemma bas_directionalDivergence_of_rootedTreeArmSelection (ω : ConfigSpace (Sym
   · exact Or.inr (hdeep x hxbox htri y hybox htriy hconn hlt)
   · refine Or.inl ?_
     intro hsame
-    exact hdeep y hybox htriy x hxbox htri hconn.symm hlt (bas_sameArm_symm ω x (b x) (b y) hsame)
+    exact hdeep y hybox htriy x hxbox htri hconn.symm hlt hsame.symm
 
 lemma bas_pairwiseCutSeparation_of_rootedTreeArmSelection (ω : ConfigSpace (Sym2 (Site d)))
     (n : ℕ) (h : bas_RootedTreeArmSelection ω n) :
