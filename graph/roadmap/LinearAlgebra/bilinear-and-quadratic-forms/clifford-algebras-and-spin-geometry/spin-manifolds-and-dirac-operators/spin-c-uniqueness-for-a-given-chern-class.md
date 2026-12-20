@@ -21,7 +21,7 @@ particular, the uniqueness assertion applies when $H^1(M;\mathbb Z/2)=0$.
 
 ## Proof depends on
 
-- [Which lines occur as Spin-c determinants?](determinant-lines-of-spin-c-lifts.md)
+- [Determinant lines of Spin-c lifts](determinant-lines-of-spin-c-lifts.md)
 - [Line bundle twists of Spin-c structures](line-twists-of-spin-c-structures.md)
 
 ## Sources
