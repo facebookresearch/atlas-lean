@@ -4,8 +4,8 @@ For homologous radiative stars of ideal gas with constant opacity, luminosity sc
 
 Two stars, $i = 1, 2$, have masses $M_i > 0$, radii $R_i > 0$, constant mean molecular weights $\mu_i > 0$ and constant opacities $\kappa_i > 0$. In the mass variable $x = m/M_i \in [0, 1]$ each has radius $r_i(x)$, pressure $P_i(x)$, density $\rho_i(x)$, temperature $T_i(x)$ and luminosity $l_i(x)$, with:
 
-- regular centre and surface: $r_i$ is continuous and strictly increasing on $[0, 1]$ with $r_i(0) = 0$ and $r_i(1) = R_i$, and $\rho_i, T_i > 0$ on $(0, 1)$;
-- zero surface pressure: $P_i$ is continuous on $[0, 1]$, continuously differentiable on $(0, 1)$, and $P_i(1) = 0$;
+- regular centre: $r_i$ is strictly increasing on $[0, 1]$ with $r_i(0) = 0$, and $\rho_i, T_i > 0$ on $(0, 1)$;
+- zero surface pressure: $P_i$ is continuous on $[0, 1]$ and $P_i(1) = 0$;
 - mass conservation and hydrostatic equilibrium on $(0, 1)$: $dr_i/dx = M_i/(4\pi r_i^2\rho_i)$ and $dP_i/dx = -GM_i^2x/(4\pi r_i^4)$;
 - ideal gas, $P_i = \mathcal R\rho_iT_i/\mu_i$, on $(0, 1)$;
 - radiative diffusion on $(0, 1)$, with $l_i$ continuous and positive on $(0, 1]$ and surface luminosity $L_i = l_i(1)$:
