@@ -22,6 +22,7 @@ where $n$ and $k$ are integers. Each equality ranges over its own choices of mul
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) describes the order in $\mathbb C^\times$ that selects the roots defining $\Phi_N$.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the coefficient function, specialized to $\mathbb Z$ for $a(N,k)$.
 - For the inverse series in v1, p. 1, $\Phi_N$ has unit constant term; after dividing by that term, [Formal geometric series with zero constant coefficient](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-geometric-series.md) gives the inverse of a series of the form $1-F$ with $F(0)=0$, using the discrete topology on $\mathbb Z$.
+- [Ordinary and reciprocal cyclotomic coefficient sets](ordinary-and-reciprocal-coefficient-sets.md)
 
 ## Proof depends on
 
@@ -30,6 +31,12 @@ where $n$ and $k$ are integers. Each equality ranges over its own choices of mul
 - Corollary 1 (v1, p. 2) reduces both sets to the product of the distinct prime divisors of $m$.
 - Lemma 3 (v1, p. 3) uses the asymptotic prime count in a reduced residue class, as in the [Prime number theorem in arithmetic progressions](../../../../NumberTheory/distribution-of-primes/primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/prime-number-theorem-arithmetic-progress.md) for modulus at least two.
 - Corollary 2 (v1, p. 3) supplies any prescribed positive number of primes congruent to $1$ modulo $m$ in $(y,ry)$ for each fixed $r>1$ and every sufficiently large $y$.
+- [Reciprocal cyclotomic coefficients are periodic](periodicity-of-the-reciprocal-coefficients.md)
+- [Removing repeated primes from the prescribed multiple](removing-repeated-prime-factors-from-the-index.md)
+- [Reduction to a squarefree prescribed multiple](squarefree-kernel-of-the-prescribed-multiple.md)
+- [Primes congruent to one in multiplicative intervals](../../../../NumberTheory/distribution-of-primes/primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/primes-one-modulo-a-fixed-integer-in-multiplicative-intervals.md)
+- [A cyclotomic coefficient window from a cluster of primes](coefficient-window-from-a-cluster-of-primes.md)
+- [Switching to reciprocal coefficients by prime parity](switching-to-a-reciprocal-by-prime-parity.md)
 
 ## Expansion
 
