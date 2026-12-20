@@ -23,7 +23,7 @@ Let $r=(1+\sqrt5)/2$, $a=r^{-2}$ and $b=r^{-1}$. The map $G$ on $[0,1]$ rises as
 - [Finite forward generators](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md) and [its equality condition](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md) (use natural logarithms throughout).
 - [Mixing implies ergodicity](../../ergodic-theory/mixing/ergodic.md)
-- [The pointwise ergodic theorem](../../ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [The pointwise ergodic theorem](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 
 ## Sources
 
