@@ -6,7 +6,7 @@
 
 - [Homology of two planar cycles in an open set](homology-of-two-planar-cycles-in-an-open-set.md)
 - [Cauchy's theorem for cycles](sum-curve-integral-eq-zero.md)
-- [Holomorphic integrals agree on cycles with the same exterior winding numbers](holomorphic-integrals-agree-on-cycles-with-the-same-exterior-winding-numbers.md)
+- [Holomorphic integrals agree on cycles with the same exterior winding numbers](holomorphic-integrals-on-homologous-planar-cycles.md)
 
 ## A single closed path
 
