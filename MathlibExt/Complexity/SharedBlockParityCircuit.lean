@@ -24,10 +24,10 @@ uses exactly the positive-parity words. With positive block count and width, the
 layer sizes are $d2^w,2^{d-1},1$. Bottom gates are shared across all middle gates.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 4.12(c), p. 108, asks for a depth-three parity circuit by
-splitting the coordinates into blocks. The shared bottom clauses, their incidence with middle
-gates, and the explicit gate count for a rectangular array of blocks are proved here, not
-asserted as an exact count by the exercise. -/
+May 2021 arXiv edition, Exercise 4.12(a),(c), p. 108. Part (c) asks for a depth-3 circuit of
+size $O(n^{1/2})\cdot 2^{n^{1/2}}$ computing $\chi_{[n]}$, with the hint to split the input into
+$n^{1/2}$ blocks of size $n^{1/2}$, use part (a) twice and compress depth 4 to depth 3; the
+exercise states the size only up to a constant factor. -/
 theorem shared_block_parity_circuit (d w : ℕ) (hd : 0 < d) (hw : 0 < w) :
     let parity := fun (j : ℕ) (z : BoolCube j) => cubeChi j univ z
     let code := fun (u : BoolCube w) => decide (parity w u=1)
