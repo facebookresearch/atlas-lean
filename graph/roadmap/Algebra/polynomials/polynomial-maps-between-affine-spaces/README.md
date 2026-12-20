@@ -14,6 +14,7 @@
 - [Composition of regular functions](comp.md)
 - [The identity is a left unit for composition](id-comp.md)
 - [The identity is a right unit for composition](comp-id.md)
+- [Minimal value-set polynomials with subfield image](minimal-value-polynomials-with-subfield-image/README.md)
 - [Associativity of composition of regular functions](comp-assoc.md)
 - [Value sets of nonbijective polynomial maps over finite fields](value-sets-of-nonbijective-polynomial-maps-over-finite-fields.md)
 - [Evaluation of a regular function at a point](aeval.md)
