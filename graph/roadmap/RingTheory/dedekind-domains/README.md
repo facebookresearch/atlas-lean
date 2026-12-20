@@ -2,6 +2,8 @@
 
 Dedekind domains and their characterizations, unique factorization of fractional ideals into primes, the ideal class group, invertible fractional ideals and the conductor of an order.
 
+- [Selmer groups of fraction fields](selmer-groups-of-fraction-fields/README.md)
+- [The ring of S-integers](the-ring-of-s-integers/README.md)
 - [Bhargava p-orderings](bhargava-p-orderings/README.md)
 - [Characterizations of Dedekind domains](characterizations-of-dedekind-domains/README.md)
 - [Completions of Dedekind domains at primes](completions-of-dedekind-domains-at-primes/README.md)
