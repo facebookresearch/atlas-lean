@@ -202,14 +202,15 @@ theorem balancedSquareZeroCorner_attains (n : ℕ) :
 
 /-- **Maximum dimension of a square-zero matrix space.** Among complex linear subspaces of
 $n\times n$ matrices in which every matrix squares to zero, the largest dimension is
-$\lfloor n^2/4\rfloor$. Products of different members need not vanish.
+$\lfloor n^2/4\rfloor$. No condition is imposed on products of distinct members.
 
 Source: S. Calamai and E. Rubei, *On the dimension of affine subspaces of nilpotent matrices*,
 Linear Algebra Appl. 752 (2027), 152–170, [DOI](https://doi.org/10.1016/j.laa.2026.08.015);
 read in [arXiv:2508.06653v3](https://arxiv.org/pdf/2508.06653v3), §1, p. 2, paragraph before
-Theorem 1.3. They attribute to Sweet and MacDougall the maximum $r(n-r)$ for spaces of nilindex
-at most two and rank at most $r$ over fields with more than $n/2$ elements. The complex case here
-takes $r=\lfloor n/2\rfloor$: the image of a square-zero matrix lies in its kernel. -/
+Theorem 1.3, where they attribute a result on spaces of nilindex at most two and rank at most
+$r$ to Sweet and MacDougall. Specialized to $K=\mathbb C$ and $r=\lfloor n/2\rfloor$ (a rank cap
+that holds automatically, since the image of a square-zero matrix lies in its kernel), it gives
+the maximum dimension $r(n-r)=\lfloor n^2/4\rfloor$. -/
 theorem isGreatest_finrank_squareZero_subspace (n : ℕ) :
     IsGreatest {d : ℕ | ∃ V : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ),
       (∀ M ∈ V, M ^ 2 = 0) ∧ finrank ℂ V = d} (n^2 / 4) := by
