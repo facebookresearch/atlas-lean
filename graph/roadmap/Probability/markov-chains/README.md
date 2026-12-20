@@ -24,3 +24,5 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Autoregressive processes](autoregressive-processes/README.md)
 - [Discounted resolvents of a compact-state Feller process are bounded supermartingales](discounted-resolvent-supermartingale.md)
 - [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests.md)
+- [Invariant measures of transition kernels](invariant-measures-of-transition-kernels/README.md)
+- [Kernel irreducibility relative to a measure](kernel-irreducibility-relative-to-a-measure/README.md)
