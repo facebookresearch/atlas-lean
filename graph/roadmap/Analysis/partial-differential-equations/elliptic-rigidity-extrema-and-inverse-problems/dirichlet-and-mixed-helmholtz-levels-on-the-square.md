@@ -17,6 +17,17 @@ where $a,b$ are arbitrary constants. With $u=0$ on $x=0$ and $y=0$, but $u_x=0$ 
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the completeness in $L^2(0,\pi)$ of the half-integer sines $\sin((m+\tfrac12)x)$, $m\ge0$;
+- a page showing that a continuous function on the closed square orthogonal to every product $\varphi_k(x)\psi_l(y)$ of two complete families of continuous functions on $[0,\pi]$ is zero;
+- a page for Green's second identity on the square for a function that is $C^2$ inside with value and first partials extending continuously to the closed square, tested against a smooth function;
+- a page for the fact that every odd square is $1$ modulo $8$;
+- [Green's second identity](../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md), the smooth-boundary form of the identity above;
+- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md), for the completeness of the integer sines.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=175), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Sections 4.3–4.5, Problems 8, 11 and 12, printed p. 165, for the setting: the equations $\Delta u+5u=0$ and $\Delta u+2u=0$ on the square $0<x,y<\pi$ with the Dirichlet and the mixed side conditions. The main result is derived here.
