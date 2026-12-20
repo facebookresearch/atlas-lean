@@ -98,6 +98,10 @@ premium equals `interest * Aia / (1 - (interest + γI + δI) * Aia)` and balance
 This condition makes the premium meaningful and does not restrict the annuity identity;
 the source's initial normalization also permits `Ase = 0` when everyone starts infected.
 
+No sign bounds on the model parameters or `N` are needed because the infection terms cancel in
+`(s + e + i + a)'`; `_hNL : ∀ t, 0 ≤ t → 0 < NL t` is retained with a leading underscore so the
+denominator `NL t` in `N / NL t` is nonzero.
+
 Sources: A. Zinihi, M. Ehrhardt and M. R. Sidi Ammi, "Actuarial Analysis of an Infectious
 Disease Insurance Based on an SEIARD Epidemiological Model", North American Actuarial Journal
 (2026), 1–22, https://doi.org/10.1080/10920277.2026.2664588.
@@ -106,9 +110,7 @@ normalized system (5)–(6), Proposition 1 and Corollary 1, and Section 3.1, Pro
 relation (7). -/
 public theorem annuity_identity_and_level_premium
     (β α p κ γI γA δI δA N interest : ℝ) (NL s e i a r d : ℝ → ℝ)
-    (hparameters : 0 ≤ β ∧ 0 ≤ α ∧ p ∈ Set.Icc (0 : ℝ) 1 ∧ 0 ≤ κ ∧
-      0 ≤ γI ∧ 0 ≤ γA ∧ 0 ≤ δI ∧ 0 ≤ δA)
-    (hN : 0 < N) (hNL : ∀ t : ℝ, 0 ≤ t → 0 < NL t)
+    (_hNL : ∀ t : ℝ, 0 ≤ t → 0 < NL t)
     (hinterest : 0 < interest)
     (hs : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt s (-(β * (N / NL t) * s t * (i t + κ * a t))) t)
@@ -135,9 +137,6 @@ public theorem annuity_identity_and_level_premium
       levelPremium interest s e i a =
         interest * Aia / (1 - (interest + γI + δI) * Aia) ∧
       levelPremium interest s e i a * Ase = Aia) := by
-  have _ := hparameters
-  have _ := hN
-  have _ := hNL
   have hδne : interest ≠ 0 := ne_of_gt hinterest
   have hbd : ∀ t : ℝ, 0 ≤ t → 0 ≤ s t + e t ∧ s t + e t ≤ 1 ∧
       0 ≤ i t + a t ∧ i t + a t ≤ 1 ∧ 0 ≤ r t + d t ∧ r t + d t ≤ 1 := by

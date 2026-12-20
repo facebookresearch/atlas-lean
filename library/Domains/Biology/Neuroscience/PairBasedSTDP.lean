@@ -146,6 +146,9 @@ no independence of that choice is asserted. The raw increments sum over all pair
 weights are clipped to `[0, wMax]` after each increment. Spike lists may be empty. The initial
 weight is assumed to be in this interval so that the bounds also cover the initial state.
 
+No sign assumptions on `APlus` and `AMinus` are needed; only positive time constants `tauPlus`,
+`tauMinus` and weight cap `wMax` are used.
+
 Sources: S. Song, K. D. Miller and L. F. Abbott, "Competitive Hebbian learning through
 spike-timing-dependent synaptic plasticity", Nature Neuroscience 3(9) (2000), 919–926,
 https://doi.org/10.1038/78829; R. Kempter, W. Gerstner and J. L. van Hemmen, "Hebbian learning
@@ -153,7 +156,6 @@ and spiking neurons", Physical Review E 59(4) (1999), 4498–4514, Eq. (1),
 https://doi.org/10.1103/PhysRevE.59.4498. -/
 public theorem pair_based_stdp_learning_window
     (APlus AMinus tauPlus tauMinus wMax : ℝ)
-    (hAPlus : 0 < APlus) (hAMinus : 0 < AMinus)
     (hTauPlus : 0 < tauPlus) (hTauMinus : 0 < tauMinus) (hWMax : 0 < wMax)
     (pre post : List ℝ) (schedule : List (ℝ × ℝ))
     (hPairs : schedule.Perm (pre.product post))
@@ -180,10 +182,6 @@ public theorem pair_based_stdp_learning_window
     := by
   intro W
   have hWdef : W = learningWindow APlus AMinus tauPlus tauMinus := rfl
-  -- The pinned interface assumes positive amplitudes; the proofs below use only the
-  -- time-constant and cap positivity, so anchor the amplitude hypotheses here.
-  have _ := hAPlus
-  have _ := hAMinus
   have hexp1 : ∀ x : ℝ, Real.exp (-x / tauPlus) = Real.exp (-tauPlus⁻¹ * x) :=
     fun x => by congr 1; ring
   have hexp2 : ∀ x : ℝ, Real.exp (x / tauMinus) = Real.exp (tauMinus⁻¹ * x) :=
