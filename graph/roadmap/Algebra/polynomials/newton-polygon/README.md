@@ -6,6 +6,7 @@
 - [Interior of the Newton polygon](newton-polygon-interior.md)
 - [Nonnegativity on a triangular Newton polygon](nonnegativity-on-a-triangular-newton-polygon.md)
 - [Boundary of the Newton polygon](newton-polygon-boundary.md)
+- [Polygons of parametrized curves](polygons-of-parametrized-curves/README.md)
 - [Restriction of a polynomial to a set of exponents](edge-restriction.md)
 - [Membership in the Newton support](mem-newton-support.md)
 - [The Newton support of the zero polynomial is empty](newton-support-zero.md)
