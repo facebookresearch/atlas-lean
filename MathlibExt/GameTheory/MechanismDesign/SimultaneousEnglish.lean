@@ -77,7 +77,7 @@ def round (A B : Plan) (h : List (ℝ × (Bool → Lot))) (s : Bool → Lot) (p 
 /-- **Execution of simultaneous English clocks.**
 Process a finite price schedule round by round, recording the price and post-round board in
 the public history. If both bidders are still active on an item at the end of the schedule,
-that item is unsold. The examples close both items before this terminal convention matters.
+that item is unsold.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (simultaneous English auctions). This finite posted-price execution, history and terminal convention are specified here. -/
 def run (A B : Plan) (h : List (ℝ × (Bool → Lot))) (s : Bool → Lot) : List ℝ → (Bool → Lot)
