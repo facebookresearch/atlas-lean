@@ -1,7 +1,7 @@
 # Polyhedral Theory of Bimatrix Games
 
 - [Best response polytopes of a bimatrix game](best-response-polytopes-of-a-bimatrix-game.md)
-- [Completely labelled vertex pairs are exactly the Nash equilibria](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
+- [Nash equilibria as completely labelled pairs of best response regions](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
 - [Lemke–Howson graph of two labelled polyhedra](lemke-howson-graph-of-two-labelled-polyhedra.md)
 - [Integer perturbation of best response polytopes recovers exact rational equilibria](integer-perturbation-of-best-response-polytopes-recovers-exact-rational-equilibr.md)
 - [Degree structure of the Lemke–Howson graph](degree-structure-of-the-lemke-howson-graph.md)
