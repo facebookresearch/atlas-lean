@@ -14,6 +14,7 @@ Powers of operators mean repeated composition, whereas $a^p$ is a power in $A$. 
 
 - [Field](../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for $k$ and its characteristic $p$.
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), for the commutativity of $A$.
+- [A relative derivation with values in a semimodule](../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), with $M = A$, for the $k$-derivation $D$.
 - [Finitely generated algebra](../finitely-generated-algebra.md), for the underlying algebra structure and scalar action only; $A$ need not be finitely generated.
 - [Linear map](../../../Algebra/modules/linear-map.md), applied to an endomorphism of the $k$-vector space $A$. Dokas, arXiv v1, pp. 3–4, gives the derivation rule and the $A$-action on these derivations.
 
