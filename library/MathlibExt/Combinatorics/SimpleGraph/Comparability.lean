@@ -22,8 +22,8 @@ The declaration name
 preserved for existing callers.
 
 Source:
-M. C. Golumbic, H. Kaplan and R. Shamir, "Graph sandwich problems", Journal of Algorithms 19(3)
-(1995), 449-473, doi:10.1006/jagm.1995.1047 (not read; unverified).
+[Golumbic, Kaplan and Shamir, *Graph sandwich problems*][golumbic1995sandwich]
+(not read; unverified).
 -/
 
 @[expose] public section
