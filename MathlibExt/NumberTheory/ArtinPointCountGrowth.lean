@@ -55,9 +55,11 @@ private lemma le_radius {n : ℕ} (a : Fin (n + 1) → ℂ) {R C : ℝ} (hR : 0 
   linarith [upper.trans (le_of_eq equal)]
 
 /-- **Square-root error growth is equivalent to the Riemann hypothesis for reciprocal zeta data.**
-Suppose the point counts have a finite power-sum expression with nonzero inverse roots paired
-by α ↦ q/α. A uniform square-root error bound forces every root to have norm √q, even with
-repetitions and cancellation. Conversely the number of roots is a valid error constant.
+Let $q>1$ be a natural number, let $a_1,\dots,a_d$ be nonzero complex numbers (repetitions
+allowed) such that for each $i$ the number $q/a_i$ equals some $a_j$, and let $N_m$ be natural
+numbers with $N_m=1+q^m-\sum_i a_i^m$ for every $m\ge1$. There is a real $C$ with
+$|N_m-1-q^m|\le C(\sqrt{q})^m$ for all $m\ge1$ if and only if $|a_i|=\sqrt{q}$ for every $i$;
+in that case $C=d$ works, that is $|N_m-1-q^m|\le d(\sqrt{q})^m$ for all $m\ge1$.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, IV §9, pp. 158–159 (Artin's criterion and Schmidt's projective formulas). This is the
