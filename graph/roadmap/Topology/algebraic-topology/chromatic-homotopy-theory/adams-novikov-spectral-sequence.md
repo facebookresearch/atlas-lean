@@ -18,14 +18,14 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
-- [$E_*$-Adams resolution](e-star-adams-resolution.md)
+- [$E_*$-Adams resolution](chromatic-descent-and-telescopes/e-star-adams-resolution.md)
 - [Cobar resolution and complex](../complex-oriented-cohomology/cobar-complex-comodule.md)
 
 ## Proof depends on
 
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
-- [The $E_2$-term of the Adams spectral sequence](adams-spectral-sequence-e2-term.md)
+- [The $E_2$-term of the Adams spectral sequence](chromatic-descent-and-telescopes/adams-spectral-sequence-e2-term.md)
 - [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
 
 ## Expansion
