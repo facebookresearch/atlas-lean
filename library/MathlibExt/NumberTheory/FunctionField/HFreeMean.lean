@@ -12,12 +12,17 @@ public import MathlibExt.NumberTheory.FunctionField.Multiplicity
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# The mean number of prime factors of fixed multiplicity on power-free polynomials
+# Power-free monic polynomials over finite fields
 
-Split each monic polynomial uniquely as an `h`-th power times an `h`-free polynomial.
-This counts the denominator exactly. Removing the powers of a single prime gives a second
-recurrence, with bounded error uniformly in the prime. Interpolation against the trivial
-bound for large primes makes the errors summable.
+Over a finite field of size $q$, the number of $\ell$-free monic polynomials of degree $n$
+coprime to a monic irreducible $P$ of degree $d$ is
+$$q^n (1 - q^{1-\ell})(1 - q^{-d}) / (1 - q^{-d\ell}) + O(1)$$
+for $\ell \ge 2$, with bounded error uniform in $n$ and $P$ for fixed field, $\ell$ and $d$.
+The module also gives an asymptotic formula for the mean number of prime factors of
+multiplicity $k$ on $h$-free monic polynomials of degree $n$ for $1 < k < h$ as $n \to \infty$.
+
+Statement credit for the coprime count: Arévalo Gómez and Lalín, INTEGERS 25 (2025),
+Article A9, Lemma 3 (not read; unverified).
 -/
 
 open Filter Polynomial UniqueFactorizationMonoid
@@ -548,5 +553,50 @@ public theorem omegaMult_hFree_mean_asymptotic
   calc
     _ ≤ (1 / (k : ℝ) + ε) * n - n := by gcongr
     _ = _ := by ring
+
+open scoped Classical in
+/--
+**Counting $\ell$-free polynomials coprime to an irreducible.** Let $F$ be a finite field with
+$q$ elements, let $\ell \ge 2$ and let $d$ be a natural number. Call a monic polynomial over $F$
+$\ell$-free if it is divisible by the $\ell$-th power of no monic irreducible polynomial. There is a
+constant $C \ge 0$ such that for every monic irreducible polynomial $P$ over $F$ of degree $d$,
+with $|P| = q^{d}$, and every natural number $n$, the number $N$ of $\ell$-free monic polynomials
+of degree $n$ over $F$ that are coprime to $P$ satisfies
+$$\left| N - \frac{q^n (1 - q^{1-\ell})(1 - |P|^{-1})}{1 - |P|^{-\ell}} \right| \le C.$$
+So $C$ depends on $F$, $\ell$ and $d$ but not on $P$ or $n$.
+
+The source states the lemma for $\ell > 0$. The factor $1 - q^{1-\ell}$ equals $1/\zeta_q(\ell)$,
+where $\zeta_q(s) = 1/(1 - q^{1-s})$ is the zeta function of the polynomial ring over $F$; it has
+a pole at $s = 1$, so the statement here assumes $\ell \ge 2$.
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Lemma 3.
+-/
+public theorem card_hFree_coprime_irreducible_asymptotic
+    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
+    (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (d : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ P ∈ monicIrreducible F, P.natDegree = d → ∀ n : ℕ,
+      |(((fixedDegreeMonic F n).filter fun f =>
+          f ∈ hFree F ℓ ∧ IsCoprime f P).card : ℝ) -
+        ((Fintype.card F : ℝ) ^ n *
+          (1 - (Fintype.card F : ℝ) ^ (1 - (ℓ : ℤ))) *
+          (1 - ((Fintype.card F : ℝ) ^ P.natDegree)⁻¹) /
+          (1 - (((Fintype.card F : ℝ) ^ P.natDegree) ^ ℓ)⁻¹))| ≤ C := by
+  refine ⟨3 * (Fintype.card F : ℝ) ^ ℓ, by positivity, ?_⟩
+  intro P hP _ n
+  have hcount : ((fixedDegreeMonic F n).filter fun f => f ∈ hFree F ℓ ∧ IsCoprime f P) =
+      avoid P ℓ n 0 := by
+    rw [avoid, free, slice, ite_eq_left (Nat.zero_le n), Nat.sub_zero, Finset.filter_filter]
+    apply Finset.filter_congr
+    intro f hf
+    refine and_congr_right fun _ => ?_
+    have hdvd := pow_dvd hP (mem_fixedDegreeMonic.mp hf).1 1
+    rw [pow_one] at hdvd
+    rw [isCoprime_comm, hP.2.coprime_iff_not_dvd, hdvd]
+    omega
+  have hq : (Fintype.card F : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  rw [hcount, zpow_sub₀ hq, zpow_one, zpow_natCast, mul_div_assoc]
+  simpa only [mass, pow_zero, div_one, density, localFactor, one_div] using
+    avoid_error hP hℓ n 0
 
 end MetaMathlibExt
