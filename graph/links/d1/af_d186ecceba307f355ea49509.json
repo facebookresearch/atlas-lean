@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/coe-point.md"}], "id": "af_d186ecceba307f355ea49509", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.AffineTest.coe_point"}}]}

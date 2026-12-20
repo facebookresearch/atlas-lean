@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/preimage-pullback/mk-elements-image-le.md"}], "id": "af_d30f5b2f4ef7bb13d5d572d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.mk_elements_image_le"}}]}

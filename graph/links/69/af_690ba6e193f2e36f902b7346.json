@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/chemotactic-phase-field-tumour-control/sup-norm.md"}], "id": "af_690ba6e193f2e36f902b7346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ChemotacticTumourControl.Model.supNorm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/graph-corr.md"}], "id": "af_2cecc11f833831b0486d6310", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.QuantumInformation.GraphStateWanted.graphCorr"}}]}

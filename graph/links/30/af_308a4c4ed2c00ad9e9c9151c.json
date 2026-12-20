@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/decremental-sssp-and-dynamic-vertex-sparsifiers/neighbor-minimum.md"}], "id": "af_308a4c4ed2c00ad9e9c9151c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EvenShiloach.neighborMinimum"}}]}

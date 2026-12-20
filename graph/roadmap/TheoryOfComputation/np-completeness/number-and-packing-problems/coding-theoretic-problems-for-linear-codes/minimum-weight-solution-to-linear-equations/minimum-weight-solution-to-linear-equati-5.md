@@ -16,7 +16,7 @@ The proof has two independent parts: [MINIMUM WEIGHT SOLUTION TO LINEAR EQUATION
 - [MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS belongs to NP](minimum-weight-solution-to-linear-equati-4.md)
 - [SAT reduces to MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS](sat-dec-poly-many-one-red-minimum-weight.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

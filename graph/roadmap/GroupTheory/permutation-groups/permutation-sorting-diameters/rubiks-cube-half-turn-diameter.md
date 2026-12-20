@@ -9,13 +9,13 @@ $$\mathrm{diam}\bigl(\mathrm{Cay}(G_{\mathrm{Rubik}}, S_{\mathrm{HTM}})\bigr) = 
 ## Depends on
 
 - [Rubik's cube group](rubiks-cube-group.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Proof depends on
 
 - [Rubik's cube group](rubiks-cube-group.md)
 - [Structure and exact order of the $3 \times 3 \times 3$ Rubik's cube group](rubiks-cube-group-structure-and-order.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/scan-state.md"}], "id": "af_70594552a90ef66bea760c47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Hoare.AsyncDisk.Journaling.ScanState"}}]}

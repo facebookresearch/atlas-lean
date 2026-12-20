@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/square-zero/finite-square-zero-augmentation.md"}], "id": "af_640113bfe80bc817908249b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.finiteSquareZero_augmentation"}}]}

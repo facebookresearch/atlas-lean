@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/elementary-flux-modes/coefficient-polyhedron.md"}], "id": "af_f315cb6a750254cb77bafd74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EnzymeConstraintsWanted.coefficientPolyhedron"}}]}

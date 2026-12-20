@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/to-neg-cnf.md"}], "id": "af_d4a390f133b379500a7cc68e", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.toNegCNF"}}]}

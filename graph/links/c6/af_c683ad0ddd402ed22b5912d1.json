@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/bipartite-graph-chomp/bipartite-nimber.md"}], "id": "af_c683ad0ddd402ed22b5912d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BipartiteGraphChomp.bipartite_nimber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/agnostic-pac-learning/mono-2.md"}], "id": "af_bebc7853dffb3c9838ee3ac3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.IsAgnosticPACLearnerFor.mono_ε"}}]}

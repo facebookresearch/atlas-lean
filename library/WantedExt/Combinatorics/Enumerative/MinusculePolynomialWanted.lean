@@ -57,14 +57,6 @@ public theorem_wanted minusculePolynomialA_interlaces_succ (n : ℕ) (hn : 2 ≤
         r ⟨j, Nat.lt_of_succ_lt hj⟩ ≤ s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ∧
           s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ≤ r ⟨j + 1, hj⟩
 
-/-- **Bourn–Erickson formula for the minuscule polynomials at one.** For every integer $n \ge 1$,
-the type-A minuscule polynomial $N_n$ satisfies $N_n(1) = (n - 1)\, 2^{2n-3}$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Corollary 11. -/
-public theorem_wanted minusculePolynomialA_eval_one (n : ℕ) (hn : 1 ≤ n) :
-    (minusculePolynomialA n).eval 1 = ((n : ℚ) - 1) * 2 ^ ((2 * n : ℤ) - 3)
-
 /-- **Asymptotic normality of the coefficients of the minuscule polynomials.** Let $N_{n,k}$ be
 the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$, and let
 $\sigma_n = \sqrt{(n^2 - n - 2)/(8(n - 1))}$. Then for every real $x$, the sum of the

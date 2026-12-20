@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/hall-type-theorems/hall-equal-fiber-iff-card-fibers.md"}], "id": "af_24439dc24919718df062251e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fintype.hall_equalFiber_iff_card_fibers"}}]}

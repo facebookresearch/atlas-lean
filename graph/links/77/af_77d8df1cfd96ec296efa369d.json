@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/bum-score-eq-log-div.md"}], "id": "af_77d8df1cfd96ec296efa369d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BetaUniformMixture.bumScore_eq_log_div"}}]}

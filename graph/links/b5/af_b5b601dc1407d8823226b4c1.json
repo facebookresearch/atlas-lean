@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-rank-one/choi-rank-single-kraus-eq-zero-iff.md"}], "id": "af_b5b601dc1407d8823226b4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.choiRank_singleKraus_eq_zero_iff"}}]}

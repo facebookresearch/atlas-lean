@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/bead-models-of-chromosome-conformation/contact-rate-of-dist-eq-mul.md"}], "id": "af_3eee72aa4496bca4a66647ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.contactRate_of_dist_eq_mul"}}]}

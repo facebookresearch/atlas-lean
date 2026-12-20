@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-01/reduce-ham.md"}], "id": "af_1515186e89f213ef07d26fd4", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.reduceHam"}}]}
