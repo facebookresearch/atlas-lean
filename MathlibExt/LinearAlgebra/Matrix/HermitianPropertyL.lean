@@ -152,17 +152,17 @@ private theorem commute_of_diagonal (H K : Mat n) (hH : H = diagonal H.diag)
     _ = diagonal K.diag * diagonal H.diag := commute_diagonal _ _
     _ = K * H := congrArg₂ (· * ·) hK.symm hH.symm
 
-/-- **Property L for Hermitian matrices.** Two complex Hermitian matrices $A,B$ of order $n$
-commute if and only if there are fixed lists of their real eigenvalues $a_1,\ldots,a_n$ and
-$b_1,\ldots,b_n$ for which, for every real $t$, the eigenvalues of $A+tB$ are
+/-- **Real-parameter property L for Hermitian matrices.** Two complex Hermitian matrices $A,B$
+of order $n$ commute if and only if there are fixed lists of their real eigenvalues
+$a_1,\ldots,a_n$ and $b_1,\ldots,b_n$ for which, for every real $t$, the eigenvalues of $A+tB$ are
 $a_1+tb_1,\ldots,a_n+tb_n$, counted with multiplicity. The same pairing works for every $t$.
 
 Source: H. Wielandt, *Pairs of normal matrices with property L*, J. Res. Nat. Bur. Stand. 51
 (1953), 89–90, [DOI](https://doi.org/10.6028/jres.051.011),
 [publisher PDF](https://nvlpubs.nist.gov/nistpubs/jres/51/jresv51n2p89_A1b.pdf), p. 89.
-Wielandt's opening paragraph recalls Wiegmann's commutation criterion for normal matrices with
-complex-parameter property L, citing Motzkin and Taussky for property L. The Hermitian criterion
-with only real pencil parameters is derived here. -/
+Wielandt's opening paragraph (p. 89) notes that every commuting pair has property L, which gives
+the forward direction, and recalls Wiegmann's theorem that normal matrices with property L
+commute. This paper does not state the converse when only real pencil parameters are allowed. -/
 theorem IsHermitian.commute_iff_propertyL {A B : Matrix (Fin n) (Fin n) ℂ}
     (ha : A.IsHermitian) (hb : B.IsHermitian) :
     Commute A B ↔ ∃ a b : Fin n → ℝ,
