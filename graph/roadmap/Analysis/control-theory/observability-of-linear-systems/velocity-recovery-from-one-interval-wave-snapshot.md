@@ -22,6 +22,19 @@ In either case the visible velocity coefficients are recovered by $h_n=\omega_n 
 
 - [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that for initial velocity a finite combination of the $e_n$ the Dirichlet interval wave problem has a unique solution of class $C^2$, whose $n$-th coefficient at time $t$ is $h_n\sin(\omega_nt)/\omega_n$;
+- a page stating that the snapshot map $S_T$ extends uniquely to a bounded map from $L^2(0,L)$ into $Y$ with $(S_Th)_n=h_n\sin(\pi n\alpha)/\omega_n$;
+- a page stating that $|\sin(\pi np/q)|\ge\sin(\pi/q)$ whenever $p,q$ are coprime and $q\nmid n$;
+- a page stating that for irrational $\alpha$ and every $N\ge1$ some $n\le N$ has $|\sin(\pi n\alpha)|<\pi/N$;
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md);
+- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md);
+- [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md);
+- [Bézout's identity for a greatest common divisor](../../../RingTheory/factorization-domains/euclidean-domains/bezout.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=137), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.1, (4.1.1)–(4.1.3), printed p. 127, for the Dirichlet wave problem on an interval and its initial data, and Proposition 4.1.1, (4.1.9)–(4.1.10), printed p. 129, for the sine modes. The main result is derived here.
