@@ -17,3 +17,4 @@
 - [Increasing pairs enumerate the nondiagonal unordered pairs in a sum](increasing-pairs-enumerate-the-nondiagonal-unord/README.md)
 - [Products over endpoint pairs and their gaps recover the total ratio](products-over-endpoint-pairs-and-their-gaps-reco/README.md)
 - [Swapping coordinates preserves an antidiagonal product](swapping-coordinates-preserves-an-antidiagonal-p/README.md)
+- [Finite products with an extra index](finite-products-with-an-extra-index/README.md)

@@ -9,3 +9,4 @@
 
 - [Summation by parts on a finite range](summation-by-parts-on-a-finite-range/README.md)
 - [Termwise congruence preserves the product along a list](termwise-congruence-preserves-the-product-along/README.md)
+- [Transport of finite products by semiring isomorphisms](transport-of-finite-products-by-semiring-isomorp/README.md)
