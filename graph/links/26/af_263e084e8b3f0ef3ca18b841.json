@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/vc-dim-le-card.md"}], "id": "af_263e084e8b3f0ef3ca18b841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.vcDim_le_card"}}]}

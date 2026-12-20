@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-eilenberg-moore/em-literal-augmented-left.md"}], "id": "af_80dfc4ccc866ce1c57cc02bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.emLiteralAugmented_left"}}]}

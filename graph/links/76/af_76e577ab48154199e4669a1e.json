@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/conj-hadamard.md"}], "id": "af_76e577ab48154199e4669a1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.conjHadamard"}}]}

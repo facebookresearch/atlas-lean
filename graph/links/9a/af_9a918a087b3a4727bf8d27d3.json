@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-curve-stack-models/family-at.md"}], "id": "af_9a918a087b3a4727bf8d27d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableCurveStackModels.familyAt"}}]}

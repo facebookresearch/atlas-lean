@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/answer-hadamard-mul-controlled-phase-ora.md"}], "id": "af_68f2f2d032722066f4aa054d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.answerHadamard_mul_controlledPhaseOracle_mul_answerHadamard"}}]}

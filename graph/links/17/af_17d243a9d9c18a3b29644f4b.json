@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/left/map-left-star-alg-hom.md"}], "id": "af_17d243a9d9c18a3b29644f4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.IsModel.mapLeftStarAlgHom"}}]}

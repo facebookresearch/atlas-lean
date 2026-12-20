@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-adjunction/max-tensor-preserves-colimits.md"}], "id": "af_c2936a74b031cefa1955ab30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxTensor_preservesColimits"}}]}

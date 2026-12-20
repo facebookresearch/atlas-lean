@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/cooper-normalization/to-mult.md"}], "id": "af_4331d6145441048f872789cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CooperWanted.CooperLiteral.toMult"}}]}

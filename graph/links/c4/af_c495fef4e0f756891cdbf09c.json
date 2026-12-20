@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-linearly-stable-iff.md"}], "id": "af_c495fef4e0f756891cdbf09c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.PlanarStability.isLinearlyStable_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/log-concave-cheeger-isoperimetric-bound/cheeger-coefficient.md"}], "id": "af_1e7946ae7cfec9dcd674d08c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30004947.cheegerCoefficient"}}]}

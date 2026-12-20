@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/vertex-prediction.md"}], "id": "af_5f7aac078a661c664a181e2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.VertexPrediction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/money-growth-and-inflation/inflation-log-diff.md"}], "id": "af_1223dd5a537462087615f416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.MoneyGrowthInflation.inflation_logDiff"}}]}

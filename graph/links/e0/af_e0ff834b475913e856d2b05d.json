@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-tensor-models/motive-evaluation-source.md"}], "id": "af_e0ff834b475913e856d2b05d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotiveTensorModels.MotiveEvaluationSource"}}]}

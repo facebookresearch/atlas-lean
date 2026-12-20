@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/locally-convex-spaces/eval-left-linear.md"}], "id": "af_774db1e80bf52ee1c2ecdf2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Projective.evalLeftLinear"}}]}

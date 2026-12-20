@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/models-are-the-pre-fixed-points-of-t-p.md"}], "id": "af_8ce5e0a334fa6d5948d6394d", "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.isModel_iff_immediateConsequence_subset"}}]}

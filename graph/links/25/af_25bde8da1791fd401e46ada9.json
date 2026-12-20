@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/bini-capovani-romani-lotti1979-upper.md"}], "id": "af_25bde8da1791fd401e46ada9", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.biniCapovaniRomaniLotti1979Upper"}}]}

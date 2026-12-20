@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/orbit-succ.md"}], "id": "af_29d0a9b41a9e1859cedb9c5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.BevertonHoltCushingHenson.orbit_succ"}}]}

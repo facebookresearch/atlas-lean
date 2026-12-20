@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/feedback-even-kernel/torus-second.md"}], "id": "af_a51fd25be60d2bb4eefaf6f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FeedbackEvenKernel.torus_second"}}]}

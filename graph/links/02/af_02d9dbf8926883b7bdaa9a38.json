@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/isometry-iff-singular-values-fin-eq-one.md"}], "id": "af_02d9dbf8926883b7bdaa9a38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.isometry_iff_singularValues_fin_eq_one"}}]}

@@ -10,13 +10,13 @@ Equivalently, $\Lambda P=\Lambda$, so a strictly positive solution becomes a sta
 
 ## Depends on
 
-- [Stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
-- [Stationary distribution](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
+- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
+- [Stationary distribution](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 
 ## Proof depends on
 
-- [Stationary law from a return cycle](../../markov-chains/convergence-theorem-for-finite-markov-chains/stationary-law-from-a-return-cycle.md): a finite irreducible routing chain has a unique strictly positive stationary probability vector.
+- [Stationary law from a return cycle](../../markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-law-from-a-return-cycle.md): a finite irreducible routing chain has a unique strictly positive stationary probability vector.
 
 ## Sources
 

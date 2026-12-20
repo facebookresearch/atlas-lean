@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/key-det-insert.md"}], "id": "af_8906db622e90a75084f82255", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.keyDet_insert"}}]}

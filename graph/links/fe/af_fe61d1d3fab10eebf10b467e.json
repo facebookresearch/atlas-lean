@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/intervening-vs-conditioning/confounded-net-cond.md"}], "id": "af_fe61d1d3fab10eebf10b467e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.InterveningVsConditioning.confoundedNet_cond"}}]}

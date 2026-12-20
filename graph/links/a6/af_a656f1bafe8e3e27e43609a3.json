@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/f-divergences/i-divergence-as-an-f-divergence.md"}], "id": "af_a656f1bafe8e3e27e43609a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.FDivergence.fDiv_mul_log"}}]}

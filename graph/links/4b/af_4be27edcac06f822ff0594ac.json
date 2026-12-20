@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-projection/homology-projection-homology-map.md"}], "id": "af_4be27edcac06f822ff0594ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyProjection_homologyMap"}}]}
