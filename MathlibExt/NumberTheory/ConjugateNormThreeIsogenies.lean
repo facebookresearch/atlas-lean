@@ -122,7 +122,7 @@ $(2+s)/3$ is an isomorphism between the two target tori.
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 21,
 Remark 21.6, p. 3, <https://math.mit.edu/classes/18.783/2019/LectureNotes21.pdf>.
 The order, the prime and the explicit homothety are the derived instance of that example. -/
-public theorem conjugate_norm_three_isogenies_have_distinct_kernels_and_isomorphic_targets
+public theorem minusFive_conjugate_norm_three_isogenies_have_distinct_kernels_and_isomorphic_targets
     (s : ℂ) (hs : s ^ 2 = -5) (him : s.im ≠ 0) :
     let O := quadraticPeriodGroup s; let a := (s+1)/3; let b := (s-1)/3
     let A := quadraticPeriodGroup a; let B := quadraticPeriodGroup b
