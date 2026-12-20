@@ -5,6 +5,7 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [One-dimensional quasilinear hyperbolic balance law on a bounded interval](one-dimensional-quasilinear-hyperbolic-balance-law.md)
 - [Riemann invariants and characteristic coordinates for 2×2 hyperbolic systems](riemann-invariants-and-characteristic-coordinates.md)
 - [Linear diagonal hyperbolic system and boundary dissipativity invariants ρ₁ and ρ∞](linear-hyperbolic-system-boundary-coupling-matrix.md)
+- [Round-trip energy and sharp extinction times for a string with two damped ends](round-trip-energy-for-a-string-with-damped-ends.md)
 - [Strict exponential L² Lyapunov function for linear 1D hyperbolic systems](strict-exponential-l2-lyapunov-function-for-linear-hyperbolic-systems.md)
 - [Sharp decay of a string with a periodically gated boundary damper](sharp-decay-of-a-periodically-gated-boundary-damper.md)
 - [Coron–Bastin–d'Andréa-Novel H² exponential stabilization of quasilinear hyperbolic systems](dissipative-boundary-condition-h2-stabilization-quasilinear.md)
