@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend-fubini-rows/row-tensor-shuffle.md"}], "id": "af_0d2bfd16916327c25a380ec5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.Fubini.rowTensorShuffle"}}]}

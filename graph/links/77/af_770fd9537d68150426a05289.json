@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-star-normal-smul-one-sub.md"}], "id": "af_770fd9537d68150426a05289", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum.isStarNormal_smul_one_sub"}}]}

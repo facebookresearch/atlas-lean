@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/strongly-minimal-sets-bases-and-partial-elementa/exists-is-basis-in.md"}], "id": "af_6040911572cc7bb8977d4d14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.IsStronglyMinimalFormula.exists_isBasisIn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/duffing-lyapunov-stable.md"}], "id": "af_c56ea3c1937bd05d834ee3a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingLyapunovStable"}}]}

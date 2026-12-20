@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/information-economics-and-contracts/screening/is-best-response.md"}], "id": "af_bc790ebe85c88fcaa7bb7e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DiverselyNaiveWanted.IsBestResponse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/odd-moment-bit-sampler/rounded-labels.md"}], "id": "af_77a6e4717f5e5aa4dc7fcc9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OddMomentSampler.rounded_labels"}}]}

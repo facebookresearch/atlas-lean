@@ -20,7 +20,7 @@ $$
 ## Proof depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Spectral radius under a row-sum bound](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/row-sum-bounds-on-eigenvalues/spectral-radius-le-one-of-row-sum-le-one.md)
+- [Spectral radius under a row-sum bound](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-radius-eigenvalue-location-and-spectral-variation/row-sum-bounds-on-eigenvalues/spectral-radius-le-one-of-row-sum-le-one.md)
 
 ## Sources
 

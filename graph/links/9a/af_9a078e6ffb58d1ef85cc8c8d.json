@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/list-schedule-is-schedule-of.md"}], "id": "af_9a078e6ffb58d1ef85cc8c8d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.listSchedule_isScheduleOf"}}]}

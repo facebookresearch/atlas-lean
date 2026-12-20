@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/charge-balance-mass-balance-and-the-proton-condi/proton-excess-eq-zero.md"}], "id": "af_ce4d79206d847fe80595c7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Aqueous.ProtonReferenceLevel.protonExcess_eq_zero"}}]}

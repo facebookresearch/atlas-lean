@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/not-yet-classified/decimal-diagonal-escape/escape-digits.md"}], "id": "af_dead027b8d31b83b9cebdb0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "DecimalDiagonal.escapeDigits"}}]}

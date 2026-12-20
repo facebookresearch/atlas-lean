@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-add-circle-rotation-eq-zero.md"}], "id": "af_fb002f873fb3efbf43b7dc77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.KolmogorovSinaiWanted.ksEntropy_addCircle_rotation_eq_zero"}}]}

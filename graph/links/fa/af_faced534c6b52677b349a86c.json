@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-projection/normalized-homology-projector-component.md"}], "id": "af_faced534c6b52677b349a86c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.normalizedHomologyProjectorComponent"}}]}
