@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps/omega-eq-zero-of-across-sum-eq-zero.md"}], "id": "af_34e98c990e6acf717ba47ae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KimNielsenOmega.omega_eq_zero_of_acrossSum_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/path-vertices.md"}], "id": "af_985f64cb25a419ec3b06db70", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.pathVertices"}}]}

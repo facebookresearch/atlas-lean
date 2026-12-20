@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/telegrapher-s-equations-and-line-energy/power-flux.md"}], "id": "af_a6dd943b71213a6004340139", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DistributedLineEnergy.powerFlux"}}]}

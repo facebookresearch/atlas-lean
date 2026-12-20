@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/exact-p-values-of-position-weight-matrix-scores/int-accessible-dec.md"}], "id": "af_db02d517ff2c7f2ca1d2b1e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.intAccessibleDec"}}]}

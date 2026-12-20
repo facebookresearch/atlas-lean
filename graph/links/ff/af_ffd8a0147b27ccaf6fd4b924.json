@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/pair-apart.md"}], "id": "af_ffd8a0147b27ccaf6fd4b924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PairApart"}}]}

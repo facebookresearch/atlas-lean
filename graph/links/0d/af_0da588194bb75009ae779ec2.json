@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/transformer-recognizers/best-positions-nonempty.md"}], "id": "af_0da588194bb75009ae779ec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.TransformerRecognizer.bestPositions_nonempty"}}]}

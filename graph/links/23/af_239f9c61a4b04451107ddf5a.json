@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-cohomology-coefficient-change/coefficient-map-zero.md"}], "id": "af_239f9c61a4b04451107ddf5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ReducedMotivicCohomologyModels.coefficientMap_zero"}}]}

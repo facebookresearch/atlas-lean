@@ -2,7 +2,7 @@
 
 Let $f \colon A \to B$ be an [isogeny](../../isogenies-of-abelian-schemes.md) of complex
 [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) and $L$ a
-[polarization](../../polarization.md) of $B$. Then
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) of $B$. Then
 
 $$\rho(B, L) \le \rho(A, f^* L) \le (\deg f)\, \rho(B, L),$$
 
@@ -24,7 +24,7 @@ give the two inequalities.
   abelian varieties
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
-- [Polarization](../../polarization.md), for $L$ and $f^* L$
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for $L$ and $f^* L$
 - [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho$
 

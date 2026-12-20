@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/subadditive-not-xos-not-xos.md"}], "id": "af_ace3a44bb0436d974f6c8763", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.subadditiveNotXOS_not_xos"}}]}

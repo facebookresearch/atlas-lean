@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/stable-matrix-modules/to-finsupp-linear.md"}], "id": "af_cc7922e2438fdec984aba2b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.StableModule.toFinsuppLinear"}}]}

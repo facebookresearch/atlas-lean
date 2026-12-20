@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/encode-system-2.md"}], "id": "af_6f20fff015fcb302ba451258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Unification.FirstOrderTerms.encodeSystem"}}]}

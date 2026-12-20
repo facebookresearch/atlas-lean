@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/waves-and-acoustics/travelling-wave-solutions-of-the-wave-equation/scalar-wave-field.md"}], "id": "af_a2f41f4259478d3f50601549", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.ClassicalMechanics.WaveEquation.Scalar.scalarWaveField"}}]}

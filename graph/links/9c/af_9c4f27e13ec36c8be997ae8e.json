@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/integer-exact-sequence/evaluation.md"}], "id": "af_9c4f27e13ec36c8be997ae8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.IntegerExactSequence.evaluation"}}]}

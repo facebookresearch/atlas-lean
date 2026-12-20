@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/first-order-integer-arithmetic/realize-zero.md"}], "id": "af_baeb7273659c29716df13483", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ArithmeticLanguage.realize_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-biconj.md"}], "id": "af_ae533d2712ea6681c64c5814", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.FenchelMoreau.fenchelBiconj"}}]}

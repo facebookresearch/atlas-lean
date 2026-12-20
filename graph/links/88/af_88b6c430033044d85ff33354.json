@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/finite-fourier-matrices/dft-unitary-pos-val.md"}], "id": "af_88b6c430033044d85ff33354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dftUnitaryPos_val"}}]}

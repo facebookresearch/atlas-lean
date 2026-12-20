@@ -90,3 +90,10 @@ example : (Set.range (![(-1 : ℤ), 1, 3] : Fin 3 → ℤ)).IsAPOfLength 3 := by
     (by decide) 2 (by decide) (by decide)).2 (by decide)).mp
   rw [double_middle_bound, equal_double_sums]
   decide
+
+-- Two disjoint stretches of length two, with one further summand to be filled.
+example (a : Fin 6 → ℤ) (ha : StrictMono a)
+    (hc : ((generalizedHFoldSumset a (fun _ => 1) 3).card : ℤ) =
+      yangChenBound (fun _ : Fin 6 => 1) 3) : a 2 - a 0 = a 5 - a 3 := by
+  exact YangChen.sub_eq_sub_of_card_eq ha (by decide) (by decide) (by decide) hc
+    (by decide) (by decide) (by decide) (by decide) rfl

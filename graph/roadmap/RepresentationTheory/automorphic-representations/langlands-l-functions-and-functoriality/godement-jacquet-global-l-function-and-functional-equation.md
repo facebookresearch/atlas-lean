@@ -12,11 +12,11 @@ Key mechanism: cuspidality of $\pi$ eliminates all degenerate (singular-matrix, 
 
 - [Tensor product theorem for automorphic representations](../automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the restricted tensor product factorization $\pi = \bigotimes'_v \pi_v$
 - [Rapid decay of cusp forms](../automorphic-forms-on-reductive-groups/rapid-decay-of-cusp-forms.md), for rapid decay of cusp forms ensuring convergence of global matrix coefficients
-- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-poisson-summation.md), for Poisson summation on the adelic vector space $M_n(\mathbb{A}_K)$
+- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-poisson-summation.md), for Poisson summation on the adelic vector space $M_n(\mathbb{A}_K)$
 
 ## Proof depends on
 
-- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-poisson-summation.md), for the global symmetry $Z(\Phi, s, f) = Z(\widehat{\Phi}, 1-s, \check{f})$ via Poisson summation on $M_n(\mathbb{A}_K)$
+- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-poisson-summation.md), for the global symmetry $Z(\Phi, s, f) = Z(\widehat{\Phi}, 1-s, \check{f})$ via Poisson summation on $M_n(\mathbb{A}_K)$
 - [Rapid decay of cusp forms](../automorphic-forms-on-reductive-groups/rapid-decay-of-cusp-forms.md), for rapid decay and vanishing of singular-matrix terms by cuspidality when $n \ge 2$
 - [Tensor product theorem for automorphic representations](../automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for expressing global matrix coefficients as products of local matrix coefficients
 

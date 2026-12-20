@@ -4,11 +4,11 @@ Let $\pi$ be a prior probability on a standard Borel parameter space $\Theta$, l
 
 ## Depends on
 
-- [Regular conditional distribution (kernel form)](../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 
-- [Existence of regular conditional distributions (kernel form)](../foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
 ## Expansion
 

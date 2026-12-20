@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mapping-cone-cokernel-connecting/iso-of-hom-eq-hom-comp-map.md"}], "id": "af_50d1872661e8800ba521afbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.isoOfHomEq_hom_comp_map"}}]}
