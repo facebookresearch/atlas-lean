@@ -17,7 +17,19 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 
 open MathlibExt.Combinatorics.OverlappingRainbowSampleCount
 namespace OverlappingRainbowSampleCountTest
+-- One common vertex coloured in a palette of three leaves two colours for one private vertex.
+example (e : Fin 1 ↪ Fin 3) : Nat.card (Extension e (Fin 1))=2 := by
+  classical
+  rw [Nat.card_congr (unused e),Nat.card_eq_fintype_card,Fintype.card_embedding_eq,
+    Fintype.card_subtype_compl,Fintype.card_range]
+  simp
+
 -- Two pairs with one common vertex in a palette of three have twelve joint colorful
 -- assignments, not the six assignments that make all three vertices different.
-example : (3:ℕ).descFactorial 1*(3-1).descFactorial 1*(3-1).descFactorial 1=12 := by decide +kernel
+open Classical in
+example (A U B : Type*) [Fintype A] [Fintype U] [Fintype B] (hA : Fintype.card A=1)
+    (hU : Fintype.card U=0) (hB : Fintype.card B=3) :
+    Fintype.card (Σ e : A ↪ B, ((A ↪ {y : B // y ∉ Set.range e}) ×
+      (A ↪ {y : B // y ∉ Set.range e})) × (U → B))=12 := by
+  rw [joint,hA,hU,hB]; decide +kernel
 end OverlappingRainbowSampleCountTest
