@@ -14,3 +14,7 @@ Laws with densities, with their moments and tails: beta, gamma, exponential, chi
 - [Cameron–Martin directions of Gaussian measures on Banach spaces](cameron-martin/README.md)
 - [Tail risk and kurtosis](laplace-uniform-mixture-kurtosis-tail-ri.md)
 - [Tail and integrability of the Pareto density](pareto-tail/README.md)
+- [The Cauchy distribution including zero scale](the-cauchy-distribution-including-zero-scale/README.md)
+- [Pareto distributions](pareto-distributions/README.md)
+- [Gaussian measures by their scalar projections](gaussian-measures-by-their-scalar-projections/README.md)
+- [Random variables with Gaussian law](random-variables-with-gaussian-law/README.md)
