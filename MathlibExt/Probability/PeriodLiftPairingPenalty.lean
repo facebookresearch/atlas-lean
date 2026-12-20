@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Squared displacement for periodic rank couplings with compensating turn slips
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan models shared-seed sampling over a finite roster. The
-coercive periodic matching bound for a uniform rank is local.
+Source: derived here.
 -/
 
 @[expose] public section
@@ -60,19 +58,15 @@ private theorem drift (g : ℤ → ℝ) (n : ℕ) (per : ∀ i, g (i + n) = g i)
     have e := one (i+(k-1)*n); rw [show i+(k-1)*n+n=i+k*n by ring] at e
     push_cast; linarith only [e,ih]
 
-/-- **Balanced whole-turn slips in a periodic rank sampler pay a squared displacement penalty.**
-Two increasing infinite time grids have $n$ ranks per turn and a common physical
-period. Successive start and end times are separated by at least $a$ and $b$ respectively.
-Compare matching equal ranks with a rival that permutes the end ranks and gives each
-pair its own integer whole-turn correction. The corrections sum to zero, but are not
-all zero. The excess in summed squared time differences divided by the total squared
-*unwrapped rank displacement* is at least $ab$. The inequality allows multi-turn slips
-of either sign. Equal-spacing grids of the same spacing attain the coefficient. A
-uniform choice of start rank divides both costs by the same number of ranks.
+/-- **Balanced whole-turn slips pay a squared displacement penalty.**
+Let $n$ be a natural number, $a, b > 0$ and $L$ reals, and $x, y : \mathbb Z \to \mathbb R$ with
+$x(i+1) - x(i) \ge a$, $y(i+1) - y(i) \ge b$, $x(i+n) = x(i) + L$ and $y(i+n) = y(i) + L$ for all
+$i$. Let $p$ be a permutation of $\{0, \dots, n-1\}$ and $t_0, \dots, t_{n-1}$ integers with sum
+zero, not all zero, and put $j(i) = p(i) + n\,t_i$ and $D = \sum_i (j(i) - i)^2$. Then
+$$ab \le \frac{\sum_i (y(j(i)) - x(i))^2 - \sum_i (y(i) - x(i))^2}{D},$$
+all sums running over $i = 0, \dots, n-1$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan models shared-seed sample outputs. The periodic coupling
-comparison with a fixed total winding is derived here. -/
+Source: derived here. -/
 theorem price (n : ℕ) (x y : ℤ → ℝ) (L a b : ℝ) (pa : 0 < a) (pb : 0 < b)
     (sx : ∀ i, x (i + 1) - x i ≥ a) (sy : ∀ i, y (i + 1) - y i ≥ b)
     (px : ∀ i, x (i + n) = x i + L) (py : ∀ i, y (i + n) = y i + L)

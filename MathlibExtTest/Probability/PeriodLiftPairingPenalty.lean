@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Squared displacement for periodic rank couplings with compensating turn slips
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.4, Definition 3.29, p. 71. Vadhan models shared-seed sampling over a finite roster. The coercive periodic matching bound for a uniform rank is local. -/
+Source: derived here. -/
 
 namespace PeriodLiftPairingPenaltyTest
 open Finset
