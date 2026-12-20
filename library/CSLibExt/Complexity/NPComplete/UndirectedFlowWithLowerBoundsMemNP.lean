@@ -14,7 +14,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -32,7 +32,7 @@ PARTITION to SUBSET-SUM reduction to add them. This also counts occurrences of a
 pair, so the same machinery checks simplicity of the graph on noncanonical inputs.
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBounds
 
@@ -59,14 +59,20 @@ private def gather (g : Bits → Bits → Bits) (s : Bits) : Bits :=
 private def result (s : Bits) :=
   firstFrame (Partition.reduceToSubsetSum (afterFrame (afterFrame s)))
 
-private def total (g : Bits → Bits → Bits) (c xs seed : Bits) :=
+/-- **Seeded sum over frames.** For a list of framed payloads `xs`, add the binary natural
+`seed` to the sum of the binary naturals `g c b` over its payloads `b`, with fixed context `c`.
+The result is a binary natural. See `total_decode` for the specification on decoded lists. -/
+def total (g : List Bool → List Bool → List Bool) (c xs seed : List Bool) :=
   let s := pack c (pack xs (delimit seed))
   result ((gather g)^[(bitEncode s).length + 1] s)
 
-private theorem polyTotal {g : Bits → Bits → Bits}
+/-- **Polynomial time for a seeded sum over frames.** The context, list and seed must be
+polynomial-time bit-string maps. The summand must take polynomial time on a framed context
+followed by a payload and output at most one bit more than the payload, on all inputs. -/
+theorem polyTotal {g : List Bool → List Bool → List Bool}
     (hg : IsPolyTime fun s => g (firstFrame s) (afterFrame s))
     (hl : ∀ c x, (g c x).length ≤ x.length + 1)
-    {C X B : Bits → Bits} (hc : IsPolyTime C) (hx : IsPolyTime X) (hb : IsPolyTime B) :
+    {C X B : List Bool → List Bool} (hc : IsPolyTime C) (hx : IsPolyTime X) (hb : IsPolyTime B) :
     IsPolyTime fun s => total g (C s) (X s) (B s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
@@ -115,8 +121,12 @@ private theorem gather_correct (g : Bits → Bits → Bits) (c : Bits) (k : ℕ)
         afterFrame_delimit, hn, Bool.false_eq_true, ite_false, List.sum_cons] at h ⊢
       omega
 
-private theorem total_decode {α : Type} [BitstringEncoding α] {xs : Bits} {as : List α}
-    (h : bitDecode xs = some as) {g : Bits → Bits → Bits} {c seed : Bits} {f : α → ℕ}
+/-- **Reading a seeded sum on a decoded list.** If `xs` decodes to `as` and, at context `c`,
+`g` gives the value of `f` on every decodable payload, the value of `total g c xs seed` is
+the value of `seed` plus the sum of `f` over `as`. -/
+theorem total_decode {α : Type} [BitstringEncoding α] {xs : List Bool} {as : List α}
+    (h : bitDecode xs = some as) {g : List Bool → List Bool → List Bool} {c seed : List Bool}
+    {f : α → ℕ}
     (he : ∀ b a, bitDecode b = some a → decodeNat (g c b) = f a) :
     decodeNat (total g c xs seed) = decodeNat seed + (as.map f).sum := by
   change (undelimitBlocks xs).bind (List.mapM bitDecode) = some as at h
