@@ -4029,6 +4029,73 @@ class Fragments(Vault):
                 self.assertEqual((status, self.output.exists()), (1, False))
                 self.assertIn(message, errors)
 
+    def test_chained_retirement_and_folder_move_cannot_split_across_two_new_fragments(self) -> None:
+        # Published base retires statement 20 at g/p for 21. Adding A (retire 21 at g/q for folder 50) and B
+        # (move folder 50 g/f -> g/p -> g/f2) in one fragment passes; splitting them across two new fragments
+        # must be declined by guard() in BOTH filename orders; once A is published, B alone in a later fragment passes.
+        g = self.g
+        self.remove(f"{g}/p.md")
+        self.write()
+        self.fragment("20260101T000000Z-base.jsonl", {"statement": af(20), "page": f"{g}/p", "replaced_by": af(21)})
+        published = self.commit("publish 20 -> 21 at g/p")
+        at_published = copy.deepcopy(self.rows)
+        retire_bridge = {"statement": af(21), "page": f"{g}/q", "replaced_by": af(50)}
+        move_in = {"folder": f"{g}/f", "to": f"{g}/p", "article_id": af(50)}
+        move_out = {"folder": f"{g}/p", "to": f"{g}/f2", "article_id": af(50)}
+        move_child = {"page": f"{g}/f/u", "to": f"{g}/f2/u", "article_id": af(23)}
+
+        def apply_tree() -> None:
+            self.rows = copy.deepcopy(at_published)
+            self.remove(f"{g}/q.md")
+            self.relocate(f"{g}/f/README.md", f"{g}/f2/README.md")
+            self.relocate(f"{g}/f/u.md", f"{g}/f2/u.md")
+            self.write()
+
+        # 1. One new fragment with A before B: passes everywhere.
+        self.git("checkout", "-q", "-B", "one-frag", published)
+        apply_tree()
+        self.fragment("20260102T000000Z-combined.jsonl", retire_bridge, move_in, move_out, move_child)
+        self.commit("combined fragment")
+        self.assertEqual(self.moves("--base", published), (0, ""))
+        self.assertEqual(self.strict(published), [])
+
+        # 2. Two new fragments, A sorts before B: guard() must decline them.
+        self.git("checkout", "-q", "-B", "two-frag-ab", published)
+        apply_tree()
+        frag_a = self.fragment("20260102T000000Z-a.jsonl", retire_bridge)
+        frag_b = self.fragment("20260103T000000Z-b.jsonl", move_in, move_out, move_child)
+        self.commit("two new fragments A then B")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{frag_a} and {frag_b}, both new, touch the id {af(50)}", errors)
+        self.assertTrue(any("both new, touch" in err for err in self.strict(published)))
+
+        # 3. Same two new fragments with filenames swapped (B sorts before A): declined by guard() and order_problems.
+        self.git("checkout", "-q", "-B", "two-frag-ba", published)
+        apply_tree()
+        frag_b2 = self.fragment("20260102T000000Z-b.jsonl", move_in, move_out, move_child)
+        frag_a2 = self.fragment("20260103T000000Z-a.jsonl", retire_bridge)
+        self.commit("two new fragments B then A")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{frag_b2} and {frag_a2}, both new, touch the id {af(50)}", errors)
+        self.assertIn(f"it builds on {frag_a2}, which sorts after it", errors)
+
+        # 4. Once A is published in base, B alone in a later new fragment passes cleanly.
+        self.git("checkout", "-q", "-B", "pub-a-then-b", published)
+        self.rows = copy.deepcopy(at_published)
+        self.remove(f"{g}/q.md")
+        self.write()
+        self.fragment("20260102T000000Z-a.jsonl", retire_bridge)
+        with_a = self.commit("publish A")
+        self.relocate(f"{g}/f/README.md", f"{g}/f2/README.md")
+        self.relocate(f"{g}/f/u.md", f"{g}/f2/u.md")
+        self.write()
+        self.fragment("20260103T000000Z-b.jsonl", move_in, move_out, move_child)
+        self.commit("B after published A")
+        self.assertEqual(self.moves("--base", with_a), (0, ""))
+        self.assertEqual(self.strict(with_a), [])
+
     def test_what_converges_lawfully_still_passes(self) -> None:
         # One article moving on from where it moved; two retired statements naming one successor; and a page and a
         # folder of one name, handed over by a retirement: none is two moves of one article into one address.

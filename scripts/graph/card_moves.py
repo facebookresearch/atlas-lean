@@ -495,55 +495,10 @@ def interaction(one: tuple[set[str], set[str]], two: tuple[set[str], set[str]]) 
     return f"the {kind} {value}"
 
 
-def guard(rows: list[LedgerRow], fresh: list[str], published: set[str], live: Container[str]) -> list[str]:
-    """The fragments whose order nothing vouches for, and whose rows interact (interaction): each new fragment of
-    ``fresh`` and each fragment of the base (``published``) that sorts after it, an interleaving that a restamp of the
-    new one undoes; and each two new fragments, which their names do not order, so that no restamp makes them
-    independent: their rows go in one fragment, in the order they happened, or one change lands first and the other
-    is checked again with it in its base. Fragments that do not interact give one resolution in either order.
-    ``live``: the folders that have a folder page in the tree checked (stable_folders)."""
-    by_file: dict[str, list[LedgerRow]] = defaultdict(list)
-    for row in rows:
-        if row.path != FROZEN:
-            by_file[row.path].append(row)
-    stable = stable_folders(rows, live)
-    prints = {path: footprint(found, stable) for path, found in by_file.items()}
-    errors = []
-    for path in fresh:
-        for other in sorted(published & prints.keys(), key=os.fsencode):
-            if (path in prints and os.fsencode(other) > os.fsencode(path)
-                    and (shared := interaction(prints[path], prints[other]))):
-                errors.append(f"{path} sorts before {other}, which the base commit has, and both touch {shared}: "
-                              f"restamp it with `python scripts/graph/card_moves.py new-moves --restamp {path}`, so that it "
-                              "sorts after it")
-    for one, two in combinations(fresh, 2):
-        if one in prints and two in prints and (shared := interaction(prints[one], prints[two])):
-            errors.append(f"{one} and {two}, both new, touch {shared}: put their rows in one fragment, in the order "
-                          "they happened, or land one change first and check the other again with it in its base")
-    return errors
-
-
-def ordering_fix(path: str, later: str, fresh: set[str] | None) -> str:
-    """How a new fragment comes after a fragment it builds on that sorts after it: a restamp, past a published one;
-    one fragment for the rows, when both are new, since no restamp orders two new fragments for the check. With no
-    base, ``fresh`` is None and both are said."""
-    restamp = f"restamp yours with `python scripts/graph/card_moves.py new-moves --restamp {path}`"
-    together = "put the rows of the two in one fragment, in the order they happened"
-    if fresh is None:
-        return f": {restamp}; if {later} is new too, {together}"
-    return f": {together}" if later in fresh else f": {restamp}"
-
-
-def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
-    """The rows that come before a row they build on, in the ledger's order, which the site hook's reverse
-    replay could not resolve as they happened. A move or retirement of an article builds on the move that
-    put it at that address. A retirement in place builds on the retirement there that named it as the replacement. A
-    move into an address builds on the retirement there of an earlier occupant whose replacements lead to the article
-    moving in, page or folder alike, since a page and a folder of one name share an address: that retirement freed the
-    address for it. Retirements there of later occupants, which it handed the address to, are none of its
-    prerequisites. A move out of an address builds on the retirement there whose replacements lead to the article
-    moving out: that retirement freed the address for it. ``fresh``, the new fragments when the base is known, chooses
-    the fix (ordering_fix)."""
+def row_prerequisites(rows: list[LedgerRow]) -> list[list[int]]:
+    """For each row of ``rows``, by index, the indices of the rows it builds on: the move that put its article at
+    its address, the in-place retirement that handed its address to it, and every retirement row along any
+    replacement chain freeing its source or destination address for its article."""
     shape = {"card": "folder", "statement": "page"}
     replaced: dict[str, tuple[int, str]] = {}
     for position, row in enumerate(rows):
@@ -572,8 +527,8 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
         else:
             retired_at[row.left].append((position, row.article))
             handed[(row.left, row.fields["replaced_by"])].append(position)
-    errors = []
-    for position, row in enumerate(rows):
+    found: list[list[int]] = []
+    for row in rows:
         if row.kind in ("page", "folder"):
             bases = moved_in[(row.kind, row.left, row.article)] + [
                 step for _, retired in retired_at[row.left] for step in chain_to(retired, row.article)] + [
@@ -581,6 +536,71 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
                 if retired != row.article for step in chain_to(retired, row.article)]
         else:
             bases = moved_in[(shape[row.kind], row.left, row.article)] + handed[(row.left, row.article)]
+        found.append(bases)
+    return found
+
+
+def guard(rows: list[LedgerRow], fresh: list[str], published: set[str], live: Container[str]) -> list[str]:
+    """The fragments whose order nothing vouches for, and whose rows interact (interaction) or depend on one another
+    (row_prerequisites): each new fragment of ``fresh`` and each fragment of the base (``published``) that sorts after
+    it, an interleaving that a restamp of the new one undoes; and each two new fragments, which their names do not
+    order, so that no restamp makes them independent: their rows go in one fragment, in the order they happened, or
+    one change lands first and the other is checked again with it in its base. Fragments that do not interact give one
+    resolution in either order. ``live``: the folders that have a folder page in the tree checked (stable_folders)."""
+    by_file: dict[str, list[LedgerRow]] = defaultdict(list)
+    for row in rows:
+        if row.path != FROZEN:
+            by_file[row.path].append(row)
+    stable = stable_folders(rows, live)
+    prints = {path: footprint(found, stable) for path, found in by_file.items()}
+    dep_shared: dict[tuple[str, str], str] = {}
+    for row, bases in zip(rows, row_prerequisites(rows)):
+        if row.path == FROZEN:
+            continue
+        for base_pos in bases:
+            other = rows[base_pos].path
+            if other != FROZEN and other != row.path:
+                dep_shared.setdefault((row.path, other), f"the id {row.article}")
+                dep_shared.setdefault((other, row.path), f"the id {row.article}")
+    errors = []
+    for path in fresh:
+        for other in sorted(published & prints.keys(), key=os.fsencode):
+            shared = (interaction(prints[path], prints[other]) if path in prints else None) or dep_shared.get((path, other))
+            if os.fsencode(other) > os.fsencode(path) and shared:
+                errors.append(f"{path} sorts before {other}, which the base commit has, and both touch {shared}: "
+                              f"restamp it with `python scripts/graph/card_moves.py new-moves --restamp {path}`, so that it "
+                              "sorts after it")
+    for one, two in combinations(fresh, 2):
+        shared = (interaction(prints[one], prints[two]) if one in prints and two in prints else None) or dep_shared.get((one, two))
+        if shared:
+            errors.append(f"{one} and {two}, both new, touch {shared}: put their rows in one fragment, in the order "
+                          "they happened, or land one change first and check the other again with it in its base")
+    return errors
+
+
+def ordering_fix(path: str, later: str, fresh: set[str] | None) -> str:
+    """How a new fragment comes after a fragment it builds on that sorts after it: a restamp, past a published one;
+    one fragment for the rows, when both are new, since no restamp orders two new fragments for the check. With no
+    base, ``fresh`` is None and both are said."""
+    restamp = f"restamp yours with `python scripts/graph/card_moves.py new-moves --restamp {path}`"
+    together = "put the rows of the two in one fragment, in the order they happened"
+    if fresh is None:
+        return f": {restamp}; if {later} is new too, {together}"
+    return f": {together}" if later in fresh else f": {restamp}"
+
+
+def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
+    """The rows that come before a row they build on, in the ledger's order, which the site hook's reverse
+    replay could not resolve as they happened. A move or retirement of an article builds on the move that
+    put it at that address. A retirement in place builds on the retirement there that named it as the replacement. A
+    move into an address builds on the retirement there of an earlier occupant whose replacements lead to the article
+    moving in, page or folder alike, since a page and a folder of one name share an address: that retirement freed the
+    address for it. Retirements there of later occupants, which it handed the address to, are none of its
+    prerequisites. A move out of an address builds on the retirement there whose replacements lead to the article
+    moving out: that retirement freed the address for it. ``fresh``, the new fragments when the base is known, chooses
+    the fix (ordering_fix)."""
+    errors = []
+    for position, (row, bases) in enumerate(zip(rows, row_prerequisites(rows))):
         later = sorted(at for at in bases if at > position)
         if not later:
             continue
