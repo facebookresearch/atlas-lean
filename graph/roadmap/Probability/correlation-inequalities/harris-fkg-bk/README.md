@@ -11,6 +11,7 @@ Increasing events, the Harris and FKG inequalities, Holley's inequality, disjoin
 - [Harris–FKG inequality for blocks and coordinate subsets of the unit cube](continuous-fkgadapter/README.md)
 - [The FKG and Holley inequalities on finite distributive lattices](holley-fkg/README.md)
 - [Russo's formula in covariance form for Bernoulli product measures](russo-formula/README.md)
+- [Four functions theorem](four-functions-theorem/README.md)
 
 ## Related topics
 
