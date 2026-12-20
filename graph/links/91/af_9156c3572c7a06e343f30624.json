@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/single-comp-eq.md"}], "id": "af_9156c3572c7a06e343f30624", "object": [{"location": {"declaration": "Cslib.Unification.Subst.single_comp_eq"}}]}

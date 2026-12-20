@@ -2,6 +2,14 @@
 
 Zeros and value distribution of entire and meromorphic functions: Jensen's formula and inequality, Nevanlinna theory, zero counts and exponents of convergence, zeros and ones on lines.
 
+- [Cartan’s circle formula up to a constant](cartan-s-circle-formula-up-to-a-constant/README.md)
+- [Circular mean of the logarithmic distance](circular-mean-of-the-logarithmic-distance/README.md)
+- [Canonical pole factor for a disc](canonical-pole-factor-for-a-disc/README.md)
+- [Jensen’s circle formula for meromorphic maps](jensen-s-circle-formula-for-meromorphic-maps/README.md)
+- [The Nevanlinna characteristic](the-nevanlinna-characteristic/README.md)
+- [Translation bound for the Nevanlinna characteristic](translation-bound-for-the-nevanlinna-characteris/README.md)
+- [Logarithmic counting of target values](logarithmic-counting-of-target-values/README.md)
+- [Nevanlinna proximity to a target](nevanlinna-proximity-to-a-target/README.md)
 - [Nevanlinna theory](nevanlinna-theory/README.md)
 - [Spherical area and valence of meromorphic functions](spherical-area-and-valence-of-meromorphic-functi/README.md)
 - [Turán's three-value problem](tur-n-s-three-value-problem/README.md)

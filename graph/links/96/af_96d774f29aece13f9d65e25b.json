@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/one-exchange-bit-protocols/trans.md"}], "id": "af_96d774f29aece13f9d65e25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.OneExchange.EmulatesWithin.trans"}}]}

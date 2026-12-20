@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/directional-selection-in-ancient-dna-time-transects/standardized-genotype.md"}], "id": "af_2b42ae50c097b799ef4bf668", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype"}}]}

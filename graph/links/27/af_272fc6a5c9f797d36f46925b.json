@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/holomorphic-de-rham/rational-restriction.md"}], "id": "af_272fc6a5c9f797d36f46925b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicDeRham.rationalRestriction"}}]}

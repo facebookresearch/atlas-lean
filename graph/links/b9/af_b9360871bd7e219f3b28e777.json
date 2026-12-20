@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/smul-backward-shift-clm-pow-apply.md"}], "id": "af_b9360871bd7e219f3b28e777", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.Rolewicz.smul_backwardShiftCLM_pow_apply"}}]}

@@ -17,7 +17,7 @@ For $b > 0$ the Laplace law is a symmetric, two-sided exponential law around $m$
 
 ## Background
 
-- [Exponential distribution](../exponential-distribution/README.md): the Laplace law is the law of $m + \sigma E$ with $E$ exponential of rate $1/b$ and $\sigma = \pm 1$ an independent fair sign, its symmetric version.
+- [Exponential distribution](../exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/README.md): the Laplace law is the law of $m + \sigma E$ with $E$ exponential of rate $1/b$ and $\sigma = \pm 1$ an independent fair sign, its symmetric version.
 
 ## Related topics
 

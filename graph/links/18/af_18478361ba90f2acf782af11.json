@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/alphabet-interp.md"}], "id": "af_18478361ba90f2acf782af11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.TreeIterationEqualLevelWanted.AlphabetInterp"}}]}

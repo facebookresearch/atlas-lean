@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/is-max-inf-occ-drop-iff.md"}], "id": "af_0b346d0c125f802fe66dac24", "object": [{"location": {"declaration": "Cslib.ωSequence.isMaxInfOcc_drop_iff"}}]}

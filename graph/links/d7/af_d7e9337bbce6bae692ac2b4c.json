@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/feedback-amplifier-with-finite-gain/loaded-dc-gain.md"}], "id": "af_d7e9337bbce6bae692ac2b4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.LoadedOnePoleAmplifier.loadedDcGain"}}]}

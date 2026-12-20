@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/sex-diseq-eq-zero-iff.md"}], "id": "af_35f055676c9cf11b999b7cf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.XChromosomalHWE.sexDiseq_eq_zero_iff"}}]}
