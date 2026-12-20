@@ -232,11 +232,12 @@ private theorem bad_of_singleFive (hn : 3 ≤ n) {a b : Fin n → ℕ} (ha : Sin
   · rw [step_other hks hkt]
     exact h0 k hks
 
--- On `K_n` with odd `n ≥ 3`, a position with odd total that is neither `AllLeOne` nor a single
--- pile of five has a move to a position that is neither `Bad` nor `FourTwo`. The cases follow the
--- largest pile `p` and the number of piles with at least two pebbles.
-private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → ℕ}
-    (htot : Odd (∑ k, a k)) (h1 : ¬ AllLeOne a) (h5 : ¬ ((∑ k, a k) = 5 ∧ SingleFive a)) :
+-- At odd total, exclude the terminal and single-five cases, and also the position with one
+-- two and otherwise ones (which is possible at odd total only for even `n`). The remaining
+-- positions have a move to a position that is neither `Bad` nor `FourTwo`.
+private theorem exists_good_move (hn : 3 ≤ n) {a : Fin n → ℕ}
+    (htot : Odd (∑ k, a k)) (h1 : ¬ AllLeOne a) (h5 : ¬ ((∑ k, a k) = 5 ∧ SingleFive a))
+    (h2 : ¬ ∃ i, a i = 2 ∧ ∀ k, k ≠ i → a k = 1) :
     ∃ b ∈ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a, ¬ Bad b ∧ ¬ FourTwo b := by
   obtain ⟨p, -, hmax⟩ := Finset.exists_max_image Finset.univ a
     (Finset.univ_nonempty_iff.2 ⟨⟨0, by omega⟩⟩)
@@ -378,21 +379,14 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
           omega
       exact ⟨_, step_mem (Ne.symm hjp) hM, not_bad_of_allLeOne hall,
         not_fourTwo_of_ne_four fun k => by have := hall k; omega⟩
-    · -- With no empty pile every other pile holds one pebble. As `n` is odd, the total
-      -- `a p + (n - 1)` is odd only for a pile of three, and any move from it leaves no empty
-      -- pile.
+    · -- With no empty pile every other pile holds one pebble, so the large pile has three.
       push Not at hz
-      have hones : ∀ k ∈ Finset.univ.erase p, a k = 1 := fun k hk => by
-        have := hA k (Finset.ne_of_mem_erase hk)
+      have hones (k) (hk : k ≠ p) : a k = 1 := by
+        have := hA k hk
         have := hz k
         omega
-      have hsum : (∑ k, a k) = a p + (n - 1) := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p), Finset.sum_congr rfl hones]
-        simp [Finset.card_erase_of_mem]
       have hp3 : a p = 3 := by
-        rw [hsum] at htot
-        obtain ⟨c, hc⟩ := hodd
-        obtain ⟨d, hd⟩ := htot
+        have hne : a p ≠ 2 := fun h => h2 ⟨p, h, hones⟩
         omega
       have hj₀ := hA j₀ hj₀p
       refine ⟨_, step_mem (Ne.symm hj₀p) hM,
@@ -403,8 +397,8 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
       have := hA k hkp
       omega
 
--- The classification of P-positions on `K_n` for odd `n ≥ 3`, by strong induction on the total.
-private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
+-- The odd-order classification also holds for every order up to total `n`.
+private theorem isP_iff_of_total (hn : 3 ≤ n) (t : ℕ) (h : Odd n ∨ t ≤ n) :
     ∀ a : Fin n → ℕ, (∑ k, a k) = t →
       (Even t → (IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) a ↔
         ¬ Bad a ∧ ¬ (t = 6 ∧ FourTwo a))) ∧
@@ -413,6 +407,7 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
   induction t using Nat.strong_induction_on with
   | ind t ih =>
     intro a ha
+    have ih' (s : ℕ) (hs : s < t) := ih s hs (h.imp_right (hs.le.trans ·))
     have total {b : Fin n → ℕ} (hb : b ∈ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a) :
         (∑ k, b k) + 1 = t := ha ▸ move_total hb
     constructor
@@ -422,7 +417,7 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
           IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) b ↔
             AllLeOne b ∨ (t = 6 ∧ SingleFive b) := by
         have ht := total hb
-        rw [((ih _ (by omega) b rfl).2 (by rw [Nat.odd_iff]; rw [Nat.even_iff] at he; omega))]
+        rw [((ih' _ (by omega) b rfl).2 (by rw [Nat.odd_iff]; rw [Nat.even_iff] at he; omega))]
         exact or_congr_right (and_congr_left' (by omega))
       constructor
       · intro hP
@@ -441,19 +436,69 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
       have hopt (b : Fin n → ℕ) (hb : b ∈ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a) :
           IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) b ↔ ¬ Bad b ∧ ¬ (t = 7 ∧ FourTwo b) := by
         have ht := total hb
-        rw [((ih _ (by omega) b rfl).1 (by rw [Nat.even_iff]; rw [Nat.odd_iff] at ho; omega))]
+        rw [((ih' _ (by omega) b rfl).1 (by rw [Nat.even_iff]; rw [Nat.odd_iff] at ho; omega))]
         exact and_congr_right' (not_congr (and_congr_left' (by omega)))
       constructor
       · intro hP
         by_contra hc
         push Not at hc
-        obtain ⟨b, hbm, hnb, hnf⟩ := exists_good_move hn hodd (ha ▸ ho) hc.1
-          (fun ⟨h5, hsf⟩ => hc.2 (ha ▸ h5) hsf)
+        have h2 : ¬ ∃ i, a i = 2 ∧ ∀ k, k ≠ i → a k = 1 := by
+          rintro ⟨i, hi, hones⟩
+          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), hi,
+            Finset.sum_congr rfl (fun k hk => hones k (Finset.ne_of_mem_erase hk))] at ha
+          simp [Finset.card_erase_of_mem] at ha
+          rw [Nat.odd_iff] at ho
+          rcases h with h | h
+          · rw [Nat.odd_iff] at h
+            omega
+          · omega
+        obtain ⟨b, hbm, hnb, hnf⟩ := exists_good_move hn (ha ▸ ho) hc.1
+          (fun ⟨h5, hsf⟩ => hc.2 (ha ▸ h5) hsf) h2
         exact (isP_iff _ _).1 hP b hbm ((hopt b hbm).2 ⟨hnb, fun h => hnf h.2⟩)
       · rintro (hall | ⟨-, hsf⟩)
         · exact pebblingGame_isP_of_forall_le _ _ _ hall
         · exact (isP_iff _ _).2 fun b hbm hP =>
             ((hopt b hbm).1 hP).1 (bad_of_singleFive hn hsf hbm)
+
+/-- **The first total above the number of vertices for even complete graphs.** For even
+$n \ge 6$, in normal-play $(2:1)$-pebbling on $K_n$, a position with $n+1$ pebbles is losing
+for the player to move if and only if one vertex holds two pebbles and every other vertex
+holds one. -/
+public theorem pebbling_complete_isP_iff_of_sum_eq_succ (hn : 6 ≤ n) (heven : Even n)
+    (a : Fin n → ℕ) (ha : ∑ i, a i = n + 1) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) a ↔
+      ∃ i, a i = 2 ∧ ∀ k, k ≠ i → a k = 1 := by
+  constructor
+  · intro hP
+    by_contra h2
+    have h1 : ¬ AllLeOne a := by
+      intro hall
+      have hle : (∑ i, a i) ≤ ∑ _i : Fin n, 1 := Finset.sum_le_sum fun i _ => hall i
+      simp [ha] at hle
+    obtain ⟨b, hb, hnb, hnf⟩ := exists_good_move (by omega)
+      (by rw [ha, Nat.odd_iff]; rw [Nat.even_iff] at heven; omega) h1 (by omega) h2
+    have hsum : ∑ i, b i = n := by have := move_total hb; omega
+    exact (isP_iff _ _).1 hP b hb
+      (((isP_iff_of_total (by omega) n (Or.inr le_rfl) b hsum).1 heven).2
+        ⟨hnb, fun h => hnf h.2⟩)
+  · rintro ⟨i, hi, hones⟩
+    refine (isP_iff _ _).2 fun b hb hP => ?_
+    obtain ⟨s, t, hst, hs, rfl⟩ := (mem_pebblingMoves _ _ _ _).1 hb
+    have hsi : s = i := by
+      by_contra h
+      have := hones s h
+      omega
+    subst s
+    have hbad : Bad (pebblingStep 1 a i t) := by
+      refine ⟨t, Or.inl (by rw [step_tgt, hones t hst.ne.symm]), ?_, i, by rw [step_src hst, hi]⟩
+      intro k hkt
+      by_cases hki : k = i
+      · subst k
+        rw [step_src hst, hi]
+        decide
+      · rw [step_other hki hkt, hones k hki]
+    obtain ⟨c, hc, hall⟩ := (bad_iff_exists _).1 hbad
+    exact (isP_iff _ _).1 hP c hc (pebblingGame_isP_of_forall_le _ _ _ hall)
 
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$.** For every odd $n \ge 5$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
@@ -464,7 +509,7 @@ Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (
 Article 24.5.8, Theorem 1(d), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
 public theorem isLeast_pebblingAllNTotals_complete_odd (n : ℕ) (hn : 5 ≤ n)
     (hodd : Odd n) : IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin n)) 1) (n + 2) := by
-  have hclass := isP_iff_of_total (n := n) (by omega) hodd
+  have hclass (t : ℕ) := isP_iff_of_total (n := n) (by omega) t (Or.inl hodd)
   refine ⟨fun a ha hP => ?_, fun m hm => ?_⟩
   · -- With `n + 2` pebbles some pile holds at least two, and the total is neither five nor even.
     rcases ((hclass _ a ha).2 (hodd.add_even even_two)).1 hP with hall | ⟨h5, -⟩
