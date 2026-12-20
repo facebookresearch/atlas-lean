@@ -54,9 +54,12 @@ $2k_{ij}-n_{ij}$ alternate as $d,-d,-d,d$. Thus separate fairness permits a nonz
 cell bias. This equivalence includes empty cells and needs no positivity assumptions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Definition 6.16 uses
-independence from one public label. The checkerboard parameter for separate binary constraints is
-derived here. -/
+§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178.
+These definitions bound by $ε$ the statistical distance between the law of an output paired with
+one public variable and a comparison law in which the output is uniform and independent; the
+actual output need not be uniform. This theorem takes the zero-error comparison and applies it
+separately to the two label marginals, which need not be uniform. The
+checkerboard classification is derived here. -/
 theorem classify (n k : Bool → Bool → ℕ) :
     (∃ b : (i j : Bool) → Fin (n i j) → Bool,ones n b=k ∧ fair n k) ↔
     (∀ i j,k i j ≤ n i j) ∧ ∃ d : ℤ,∀ i j,2*(k i j:ℤ)-n i j=if i=j then d else -d := by
@@ -84,9 +87,12 @@ on the diagonal and up off the diagonal. This is feasible even if all four cells
 size, in which case a deterministic bit cannot be fair given the pair of labels jointly.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan defines exact
-uniform output relative to a public variable. The two-marginal parity sufficiency is a finite
-ticket construction here. -/
+§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178.
+These definitions bound by $ε$ the statistical distance between the law of an output paired with
+one public variable and a comparison law in which the output is uniform and independent; the
+actual output need not be uniform. This theorem takes the zero-error comparison and applies it
+separately to the two label marginals, which need not be uniform. The
+parity criterion and its construction are derived here. -/
 theorem existsFair (n : Bool → Bool → ℕ) :
     (∃ b : (i j : Bool) → Fin (n i j) → Bool,fair n (ones n b)) ↔
       (∀ i,(n i false+n i true)%2=0) ∧ (∀ j,(n false j+n true j)%2=0) := by
