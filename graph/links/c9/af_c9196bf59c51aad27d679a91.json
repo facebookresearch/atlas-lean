@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/tree-diet-treewidth-reduction/max-bag-card.md"}], "id": "af_c9196bf59c51aad27d679a91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.maxBagCard"}}]}

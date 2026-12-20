@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-expected-is-theta.md"}], "id": "af_1a44150c662f5ddd9f9ab8ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_expected_isTheta"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allele-specific-reporter-assays/integral-count-law.md"}], "id": "af_8a53fa08a3f03f9bc380b45d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.AlleleSpecificReporter.Design.integral_countLaw"}}]}

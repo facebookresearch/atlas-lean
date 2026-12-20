@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/is-support-irreducible-transpose-iff.md"}], "id": "af_1295ce6f8f24a997e6acf1d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.isSupportIrreducible_transpose_iff"}}]}

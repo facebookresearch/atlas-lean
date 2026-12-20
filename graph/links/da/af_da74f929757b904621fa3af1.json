@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/bernoulli-kernel-int-cast.md"}], "id": "af_da74f929757b904621fa3af1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bernoulliKernel_intCast"}}]}

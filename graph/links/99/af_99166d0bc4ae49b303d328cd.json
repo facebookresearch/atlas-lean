@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/injective-envelope.md"}], "id": "af_99166d0bc4ae49b303d328cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.injectiveEnvelope"}}]}

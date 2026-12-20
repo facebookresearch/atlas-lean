@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/not-lt-collapse.md"}], "id": "af_ccf39a354bc4d714e4910e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.not_lt_collapse"}}]}

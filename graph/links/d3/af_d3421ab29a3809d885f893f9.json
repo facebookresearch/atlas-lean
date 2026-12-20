@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/grone-merris-theorem-on-laplacian-spectra/laplacian-spectrum-majorized-one-based.md"}], "id": "af_d3421ab29a3809d885f893f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.laplacian_spectrum_majorized_one_based"}}]}

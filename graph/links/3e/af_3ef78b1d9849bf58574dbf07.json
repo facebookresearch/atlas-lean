@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/exp-step-finite-horizon-tendsto-of-bound.md"}], "id": "af_3ef78b1d9849bf58574dbf07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.expStep_finiteHorizon_tendsto_of_bounded"}}]}

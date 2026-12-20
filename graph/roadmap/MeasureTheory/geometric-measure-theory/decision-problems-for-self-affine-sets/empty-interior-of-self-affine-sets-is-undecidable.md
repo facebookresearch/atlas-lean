@@ -2,7 +2,7 @@
 
 No algorithm decides whether an attractor of a graph-directed iterated function system of affine maps with rational coefficients has empty interior, already for two-dimensional systems on a graph with three vertices.
 
-**Graph-directed iterated function systems.** A $d$-dimensional *graph-directed iterated function system* (GIFS) is a finite directed [multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/cycle-continuous-maps/fgraph.md), loops and parallel edges allowed, with vertex set $\mathcal Q$ in which every vertex has at least one outgoing edge, and each edge $e$ is labeled by a contracting map $f_e:\mathbb R^d\to\mathbb R^d$, that is, one with $\|f_e(x)-f_e(y)\|\le c\|x-y\|$ for some $c<1$. Its *attractors* are the unique nonempty [compact](../../../Topology/topological-spaces/compact-space.md) sets $(X_q)_{q\in\mathcal Q}$ with
+**Graph-directed iterated function systems.** A $d$-dimensional *graph-directed iterated function system* (GIFS) is a finite directed [multigraph](../../../GraphTheory/algebraic-graph-theory/graph-homomorphisms-and-homomorphism-counts/cycle-continuous-maps/fgraph.md), loops and parallel edges allowed, with vertex set $\mathcal Q$ in which every vertex has at least one outgoing edge, and each edge $e$ is labeled by a contracting map $f_e:\mathbb R^d\to\mathbb R^d$, that is, one with $\|f_e(x)-f_e(y)\|\le c\|x-y\|$ for some $c<1$. Its *attractors* are the unique nonempty [compact](../../../Topology/topological-spaces/compact-space.md) sets $(X_q)_{q\in\mathcal Q}$ with
 
 $$
 X_q=\bigcup_{r\in\mathcal Q}\ \bigcup_{e\in E_{q,r}}f_e(X_r)\qquad(q\in\mathcal Q),
@@ -19,7 +19,7 @@ The source also proves that it is undecidable whether $X_q=[0,1]^d$, with the sa
 - [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Attractor of an iterated function system](../hausdorff-dimension-of-self-similar-sets/is-attractor.md)
-- [Multigraphs with loops and parallel edges](../../../GraphTheory/algebraic-graph-theory/part-01/cycle-continuous-maps/fgraph.md)
+- [Multigraphs with loops and parallel edges](../../../GraphTheory/algebraic-graph-theory/graph-homomorphisms-and-homomorphism-counts/cycle-continuous-maps/fgraph.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on

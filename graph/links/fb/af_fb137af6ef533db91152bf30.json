@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/underlying-adj.md"}], "id": "af_fb137af6ef533db91152bf30", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.underlying_adj"}}]}

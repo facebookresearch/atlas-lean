@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fiber-to-structured-arrow/fiber-to-structured-arrow-obj-right.md"}], "id": "af_8b7f78de353673d6e0ca6ddc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.fiberToStructuredArrow_obj_right"}}]}

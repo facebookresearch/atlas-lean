@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/product-adjunction/marked-internal-hom-pullback.md"}], "id": "af_b3b3795cdf2f7e9e4dc23af8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.markedInternalHomPullback"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/iterated-colimit-map-fac.md"}], "id": "af_01e5912d5bb4d52b9898f582", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.iteratedColimit_map_fac"}}]}

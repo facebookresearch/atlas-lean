@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/csiszar-kullback-pinsker-of-nonneg.md"}], "id": "af_b9bb3c0b4610b7956616a5fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_nonneg"}}]}

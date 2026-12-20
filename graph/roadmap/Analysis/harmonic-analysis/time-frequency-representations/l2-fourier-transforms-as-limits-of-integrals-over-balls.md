@@ -22,13 +22,13 @@ $$
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): use the character with angular frequency $\xi$ and its inverse.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): convergence here is measured in the $L^2$ norm.
 
 ## Proof depends on
 
 - [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): on each finite-volume ball, the square-integrable input is integrable.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): Driver smooths the truncated input with a compactly supported approximate identity.
 - [L¹ integral upper bound of a character Fourier value](../continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md)
 - [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md): the ordinary transform on the dense test class from which the forward map is extended, after the frequency normalization is matched.

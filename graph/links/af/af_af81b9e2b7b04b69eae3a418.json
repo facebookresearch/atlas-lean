@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/lorentzian-width-monotonicity/integral-lorentzian-lt-iff.md"}], "id": "af_af81b9e2b7b04b69eae3a418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Integral.LorentzianWidth.integral_lorentzian_lt_iff"}}]}
