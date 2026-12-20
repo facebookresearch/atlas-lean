@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Stationary laws of alternating walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan describes finite walks by their transition matrices. The two-phase return-law correspondence and its explicit normalization are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, the paragraph defining the random-walk transition matrix, p. 36. Vadhan describes finite walks by their transition matrices. The two-phase return-law correspondence and its explicit normalization are derived here. -/
 
 open MathlibExt.Probability.AlternatingPhaseStationaryLaws Finset
 namespace AlternatingPhaseStationaryLawsTest
