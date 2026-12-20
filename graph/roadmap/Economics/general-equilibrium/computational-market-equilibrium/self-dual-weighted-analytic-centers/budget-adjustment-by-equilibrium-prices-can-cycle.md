@@ -1,6 +1,6 @@
 # Budget adjustment by equilibrium prices can cycle
 
-Take the [linear Fisher market](../../fisher-markets/linear-fisher-markets.md) with two buyers and two goods, utilities $u_{11} = u_{22} = 1$ and $u_{12} = u_{21} = 2$, and budgets $(e_1, e_2)$.
+Take the [linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md) with two buyers and two goods, utilities $u_{11} = u_{22} = 1$ and $u_{12} = u_{21} = 2$, and budgets $(e_1, e_2)$.
 
 **Theorem.** With budgets $(2, 1)$ the equilibrium prices are $p = (1, 2)$, and with budgets $(1, 2)$ they are $p = (2, 1)$. So replacing the budgets by the equilibrium prices returns to the initial budgets after two steps.
 
@@ -12,7 +12,8 @@ Equilibrium prices are unique by [the Eisenberg–Gale convex program for linear
 
 ## Depends on
 
-- [Linear Fisher markets](../../fisher-markets/linear-fisher-markets.md)
+- [Linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md)
+- [Equilibrium of a linear Fisher market](../../fisher-markets/linear-model/market-equilibrium.md)
 
 ## Proof depends on
 
