@@ -68,7 +68,10 @@ def mapped (x : Subsplit (Fin n)) : Finset (Triplet (Fin n)) :=
     (t.x ∈ x.1 ∧ t.y ∈ x.1 ∧ t.z ∈ x.2) ∨ (t.x ∈ x.2 ∧ t.y ∈ x.2 ∧ t.z ∈ x.1)
 
 /-- Each three-element subset of the leaves of a binary tree has a unique displayed resolution,
-and each displayed resolution belongs to exactly one internal split. -/
+and each displayed resolution belongs to exactly one internal split.
+
+Source: ATLAS, *Maximum triplet consistency species tree estimator* (Counting lemmas,
+introductory paragraph), in *Rooted triplet consistency optimization*. -/
 theorem_wanted unique_resolution_and_split (A : Finset (Fin n)) (H : Clusters n)
     (hH : IsBinaryHierarchy A H) :
     (∀ r ⊆ A, r.card = 3 → ∃! t : Triplet (Fin n),
@@ -80,7 +83,10 @@ theorem_wanted unique_resolution_and_split (A : Finset (Fin n)) (H : Clusters n)
 def splitCount (a b : ℕ) : ℕ := a.choose 2 * b + b.choose 2 * a
 
 /-- For side sizes `a,b`, the number of assigned resolutions is the sum of the two binomial
-terms, equivalently `a b (a + b - 2) / 2`. Both operations here are on natural numbers. -/
+terms, equivalently `a b (a + b - 2) / 2`. Both operations here are on natural numbers.
+
+Source: ATLAS, *Maximum triplet consistency species tree estimator* (Counting lemmas,
+item 1), in *Rooted triplet consistency optimization*. -/
 theorem_wanted card_mapped (x : Subsplit (Fin n)) (hx : Internal x) :
     (mapped x).card = splitCount x.1.card x.2.card ∧
     splitCount x.1.card x.2.card = x.1.card * x.2.card * (x.1.card + x.2.card - 2) / 2
@@ -92,7 +98,10 @@ def overlap (x y : Subsplit (Fin n)) : ℕ :=
 
 open Classical in
 /-- The resolutions common to two internal splits are counted by the two opposite-block
-terms, even when one or more intersection blocks are empty. -/
+terms, even when one or more intersection blocks are empty.
+
+Source: ATLAS, *Maximum triplet consistency species tree estimator* (Counting lemmas,
+item 2), in *Rooted triplet consistency optimization*. -/
 theorem_wanted card_mapped_inter (x y : Subsplit (Fin n)) (hx : Internal x) (hy : Internal y) :
     (mapped x ∩ mapped y).card = overlap x y
 
@@ -111,7 +120,10 @@ def splitScore (G : Fin k → Clusters n) (x : Subsplit (Fin n)) : ℕ :=
   ∑ i, ∑ y ∈ splits (G i), overlap x y
 
 /-- On binary input trees, summing the local scores over a binary candidate on `A` gives its
-number of gene agreements on triples in `A`. -/
+number of gene agreements on triples in `A`.
+
+Source: ATLAS, *Maximum triplet consistency species tree estimator* (Problem and Counting
+lemmas, local score paragraph following item 2), in *Rooted triplet consistency optimization*. -/
 theorem_wanted score_eq_sum_splitScore (G : Fin k → Clusters n)
     (hG : ∀ i, IsBinaryHierarchy univ (G i)) (A : Finset (Fin n)) (H : Clusters n)
     (hH : IsBinaryHierarchy A H) : score G A H = ∑ x ∈ splits H, splitScore G x
@@ -127,7 +139,10 @@ def value (G : Fin k → Clusters n) (B : Finset (Subsplit (Fin n))) (A : Finset
 /-- For binary gene trees and any allowed set of internal splits, a singleton scores zero.
 Otherwise maximize the sum of the two child optima and the local score over splits covering
 `A`. An infeasible child excludes the split; an empty maximum is infeasible. At the full
-leaf set this computes the optimum over the allowed species trees. -/
+leaf set this computes the optimum over the allowed species trees.
+
+Source: ATLAS, *Maximum triplet consistency species tree estimator* (Dynamic program),
+in *Rooted triplet consistency optimization*. -/
 theorem_wanted value_recurrence (G : Fin k → Clusters n) (hG : ∀ i, IsBinaryHierarchy univ (G i))
     (B : Finset (Subsplit (Fin n))) (hB : ∀ x ∈ B, Internal x) (A : Finset (Fin n)) :
     value G B A = if A.card = 1 then 0 else
