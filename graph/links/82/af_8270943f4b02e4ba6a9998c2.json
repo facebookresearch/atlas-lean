@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/monadic-adversaries-sampling-as-an-operation/m-cpa-advantage-of-coins.md"}], "id": "af_8270943f4b02e4ba6a9998c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.mCpaAdvantage_ofCoins"}}]}

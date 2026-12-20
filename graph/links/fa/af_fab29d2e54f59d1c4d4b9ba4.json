@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/fence-run.md"}], "id": "af_fab29d2e54f59d1c4d4b9ba4", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.fenceRun"}}]}

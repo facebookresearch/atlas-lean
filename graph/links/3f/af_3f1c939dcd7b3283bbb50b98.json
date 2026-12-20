@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/pentagon-blowup/rigid-of-map.md"}], "id": "af_3f1c939dcd7b3283bbb50b98", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.PentagonBlowup.rigid_of_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/prepend.md"}], "id": "af_8cd627a5c6ab62b27126943e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolyadicCounting.prepend"}}]}

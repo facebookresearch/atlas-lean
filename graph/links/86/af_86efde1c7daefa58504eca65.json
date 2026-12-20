@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/le-cutoff-of-not-mem.md"}], "id": "af_86efde1c7daefa58504eca65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CriticalBid.le_cutoff_of_notMem"}}]}

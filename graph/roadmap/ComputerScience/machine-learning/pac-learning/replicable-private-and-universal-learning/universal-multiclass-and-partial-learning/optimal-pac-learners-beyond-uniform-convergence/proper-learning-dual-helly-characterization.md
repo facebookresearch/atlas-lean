@@ -12,7 +12,7 @@ The projection number $k_p \le k_w$ is the least $k$ such that for every finite 
 
 ## Proof depends on
 
-- [Optimal sample complexity of realizable PAC learning](../../../optimal-sample-complexity-of-realizable-pac-learning.md)
+- [Optimal sample complexity of realizable PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/optimal-sample-complexity-of-realizable-pac-learning.md)
 
 ## Sources
 

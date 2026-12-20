@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/large-alphabet-random-distance/bad-fraction.md"}], "id": "af_0532440ca40a27be8beb9206", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LargeAlphabetDistance.bad_fraction"}}]}

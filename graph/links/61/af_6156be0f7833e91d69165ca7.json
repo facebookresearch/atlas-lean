@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-of-integers/blocks-in.md"}], "id": "af_6156be0f7833e91d69165ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IntervalCuts.blocksIn"}}]}

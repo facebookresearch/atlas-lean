@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/cell-finset.md"}], "id": "af_d17c2021a5f72bfb2f9850ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.cellFinset"}}]}

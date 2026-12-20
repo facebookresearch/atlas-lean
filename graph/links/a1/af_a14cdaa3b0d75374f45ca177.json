@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/ergodic-theorem-for-complex-balanced-reaction-ne/occupation.md"}], "id": "af_a14cdaa3b0d75374f45ca177", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNErgodicity.occupation"}}]}

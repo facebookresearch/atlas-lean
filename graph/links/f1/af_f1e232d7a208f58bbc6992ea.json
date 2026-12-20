@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-kparametrized-source/stable-category-enrichment.md"}], "id": "af_f1e232d7a208f58bbc6992ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeKParametrizedSource.StableCategoryEnrichment"}}]}

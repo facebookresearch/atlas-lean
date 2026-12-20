@@ -42,7 +42,7 @@ So the endemic equilibrium is globally asymptotically stable on $(0,1]\times[0,1
 
 ## Remarks
 
-The source's claims beyond the statement above. Section III.A introduces the parameters with "let $\theta$ and $\zeta$ be the birth rate and the natural death rate (from all epidemic-unrelated causes), respectively". Section III.C, after (13), concludes: "Hence, if $\delta < \omega$ then (13) is negative definite, which implies that $\mathcal V$ is indeed a Lyapunov function in the domain of interest $(0, 1] \times [0, 1]$."
+The source's claims beyond the statement above. Section III.A introduces $\theta$ as the birth rate and $\zeta$ as the natural death rate, death from every cause unrelated to the epidemic. Section III.C, after (13), concludes that for $\delta < \omega$ the expression (13) is negative definite, so that $\mathcal V$ is a Lyapunov function on $(0, 1] \times [0, 1]$, the region of interest.
 
 ## Sources
 

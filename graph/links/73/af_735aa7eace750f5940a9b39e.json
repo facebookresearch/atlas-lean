@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/agrees.md"}], "id": "af_735aa7eace750f5940a9b39e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleStateExtraction.agrees"}}]}

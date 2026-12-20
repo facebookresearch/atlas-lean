@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/first-discordance-priority-orders/optimize.md"}], "id": "af_89eae3265b15507a615a45ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FirstDiscordancePriorityOrders.optimize"}}]}

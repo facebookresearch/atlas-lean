@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/menger-edge-max-min.md"}], "id": "af_d321f118199bd320a3b42188", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MengerEdgeWanted.menger_edge_max_min"}}]}

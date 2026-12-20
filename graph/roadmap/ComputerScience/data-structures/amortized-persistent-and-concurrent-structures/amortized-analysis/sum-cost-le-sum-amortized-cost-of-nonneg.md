@@ -9,9 +9,7 @@ $$\sum_{i<m} t_i \le \sum_{i<m} a_i.$$
 
 This is the situation Tarjan singles out as the common one ("the initial potential is zero and
 the potential is always nonnegative"); it corresponds to the banker's view of amortization in
-which credits are never borrowed. For instance, a stack whose potential is its size starts at
-zero, and an operation popping $k$ items and pushing one has amortized cost $2$, so $m$ such
-operations perform at most $2m$ pushes and pops.
+which credits are never borrowed.
 
 ## Informally uses
 

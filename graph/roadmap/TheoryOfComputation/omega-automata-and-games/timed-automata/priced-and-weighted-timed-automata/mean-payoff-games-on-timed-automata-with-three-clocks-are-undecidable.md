@@ -11,8 +11,8 @@ No algorithm decides, given a priced timed game with three clocks, whether the v
 
 The source's claims beyond the statement above.
 
-- Theorem 5: “The decision problem MPG(T, r) for binary-priced timed automata T is undecidable for automata with three clocks, and decidable for automata with one clock.”
-- Section 5: “In Appendix D.2 in [15], we show how this undecidability results extends (with the same parameters) if one defines mean payoff per time unit instead of per step. This way of averaging across time spent was considered in [10], where the authors show the undecidability of MPG(T, 0) with 5 clocks. We improve this result to show undecidability already in 3 clocks.”
+- Theorem 5: for timed automata $T$ that are binary-priced, the problem $\mathrm{MPG}(T, r)$ is undecidable with three clocks and decidable with one clock.
+- Section 5: Appendix D.2 of [15] shows that this undecidability carries over, keeping the same parameters, when the mean payoff is averaged per time unit rather than per step. That time-based averaging was studied in [10], whose authors prove $\mathrm{MPG}(T, 0)$ undecidable with 5 clocks; the source improves this to 3 clocks.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ The source's claims beyond the statement above.
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

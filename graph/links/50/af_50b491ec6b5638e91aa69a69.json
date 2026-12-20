@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md"}], "id": "af_50b491ec6b5638e91aa69a69", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.IsAcyclic"}}]}

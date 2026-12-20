@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-diversity/ker-shapley-matrix.md"}], "id": "af_989d1aed4bd833e55ba31f1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.UnrootedShapleyTransformation.ker_shapleyMatrix"}}]}

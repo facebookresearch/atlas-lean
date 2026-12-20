@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/power-posterior-zero.md"}], "id": "af_411f8480f1803b63307fe2c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.MutationalSignatures.PoissonNMF.powerPosterior_zero"}}]}

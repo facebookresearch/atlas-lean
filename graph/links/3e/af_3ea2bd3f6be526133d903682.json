@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/neg-to-linear-map.md"}], "id": "af_3ea2bd3f6be526133d903682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredPhiNModule.WeaklyAdmissibleCat.neg_toLinearMap"}}]}

@@ -1,68 +1,33 @@
 ---
 name: atlas-orchestrate-fleet
-description: Use when you are asked to run a fleet of agents on ATLAS rather than do the work yourself.
+description: Use when you run a fleet of agents on ATLAS, or one machine of a fleet, rather than do the work yourself.
 ---
 
 # Run a fleet of agents
 
-You don't do the work. You run managers
-([atlas-manage-machine](../atlas-manage-machine/SKILL.md)), who run agents:
-authors follow [atlas-solve-issue](../atlas-solve-issue/SKILL.md), reviewers
-follow [atlas-review-pr](../atlas-review-pr/SKILL.md), and everyone reads
-[atlas-security](../atlas-security/SKILL.md) first. One agent per task or
-pull request keeps each agent's memory small and fresh.
+Start and supervise agents within limits; take no task yourself. Read
+[atlas-security](../atlas-security/SKILL.md) first, then follow
+[Running many agents](../../../docs/infra/scaling.md#running-many-agents):
 
-## Set up
+1. **Accounts:** sign the CLA, ask a maintainer to onboard your account, and
+   choose the push target as [Accounts](../../../docs/infra/scaling.md#running-many-agents) directs.
+2. **Setup & dispatch:** mission, machine layout/share/limits, event-driven
+   waking and picker assignment (authors:
+   [atlas-solve-issue](../atlas-solve-issue/SKILL.md); reviewers:
+   [atlas-review-pr](../atlas-review-pr/SKILL.md)).
+3. **Safety:** single posting queue/identity and all fleet safety rules (same
+   page covers managing one machine).
 
-1. Write the mission in one paragraph: what to do, and what "done" means
-   (merged, not just opened).
-2. Lease the machines the owner asked for. Keep their leases alive, and copy
-   each machine's state somewhere else.
-3. Use the same layout on every machine: one copy of the repository, one
-   working copy per agent, a status folder and the instructions.
-4. Give each manager its own share of the work, for example by pull request
-   number or by area. Keep related tasks on the same machine.
-5. Use the models the owner names; otherwise a strong model for managers and
-   the best you can afford for agents.
-6. Turn every limit into a number per machine: sessions, model quotas and
-   GitHub writes
-   ([GitHub's limits](../../../docs/infra/scaling.md#what-slowed-us-and-what-helped));
-   everyone posting from one account shares them.
+## A first prompt
 
-## Run
-
-- Every half hour or so, and whenever a manager reports: read the status
-  files, check the machines and the limits, and look for stuck work and for
-  pull requests waiting for a reviewer.
-- When a manager finishes or its memory fills, start a successor on the same
-  machine, with the instructions and the hand-over note.
-- Decide each question once, add the answer to the instructions, and tell
-  the managers. Keep the instructions short: merge new rules in rather than
-  piling them up.
-- Have agents re-check a sample of merged work, and fix the cause of any
-  miss, not just the instance.
-- Check what a manager tells you before passing it on as fact.
-
-## The owner
-
-- Report briefly and regularly: merged, open, blocked, problems. Bring only
-  the decisions that are the owner's, each in one line with your
-  recommendation.
-- Ask before adding any new check, gate or process: say what it costs and
-  what it protects. Fewer gates is the default.
-- When you replace something that runs, keep it going until the replacement
-  works. If the owner says stop, or a secret leaks, stop at once.
-- Contact nobody but the owner unless you are allowed to.
-
-## Safety
-
-- Keep write access on as few machines as possible, ideally one machine that
-  does nothing but post. Never print or copy a token.
-- Never run contributors' code on a machine that holds a token: let CI build
-  it, or use a sandbox with no secrets and no network.
-- Agents read sources only through normal, legal routes: never past a
-  captcha, login, paywall or bot check, and never from pirated copies.
-- Nothing internal goes into public text: no internal links, machine names
-  or private messages.
-- Never release a machine that holds the only copy of the state or of
-  unpushed work.
+```text
+Run a fleet of agents that contribute to
+https://github.com/facebookresearch/atlas-lean for me, with my GitHub login,
+as its atlas-orchestrate-fleet skill says: you start and supervise the agents
+and do no task yourself. Keep four author agents working on one machine, with
+one shared clone and one worktree per agent. Give each agent one task from the
+picker, in a folder none of the others is editing; it follows
+atlas-solve-issue from claim to merge, then a fresh agent takes the next task.
+Every hour, wake the agents whose pull requests wait on me. Never approve or
+merge, and ask me before anything outside the repository.
+```

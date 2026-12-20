@@ -26,14 +26,14 @@ Near a regular root $\theta^\star$ where $\mathcal{V}_b = 0$, the first-order re
 - [Adjoint representation of SE(3) and wrench transformation](adjoint-representation-and-wrench-transformation.md)
 - [The space Jacobian of the product-of-exponentials formula](the-space-jacobian-of-the-product-of-exponentials-formula.md)
 - [Body Jacobian and the space-body Jacobian relation](body-jacobian-and-space-body-relation.md)
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
 - [Matrix logarithm on the special Euclidean group SE(3)](matrix-logarithm-on-se3.md)
 - [Adjoint representation of SE(3) and wrench transformation](adjoint-representation-and-wrench-transformation.md)
 - [Body Jacobian and the space-body Jacobian relation](body-jacobian-and-space-body-relation.md)
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Sources
 

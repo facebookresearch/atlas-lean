@@ -10,7 +10,7 @@ The **down-up walk** on $X(k)$ is $N_k^{\vee} = U_{k-1} D_k$ (drop a uniformly r
 
 ## Depends on
 
-- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex-2.md)
 
 ## Sources
 

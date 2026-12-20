@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-groups-and-actions-on-trees/is-free-graph-action-iff.md"}], "id": "af_70b02484fb6bd9a820165a6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isFreeGraphAction_iff"}}]}
