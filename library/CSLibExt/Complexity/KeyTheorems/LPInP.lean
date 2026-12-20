@@ -6,21 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Linear programming is in P (Khachiyan)
-
-Source:
-L. G. Khachiyan, "A polynomial algorithm in linear programming", Soviet Mathematics Doklady 20
-(1979), 191-194.
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Algorithms.Lean.LinearProgramming.Khachiyan.Correctness
+import CSLibExt.Algorithms.Lean.LinearProgramming.Khachiyan.PolyTime
 
+/-!
+# Linear programming is in P (Khachiyan)
+
+Feasibility of rational linear programs is in P. An instance is a matrix $A$, given by its rows,
+and a right-hand side $b$, with integer entries given as magnitude–sign pairs. It is a
+yes-instance when every row has the length $n$ of the first row, $b$ has one entry per row, and
+some $x \in \mathbb{Q}^n$ satisfies $\sum_{j<n} A_{rj} x_j \le b_r$ for every row $r$. Malformed
+instances and bitstrings that do not decode are no-instances.
+
+The decider is the finite-precision central-cut ellipsoid method of
+`Cslib.Algorithms.Lean.LinearProgramming.Khachiyan`. Its decision procedure `lpAlgo` answers the
+question correctly on every decoded instance (`lpAlgo_eq_decide`) and is computable in polynomial
+time on the canonical binary encodings (`isPolyTime_lpAlgo`), so decoding the input and then
+running `lpAlgo` decides `lpDec` in polynomial time.
+
+Grötschel, Lovász and Schrijver prove that linear programs are solvable in polynomial time and
+credit the theorem to L. G. Khachiyan (1979).
+
+## References
+
+* [M. Grötschel, L. Lovász, A. Schrijver, *Geometric Algorithms and Combinatorial Optimization*
+  (§6.4, Theorem (6.4.12), p. 180; §6.1, p. 158)][grotschel1988geometric]
+-/
 
 @[expose] public section
 
@@ -28,17 +46,6 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.LPInPWanted
 
 open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
-
-/-!
-# Linear programming is in P (Khachiyan)
-
-Feasibility of rational linear programs is in `P`, by the ellipsoid method. Integers are
-encoded as `(magnitude, sign)` pairs, decoded to `ℤ` and then to `ℚ`; the instance is a
-constraint matrix `A` and a right-hand side `b`, and the question is whether some rational `x`
-satisfies `A x ≤ b` row by row. Malformed instances (rows of differing lengths) are no-
-instances.
--/
-
 
 /-- **Signed integer from a magnitude–sign pair.** The integer decoded from a pair $(k, s)$ of a
 natural number $k$ and a boolean $s$ is $k$ if $s$ is true and $-k$ if $s$ is false. -/
@@ -80,7 +87,15 @@ if $s$ is false.
 
 Source: L. G. Khachiyan, "A polynomial
 algorithm in linear programming", Soviet Mathematics Doklady 20 (1979), 191-194. -/
-public theorem_wanted lp_in_p :
-    lpDec ∈ MetaMathlibExt.ComplexityTheory.P
+public theorem lp_in_p :
+    lpDec ∈ MetaMathlibExt.ComplexityTheory.P :=
+  Cslib.Complexity.PolyTimeKit.mem_P_of_decode
+    Cslib.Algorithms.Lean.LinearProgramming.Khachiyan.isPolyTime_lpAlgo fun x => by
+      unfold lpDec
+      cases MetaMathlibExt.BitstringEncoding.bitDecode
+        (α := List (List (ℕ × Bool)) × List (ℕ × Bool)) x with
+      | none => rfl
+      | some i =>
+        exact (Cslib.Algorithms.Lean.LinearProgramming.Khachiyan.lpAlgo_eq_decide i).symm
 
 end MetaMathlibExt.Complexity.KeyTheorems.LPInPWanted
