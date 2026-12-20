@@ -19,8 +19,12 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.7(1)–(3), p. 206. The exercise asks for the prediction interpretation of average
-conditional min-entropy and related elementary bounds. The sharp channel-wide gain factor,
-attaining refinement, and equality conditions are proved here for finite rational tables.
+conditional min-entropy and related elementary bounds. For a secret equal to the input, the
+bound by the column-maximum sum and its attainment at the uniform prior are credited to
+C. Braun, K. Chatzikokolakis and C. Palamidessi, *Quantitative notions of leakage for one-try
+attacks*, MFPS 2009, §5, Proposition 5.1 (not read; unverified). The extension to a secret
+correlated with the input, the attaining refinement at a fixed rational marginal, and the
+equality conditions are proved here for finite rational tables.
 -/
 
 @[expose] public section
