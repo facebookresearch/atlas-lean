@@ -31,6 +31,23 @@ The limsup and the sampling hypothesis matter. For any prescribed finite $d>0$ t
 
 - [Sine propagator for an abstract wave equation](abstract-wave-sine-propagator.md): the companion propagator, which acts on the initial velocity.
 
+## Expansion
+
+A good expansion links:
+
+- The integrals $\int_0^\infty e^{-sr}\cos(kr)\,dr=s/(s^2+k^2)$ and $2\sqrt{s/\pi}\int_0^\infty e^{-sr^2}\cos(kr)\,dr=e^{-k^2/(4s)}$.
+- Subordination: the matrix entries of $sQ(A+s^2I)^{-1}P$ and $Qe^{-A/(4s)}P$ are Laplace and Gaussian transforms of the matrix entries of $W$.
+- The forward bounds $\|Q\|\|P\|e^{-sd}/s$ and $\|Q\|\|P\|\operatorname{erfc}(\sqrt s\,d)$.
+- For a nonzero finite complex Borel measure on $[0,1]$, the limsup of the $n$-th roots of the moduli of its moments is the top of its support.
+- Sampled Laplace and Gaussian transforms of a bounded continuous function along an arithmetic progression recover the end of its initial interval of vanishing.
+- $W(d)=0$ when $0<d<\infty$.
+- The lacunary examples with rank-one projections whose resolvent (or heat) transfers vanish at every $s=2^j-1$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Gaussian integral](../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fourier inversion formula](../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=160), §5.1, Problem 5.3, (5.8)–(5.10), printed pp. 148–149, for the abstract wave equation and the convention that the cosine of $r\sqrt A$ carries the initial displacement. The main result is derived here.
