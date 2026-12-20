@@ -12,6 +12,7 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Tree.Basic
 import Mathlib.Tactic
 
 /-! # Interleaving expansion events in a binary parse tree -/
@@ -19,41 +20,26 @@ import Mathlib.Tactic
 @[expose] public section
 namespace ParseHooks
 
-/-- **A tree of positioned expansion events, with empty branches denoting no expansion.**
-Every node consumes one production occurrence before either of its two branches can be
-expanded. Empty branches may represent terminals; choices of grammar rule are already
-fixed in the tree and are not counted anew.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.2, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-lecture distinguishes a parse tree from the orders that expand its occurrences. -/
-inductive Shape where | empty | node (left right : Shape)
-
-/-- **Count the positioned production occurrences in the whole tree.**
-The root contributes one even for a production whose children require no further expansion.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.2, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
-counts events, rather than the terminal length of a yield. -/
-def nodes : Shape → Nat | .empty => 0 | .node l r => nodes l+nodes r+1
-
 /-- **Encode an expansion order by child schedules and the left child's time slots.**
-The root acts first. Of the remaining consecutive slots, select exactly as many as there
-are events on the left; replay the two schedules in order on these slots and their
-complement. The empty shape admits exactly one schedule.
+The tree is a `BinaryTree Unit`: each node is one positioned production occurrence, which is
+expanded before either of its two branches, and `nil` branches need no expansion. Write
+$|t|$ for `BinaryTree.numNodes t`. The empty tree has exactly one schedule. A schedule of a
+node with branches $l$ and $r$ is a triple: a set of $|l|$ slots among $0,\dots,|l|+|r|-1$,
+a schedule of $l$ and a schedule of $r$. The root acts first; the two branch schedules are
+replayed in order on the chosen slots and on their complement.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.2, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
 encodes the independent interleavings described after the parse-tree examples. -/
-def Schedule : Shape → Type
-  | .empty => Unit
-  | .node l r =>
-    ↥((Finset.range (nodes l+nodes r)).powersetCard (nodes l)) × Schedule l × Schedule r
+def Schedule : BinaryTree Unit → Type
+  | .nil => Unit
+  | .node _ l r =>
+    ↥((Finset.range (l.numNodes+r.numNodes)).powersetCard l.numNodes) × Schedule l × Schedule r
 
-private instance finiteSchedule (t : Shape) : Finite (Schedule t) := by
+private instance finiteSchedule (t : BinaryTree Unit) : Finite (Schedule t) := by
   induction t with
-  | empty => exact inferInstanceAs (Finite Unit)
-  | node l r il ir => unfold Schedule; infer_instance
+  | nil => exact inferInstanceAs (Finite Unit)
+  | node _ l r il ir => unfold Schedule; infer_instance
 
 /-- **Multiply the sizes of the subtrees rooted at all expansion events.**
 Each event contributes one factor, namely the number of its descendants including itself.
@@ -62,8 +48,8 @@ The empty product is one and has no effect for terminal branches.
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.2, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
 product expresses the loss of orderings forced by ancestor dependencies. -/
-def hooks : Shape → Nat
-  | .empty => 1 | .node l r => (nodes l+nodes r+1)*hooks l*hooks r
+def hooks : BinaryTree Unit → Nat
+  | .nil => 1 | .node _ l r => (l.numNodes+r.numNodes+1)*hooks l*hooks r
 
 /-- **Multiplying schedule count by the subtree-size product gives the full factorial.**
 For every fixed binary occurrence tree, the number of expansion schedules is the factorial
@@ -75,24 +61,24 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 §5.2, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
 lecture notes that independent children admit different derivation orders. The exact hook
 formula for this schedule encoding is derived here. -/
-theorem count (t : Shape) : Nat.card (Schedule t)*hooks t=(nodes t).factorial ∧
-    Nat.card (Schedule t)=(nodes t).factorial/hooks t := by
-  have pos (s : Shape) : 0<hooks s := by
+theorem count (t : BinaryTree Unit) : Nat.card (Schedule t)*hooks t=t.numNodes.factorial ∧
+    Nat.card (Schedule t)=t.numNodes.factorial/hooks t := by
+  have pos (s : BinaryTree Unit) : 0<hooks s := by
     induction s with
-    | empty => decide
-    | node l r il ir => unfold hooks; positivity
-  have law (s : Shape) : Nat.card (Schedule s)*hooks s=(nodes s).factorial := by
+    | nil => decide
+    | node _ l r il ir => unfold hooks; positivity
+  have law (s : BinaryTree Unit) : Nat.card (Schedule s)*hooks s=s.numNodes.factorial := by
     induction s with
-    | empty => simp [Schedule,hooks,nodes,Nat.card_eq_fintype_card]
-    | node l r il ir =>
+    | nil => simp [Schedule,hooks,BinaryTree.numNodes,Nat.card_eq_fintype_card]
+    | node _ l r il ir =>
       have bin := Nat.choose_mul_factorial_mul_factorial
-        (n:=nodes l+nodes r) (k:=nodes l) (by omega)
+        (n:=l.numNodes+r.numNodes) (k:=l.numNodes) (by omega)
       rw [Nat.add_sub_cancel_left] at bin
-      simp only [Schedule,Nat.card_prod,hooks,nodes,Nat.factorial_succ,
+      simp only [Schedule,Nat.card_prod,hooks,BinaryTree.numNodes,Nat.factorial_succ,
         Nat.card_eq_finsetCard,
         Finset.card_powersetCard,Finset.card_range]
       calc
-        _ = (nodes l+nodes r+1)*((nodes l+nodes r).choose (nodes l)*
+        _ = (l.numNodes+r.numNodes+1)*((l.numNodes+r.numNodes).choose l.numNodes*
             (Nat.card (Schedule l)*hooks l)*(Nat.card (Schedule r)*hooks r)) := by ring
         _ = _ := by rw [il,ir,bin]
   exact ⟨law _,Nat.eq_div_of_mul_eq_left (pos _).ne' (by simpa [Nat.mul_comm] using law t)⟩

@@ -12,7 +12,7 @@ public import CSLibExt.Computability.Languages.ContextFree.ParseTreeExpansionHoo
 public meta import CSLibExt.Computability.Languages.ContextFree.ParseTreeExpansionHooks
 
 open ParseHooks
-private def tip := Shape.node .empty .empty
-#guard nodes (.node tip tip) == 3
-#guard hooks (.node tip tip) == 3
-example : Nat.card (Schedule (.node tip tip)) = 2 := by rw [(count _).2]; decide
+private def tip : BinaryTree Unit := .node () .nil .nil
+#guard (BinaryTree.node () tip tip).numNodes == 3
+#guard hooks (.node () tip tip) == 3
+example : Nat.card (Schedule (.node () tip tip)) = 2 := by rw [(count _).2]; decide
