@@ -26,9 +26,10 @@ namespace MathlibExt.Probability.PilotControlCrossfitRisk
 open Finset
 variable {I X H : Type*} [Fintype I] [Fintype X] [Fintype H]
 
-/-- **Correction made by centered controls.** For a finite evaluation outcome, subtract
-this linear score from the raw response. The coefficients may depend on a separate pilot,
-but not on the current evaluation outcome. The individual controls need not be independent.
+/-- **Linear control score.** For a finite control index type $I$, controls $c_i : X \to \mathbb{R}$
+and coefficients $b : I \to \mathbb{R}$, the score at $x$ is $\sum_i b_i\, c_i(x)$. The definition
+places no condition on $X$, the controls or the coefficients; centering of the controls and
+coefficients $b_h$ chosen independently of the evaluation point enter only in `crossfit`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
@@ -43,13 +44,21 @@ private theorem scale_sum {Y : Type*} [Fintype Y] (p : Y → ℝ) (b : I → ℝ
   unfold avg; simp_rw [mul_sum]; rw [sum_comm]; apply sum_congr rfl; intro i _
   exact sum_congr rfl fun y _ ↦ mul_left_comm ..
 
-/-- **Unbiased evaluation and exact pilot penalty.** On finite pilot and evaluation
-spaces use a product probability law. Assume all controls have mean zero and that the
-residual of the benchmark coefficients is orthogonal to every control. The adjusted
-mean is unchanged. Excess squared error over the benchmark is the pilot average of the
-control Gram quadratic form on the coefficient error. It vanishes precisely when the
-prediction difference is zero on every pair of positive-mass pilot and evaluation points;
-coefficient vectors themselves need not be identifiable when controls are redundant.
+/-- **Exact pilot penalty for product weights.** Let $X$ (evaluation points), $H$ (pilot
+outcomes) and $I$ (controls) be finite, with nonnegative evaluation weights $p$ and nonnegative
+pilot weights $q$ with $\sum_h q(h) = 1$; the evaluation weights need not sum to one. Take a
+response $y$, controls $c_i$ with $\sum_x p(x)\, c_i(x) = 0$ for every $i$, benchmark coefficients
+$a$ and pilot-dependent coefficients $b_h$, and write $s_v(x) = \sum_i v_i\, c_i(x)$ (`correction`).
+Let $\mu = \sum_x p(x)\, y(x)$ be the weighted sum of the response, $R = y - \mu - s_a$,
+$d_h = b_h - a$, $G_{ij} = \sum_x p(x)\, c_i(x)\, c_j(x)$, and let the loss be the weighted squared
+error $\sum_h q(h) \sum_x p(x)\, (y(x) - \mu - s_{b_h}(x))^2$ about $\mu$, with weights
+$q(h)\,p(x)$.
+If $\sum_x p(x)\, c_i(x)\, R(x) = 0$ for every $i$, then
+$\sum_h q(h) \sum_x p(x)\, (y(x) - s_{b_h}(x)) = \mu$; the loss minus $\sum_x p(x)\, R(x)^2$ equals
+$\sum_h q(h) \sum_{i,j} d_{h,i}\, d_{h,j}\, G_{ij}$; and the two are equal exactly when
+$s_{d_h}(x) = 0$ for every $h$ with $q(h) > 0$ and every $x$ with $p(x) > 0$. When also
+$\sum_x p(x) = 1$, $\mu$ is the mean of $y$ and the loss is the mean squared deviation of the
+adjusted response $y - s_{b_h}$ from $\mu$ under independent pilot and evaluation draws.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
