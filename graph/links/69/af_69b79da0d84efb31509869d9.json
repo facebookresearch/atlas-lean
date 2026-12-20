@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/total-and-reverse-qssa/total-substrate.md"}], "id": "af_69b79da0d84efb31509869d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TotalSubstrateWanted.totalSubstrate"}}]}

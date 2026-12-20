@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/configuration-prior.md"}], "id": "af_0e8fc3ae17e7df4bcecf4d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PosteriorCausalVariantCountWanted.configurationPrior"}}]}

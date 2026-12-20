@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/total-search-problems/is-fpsolvable.md"}], "id": "af_15b429986443b459a5f24017", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SearchProblemsWanted.IsFPSolvable"}}]}

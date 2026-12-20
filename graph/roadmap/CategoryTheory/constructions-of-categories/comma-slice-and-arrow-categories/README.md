@@ -11,3 +11,8 @@ Comma categories, slice and coslice categories with base change, arrow categorie
 - [Under-category chains over a constant base word](under-constant-projection-chains/README.md)
 - [Adjunctions induced on under categories by a point isomorphism](under-point-records/README.md)
 - [Under-category chains determined by their first arrow](under-projection-chains/README.md)
+- [The arrow category](the-arrow-category/README.md)
+- [Chosen base change along a morphism](chosen-base-change-along-a-morphism/README.md)
+- [Comma categories of two functors](comma-categories-of-two-functors/README.md)
+- [Structured arrows from a fixed object](structured-arrows-from-a-fixed-object/README.md)
+- [The category of commutative squares](the-category-of-commutative-squares/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/stellar-structure/global-continuation.md"}], "id": "af_16f7d89a259964eaf1b0aa3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3Cont.global_continuation"}}]}

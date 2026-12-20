@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/infinite-sums/has-sum-prod-pi-of-summable-norm.md"}], "id": "af_3ed9cd912121e71d49adcc49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasSum_prod_pi_of_summable_norm"}}]}

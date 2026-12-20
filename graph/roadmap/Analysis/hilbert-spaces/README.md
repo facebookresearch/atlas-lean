@@ -2,6 +2,8 @@
 
 Geometry of inner product spaces: nearest-point projections, orthonormal and Hilbert bases, separability and ℓ², frames and Riesz bases, weak convergence (Opial, Radon–Riesz), Kirszbraun extension, derivatives of the norm, representer theorems; operators on Hilbert spaces go to Operator theory, analytic RKHS to Complex analysis.
 
+- [Inner products of pure tensors](inner-products-of-pure-tensors/README.md)
+- [Oriented area as a volume form](oriented-area-as-a-volume-form/README.md)
 - [Derivatives of the norm](derivatives-of-the-norm/README.md)
 - [Frames in Hilbert spaces](frames-in-hilbert-spaces/README.md)
 - [Hilbert projection theorem](hilbert-projection-theorem/README.md)

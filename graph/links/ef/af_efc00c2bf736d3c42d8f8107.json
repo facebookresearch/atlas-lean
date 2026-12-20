@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/exists-unique-is-radiosity-parallel-plat.md"}], "id": "af_efc00c2bf736d3c42d8f8107", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.existsUnique_isRadiosity_parallelPlates"}}]}

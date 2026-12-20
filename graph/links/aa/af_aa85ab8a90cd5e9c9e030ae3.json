@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/prophet-and-secretary-stopping-rules/win-prob-le-exp-neg-one-add-one-div.md"}], "id": "af_aa85ab8a90cd5e9c9e030ae3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.winProb_le_exp_neg_one_add_one_div"}}]}

@@ -2,6 +2,10 @@
 
 Projections, partial isometries and Murray–von Neumann equivalence, homotopies of homomorphisms, approximation in AF algebras, and the projection monoid and Grothendieck group of operator K-theory.
 
+- [Spectral criterion for unitarity](spectral-criterion-for-unitarity/README.md)
+- [Normal idempotents are star projections](normal-idempotents-are-star-projections/README.md)
+- [The scalar and operator components of a unitization](the-scalar-and-operator-components-of-a-unitizat/README.md)
+- [Extreme points of the positive unit ball](extreme-points-of-the-positive-unit-ball/README.md)
 - [Finite matrix star projections](finite-matrix-star-projections/README.md)
 - [Functoriality of finite matrix projection classes](functoriality-of-finite-matrix-projection-classe/README.md)
 - [Functoriality of the projection Grothendieck group](functoriality-of-the-projection-grothendieck-gro/README.md)

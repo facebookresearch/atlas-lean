@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/reconstruction-map.md"}], "id": "af_4b725a936384e9c723ea4a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRingedReconstructionMaps.reconstructionMap"}}]}

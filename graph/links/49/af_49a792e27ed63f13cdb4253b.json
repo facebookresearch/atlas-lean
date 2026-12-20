@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/to-conv-comp-comul-alg-hom.md"}], "id": "af_49a792e27ed63f13cdb4253b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Bialgebra.toConv_comp_comulAlgHom"}}]}

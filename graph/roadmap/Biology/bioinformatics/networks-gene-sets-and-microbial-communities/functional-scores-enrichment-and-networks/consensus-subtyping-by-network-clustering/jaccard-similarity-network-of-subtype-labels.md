@@ -9,7 +9,7 @@ retained only for pairs whose overlap is significant: for each pair, the $p$-val
 ## Depends on
 
 - [Hypergeometric over-representation test](../gene-category-over-representation/hypergeometric-over-representation-test.md)
-- [Hypergeometric distribution](../../../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+- [Hypergeometric distribution](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 - [Generalized Jaccard distance](../../../../../Order/lattices-boolean-algebras/lattice-valuations-and-the-jaccard-distance/jaccard-dist.md)
 
 ## Remarks

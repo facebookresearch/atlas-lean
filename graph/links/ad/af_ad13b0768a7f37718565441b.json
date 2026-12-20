@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/reference-assisted-scaffolding/adj-iff-partner.md"}], "id": "af_ad13b0768a7f37718565441b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.IncompleteBreakpointGraph.adj_iff_partner"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/vars-of-atom.md"}], "id": "af_efe72d7b24f0e3f5687dd580", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.varsOfAtom"}}]}

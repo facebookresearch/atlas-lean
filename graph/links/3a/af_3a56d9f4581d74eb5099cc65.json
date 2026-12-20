@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/undecidable-billiard-trajectory-problems/is-computable-direction.md"}], "id": "af_3a56d9f4581d74eb5099cc65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.BilliardTablesAndFlows.IsComputableDirection"}}]}
