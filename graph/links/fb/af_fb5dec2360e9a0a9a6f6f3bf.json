@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/laplace-distribution/laplace-measure-le-smul.md"}], "id": "af_fb5dec2360e9a0a9a6f6f3bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.laplaceMeasure_le_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/bending-torsion-state.md"}], "id": "af_20feb1fc350f949c800371c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.bendingTorsionState"}}]}

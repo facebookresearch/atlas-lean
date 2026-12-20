@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-continuous-modification/brownian-dyadic-approx-index-eq-add.md"}], "id": "af_38450f97d7cfc4ffd86d3fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicApproxIndex_eq_add"}}]}

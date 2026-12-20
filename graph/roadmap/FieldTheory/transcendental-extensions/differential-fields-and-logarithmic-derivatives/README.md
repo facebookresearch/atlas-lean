@@ -11,13 +11,23 @@ In a differential field the derivation is part of the algebraic data. Dividing t
 ## Extending a derivation
 
 - [A derivation extends uniquely to a finite extension in characteristic zero](finite-extension.md)
-- [The extended derivation at a separable algebraic generator](separable-generator.md)
+
+## A separable generator in any characteristic
+
+Differentiating a polynomial value involves two operations. The formal derivative treats the coefficients as constants, whereas the base derivation can change them. The chain rule keeps both contributions when the polynomial is evaluated at a generator.
+
+- [Differentiating the coefficients of a polynomial](coefficient-derivation.md)
+- [Chain rule for polynomial evaluation in a differential algebra](evaluation-chain-rule.md)
+- [The formal derivative is nonzero at a root of a separable polynomial](derivative-at-a-separable-root.md)
+- [A polynomial derivation with prescribed value on the indeterminate](prescribed-derivative.md)
+- [Descent of a derivation through a surjective algebra map](descent-of-a-derivation.md)
+- [The extended derivation at a separable algebraic generator](extension-formula.md)
 
 ## Related results
 
 - [Differential field and elementary differential extension](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/differential-field-and-elementary-extension.md)
 - [Liouville's structure theorem for elementary antiderivatives](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/liouville-theorem-elementary-antiderivatives.md)
-- [The differential of a polynomial in one variable](../../../RingTheory/algebras-and-differentials/k-hler-differentials/differential-of-a-univariate-polynomial.md)
+- [The differential of a polynomial in one variable](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/differential-of-a-univariate-polynomial.md)
 
 ## Sources
 

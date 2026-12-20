@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/common-prefix-drop-spec.md"}], "id": "af_4e5b45539ee826355d061d18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.commonPrefix_drop_spec"}}]}

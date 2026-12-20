@@ -23,8 +23,8 @@ instead of reducedness and identifies the factors as localizations.
 ## Related statements
 
 - [Total Quotient](../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Sources
 

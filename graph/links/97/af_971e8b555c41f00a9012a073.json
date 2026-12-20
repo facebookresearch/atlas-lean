@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-p-groups/pprimary-modules-finite-pgroup/eq-zero-of-forall-smul-eq-self-imp-eq-ze.md"}], "id": "af_971e8b555c41f00a9012a073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsPGroup.eq_zero_of_forall_smul_eq_self_imp_eq_zero"}}]}

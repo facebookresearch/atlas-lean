@@ -15,11 +15,11 @@ The pair $(|s|,\,|s|-v(s))$ thus decreases lexicographically along each strict s
 Statement prerequisites:
 
 - [Ranked first-order terms](../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
-- [A strict part and its corresponding non-strict comparison](../../../../Order/ordered-sets/partial-order.md)
+- [A strict part and its corresponding non-strict comparison](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 Proof prerequisites:
 
-- [Well-ordering of the natural numbers, applied successively to two measures](../../../../Order/ordered-sets/well-ordering-naturals.md)
+- [Well-ordering of the natural numbers, applied successively to two measures](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-ordering-naturals.md)
 
 ## Sources
 

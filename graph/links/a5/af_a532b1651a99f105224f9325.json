@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/fixed-point-gl-of-box.md"}], "id": "af_a532b1651a99f105224f9325", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.fixedPoint_GL_of_box"}}]}

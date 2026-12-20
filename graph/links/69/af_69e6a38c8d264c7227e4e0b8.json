@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/cannings-models/merge-prob.md"}], "id": "af_69e6a38c8d264c7227e4e0b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel.mergeProb"}}]}

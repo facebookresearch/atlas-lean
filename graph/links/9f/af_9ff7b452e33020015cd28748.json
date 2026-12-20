@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/cpa-security-of-elgamal/scheme-correct.md"}], "id": "af_9ff7b452e33020015cd28748", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.scheme_correct"}}]}

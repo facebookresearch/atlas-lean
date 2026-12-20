@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/lower-bound-for-quantum-search/norm-query-run-id.md"}], "id": "af_3caf89f3b687266bcd3d52a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QuantumSearchLowerBound.norm_queryRun_id"}}]}

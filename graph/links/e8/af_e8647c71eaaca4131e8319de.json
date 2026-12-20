@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/map-mem-e-submodule.md"}], "id": "af_e8647c71eaaca4131e8319de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProdIdempotent.LinearMap.map_mem_eSubmodule"}}]}

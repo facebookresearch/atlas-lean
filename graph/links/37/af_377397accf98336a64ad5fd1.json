@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/points-functor.md"}], "id": "af_377397accf98336a64ad5fd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CommHopfAlgCat.pointsFunctor"}}]}

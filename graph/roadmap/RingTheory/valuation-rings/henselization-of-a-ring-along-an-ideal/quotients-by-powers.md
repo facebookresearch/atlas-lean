@@ -12,16 +12,16 @@ Here $I^n A^h$ is the extension of the $n$th power of the original ideal. The ma
 
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion

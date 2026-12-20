@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/likelihood-eq-mul-affine-prod.md"}], "id": "af_8c8e44f49af4e33454ac49c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.likelihood_eq_mul_affineProd"}}]}

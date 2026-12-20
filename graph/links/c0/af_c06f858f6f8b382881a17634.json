@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/ensemble-kalman-inversion/cross-cov.md"}], "id": "af_c06f858f6f8b382881a17634", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.crossCov"}}]}

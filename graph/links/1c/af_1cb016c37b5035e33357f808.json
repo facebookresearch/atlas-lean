@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/prime-to-ell-alterations/generic-degree.md"}], "id": "af_1cb016c37b5035e33357f808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrimeToEllAlterations.genericDegree"}}]}

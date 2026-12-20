@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/mem-range-tail-embedding.md"}], "id": "af_20826874c2c613317a81145b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.mem_range_tailEmbedding"}}]}

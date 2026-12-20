@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/to-functor-inverse.md"}], "id": "af_c22603da7b9d44bf3cb6634c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.NormalFunctorData.toFunctor_inverse"}}]}

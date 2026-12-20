@@ -8,7 +8,8 @@ Non-emptiness follows by examining a candidate that would violate the condition 
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Preference profile (Arrow's theorem)](../../arrow-s-impossibility-theorem/profile.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
 
 ## Sources
 

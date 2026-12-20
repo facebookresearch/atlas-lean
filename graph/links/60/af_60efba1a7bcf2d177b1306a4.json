@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/log-sobolev-constant-nonneg.md"}], "id": "af_60efba1a7bcf2d177b1306a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.logSobolevConstant_nonneg"}}]}

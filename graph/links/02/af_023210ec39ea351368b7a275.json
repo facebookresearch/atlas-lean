@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/ropelength-and-crossing-number/exists-crossing-number-eq-nat-cast-of-ad.md"}], "id": "af_023210ec39ea351368b7a275", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.TightAlternatingKnot.exists_crossingNumber_eq_natCast_of_admitsAlternatingDiagram"}}]}

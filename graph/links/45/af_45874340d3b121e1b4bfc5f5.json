@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/excess-degree-law/uniform-half-edge-excess-degree.md"}], "id": "af_45874340d3b121e1b4bfc5f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.uniformHalfEdge_excessDegree"}}]}

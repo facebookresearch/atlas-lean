@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/gini-coefficient/gini-smul.md"}], "id": "af_90c9a3e04e1d51862a47e5d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Inequality.gini_smul"}}]}
