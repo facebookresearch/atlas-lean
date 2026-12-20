@@ -73,7 +73,7 @@ $$
 
 ## Proof depends on
 
-- [Azuma's inequality](../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
+- [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - Freedman's inequality for martingale differences (long version, Lemma 9).
 - The feasibility, rescaling and coordinate decrease bounds and the bound on the total increase between epochs (Lemmas 5-8).
 
