@@ -68,9 +68,13 @@ private lemma twist {n : ℕ} (hn : 1 ≤ n) (t : H (B := B) (G := G) 0)
   rw [map_sub,map_mul,map_pow,ta,sub_eq_zero] at rd; exact rd.symm
 
 /-- **Inertia conjugates the nth higher ramification coefficient with tame weight n.**
-If σ sends a uniformizer π to π+aπⁿ⁺¹, the residue of a is the coordinate of its graded
-image. Conjugation by τ in inertia multiplies that coordinate by the nth power of the tame
-character. The graded maps on the ramification quotients and the tame character are taken as known.
+Let a group $G$ act by ring automorphisms on a discrete valuation ring $B$ with uniformizer
+$\pi$, and let $n \ge 1$. Write $G_i$ for the $i$-th ramification group (the elements acting
+trivially modulo $\mathfrak m^{i+1}$, where $\mathfrak m$ is the maximal ideal). Then for every
+$\sigma \in G_n$ there is $a \in B$ with $\sigma(\pi) = \pi + a\pi^{n+1}$, and the residue of
+$a$ does not depend on the choice of $a$; call it $c(\sigma)$. For every $\tau \in G_0$ and
+$\sigma \in G_n$, $c(\tau\sigma\tau^{-1}) = \chi(\tau)^n c(\sigma)$, where $\chi(\tau)$ is the
+residue of the unit $\tau(\pi)/\pi$ (the tame character `ramificationGroupZeroResidueHom`).
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Theorem 7.58(b) and proof of Corollary 7.59, pp. 130–131. The residue coefficients
