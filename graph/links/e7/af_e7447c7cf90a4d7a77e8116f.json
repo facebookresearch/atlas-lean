@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/iterated-hamming-products/base.md"}], "id": "af_e7447c7cf90a4d7a77e8116f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EliasProduct.base"}}]}

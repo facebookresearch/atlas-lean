@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-threshold-bound/btb-sig-le-card.md"}], "id": "af_7a4fdc0066f857be84342b51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaThresholdBound.btb_Sig_le_card"}}]}

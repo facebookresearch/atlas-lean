@@ -55,17 +55,7 @@ local notation "σ" => rescale (-1 : ℤ)
 
 private theorem eulerProduct_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  rw [qEulerProduct_one]
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
+  rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
 private theorem multipliable_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
     Multipliable (fun i ↦ (1 : ℤ⟦X⟧) - X ^ e i) := by
@@ -76,11 +66,6 @@ private theorem multipliable_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
   filter_upwards [Filter.eventually_ge_atTop n] with i hi
   rw [order_neg, order_X_pow, Nat.cast_lt]
   exact hi.trans_lt (he i)
-
-private theorem hasProd_eulerProduct (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun i : ℕ ↦ (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (𝔣 k) :=
-  (multipliable_factors _ fun i ↦
-    (Nat.lt_succ_self i).trans_le (Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hk))).hasProd
 
 private theorem rescale_even (k : ℕ) (hk : k ≠ 0) (he : Even k) : σ (𝔣 k) = 𝔣 k := by
   rw [eulerProduct_expand k hk]
@@ -99,15 +84,15 @@ private theorem reflected_product : 𝔣 1 * σ (𝔣 1) * 𝔣 4 = 𝔣 2 ^ 3 :
     rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
     intro n
     simpa using ((WithPiTopology.continuous_coeff ℤ n).const_mul ((-1 : ℤ) ^ n)).tendsto F
-  have h := hasProd_eulerProduct 1 one_ne_zero
+  have h := hasProd_qEulerProduct 1 one_ne_zero
   simp only [one_mul] at h
   have hg := h.map σ cont
   simp only [Function.comp_def, map_sub, map_one, map_pow, rescale_neg_one_X] at hg
   let H : ℤ⟦X⟧ := ∏' i : ℕ, (1 - X ^ (2 * (2 * i + 1)))
   have hH : HasProd (fun i : ℕ ↦ 1 - X ^ (2 * (2 * i + 1))) H :=
     (multipliable_factors (fun i ↦ 2 * (2 * i + 1)) (fun i ↦ by omega)).hasProd
-  have he := hasProd_eulerProduct 2 two_ne_zero
-  have hf := hasProd_eulerProduct 4 (by decide)
+  have he := hasProd_qEulerProduct 2 two_ne_zero
+  have hf := hasProd_qEulerProduct 4 (by decide)
   have hsplit : H * 𝔣 4 = 𝔣 2 := by
     apply HasProd.unique _ he
     apply HasProd.even_mul_odd hH
@@ -169,7 +154,7 @@ private theorem count_eq_coeff (n : ℕ) : (count n : ZMod 3) = (coeff n (𝔣 1
     intro k
     exact (continuous_of_discreteTopology (f := Int.castRingHom (ZMod 3))).continuousAt.comp
       ((WithPiTopology.continuous_coeff ℤ k).continuousAt)
-  have h := ((hasProd_eulerProduct 1 one_ne_zero).pow 8).map φ cont
+  have h := ((hasProd_qEulerProduct 1 one_ne_zero).pow 8).map φ cont
   simp only [φ, Function.comp_def, map_pow, map_sub, map_one, map_X, one_mul] at h
   have : CharP (ZMod 3)⟦X⟧ 3 := CharP.of_ringHom_of_ne_zero C 3 (by decide)
   have geom (i : ℕ) : ∑ j ∈ Finset.range 9, (X ^ (i + 1) : (ZMod 3)⟦X⟧) ^ j =

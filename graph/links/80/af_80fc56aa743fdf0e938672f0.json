@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/weight.md"}], "id": "af_80fc56aa743fdf0e938672f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.CGTree.weight"}}]}

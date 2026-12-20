@@ -28,8 +28,8 @@ If $G$ is in Hardy–Weinberg proportions with allele frequency $p$, then $\oper
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
-- [Total variance splits into true-score and error variance](../../../Probability/statistical-estimation/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
+- [Tower property of conditional expectation](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
+- [Total variance splits into true-score and error variance](../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
 
 ## Expansion
 

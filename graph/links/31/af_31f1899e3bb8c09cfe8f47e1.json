@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-02/stirling-lower.md"}], "id": "af_31f1899e3bb8c09cfe8f47e1", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.stirling_lower"}}]}

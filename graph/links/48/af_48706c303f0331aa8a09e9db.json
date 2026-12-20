@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/is-strict-order-happens-before.md"}], "id": "af_48706c303f0331aa8a09e9db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.isStrictOrder_happensBefore"}}]}

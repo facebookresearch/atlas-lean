@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/is-strictly-submodular-ncard-mul-ncard-d.md"}], "id": "af_9fba132925dcb640db32ded6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.Chow.isStrictlySubmodular_ncard_mul_ncard_diff"}}]}

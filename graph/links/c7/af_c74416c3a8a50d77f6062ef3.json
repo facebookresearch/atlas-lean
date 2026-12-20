@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/square-api/card-filter-mk-square.md"}], "id": "af_c74416c3a8a50d77f6062ef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.card_filter_mkSquare"}}]}

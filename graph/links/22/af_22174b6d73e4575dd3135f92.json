@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover-general.md"}], "id": "af_22174b6d73e4575dd3135f92", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.KonigMatchingCoverWanted.konig_matching_cover_general"}}]}

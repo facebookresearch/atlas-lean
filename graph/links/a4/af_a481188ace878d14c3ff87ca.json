@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/successors/extend-to-succ-restrict-eq.md"}], "id": "af_a481188ace878d14c3ff87ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.SuccStruct.extendToSucc_restrict_eq"}}]}

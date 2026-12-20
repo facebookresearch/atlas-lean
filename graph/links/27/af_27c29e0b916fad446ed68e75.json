@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/threshold-functions-and-chow-parameters/integer-threshold-weights.md"}], "id": "af_27c29e0b916fad446ed68e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.integer_threshold_weights"}}]}

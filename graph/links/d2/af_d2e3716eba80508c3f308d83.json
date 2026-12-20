@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-interoperability/restrict-cocycle-values.md"}], "id": "af_d2e3716eba80508c3f308d83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerInteroperability.restrictCocycle_values"}}]}

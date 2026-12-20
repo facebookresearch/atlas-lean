@@ -27,7 +27,7 @@ The source's Corollary 4.10 says that $\vdash_{K\Pi}$ is not axiomatizable, and 
 - [Post correspondence reduces to global modal nonconsequence](../modal-many-valued-logics/pcp-global-nonentailment.md)
 - [The standard MV-algebra and the standard product algebra are weakly saturated and not contractive](standard-algebras-weakly-saturated.md)
 - [The complement of PCP is not recognizable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-not-pcp.md)
-- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

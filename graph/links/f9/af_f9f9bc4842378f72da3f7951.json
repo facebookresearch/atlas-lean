@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/coalescing-walks-and-voter-chains/is-rate-matrix-arrow-generator.md"}], "id": "af_f9f9bc4842378f72da3f7951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.isRateMatrix_arrowGenerator"}}]}

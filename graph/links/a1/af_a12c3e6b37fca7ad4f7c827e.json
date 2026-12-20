@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/labelled-edge-indicator.md"}], "id": "af_a12c3e6b37fca7ad4f7c827e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.labelledEdgeIndicator"}}]}

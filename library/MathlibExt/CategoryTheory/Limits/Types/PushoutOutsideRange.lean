@@ -86,12 +86,9 @@ theorem pushoutCocone_inl_ne_inr_of_notMem_range_of_isColimit
     {c : PushoutCocone f g} (hc : IsColimit c)
     {z : X₁} {x : X₂} (hx : x ∉ Set.range g) : c.inl z ≠ c.inr x := by
   intro hzx
-  let e : c ≅ Pushout.cocone f g :=
-    IsColimit.uniqueUpToIso hc (Pushout.isColimitCocone f g)
-  have hcanonical : Pushout.inl f g z = Pushout.inr f g x := by
-    convert! congrArg e.hom.hom hzx
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.left).symm z
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm x
+  have hcanonical : Pushout.inl f g z = Pushout.inr f g x :=
+    pushoutCocone_inl_eq_inr_imp_of_iso
+      (IsColimit.uniqueUpToIso hc (Pushout.isColimitCocone f g)) z x hzx
   exact pushout_inl_ne_inr_of_notMem_range_aux (f := f) (g := g) hx hcanonical
 
 /-- For a colimiting pushout cocone of `f : S → X₁` and `g : S → X₂`, the right

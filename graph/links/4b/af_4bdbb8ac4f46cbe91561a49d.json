@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-encoding-laws/to-bits-be-mod.md"}], "id": "af_4bdbb8ac4f46cbe91561a49d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.toBitsBE_mod"}}]}

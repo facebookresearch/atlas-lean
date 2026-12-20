@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/divided-differences/continuous-on-uncurry-dslope.md"}], "id": "af_d35b739370fcec2618969010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.continuousOn_uncurry_dslope"}}]}

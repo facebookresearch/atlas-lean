@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/topological-models-of-protein-knot-folding/pathway-equivalence.md"}], "id": "af_ec405dabdbb862beb6ddfafd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.LoopFlippingSymmetries.pathway_equivalence"}}]}

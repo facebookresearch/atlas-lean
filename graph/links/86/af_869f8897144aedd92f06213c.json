@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/maximum-principle-for-harmonic-functions/harnack-inequality.md"}], "id": "af_869f8897144aedd92f06213c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.LaplaceMeanValueWanted.harnack_inequality"}}]}

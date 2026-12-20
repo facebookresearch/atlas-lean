@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/renyi-chi-square-and-hockey-stick-divergences/hockey-stick-eq-tsum.md"}], "id": "af_2396936240fa869ca4e6f751", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.HockeyStickDivergence.hockeyStick_eq_tsum"}}]}

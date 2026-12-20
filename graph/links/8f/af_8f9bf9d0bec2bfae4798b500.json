@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/covariance-propagation-and-lipschitz-error-bound/cov-matrix-two-linear.md"}], "id": "af_8f9bf9d0bec2bfae4798b500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.UncertaintyPropagation.covMatrix_two_linear"}}]}

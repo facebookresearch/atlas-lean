@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/metric-satisfiable.md"}], "id": "af_12c08e13d2077c4aca90b1d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SpatialDistanceLogic.Formula.MetricSatisfiable"}}]}

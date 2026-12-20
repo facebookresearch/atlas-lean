@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/bondy-chvatal/is-hamiltonian-iff-bondy-chvatal-closure.md"}], "id": "af_f86dda578451ca912159fa5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isHamiltonian_iff_bondyChvatalClosure"}}]}

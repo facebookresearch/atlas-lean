@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/pullback/pullback-snd-to-non-unital-star-alg-hom.md"}], "id": "af_52babc42659e50a1f0aa63ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.pullbackSnd_toNonUnitalStarAlgHom"}}]}

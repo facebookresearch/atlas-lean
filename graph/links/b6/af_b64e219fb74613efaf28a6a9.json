@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/scheme-module-linear/base-ring-to-center.md"}], "id": "af_b64e219fb74613efaf28a6a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SchemeModuleLinear.baseRingToCenter"}}]}

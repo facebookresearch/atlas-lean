@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/elasticity-boundary-value-problems/compliance-sensitivity-of-an-end-loaded-bar/feasible-directions.md"}], "id": "af_c1bb102fda8ba27fbd744b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.DesignSensitivity.feasibleDirections"}}]}

@@ -217,7 +217,7 @@ private theorem reduction_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n →
       hjq ▸ Finset.le_sup (Finset.mem_univ j)
     have := Nat.mul_le_mul_left (n - 1) hsup'
     omega
-  have h6 := slowANim_n_sub_one_option_of_not_reduced n hn p hp _ hS hSp hred'
+  have h6 := slowANim_n_sub_one_option_of_not_reduced n p hp _ hS hSp hred'
   dsimp only at h6
   have hmod : (∑ i, p i) % (2 * (n - 1)) % (n - 1) = 0 := by
     rw [Nat.mod_mod_of_dvd _ (Dvd.intro_left 2 rfl), htot, Nat.mul_mod_right]
