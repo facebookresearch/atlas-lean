@@ -816,6 +816,11 @@ private lemma limits {r : ℝ} (hr : 0 < r) :
     · filter_upwards [hnz, nz] with n nn ln
       exact mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero _ nn)) ln
 
+-- Proof idea: grow the actual ranked tree one uniformly selected split at a time. A split adds
+-- one event to both daughter lineages. For distinct old leaves the shared prefix is unchanged;
+-- for the new sister pair it is the parent's lineage followed by the new event. Averaging these
+-- updates gives recurrences for tip and pair statistics, including the exceptional PGF value
+-- without division by its vanishing denominator.
 /-- Speciation counts on a positive-rate pure-birth Yule tree conditioned on its number of
 extant tips, using the embedded uniform-splitting topology law. The single-tip count is edge
 depth; the pair count excludes the MRCA event. Single-tip statements require `n ≥ 1`, and
@@ -828,15 +833,11 @@ The pair PGF at `s = 3/2` is `(n+1)/(n-1) * (H_{n+1} - 3/2)`, the removable limi
 ordinary expression; this corrects the printed special case in equation (11). Total area
 uses edge-count distance.
 
-The proof grows the actual ranked tree one uniformly selected split at a time. A split adds
-one event to both daughter lineages. For distinct old leaves the shared prefix is unchanged;
-for the new sister pair it is the parent's lineage followed by the new event. Averaging these
-updates gives recurrences for tip and pair statistics, including the exceptional PGF value
-without division by its vanishing denominator.
-
-Source: K. Bartoszek, “Quantifying the effects of anagenetic and cladogenetic evolution”,
-[arXiv:1305.2378v3](https://arxiv.org/abs/1305.2378v3), §2, Lemma 2.1, Theorem 2.1,
-Eqs. (8)–(14), and Appendix A. -/
+K. Bartoszek, "Quantifying the effects of anagenetic and cladogenetic evolution",
+arXiv:1305.2378 (2013), Section 2, Lemma 2.1, Theorem 2.1, the moment and total-area formulas,
+and Appendix A, https://doi.org/10.48550/arXiv.1305.2378.
+Published in Mathematical Biosciences 254 (2014), 42–57,
+https://doi.org/10.1016/j.mbs.2014.06.002. -/
 public theorem speciation_counts (rate : ℝ) (hrate : 0 < rate) :
     (∀ μ : ℝ, 0 < μ → treeExpectation μ = treeExpectation rate) ∧
     (∀ (n : ℕ) (y : ℝ), -1 < y →
