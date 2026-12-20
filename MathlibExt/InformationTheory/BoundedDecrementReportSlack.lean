@@ -36,11 +36,15 @@ def legal {n : ℕ} (x y u v : Fin n → ℕ) (r s : ℕ) (z : Fin n → ℕ) :=
   (∀ i,z i ≤ x i ∧ z i ≤ y i ∧ x i-z i ≤ u i ∧ y i-z i ≤ v i) ∧
     (∑ i,(x i-z i)) ≤ r ∧ (∑ i,(y i-z i)) ≤ s
 
-/-- **The coordinatewise minimum leaves only shared slack.** Let $m$ be the lesser
-parent at each coordinate. It is the cheapest feasible candidate for both parents. If it
-passes all caps and total budgets, every common report is uniquely $m-d$, with each $d_i$
-bounded by $m_i$ and the two remaining coordinate caps, and with total $d$ bounded by the
-lesser remaining budget. If $m$ itself is infeasible no common report exists.
+-- The proof's bijection sends a common report `z` to the slack vector `m - z`, with inverse
+-- `d ↦ m - d`; the statement below only asserts that some bijection exists.
+/-- **The coordinatewise minimum leaves only shared slack.** Let $x,y$ be words of $n$ natural
+numbers with caps $u,v$ and budgets $r,s$, and call $z$ a common report when it is legal for both
+(`legal`). Let $m_i=\min(x_i,y_i)$, $a_i=x_i-m_i$, $b_i=y_i-m_i$,
+$c_i=\min(m_i,u_i-a_i,v_i-b_i)$ and $k=\min(r-\sum_i a_i,\,s-\sum_i b_i)$, all subtractions
+truncated at zero. Then a common report exists if and only if $m$ is one; and if $m$ is a common
+report, there is a bijection between the common reports and the vectors $d$ of natural numbers
+with $d_i\le c_i$ for every $i$ and $\sum_i d_i\le k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source uses common observations to
@@ -100,27 +104,26 @@ theorem coordinates {n : ℕ} (x y u v : Fin n → ℕ) (r s : ℕ) :
     · apply Subtype.ext; funext i; exact Nat.sub_sub_self (prop _ z.property i)
     · apply Subtype.ext; funext i; exact Nat.sub_sub_self ((d.property.1 i).trans (min_le_left ..))
 
-/-- **Enumerate slack allocations at a finite budget.** The empty vector contributes
-one. For an additional coordinate of capacity $h$, partition the slack allocations by its
-value from zero through $\min(h,k)$ and recurse with the leftover budget. This counts reports,
-not sequences of edits, through the preceding bijection.
+/-- **Enumerate slack allocations at a finite budget.** For a list of capacities and a budget
+$k$: the empty list gives $1$, and a list $h::hs$ gives
+$\sum_{d=0}^{\min(h,k)}$ `allocations hs (k - d)`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan counts ball volumes for aligned
-substitutions. Here bounded nonnegative compositions count admissible shared slack. -/
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, on Hamming balls and list decoding, as
+context only. The recursion for bounded slack allocations is derived here. -/
 def allocations : List ℕ → ℕ → ℕ
   | [],_ => 1
   | h::hs,k => ∑ d ∈ range (min h k+1),allocations hs (k-d)
 
-/-- **The slack recurrence counts distinct bounded vectors.** Take any finite coordinate
-capacities encoded under a common ceiling and a total budget. The exact number of vectors
-satisfying both restrictions is the allocation recursion above. No slack vector is counted
-twice, including when a coordinate capacity is zero.
+/-- **The slack recurrence counts distinct bounded vectors.** Let $M$ be a natural number,
+$c_0,\dots,c_{n-1}$ capacities with $c_i\le M$, and $k$ a budget. The number of functions $x$
+from $\{0,\dots,n-1\}$ to $\{0,\dots,M\}$ with $x_i\le c_i$ for every $i$ and
+$\sum_i x_i\le k$ equals `allocations [c_0, ..., c_{n-1}] k`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan counts aligned Hamming
-possibilities. The finite counting proof below concerns total decrement slack under individual
-caps. -/
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, on Hamming balls and list decoding, as
+context only. This count of slack vectors under individual caps and a total budget is derived
+here. -/
 theorem enumerate {n : ℕ} (M : ℕ) (c : Fin n → ℕ) (hc : ∀ i, c i ≤ M) (k : ℕ) :
     #{x : Fin n → Fin (M + 1) | (∀ i,(x i).val ≤ c i) ∧ (∑ i,(x i).val) ≤ k}=
       allocations (List.ofFn c) k := by
