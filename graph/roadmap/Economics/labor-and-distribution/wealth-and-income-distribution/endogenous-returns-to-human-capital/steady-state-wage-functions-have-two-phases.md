@@ -1,7 +1,7 @@
 
 # Steady-state wage functions have two phases
 
-In the [economy with bequests and occupational choice](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md), assume [R], [E] and [UN], and let $w$ be the [continuous equivalent representation](steady-state-wages-are-continuous-in-training-costs.md) of a steady-state wage function, viewed as a function of training costs. Then:
+In the [economy with bequests and occupational choice](competitive-equilibrium-with-occupational-choice.md), assume [R], [E] and [UN], and let $w$ be the [continuous equivalent representation](steady-state-wages-are-continuous-in-training-costs.md) of a steady-state wage function, viewed as a function of training costs. Then:
 
 1. there are a baseline wage $w > 0$ and a threshold $z \in [0, X]$ such that $w(x) = w + (1 + r) x$ for all $x \le z$;
 2. if $z < X$, then for all $x > z$,
@@ -14,7 +14,10 @@ In the [economy with bequests and occupational choice](bequests-and-occupational
 
 ## Depends on
 
-- [Bequests and occupational choice with a continuum of training costs](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md)
+- [Competitive equilibrium with occupational choice](competitive-equilibrium-with-occupational-choice.md)
+- [Occupational-choice economy and steady state](occupational-choice-economy-and-steady-state.md)
+- [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
+- [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
 - [Steady-state wages are continuous in training costs](steady-state-wages-are-continuous-in-training-costs.md)
 
 ## Proof depends on
