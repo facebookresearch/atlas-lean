@@ -30,8 +30,8 @@ to any already admitted formula (rule (iv) of Section 3).
 
 ## Main definitions
 
-* `FirstOrder.Language.BoundedFormula.relationAtom`: a positive-arity relation applied directly to
-  variables (no function symbols, no equality).
+* `FirstOrder.Language.BoundedFormula.relationAtom`: a relation symbol applied directly to variables
+  (no function symbols, no equality).
 * `FirstOrder.Language.BoundedFormula.freeVarCount`: total number of free variables (named and
   local) of a bounded formula.
 * `FirstOrder.Language.BoundedFormula.HasUniformSupport`: uniformity predicate on exposed atoms in
@@ -90,7 +90,11 @@ one-dimensional fragment `UF₁` (`uniform = true`) on `L.BoundedFormula α n`.
 - `falsum`, `neg`, `conj`: direct Boolean basis `⊥`, `¬`, and `∧` (note `⊤ = ⊥.not` is admitted
   via `neg falsum`), with no shared-variable restriction across conjuncts.
 - `block`: existential quantification `exLast n k φ` over the last `k` bound slots of a matrix
-  `φ : L.BoundedFormula α (n + k)` leaving at most one free variable (`freeVarCount ≤ 1`).
+  `φ : L.BoundedFormula α (n + k)` leaving at most one free variable (`freeVarCount ≤ 1`), where `φ`
+  is a Boolean combination (`¬`, `∧`, `∨`, `→`) of already admitted fragment formulas and exposed
+  positive-arity relation atoms, with a single variable set `support` shared by all exposed atoms
+  mentioning at least two distinct variables in uniform mode (`uniform = true`) and no support
+  restriction otherwise (`uniform = false`).
 - `ex`: for `UF₁` (`uniform = true`), single-variable existential closure `φ.ex` of any already
   admitted formula, matching rule (iv) of Section 3 (omitted in `GF₁`, Section 5).
 
@@ -110,9 +114,12 @@ inductive IsOneDimensional [DecidableEq α] (uniform : Bool) : ∀ {n : ℕ}, L.
   | ex {n : ℕ} {φ : L.BoundedFormula α (n + 1)} :
       uniform = true → IsOneDimensional uniform φ → IsOneDimensional uniform φ.ex
 
-/-- A Boolean combination (`¬`, `∧`, `∨`, `→`) of already admitted fragment formulas and exposed
-positive-arity relational atoms at a fixed uniformity support `support`. Only exposed relational
-atoms are tested for uniformity, not atoms inside admitted fragment subformulas.
+/-- Matrix grammar for an existential block: a Boolean combination (`¬`, `∧`, `∨`, `→`) of already
+admitted fragment formulas and exposed positive-arity relational atoms (`0 < m`). In uniform mode
+(`uniform = true`), all exposed relational atoms mentioning at least two distinct variables must
+share the single variable set `support`; in general mode (`uniform = false`), there is no support
+restriction on exposed atoms. Only exposed relational atoms are tested, not atoms inside admitted
+fragment subformulas.
 
 Source: L. Hella and A. Kuusisto, *One-dimensional fragment of first-order logic*
 (arXiv:1404.4004v1, Section 3 for `UF₁` and Section 5 for `GF₁`). -/
@@ -137,7 +144,8 @@ inductive IsOneDimensionalMatrix [DecidableEq α] (uniform : Bool) :
 
 end
 
-/-- Truth `⊤ = ⊥.not` belongs to both `GF₁` and `UF₁`. -/
+/-- In every variable context, truth `⊤ = ⊥.not` belongs to both the general (`uniform = false`)
+and the uniform (`uniform = true`) one-dimensional fragments of first-order logic. -/
 theorem IsOneDimensional.top [DecidableEq α] {uniform : Bool} :
     IsOneDimensional uniform (⊤ : L.BoundedFormula α n) :=
   .neg .falsum
