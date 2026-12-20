@@ -8,16 +8,16 @@ $$
 f(A_p) = \sum_{\substack{a \in A \\ p(a) = p}} \frac{1}{a \log a} \le \frac{1}{p \log p} = f(\{p\}),
 $$
 
-where $p(a)$ denotes the least prime factor of $a$. Together with a dedicated analysis of the slice $A_2$ (whether $p = 2$ itself is Erdős strong remains open), this local inequality is the core structural step in Lichtman's proof of the [Erdős primitive set conjecture](../../additive-number-theory/primitive-sets/primes-maximize-erdos-sum-holds.md) $f(A) \le f(\mathbb{P})$.
+where $p(a)$ denotes the least prime factor of $a$. Together with a dedicated analysis of the slice $A_2$ (whether $p = 2$ itself is Erdős strong remains open), this local inequality is the core structural step in Lichtman's proof of the [Erdős primitive set conjecture](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/primes-maximize-erdos-sum-holds.md) $f(A) \le f(\mathbb{P})$.
 
 ## Depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Erdős primitive-set sum $f(A)$ and prime-factor partition](erdos-primitive-set-sum.md)
 
 ## Proof depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Erdős primitive-set sum $f(A)$ and prime-factor partition](erdos-primitive-set-sum.md)
 - [Erdős and Lichtman–Pomerance universal upper bound on $f(A)$](erdos-universal-primitive-set-bound.md)
 - [Explicit bounds for the Mertens product $\prod_{p \le x} (1 - 1/p)$](../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)

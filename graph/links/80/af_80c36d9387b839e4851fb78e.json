@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-annihilator/star-mem-left-annihilator-modulo-iff.md"}], "id": "af_80c36d9387b839e4851fb78e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarSubalgebra.star_mem_leftAnnihilatorModulo_iff"}}]}

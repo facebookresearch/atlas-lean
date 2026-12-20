@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/forces-reach-attractor-strategy.md"}], "id": "af_b6d7523e6230aeba232ece14", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.forcesReach_attractorStrategy"}}]}

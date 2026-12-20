@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-09/exists-infix-drop-clauses.md"}], "id": "af_57673bb9875d8e5afb44cf55", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.exists_infix_dropClauses"}}]}

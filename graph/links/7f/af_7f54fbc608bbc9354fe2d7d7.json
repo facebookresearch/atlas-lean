@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/measure-real-cut-and-choose-zero.md"}], "id": "af_7f54fbc608bbc9354fe2d7d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RobertsonWebb.measureReal_cutAndChoose_zero"}}]}

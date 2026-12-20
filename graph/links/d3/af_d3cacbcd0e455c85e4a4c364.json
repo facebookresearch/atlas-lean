@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/damage-lifetime-eq-top-iff.md"}], "id": "af_d3cacbcd0e455c85e4a4c364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.damageLifetime_eq_top_iff"}}]}

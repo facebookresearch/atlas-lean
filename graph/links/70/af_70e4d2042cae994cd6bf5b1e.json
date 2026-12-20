@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/left-hyper-derived-bicomplex-map-int.md"}], "id": "af_70e4d2042cae994cd6bf5b1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftHyperDerivedBicomplexMapInt"}}]}

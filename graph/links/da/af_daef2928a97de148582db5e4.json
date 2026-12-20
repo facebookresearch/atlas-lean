@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-10/to-cycle-integral-eq-reduced-integral.md"}], "id": "af_daef2928a97de148582db5e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_integral_eq_reducedIntegral"}}]}

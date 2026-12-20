@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/final-size-of-a-stochastic-epidemic-in-a-large-p/offspring-mean.md"}], "id": "af_c332ae44013b30df3c9dded1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.offspringMean"}}]}

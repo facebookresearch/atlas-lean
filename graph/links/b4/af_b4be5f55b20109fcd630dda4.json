@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/varadhan-s-integral-lemma/limsup-log-lintegral-exp-le.md"}], "id": "af_b4be5f55b20109fcd630dda4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.VaradhanIntegralLemma.limsup_log_lintegral_exp_le"}}]}

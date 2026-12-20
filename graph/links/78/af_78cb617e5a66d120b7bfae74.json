@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/overlap-evaluation-fiber/fiber-card.md"}], "id": "af_78cb617e5a66d120b7bfae74", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OverlapEvaluation.fiber_card"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/chiu-jain-aimd-congestion-control/total.md"}], "id": "af_10e05ccf4eba2e92673d3a9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.Aimd.total"}}]}

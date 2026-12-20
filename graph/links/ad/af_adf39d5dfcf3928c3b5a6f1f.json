@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/main-data-copy-decr-traced-safe.md"}], "id": "af_adf39d5dfcf3928c3b5a6f1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mainDataCopyDecrTraced_safe"}}]}

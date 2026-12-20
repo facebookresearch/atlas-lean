@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/im-inner-mul-vec-self-eq-zero.md"}], "id": "af_c0482d91dd741b806f347d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.im_inner_mulVec_self_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/randomized-quicksort-expected-comparisons/qs-expected-le.md"}], "id": "af_754e20fb46e0748fc8ce86be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.qsExpected_le"}}]}

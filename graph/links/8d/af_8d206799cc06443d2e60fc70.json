@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/load-observation-identifiable-on-affine.md"}], "id": "af_8d206799cc06443d2e60fc70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.loadObservation_identifiableOnAffine_of_kernels"}}]}

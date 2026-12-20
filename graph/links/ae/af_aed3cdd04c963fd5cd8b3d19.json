@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-09/chain-ratio.md"}], "id": "af_aed3cdd04c963fd5cd8b3d19", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.chain_ratio"}}]}

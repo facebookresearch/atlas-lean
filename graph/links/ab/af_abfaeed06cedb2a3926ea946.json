@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/exists-tendsto-sum-range-mul-of-bounded.md"}], "id": "af_abfaeed06cedb2a3926ea946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exists_tendsto_sum_range_mul_of_bounded_of_summable_norm_sub"}}]}
