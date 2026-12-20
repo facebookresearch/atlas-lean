@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/unrelabel-occ-injective.md"}], "id": "af_14ef5b0ee5b06a13d03cf9c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGame.unrelabelOcc_injective"}}]}

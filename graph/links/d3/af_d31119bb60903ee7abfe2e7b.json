@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/fixed-value-flow-rerouting/residual-graph.md"}], "id": "af_d31119bb60903ee7abfe2e7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnitArcRerouting.residualGraph"}}]}

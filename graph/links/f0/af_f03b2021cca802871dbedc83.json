@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/differential-expression-and-abundance-testing/signal-apply.md"}], "id": "af_f03b2021cca802871dbedc83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.BinomialThinningSignal.signal_apply"}}]}

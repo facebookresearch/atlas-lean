@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cohomology/first-coordinate.md"}], "id": "af_7fdae780c05839315dea0058", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CrosscapPolygon.firstCoordinate"}}]}

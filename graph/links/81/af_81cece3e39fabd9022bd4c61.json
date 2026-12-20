@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/mem-lp-dot-product.md"}], "id": "af_81cece3e39fabd9022bd4c61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.memLp_dotProduct"}}]}

@@ -4,27 +4,23 @@
 
 $$X_{ji} \sim \mathrm{Poisson}\Big(\sum_{k=1}^K L_{jk} R_{ki}\Big) \quad\text{independently},$$
 
-with nonnegative loadings $L \in \mathbb R_+^{J \times K}$ and signatures $R \in \mathbb R_+^{K \times I}$ whose rows sum to $1$ (each row $R_k$ is a probability vector over mutation types). Let $\theta$ collect all parameters, $\pi_0(\theta)$ be a prior density and $p(X \mid \theta)$ the Poisson likelihood.
+with nonnegative loadings $L \in \mathbb R_+^{J \times K}$ and signatures $R \in \mathbb R_+^{K \times I}$ whose rows sum to $1$ (each row $R_k$ is a probability vector over mutation types). The parameter $\theta$ ranges over a measurable space $\Theta$ with a reference measure $\nu$; each $\theta$ determines loadings $L(\theta)$ and signatures $R(\theta)$ and may carry further parameters. Let $\pi_0 : \Theta \to [0, \infty]$ be a prior density with respect to $\nu$ and $p(X \mid \theta) = \prod_{j}\prod_{i} \mathrm{Poisson}\big(X_{ji} \mid \sum_k L_{jk}(\theta) R_{ki}(\theta)\big)$ the Poisson likelihood.
 
-**Definition.** For a power $\xi \in [0, 1]$, the **power posterior** is
+**Definition.** For a power $\xi \in [0, 1]$, the **power posterior** density with respect to $\nu$ is
 
-$$\pi_\xi(\theta \mid X) = \frac{p(X \mid \theta)^{\xi}\, \pi_0(\theta)}{Z_\xi(X)}, \qquad Z_\xi(X) = \int p(X \mid \theta)^{\xi}\, \pi_0(\theta)\, d\theta,$$
+$$\pi_\xi(\theta \mid X) = \frac{p(X \mid \theta)^{\xi}\, \pi_0(\theta)}{Z_\xi(X)}, \qquad Z_\xi(X) = \int_\Theta p(X \mid \theta')^{\xi}\, \pi_0(\theta')\, d\nu(\theta'),$$
 
-whenever $0 < Z_\xi(X) < \infty$. It interpolates between the prior ($\xi = 0$) and the standard posterior ($\xi = 1$), and its log density is
-
-$$\log \pi_\xi(\theta \mid X) = \text{const} + \log \pi_0(\theta) + \xi \sum_{j=1}^J \sum_{i=1}^I \log \mathrm{Poisson}\Big(X_{ji} \,\Big|\, \sum_k L_{jk} R_{ki}\Big),$$
-
-so any sampler for the standard posterior targets $\pi_\xi$ after scaling the log-likelihood by $\xi$.
-
-**Choosing the power.** $\xi$ is chosen by simulation: fit pilot signatures and loadings $(R^\star, L^\star)$ to the data, generate pilot data sets from perturbed data-generating processes anchored at them (well specified $X \sim \mathrm{Poisson}(L^\star R^\star)$; contaminated by a per-sample Dirichlet noise signature carrying a fraction $\alpha$ of each sample's total loading; per-sample Dirichlet perturbations of each signature at expected cosine error $\gamma$; negative binomial counts with variance $\kappa$ times the mean), and pick the $\xi$ that recovers the pilot signatures best across all of them.
-
-## Depends on
-
-- [Reconstruction matrix in nonnegative matrix factorization](recon.md)
+with $0^0 = 1$. The integral is the Lebesgue integral of a $[0, \infty]$-valued function (the lower integral when the integrand is not measurable), and the quotient is taken in $[0, \infty]$, so outside $0 < Z_\xi(X) < \infty$ its values are conventions: $a/0 = \infty$ for $a \ne 0$, $0/0 = 0$ and $a/\infty = 0$.
 
 ## Remarks
 
-Raising the likelihood to a power $\xi < 1$ is equivalent to treating the data as carrying only a fraction $\xi$ of their nominal information; for latent-variable models with unknown latent dimension this prevents the posterior from adding spurious components to absorb small systematic departures from the Poisson NMF model (over-dispersion, sample-specific perturbations of a signature, low-level noise). The power posterior of a misspecified model is closer in Kullback–Leibler divergence to the standard posterior of a more flexible well-specified model than the standard posterior of the misspecified model is. When the model is correct, $\xi = 1$ is ideal, and smaller $\xi$ reflects more severe misspecification.
+The source's claims beyond the statement above. Other pages state them as follows.
+
+- When $0 < Z_\xi(X) < \infty$, the power posterior integrates to one with respect to $\nu$ ([integral one](lintegral-power-posterior.md)), and it is measurable when $\pi_0$ and the map $\theta \mapsto (L(\theta), R(\theta))$ are ([measurability](measurable-power-posterior.md)), so it is then a probability density.
+- It interpolates between the prior and the standard posterior: for $\xi = 0$ and a prior with total mass one it is $\pi_0$ ([the case $\xi = 0$](power-posterior-zero.md)), and for $\xi = 1$ it is the standard posterior $p(X \mid \theta)\pi_0(\theta)/Z_1(X)$ ([the case $\xi = 1$](power-posterior-one.md)), and, when $\pi_0$ and the parameter map are measurable, the measure with that density is the Bayes posterior of the model ([the Bayes posterior](with-density-power-posterior-one.md)).
+- Its log density, in $[-\infty, \infty]$ with $\log 0 = -\infty$ and $\log \infty = \infty$, is $\log \pi_\xi(\theta \mid X) = -\log Z_\xi(X) + \log \pi_0(\theta) + \xi \sum_{j=1}^J \sum_{i=1}^I \log \mathrm{Poisson}\big(X_{ji} \mid \sum_k L_{jk} R_{ki}\big)$ ([the log density](log-power-posterior.md)).
+
+The source also states: "Using Stan makes it a simple matter of multiplying the log-likelihood part of this function by ξ to target the power posterior rather than the standard posterior." and "Furthermore, Medina et al. [30] showed that—compared to using the standard posterior—using the power posterior of a misspecified model is closer to the standard posterior of a more flexible well-specified model, in terms of Kullback–Leibler divergence." (Methods, "The power posterior".) On the choice of the power: "When there is no misspecification—that is, when the data are generated by the assumed model—we would ideally take ξ = 1, which corresponds to the standard Bayesian posterior. When there is misspecification, smaller values of ξ are preferable. However, it can be difficult to choose ξ in a data-driven way. We propose a simulation-driven approach to choosing ξ." (Methods, "Choosing the power".)
 
 ## Sources
 

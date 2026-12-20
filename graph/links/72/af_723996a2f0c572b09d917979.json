@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/one-time-pad-over-a-finite-group/group-otp-perfectly-secret.md"}], "id": "af_723996a2f0c572b09d917979", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.groupOTP_perfectlySecret"}}]}

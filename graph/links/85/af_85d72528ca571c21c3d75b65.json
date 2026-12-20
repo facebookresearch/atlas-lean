@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/finrank-span-tail-family.md"}], "id": "af_85d72528ca571c21c3d75b65", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.finrank_span_tailFamily"}}]}

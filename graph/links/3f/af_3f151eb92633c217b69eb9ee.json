@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/twisted-convolution-and-regular-representations/crossed-star-apply.md"}], "id": "af_3f151eb92633c217b69eb9ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.crossedStar_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/take-lcp-eq.md"}], "id": "af_18224f605a5dc5eaadcec0f6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.take_lcp_eq"}}]}

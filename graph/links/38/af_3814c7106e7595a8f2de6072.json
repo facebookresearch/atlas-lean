@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/get-elem-level.md"}], "id": "af_3814c7106e7595a8f2de6072", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SparseTable.getElem?_level"}}]}

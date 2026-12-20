@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/quickselect-eq-none-iff.md"}], "id": "af_1a87945b4cc2a61e9e64ce96", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickselect_eq_none_iff"}}]}

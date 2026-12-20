@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/exists-is-exact-potential-iff-rectangle.md"}], "id": "af_362fadf37e0bd820766c312f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.exists_isExactPotential_iff_rectangleCondition"}}]}

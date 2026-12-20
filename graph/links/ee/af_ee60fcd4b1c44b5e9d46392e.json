@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/weighted-chi-sq-iio-eq-zero.md"}], "id": "af_ee60fcd4b1c44b5e9d46392e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.weightedChiSq_Iio_eq_zero"}}]}

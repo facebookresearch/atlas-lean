@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/monte-carlo-tree-search/mean-mem.md"}], "id": "af_2a9d6e794a5f4937cf3388c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.UCT.BoundedTotals.mean_mem"}}]}
