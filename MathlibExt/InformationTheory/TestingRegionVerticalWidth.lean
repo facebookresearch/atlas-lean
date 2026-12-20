@@ -21,14 +21,14 @@ open Finset
 Write `S r u` for the
 acceptance probability of test `u` under law `r`. The maximum difference in acceptance
 under `q` between tests agreeing under `p` is the minimum of `∑ x, |q x - c * p x|`.
-Complementary tests attain the maximum at null acceptance `1/2`. A minimizing threshold
-`k` has at most half the null mass strictly on either side. These comparisons do not
-divide by a null mass.
+Complementary tests attain the maximum at null acceptance `1/2`. The threshold `k`
+produced here is nonnegative, minimizes `∑ x, |q x - c * p x|` and has at most half the
+null mass strictly on either side of it. These comparisons do not divide by a null mass.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, Definition 14.1, (14.2), p. 278, defines the testing region.
 Exercise III.7(a), p. 330, asks about its longest vertical segment. The minimum formula
-and midpoint attainment are derived here. Half this length need not equal total variation.
+and midpoint attainment are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem testing_region_vertical_width {X : Type*} [Fintype X] [Nonempty X]
     (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
