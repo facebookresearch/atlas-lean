@@ -11,7 +11,8 @@ presentation allows free set or function parameters.
 ## Depends on
 
 - [Lightface analytical definability at level one](lightface-analytical-definability-level-one.md)
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class $\Sigma^1_n$](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma.md)
+- [The analytical class $\Pi^1_n$](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi.md)
 
 ## Proof depends on
 

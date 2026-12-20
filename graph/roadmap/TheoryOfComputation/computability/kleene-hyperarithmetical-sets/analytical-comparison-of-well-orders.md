@@ -14,7 +14,8 @@ There is no requirement that the two relations agree at $s\notin W$.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class $\Sigma^1_n$](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma.md)
+- [The analytical class $\Pi^1_n$](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi.md)
 - [Indices of computable well-orders](computable-well-order-indices.md)
 
 ## Sources

@@ -15,7 +15,7 @@ The source also shows (Theorem 4.7) that deciding whether $R(\mathcal T_z)$ is s
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-completeness under injective reductions](../../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-complete.md)
 
 ## Proof depends on
 

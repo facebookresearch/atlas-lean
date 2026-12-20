@@ -12,7 +12,8 @@ Hence inclusion and equivalence for $\omega$-languages of Petri nets lie far bey
 
 ## Depends on
 
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-completeness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-complete.md)
+- [$\Pi^1_n$-hardness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
 - [Place/transition Petri nets](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/place-transition-petri-nets.md)
 - [Büchi acceptance condition](../../emptiness-of-b-chi-automata/mem-language-iff.md)
 

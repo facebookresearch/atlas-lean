@@ -8,7 +8,8 @@ The existence of a winning strategy is a $\Sigma^1_2$ statement and, by Borel de
 
 ## Depends on
 
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class $\Sigma^1_n$](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma.md)
+- [The analytical class $\Pi^1_n$](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

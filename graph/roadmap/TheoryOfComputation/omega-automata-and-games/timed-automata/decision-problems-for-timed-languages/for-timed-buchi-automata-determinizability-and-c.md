@@ -23,7 +23,7 @@ instead requires the time stamps to be unbounded, a convention the source does n
 - [Timed Büchi automata and timed regular languages](../timed-buchi-automata.md)
 - [Timed words and timed languages](../timed-words-and-timed-languages.md)
 - [Deterministic timed automata](../deterministic-timed-automata.md)
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-hardness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
