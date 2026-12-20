@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/summable-hs-diagonal-row.md"}], "id": "af_aa78f84737a32a0b330f3a6e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.summable_hsDiagonal_row"}}]}

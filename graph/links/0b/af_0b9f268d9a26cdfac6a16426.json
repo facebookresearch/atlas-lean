@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/complete-huber-pair-models/perfectoid-pair.md"}], "id": "af_0b9f268d9a26cdfac6a16426", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.CompleteHuberPairModels.PerfectoidPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/mem-to-binary-tree.md"}], "id": "af_1b8fc042ab307ec4f6507366", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.mem_toBinaryTree"}}]}

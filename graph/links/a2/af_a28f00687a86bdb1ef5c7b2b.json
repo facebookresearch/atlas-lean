@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/loss1.md"}], "id": "af_a28f00687a86bdb1ef5c7b2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.loss1"}}]}

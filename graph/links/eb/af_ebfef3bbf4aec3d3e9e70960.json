@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/trace-oblivious.md"}], "id": "af_ebfef3bbf4aec3d3e9e70960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.CacheAlgorithm.trace_oblivious"}}]}

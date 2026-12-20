@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/is-pure-state.md"}], "id": "af_ccddb4696bbfbe31fa0567ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted.IsPureState"}}]}

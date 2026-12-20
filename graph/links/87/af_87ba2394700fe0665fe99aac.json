@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/three-voter-cycle-law.md"}], "id": "af_87ba2394700fe0665fe99aac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.three_voter_cycle_law"}}]}

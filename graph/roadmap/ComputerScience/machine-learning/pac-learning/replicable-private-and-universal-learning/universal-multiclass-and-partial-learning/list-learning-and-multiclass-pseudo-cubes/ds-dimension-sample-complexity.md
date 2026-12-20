@@ -15,7 +15,7 @@ The list learner from one-inclusion orientations, with $t$ of order $\sqrt d$, i
 ## Depends on
 
 - [k-pseudo-cubes and the k-DS dimension](k-pseudo-cube.md)
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 

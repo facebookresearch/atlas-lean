@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/coe-signed-riesz-measure.md"}], "id": "af_54bc72b01b56ce218eca08ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.coe_signedRieszMeasure"}}]}

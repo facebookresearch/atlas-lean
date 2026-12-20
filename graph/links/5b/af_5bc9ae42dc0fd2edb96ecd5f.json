@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/passivity-of-network-plants/plant-loss-rate.md"}], "id": "af_5bc9ae42dc0fd2edb96ecd5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkPlantPassivity.plantLossRate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/is-realizable.md"}], "id": "af_2969a961fdd3a370865475df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.DescartesNonrealization.IsRealizable"}}]}

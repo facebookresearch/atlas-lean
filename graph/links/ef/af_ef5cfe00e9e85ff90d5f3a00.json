@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk-loss2-eq-zero.md"}], "id": "af_ef5cfe00e9e85ff90d5f3a00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.valueAtRisk_loss2_eq_zero"}}]}

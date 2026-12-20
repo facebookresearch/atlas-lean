@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md"}], "id": "af_c2c161917bf23e7d1482669e", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.exists_multiplier_of_slater"}}]}

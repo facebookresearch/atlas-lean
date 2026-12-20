@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/move-iff-exists-m-tr.md"}], "id": "af_471fc39f1eab4eb5cfd4329d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.move_iff_exists_mTr"}}]}

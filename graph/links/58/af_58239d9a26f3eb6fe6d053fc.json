@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/schur-inf-transpose-star-row-le.md"}], "id": "af_58239d9a26f3eb6fe6d053fc", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.schurInf_transposeStar_row_le"}}]}

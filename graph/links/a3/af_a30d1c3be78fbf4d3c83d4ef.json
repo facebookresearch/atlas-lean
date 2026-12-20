@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/transport-apply-2.md"}], "id": "af_a30d1c3be78fbf4d3c83d4ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfinitePlaceTransport.transport_apply"}}]}

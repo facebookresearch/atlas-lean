@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/reduced-carrier-colimit-support/nonnegative-reduced-carrier-forget.md"}], "id": "af_11d5a8f9e6b99897de3cdc9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.nonnegativeReducedCarrierForget"}}]}
