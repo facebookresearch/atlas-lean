@@ -28,8 +28,12 @@ def feasible : List Nat → Nat → Prop
   | a::w,n => feasible w n ∨ ∃ k, feasible w k ∧ n=k+a
 
 /-- **Scan weights until the next one cannot bridge the first uncovered value.**
-The argument $b$ represents an already available interval from zero through $b-1$.
-The scanner returns the first uncovered total rather than the last covered one.
+Start at the bound $b$. Take the weights in list order: while the next weight is at most the
+current bound, add it to the bound and continue; stop at the first weight exceeding the bound,
+or at the end of the list, and return the current bound. The argument $b$ stands for an
+already available interval from zero through $b-1$. Started at 1 on nondecreasing weights, the
+result is the first total that is not a sum of a subset of the weights (`leastGap`); for other
+inputs it need not be.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Example 6.3.3, p. 204 and Algorithm SOS, p. 212,
