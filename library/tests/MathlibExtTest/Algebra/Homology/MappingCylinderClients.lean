@@ -171,13 +171,17 @@ private lemma target_firstEndpoint4 :
 private lemma mapped_source_firstEndpoint4 :
     (mappingCylinder.source phi2).f 0 ≫ cylinderMap.f 0 ≫ firstEndpoint4 =
       𝟙 (K.X 0) := by
+  have hraw :
+      (mappingCylinder.source phi2).f 0 ≫ cylinderMap.f 0 =
+        square.left.f 0 ≫ (mappingCylinder.source phi4).f 0 :=
+    congrArg (fun f : K ⟶ HomologicalComplex.mappingCylinder phi4 => f.f 0)
+      (mappingCylinder.source_map phi2 phi4 incoming square)
+  have hleft : square.left.f 0 = 𝟙 (K.X 0) := rfl
   have hs :
       (mappingCylinder.source phi2).f 0 ≫ cylinderMap.f 0 =
-        (mappingCylinder.source phi4).f 0 := by
-    simpa only [cylinderMap, HomologicalComplex.comp_f, square,
-      HomologicalComplex.id_f, Category.id_comp] using
-      congrArg (fun f : K ⟶ HomologicalComplex.mappingCylinder phi4 => f.f 0)
-        (mappingCylinder.source_map phi2 phi4 incoming square)
+        (mappingCylinder.source phi4).f 0 :=
+    hraw.trans ((congrArg (fun f => f ≫ (mappingCylinder.source phi4).f 0) hleft).trans
+      (Category.id_comp _))
   rw [← Category.assoc, hs, source_firstEndpoint4]
 
 private lemma mapped_target_firstEndpoint4 :
@@ -248,15 +252,24 @@ private def oneChart : K.X 1 ≅ Z := eqToIso (by simp [K, term])
 
 private lemma last_differential :
     K.d 0 1 = zeroChart.hom ≫ scalarTwo ≫ oneChart.inv := by
-  change CochainComplex.of.d term differential 0 1 = _
-  rw [CochainComplex.of_d]
-  simp [differential, zeroChart, oneChart, term]
+  have hnative : K.d 0 1 = differential 0 :=
+    CochainComplex.of_d term differential 0
+  have hd : differential 0 = scalarTwo := by
+    change (𝟙 Z) ≫ scalarTwo ≫ (𝟙 Z) = scalarTwo
+    exact (Category.id_comp _).trans (Category.comp_id _)
+  have hz : zeroChart.hom = 𝟙 Z := rfl
+  have ho : oneChart.inv = 𝟙 Z := rfl
+  have hchart : zeroChart.hom ≫ scalarTwo ≫ oneChart.inv = scalarTwo :=
+    (congrArg (fun f => f ≫ scalarTwo ≫ oneChart.inv) hz).trans
+      ((congrArg (fun f => (𝟙 Z) ≫ scalarTwo ≫ f) ho).trans
+        ((Category.id_comp _).trans (Category.comp_id _)))
+  exact hnative.trans (hd.trans hchart.symm)
 
 private lemma upperZero (j : ℤ) (hj : (1 : ℤ) < j) : IsZero (K.X j) := by
   have h : ¬ (j = 0 ∨ j = 1) := by omega
   change IsZero (term j)
   rw [term, if_neg h]
-  infer_instance
+  exact CategoryTheory.Limits.isZero_zero C
 
 private abbrev lower := CochainComplex.topCutLower K 1
 private abbrev top := CochainComplex.topCutSingle K 1
@@ -274,16 +287,35 @@ private def lowerUnit : lower.X 0 := lowerZeroChart.inv.hom 1
 private lemma last_connecting_chart :
     connecting.f 0 ≫ shiftedTopZeroChart.hom =
       lowerZeroChart.hom ≫ scalarTwo := by
-  have h :
-      connecting.f 0 ≫
-          (top.shiftFunctorObjXIso 1 0 1 (by omega)).hom ≫
-            (HomologicalComplex.singleObjXSelf (.up ℤ) 1 (K.X 1)).hom =
-        (CochainComplex.topCutLowerXIso K 1 0 (by omega)).hom ≫ K.d 0 1 := by
-    simpa only [show (1 : ℤ) - 1 = 0 from rfl] using
-      CochainComplex.topCutConnecting_last_f K 1 upperZero
-  have h' := congrArg (fun f : lower.X 0 ⟶ K.X 1 => f ≫ oneChart.hom) h
-  simpa only [shiftedTopZeroChart, lowerZeroChart, Iso.trans_hom,
-    last_differential, Category.assoc, Iso.inv_hom_id_assoc] using h'
+  let a := (top.shiftFunctorObjXIso 1 0 1 (by omega)).hom
+  let b := (HomologicalComplex.singleObjXSelf (.up ℤ) 1 (K.X 1)).hom
+  let d := (CochainComplex.topCutLowerXIso K 1 0 (by omega)).hom
+  have h : connecting.f 0 ≫ a ≫ b = d ≫ K.d 0 1 :=
+    CochainComplex.topCutConnecting_last_f K 1 upperZero
+  have h' : (connecting.f 0 ≫ a ≫ b) ≫ oneChart.hom =
+      (d ≫ K.d 0 1) ≫ oneChart.hom :=
+    congrArg (fun f : lower.X 0 ⟶ K.X 1 => f ≫ oneChart.hom) h
+  have hshift : shiftedTopZeroChart.hom = a ≫ b ≫ oneChart.hom := rfl
+  have hlower : lowerZeroChart.hom = d ≫ zeroChart.hom := rfl
+  calc
+    connecting.f 0 ≫ shiftedTopZeroChart.hom =
+        connecting.f 0 ≫ (a ≫ b ≫ oneChart.hom) :=
+      congrArg (fun f => connecting.f 0 ≫ f) hshift
+    _ = (connecting.f 0 ≫ a ≫ b) ≫ oneChart.hom :=
+      (congrArg (fun f => connecting.f 0 ≫ f) (Category.assoc a b oneChart.hom).symm).trans
+        (Category.assoc (connecting.f 0) (a ≫ b) oneChart.hom).symm
+    _ = (d ≫ K.d 0 1) ≫ oneChart.hom := h'
+    _ = (d ≫ (zeroChart.hom ≫ scalarTwo ≫ oneChart.inv)) ≫ oneChart.hom :=
+      congrArg (fun f => (d ≫ f) ≫ oneChart.hom) last_differential
+    _ = d ≫ zeroChart.hom ≫ scalarTwo ≫ (oneChart.inv ≫ oneChart.hom) := by
+      simp only [Category.assoc]
+    _ = d ≫ zeroChart.hom ≫ scalarTwo ≫ 𝟙 Z :=
+      congrArg (fun f => d ≫ zeroChart.hom ≫ scalarTwo ≫ f) oneChart.inv_hom_id
+    _ = d ≫ zeroChart.hom ≫ scalarTwo :=
+      congrArg (fun f => d ≫ zeroChart.hom ≫ f) (Category.comp_id scalarTwo)
+    _ = (d ≫ zeroChart.hom) ≫ scalarTwo := (Category.assoc _ _ _).symm
+    _ = lowerZeroChart.hom ≫ scalarTwo :=
+      congrArg (fun f => f ≫ scalarTwo) hlower.symm
 
 private def boundaryValue : ℤ :=
   shiftedTopZeroChart.hom.hom (connecting.f 0 |>.hom lowerUnit)

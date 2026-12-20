@@ -82,14 +82,20 @@ theorem transition_projection (i : Fin 2) :
 theorem right_coordinate_zero :
     (biprod.inr : Z ⟶ Z ⊞ Z) ≫ biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
       sumSequence.map' 1 2 ≫ biproduct.π (fun _ : Fin 2 => Z) 0 = 𝟙 Z := by
-  rw [transition_projection]
+  change (biprod.inr : Z ⟶ Z ⊞ Z) ≫
+      biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
+      biproduct.map (fun _ : Fin 2 => (biprod.snd : Z ⊞ Z ⟶ Z)) ≫
+      biproduct.π (fun _ : Fin 2 => Z) 0 = 𝟙 Z
   simp
 
 /-- The same interior vector has zero output in the other family coordinate. -/
 theorem right_coordinate_one :
     (biprod.inr : Z ⟶ Z ⊞ Z) ≫ biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
       sumSequence.map' 1 2 ≫ biproduct.π (fun _ : Fin 2 => Z) 1 = 0 := by
-  rw [transition_projection]
+  change (biprod.inr : Z ⟶ Z ⊞ Z) ≫
+      biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
+      biproduct.map (fun _ : Fin 2 => (biprod.snd : Z ⊞ Z ⟶ Z)) ≫
+      biproduct.π (fun _ : Fin 2 => Z) 1 = 0
   simp
 
 /-- The nonzero integer input one has output one in the retained family coordinate. -/
@@ -111,7 +117,10 @@ theorem first_transition_coordinate :
 theorem left_coordinate_zero :
     (biprod.inl : Z ⟶ Z ⊞ Z) ≫ biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
       sumSequence.map' 1 2 ≫ biproduct.π (fun _ : Fin 2 => Z) 0 = 0 := by
-  rw [transition_projection]
+  change (biprod.inl : Z ⟶ Z ⊞ Z) ≫
+      biproduct.ι (fun _ : Fin 2 => Z ⊞ Z) 0 ≫
+      biproduct.map (fun _ : Fin 2 => (biprod.snd : Z ⊞ Z ⟶ Z)) ≫
+      biproduct.π (fun _ : Fin 2 => Z) 0 = 0
   simp
 
 /-- The wrong outgoing map projects each component onto its first summand. -/
@@ -131,13 +140,14 @@ theorem wrong_projection_coordinate :
 /-- The wrong outgoing projection breaks the adjacent-zero-composite condition. -/
 theorem wrong_projection_composite_ne_zero : sumSequence.map' 0 1 ≫ wrongProjection ≠ 0 := by
   intro h
+  change biproduct.map (fun _ : Fin 2 => (biprod.inl : Z ⟶ Z ⊞ Z)) ≫
+      biproduct.map (fun _ : Fin 2 => (biprod.fst : Z ⊞ Z ⟶ Z)) = 0 at h
+  have hc := congrArg
+    (fun f : (⨁ fun _ : Fin 2 => Z) ⟶ (⨁ fun _ : Fin 2 => Z) =>
+      biproduct.ι (fun _ : Fin 2 => Z) 0 ≫ f ≫
+        biproduct.π (fun _ : Fin 2 => Z) 0) h
   have hid : 𝟙 Z = 0 := by
-    calc
-      𝟙 Z = biproduct.ι (fun _ : Fin 2 => Z) 0 ≫
-          (sumSequence.map' 0 1 ≫ wrongProjection) ≫
-          biproduct.π (fun _ : Fin 2 => Z) 0 := by
-        simpa only [Category.assoc] using wrong_projection_coordinate.symm
-      _ = 0 := by rw [h, comp_zero, zero_comp]
+    simpa [Category.assoc] using hc
   have hx := congrArg (fun m => m (1 : ℤ)) hid
   norm_num at hx
 

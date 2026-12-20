@@ -44,7 +44,7 @@ abbrev M : ModuleCat R := ModuleCat.of R R
 
 def rawUnit : R := 1
 
-def term : ℕ → ModuleCat R
+abbrev term : ℕ → ModuleCat R
   | 0 => M
   | 1 => M
   | _ + 2 => 0
@@ -57,7 +57,11 @@ theorem differential_comp (n : ℕ) : differential (n + 1) ≫ differential n = 
   change 0 ≫ differential n = 0
   exact zero_comp
 
-def K : ChainComplex (ModuleCat R) ℕ := ChainComplex.of term differential differential_comp
+abbrev K : ChainComplex (ModuleCat R) ℕ := ChainComplex.of term differential differential_comp
+
+private lemma original_differential_one_zero : K.d 1 0 = 𝟙 M := by
+  change ChainComplex.of.d term differential (0 + 1) 0 = differential 0
+  exact ChainComplex.of_d term differential 0
 
 def contractionHom : ∀ i j : ℕ, K.X i ⟶ K.X j
   | 0, 1 => 𝟙 M
@@ -79,15 +83,20 @@ def contraction : Homotopy (𝟙 K) 0 where
   comm i := by
     cases i with
     | zero =>
-      simp [HomologicalComplex.id_f, HomologicalComplex.zero_f,
-        Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex,
-        contractionHom, K, differential]
+      rw [HomologicalComplex.id_f, HomologicalComplex.zero_f,
+        Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex]
+      change (𝟙 M : M ⟶ M) = 0 + (𝟙 M ≫ K.d 1 0) + 0
+      rw [original_differential_one_zero]
+      simp only [Category.id_comp, zero_add, add_zero]
     | succ i =>
       cases i with
       | zero =>
-        simp [HomologicalComplex.id_f, HomologicalComplex.zero_f,
-          Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex,
-          contractionHom, K, differential]
+        rw [HomologicalComplex.id_f, HomologicalComplex.zero_f,
+          Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
+        change (𝟙 M : M ⟶ M) = (K.d 1 0 ≫ 𝟙 M) +
+          ((0 : M ⟶ (0 : ModuleCat R)) ≫ K.d 2 1) + 0
+        rw [original_differential_one_zero]
+        simp only [Category.comp_id, zero_comp, add_zero]
       | succ i => exact (isZero_zero (ModuleCat R)).eq_of_src _ _
 
 def scalarTwo : K ⟶ K := 2 • 𝟙 K
@@ -100,7 +109,7 @@ theorem scalarTwo_contraction_compat (i j : ℕ) :
   simp only [scalarTwo_f, Preadditive.nsmul_comp, Preadditive.comp_nsmul,
     Category.id_comp, Category.comp_id]
 
-def Q : ChainComplex (ModuleCat R) ℕ := cokernel scalarTwo
+abbrev Q : ChainComplex (ModuleCat R) ℕ := cokernel scalarTwo
 
 def unitClassZero : Q.X 0 := ((cokernel.π scalarTwo).f 0).hom rawUnit
 def unitClassOne : Q.X 1 := ((cokernel.π scalarTwo).f 1).hom rawUnit
@@ -111,6 +120,8 @@ private theorem projected_ne_zero (i : ℕ) (x : K.X i)
   intro hz
   have he := ((ShortComplex.cokernelSequence_exact scalarTwo).map
     (HomologicalComplex.eval (ModuleCat R) (ComplexShape.down ℕ) i)).moduleCat_range_eq_ker
+  change LinearMap.range (scalarTwo.f i).hom =
+    LinearMap.ker ((cokernel.π scalarTwo).f i).hom at he
   have hm : x ∈ LinearMap.ker ((cokernel.π scalarTwo).f i).hom := hz
   rw [← he] at hm
   obtain ⟨y, hy⟩ := hm
@@ -119,16 +130,18 @@ private theorem projected_ne_zero (i : ℕ) (x : K.X i)
 theorem unitClassZero_ne_zero : unitClassZero ≠ 0 := by
   apply projected_ne_zero 0 rawUnit
   intro x hx
+  change R at x
   rw [scalarTwo_f] at hx
-  change (2 : ℕ) • x = 1 at hx
-  fin_cases x <;> norm_num at hx
+  change (2 : ℕ) • x = (1 : R) at hx
+  exact (by decide : ∀ y : R, (2 : ℕ) • y ≠ (1 : R)) x hx
 
 theorem unitClassOne_ne_zero : unitClassOne ≠ 0 := by
   apply projected_ne_zero 1 rawUnit
   intro x hx
+  change R at x
   rw [scalarTwo_f] at hx
-  change (2 : ℕ) • x = 1 at hx
-  fin_cases x <;> norm_num at hx
+  change (2 : ℕ) • x = (1 : R) at hx
+  exact (by decide : ∀ y : R, (2 : ℕ) • y ≠ (1 : R)) x hx
 
 theorem id_square : scalarTwo ≫ 𝟙 K = 𝟙 K ≫ scalarTwo := by simp
 theorem zero_square : scalarTwo ≫ 0 = 0 ≫ scalarTwo := by simp
@@ -154,24 +167,39 @@ theorem descendedContraction_projection (i j : ℕ) :
     contraction hzero i j
 
 theorem descended_component_unit :
-    (descendedContraction.hom 0 1).hom unitClassZero = unitClassOne := by
+    (show Q.X 0 ⟶ Q.X 1 from descendedContraction.hom 0 1).hom unitClassZero =
+      unitClassOne := by
   have h := ConcreteCategory.congr_hom (descendedContraction_projection 0 1) rawUnit
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, contraction, contractionHom,
     ModuleCat.hom_id, LinearMap.id_apply, unitClassZero, unitClassOne] using h
 
 theorem quotient_differential_unit : (Q.d 1 0).hom unitClassOne = unitClassZero := by
   have h := ConcreteCategory.congr_hom ((cokernel.π scalarTwo).comm 1 0) rawUnit
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, K, ChainComplex.of_d,
-    differential, ModuleCat.hom_id, LinearMap.id_apply, unitClassZero, unitClassOne] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, original_differential_one_zero,
+    ModuleCat.hom_id, LinearMap.id_apply, unitClassZero, unitClassOne] using h
 
 /-- This is the equation of the constructed homotopy, evaluated on the original unit class. -/
 theorem native_homotopy_comm_unit :
     (Q.d 1 0).hom ((descendedContraction.hom 0 1).hom unitClassZero) = unitClassZero := by
-  have h := descendedContraction.comm 0
-  rw [cokernel.map_id, HomologicalComplex.id_f,
-    cokernel.map_zero, HomologicalComplex.zero_f] at h
-  simp only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex,
-    zero_add, add_zero] at h
+  have hid :
+      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 = 𝟙 (Q.X 0) := by
+    rw [cokernel.map_id, HomologicalComplex.id_f]
+  have hz :
+      (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 = 0 := by
+    rw [cokernel.map_zero, HomologicalComplex.zero_f]
+  have hc :
+      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 =
+        descendedContraction.hom 0 1 ≫ Q.d 1 0 +
+          (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 := by
+    simpa only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex,
+      zero_add] using descendedContraction.comm 0
+  have h : 𝟙 (Q.X 0) = descendedContraction.hom 0 1 ≫ Q.d 1 0 := by
+    calc
+      𝟙 (Q.X 0) =
+          (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 := hid.symm
+      _ = descendedContraction.hom 0 1 ≫ Q.d 1 0 +
+          (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 := hc
+      _ = descendedContraction.hom 0 1 ≫ Q.d 1 0 := by rw [hz, add_zero]
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
     LinearMap.id_apply] using (ConcreteCategory.congr_hom h unitClassZero).symm
 
@@ -182,7 +210,7 @@ theorem homology_isZero (n : ℕ) : IsZero (Q.homology n) := by
   exact (IsZero.iff_id_eq_zero _).2 hid
 
 example : (K.d 1 0).hom rawUnit = rawUnit := by
-  simp only [K, ChainComplex.of_d, differential, ModuleCat.hom_id, LinearMap.id_apply]
+  rw [original_differential_one_zero, ModuleCat.hom_id, LinearMap.id_apply]
 
 example : unitClassZero ≠ 0 := unitClassZero_ne_zero
 example : unitClassOne ≠ 0 := unitClassOne_ne_zero
@@ -194,7 +222,8 @@ example : descendedContraction.hom 0 1 ≠ 0 := by
   intro h
   have hz := descended_component_unit
   rw [h] at hz
-  have : unitClassOne = 0 := by simpa using hz.symm
+  have : unitClassOne = 0 := by
+    simpa only [ModuleCat.hom_zero, LinearMap.zero_apply] using hz.symm
   exact unitClassOne_ne_zero this
 
 example :
@@ -236,8 +265,7 @@ private lemma inclusion_mono_component (n : ℕ) : Mono (inclusion.f n) := by
     infer_instance
 
 private instance : Mono inclusion := by
-  letI (n : ℕ) : Mono (inclusion.f n) := inclusion_mono_component n
-  exact HomologicalComplex.mono_of_mono_f inclusion
+  exact HomologicalComplex.mono_of_mono_f inclusion inclusion_mono_component
 
 private abbrev pair := ComposableArrows.mk₂ zeroArrow inclusion
 
@@ -273,17 +301,15 @@ private lemma q01_decode : q01 ≫ decode01 = 𝟙 A := by
   exact cokernel.π_desc _ _ _
 
 private lemma differential_one_zero : K.d 1 0 = 𝟙 M := by
-  change ChainComplex.of.d term differential 1 0 = 𝟙 M
-  rw [ChainComplex.of_d]
-  rfl
+  exact original_differential_one_zero
 
 private lemma q12_zero_component : q12.f 0 = 0 := by
   haveI : IsIso (inclusion.f 0) := by
     rw [inclusion_zero]
     infer_instance
   have h : inclusion.f 0 ≫ q12.f 0 = 0 := by
-    simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
-      congrArg (fun f : A ⟶ S.X₃ => f.f 0) (cokernel.condition inclusion)
+    change inclusion.f 0 ≫ (cokernel.π inclusion).f 0 = 0
+    exact HomologicalComplex.congr_hom (cokernel.condition inclusion) 0
   rw [← cancel_epi (inclusion.f 0)]
   simpa only [comp_zero] using h
 
@@ -312,10 +338,10 @@ private lemma x₁_cycle : x₁ ≫ S.X₁.d 0 0 = 0 := by
   rw [S.X₁.shape 0 0 (by decide), comp_zero]
 
 private def inputClass : M ⟶ S.X₃.homology 1 :=
-  S.X₃.liftCycles x₃ 0 rfl x₃_cycle ≫ S.X₃.homologyπ 1
+  S.X₃.liftCycles x₃ 0 (by simp) x₃_cycle ≫ S.X₃.homologyπ 1
 
 private def outputClass : M ⟶ S.X₁.homology 0 :=
-  S.X₁.liftCycles x₁ 0 rfl x₁_cycle ≫ S.X₁.homologyπ 0
+  S.X₁.liftCycles x₁ 0 (by simp) x₁_cycle ≫ S.X₁.homologyπ 0
 
 private abbrev connecting :=
   HomologicalComplex.HomologySequence.cokernelCompδ monoPair 1 0 (by decide)
@@ -324,7 +350,7 @@ private lemma connecting_unit : inputClass ≫ connecting = outputClass := by
   simpa only [inputClass, outputClass, connecting,
     HomologicalComplex.HomologySequence.cokernelCompδ] using
     (shortExact.δ_eq 1 0 (by decide) x₃ x₃_cycle x₂ lift_middle
-      x₁ lift_boundary 0 rfl)
+      x₁ lift_boundary 0 (by simp))
 
 private def outputDetector : S.X₁.homology 0 ⟶ M :=
   homologyMap decode01 0 ≫
@@ -368,14 +394,14 @@ example : connectingValue = (1 : R) := connecting_value_one
 over ZMod 6. This detects both a zero replacement and a wrong sign. -/
 example : connectingValue ≠ 0 ∧ connectingValue ≠ (-1 : R) := by
   rw [connecting_value_one]
-  norm_num [R]
+  exact ⟨by decide, by decide⟩
 
 /-- The connecting map itself is nonzero, as witnessed by the actual unit reader. -/
 example : connecting ≠ 0 := by
   intro hzero
   have h := connecting_value_one
   rw [connectingValue, hzero, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero] at h
-  norm_num [R] at h
+  exact (by decide : (0 : R) ≠ 1) h
 
 /-- The functorial connecting component has the same positive unit value. -/
 example :

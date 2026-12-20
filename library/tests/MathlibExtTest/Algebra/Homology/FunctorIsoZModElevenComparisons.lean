@@ -6,15 +6,13 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.ShortComplex.CokernelComp
-public import MathlibExt.Algebra.Homology.ShortComplex.FunctorIso
-public import MathlibExt.Algebra.Homology.ShortComplex.FunctorIsoHomology
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Tactic
+import MathlibExt.Algebra.Homology.ShortComplex.CokernelComp
+import MathlibExt.Algebra.Homology.ShortComplex.FunctorIso
+import MathlibExt.Algebra.Homology.ShortComplex.FunctorIsoHomology
+import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic
 
 /-!
 # Cokernel inference and nonidentity diagram-comparison values
@@ -28,7 +26,7 @@ term maps using the canonical coefficient homology chart. Their values on
 the unit distinguish all projections and both orientations.
 -/
 
-@[expose] public noncomputable section
+noncomputable section
 
 namespace MathlibExtTest.FunctorIsoZModElevenComparisons
 
