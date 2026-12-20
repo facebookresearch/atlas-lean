@@ -29,8 +29,7 @@ open Finset
 
 /-- **Expected reward after marking the remaining arms.** Independently mark each
 listed Bernoulli arm. Start with $k$ successes already counted and evaluate the supplied
-terminal score at the final count. This recursion allows unequal success probabilities
-without introducing any order preference between successful arms.
+terminal score at the final count. This recursion allows unequal success probabilities.
 
 This recursion is defined here; the count of the other successes controls the amount of a
 uniformly divided winner prize. Background on independent finite trials: Salil P. Vadhan,
@@ -43,8 +42,6 @@ noncomputable def reward : List ℝ → ℕ → (ℕ → ℝ) → ℝ
 /-- **Winner mass for a distinguished arm.** With success probability $a$, the first
 arm must succeed; the other distinguished arm succeeds with probability $b$. With $k$
 other successful arms the first receives a share $1/(k+1)$ or $1/(k+2)$ respectively.
-Choosing uniformly among successes is the same as taking the first in a uniform random
-priority ordering independent of the marks.
 
 This success-and-share rule is defined here; it counts the marginal probability of being
 chosen, not merely of succeeding. Background on independent sampling: Salil P. Vadhan,
@@ -58,8 +55,8 @@ independent heterogeneous marks with probabilities in the unit interval, the two
 distinguished winners have raw probability difference $(a-b)$ times the expected reciprocal
 of one plus the number of other successes. The multiplier lies between $1/(n+1)$ and one,
 where $n$ counts the other arms. Thus ties and strict order agree exactly with those of the
-input probabilities. Dividing by any common positive return mass preserves that order;
-the displayed normalization uses the complement of the all-failure mass. The algebraic
+input probabilities. If $1-(1-a)(1-b)\prod_p(1-p)$, the complement of the all-failure mass,
+is positive, dividing both winner masses by it preserves the strict order. The algebraic
 comparison does not itself require the two distinguished parameters to be probabilities.
 
 The comparison and its bounds are derived here: the cancellation removes the event where both
