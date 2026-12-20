@@ -303,8 +303,8 @@ N, less one. The objects counted are unordered pairs of the other vertices, not 
 classes. There are infinitely many shapes: the triangles with vertices $(0,0)$, $(1,0)$ and $(j,1)$
 have distinct longest squared side lengths for $j\ge2$.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 13, §1.5, pp. 167–168,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=168>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 13, §1.5,
+pp. 167–168 (not read; unverified).
 Infinitely many noncongruent examples are posed as an exercise in Exercise 13.1. The box count
 and its proof are derived here. -/
 public theorem elementary_corner_triangles_summatory_totient (N : ℕ) (hn : 0 < N) :
