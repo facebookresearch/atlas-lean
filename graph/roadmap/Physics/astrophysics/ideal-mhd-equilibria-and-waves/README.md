@@ -1,8 +1,8 @@
 # Ideal MHD equilibria and waves
 
-How does a magnetic field change the motion of a gas? Start with the force on a current. Compare how magnetic tension constrains steady rotation and how it carries a torsional disturbance. In a static gas, ask what supports the weight and when buoyancy can disrupt the balance. The last two pages describe waves about a uniform state. For a different plasma model, see [waves carried by free electrons](../../fields-electromagnetism/electromagnetic-waves-in-matter/free-electron-plasma-dispersion.md).
+How does a magnetic field change the motion of a gas? Start with the force on a current. Compare the induction constraint on steady rotation with the way magnetic tension carries a torsional disturbance. In a static gas, ask what supports the weight and when buoyancy can disrupt the balance. The last two pages describe waves about a uniform state. For a different plasma model, see [waves carried by free electrons](../../fields-electromagnetism/electromagnetic-waves-in-matter/free-electron-plasma-dispersion.md).
 
-- [Momentum and thermal evolution in ideal MHD](ideal-mhd-dynamics.md)
+- [Ideal MHD equations for a compressible gas](ideal-mhd-dynamics.md)
 - [Magnetic pressure and tension](magnetic-pressure-and-tension.md)
 - [Ferraro isorotation in a circular flow](ferraro-isorotation.md)
 - [Torsional Alfvén waves](torsional-alfven-waves.md)

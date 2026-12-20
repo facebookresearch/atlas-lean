@@ -2,12 +2,15 @@
 
 Use a compressible perfect gas at rest in $\mathbb R^3$. Neglect gravity, electrical resistance, heat exchange and viscosity. Take density $\rho>0$, gas pressure $p>0$ and magnetic induction $B\in\mathbb R^3$ constant throughout the equilibrium. Fix the adiabatic exponent $\gamma>1$ and permeability $\mu_0>0$.
 
-**Definition.** In the adiabatic linear model, take a $C^2$ displacement field $\xi(x,t)$ of position $x\in\mathbb R^3$ and time $t\in\mathbb R$, with values in $\mathbb R^3$ or, by linear extension, $\mathbb C^3$. Write $L=B\cdot\nabla$ and let $\delta\rho$, $\delta B$ and $\delta\Pi$ denote density, field and total pressure perturbations at fixed position. Use the displacement convention with no added time-independent perturbations:
+The model retains terms of first order in small adiabatic perturbations about this uniform equilibrium.
+
+**Definition.** Take a $C^2$ displacement field $\xi(x,t)$ of position $x\in\mathbb R^3$ and time $t\in\mathbb R$, with values in $\mathbb R^3$ or, by linear extension, $\mathbb C^3$. Write $L=B\cdot\nabla$ and let $\delta u$, $\delta\rho$, $\delta B$ and $\delta\Pi$ denote velocity, density, field and total pressure perturbations at fixed position. Use the displacement convention with no added time-independent perturbations:
 
 $$
 \begin{aligned}
+\delta u&=\partial_t\xi,\\
 \delta\rho&=-\rho\nabla\cdot\xi,\\
-\delta B&=L\xi-B\,\nabla\cdot\xi,\\
+\delta B&=\nabla\times(\xi\times B)=L\xi-B\,\nabla\cdot\xi,\\
 \delta\Pi&=-\gamma p\,\nabla\cdot\xi+\frac{B\cdot\delta B}{\mu_0}.
 \end{aligned}
 $$
@@ -22,7 +25,7 @@ pointwise. All spatial operators act at fixed $t$.
 
 ## Depends on
 
-- [Momentum and thermal evolution in ideal MHD](ideal-mhd-dynamics.md)
+- [Mass, induction, momentum and thermal balances in ideal MHD](ideal-mhd-dynamics.md)
 - [Magnetic pressure and tension](magnetic-pressure-and-tension.md)
 
 ## Proof depends on

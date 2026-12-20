@@ -24,7 +24,7 @@ Primes denote derivatives in the flux argument. In the force-free case the equat
 
 ## Proof depends on
 
-None.
+- [Implicit function theorem for a local flux chart](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/exists-unique-implicit-graph.md)
 
 ## Sources
 

@@ -16,7 +16,10 @@ In particular, $\lambda$ has a single value along any field line in $U_*$, i.e. 
 
 ## Proof depends on
 
-None.
+- [Curl from coordinate derivatives](../../fields-electromagnetism/electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md)
+- [Divergence from coordinate derivatives](../../fields-electromagnetism/electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-divergence.md)
+- [A localising smooth cutoff](../../../Analysis/calculus-in-normed-spaces/smooth-maps/bumps-supported-in-a-prescribed-neighbourhood/a-smooth-compactly-supported-cutoff.md)
+- [Commutation of mixed partials](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 
 ## Sources
 
