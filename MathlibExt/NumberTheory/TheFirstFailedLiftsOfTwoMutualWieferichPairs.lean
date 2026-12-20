@@ -147,12 +147,15 @@ private lemma row3 :
 
 /-- **Two mutual Wieferich pairs first fail their Fermat congruences at the prime cubes.**
 The pairs $(p,q)=(3,1006003)$ and $(5,1645333507)$ satisfy $p^{q-1}\equiv1\pmod{q^2}$ and
-$q^{p-1}\equiv1\pmod{p^2}$. For each direction the order is unchanged at the square and grows by the
-prime at the cube. The first nonzero base-prime digit in the Fermat power is specified in each
-direction.
+$q^{p-1}\equiv1\pmod{p^2}$. For each ordered pair $(a,\ell)$ of base and prime modulus, the
+multiplicative orders of $a$ modulo $\ell,\ell^2,\ell^3$ are $(d,d,\ell d)$, and
+$a^{\ell-1}\equiv1+c\ell^2\not\equiv1\pmod{\ell^3}$, where $(d,c)$ is $(1006002,708560)$ for
+$(a,\ell)=(3,1006003)$, $(1,2)$ for $(1006003,3)$, $(1645333506,1624266569)$ for
+$(5,1645333507)$ and $(4,1)$ for $(1645333507,5)$. All four primes are certified prime.
 
 Source: K. Conrad, [*Wieferich primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/wieferich-primes.pdf),
-§4, p. 3. The two pairs are stated there; orders, third digits and certificates are derived here. -/
+§4, p. 3. The two pairs are stated there; orders, coefficients $c$ and certificates are derived
+here. -/
 public theorem the_first_failed_lifts_of_two_mutual_wieferich_pairs :
     let row (a l d c : ℕ) := (a:ZMod (l^2))^(l-1)=1 ∧ (a:ZMod (l^3))^(l-1)=1+c*l^2 ∧
       (a:ZMod (l^3))^(l-1)≠1 ∧ orderOf (a:ZMod l)=d ∧ orderOf (a:ZMod (l^2))=d ∧
