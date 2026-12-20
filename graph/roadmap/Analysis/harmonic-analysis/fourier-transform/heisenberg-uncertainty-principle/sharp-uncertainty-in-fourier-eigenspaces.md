@@ -28,6 +28,18 @@ In particular the minimum uncertainty product in the four eigenspaces, in order 
 - [Fourier phase of the normalized Hermite functions](../../../../Physics/quantum-mechanics/harmonic-oscillator-eigenstates/fourier-phase-of-normalized-hermite-functions.md)
 - [Density of polynomial multiples of a Gaussian in Euclidean space](../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/density-of-polynomial-gaussians-in-euclidean-space.md)
 
+## Expansion
+
+A good expansion links:
+
+- The three-term recurrence $x\,h_n=\big(\sqrt{n+1}\,h_{n+1}+\sqrt n\,h_{n-1}\big)/\sqrt2$ for the normalized Hermite functions (no page yet).
+- The parity $h_n(-x)=(-1)^nh_n(x)$ of the normalized Hermite functions (no page yet).
+- The Fourier transform of $f$ in terms of its Hermite coefficients, $\widehat f=\sum_n(-i)^n\langle h_n,f\rangle h_n$ (no page yet).
+- The position second moment $\int x^2|f|^2$ of $f\in L^2(\mathbb R;\mathbb C)$ in terms of its Hermite coefficients, finite or infinite (no page yet).
+- [Orthonormality of harmonic oscillator eigenstates](../../../../Physics/quantum-mechanics/harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md)
+- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
+- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=225), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §8.3, (8.37)–(8.43), printed p. 213, for the definition of the normalized Hermite functions through the creation operator. The main result is derived here.
