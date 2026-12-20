@@ -11,4 +11,5 @@
 - [Proper holomorphic self-maps of the disc are finite Blaschke products](proper-holomorphic-self-maps-of-the-disc-are-finite-blaschke-products.md)
 - [Stephenson's question on fibers of infinite Blaschke products](blaschke-fibers-infinite-near-zero.md)
 - [A disc function with the unit circle as a natural boundary](a-disc-function-with-the-unit-circle-as-a-natural-boundary.md)
+- [Blaschke products from moduli on two disc geodesics](blaschke-products-from-moduli-on-two-disc-geodesics.md)
 - [Least boundary-speed energy for finite Blaschke products](least-speed-energy-for-finite-blaschke-products.md)
