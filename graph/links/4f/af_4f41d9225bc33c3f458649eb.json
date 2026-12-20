@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/markov-equivalence-and-bayesian-network-scores/bde-score-covered-reversal.md"}], "id": "af_4f41d9225bc33c3f458649eb", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesianDirichlet.bdeScore_coveredReversal"}}]}

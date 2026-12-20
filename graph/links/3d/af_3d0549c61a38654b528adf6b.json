@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/arithmetic-progressions-of-primes/majorant-scale.md"}], "id": "af_3d0549c61a38654b528adf6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GreenTao.majorantScale"}}]}

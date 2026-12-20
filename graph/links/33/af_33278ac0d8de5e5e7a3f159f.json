@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/blasius-force-physical-velocity.md"}], "id": "af_33278ac0d8de5e5e7a3f159f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.KuttaJoukowski.blasiusForce_physicalVelocity"}}]}

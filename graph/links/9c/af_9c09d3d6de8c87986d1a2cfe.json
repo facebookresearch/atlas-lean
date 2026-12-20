@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-pullback/pullback-to-homotopy-pullback.md"}], "id": "af_9c09d3d6de8c87986d1a2cfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.pullbackToHomotopyPullback"}}]}

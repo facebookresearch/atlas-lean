@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-triples/is-farey-triple-iff.md"}], "id": "af_bd4c40bd3f52fe8789bb5823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isFareyTriple_iff"}}]}

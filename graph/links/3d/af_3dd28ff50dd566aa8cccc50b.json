@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/pow-min-height-le-num-nodes-add-one.md"}], "id": "af_3dd28ff50dd566aa8cccc50b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.pow_minHeight_le_numNodes_add_one"}}]}

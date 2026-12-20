@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/card-le-of-qary-johnson.md"}], "id": "af_c786ecf0be32dd739863a07e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.JohnsonBound.card_le_of_qary_johnson"}}]}

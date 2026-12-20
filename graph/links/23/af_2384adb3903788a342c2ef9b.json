@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/find-with-cost-time.md"}], "id": "af_2384adb3903788a342c2ef9b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.findWithCost_time"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-trigonometry/sphere-tangent.md"}], "id": "af_025657cc2e9acd3f96386add", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.sphereTangent"}}]}

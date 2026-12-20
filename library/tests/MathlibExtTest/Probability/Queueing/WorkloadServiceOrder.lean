@@ -54,7 +54,7 @@ example : remaining 0 0 (3 / 2) ≠ remaining 1 0 (3 / 2) ∧
     workload (remaining 0) 1 = 2 ∧ Tendsto (workload (remaining 0)) (𝓝[<] 1) (𝓝 0) := by
   have h := workloadIndependentOfServiceOrder (μ := Measure.dirac ())
     (fun (_ : Unit) (_ : Fin 2) ↦ 1) (fun _ _ ↦ 1) (fun k _ ↦ remaining k)
-    (fun _ _ _ ↦ Set.toFinite _) (by intros; norm_num) (fun k _ ↦ lawful k)
+    (fun _ _ _ ↦ Set.toFinite _) (fun k _ ↦ lawful k)
     (fun _ ↦ by rw [total, total])
   have h1 : workload (remaining 0) 1 = 2 := by norm_num [total]
   refine ⟨by norm_num [remaining], (h.1 ()).1, h1, ?_⟩

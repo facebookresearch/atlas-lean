@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/module-tensor-pullback-sections/local-pullback.md"}], "id": "af_5d9deed96ebe7fd78276f711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections.localPullback"}}]}

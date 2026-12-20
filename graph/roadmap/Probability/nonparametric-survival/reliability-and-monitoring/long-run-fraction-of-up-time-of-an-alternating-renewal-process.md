@@ -6,7 +6,7 @@ Proof. Let $N(t) = \max\{k : T_k \le t\}$ and $R(t)$ the up time in $[0, t]$. By
 
 ## Proof depends on
 
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): strong law of large numbers for i.i.d. integrable sequences.
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): strong law of large numbers for i.i.d. integrable sequences.
 
 ## Background
 

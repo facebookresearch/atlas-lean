@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/not-cnf-sat.md"}], "id": "af_09f3ba0827060c209831126f", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["resolution_sound"]}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionTree.not_cnfSat"}}]}

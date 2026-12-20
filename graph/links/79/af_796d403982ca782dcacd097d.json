@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/multiplier/multiplier-aut-eq-congr.md"}], "id": "af_796d403982ca782dcacd097d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.multiplier_aut_eq_congr"}}]}

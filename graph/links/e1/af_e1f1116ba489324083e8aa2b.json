@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/g-mul-h-transpose.md"}], "id": "af_e1f1116ba489324083e8aa2b", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.G_mul_H_transpose"}}]}
