@@ -27,9 +27,10 @@ $f_2z^2+f_3z+f_4$ nonnegative on $\mathbb R^3$. Suppose $f_2$ is not the square 
 linear form, $f_2$ does not divide $f_3$, and $D=4f_2f_4-f_3^2$ has no nonconstant square
 divisor in $\mathbb R[x,y]$. Forms are homogeneous polynomials, including zero.
 
-For each solution $(\xi,\eta)$ of $\eta^2+f_2\xi^2=D$ in real binary forms of degrees
-$2,3$ respectively, the ordered solutions with squares $(\xi^2,\eta^2)$ are exactly the
-four distinct pairs obtained by choosing the two signs independently.
+Pfister and Scheiderer state that for each solution $(\xi,\eta)$ of $\eta^2+f_2\xi^2=D$
+in real binary forms of degrees $2,3$ respectively, the ordered solutions with squares
+$(\xi^2,\eta^2)$ are exactly the four distinct pairs obtained by choosing the two signs
+independently.
 
 Source: [Albrecht Pfister and Claus Scheiderer, *An elementary proof of Hilbert's theorem on
 ternary quartics*, Journal of Algebra 371 (2012), 1–25, doi:10.1016/j.jalgebra.2012.07.042
