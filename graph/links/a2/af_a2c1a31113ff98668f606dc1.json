@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/payoff.md"}], "id": "af_a2c1a31113ff98668f606dc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.MatrixMultiplication.Arena.payoff"}}]}

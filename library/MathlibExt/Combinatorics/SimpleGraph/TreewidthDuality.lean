@@ -479,7 +479,8 @@ private theorem decomposable_of_bramble_bound [Finite V] {n : ℕ}
 
 -- Realize a recursive decomposition as a finite rooted tree. Parent links decrease depth,
 -- and for each vertex the bags containing it have a common highest occurrence.
-private structure ParentTree where
+/-- A finite rooted tree specified by parents and a natural number decreasing towards the root. -/
+public structure ParentTree where
   Node : Type u
   [finite : Finite Node]
   root : Node
@@ -490,14 +491,17 @@ private structure ParentTree where
 
 attribute [local instance] ParentTree.finite
 
-private def ParentTree.graph (F : ParentTree) : SimpleGraph F.Node :=
+/-- The undirected graph joining nodes to their parents. -/
+public def ParentTree.graph (F : ParentTree) : SimpleGraph F.Node :=
   fromRel (fun t s => F.parent t = s)
 
-private theorem ParentTree.adj_parent (F : ParentTree) {t : F.Node} (ht : t ≠ F.root) :
+/-- Every non-root node is adjacent to its parent. -/
+public theorem ParentTree.adj_parent (F : ParentTree) {t : F.Node} (ht : t ≠ F.root) :
     F.graph.Adj t (F.parent t) :=
   ⟨fun h => (F.down _ ht).ne (congrArg F.depth h.symm), Or.inl rfl⟩
 
-private theorem ParentTree.isTree (F : ParentTree) : F.graph.IsTree := by
+/-- The parent edges form a tree. -/
+public theorem ParentTree.isTree (F : ParentTree) : F.graph.IsTree := by
   classical
   let rec reach (t : F.Node) : F.graph.Reachable t F.root := by
     by_cases ht : t = F.root

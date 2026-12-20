@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/new-var.md"}], "id": "af_0a5ceaef74fbaa1b7eb8e376", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.newVar"}}]}

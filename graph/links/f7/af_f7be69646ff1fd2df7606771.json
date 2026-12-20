@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/equiv-prod-2.md"}], "id": "af_f7be69646ff1fd2df7606771", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.Config.equivProd"}}]}

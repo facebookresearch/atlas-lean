@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flat-cokernel-base-change/injective-base-change-of-flat-cokernel.md"}], "id": "af_7d6c0873ab2f8a7a31ec82fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.injective_baseChange_of_flat_cokernel"}}]}

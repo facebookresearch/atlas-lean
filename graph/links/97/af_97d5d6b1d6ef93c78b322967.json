@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/is-integral-cap.md"}], "id": "af_97d5d6b1d6ef93c78b322967", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FordFulkersonTermination.IsIntegralCap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/acyclic-subobjects/a-colimit-of-acyclic-cochain-complexes-o.md"}], "id": "af_74b28a13bbbd32344fe93400", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.acyclic_of_filtered_colimit"}}]}

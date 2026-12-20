@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/semantic-security-experiment.md"}], "id": "af_f22085e963d5edb30c4fb1d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.FunctionalEncryption.semanticSecurityExperiment"}}]}

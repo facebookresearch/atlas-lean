@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/max-point-tolerance/point-interval-graph-adj-or-adj-of-spann.md"}], "id": "af_fb9a34b33193dc38814482f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pointIntervalGraph_adj_or_adj_of_spanning_edge"}}]}

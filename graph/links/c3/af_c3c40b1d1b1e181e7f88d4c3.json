@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cotangent/cotangent-derivation-value.md"}], "id": "af_c3c40b1d1b1e181e7f88d4c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.cotangentDerivationValue"}}]}

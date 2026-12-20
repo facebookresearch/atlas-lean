@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/implicit-runge-kutta-methods/trial-retry.md"}], "id": "af_adc61b63c91e5e2761107edb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.EmbeddedPair.trial_retry"}}]}

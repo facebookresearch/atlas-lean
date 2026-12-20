@@ -5,7 +5,7 @@ For a bounded simply connected domain $\Omega\subseteq\mathbb C$ and a conformal
 ## Depends on
 
 - [Boundary values of a Riemann map along an access](boundary-values-along-an-access.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Open unit disc](unit-disk.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)

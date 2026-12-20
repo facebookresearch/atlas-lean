@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/length-augment-one-le.md"}], "id": "af_60e4c0b08026c834e0fd7238", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.length_augmentOne_le"}}]}

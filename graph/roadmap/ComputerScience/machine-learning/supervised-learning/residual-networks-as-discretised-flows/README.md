@@ -15,6 +15,6 @@ method.
 
 ## Related topics
 
-- [Euler method](../../../../Analysis/numerical-analysis/euler-method/README.md): the first-order convergence of the explicit Euler scheme, of which the depth-uniform bound for residual networks is the case $h = 1/L$.
+- [Euler method](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/README.md): the first-order convergence of the explicit Euler scheme, of which the depth-uniform bound for residual networks is the case $h = 1/L$.
 - [Two-layer neural networks and Barron space](../two-layer-neural-networks-and-barron-space/README.md): the shallow counterpart; E, Ma and Wu attach flow-induced function spaces to residual networks as they attach the Barron space to two-layer networks.
 - [Backpropagation](../backpropagation/README.md): the gradient of a residual network, the discrete adjoint of the flow.

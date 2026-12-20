@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primcodable-of-fintype.md"}], "id": "af_2bd87ada3c162600899a0ccd", "object": [{"location": {"declaration": "Cslib.Decidability.primcodableOfFintype"}}]}
