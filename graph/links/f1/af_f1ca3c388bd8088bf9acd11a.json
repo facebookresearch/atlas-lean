@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/exists-mul-card-filter-ge.md"}], "id": "af_f1ca3c388bd8088bf9acd11a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ListDecoding.exists_mul_card_filter_ge"}}]}

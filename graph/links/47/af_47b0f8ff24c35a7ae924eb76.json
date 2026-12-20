@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/cahn-hilliard-darcy-tumour-model/state-diff-norm.md"}], "id": "af_47b0f8ff24c35a7ae924eb76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcy.Model.stateDiffNorm"}}]}

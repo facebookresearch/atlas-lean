@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/internal-algebra-in-sheaves/underlying-ring-sheaf-eq-sheaf-compose.md"}], "id": "af_8020c6bd4b117082e5bc335a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObj.underlyingRingSheaf_eq_sheafCompose"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/cox-processes-and-survival-hazards/measurable-set-survival.md"}], "id": "af_316e9c1b740ca6d9834c136f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsCoxConstruction.measurableSet_survival"}}]}

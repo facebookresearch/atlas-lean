@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/extended-log-mgfvec-eq-coe-log-mgfvec.md"}], "id": "af_ec8444e27f4b64dbb8c07dac", "object": [{"location": {"declaration": "MathlibExt.Probability.CramerRateFunction.extendedLogMGFVec_eq_coe_logMGFVec"}}]}

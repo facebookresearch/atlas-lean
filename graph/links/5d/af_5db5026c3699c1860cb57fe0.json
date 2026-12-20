@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/weisfeiler-leman-complexity/tuple-histogram.md"}], "id": "af_5db5026c3699c1860cb57fe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Computability.WLIdentification.tupleHistogram"}}]}

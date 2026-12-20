@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/wedges/solid-angle-hull-pair.md"}], "id": "af_b2dd4f7fa60cf13e0e0cca86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.solidAngle_hull_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-quotient-cocone-is-colimit.md"}], "id": "af_d5b6ce1e1d8bb94546f740a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.typesQuotientCoconeIsColimit"}}]}

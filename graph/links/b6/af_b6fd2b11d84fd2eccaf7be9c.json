@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/full-extraction-individually-rational.md"}], "id": "af_b6fd2b11d84fd2eccaf7be9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyer.fullExtraction_individuallyRational"}}]}

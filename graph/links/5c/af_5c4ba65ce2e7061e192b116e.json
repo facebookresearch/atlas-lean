@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/to-submodule-eq-span-pair.md"}], "id": "af_5c4ba65ce2e7061e192b116e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.toSubmodule_eq_span_pair"}}]}

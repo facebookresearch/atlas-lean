@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/weight-step-apply.md"}], "id": "af_cbae07ea0f3a351331787efc", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ExpectationMaximization.weightStep_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/macaulay-pow/macaulay-pow-sum-choose.md"}], "id": "af_db2ab18d9ab7b5f9a5c2cbf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.macaulayPow_sum_choose"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/symmetric-words-containing-a-fixed-multiset/card-containing-fixed-fin.md"}], "id": "af_e3a53f24e011718e0ccefad5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Sym.card_containing_fixed_fin"}}]}

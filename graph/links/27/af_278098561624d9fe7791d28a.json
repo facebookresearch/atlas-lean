@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/non-trivial-circuit-analysis/is-gap-unsatanswer-of-exact.md"}], "id": "af_278098561624d9fe7791d28a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NontrivialCircuitAnalysis.isGapUNSATAnswer_of_exact"}}]}

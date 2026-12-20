@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md"}], "id": "af_78cdc891b51b61cacb5cbaba", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality"}}]}

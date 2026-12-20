@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/add.md"}], "id": "af_dc793454fe602ca87e6bdc70", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.add"}}]}

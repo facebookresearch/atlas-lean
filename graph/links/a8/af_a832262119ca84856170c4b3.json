@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/is-strict-ladder-epoch.md"}], "id": "af_a832262119ca84856170c4b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CyclicLadderLemma.IsStrictLadderEpoch"}}]}

@@ -21,12 +21,12 @@ is an equivalence of groupoids. Under a choice of pullbacks in $\mathcal{S}$, a 
 ## Depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Yoneda lemma](../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
+- [Yoneda lemma](../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md)
 
 ## Proof depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Yoneda lemma](../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
+- [Yoneda lemma](../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md)
 
 ## Sources
 

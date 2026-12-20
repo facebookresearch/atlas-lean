@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-approx-nash-zero-iff-is-bimatrix-nash.md"}], "id": "af_99092aa5b0766407596942e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitBimatrix.isApproxNash_zero_iff_isBimatrixNash"}}]}
