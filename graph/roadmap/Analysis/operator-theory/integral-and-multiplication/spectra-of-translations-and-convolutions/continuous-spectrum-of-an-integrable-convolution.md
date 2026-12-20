@@ -14,14 +14,14 @@ Suppose every level set $\{k:\widehat g(k)=z\}$ has Lebesgue measure zero, for e
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Fourier integral at an inverse continuous character](../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md)
 - [Multiplication operator on $L^2$](../multiplication-operators-on-l/lp-mul-clm.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Proof depends on
 
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): the unitary transform transports the multiplication representation to the convolution operator.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for $k_j\to k$ the Fourier integrands converge pointwise and are dominated by $(2\pi)^{-n/2}|g|$, so the symbol is continuous, as used in Example 11.41.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for $k_j\to k$ the Fourier integrands converge pointwise and are dominated by $(2\pi)^{-n/2}|g|$, so the symbol is continuous, as used in Example 11.41.
 - [Spectrum of a multiplication operator on L²](../multiplication-operators-on-l/spectrum-lp-mul-clm.md): the symbol is continuous, and every nonempty Euclidean open ball has positive measure. Its essential range therefore equals the closure of its range.
 - [Eigenvalues of a multiplication operator on $L^2$](../multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff.md): the level-set hypothesis excludes all eigenvalues.
 - [Normal operator with trivial kernel has dense range](../../spectral-theory/approximate-point-spectrum/dense-range-of-is-star-normal-of-ker-eq.md): scalar multiplication operators are normal, as are their scalar shifts, so injectivity gives density of the shifted range.
@@ -38,4 +38,4 @@ Attach the mixed $L^1$–$L^2$ convolution bound needed for a density proof of t
 
 ## Related topics
 
-- [Convolution with an integrable kernel acts on L² as a Fourier multiplier](../../../harmonic-analysis/fourier-transform/convolution-with-an-integrable-kernel-acts-on-l2-as-a-fourier-multiplier.md): the one-dimensional multiplier identity with an unnormalized kernel is not a spectral classification.
+- [Convolution with an integrable kernel acts on L² as a Fourier multiplier](../../../harmonic-analysis/fourier-transform/convolution-operators-with-integrable-kernels/convolution-with-an-integrable-kernel-acts-on-l2-as-a-fourier-multiplier.md): the one-dimensional multiplier identity with an unnormalized kernel is not a spectral classification.

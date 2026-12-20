@@ -9,14 +9,14 @@ Let $n\ge1$ and $0\ne h\in\mathbb R^n$. On complex $L^2(\mathbb R^n)$ with Lebes
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Fourier integral at an inverse continuous character](../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md)
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md)
 
 ## Proof depends on
 
 - [Translation, modulation, and time-frequency shift operators](../../../harmonic-analysis/time-frequency-representations/time-frequency-shift-operators.md): these translations are unitary.
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): on Schwartz functions substitute $y=x-h$ in the Fourier integral to obtain the factor $e^{-ik\cdot h}$. Density and boundedness extend that identity to $L^2$; unitarity of the transform gives conjugacy.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation by $h$ preserves Lebesgue measure and has Jacobian determinant one.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translation by $h$ preserves Lebesgue measure and has Jacobian determinant one.
 - [Spectrum of a multiplication operator on L²](../multiplication-operators-on-l/spectrum-lp-mul-clm.md): the phase takes every circle value and the inverse image of each neighborhood of such a value contains an open ball.
 - [Eigenvalues of a multiplication operator on $L^2$](../multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff.md): for fixed phase its fiber is a countable union of affine hyperplanes perpendicular to the nonzero vector $h$. Each is Lebesgue null, so there is no eigenvalue.
 - [Normal operator with trivial kernel has dense range](../../spectral-theory/approximate-point-spectrum/dense-range-of-is-star-normal-of-ker-eq.md): shifting the normal multiplication operator by a scalar preserves normality and its injective shifts have dense range.

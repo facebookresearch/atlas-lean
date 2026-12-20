@@ -12,9 +12,9 @@ Its eigenvalues satisfy $\lambda^2+f'(a)=0$. If $f'(a)<0$, the eigenvalues are r
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md): the eigenvalues of the real Jacobian are taken over $\mathbb C$.
-- [Is Saddle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-saddle.md)
-- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md): stability concerns forward trajectory segments starting close to the equilibrium.
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the center assertion is local in the phase plane.
+- [Is Saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md): stability concerns forward trajectory segments starting close to the equilibrium.
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): the center assertion is local in the phase plane.
 
 ## Proof depends on
 

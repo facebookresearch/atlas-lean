@@ -17,11 +17,11 @@ when the integrand is not integrable.
 
 Statement prerequisites:
 
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 Proof prerequisites:
 
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Sources
 
