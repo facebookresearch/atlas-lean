@@ -11,5 +11,6 @@ Binary and finite product measures, products of measures with densities, the Fub
 - [Integral of a product of coordinate functions over Euclidean space](integral-prod-coord.md)
 - [Plane integrals as quadrant integrals of the four reflections](integral-prod-eq-set-integral-ioi-set-in.md)
 - [Swapping an interval integral with the integral against a finite measure](integral-interval-integral-swap-of-conti.md)
+- [Almost everywhere equality on a product passes to almost every section](almost-everywhere-equality-on-sections.md)
 - [Second projection of a product measure](second-projection-of-a-product-measure.md)
 - [Multiplicative shear preserves a product measure](multiplicative-shear-preserves-product-measure.md)
