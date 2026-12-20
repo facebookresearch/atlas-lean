@@ -1,6 +1,6 @@
 # Divisibility of the number of common polynomial zeros
 
-Let $K$ be a finite field of characteristic $p$ and $I$ a finite variable set, both with decidable equality. Let $J$ be an index set, let $X_i$ be an indeterminate for each $i\in I$, and let $(f_j)_{j\in J}$ be a family of polynomials over $K$ in these indeterminates. Choose a finite subset $S\subseteq J$. If $\sum_{j\in S}\deg_{\mathrm{tot}} f_j<|I|$, then $p$ divides the number of assignments $x:I\to K$ for which $f_j(x)=0$ for every $j\in S$. Total degree is taken to be zero for the zero polynomial; $S$ need not be nonempty.
+Let $K$ be a finite field of characteristic $p$ and $I$ a finite variable set, both with decidable equality. Let $J$ be an index set, let $X_i$ be an indeterminate for each $i\in I$, and let $(f_j)_{j\in J}$ be a family of polynomials over $K$ in these indeterminates. Choose a finite subset $S\subseteq J$. If $\sum_{j\in S}\deg_{\mathrm{tot}} f_j<|I|$, then $p$ divides the number of assignments $x:I\to K$ for which $f_j(x)=0$ for every $j\in S$. Total degree is taken to be zero for the zero polynomial; $S$ need not be nonempty. This is the Chevalley–Warning theorem.
 
 ## Idea
 

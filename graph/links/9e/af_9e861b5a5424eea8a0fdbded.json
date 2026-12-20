@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/chinese-wall-policy/chinese-wall-access-stays-in-one-dataset-per-class.md"}], "id": "af_9e861b5a5424eea8a0fdbded", "object": [{"location": {"declaration": "Cslib.Security.AccessControl.ChineseWall.coi_ne_or_company_eq_of_canReach_of_granted"}}]}

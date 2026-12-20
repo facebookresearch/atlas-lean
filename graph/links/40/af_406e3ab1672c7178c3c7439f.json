@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy-fiber-exactness/homotopy-fiber-to-total-lifts-homotopy.md"}], "id": "af_406e3ab1672c7178c3c7439f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.homotopyFiberToTotal_lifts_homotopy"}}]}

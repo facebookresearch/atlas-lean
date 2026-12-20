@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/weierstrass-preparation-theorem/taylor-coeff-comp-tail-proj.md"}], "id": "af_8211d7648e302d4f51b00680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.taylorCoeff_comp_tailProj"}}]}

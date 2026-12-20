@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/cubic-graph-orders/antipodal-cycle-cubic.md"}], "id": "af_fd0c621fe6ee3a94eb73537f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.antipodalCycle_cubic"}}]}

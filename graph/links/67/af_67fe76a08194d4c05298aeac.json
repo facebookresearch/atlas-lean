@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/max-fitness-law-and-stringency.md"}], "id": "af_67fe76a08194d4c05298aeac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionStringency.maxFitness_law_and_stringency"}}]}

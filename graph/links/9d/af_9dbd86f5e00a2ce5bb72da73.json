@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/cumomer-labeling-networks/unimolecular-edges.md"}], "id": "af_9dbd86f5e00a2ce5bb72da73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CumomerCascadeEdgeCountsWanted.unimolecularEdges"}}]}

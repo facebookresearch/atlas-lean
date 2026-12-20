@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/mean-payoff-function.md"}], "id": "af_b3c4316d80c2da7957ba8de2", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.meanPayoff"}}]}

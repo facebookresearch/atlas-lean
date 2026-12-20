@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/update-entry-of-eligible.md"}], "id": "af_6051ba594d1938a4ba5180b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ParityGame.WinRecord.update_entry_of_eligible"}}]}

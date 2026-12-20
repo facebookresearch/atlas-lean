@@ -42,4 +42,4 @@ Stochastic gradient descent on convex, $\beta$-smooth, $L$-Lipschitz losses with
 ## Related topics
 
 - [Rademacher complexity](../rademacher-complexity/README.md): the uniform-convergence route to generalization, which bounds the deviation of every predictor of a class at once, where stability bounds only that of the predictor the algorithm returns.
-- [Gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/README.md): the expansiveness of the gradient step (co-coercivity, non-expansiveness for steps up to $2/\beta$, the $\alpha L$ bound) used by the stability of SGD, and the convergence rates of SGD, which improve with the total step length while the stability bound degrades.
+- [Gradient descent](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/README.md): the expansiveness of the gradient step (co-coercivity, non-expansiveness for steps up to $2/\beta$, the $\alpha L$ bound) used by the stability of SGD, and the convergence rates of SGD, which improve with the total step length while the stability bound degrades.

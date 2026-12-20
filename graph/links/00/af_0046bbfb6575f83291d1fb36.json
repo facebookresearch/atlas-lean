@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/normalized-frobenius-monad.md"}], "id": "af_0046bbfb6575f83291d1fb36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.normalizedFrobeniusMonad"}}]}

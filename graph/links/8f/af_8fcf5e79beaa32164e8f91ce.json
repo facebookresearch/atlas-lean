@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/selection-bias/diff-in-group-means-observed-eq-att-add.md"}], "id": "af_8fcf5e79beaa32164e8f91ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.diffInGroupMeans_observed_eq_att_add_selectionBias"}}]}

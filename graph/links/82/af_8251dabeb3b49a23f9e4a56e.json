@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/stopped-path-shift-eq-shift-path-on-eq.md"}], "id": "af_8251dabeb3b49a23f9e4a56e", "object": [{"location": {"declaration": "MathlibExt.Probability.StrongMarkovChain.stoppedPathShift_eq_shiftPath_on_eq"}}]}

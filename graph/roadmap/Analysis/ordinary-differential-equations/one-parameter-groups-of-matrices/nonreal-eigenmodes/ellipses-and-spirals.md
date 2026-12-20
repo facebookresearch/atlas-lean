@@ -14,7 +14,7 @@ Here “winds around the origin” means that the direction $x(t)/\|x(t)\|$ make
 - [Matrix Operator](../../linear-systems-and-fundamental-matrices/matrix-operator.md)
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): eigenvalues here are for the complexified action.
 - [Types of a planar linearization](../../linear-systems-and-fundamental-matrices/linear-type.md): center, stable focus and unstable focus are the corresponding spectral types.
-- [Is Periodic Orbit](../../lyapunov-s-direct-method/is-periodic-orbit.md): in the center case the nonconstant solution traces a closed orbit.
+- [Is Periodic Orbit](../../stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): in the center case the nonconstant solution traces a closed orbit.
 - [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): its invertible linear images are the centered ellipses used here.
 
 ## Proof depends on

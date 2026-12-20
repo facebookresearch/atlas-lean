@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/topological-models-of-protein-knot-folding/generator-normal-form.md"}], "id": "af_442fa0da4aed16bb5d59a58a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.LoopFlippingSymmetries.generator_normal_form"}}]}

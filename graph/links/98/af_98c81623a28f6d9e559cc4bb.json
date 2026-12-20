@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parvaresh-vardy-neighbor-expansion/expansion.md"}], "id": "af_98c81623a28f6d9e559cc4bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PVExpansion.expansion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/mem-of-card-le-of-lt-degree.md"}], "id": "af_8de02f29ba95c8f78c001906", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.mem_of_card_le_of_lt_degree"}}]}

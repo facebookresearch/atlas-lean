@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/sum-marginal-vector-order-prefix.md"}], "id": "af_cf2a34f2d60710c5aababb9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.sum_marginalVector_orderPrefix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/exit-age-distribution.md"}], "id": "af_d12f1886f7a5e8df60da9a7f", "object": [{"location": {"declaration": "MathlibExt.Chemistry.exitAgeDistribution_steadyFlow"}}]}

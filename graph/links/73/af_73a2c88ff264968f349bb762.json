@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/majority-dec.md"}], "id": "af_73a2c88ff264968f349bb762", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Complexity.BPPAmplification.majority"]}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.majorityDec"}}]}

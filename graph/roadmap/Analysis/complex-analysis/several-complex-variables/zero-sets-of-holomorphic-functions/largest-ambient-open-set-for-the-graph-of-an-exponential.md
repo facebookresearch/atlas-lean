@@ -8,15 +8,15 @@ Then $X$ is a complex analytic subvariety of $U$, but the same set $X$ is not an
 
 ## Depends on
 
-- [Is Analytic Set](../../../../AlgebraicGeometry/not-yet-classified/analytic-cycle-pairings/is-analytic-set.md)
+- [Is Analytic Set](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/is-analytic-set.md)
 - [Analytic On Nhd iff differentiable On of finite Dimensional](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): holomorphic means complex differentiable on the ambient open set.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): on $U$ the function $(z,w)\mapsto w-\exp(1/z)$ is holomorphic and its zero set is exactly $X$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): on $U$ the function $(z,w)\mapsto w-\exp(1/z)$ is holomorphic and its zero set is exactly $X$.
 
 ## Proof depends on
 
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md): analytic zero sets are relatively closed.
 - [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md): holomorphic functions are continuous, so a common zero set is relatively closed wherever its defining equations hold. A subvariety is therefore relatively closed in its ambient open set.
-- [Casorati–Weierstrass theorem](../../cauchy-theory/casorati-weierstrass.md): gives density of the exponential image near its essential singularity.
+- [Casorati–Weierstrass theorem](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/casorati-weierstrass.md): gives density of the exponential image near its essential singularity.
 
 ## Sources
 
