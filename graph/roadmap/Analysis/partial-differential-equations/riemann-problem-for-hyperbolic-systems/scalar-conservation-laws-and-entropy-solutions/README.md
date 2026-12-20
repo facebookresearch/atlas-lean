@@ -6,6 +6,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Space-time test domain](spacetime-test-domain.md)
 - [Shock pairs from Burgers value histograms](shock-pairs-from-burgers-value-histograms.md)
 - [Classical `C¹` solution of a scalar conservation law](is-classical-c1-solution.md)
+- [Amplitude thresholds for smooth damped Burgers flow](smooth-amplitude-thresholds-for-damped-burgers-flow.md)
 - [Classical solutions are integral weak solutions](classical-c1-solution-is-integral-weak-s.md)
 - [Convex flux laws from entropy loss at two shock strengths](convex-flux-laws-from-entropy-loss-at-two-shock-strengths.md)
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
