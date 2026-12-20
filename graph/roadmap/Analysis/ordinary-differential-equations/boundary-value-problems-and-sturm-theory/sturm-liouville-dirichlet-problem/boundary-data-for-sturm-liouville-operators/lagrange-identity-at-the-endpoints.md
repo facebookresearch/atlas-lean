@@ -17,7 +17,7 @@ $$
 
 ## Proof depends on
 
-- [Lagrange identity on an interior subinterval](lagrange-identity-on-interior-subintervals.md)
+- [Lagrange identity on an interior subinterval](interior-lagrange-identity-in-quasi-derivatives.md)
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): exponents $2,2$ give integrability of the absolute values of both products for $r\,dx$.
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass to each endpoint with the other end of the integral fixed.
 
