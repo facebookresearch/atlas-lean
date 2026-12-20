@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/seq-law.md"}], "id": "af_7cfafd80b4b85a8ed9d456d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.ShortRepeatSteadyState.seqLaw"}}]}

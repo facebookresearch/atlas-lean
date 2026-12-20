@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/balanced-tropical-cycles/subdivision.md"}], "id": "af_02d6440b7ed7acee1b6a31e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BalancedTropicalCycles.Subdivision"}}]}

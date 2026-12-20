@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/is-minimal-of-valuation-eq-one.md"}], "id": "af_64ece4b132f5921fab1e90b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.isMinimal_of_valuation_Δ_eq_one"}}]}

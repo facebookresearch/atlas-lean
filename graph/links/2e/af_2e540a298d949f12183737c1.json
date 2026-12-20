@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/equal-share-exchange/equilibrium-iff.md"}], "id": "af_2e540a298d949f12183737c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Exchange.EqualShare.equilibrium_iff"}}]}

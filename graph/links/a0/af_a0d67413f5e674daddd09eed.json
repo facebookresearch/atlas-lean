@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/bradley-terry-eq-sigmoid.md"}], "id": "af_a0d67413f5e674daddd09eed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.bradleyTerry_eq_sigmoid"}}]}

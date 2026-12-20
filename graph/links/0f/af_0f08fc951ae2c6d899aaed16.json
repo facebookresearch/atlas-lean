@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/is-naf.md"}], "id": "af_0f08fc951ae2c6d899aaed16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.NonAdjacentForm.IsNAF"}}]}

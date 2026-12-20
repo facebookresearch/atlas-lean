@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/aalen-johansen-estimator-and-multi-state-models/part-02/coord.md"}], "id": "af_6f80cc87b2f3b682f5905529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AalenJohansenCLT.Coord"}}]}

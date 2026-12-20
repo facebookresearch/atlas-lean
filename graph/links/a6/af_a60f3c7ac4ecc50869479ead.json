@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/tm2-decidable-matrix-mortal-one.md"}], "id": "af_a60f3c7ac4ecc50869479ead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.tm2Decidable_matrixMortal_one"}}]}

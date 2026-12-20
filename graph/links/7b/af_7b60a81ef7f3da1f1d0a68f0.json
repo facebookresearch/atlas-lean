@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/encode-cells-aux.md"}], "id": "af_7b60a81ef7f3da1f1d0a68f0", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.encodeCellsAux"}}]}

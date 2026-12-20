@@ -16,7 +16,7 @@ The series is $2\pi$-periodic in $\theta$.
 
 ## Proof depends on
 
-- [Summable exp neg mul sq](../../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
+- [Summable exp neg mul sq](../../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
 
 ## Sources
 

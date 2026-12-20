@@ -18,7 +18,7 @@ The source's claims beyond the statement above. The proof reduces from Schaerf's
 - [Materializability and the ABox disjunction property](materializability-and-the-abox-disjunction-property.md)
 - [The ABox disjunction property](abox-disjunction-property.md)
 - [Polynomial many-one reductions also reduce complements](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/compl.md)
-- [Transitivity of polynomial-time many-one reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/poly-many-one-red-trans.md)
+- [Transitivity of polynomial-time many-one reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/poly-many-one-red-trans.md)
 
 ## Expansion
 

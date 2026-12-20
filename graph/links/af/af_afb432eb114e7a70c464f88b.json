@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/opinion-driven-risk-perception-in-sis-epidemics/opinion-nullcline.md"}], "id": "af_afb432eb114e7a70c464f88b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.OpinionDrivenSIS.Params.opinionNullcline"}}]}

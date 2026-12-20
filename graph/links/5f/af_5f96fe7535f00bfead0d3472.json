@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-colimit-detection/prism-hom-ext.md"}], "id": "af_5f96fe7535f00bfead0d3472", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedColimit.prism_hom_ext"}}]}

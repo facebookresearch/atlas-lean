@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/euler-gamma-function/exists-norm-inv-gamma-le-exp-mul-abs-im.md"}], "id": "af_80575c6782df46ad08e85e14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exists_norm_inv_Gamma_le_exp_mul_abs_im"}}]}
