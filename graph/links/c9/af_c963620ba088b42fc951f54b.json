@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-subcomplex-cells/ambient-cells-fun.md"}], "id": "af_c963620ba088b42fc951f54b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.ambientCellsFun"}}]}

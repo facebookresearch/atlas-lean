@@ -139,8 +139,6 @@ theorem eq_of_append_cons_eq {α : Type*} {P : α → Prop} {A B : List α} {y :
       obtain ⟨rfl, rfl, rfl⟩ := ih (fun s hs ↦ hA s (List.mem_cons_of_mem _ hs)) hx h'
       exact ⟨rfl, rfl, rfl⟩
 
-theorem not_isCtl_tape (a : Γ) : ¬IsCtl (tape a : TMSym Γ Λ) := id
-
 theorem notCtl_lend_map (L : List Γ) : ∀ s ∈ (lend :: L.map tape : List (TMSym Γ Λ)), ¬IsCtl s := by
   intro s hs
   simp only [List.mem_cons, List.mem_map] at hs
@@ -822,9 +820,6 @@ the rewriting system simulating a single-tape machine is the number of letters o
 states or the halting symbol $H$. -/
 def ctlCount (w : List (TMSym Γ Λ)) : ℕ := w.countP isCtlB
 
-theorem ctlCount_append (u v : List (TMSym Γ Λ)) :
-    ctlCount (u ++ v) = ctlCount u + ctlCount v := List.countP_append ..
-
 theorem notCtl_of_ctlCount_eq_zero {w : List (TMSym Γ Λ)} (h : ctlCount w = 0) :
     ∀ y ∈ w, ¬IsCtl y := fun y hy hc ↦
   (List.countP_eq_zero.mp h) y hy (isCtlB_iff.mpr hc)
@@ -866,7 +861,8 @@ theorem ctlCount_eq_of_step {w w' : List (TMSym Γ Λ)} (h : Step (rules M) w w'
       ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
       ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
       ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩ <;> rfl
-  simp only [ctlCount_append, hlr]
+  simp only [ctlCount, List.countP_append] at hlr ⊢
+  rw [hlr]
 
 /-- **Local confluence on words with one control symbol.** Let $M$ be a single-tape machine with
 finite tape alphabet and finite set of states, and let $w$ be a word over the symbols of its

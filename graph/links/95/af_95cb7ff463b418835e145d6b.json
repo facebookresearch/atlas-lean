@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/symmetric-arc-diagrams-of-rna-structures/motzkin-diagram-count.md"}], "id": "af_95cb7ff463b418835e145d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NoncrossingPartition.motzkinDiagramCount"}}]}

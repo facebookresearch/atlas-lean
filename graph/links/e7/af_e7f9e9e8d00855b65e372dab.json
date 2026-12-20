@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/inverse-eigenvalue-problems-and-interlacing/exists-unique-jacobi-of-strict-interlaci.md"}], "id": "af_e7f9e9e8d00855b65e372dab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.existsUnique_jacobi_of_strict_interlacing"}}]}

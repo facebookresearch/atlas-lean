@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/stable-matrix-algebra-and-finite-stage-products/mul-of-finite.md"}], "id": "af_d67919dccd1d8a5c0fb0f3e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Stable.mul_ofFinite"}}]}

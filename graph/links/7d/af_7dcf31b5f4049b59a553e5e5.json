@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/controlled-phase-mem-unitary-group.md"}], "id": "af_7dcf31b5f4049b59a553e5e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.controlledPhase_mem_unitaryGroup"}}]}

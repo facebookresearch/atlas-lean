@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/not-implies-fd-ba.md"}], "id": "af_df5765f01d5acc7e380acf8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FiniteImplication.not_implies_fdBA"}}]}

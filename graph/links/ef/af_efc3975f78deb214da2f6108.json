@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/weighted-projective-charts/chart.md"}], "id": "af_efc3975f78deb214da2f6108", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WeightedProjectiveCharts.chart"}}]}

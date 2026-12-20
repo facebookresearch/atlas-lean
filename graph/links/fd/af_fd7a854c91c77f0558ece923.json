@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/marked-simplicial-sets/to-max.md"}], "id": "af_fd7a854c91c77f0558ece923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.toMax"}}]}

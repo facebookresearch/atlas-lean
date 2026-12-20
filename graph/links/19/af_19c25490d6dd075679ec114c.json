@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/polygonal-drawing/edge-carrier.md"}], "id": "af_19c25490d6dd075679ec114c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PolygonalDrawing.Drawing.edgeCarrier"}}]}

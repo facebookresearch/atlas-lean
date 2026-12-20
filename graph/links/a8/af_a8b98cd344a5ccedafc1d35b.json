@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/zumkeller-numbers/is-super-mzumkeller-two-pow-mul-two-prim.md"}], "id": "af_a8b98cd344a5ccedafc1d35b", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SuperMZumkellerWanted.isSuperMZumkeller_two_pow_mul_two_primes"}}]}

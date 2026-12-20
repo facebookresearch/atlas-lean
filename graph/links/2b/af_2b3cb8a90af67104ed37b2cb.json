@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/the-actual-tensor-monad-on-right-modules/tensor-functor.md"}], "id": "af_2b3cb8a90af67104ed37b2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.tensorFunctor"}}]}

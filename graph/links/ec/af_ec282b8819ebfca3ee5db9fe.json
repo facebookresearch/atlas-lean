@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/norm-smul-gradient-le.md"}], "id": "af_ec282b8819ebfca3ee5db9fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Cocoercivity.norm_smul_gradient_le"}}]}

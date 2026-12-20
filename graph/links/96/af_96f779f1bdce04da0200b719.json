@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/summable-coord-star-mul-coord.md"}], "id": "af_96f779f1bdce04da0200b719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.summable_coord_star_mul_coord"}}]}

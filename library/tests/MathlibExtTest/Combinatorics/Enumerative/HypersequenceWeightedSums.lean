@@ -108,3 +108,30 @@ example : (∑ k ∈ range 4, (k : ℂ) ^ 1 * lucasNumber k) = 19 := by
 example (ℓ : ℕ) : (∑ k ∈ range 1, (k : ℂ) ^ ℓ * lucasNumber k) = 2 * 0 ^ ℓ := by
   rw [sum_pow_mul_lucas_eq ℓ 0]
   simp [lucasNumber]
+
+-- At generation one the first formula is the prefix sum of the Fibonacci numbers plus F₂ = 1.
+example (n : ℕ) : Nat.fib (n + 2) = (∑ k ∈ range (n + 1), Nat.fib k) + 1 := by
+  simpa using (fib_add_two_mul_eq_sum_choose (r := 1) le_rfl n).1
+
+-- At n = 0 the correction keeps its first term, whose upper index 0 + 0 - 1 truncates to 0,
+-- so that its binomial coefficient is 1; the other correction terms vanish.
+example : Nat.fib (0 + 2 * 3) = 8 := by
+  rw [(fib_add_two_mul_eq_sum_choose (r := 3) (by decide) 0).1]
+  decide
+
+-- For n = 2 and r = 3 both forms have several nonzero terms: 4 from the first sum and
+-- 8 + 6 + 3 from the correction.
+example : Nat.fib (2 + 2 * 3) = 21 := by
+  rw [(fib_add_two_mul_eq_sum_choose (r := 3) (by decide) 2).1]
+  decide
+
+example : Nat.fib (2 + 2 * 3) = 21 := by
+  rw [(fib_add_two_mul_eq_sum_choose (r := 3) (by decide) 2).2]
+  decide
+
+-- The first formula needs r ≥ 1: at r = 0 and n = 2 its right-hand side is F₀ + F₁ + F₂ = 2,
+-- while F₂ = 1.
+example : Nat.fib (2 + 2 * 0) ≠
+    ∑ k ∈ range (2 + 1), (2 + 0 - 1 - k).choose (0 - 1) * Nat.fib k +
+      ∑ k ∈ range 0, (2 + k - 1).choose k * Nat.fib (2 * (0 - k)) := by
+  decide

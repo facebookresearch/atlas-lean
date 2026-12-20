@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/contracted-inversion.md"}], "id": "af_b158e2de98af05d4f5038144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.contracted_inversion"}}]}

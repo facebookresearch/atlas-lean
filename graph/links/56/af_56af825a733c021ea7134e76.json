@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/prime-iff-prod-pow-add-one-mod-eq-one.md"}], "id": "af_56af825a733c021ea7134e76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.prime_iff_prod_pow_add_one_modEq_one"}}]}

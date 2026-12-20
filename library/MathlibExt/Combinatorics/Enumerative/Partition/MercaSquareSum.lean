@@ -92,7 +92,7 @@ private lemma rescale_opcTheta : rescale (-1) opcTheta = signedSquare := by
 
 private lemma signedSquare_mul_euler_two :
     signedSquare * qEulerProduct 2 = qEulerProduct 1 ^ 2 := by
-  rw [← rescale_opcTheta, eulerSeries_eq_expand 2 two_ne_zero, qEulerProduct_one]
+  rw [← rescale_opcTheta, qEulerProduct_eq_expand 2 two_ne_zero, qEulerProduct_one]
   exact phiFiveCoreAnalog_five_pow_mul.theta_euler_product opcTheta opc_theta_coeff_eq_card
 
 private noncomputable def signedPartitions : ℤ⟦X⟧ :=
@@ -130,9 +130,9 @@ private lemma signedPartitionFactor_mul (i : ℕ) :
 private lemma signedPartitions_mul_euler_two :
     signedPartitions * qEulerProduct 2 = qEulerProduct 1 := by
   have h := (Nat.Partition.hasProd_genFun (fun _ c => (-1 : ℤ) ^ c)).mul
-    (hasProd_eulerSeries 2 two_ne_zero)
+    (hasProd_qEulerProduct 2 two_ne_zero)
   exact (h.congr_fun fun i => (signedPartitionFactor_mul i).symm).unique
-    ((hasProd_eulerSeries 1 one_ne_zero).congr_fun fun i => by rw [one_mul])
+    ((hasProd_qEulerProduct 1 one_ne_zero).congr_fun fun i => by rw [one_mul])
 
 private lemma signedSquare_mul_partitions : signedSquare * partitions = signedPartitions := by
   have hne : qEulerProduct 2 ≠ 0 := by

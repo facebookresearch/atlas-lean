@@ -27,6 +27,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Probability.Diffusion.FokkerPlanckFreeEnergy
 
 /-!
 # Parallel shear flow: reduction to the heat equation and the wall-work energy balance
@@ -104,6 +105,8 @@ Existence for other data, uniqueness, stability and boundary-layer limits are no
 - `ConductionPorts.heatEnergy_hasDerivAt` (`PhyslibExt.HeatTransfer.ConductionPorts`) and
   Physlib's `FluidDynamics.navier_stokes_iff_convective_navier_stokes`.
 -/
+
+open MathlibExt.Probability.FokkerPlanck (integral_hasDerivAt)
 
 @[expose] public section
 
@@ -243,25 +246,6 @@ private lemma timeDeriv_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff �
   · simp [shearVelocity]
   · simp [shearVelocity]
 
-/-- Differentiation under the integral sign for a jointly continuous time derivative. -/
-private lemma integral_hasDerivAt' (F F' : ℝ → ℝ → ℝ) (a b t : ℝ)
-    (hF : Continuous (Function.uncurry F)) (hF' : Continuous (Function.uncurry F'))
-    (hderiv : ∀ s x, HasDerivAt (fun r => F r x) (F' s x) s) :
-    HasDerivAt (fun s => ∫ x in a..b, F s x) (∫ x in a..b, F' t x) t := by
-  have hcompact : IsCompact (Set.Icc (t - 1) (t + 1) ×ˢ Set.uIcc a b) :=
-    isCompact_Icc.prod isCompact_uIcc
-  obtain ⟨C, hC⟩ := hcompact.exists_bound_of_continuousOn hF'.continuousOn
-  have hc (s : ℝ) : Continuous (F s) := hF.comp (continuous_const.prodMk continuous_id)
-  have hc' (s : ℝ) : Continuous (F' s) :=
-    hF'.comp (continuous_const.prodMk continuous_id)
-  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (Icc_mem_nhds (by linarith : t - 1 < t) (by linarith : t < t + 1))
-    (Filter.Eventually.of_forall fun s => (hc s).aestronglyMeasurable)
-    ((hc t).intervalIntegrable a b) (hc' t).aestronglyMeasurable
-    (MeasureTheory.ae_of_all _ fun x hx s hs => hC (s, x) ⟨hs, Set.uIoc_subset_uIcc hx⟩)
-    (intervalIntegrable_const : IntervalIntegrable (fun _ : ℝ => C)
-      MeasureTheory.volume a b)
-    (MeasureTheory.ae_of_all _ fun x _ s _ => hderiv s x)).2
 /-! ## B. Reduction to the heat equation -/
 
 /-- For jointly `C²` profiles the Newtonian stress of the shear flow has normal entries `-p(t)`
@@ -390,7 +374,7 @@ lemma shearFlow_kineticEnergy_hasDerivAt {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 ≤
         U τ y * fderiv ℝ (Function.uncurry U) (τ, y) (1, 0)) := by
       simp only [Function.uncurry_def] at hc ⊢
       exact hc.mul hutc
-    have h := integral_hasDerivAt' (fun τ y => U τ y ^ 2 / 2)
+    have h := integral_hasDerivAt (fun τ y => U τ y ^ 2 / 2)
       (fun τ y => U τ y * fderiv ℝ (Function.uncurry U) (τ, y) (1, 0)) 0 L t hcF hcF'
       (fun s y => ((hut0 s y).pow 2).div_const 2 |>.congr_deriv (by push_cast; ring))
     convert h using 2

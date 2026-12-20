@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/divisibility-of-binomial-coefficients-by-their-f/exists-exception.md"}], "id": "af_90694eabb590e5b5b339bc2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1063Wanted.existsException"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-row-data-of-v-crossing.md"}], "id": "af_8350041c8b0e80671893f07b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_rowData_of_vCrossing"}}]}

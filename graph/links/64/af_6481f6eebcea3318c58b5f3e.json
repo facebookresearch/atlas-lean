@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/unit-coordinate-map-left-inv.md"}], "id": "af_6481f6eebcea3318c58b5f3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.unitCoordinateMap_left_inv"}}]}

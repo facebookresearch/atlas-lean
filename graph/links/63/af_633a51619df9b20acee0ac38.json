@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/is-naf-three-mul-sub-digits.md"}], "id": "af_633a51619df9b20acee0ac38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.NonAdjacentForm.isNAF_threeMulSubDigits"}}]}

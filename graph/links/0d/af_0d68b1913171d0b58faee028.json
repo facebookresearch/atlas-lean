@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/subgaussian-square-exponential-moment.md"}], "id": "af_0d68b1913171d0b58faee028", "object": [{"location": {"declaration": "ProbabilityTheory.HasSubgaussianMGF.integral_exp_sq_le"}}]}

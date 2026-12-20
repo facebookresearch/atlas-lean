@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-insert.md"}], "id": "af_2e78c84709fa21e48aab8a5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_insert"}}]}

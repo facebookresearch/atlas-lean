@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/union-sentence-mem-zermelo-theory.md"}], "id": "af_f5e6f041d5872a978a830ac4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.unionSentence_mem_zermeloTheory"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/has-deriv-at-fraction-law-cdf.md"}], "id": "af_9afae82fb94c90cf7ae5ce4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PassengerMutationFraction.hasDerivAt_fractionLaw_cdf"}}]}

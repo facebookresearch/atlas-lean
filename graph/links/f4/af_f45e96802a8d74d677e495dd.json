@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/executable-ltl-validity-and-satisfiability/is-run-all-valuations.md"}], "id": "af_f45e96802a8d74d677e495dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.isRun_allValuations"}}]}

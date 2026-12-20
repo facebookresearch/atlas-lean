@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/deadweight-loss-of-a-tax/linear-interior-regime.md"}], "id": "af_377492ea853956c53aeded50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DeadweightLoss.linear_interior_regime"}}]}
