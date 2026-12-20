@@ -17,7 +17,6 @@ The square $[a, g, b]$ is bounded by the four-cycle $g, gb, agb, ag, g$ of alter
 ## Depends on
 
 - [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
-- [Spectral expander](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Sources
 
