@@ -6,6 +6,7 @@
 - [Euler–Lagrange equation](euler-lagrange-equation.md)
 - [Orthogonality multipliers vanish for Dirichlet eigenmodes](orthogonality-multipliers-vanish-for-dirichlet-modes.md)
 - [A harmonic multiplier for the divergence constraint in Dirichlet energy](harmonic-multiplier-for-divergence-free-dirichlet-energy.md)
+- [Natural conditions for two fourth-order actions with tied endpoint traces](natural-conditions-for-two-actions-with-tied-endpoint-traces.md)
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
 - [Free endpoints and null Lagrangians](free-endpoints-and-null-lagrangians/README.md)
