@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.TorusFixedScheme
 public import MathlibExt.AlgebraicGeometry.VirtualLocalizationModels
 public import MathlibExt.AlgebraicGeometry.EquivariantCotangentDiagramModels
 
@@ -68,10 +69,6 @@ theorem_wanted actual_two_term_pullback_acyclic (X Y : Scheme.{0}) (f : Y ⟶ X)
 def_wanted actual_obstruction_source_action (X : Over base) [ModObj Gm X]
     (E : EquivariantObstructionTerms X) (C : CotangentActionData X E.obstruction.cotangent) :
     SourceActionData E C
-
-/-- The all-scheme fixed functor retains nonreduced coefficient tests. -/
-def_wanted actual_fixed_scheme (X : SchemeData) [ModObj Gm X.scheme] :
-    FixedSchemeModel Gm X.scheme
 
 /-- Connected components retain their actual closed embeddings and cover of the fixed scheme. -/
 def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
