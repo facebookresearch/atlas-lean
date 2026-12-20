@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/finite-point-norm-lines/closed-image.md"}], "id": "af_2b3ac56c9ff13254354a927e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FinitePointNormLines.ClosedImage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/is-saturated.md"}], "id": "af_8e6429f4725e0cdf878df755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks.IsSaturated"}}]}

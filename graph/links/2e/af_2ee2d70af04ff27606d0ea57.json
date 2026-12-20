@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/to-cycle-integral-add.md"}], "id": "af_2ee2d70af04ff27606d0ea57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_integral_add"}}]}

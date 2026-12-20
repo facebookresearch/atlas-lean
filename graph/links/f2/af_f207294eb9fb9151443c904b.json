@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/step-consistent.md"}], "id": "af_f207294eb9fb9151443c904b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.DomainMachine.StepConsistent"}}]}

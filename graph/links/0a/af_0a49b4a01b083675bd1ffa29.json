@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/rv-zero-transmission.md"}], "id": "af_0a49b4a01b083675bd1ffa29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SISVaccination.Rv_zero_transmission"}}]}

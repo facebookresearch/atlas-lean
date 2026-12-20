@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-standardization/binary-event.md"}], "id": "af_0d782860f214262e7f14f058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.binaryEvent"}}]}

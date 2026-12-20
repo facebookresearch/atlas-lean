@@ -26,7 +26,9 @@ The axioms, for all $f \in F_t$ and histories $h = [t, \omega, \mathbf a]$ consi
 - Axiom 11, Weak commitment: if for all $a \in f(h)$, all $\omega' \in \mathcal F_{t+|\mathbf a|}(\omega)$ and all $a_{+1}, b_{+1} \in a(\omega')$, $\{a_{+1}\} \sim_{t+|\mathbf a|+1,\omega'} \{b_{+1}\}$, then $f \sim_{t,\omega} g_h f$, where $g$ is the next-period commitment version of $f(h)$.
 - Axiom 12, Strategic rationality: for $f, g \in F_t(\omega)$ with $f \subset g$, if $\{b\} \succsim_{t,\omega} \{w\}$ for all $b \in f$ and $w \in g$, then $f \sim_{t,\omega} g$.
 
-**Theorem.** Let $(\succsim_{t,\omega})$ be a CPS such that every $\succsim_{t,\omega}$ is a weak order on $F^p_t(\omega)$. The following are equivalent: (i) every $\succsim_{t,\omega}$ is a weak order on all of $F_t(\omega)$, and Axioms 10–12 hold; (ii) for every node $(t, \omega)$, every tree $f \in F_t(\omega)$ and every $a \in \mathrm{CP}_f([t, \omega, \emptyset])$, $f \sim_{t,\omega} \{a\}$.
+**Theorem.** Let $(\succsim_{t,\omega})$ be a CPS such that every $\succsim_{t,\omega}$ is a weak order on $F^p_t(\omega)$. The following are equivalent: (i) every $\succsim_{t,\omega}$ is a weak order on all of $F_t(\omega)$, and Axioms 10–12 hold; (ii) every $\succsim_{t,\omega}$ is transitive on $F_t(\omega)$, and for every node $(t, \omega)$, every tree $f \in F_t(\omega)$ and every $a \in \mathrm{CP}_f([t, \omega, \emptyset])$, $f \sim_{t,\omega} \{a\}$.
+
+Siniscalchi's Theorem 2 states this equivalence without the transitivity clause in (ii); as stated, (ii) does not imply (i), since its proof infers completeness and transitivity on all trees from (ii) and the order on plans, which needs transitivity between trees and plans.
 
 ## Depends on
 
@@ -38,4 +40,4 @@ None: the proof uses only the definitions on this page.
 
 ## Sources
 
-- M. Siniscalchi, "Dynamic choice under ambiguity", *Theoretical Economics* 6 (2011), 379–421, <https://doi.org/10.3982/TE571>, Section 3.1 (Definitions 1–2, plans), Section 3.2 (composite trees), Section 3.3 (Definition 3), Section 4.3 (Definition 5, Axiom 10, Definition 6, Axioms 11–12, Theorem 2). 387–398. The page states the condition for $t < T$, the periods at which a CPS has relations.
+- M. Siniscalchi, "Dynamic choice under ambiguity", *Theoretical Economics* 6 (2011), 379–421, <https://doi.org/10.3982/TE571>, Section 3.1 (Definitions 1–2, plans), Section 3.2 (composite trees), Section 3.3 (Definition 3), Section 4.3 (Definition 5, Axiom 10, Definition 6, Axioms 11–12, Theorem 2 (p. 398)), pp. 387–398, and the proof of Theorem 2 (pp. 416–417). The page states the condition for $t < T$, the periods at which a CPS has relations.

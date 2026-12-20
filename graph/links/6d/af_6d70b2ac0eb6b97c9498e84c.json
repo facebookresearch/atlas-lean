@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-nondegeneracy/essential-space-eq-top-iff-dense.md"}], "id": "af_6d70b2ac0eb6b97c9498e84c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.essentialSpace_eq_top_iff_dense"}}]}

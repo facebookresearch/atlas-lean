@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/gs-matching-receiver-pessimal.md"}], "id": "af_f4e33a3d1a54c7bb38260485", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.gsMatching_receiver_pessimal"}}]}

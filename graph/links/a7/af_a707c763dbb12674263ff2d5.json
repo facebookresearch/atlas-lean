@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/block-index.md"}], "id": "af_a707c763dbb12674263ff2d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.CanningsKingman.blockIndex"}}]}

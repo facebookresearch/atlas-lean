@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/to-int.md"}], "id": "af_630ec0612e337a1af0e755d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MarkovBasis.toInt"}}]}

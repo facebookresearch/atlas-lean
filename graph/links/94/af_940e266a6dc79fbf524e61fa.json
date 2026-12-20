@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/hayman-admissibility/max-modulus.md"}], "id": "af_940e266a6dc79fbf524e61fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem2017Wanted.maxModulus"}}]}

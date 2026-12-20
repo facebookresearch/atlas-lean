@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/has-type.md"}], "id": "af_84ac8e3e64ea38dbd71dabd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCF.HasType"}}]}

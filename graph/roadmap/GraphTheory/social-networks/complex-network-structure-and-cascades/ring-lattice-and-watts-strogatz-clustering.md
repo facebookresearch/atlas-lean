@@ -48,7 +48,7 @@ The Newman–Watts formula follows identically from $d_v \approx 2k + \mathrm{Po
 
 ## Remarks
 
-Barrat and Weigt write: "The mean number of links between the neighbours of a vertex is then clearly $N_0(1 - p)^3 + O(1/N)$." They then define $\tilde{C}(p)$ "as the ratio of the mean number of links between the neighbours of a vertex and the mean number of possible links between the neighbours of a vertex", and obtain their equation (8), $\tilde{C}(p) = \frac{3(k - 1)}{2(2k - 1)}(1 - p)^3$. They report that its corrections are of order $1/N$ from simulations with $N = 50$ to $8000$. Their denominator is the mean of the number of possible links over the random degrees. The page divides by $k(2k - 1)$, the number of possible links at the mean degree $2k$.
+Barrat and Weigt note that a vertex's neighbours then share, on average, $N_0(1 - p)^3 + O(1/N)$ links. They then define $\tilde{C}(p)$ as the average count of links among a vertex's neighbours divided by the average count of links those neighbours could have, and obtain their equation (8), $\tilde{C}(p) = \frac{3(k - 1)}{2(2k - 1)}(1 - p)^3$. They report that its corrections are of order $1/N$ from simulations with $N = 50$ to $8000$. Their denominator is the mean of the number of possible links over the random degrees. The page divides by $k(2k - 1)$, the number of possible links at the mean degree $2k$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/closed-testing-principle/measure-closed-familywise-error-le.md"}], "id": "af_62cc27bac75b4b427717cc86", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.measure_closed_familywiseError_le"}}]}

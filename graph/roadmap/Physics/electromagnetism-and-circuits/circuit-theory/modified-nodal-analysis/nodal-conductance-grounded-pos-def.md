@@ -7,4 +7,4 @@ let `g` be any node, the ground. Then the [nodal conductance matrix](nodal-condu
 row and the column of `g` deleted is positive definite.
 
 This is the conductance case, with weights `1 / R_e`, of the
-[positive definiteness of a grounded weighted Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/grounded-weighted-laplacian-pos-def.md).
+[positive definiteness of a grounded weighted Laplacian](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/grounded-weighted-laplacian-pos-def.md).

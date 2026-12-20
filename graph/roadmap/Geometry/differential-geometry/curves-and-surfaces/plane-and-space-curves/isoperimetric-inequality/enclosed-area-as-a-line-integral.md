@@ -28,4 +28,4 @@ Sources:
 
 ## Proof depends on
 
-- [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/greens-theorem.md)
+- [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md)

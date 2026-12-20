@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/enhanced-perf-kmodels/perfect-kspace.md"}], "id": "af_4d6e2fd8cadc67b7d10ef7b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EnhancedPerfKModels.perfectKSpace"}}]}

@@ -1,0 +1,108 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.FLT.Basic
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import MathlibExt.NumberTheory.WieferichPrime
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelColoredFiniteMZVOneEqPowMulSumProd
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelReversal
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelTwoMulColoredFiniteMZVTwelve
+
+/-!
+# Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
+
+Statements from Shin-ichiro Seki, *Regular Primes, Non-Wieferich Primes, and Finite
+Multiple Zeta Values of Level N*, INTEGERS 24 (2024), Article A22 (arXiv:2310.06809).
+The statement `exists_bound_bernoulli_iff_finite_iInter` is proved in
+`MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter`.
+The statement `two_mul_coloredFiniteMZV_twelve` is proved in
+`MathlibExt.NumberTheory.FiniteMultipleZetaLevelTwoMulColoredFiniteMZVTwelve`.
+
+The paper works in `𝒜 = (∏_p ℤ/pℤ) / (⊕_p ℤ/pℤ)`. An identity "holds in `𝒜`" exactly
+when it holds modulo `p` for all but finitely many primes `p`; it is stated here as
+`∀ᶠ p in atTop, p.Prime → …` in `ZMod p`. A rational number `a/b` is reduced modulo `p`
+as `(a : ZMod p) * (b : ZMod p)⁻¹`. The Bernoulli–Seki numbers (`B₁ = +1/2`) are
+Mathlib's `bernoulli'`; only even indices `≥ 2` occur below.
+
+For an index `k = (k₁, …, k_r)` (here `k : Fin r → ℕ`) and colors
+`α ∈ (ℤ/Nℤ)^r`, `ζ^α_{p,N}(k) = ∑ 1/(m₁^{k₁} ⋯ m_r^{k_r})` over `0 < m₁ < ⋯ < m_r < p`
+with `mᵢ ≡ αᵢ (mod N)` (`coloredFiniteMZV`). The color map `[j]` sends the class of `p`
+to `(-j p, …, -j p)`, so `ζ^{[j]}_{𝒜,N}(k)` has `p`-component
+`ζ^{(-jp, …, -jp)}_{p,N}(k)`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Filter
+
+/-- **Colored finite multiple harmonic sum of the empty index.** For all natural numbers $p$
+and $N$, the colored finite multiple harmonic sum $\zeta^{\varnothing}_{p,N}(\varnothing)$ of the
+empty index, with the empty tuple of colors, equals $1$ in $\mathbb{Z}/p\mathbb{Z}$.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Section 2.2 (`ζ^∅_{p,N}(∅) = 1`). -/
+theorem coloredFiniteMZV_zero (p N : ℕ) (k : Fin 0 → ℕ) (α : Fin 0 → ZMod N) :
+    coloredFiniteMZV p N k α = 1 := by
+  classical
+  rw [coloredFiniteMZV, Finset.filter_true_of_mem fun m _ =>
+    ⟨fun a => Fin.elim0 a, fun i => Fin.elim0 i⟩]
+  simp
+
+/-- **Wieferich's criterion for the first case of Fermat's Last Theorem.** Let $p$ be a prime
+that is not a Wieferich prime, that is, $p^2 \nmid 2^{p-1} - 1$. Then there are no integers
+$x, y, z$ with $p \nmid xyz$ and $x^p + y^p = z^p$.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Theorem 2 (`integers-2024-A22-thm-2`). -/
+public theorem_wanted fermat_first_case_of_not_isWieferichPrime {p : ℕ} (hp : p.Prime)
+    (hW : ¬ p.IsWieferichPrime) (x y z : ℤ) (hxyz : ¬ (p : ℤ) ∣ x * y * z) :
+    x ^ p + y ^ p ≠ z ^ p
+
+/-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
+(i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not
+divide the class number of any $p$-th cyclotomic field over $\mathbb{Q}$. Then for every
+natural number $w \notin \{1, 2, 4\}$ there is an index $k = (k_1, \dots, k_r)$ of positive
+integers with $k_1 + \dots + k_r = w$ such that
+$\zeta_p(k) = \sum_{0 < m_1 < \dots < m_r < p} m_1^{-k_1} \cdots m_r^{-k_r}$ is non-zero in
+$\mathbb{Z}/p\mathbb{Z}$ for infinitely many primes $p$.
+(ii) Suppose that infinitely many primes are not Wieferich primes. Then for every even $N > 0$
+and every natural number $w$ there are an index $k = (k_1, \dots, k_r)$ of positive integers with
+$k_1 + \dots + k_r = w$ and a color map $c$ from $\mathbb{Z}/N\mathbb{Z}$ to
+$(\mathbb{Z}/N\mathbb{Z})^r \cup \{\varnothing\}$ such that the $p$-component
+$\zeta^{c}_{p,N}(k)$ of the finite multiple zeta value of level $N$ with color map $c$ is
+non-zero in $\mathbb{Z}/p\mathbb{Z}$ for infinitely many primes $p$.
+
+The weight $w = 0$ is allowed (the empty index has value $1$); the paper takes $w$ positive.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Proposition 2 (`integers-2024-A22-prop-2`). -/
+public theorem_wanted exists_finiteMZV_ne_zero_of_conjectures :
+    ({p : ℕ | p.Prime ∧ p ≠ 2 ∧ ∀ (K : Type) [Field K] [NumberField K]
+        [IsCyclotomicExtension {p} ℚ K], ¬ p ∣ NumberField.classNumber K}.Infinite →
+      ∀ w : ℕ, w ≠ 1 → w ≠ 2 → w ≠ 4 →
+        ∃ (r : ℕ) (k : Fin r → ℕ), (∀ i, 0 < k i) ∧ ∑ i, k i = w ∧
+          {p : ℕ | p.Prime ∧ coloredFiniteMZV p 1 k 0 ≠ 0}.Infinite) ∧
+    ({p : ℕ | p.Prime ∧ ¬ p.IsWieferichPrime}.Infinite →
+      ∀ N w : ℕ, 0 < N → Even N →
+        ∃ (r : ℕ) (k : Fin r → ℕ) (c : ZMod N → Option (Fin r → ZMod N)),
+          (∀ i, 0 < k i) ∧ ∑ i, k i = w ∧
+            {p : ℕ | p.Prime ∧ finiteMZVColored p N k c ≠ 0}.Infinite)
+
+end
+
+end MetaMathlibExt

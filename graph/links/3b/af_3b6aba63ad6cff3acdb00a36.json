@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/counterexamples-to-same-box-crossing-dichotomies/bcc-wall-cfg.md"}], "id": "af_3b6aba63ad6cff3acdb00a36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.bcc_wallCfg"}}]}
