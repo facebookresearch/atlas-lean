@@ -13,7 +13,7 @@ where $B(x,r)$ is the open Euclidean ball and $|B(x,r)|$ is its Lebesgue volume.
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Spatial mean](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Measurable function](../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 

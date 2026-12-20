@@ -8,7 +8,7 @@ There is a compact exhaustion $K_1\subsetneq K_2\subsetneq\cdots$ of $U$ with $\
 
 - [Pseudoconvex domains](is-pseudoconvex-domain.md): use the holomorphic-convexity formulation: in particular the relative hull of a compact subset is compact in the domain.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the test functions are complex differentiable at every point of the open domain.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): each test uses its own supremum of moduli on the given compact set.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): each test uses its own supremum of moduli on the given compact set.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the exhaustion must eventually contain every compact subset, not just every individual point.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the limit lies on the boundary of the open domain.
 
