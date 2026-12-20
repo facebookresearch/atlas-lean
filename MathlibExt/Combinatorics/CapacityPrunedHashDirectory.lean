@@ -101,14 +101,12 @@ def forced (B : ℕ) : Loads → ℕ
   | .full _ => 0
   | .fork l r => (if B<total l+total r then 1 else 0)+forced B l+forced B r
 
-/-- **The capacity cutoff layout.** Stop as soon as the current prefix fits. At an
-overfull full address the output is just a placeholder stop, and no valid layout then exists.
-The cutoff requires no assumptions on the order of earlier insertions.
+/-- **The capacity cutoff layout.** Stop at the first prefix whose total load is at most the
+capacity; a full address always stops, whatever its load.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, dictionary storage at finite hash addresses, pp. 66–67. Vadhan asks that collisions not
-spoil the stored keys. Here a positive bucket capacity is not required, and feasibility depends
-on the worst terminal count. -/
+spoil the stored keys. Here a positive bucket capacity is not required. -/
 def prune (B : ℕ) : Loads → Layout
   | .full _ => .stop
   | .fork l r => if total l+total r ≤ B then .stop else .split (prune B l) (prune B r)
