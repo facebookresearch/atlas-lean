@@ -287,8 +287,8 @@ difference. The test accepting exactly where $q(x)<p(x)$ attains this distance a
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1, Definition 6.2 and Lemma 6.3(7), p. 169 (not read; unverified).
-Derived here: the extension from probability distributions to real tables with equal totals,
-and the explicit maximizing event $q(x)<p(x)$. -/
+The attaining test, accepting where $q(x)<p(x)$, is from §6.4, Problem 6.1(1), pp. 202–203.
+Derived here: the extension from probability distributions to real tables with equal totals. -/
 theorem test_distance {α : Type*} [Fintype α] (p q : α → ℝ) (h : ∑ x, p x = ∑ x, q x) :
     (∀ T, |accept p T - accept q T| ≤ tvDist p q) ∧
     let T x := decide (q x < p x)
