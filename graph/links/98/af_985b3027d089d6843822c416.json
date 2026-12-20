@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization-corners/below-latching-map-at.md"}], "id": "af_985b3027d089d6843822c416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageCornerMaps.belowLatchingMapAt"}}]}

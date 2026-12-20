@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/lemma2-shape-raise-chop.md"}], "id": "af_0748635b1d8d0010e72bb094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.lemma2Shape_raiseChop"}}]}

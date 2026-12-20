@@ -4,7 +4,7 @@ Given a finite game with strategy sets $S_i$, set $R^0_i = S_i$ and let $R^{k+1}
 
 ## Depends on
 
-- [Strict, weak and ε-strict dominance by mixed strategies](strict-weak-and-strict-dominance-by-mixed-strategies.md)
+- [Strict dominance by a mixed strategy](strict-weak-and-strict-dominance-by-mixed-strategies.md)
 
 ## Sources
 

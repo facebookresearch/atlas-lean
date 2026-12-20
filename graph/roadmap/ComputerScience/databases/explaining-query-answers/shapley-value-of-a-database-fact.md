@@ -12,7 +12,7 @@ no exogenous facts.
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Cooperative game with transferable utility](../../../GameTheory/cooperative-games/shapley-value/coop-game.md)
 - [Shapley's formula](../../../GameTheory/cooperative-games/shapley-value/shapley-formula.md)
 

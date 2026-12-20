@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/balanced-extension-of-scalars/balance.md"}], "id": "af_fa1af1d3c59a9f3f432f3711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ExtensionOfScalars.balance"}}]}

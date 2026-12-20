@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/add-group-norm-of-norm-preserving.md"}], "id": "af_8730e7b9539cc93e9a41c412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.addGroupNormOfNormPreserving"}}]}

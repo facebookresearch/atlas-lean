@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/norm-sq-szego-kernel.md"}], "id": "af_5b90676f15c736ffd5addc32", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.norm_sq_szegoKernel"}}]}

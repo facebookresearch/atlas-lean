@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/geom-ratio-2.md"}], "id": "af_31830ee906cd98c24e8f6300", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousLinearBirthDeath.geomRatio"}}]}

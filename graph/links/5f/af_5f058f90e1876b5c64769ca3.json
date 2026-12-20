@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/directional-selection-in-ancient-dna-time-transects/mixed-model-law-prod.md"}], "id": "af_5f058f90e1876b5c64769ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LogitLinearMixedModel.mixedModelLaw_prod"}}]}

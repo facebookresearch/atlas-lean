@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/tiling-solitaire-and-other-combinatorial-puzzles/kplumber/solves.md"}], "id": "af_7ccfbbcc4023d7189350bc8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KPlumber.Solves"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/can-map.md"}], "id": "af_7c2ee3809f41fd614a53ef6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.canMap"}}]}

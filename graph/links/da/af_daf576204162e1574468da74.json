@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sparse-rna-secondary-structure-alignment/loop-score.md"}], "id": "af_daf576204162e1574468da74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SparseRNAAlignment.loopScore"}}]}

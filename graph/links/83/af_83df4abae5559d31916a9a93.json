@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/pos-le.md"}], "id": "af_83df4abae5559d31916a9a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MultiHeadAutomaton.IsOneWay.pos_le"}}]}

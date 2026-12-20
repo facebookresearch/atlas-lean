@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/kemeny-agreement-and-reinforcement/pair-agreement-le.md"}], "id": "af_127d35e2dfbf4995229bd80c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.pairAgreement_le"}}]}

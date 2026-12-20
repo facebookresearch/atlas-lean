@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/step-list.md"}], "id": "af_069a6f58ab9bd90d9260f88a", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.stepList"}}]}

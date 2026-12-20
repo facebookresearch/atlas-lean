@@ -9,12 +9,12 @@ Then there is an explicit bijection between the set of spanning trees $T$ of $G$
 ## Depends on
 
 - [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
-- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
 ## Proof depends on
 
 - [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
-- [Kirchhoff's matrix-tree theorem](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree.md)
+- [Kirchhoff's matrix-tree theorem](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree.md)
 
 ## Sources
 

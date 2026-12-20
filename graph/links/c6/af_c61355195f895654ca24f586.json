@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/lines-in-three-dimensional-euclidean-space/is-line.md"}], "id": "af_c61355195f895654ca24f586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared.IsLine"}}]}

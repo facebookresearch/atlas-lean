@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/dfe-sfs-gamma-lethal-dfe.md"}], "id": "af_f5f1723192978d30cf8f8166", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.dfeSFS_gammaLethalDFE"}}]}

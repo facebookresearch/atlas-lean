@@ -9,7 +9,7 @@ By contrast, $S=Q^p$ satisfies the triangle inequality but is homogeneous of deg
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): use counting measure: the finite-$p$ expression is the $1/p$ power of a sum over coordinates.
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md): only nonnegative bases and positive exponents occur in the two gauges.
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): only nonnegative bases and positive exponents occur in the two gauges.
 
 ## Proof depends on
 

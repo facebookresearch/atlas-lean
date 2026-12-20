@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-representation-apply.md"}], "id": "af_1e8879f2f4049e7dbdc25d2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TabloidSpecht.tabloidRepresentation_apply"}}]}

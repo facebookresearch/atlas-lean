@@ -324,15 +324,15 @@ theorem lipschitzWith_gradient_logisticNLL {n m : ℕ}
           ‖β - γ‖ := by ring
 
 /-- Gradient-descent rate for summed logistic NLL at an attained minimizer.
-The step-size range is stated for the positive smoothness constant
-`‖X‖op² / 4`; the zero-design case is separate. -/
+The step-size range `0 < η ≤ 1 / (‖X‖op² / 4)` is nonempty only when the smoothness constant
+`‖X‖op² / 4` is positive (division by zero is zero), so it forces that constant to be positive;
+the zero-design case is separate. -/
 theorem gd_logisticNLL_rate {n m : ℕ}
     (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     {βstar : EuclideanSpace ℝ (Fin m)}
     (hmin : ∀ b : EuclideanSpace ℝ (Fin m),
       logisticNLL X y βstar.ofLp ≤ logisticNLL X y b.ofLp)
     {η : ℝ}
-    (hL : 0 < ‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4)
     (hη : η ∈ Set.Ioc 0
       (1 / (‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4)))
     {βseq : ℕ → EuclideanSpace ℝ (Fin m)}
@@ -343,6 +343,13 @@ theorem gd_logisticNLL_rate {n m : ℕ}
       logisticNLL X y (βseq k).ofLp - logisticNLL X y βstar.ofLp ≤
         ‖βseq 0 - βstar‖ ^ 2 / (2 * η * (k : ℝ)) := by
   intro k hk
+  -- A zero smoothness constant would make the step-size range `(0, 1 / 0] = (0, 0]` empty.
+  have hL : 0 < ‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4 := by
+    rcases (show (0 : ℝ) ≤ ‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4 by
+      positivity).lt_or_eq with h | h
+    · exact h
+    · rw [← h, div_zero] at hη
+      exact absurd (hη.1.trans_le hη.2) (lt_irrefl 0)
   exact MetaMathlibExt.gradient_descent_convex_sublinear_rate hL
     (convexOn_logisticNLL_euclidean X y)
     (differentiable_logisticNLL_euclidean X y)

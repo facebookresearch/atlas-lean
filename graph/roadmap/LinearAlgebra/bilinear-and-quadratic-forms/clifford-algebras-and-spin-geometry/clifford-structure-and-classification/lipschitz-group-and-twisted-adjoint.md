@@ -22,11 +22,11 @@ Because $\alpha$ is an algebra automorphism, $\widetilde{\operatorname{Ad}}_{xy}
 
 ## Depends on
 
-- [Grade Involution even Odd](../../../multilinear-algebra/graded-tensor-algebras/grade-involution-even-odd.md)
+- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
 
 ## Proof depends on
 
-- [Grade Involution even Odd](../../../multilinear-algebra/graded-tensor-algebras/grade-involution-even-odd.md)
+- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
 
 ## Sources
 

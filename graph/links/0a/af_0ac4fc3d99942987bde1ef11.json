@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/sharp-threshold/kst-subcritical-densities-eq-coe.md"}], "id": "af_0ac4fc3d99942987bde1ef11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kst_subcriticalDensities_eq_coe"}}]}
