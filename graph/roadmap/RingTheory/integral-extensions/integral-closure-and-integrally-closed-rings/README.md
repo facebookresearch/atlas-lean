@@ -10,6 +10,8 @@ For ordinary integrality, see [The elements integral over a commutative ring for
 - [Complete and ordinary integral closure coincide in the fraction field of a Noetherian domain](complete-and-ordinary-closure-in-a-noetherian-domain.md)
 - [Completely integrally closed domain](completely-integrally-closed-domain.md)
 - [Valuation domains of dimension greater than one are not completely integrally closed](higher-rank-valuation-domains-are-not-completely-normal.md)
+- [Elements outside a prime of a valuation domain divide that prime](valuation-prime-divisible-outside.md) — dividing an element of the prime by any element outside it keeps the quotient in the prime.
+- [A nonzero prime supplies common denominators in its localization](valuation-prime-localization-almost-integral.md) — any nonzero element of the prime clears every positive power of every element in the localization.
 
 ## Other integral-closure results
 
