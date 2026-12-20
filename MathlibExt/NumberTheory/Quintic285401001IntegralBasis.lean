@@ -112,10 +112,11 @@ set_option maxHeartbeats 700000 in
 -- Compare two trace matrices across the fraction-field and integral-algebra structures.
 
 /-- **The quintic of discriminant 285401001 has an integral power basis.**
-Let $\alpha$ be a root of $X^5+17X^4+3X^3+2X^2+X+1$, irreducible over $\mathbb Q$ with squarefree
-discriminant $285401001=3\cdot179\cdot233\cdot2281$. Then $\mathbb Z[\alpha]$ is the ring of
-integers. The power order already equals the full ring of integers. In contrast, dividing that order
-by its discriminant enlarges its additive lattice by index 285401001⁵.
+Let $K$ be a number field generated over $\mathbb Q$ by a root $\alpha$ of
+$X^5+17X^4+3X^3+2X^2+X+1$. This polynomial is irreducible over $\mathbb Q$; $\mathbb Z[\alpha]$ is
+the ring of integers of $K$, with $\mathbb Z$-basis $1,\alpha,\dots,\alpha^4$; the discriminant
+of $K$ is $285401001$; and $\mathbb Z[\alpha]$ has index $285401001^5$ in
+$285401001^{-1}\mathbb Z[\alpha]$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Chapter 2, pp. 41, 43. The mod-two irreducibility and trace-matrix certificates are
