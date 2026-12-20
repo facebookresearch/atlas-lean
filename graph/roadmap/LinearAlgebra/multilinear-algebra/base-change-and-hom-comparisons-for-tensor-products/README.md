@@ -23,3 +23,5 @@ Tensor products under extension and change of scalars, balanced tensor products 
 - [An equational test for a vanishing tensor sum](an-equational-test-for-a-vanishing-tensor-sum/README.md)
 - [Tensor products of opposite algebras](tensor-products-of-opposite-algebras/README.md)
 - [Multiplication of two submodule tensors](multiplication-of-two-submodule-tensors/README.md)
+- [Finite sets of tensors come from finitely generated factors](finite-sets-of-tensors-come-from-finitely-genera/README.md)
+- [Coordinates for scalar extension of free modules](coordinates-for-scalar-extension-of-free-modules/README.md)
