@@ -18,10 +18,12 @@ open ProbabilityTheory Real Finset
 open scoped BigOperators
 
 /-- **Gaussian score matching separates location error and precision error exactly.**
-Average the squared spatial log-density derivative plus twice the second derivative over
-finite data with empirical mean $m$ and positive variance $w$. The excess above the optimum
-is $(a-m)^2/v^2+w(1/v-1/w)^2$ for a candidate mean $a$ and variance $v$. Thus even for
-non-Gaussian data the unique fit matches both empirical moments.
+For a nonempty finite sample of $n$ real observations $x_i$, let $m=\frac1n\sum_i x_i$ and
+$w=\frac1n\sum_i(x_i-m)^2$, and assume $w>0$. For a candidate mean $a\in\mathbb R$ and
+variance $v>0$, let the score be the sample average of $(\ell')^2+2\ell''$ at the $x_i$, where
+$\ell(y)$ is the log of the Gaussian density with mean $a$ and variance $v$ and derivatives
+are in $y$. Then the score equals $-1/w+(a-m)^2/v^2+w(1/v-1/w)^2$, so over $a\in\mathbb R$,
+$v>0$ its minimum is $-1/w$, attained only at $(a,v)=(m,w)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density and
