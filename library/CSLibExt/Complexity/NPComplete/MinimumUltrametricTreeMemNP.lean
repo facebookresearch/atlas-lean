@@ -27,17 +27,6 @@ import Mathlib.Data.Finset.Max
 
 `minimumUltrametricTree_mem_NP`: the decision problem `minimumUltrametricTreeDec` belongs to
 `Cslib.Complexity.NP`.
-
-A certificate `(N, X, R, E)` gives the number `N` of species, the species `X` in increasing
-order, a list `R` of records, each a cluster listed by its species together with an integer
-date, and for each record an integer weight `E`. The check `check` asks that the instance is well
-formed, that the clusters of the records form a hierarchy on the species whose dates are `0` at
-the leaves, increase strictly along inclusion and bound the distances within each cluster, that
-the date of each record plus its weight is the date of the least larger record (for every record
-other than the root), and that the weights sum to at most `2 K`. The verifier `verify` runs this
-check on the raw bit strings with the loops over frames of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop`, and sums the weights with the first field of the
-PARTITION reduction `MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumUltrametricTree
@@ -126,7 +115,10 @@ private theorem card_laminar_le {n : ℕ} {F : Finset (Finset (Fin n))}
 private abbrev Rec := List ℕ × ℕ
 
 /-- A certificate `(N, X, R, E)`: the number `N` of species, the species `X` in increasing
-order, the records `R` of the clusters, and the weight `E` of the edge above each record. -/
+order, the records `R` of the clusters, and a list `E` with one entry per record. For a non-root
+record (one not listing every species), its entry is twice the weight of the tree edge above it:
+the date of its parent minus its own date. For a root record (one listing every species), its
+entry is a placeholder, counted in the sum of `E` but constrained by no parent equation. -/
 private abbrev Certificate := ℕ × List ℕ × List Rec × List ℕ
 
 /-- Every entry of `a` occurs in `b`. -/
@@ -154,7 +146,10 @@ private def recOk (N : ℕ) (i : MinimumUltrametricTreeInstance) (ρ : Rec) : Bo
   ρ.1.any (fun _ => true) && ρ.1.all (fun a => decide (a < N)) &&
     ρ.1.all fun a => ρ.1.all fun b => decide (entry i a b ≤ ρ.2)
 
-/-- Two records are nested or disjoint, and dates increase along inclusion. -/
+/-- The clusters of the records `ρ` and `σ` are nested or disjoint, and if the cluster of `ρ` is
+contained in that of `σ`, then the date of `ρ` is at most that of `σ`, strictly so when the
+containment is proper. The date test is thus for one direction only; `check` applies `pairOk`
+to each pair of records in both orders. -/
 private def pairOk (ρ σ : Rec) : Bool :=
   (incl ρ.1 σ.1 || incl σ.1 ρ.1 || apart ρ.1 σ.1) &&
     (!incl ρ.1 σ.1 || decide (ρ.2 ≤ σ.2) && (incl σ.1 ρ.1 || decide (ρ.2 < σ.2)))
@@ -1199,6 +1194,18 @@ private theorem length_cert_le {c : Certificate} {n m : ℕ} (hnm : n ≤ m) (hN
 certificate checkable in polynomial time. -/
 public theorem minimumUltrametricTree_mem_NP :
     minimumUltrametricTreeDec ∈ Cslib.Complexity.NP := by
+  -- A certificate `(N, X, R, E)` gives the number `N` of species, the species `X` in increasing
+  -- order, a list `R` of records, each a cluster listed by its species together with a date, and
+  -- a list `E` with one entry per record. The check `check` asks that the instance is well
+  -- formed, that the clusters of the records form a hierarchy on the species whose dates are `0`
+  -- at the leaves, increase along inclusion (strictly along proper inclusion) and bound the
+  -- distances within each cluster, that for each non-root record (one not listing every species)
+  -- its date plus its entry of `E` is the least date of a strictly larger record, so that this
+  -- entry is twice the weight of the tree edge above it, and that the entries of `E`, the
+  -- unconstrained entries of the root records included, sum to at most `2 K`. The verifier
+  -- `verify` runs this check on the raw bit strings with the loops over frames of
+  -- `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and sums `E` with the first field of the
+  -- PARTITION reduction `MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum`.
   classical
   refine ⟨Polynomial.C 64 * (Polynomial.X + 2) ^ 4, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := MinimumUltrametricTreeInstance) x with
