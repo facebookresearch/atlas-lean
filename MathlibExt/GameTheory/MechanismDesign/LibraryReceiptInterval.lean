@@ -34,14 +34,11 @@ def receipts {I : Type*} [Fintype I] (s : ℝ) (v : I → ℝ) := ∑ i, max 0 (
 
 /-- **Exact interval of possible receipts.** For $N=n+1$ residents, nonnegative cost $C$ and
 fixed total benefit $T≥C$, put $s=T-C$. The attainable aggregate threshold payments form the
-whole interval $[\max(0,T-Ns),C]$. For a desired receipt $r$ in this interval with $n>0$,
-give one resident value $s+r$ and divide $C-r$ equally among the other $n$ residents. They
-are all nonpivotal, and the first pays exactly $r$. For one resident the interval collapses
-to $C$. No report exceeds the total benefit.
+whole interval $[\max(0,T-Ns),C]$. For one resident the interval collapses to $C$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §15.4.3, p. 272, derives each charge and gives
-a case where all charges vanish. The complete interval and inverse construction are proved here. -/
+a case where all charges vanish. The complete interval is proved here. -/
 theorem attainable (n : ℕ) (T C : ℝ) (hC : 0 ≤ C) (funded : C ≤ T) :
     let s := T - C
     {r : ℝ | ∃ v : Option (Fin n) → ℝ, (∀ i, 0 ≤ v i) ∧ (∑ i, v i) = T ∧ receipts s v = r} =
@@ -71,6 +68,9 @@ theorem attainable (n : ℕ) (T C : ℝ) (hC : 0 ≤ C) (funded : C ≤ T) :
       refine ⟨fun _ => T, fun _ => hC.trans funded, by simp, ?_⟩
       simp [receipts, s, eq, hC]
     | succ n =>
+      -- For a receipt `r` in the interval, give one resident the value `s + r` and split `C - r`
+      -- equally among the other `n + 1`. Each of them reports at most `s`, so only the first
+      -- pays, and it pays exactly `r`.
       let a := (C - r) / ((n : ℝ) + 1); have den : 0 < (n : ℝ) + 1 := by positivity
       have an : 0 ≤ a := div_nonneg (sub_nonneg.mpr hi) den.le
       have ax : a ≤ s := by apply (div_le_iff₀ den).2; dsimp [s] at *; push_cast at lower; linarith
