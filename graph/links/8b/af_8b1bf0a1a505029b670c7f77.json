@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/kl-regularized-preference-learning/kl-regularized-reward-maximization.md"}], "id": "af_8b1bf0a1a505029b670c7f77", "object": [{"location": {"declaration": "Cslib.MachineLearning.klRegularizedReward"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-entropy/range-matching-edge-marginals.md"}], "id": "af_5f7a7e93fc858e2b7644e1c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.range_matchingEdgeMarginals"}}]}

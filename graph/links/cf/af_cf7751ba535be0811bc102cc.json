@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-homology-functor-coherence/homology-inclusion-component-map.md"}], "id": "af_cf7751ba535be0811bc102cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homologyInclusionComponent_map"}}]}

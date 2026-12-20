@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/deadweight-loss-of-a-tax/exists-tax-equilibrium-path.md"}], "id": "af_5aa214397b82fd8a808a86ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DeadweightLoss.exists_taxEquilibrium_path"}}]}

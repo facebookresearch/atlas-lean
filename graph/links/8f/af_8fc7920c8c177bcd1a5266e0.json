@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-02/rekey-empty.md"}], "id": "af_8fc7920c8c177bcd1a5266e0", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.rekey_empty"}}]}

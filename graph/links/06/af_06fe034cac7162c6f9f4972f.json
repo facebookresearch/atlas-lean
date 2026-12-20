@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/lifting/lower-matching-cone.md"}], "id": "af_06fe034cac7162c6f9f4972f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.Lifting.lowerMatchingCone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/multi-species-cahn-hilliard-keller-segel-model/is-h1-pair.md"}], "id": "af_3b3b9f1096bd79a72cc449ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultispeciesCHKS.IsH1Pair"}}]}

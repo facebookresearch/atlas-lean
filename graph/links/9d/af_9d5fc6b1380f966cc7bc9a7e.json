@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonicalization-of-the-concrete-binary-list-nat/encode-decoded-nat-blocks.md"}], "id": "af_9d5fc6b1380f966cc7bc9a7e", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks"}}]}

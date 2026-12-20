@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-cover-colimit-glue/whole-leg.md"}], "id": "af_b287769ff3991d542510a0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialCoverColimitGlue.wholeLeg"}}]}

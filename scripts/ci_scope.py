@@ -34,10 +34,9 @@ from __future__ import annotations
 
 import sys
 
-# The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not.
+# The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not. The taxonomy,
+# its bibliography and its links rows are in the wiki's folder since the graph data cutover.
 GRAPH_FILES = frozenset({
-    "scripts/taxonomy.json",
-    "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
     "scripts/mathgraph-map.jsonl",
 })
@@ -76,16 +75,23 @@ LIBRARIES = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "Physli
 
 
 def library_source(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    """Whether *path* is a Lean file of the libraries, which only the Lean build and the libraries' checks read, so that
+    a change of such files alone needs neither the tool tests nor the site tests: any Lean file under library/, where
+    each library keeps its sources in library/<name>/ (library/tests/<name>/ for a test library, lakefile.toml's
+    srcDir), or under a library's folder at the top, where the libraries were before. Lake builds neither a file
+    outside those folders nor one at the top; the repository-integrity checks refuse both
+    (scripts/checks/check_health.sh)."""
+    parts = path.split("/")
+    return path.endswith(".lean") and len(parts) > 1 and (parts[0] == "library" or parts[0] in LIBRARIES)
 
 
 # What the site-script tests read besides the graph's data and their own code, from traces of their
 # runs: scripts/graph/test_blueprint_taxonomy.py indexes four Lean modules.
 SITE_TEST_READS = frozenset({
-    "MathlibExt/Probability/Causality/PotentialOutcomes.lean",
-    "MathlibExt/Probability/ChineseRestaurant.lean",
-    "MathlibExt/Combinatorics/SimpleGraph/TreeMetric.lean",
-    "Domains/Biology/StatisticalGenetics/MendelianRandomization.lean",
+    "library/MathlibExt/Probability/Causality/PotentialOutcomes.lean",
+    "library/MathlibExt/Probability/ChineseRestaurant.lean",
+    "library/MathlibExt/Combinatorics/SimpleGraph/TreeMetric.lean",
+    "library/Domains/Biology/StatisticalGenetics/MendelianRandomization.lean",
 })
 
 

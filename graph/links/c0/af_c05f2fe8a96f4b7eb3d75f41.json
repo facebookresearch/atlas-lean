@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/net-reproduction-number.md"}], "id": "af_c05f2fe8a96f4b7eb3d75f41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ProportionateMixingSIS.netReproductionNumber"}}]}

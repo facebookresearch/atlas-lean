@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/rate-ratio-goldbeter-koshland.md"}], "id": "af_b4159650ea3bda6c139a5ede", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.rateRatio_goldbeterKoshland"}}]}

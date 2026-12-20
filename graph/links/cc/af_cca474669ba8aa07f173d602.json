@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md"}], "id": "af_cca474669ba8aa07f173d602", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ProjectiveLineSystems.LineBundle"}}]}

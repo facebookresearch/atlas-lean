@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/is-binary-iff.md"}], "id": "af_39b83cc0a870ea39fd07c1d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.RateNetwork.isBinary_iff"}}]}

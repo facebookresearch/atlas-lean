@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/shift-homology-pointwise/has-cokernel-i-cycles-shift.md"}], "id": "af_b89bf79113c38a2961b5b8d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.hasCokernel_iCycles_shift"}}]}

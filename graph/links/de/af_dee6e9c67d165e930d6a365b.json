@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/balanced-edges.md"}], "id": "af_dee6e9c67d165e930d6a365b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.BalancedEdges"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/full-join-semijoin-step.md"}], "id": "af_863cf9be9be93d29372449a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.AcyclicSchema.fullJoin_semijoinStep"}}]}

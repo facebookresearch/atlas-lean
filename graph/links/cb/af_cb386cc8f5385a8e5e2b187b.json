@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-invariants/general-markov-flattening/flatten.md"}], "id": "af_cb386cc8f5385a8e5e2b187b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.GeneralMarkovFlatteningWanted.flatten"}}]}

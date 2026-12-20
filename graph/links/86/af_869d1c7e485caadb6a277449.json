@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/free-mod-hom-equiv-symm-apply.md"}], "id": "af_869d1c7e485caadb6a277449", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.freeModHomEquiv_symm_apply"}}]}

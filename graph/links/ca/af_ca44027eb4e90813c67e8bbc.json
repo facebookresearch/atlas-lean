@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/smith-s-rule-for-weighted-completion-time.md"}], "id": "af_ca44027eb4e90813c67e8bbc", "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.smithRule_minimizes_totalWeightedCompletionTime"}}]}

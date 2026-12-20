@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/inl-fst-add-inr-snd.md"}], "id": "af_33638c76e055eb62d460ea6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrthogonalSum.inl_fst_add_inr_snd"}}]}

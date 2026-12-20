@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/depth-of-sorting-networks/to-pairs.md"}], "id": "af_d4dda5dfda1cf2e6c0909453", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Network.toPairs"}}]}

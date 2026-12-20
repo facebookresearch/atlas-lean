@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/of-tangent-space-apply-apply.md"}], "id": "af_8f1781c821ac7409f1884e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointDerivation.ofTangentSpace_apply_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/dcj-indel-distance-of-natural-genomes/delete-segment.md"}], "id": "af_39e8cd6aadcbc09c48f4eede", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.DCJIndelDistanceWanted.deleteSegment"}}]}

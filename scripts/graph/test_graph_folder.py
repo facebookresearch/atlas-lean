@@ -12,7 +12,7 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
-# Run as scripts.graph.test_graph_folder from the repository's root (Blueprint Pages), or discovered in its folder
+# Run as scripts.graph.test_graph_folder from the repository's root (CI's `check the graph`), or discovered in its folder
 # (scripts/test_scripts.sh): the modules beside it, and ci_scope, which mirrors its names, by their folders.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[1]))

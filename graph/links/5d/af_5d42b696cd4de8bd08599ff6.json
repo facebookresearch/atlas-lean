@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/drinfeld-basis-torsion/is-torsion-point.md"}], "id": "af_5d42b696cd4de8bd08599ff6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.DrinfeldGlobal.IsDrinfeldBasis.isTorsionPoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/arrows-squares-and-graded-objects/natural-transformations-as-pointwise-arrow-funct/pointwise-arrow.md"}], "id": "af_c48e3185a21c63a5b36bed0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.pointwiseArrow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/capability-and-limits-of-feedback/exists-feedback-bdd-above-of-lt.md"}], "id": "af_0c486cd89e2e6bea5c214c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.FeedbackCapabilityWanted.exists_feedback_bddAbove_of_lt"}}]}
