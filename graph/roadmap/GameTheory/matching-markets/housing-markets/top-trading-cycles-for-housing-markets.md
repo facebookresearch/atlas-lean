@@ -11,17 +11,22 @@ allocation is $U_i$ of the house it receives, for any function $U_i$ that repres
 ($U_i(h) > U_i(h')$ exactly when it prefers $h$ to $h'$). Equivalently, no agent obtains a house it strictly prefers by
 misreporting, whatever the others report; this does not depend on the representing functions chosen.
 
+## Proof depends on
+
+- [The algorithm takes at most `Nat.card A` rounds](ttc-rounds-le.md)
+- [Top trading cycles gives the unique strict-core allocation](../allocation-through-exchange-cycles/ttc-unique-strict-core.md)
+- [Top trading cycles is group strategy-proof and non-bossy](../../../GraphTheory/matchings-and-flows/top-trading-cycles-mechanism-properties/ttc-group-strategy-proof.md)
+- [Ma’s characterization of the Core mechanism](../allocation-through-exchange-cycles/ma-core-mechanism-characterization.md)
+
 ## Expansion
 
-This node states several results. A good expansion gives each its own page: termination of the top trading cycles
-algorithm within $n$ rounds; its output is the unique strict-core allocation (Roth and Postlewaite); strategyproofness
-of the Core mechanism (Roth); and the characterization of the Core mechanism by Pareto optimality, individual
-rationality and strategyproofness (Ma).
+The round bound supplies termination, and group strategy-proofness gives individual strategyproofness by taking a one-agent coalition. Separate pages state Roth and Postlewaite’s strict-core theorem and Ma’s characterization. The remaining proof work is to explain why the cycle exchanges produce the only strict-core allocation and why Pareto optimality, individual rationality, and strategyproofness force a mechanism to select that allocation at every profile.
 
 ## Depends on
 
 - [Shapley-Scarf housing markets](shapley-scarf-housing-markets.md)
 - [Dominant-strategy incentive compatibility](../../mechanism-design/revelation-principle/is-dominant-strategy-incentive-compatibl.md)
+- [TTC allocation](ttc-allocation.md)
 
 ## Sources
 
