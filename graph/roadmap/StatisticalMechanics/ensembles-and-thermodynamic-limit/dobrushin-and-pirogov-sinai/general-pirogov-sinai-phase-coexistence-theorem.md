@@ -52,7 +52,14 @@ is nonsingular.
 
 ## Expansion
 
-Expand the remaining general $r$-phase theory from the original fixed-point construction or Zahradník's truncated-pressure construction: parameter-dependent truncated contour weights, metastable free energies, recovery of the original contour model in minimizing phases, uniqueness of the $r$-phase coexistence point, smooth coexistence manifolds homeomorphic to the zero-temperature diagram, and extremality of the resulting periodic Gibbs phases. The Blume–Capel pages in this folder are a worked model and are not a proof of this general theorem.
+Extend the parameter-dependent truncation and metastable-pressure construction from constant reference spins to the general periodic ground-state setting, including existence and parameter control of the truncated pressures. Prove the finite-volume estimates used by the contour comparison, including the inductive upper bound, and deduce recovery of the original contour model in every minimizing phase. Verify the quantitative contraction hypotheses for the target perturbation to establish uniqueness of the full coexistence point and its convergence to zero at low temperature. Relate the resulting phase coordinates to the zero-temperature diagram for all coexistence strata and prove their asserted smoothness; the fixed-point argument alone yields only a homeomorphism. Construct the periodic Gibbs limits for the stable labels, prove the local excitation bound, and establish extremality. The Blume–Capel pages are a worked example, not a proof of these general steps.
+
+## Proof depends on
+
+- [Zahradník’s truncated contour weight](zahradnik-truncated-contour-weight.md)
+- [Metastable free energy from the truncated contour pressure](zahradnik-metastable-free-energy.md)
+- [A volume comparison for contours changed by truncation](contour-instability-volume-comparison.md)
+- [Fixed-point inversion of metastable phase coordinates](metastable-phase-coordinate-inversion.md)
 
 ## Sources
 

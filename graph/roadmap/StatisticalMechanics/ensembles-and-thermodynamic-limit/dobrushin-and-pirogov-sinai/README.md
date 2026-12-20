@@ -21,6 +21,10 @@ General lattice Gibbs specifications and DLR equations, Dobrushin's interdepende
 - [Low-temperature pressure phase diagram of the Blume–Capel model](blume-capel-low-temperature-pressure-phase-diagram.md)
 - [Failure of a stable-phase surrounding set is exponentially unlikely](stable-phase-surrounding-set-probability-bound.md)
 - [Stable Blume–Capel phases give distinct extremal Gibbs measures](stable-blume-capel-phases-give-extremal-gibbs-measures.md)
+- [Zahradník’s truncated contour weight](zahradnik-truncated-contour-weight.md)
+- [Metastable free energy from the truncated contour pressure](zahradnik-metastable-free-energy.md)
+- [A volume comparison for contours changed by truncation](contour-instability-volume-comparison.md)
+- [Fixed-point inversion of metastable phase coordinates](metastable-phase-coordinate-inversion.md)
 
 ## Context
 
