@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/job.md"}], "id": "af_0efb7bdd4a2aeb5afee69c38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnrelatedMachinesMakespanTwo.Job"}}]}

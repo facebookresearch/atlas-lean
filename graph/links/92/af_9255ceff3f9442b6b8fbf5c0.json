@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/diffusive-flux.md"}], "id": "af_9255ceff3f9442b6b8fbf5c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CahnHilliardTumorGrowthWanted.diffusiveFlux"}}]}

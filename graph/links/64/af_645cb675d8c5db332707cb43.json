@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/compressed-de-bruijn-graphs-of-pan-genomes/compressed-adj.md"}], "id": "af_645cb675d8c5db332707cb43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CompressedDeBruijn.CompressedAdj"}}]}

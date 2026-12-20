@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/inverse-inverse-apply.md"}], "id": "af_8bfcfd8a085ba3f05c81fc28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartAlgebra.Equiv.inverse_inverse_apply"}}]}

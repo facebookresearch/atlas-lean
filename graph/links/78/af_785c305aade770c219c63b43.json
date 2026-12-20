@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/points-functor/extend-point-apply.md"}], "id": "af_785c305aade770c219c63b43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.HopfAlgebra.extendPoint_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/follow-the-leader-and-fictitious-play/is-btl-succ.md"}], "id": "af_93c758d3055c0acadaee985b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheLeader.IsFTL.isBTL_succ"}}]}

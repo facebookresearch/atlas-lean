@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/elbo-le-log-lik.md"}], "id": "af_8f8c9c0f6e2cfbd39496d23f", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ExpectationMaximization.elbo_le_logLik"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/total-rate.md"}], "id": "af_1ce429b9e3b2905dac26fcb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.totalRate"}}]}

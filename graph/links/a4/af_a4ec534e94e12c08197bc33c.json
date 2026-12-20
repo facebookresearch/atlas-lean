@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/fu-s-branch-length-covariances-for-every-sample/coef-a.md"}], "id": "af_a4ec534e94e12c08197bc33c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SFSFuCovariance.coefA"}}]}

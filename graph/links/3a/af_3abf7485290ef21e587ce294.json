@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma-zero-iff-pi.md"}], "id": "af_3abf7485290ef21e587ce294", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.isAnalyticalSigma_zero_iff_pi"}}]}

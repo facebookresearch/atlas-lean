@@ -23,9 +23,9 @@ be its recession cone. For vectors, $p > 0$ means that every coordinate of $p$ i
 
 ## Proof depends on
 
-- [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
-- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
-- [Negative polar cone](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone.md)
+- [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
+- [Negative polar cone](../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md)
 
 ## Proof sketch
 

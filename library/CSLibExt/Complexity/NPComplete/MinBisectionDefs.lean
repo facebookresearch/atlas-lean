@@ -6,33 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM BISECTION: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MINIMUM BISECTION
-(not read; unverified).
--/
 module
 
-public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
 /-!
-# MINIMUM BISECTION: definitions
+# The MINIMUM BISECTION decision problem
 
-An undirected graph with an even number of vertices and a bound `K`. The question is whether
-the vertices can be split into two sets of exactly `n / 2` vertices each with at most `K` edges
-crossing, stated by forbidding `K + 1` crossing edges.
-
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MINIMUM BISECTION
-(not read; unverified).
+The vertex count, edge endpoints and cut bound are binary naturals. Isolated vertices need
+not appear in the edge list.
 -/
 
 @[expose] public section

@@ -30,7 +30,7 @@ giving an elementary proof of the irrationality of $\zeta(2)$ via $\varphi^{-5} 
 - [Denominator lemma for Beukers's double integral](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/beukers-double-integral-denominator-lemma.md)
 - [Maximum of the two-dimensional Beukers kernel](beukers-two-dimensional-maximum.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
-- [Irrational Of Int Linear Forms](../../../../not-yet-classified/irrational-of-tendsto-int-linear-forms.md)
+- [Irrational Of Int Linear Forms](../../../../diophantine-approximation/transcendence-irrationality/irrational-of-tendsto-int-linear-forms.md)
 
 ## Proof route
 

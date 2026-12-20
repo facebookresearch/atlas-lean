@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pfo-error-div-initial-bound.md"}], "id": "af_8d5fe21062225f8c20d65b33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.pfo_error_div_initial_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md"}], "id": "af_c09f808d20a60db3e4a9f682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.KolmogorovSinaiWanted.ksEntropy_eq_entropyRel_of_isStrongGenerator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/valuative-fano-geometry/local-scalar-map-natural.md"}], "id": "af_76d4fd0a78337d78ab81f4c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuativeFanoGeometry.localScalarMap_natural"}}]}

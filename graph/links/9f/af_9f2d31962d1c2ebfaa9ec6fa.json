@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated-iff-exists.md"}], "id": "af_9f2d31962d1c2ebfaa9ec6fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.CompleteType.isIsolated_iff_exists"}}]}

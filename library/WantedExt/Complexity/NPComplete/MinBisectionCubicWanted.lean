@@ -25,7 +25,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinBisectionWanted
+public import CSLibExt.Complexity.NPComplete.MinBisectionDefs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section

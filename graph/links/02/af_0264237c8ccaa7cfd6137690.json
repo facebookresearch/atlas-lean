@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/sard-s-theorem/measure-zero-empty.md"}], "id": "af_0264237c8ccaa7cfd6137690", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.measureZero_empty"}}]}

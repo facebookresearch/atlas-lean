@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/additive/integer-action-equivariant.md"}], "id": "af_5b3327668d6bc4e91d039246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAddAction.Hom.integerAction_equivariant"}}]}

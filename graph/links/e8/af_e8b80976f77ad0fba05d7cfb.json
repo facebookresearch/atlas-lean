@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/is-infix-iff-exists-is-prefix-drop.md"}], "id": "af_e8b80976f77ad0fba05d7cfb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.isInfix_iff_exists_isPrefix_drop"}}]}

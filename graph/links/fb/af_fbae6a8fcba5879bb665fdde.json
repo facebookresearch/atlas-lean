@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/changing-degreewise-coordinates-of-a-complex/change-objects-map.md"}], "id": "af_fbae6a8fcba5879bb665fdde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.changeObjectsMap"}}]}

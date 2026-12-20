@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/ordered-empty.md"}], "id": "af_feb50e32e701163fa5f2c265", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.Root.ordered_empty"}}]}
