@@ -8,6 +8,7 @@
 - [Domain of the generator](generator-domain.md)
 - [Recovering a generator from quadratic survival loss](recovering-a-generator-from-quadratic-survival-loss.md)
 - [The generator of an exponential semigroup](has-generator-at-exp.md)
+- [Generators from transition probabilities at a symmetric random time](generators-from-transition-probabilities-at-a-random-time.md)
 
 ## Is C0 Semigroup
 
