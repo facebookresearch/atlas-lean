@@ -18,7 +18,7 @@ An element of $\mathcal F$ belongs to this intersection if and only if it has a 
 
 ## Proof depends on
 
-- The intersection itself is the definition. For the membership characterization use `Algebra.mem_iInf` in [Membership in an indexed intersection of subalgebras](../../../Algebra/associative-algebras/membership-in-a-subalgebra-intersection.md), with one index for the initial cluster and one for each direction.
+- The intersection itself is the definition. For the membership characterization use `Algebra.mem_iInf` in [Membership in an indexed intersection of subalgebras](../../algebras-and-differentials/generators-and-presentations-of-algebras/membership-in-a-subalgebra-intersection.md), with one index for the initial cluster and one for each direction.
 - [The Laurent ring of a cluster](cluster-laurent-ring.md), for the expression over $D$ required at each index.
 
 ## Sources
