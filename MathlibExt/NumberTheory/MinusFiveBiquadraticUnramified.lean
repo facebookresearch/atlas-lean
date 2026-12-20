@@ -14,7 +14,7 @@ import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.Tactic
 
 /-!
-# The unramified biquadratic extension of the minus-five field
+# An unramified quadratic extension of the minus-five field
 
 ## References
 
