@@ -15,7 +15,8 @@ import Mathlib.Tactic
 /-!
 # Local obstructions to unique majority ancestry
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance between finite words. The
 ancestry criterion for a three-site smoother on an integer-indexed tape is local.
 -/
@@ -30,7 +31,8 @@ private def vote (a b c : Bool) := (a && b) || (a && c) || (b && c)
 At every integer site read the previous bits at that site and its immediate neighbors.
 The new bit is true precisely when at least two of the three reads are true.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan's relative distance concerns finite words. This smoothing
 map on integer sites is defined here. -/
 def smooth (x : ℤ → Bool) (i : ℤ) := (x (i-1) && x i) || (x (i-1) && x (i+1)) || (x i && x (i+1))
@@ -153,7 +155,8 @@ respectively, flipping the central site or flipping the two sites straddling the
 gives such a preimage. No periodicity or finiteness of the competitor's disagreement
 set is assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan defines finite-word disagreement distance. The
 characterization of a competing smooth-tape ancestor is proved here. -/
 theorem ambiguity (y : ℤ → Bool) (fixed : smooth y = y) :
