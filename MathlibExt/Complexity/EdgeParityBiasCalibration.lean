@@ -17,12 +17,14 @@ namespace BooleanCube
 open Finset
 
 /-- **A nonbipartite connected measurement graph identifies all positive interior bit biases.**
-Each edge observes the product of independent sign readings at its endpoints, using fresh
-readings also for a loop. Thus the edge mean is the product of endpoint biases. On a connected
-nonempty finite graph these products uniquely determine positive biases strictly below one
-exactly when there is no two-coloring that separates every edge. On a bipartite graph the
-ambiguity is real: multiplying one color by a factor just above one and dividing the other
-by it preserves every edge product while keeping the biases strictly between zero and one.
+Let $m$ take values in $(0,1)$ on a nonempty finite vertex set, and let `edge` be a relation
+whose equivalence closure relates every pair of vertices. Call $a$ with values in $(0,1)$ a fit
+if $a_i a_j = m_i m_j$ for every edge $i\,j$. Then for every fit and every pair $i, j$, the
+ratios $a_i/m_i$ and $a_j/m_j$ are equal or multiply to one. Also, $m$ is the only fit exactly
+when no two-coloring gives the two ends of every edge different colors (a loop rules out every
+such coloring). Read probabilistically, $m_i$ is the bias of a sign reading at vertex $i$ and
+$m_i m_j$ is the mean of the product of independent readings at the ends of an edge; the
+theorem proves the statement above, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.2, p. 23, expresses a parity as a product of signs. For
