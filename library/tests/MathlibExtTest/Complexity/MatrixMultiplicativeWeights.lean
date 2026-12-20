@@ -89,5 +89,5 @@ example :
       (∑ t : Fin 10, (penalty * iterate (fun _ : Fin 10 => penalty) (1 / 2) t.val).trace.re) ≤
         Real.log 2 := by
   simpa [comparator_loss] using
-    regret (fun _ : Fin 10 => penalty) (1 / 2) (by norm_num)
+    regret (fun _ : Fin 10 => penalty) (1 / 2)
       (fun _ => penalty_bounds) comparator_psd comparator_trace
