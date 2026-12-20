@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/strict-mono-pfo-uptake.md"}], "id": "af_7ab461b2de4f51681dd9f516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoFirstOrderSorption.strictMono_pfoUptake"}}]}

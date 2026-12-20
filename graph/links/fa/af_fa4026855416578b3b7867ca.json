@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/a-frozen-seven-rule-compositional-fragment/act-s1.md"}], "id": "af_fa4026855416578b3b7867ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.CompositionalFragment.actS1"}}]}

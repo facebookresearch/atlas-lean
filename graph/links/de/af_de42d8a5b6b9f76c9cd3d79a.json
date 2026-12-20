@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/sis-infected-le-mul-exp.md"}], "id": "af_de42d8a5b6b9f76c9cd3d79a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.sisInfected_le_mul_exp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/unimodal-and-log-concave-sequences/of-pos.md"}], "id": "af_5b5202e8d63dcac74c1b9960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sequences.Unimodal.NoInternalZeros.of_pos"}}]}

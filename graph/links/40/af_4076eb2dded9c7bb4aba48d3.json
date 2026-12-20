@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/mem-p-bergman-kernel.md"}], "id": "af_4076eb2dded9c7bb4aba48d3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.memℓp_bergmanKernel"}}]}

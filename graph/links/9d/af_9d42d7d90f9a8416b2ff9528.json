@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/double/second-double-read.md"}], "id": "af_9d42d7d90f9a8416b2ff9528", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MobiusSeam.secondDouble_read"}}]}

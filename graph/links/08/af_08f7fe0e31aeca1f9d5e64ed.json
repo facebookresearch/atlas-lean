@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/pure-f-typing-with-proved-type-beta-conversion/subst.md"}], "id": "af_08f7fe0e31aeca1f9d5e64ed", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Typing.subst"}}]}

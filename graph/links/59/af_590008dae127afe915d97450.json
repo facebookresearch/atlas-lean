@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/enc-matrix-mul-vec.md"}], "id": "af_590008dae127afe915d97450", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.encMatrix_mulVec"}}]}

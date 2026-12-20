@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/weighted-backward-clm-apply.md"}], "id": "af_e49094efc6f0649b6d72f4b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.weightedBackwardCLM_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/sum-mul-diag-sub-dot-product-mul-vec-eq.md"}], "id": "af_3daa9dab63b3ebaae36039e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_mul_diag_sub_dotProduct_mulVec_eq"}}]}

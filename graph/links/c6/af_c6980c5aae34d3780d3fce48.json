@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/upper-bound-thirteen-fourths-holds.md"}], "id": "af_c6980c5aae34d3780d3fce48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.upperBoundThirteenFourths_holds"}}]}

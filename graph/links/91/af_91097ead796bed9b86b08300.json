@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/phase-constant.md"}], "id": "af_91097ead796bed9b86b08300", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LineWaveTermination.phaseConstant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/matrix-jacobi-equations/trace-sq-div-two-le-trace-mul-self.md"}], "id": "af_bb443741fbe12030796af7bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.trace_sq_div_two_le_trace_mul_self"}}]}

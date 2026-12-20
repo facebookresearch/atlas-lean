@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/tikhonov-functional.md"}], "id": "af_0bdb789369dc9086af4e6f77", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization.tikhonovFunctional"}}]}

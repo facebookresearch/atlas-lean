@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/mem-occurrences-iff-take-drop.md"}], "id": "af_4084033bcfc2a23757d34786", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.mem_occurrences_iff_take_drop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/ogden-s-lemma/ogden.md"}], "id": "af_cce5e5ac26c0035ec6ebe077", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.ogden"}}]}

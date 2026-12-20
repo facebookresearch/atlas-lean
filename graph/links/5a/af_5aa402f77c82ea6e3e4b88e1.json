@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/cochran-s-theorem/indep-fun-mul-vec-dot-product-mul-vec-pi.md"}], "id": "af_5aa402f77c82ea6e3e4b88e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.indepFun_mulVec_dotProduct_mulVec_pi_gaussianReal"}}]}

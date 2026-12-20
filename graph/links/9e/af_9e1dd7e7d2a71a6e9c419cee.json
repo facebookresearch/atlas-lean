@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/selmer-bound-for-the-elliptic-curve-15a1/selmer-bound.md"}], "id": "af_9e1dd7e7d2a71a6e9c419cee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.FifteenA1.selmerBound"}}]}

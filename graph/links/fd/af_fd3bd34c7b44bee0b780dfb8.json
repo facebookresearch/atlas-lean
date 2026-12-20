@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/i-union-trimmed-piece-union-trimmings.md"}], "id": "af_fd3bd34c7b44bee0b780dfb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.iUnion_trimmedPiece_union_trimmings"}}]}

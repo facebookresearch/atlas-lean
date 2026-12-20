@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/gaussian-domination-of-exponential-growth/of-bounded.md"}], "id": "af_f671c56fc8e3752a7a8b7e8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HasExpGrowth.of_bounded"}}]}
