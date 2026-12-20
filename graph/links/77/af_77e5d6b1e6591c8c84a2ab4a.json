@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/macverification-oracle.md"}], "id": "af_77e5d6b1e6591c8c84a2ab4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.MACVerificationOracle"}}]}

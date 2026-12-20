@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/steady-boundary-l.md"}], "id": "af_a92244239223e2460b704abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.steady_boundary_L"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/minimum-cardinality-key/deps.md"}], "id": "af_8aba64225b54615fd25e888b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinimumCardinalityKey.deps"}}]}

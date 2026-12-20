@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/coord-committed-imp-all-voted-yes.md"}], "id": "af_72286eac5560095cfbd9c75f", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.coord_committed_imp_all_voted_yes"}}]}

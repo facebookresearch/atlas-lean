@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/stable-envelope-borel-models/ambient-restriction.md"}], "id": "af_dc18c4de84564a9cda4d58fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableEnvelopeBorelModels.ambientRestriction"}}]}

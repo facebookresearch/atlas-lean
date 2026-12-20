@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/complexity-of-the-permanent/permanent-boole-eq-card.md"}], "id": "af_09bf36f634d739215c1ac0e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PermanentCounting.permanent_boole_eq_card"}}]}

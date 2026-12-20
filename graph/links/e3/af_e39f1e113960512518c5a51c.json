@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/rank-sample-cov.md"}], "id": "af_e39f1e113960512518c5a51c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.rank_sampleCov"}}]}

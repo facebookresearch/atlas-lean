@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/hilbert-sum-linear-map-one.md"}], "id": "af_ffed2ce5d82f42455bb08086", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.hilbertSumLinearMap_one"}}]}

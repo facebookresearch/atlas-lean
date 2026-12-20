@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/length-of-run-2.md"}], "id": "af_aaa82ef54671ebdc46cf8704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CyclicTagSystem.length_of_run"}}]}

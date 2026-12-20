@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/left-derived-functors/left-derivation-of-natural-isomorphisms/left-derived.md"}], "id": "af_4252aaa0cfabc2d38758e79e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatIso.leftDerived"}}]}

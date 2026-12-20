@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/banker-s-algorithm/mono.md"}], "id": "af_90742177861f5f56de8cd6ab", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Banker.System.SafeSeq.mono"}}]}

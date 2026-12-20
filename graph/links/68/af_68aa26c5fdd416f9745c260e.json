@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/exists-fg-ge-span-k-kernel.md"}], "id": "af_68aa26c5fdd416f9745c260e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HasKLinearRepresentation.exists_fg_ge_span_kKernel"}}]}

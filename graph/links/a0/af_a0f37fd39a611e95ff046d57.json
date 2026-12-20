@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md"}], "id": "af_a0f37fd39a611e95ff046d57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaudronRemond.interpolation_numerics"}}]}

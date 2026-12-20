@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/pisano-periods/pisano-period-fib-dvd-two-mul.md"}], "id": "af_d33b8173ead237c9d001018f", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibilityWanted.pisanoPeriod_fib_dvd_two_mul"}}]}

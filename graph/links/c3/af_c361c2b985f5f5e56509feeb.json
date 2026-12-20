@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/adjacent-descents-and-the-shuffle-cut/is-shuffle-iff-descents-at-cut.md"}], "id": "af_c361c2b985f5f5e56509feeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.isShuffle_iff_descents_at_cut"}}]}

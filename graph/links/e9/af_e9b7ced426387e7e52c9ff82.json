@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/to-conv-to-linear-map-comp-mul.md"}], "id": "af_e9b7ced426387e7e52c9ff82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.toConv_toLinearMap_comp_mul'"}}]}

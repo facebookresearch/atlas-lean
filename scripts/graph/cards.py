@@ -22,7 +22,7 @@ is. Readiness stays Autoform's, on the statement pages.
 
 Run both commands on the build's checkout after `sync_wiki.py lean-facts`, as the `check the cards` job does: the
 dependencies are the ones lean-facts writes into the pages, and the declaration kinds the check compares with a
-card's kind are the ones it writes into the annotations. The committed annotations (read with `git show HEAD:`)
+card's kind are the ones it writes into the annotations. The committed annotations (read from HEAD's Git objects)
 say which pages the authors credited, so that a link lean-facts dropped shows as stale rather than as a planned
 page. With --dependencies (the strict check, which rollup always runs), every dependency of an ATLAS-credited page
 must be a typed edge the given extraction recorded and every edge it recorded between pages a dependency, and the
@@ -33,12 +33,11 @@ committed rows' credited names and find exactly the declarations the build's pag
 with the registry's kind and the declaration its committed row credits, and a Mathlib main heads a result card
 exactly when its type is a proposition; so every derived edge is `compiled`, `bridge` or `mathlib` (checked) or, from a page-only
 page, `planned`. With --base-ledger (a folder holding the base commit's card-moves.jsonl and card-moves.d/, as
-scripts/ does), --base-links (the base commit's graph/links/) and --renames (`git diff --name-status -M BASE HEAD
--- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change since the base commit
-is checked against the rows of the fragments the base does not have. Run with a Python that has Autoform and the
-site's Markdown extensions installed (see blueprint-pages.yml).
+scripts/ does), --base-links (a copy of the base commit's graph/links/, named links) and --renames (`git diff
+--name-status -M BASE HEAD -- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change
+since the base commit is checked against the rows of the fragments the base does not have. Run with a Python that has
+Autoform and the site's Markdown extensions installed (AutoformBot's locked environment has them).
 
-The wiki job runs rollup the same way before render, for the card data the site shows (website/hooks/card_pages.py):
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
 
 The move ledger is the frozen scripts/card-moves.jsonl, then the fragments of scripts/card-moves.d/, one per change,
@@ -50,7 +49,7 @@ certifies the present snapshot only. With --base, the commit the checkout is com
 a pull request's merge parent), it also holds the ledger to that commit's ledger (base_problems, guard), and no
 more: whether every change since that commit has its row is the strict check's, with --base-ledger, --base-links and
 --renames. The receipt is the same either way. A missing frozen file is an error, an empty one has no row. It reads
-each input file once, removes its output first, and on success writes, whole, the receipt website/hooks/card_pages.py
+each input file once, removes its output first, and on success writes, whole, the receipt the site's build
 keeps the moved addresses with: the commit, the digest of the ledger's files (card_moves.digest) and of the links
 folder's (links_digest), which bind the receipt to the very inputs checked; the cards, by id, with their folders
 (`cards_complete` says whether that lists them all: a card is listed only with an article id no other article has
@@ -81,12 +80,14 @@ from pathlib import Path, PurePosixPath
 if __package__:
     from . import card_moves
     from . import extract_v2_lean_dependencies as extract
+    from . import fragments
     from . import generate_wiki as wiki
     from . import graph_folder
     from . import sync_wiki as sync
 else:
     import card_moves
     import extract_v2_lean_dependencies as extract
+    import fragments
     import generate_wiki as wiki
     import graph_folder
     import sync_wiki as sync
@@ -94,7 +95,7 @@ else:
 OWN = "org.atlas-wiki"
 AUTOFORM = "org.autoform"
 SCHEMA = "atlas-cards/v1"
-# The receipt of the moves command, which website/hooks/card_pages.py reads; and the links folder's defaults file
+# The receipt of the moves command, which the site's build reads; and the links folder's defaults file
 # (Autoform's annotations._DEFAULTS), which the receipt's digest of the annotations covers.
 MOVES_SCHEMA = "atlas-card-moves/v3"
 LINKS_DEFAULTS = "_defaults.json"
@@ -172,7 +173,7 @@ def parse_rows(text: str) -> list[dict]:
     return sync.read_rows(text)
 
 
-def by_page(rows_by_file: dict[str, list[dict]]) -> dict[Path, dict]:
+def by_page(rows_by_file: dict[object, list[dict]]) -> dict[Path, dict]:
     """Rows by the page each is about, as sync_wiki.subject_path reads it for extraction and the sync; a row Autoform
     leaves out is about no page (sync_wiki.credit_problems reports it)."""
     rows = {}
@@ -184,12 +185,14 @@ def by_page(rows_by_file: dict[str, list[dict]]) -> dict[Path, dict]:
 
 
 def read_annotations() -> dict[Path, dict]:
-    """Every annotation of graph/links/*.jsonl in the checkout, by the page it names, as sync_wiki reads them."""
-    return by_page({path.name: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))})
+    """Every annotation of the links folder in the checkout, in either layout (sync_wiki.read_annotations), by the page
+    it names, as sync_wiki reads them."""
+    return by_page(sync.read_annotations())
 
 
 def committed_annotations() -> dict[Path, dict] | None:
-    """The annotations as committed at HEAD, or None outside a Git checkout."""
+    """The annotations as committed at HEAD, read from its Git objects in either layout (fragments.read_links), or None
+    outside a Git checkout; none before the first commit. A LayoutError when HEAD holds its rows in both layouts."""
     try:
         root = Path(subprocess.run(["git", "-C", str(wiki.ROOT), "rev-parse", "--show-toplevel"], check=True,
                                    capture_output=True, text=True).stdout.strip()).resolve()
@@ -197,13 +200,12 @@ def committed_annotations() -> dict[Path, dict] | None:
         return None
     if root != wiki.ROOT.resolve():
         return None
-    files = {}
-    for path in sorted(links_dir().glob("*.jsonl")):
-        relative = path.resolve().relative_to(root).as_posix()
-        shown = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{relative}"], capture_output=True, text=True)
-        if shown.returncode == 0:
-            files[path.name] = parse_rows(shown.stdout)
-    return by_page(files)
+    try:
+        head = fragments.Revision("HEAD", root)
+    except fragments.LayoutError:
+        return {}
+    links = fragments.read_links(head, sync.links_tree()[1])
+    return by_page({"HEAD": [link.row for link in links if link.row is not None]})
 
 
 def source_commit() -> str | None:
@@ -634,17 +636,16 @@ def card_folders(annotations: dict[Path, dict]) -> dict[Path, Card]:
     return dict(sorted(cards.items()))
 
 
-def structural(folder: Path) -> str | None:
+def structural(folder: Path, taxonomy: dict | None = None) -> str | None:
     """What the wiki's structure makes of a folder that is no topic: a subject, a field, a subfield of the taxonomy
-    (scripts/taxonomy.json), or a part folder the generator adds to split a long list; None for a topic folder or
-    a folder inside one."""
+    (*taxonomy*, or the checkout's, generate_wiki.read_taxonomy, in either layout), or a part folder the generator adds
+    to split a long list; None for a topic folder or a folder inside one."""
     parts = folder.relative_to(wiki.ROADMAP).parts
     if len(parts) < 3:
         return "a subject or a field"
     if re.fullmatch(r"part-\d+", parts[-1]):
         return "a part folder the generator adds to split a long list"
-    path = wiki.ROOT / "scripts" / "taxonomy.json"
-    taxonomy = json.loads(path.read_text()) if path.is_file() else {}
+    taxonomy = wiki.read_taxonomy() if taxonomy is None else taxonomy
     fields = taxonomy.get("subjects", {}).get(parts[0], {}).get("fields", [])
     # A subfield may hold subfields of its own, at any depth.
     specs, at = fields if isinstance(fields, list) else [], 1
@@ -758,6 +759,8 @@ def check(annotations: dict[Path, dict] | None = None, graph=None, committed: di
     warnings: list[str] = []
     mains: dict[Path, str] = {}
     teaching: dict[Path, list[Path]] = {}
+    # Read once for every card: the taxonomy holds a file a placement.
+    taxonomy = wiki.read_taxonomy() if cards else {}
     for folder, card in cards.items():
         where = card.node
         found, main_page = check_record(card, by_id, annotations)
@@ -766,7 +769,7 @@ def check(annotations: dict[Path, dict] | None = None, graph=None, committed: di
             if main_page in mains:
                 errors.append(f"{where}: its main statement already heads {mains[main_page]}")
             mains[main_page] = where
-        if (structure := structural(folder)) is not None:
+        if (structure := structural(folder, taxonomy)) is not None:
             errors.append(f"{where}: a card is a topic folder or a folder inside one, never {structure}")
         for inner in subfolders(folder):
             errors.append(f"{where}: a card holds statement pages only, not the folder {node_id(inner / 'README.md')}")
@@ -1010,9 +1013,13 @@ def read_renames(path: Path) -> list[tuple[str, str]]:
 
 
 def read_links(folder: Path) -> dict[Path, dict]:
-    """The annotations of a links folder (the base commit's, say), by the page path they name below roadmap/, read as
-    the checkout's are (by_page)."""
-    return by_page({path.name: parse_rows(path.read_text()) for path in sorted(folder.glob("*.jsonl"))})
+    """The annotations of a copy of a links folder named `links` (the base commit's graph/links/, say), in either layout
+    (fragments.read_links), by the page path they name below roadmap/, read as the checkout's are (by_page)."""
+    folder = Path(os.path.abspath(folder))
+    if folder.name != "links":
+        raise ValueError(f"{folder}: a copy of a links folder keeps its name, links")
+    links = fragments.read_links(fragments.Worktree(folder.parent.parent), folder.parent.name)
+    return by_page({folder: [link.row for link in links if link.row is not None]})
 
 
 class LiveFolders:
@@ -1238,9 +1245,8 @@ _HOOK: list = []
 
 
 def site_hook():
-    """How the site leads a moved address on: the engine's copy of what website/hooks/card_pages.py does for it,
-    autoform_cli.moved (its ledger, its Pages and its routes, which test_card_pages holds to the hook's own while the
-    hook exists), imported once, or None when it cannot be imported."""
+    """How the site leads a moved address on: autoform_cli.moved (its ledger, its Pages and its routes), imported
+    once, or None when it cannot be imported."""
     if not _HOOK:
         try:
             from autoform_cli import moved as module
@@ -1273,7 +1279,7 @@ def withheld(graph, path: Path) -> bool:
 
 def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
     """Render's search index of the checkout's roadmap as pinned Autoform writes it, by id, with each entry's kind and
-    a folder page's document, the entries website/hooks/card_pages.py's Pages reads, built from Autoform's own graph of
+    a folder page's document, the entries autoform_cli.moved's Pages reads, built from Autoform's own graph of
     the checkout (``graph``, or load_graph) as render builds its index from it: the articles in a folder whose folder
     page says `published: false`, that folder's own page included, are left out (withheld), as render leaves them out of
     the site; of the others, a folder page is a scope when another of them has it as its parent, or else a node whose
@@ -1294,8 +1300,8 @@ def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
 
 
 def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=None) -> tuple[dict | None, str | None]:
-    """The routes the site keeps for the ledger ``files`` once the checkout is built: website/hooks/card_pages.py's own
-    routes (history()), as site_hook has them, with render's index as render_index gives it from Autoform's graph of the
+    """The routes the site keeps for the ledger ``files`` once the checkout is built: autoform_cli.moved's routes
+    (history()), as site_hook has them, with render's index as render_index gives it from Autoform's graph of the
     checkout (``graph``, or load_graph), the site source being the roadmap but for the folders render leaves out
     (withheld), and each retirement's final replacement where the annotations put it; by kind and old address, the
     page or folder each leads to, and None; or None and why they cannot be told."""
@@ -2095,12 +2101,21 @@ def rollup(dependencies: dict, annotations: dict[Path, dict] | None = None, grap
 
 
 def links_snapshot() -> dict[str, bytes | None]:
-    """The files of the links folder that the annotations are read from, each read once, by name: every `*.jsonl`
-    file, and the defaults file when there is one, None when it is no regular file, which Autoform cannot use
-    (scripts/graph/sync_wiki.py, links_template). An OSError when a file cannot be read."""
-    folder = links_dir()
-    files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(folder.glob("*.jsonl"))}
-    defaults = folder / LINKS_DEFAULTS
+    """The files of the links folder that the annotations are read from, each read once, by its path below the folder:
+    each row's own file, `<id[3:5]>/<id>.json` (scripts/graph/fragments.py), or, in a checkout from before the cutover,
+    each `*.jsonl` file; and the defaults file when there is one, None when it is no regular file, which Autoform cannot
+    use (scripts/graph/sync_wiki.py, links_template). Each file is read as fragments.Worktree reads one, from the root
+    one folder at a time and through no symbolic link: a defaults file replaced by a link once its stat was taken is
+    None, as one there already is, never read through, and a link on the way to it is refused (SymbolicLinkError). An
+    OSError when a file cannot be read, and a LayoutError, a ValueError, for rows in both layouts."""
+    tree, wiki_folder = sync.links_tree()
+    top = f"{wiki_folder}/links/"
+    paths = sorted(path for path, kind in tree.entries(top[:-1]).items() if kind == "file" and (
+        fragments.link_id(path, wiki_folder) or fragments.is_legacy_link_file(path, wiki_folder)))
+    if len({fragments.is_legacy_link_file(path, wiki_folder) for path in paths}) > 1:
+        raise fragments.LayoutError(f"{top} holds rows both in *.jsonl files and in files of their own")
+    files: dict[str, bytes | None] = {path[len(top):]: data for path, data in tree.read(paths).items()}
+    defaults = links_dir() / LINKS_DEFAULTS
     try:
         found = os.lstat(defaults)
     except FileNotFoundError:
@@ -2108,14 +2123,23 @@ def links_snapshot() -> dict[str, bytes | None]:
     except OSError:
         files[LINKS_DEFAULTS] = None
         return files
-    files[LINKS_DEFAULTS] = defaults.read_bytes() if stat.S_ISREG(found.st_mode) else None
+    files[LINKS_DEFAULTS] = None
+    if stat.S_ISREG(found.st_mode):
+        try:
+            files[LINKS_DEFAULTS] = tree.read([top + LINKS_DEFAULTS])[top + LINKS_DEFAULTS]
+        except fragments.SymbolicLinkError:
+            if tree.kind(top + LINKS_DEFAULTS) != "link":
+                raise
+        except fragments.LayoutError:  # no regular file any more
+            pass
     return files
 
 
 def links_digest(files: dict[str, bytes | None]) -> str:
-    """The digest of a links folder as read (links_snapshot), which the moves receipt records and
-    website/hooks/card_pages.py recomputes from the files: sha256 over each file, in sorted order of name, as its name,
-    a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
+    """The digest of a links folder as read (links_snapshot), which the moves receipt records and the site's build
+    recomputes from the files (autoform_cli.moved.links_digest): sha256 over each file, in sorted order of its path
+    below the folder, as that path, a NUL, its length in bytes (`-` for a defaults file that is no regular file), a
+    NUL and its bytes."""
     digest = hashlib.sha256()
     for name in sorted(files):
         data = files[name]
@@ -2125,9 +2149,10 @@ def links_digest(files: dict[str, bytes | None]) -> str:
 
 
 def snapshot_annotations(files: dict[str, bytes | None]) -> dict[Path, dict]:
-    """read_annotations, from the bytes of a links folder as read (links_snapshot): each row by the page it is about,
-    merged over the template its defaults file gives (scripts/graph/sync_wiki.py, template_of and merged). A ValueError
-    names a file that is no UTF-8 JSON lines."""
+    """read_annotations, from the bytes of a links folder as read (links_snapshot): each row, in the legacy form
+    fragments.read_links gives a row's own file, by the page it is about, merged over the template its defaults file
+    gives (scripts/graph/sync_wiki.py, template_of and merged). A ValueError names a file that is no UTF-8 JSON object,
+    or no UTF-8 JSON lines for a `*.jsonl` file."""
     if LINKS_DEFAULTS not in files:
         template: dict | None = {}
     else:
@@ -2137,7 +2162,7 @@ def snapshot_annotations(files: dict[str, bytes | None]) -> dict[Path, dict]:
         if name == LINKS_DEFAULTS:
             continue
         try:
-            annotations = parse_rows(data.decode("utf-8"))
+            annotations = parse_rows(data.decode("utf-8")) if name.endswith(".jsonl") else [fragments.decode_link(data)]
         except ValueError as error:
             raise ValueError(f"{links_dir().name}/{name}: {error}") from error
         for annotation in annotations:
@@ -2214,8 +2239,8 @@ def moves(output: Path, base: str | None = None) -> int:
         known, found = card_moves.base_at(base, wiki.ROOT)
         errors += found
     errors += check_moves(annotations, cards, base=known, files=ledger)
-    # The cards the receipt can list: a well-formed id no other article has, and a folder the site can serve, by the
-    # predicate website/hooks/card_pages.py checks the receipt with (valid_address, the same there).
+    # The cards the receipt can list: a well-formed id no other article has, and a folder the site can serve
+    # (valid_address).
     listed = {card.id: card.node for card in cards.values()
               if isinstance(card.id, str) and ARTICLE_ID.fullmatch(card.id) and len(holders[card.id]) == 1
               and card_moves.valid_address(card.node)}
@@ -2279,9 +2304,8 @@ def run(argv: list[str]) -> int:
             return 2
         output = Path(argv[1])
         # Refused as rollup refuses its output, before anything is touched; then an earlier receipt never outlives a
-        # failure of this check.
-        files = {"OUTPUT": output, **ledger_inputs(),
-                 **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
+        # failure of this check. The rows' files, a file a row, are inside the wiki's folder, where no output goes.
+        files = {"OUTPUT": output, **ledger_inputs()}
         if os.path.lexists(links_dir() / LINKS_DEFAULTS):
             files[f"the links file {LINKS_DEFAULTS}"] = links_dir() / LINKS_DEFAULTS
         folders = {f"{wiki.VAULT.name}/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS}
@@ -2297,13 +2321,12 @@ def run(argv: list[str]) -> int:
     argv, registry_file = option(argv, "--registry")
     output = Path(argv[1]) if len(argv) == 2 and argv[0] == "rollup" else None
     if output is not None:
-        # The output is a file of its own: one inside the wiki or the --base-links folder, one that is an input (by
-        # its path, a symbolic link or a hard link), a symbolic link itself or no regular file is refused before
-        # anything is touched.
+        # The output is a file of its own: one inside the wiki (which holds the rows' files) or the --base-links
+        # folder, one that is an input (by its path, a symbolic link or a hard link), a symbolic link itself or no
+        # regular file is refused before anything is touched.
         inputs = {"--dependencies": dependency_file, "--registry": registry_file, "--renames": renames_file}
         files = {"OUTPUT": output, **{flag: Path(given) for flag, given in inputs.items() if given is not None},
-                 **ledger_inputs(),
-                 **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
+                 **ledger_inputs()}
         folders = {f"{wiki.VAULT.name}/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS,
                    **{flag: Path(given) for flag, given in (("--base-links", base_links), ("--base-ledger", base_file))
                       if given is not None}}
@@ -2355,18 +2378,21 @@ def run(argv: list[str]) -> int:
             print(f"error: {problem}", file=sys.stderr)
         if problems or base is None:
             return 1
-    base_annotations = None if base_links is None else read_links(Path(base_links))
-    renames = None if renames_file is None else read_renames(Path(renames_file))
+    try:
+        base_annotations = None if base_links is None else read_links(Path(base_links))
+        renames = None if renames_file is None else read_renames(Path(renames_file))
+        rows, committed = sync.read_annotations(), committed_annotations()
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     # Rows Autoform would read otherwise, or not at all, which rows by page cannot show, are refused first, as
     # extraction and the sync refuse them.
-    rows = {path: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))}
     problems = sync.credit_problems(rows) + sync.pageless_rows(rows)
     if problems:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)
         return 1
-    annotations = read_annotations()
-    committed = committed_annotations()
+    annotations = by_page(rows)
     cards = card_folders(annotations)
     graph = load_graph() if cards or dependencies is not None else None
     errors, warnings = check(annotations, graph, committed, dependencies, base, base_annotations, renames, registry)

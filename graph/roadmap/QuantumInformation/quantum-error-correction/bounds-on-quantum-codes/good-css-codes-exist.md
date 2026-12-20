@@ -21,7 +21,7 @@ $1^n \cdot 1^n = n \equiv 0 \pmod 2$.
 ## Proof depends on
 
 - [Counting weakly self-dual codes](counting-weakly-self-dual-codes.md)
-- [Volume of a Hamming ball, entropy upper bound](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/sum-choose-mul-pow-le-exp.md): the entropy bound on the number of low-weight words
+- [Volume of a Hamming ball, entropy upper bound](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/sum-choose-mul-pow-le-exp.md): the entropy bound on the number of low-weight words
 
 ## Related topics
 
