@@ -26,10 +26,13 @@ open Polynomial IntermediateField
 open scoped IntermediateField
 namespace Polynomial
 
-/-- **The primitive sparse Lubin–Tate layer is cut out by an Eisenstein polynomial.**
-For the iterate $F_n$ of $T\mapsto\pi T+T^q$, the next layer is cut out by
-$E=\pi+F_n^{q-1}$. Its roots first reach zero at the next iterate. Its constant term gives
-the norm of each primitive generator, with the sign retained even in degree one.
+/-- **The polynomial of the primitive sparse Lubin–Tate layer is Eisenstein.**
+Let $R$ be a discrete valuation ring with irreducible element $\pi$ and fraction field $K$, let
+$q\ge2$, and let $F_0=T$, $F_{k+1}=\pi F_k+F_k^q$ be the iterates of $T\mapsto\pi T+T^q$. Then
+$E=\pi+F_n^{q-1}$ satisfies $F_{n+1}=F_n\cdot E$, is monic of degree $(q-1)q^n$, is Eisenstein
+at $(\pi)$, and is irreducible over $K$. In every field $L$ over $K$, $x$ is a root of $E$
+exactly when $F_{n+1}(x)=0$ and $F_n(x)\ne0$. Each such root has norm $(-1)^{(q-1)q^n}\pi$ from
+$K(x)$ to $K$, with the sign kept also when $(q-1)q^n=1$.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
 v4.03, I, Example 2.10(a), p. 32, worked choice pp. 36–37 and Theorem 3.6(c), p. 39. The
