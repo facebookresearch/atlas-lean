@@ -49,6 +49,10 @@ For the definition in a fraction field, see [Normal domain](../krull-cohen-seide
 
 - [Absolutely integrally closed rings](absolutely-integrally-closed-rings/README.md)
 
+## Local and intersection criteria
+
+- [Local criteria for integral closedness](local-criteria-for-integral-closedness/README.md)
+
 ## Principal quotients
 
 - [Reducedness of a principal quotient of a normal domain](is-reduced-quotient-span-singleton-of-is.md)
