@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/capability-and-limits-of-feedback/exists-unbounded-of-le.md"}], "id": "af_2510383a5c3a039adbce1cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.FeedbackCapabilityWanted.exists_unbounded_of_le"}}]}

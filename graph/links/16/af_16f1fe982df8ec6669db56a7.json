@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/geometric-modeling-and-rendering/edge-functions-bresenham-s-algorithm-and.md"}], "id": "af_16f1fe982df8ec6669db56a7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.triangle_mem_iff_edge_signs"}}]}

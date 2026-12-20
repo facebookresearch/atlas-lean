@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss-mass.md"}], "id": "af_8cb2c092ec5eadf8cd1ed2bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.gauss_mass"}}]}

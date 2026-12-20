@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md"}], "id": "af_f194f3e4c299104bc57afe66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.HillConjectureForCompleteGraphCrossingNumbersWanted.PlaneArc"}}]}

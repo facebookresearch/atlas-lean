@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/security-of-diffie-hellman-key-exchange/advantage-ke-real-ke-rand.md"}], "id": "af_005cdd9195b4a4a9fef857df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.advantage_keReal_keRand"}}]}

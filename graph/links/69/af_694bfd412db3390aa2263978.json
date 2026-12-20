@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/learning-k-cnf-by-elimination/kcnf-class.md"}], "id": "af_694bfd412db3390aa2263978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.KCNF.kcnfClass"}}]}

@@ -28,12 +28,12 @@ and symmetrically $d_H(v^{(k+1)}, v^*) \le \lambda(K)\, d_H(u^{(k+1)}, u^*) \le 
 
 - [Birkhoff–Hopf contraction theorem in Hilbert's projective metric](birkhoff-hopf-contraction-theorem.md)
 - [Existence, uniqueness, and Gibbs-kernel form of entropic optimal transport](entropic-ot-existence-uniqueness-gibbs-kernel.md)
-- [Scaling to prescribed row and column sums](../../../LinearAlgebra/special-matrices/matrix-scaling-to-doubly-stochastic-form/scaling-to-prescribed-row-and-column-sums.md)
+- [Scaling to prescribed row and column sums](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/stochastic-and-doubly-stochastic-matrices/matrix-scaling-to-doubly-stochastic-form/scaling-to-prescribed-row-and-column-sums.md)
 
 ## Proof depends on
 
 - [Birkhoff–Hopf contraction theorem in Hilbert's projective metric](birkhoff-hopf-contraction-theorem.md)
-- [Scaling to prescribed row and column sums](../../../LinearAlgebra/special-matrices/matrix-scaling-to-doubly-stochastic-form/scaling-to-prescribed-row-and-column-sums.md)
+- [Scaling to prescribed row and column sums](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/stochastic-and-doubly-stochastic-matrices/matrix-scaling-to-doubly-stochastic-form/scaling-to-prescribed-row-and-column-sums.md)
 
 ## Sources
 

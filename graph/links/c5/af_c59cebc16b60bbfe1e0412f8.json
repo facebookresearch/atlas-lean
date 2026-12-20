@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/differential-and-integral-lane-emden-equations/sol-d1-has-deriv-at.md"}], "id": "af_c59cebc16b60bbfe1e0412f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3.sol_D1_hasDerivAt"}}]}

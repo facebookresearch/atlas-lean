@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/monochromatic-covers-in-two-colourings/has-path-cover.md"}], "id": "af_bbb12e975766956e34b1b963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MonochromaticPathCoverErdosProblem518Wanted.HasPathCover"}}]}

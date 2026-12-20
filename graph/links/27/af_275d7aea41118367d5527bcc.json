@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/triangularization/exists-upper-triangular-similar-of-split.md"}], "id": "af_275d7aea41118367d5527bcc", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.TriangularizationWanted.exists_upperTriangular_similar_of_splits"}}]}

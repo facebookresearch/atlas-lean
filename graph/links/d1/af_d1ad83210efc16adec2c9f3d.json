@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/free-probability/of-subsingleton.md"}], "id": "af_d1ad83210efc16adec2c9f3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FreeProbability.IsFreelyIndependent.of_subsingleton"}}]}

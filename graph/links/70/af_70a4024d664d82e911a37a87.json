@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/scheme-theoretic-fibres/fiber-stalk-iso.md"}], "id": "af_70a4024d664d82e911a37a87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Spec.fiberStalkIso"}}]}
