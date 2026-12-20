@@ -17,5 +17,5 @@ The source's claims beyond the statement above. For a $d$-regular graph whose ad
 
 ## Sources
 
-- S. Hoory, N. Linial, A. Wigderson, "Expander Graphs and Their Applications", Bulletin of the American Mathematical Society, 2006: §2.3, p. 453 (the top adjacency eigenvalue $d$ of a $d$-regular graph, its constant eigenvector, and connectivity as $\lambda_1 > \lambda_2$) and §3.1, p. 459 (the normalization $\frac1d A$). The statement in terms of a rotation map, fixed functions and the algebraic multiplicity of the eigenvalue $1$, including the one-vertex case, is not stated there; it is derived here.
+- S. Hoory, N. Linial, A. Wigderson, "Expander Graphs and Their Applications", Bulletin of the American Mathematical Society, 2006: §2.3, p. 453 (the top adjacency eigenvalue $d$ of a $d$-regular graph, its constant eigenvector, and connectivity as $\lambda_1 > \lambda_2$) and §3.1, p. 459 (the normalization $\frac1d A$) (not read; unverified). The statement in terms of a rotation map, fixed functions and the algebraic multiplicity of the eigenvalue $1$, including the one-vertex case, is not stated there; it is derived here.
 - S. Arora, B. Barak, "Computational Complexity: A Modern Approach", Cambridge University Press, 2009 (not read; unverified).
