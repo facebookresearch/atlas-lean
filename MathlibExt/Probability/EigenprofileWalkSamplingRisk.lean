@@ -13,7 +13,7 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Finite-horizon risk for a walk eigenfunction
+# Recursive moments of a path sum for an eigenfunction
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Theorem 4.22, p. 98. Vadhan bounds
@@ -26,27 +26,29 @@ namespace MathlibExt.Probability.EigenprofileWalkSamplingRisk
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Conditional first and second moments.** Accumulate a real score at the current
-state and then continue for one fewer observation. For a finite stochastic row table the
-two components give the conditional mean and raw second moment of the path sum. An empty
-observation window has both moments zero.
+/-- **Recursive first and second moments of a path sum.** For a real table `P` and a real
+score `f`, `moments P f 0 i = (0, 0)` and
+`moments P f (n+1) i = (f i + z, f i ^ 2 + 2 * f i * z + ∑ j, P i j * (moments P f n j).2)`,
+where `z = ∑ j, P i j * (moments P f n j).1`. The intended reading, for nonnegative `P` with
+rows summing to one, is the conditional mean and raw second moment of the sum of `f` along
+`n` steps of the walk started at `i`; no declaration here states that reading.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Theorem 4.22, p. 98. Vadhan estimates
-averages along expander walks. This recursion evaluates moments of a path sum exactly. -/
+§2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Theorem 4.22, p. 98. Section 4.2 estimates
+averages along expander walks. This recursion is defined here. -/
 noncomputable def moments (P : I → I → ℝ) (f : I → ℝ) : ℕ → I → ℝ × ℝ
   | 0,_ => (0,0)
   | n+1,i => let z := ∑ j,P i j*(moments P f n j).1
              (f i+z, f i^2 + 2*f i*z + ∑ j,P i j*(moments P f n j).2)
 
-/-- **Signed-lag risk for one eigenprofile.** In a finite walk with a stationary initial
-law, let the centered real score be a right eigenfunction with real eigenvalue $r$. For
-$n$ observations its conditional mean from $i$ is the geometric sum through exponent $n-1$
-times the current score. Its stationary mean is zero and its variance is the one-step second
-moment times an explicit sum of signed powers of $r$. Dividing by $n^2$ gives mean-square
-error of the average for positive $n$. The identities need no reversibility: the displayed
-stationarity and eigenfunction equations suffice algebraically; the walk interpretation
-assumes nonnegative normalized initial and transition laws.
+/-- **Recursive moments of a path sum for one eigenfunction.** Let `P` be a real table on a
+finite set, `μ` a real row vector and `r` a real number. If `∑ i, μ i * P i j = μ j` for all
+`j`, `∑ i, μ i * f i = 0` and `∑ j, P i j * f j = r * f i` for all `i`, then for every `n`:
+the first component of `moments P f n i` is `(∑ k ∈ range n, r ^ k) * f i`; its `μ`-weighted
+sum is `0`; and the `μ`-weighted sum of the second component is
+`(∑ m ∈ range n, (1 + 2 * r * ∑ k ∈ range m, r ^ k)) * ∑ i, μ i * f i ^ 2`. The intended
+reading, which needs nonnegative `P` with rows summing to one and `μ` a probability vector, is
+the conditional mean and the stationary second moment of the sum of `f` along a walk.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Theorem 4.22, p. 98. Theorem 4.22 is a
