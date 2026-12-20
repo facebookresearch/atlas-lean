@@ -173,10 +173,11 @@ private lemma changedSum {X : Type*} [Fintype X] [DecidableEq X] (k : ℕ)
   simp [Finset.sum_add_distrib]
 
 /-- **When is fixed-width binary prefix coding optimal?**
-On an alphabet with
-`2^(k+1)` letters, let `a,b` be two distinct lightest letters, in that order, and
-let `z` be a different heaviest letter. The constant width `k+1` minimizes weighted
-length over all Kraft-feasible natural lengths exactly when `w z ≤ w a + w b`.
+Let a finite alphabet have `2^(k+1)` letters, with real weights `w`. Let `a` be a lightest
+letter with `0 ≤ w a` (so every weight is nonnegative), let `b ≠ a` be a lightest letter among
+the others, and let `z`, distinct from both, be a heaviest letter; since `a`, `b`, `z` are
+distinct, the alphabet has at least four letters. The constant width `k+1` minimizes weighted
+length over all natural lengths with Kraft sum at most one exactly when `w z ≤ w a + w b`.
 The weights need not be normalized, and ties and zero weights are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
