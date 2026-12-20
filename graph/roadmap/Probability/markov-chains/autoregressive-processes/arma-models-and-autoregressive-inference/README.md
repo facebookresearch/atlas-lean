@@ -2,7 +2,7 @@
 
 Wold decomposition, causality and invertibility of ARMA processes, asymptotics of Yule-Walker and least squares autoregressive estimators in stable, explosive and adaptive regimes, portmanteau tests and GARCH estimation.
 
-- [Asymptotic normality of the GARCH quasi-maximum likelihood estimator](asymptotic-normality-of-garch-qmle.md)
+- [Asymptotic normality of the GARCH quasi-maximum likelihood estimator](consistency-and-normality-of-the-gaussian-garch-estimator.md)
 - [Asymptotic normality of the Yule–Walker estimator](asymptotic-normality-of-the-yule-walker-estimator.md)
 - [Continuity of matrix inversion](continuity-of-matrix-inversion.md)
 - [Bartlett's formula for sample autocorrelations](bartlett-formula-for-sample-autocorrelations.md)

@@ -3,6 +3,8 @@
 Almost-sure behaviour of sums of independent variables: strong and weak laws of large numbers, Kolmogorov's three-series theorem and maximal inequality, truncation techniques, the law of the iterated logarithm, and the Monte Carlo variance rate of sample means.
 
 - [Kolmogorov's three-series theorem](kolmogorov-s-three-series-theorem/README.md)
+- [Exponentially fast almost sure decay](exponentially-fast-almost-sure-decay.md)
+- [A logarithmic moment and exponentially weighted random series](log-moment-and-exponentially-weighted-random-series.md)
 - [Law of the iterated logarithm](law-of-the-iterated-logarithm/README.md)
 - [Russian-roulette path laws](roulette-path-law/README.md)
 - [Russian-roulette path weights and masses](russian-roulette-path-weights-and-masses/README.md)
