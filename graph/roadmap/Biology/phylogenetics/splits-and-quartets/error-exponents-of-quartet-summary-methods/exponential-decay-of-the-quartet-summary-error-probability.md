@@ -8,7 +8,7 @@ $f$ is negative on $(1/3, 1)$ and decreases monotonically.
 
 **Theorem 1.** As $N \to \infty$, $\ln P(\text{error}) \sim f(p)\, N$.
 
-**Theorem 3 (finite-$N$ bounds).** Under the conditions of Theorem 1, write $\phi(x) = -2x\ln x - (1-2x)\ln(1-2x) + x\ln p + (1-x)\ln\frac{1-p}{2}$ (so $f(p) = \phi(c)$), and let $c'$ be the nearest number to $c$ with $c'N$ an integer. For every $N$,
+**Theorem 3 (finite-$N$ bounds).** Under the conditions of Theorem 1, write $\phi(x) = -2x\ln x - (1-2x)\ln(1-2x) + x\ln p + (1-x)\ln\frac{1-p}{2}$ (so $f(p) = \phi(c)$), and let $c'$ be the nearest number to $c$ with $c'N$ an integer. For every $N$ with $0 < c' < 1/2$,
 
 $$\ln P(\text{error}) \ge \phi(c')\,N - \ln N - \ln\bigl(4\pi c'(1-2c')^{1/2}\bigr) - \frac{2-3c'}{12c'(1-2c')}\,\frac1N + \frac{1}{12N+1},$$
 

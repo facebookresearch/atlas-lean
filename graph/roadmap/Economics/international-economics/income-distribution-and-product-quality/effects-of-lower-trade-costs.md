@@ -19,7 +19,7 @@ the index with which, in the source, the average welfare of consumers with incom
 ## Proof depends on
 
 - [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 
