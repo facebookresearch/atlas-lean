@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/approximate-max-divergence-decomposition-on-fini/cap-envelope.md"}], "id": "af_6b1fdc8cd558da22cd7c3e8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.MaxDivergenceDecomposition.capEnvelope"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/submersion/is-open-map.md"}], "id": "af_e70c9f840a890afc4038e82f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.IsSubmersion.isOpenMap"}}]}

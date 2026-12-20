@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/compressed-de-bruijn-graphs-of-pan-genomes/take-label.md"}], "id": "af_6f6eab6fcf807c0661423bbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CompressedDeBruijn.take_label"}}]}

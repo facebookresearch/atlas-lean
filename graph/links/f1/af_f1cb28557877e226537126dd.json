@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescent-limits-of-genotype-imputation/closest-count.md"}], "id": "af_f1cb28557877e226537126dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.ClosestReferenceHaplotypes.closestCount"}}]}

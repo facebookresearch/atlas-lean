@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/infinite-root-stacks-and-the-kummer-flat-topology/finite-root-towers/is-saturated.md"}], "id": "af_c1b9792f82707816ae03be74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteRootTowers.IsSaturated"}}]}

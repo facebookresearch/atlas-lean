@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/torus-scale-apply-coe.md"}], "id": "af_0e66fc5ede2643859b3c7c34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SpatialMutationWaitingTimes.torusScale_apply_coe"}}]}

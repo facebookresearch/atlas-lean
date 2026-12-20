@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/received.md"}], "id": "af_856cf2caad674bdc8e1832c9", "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.OralMessages.received"}}]}

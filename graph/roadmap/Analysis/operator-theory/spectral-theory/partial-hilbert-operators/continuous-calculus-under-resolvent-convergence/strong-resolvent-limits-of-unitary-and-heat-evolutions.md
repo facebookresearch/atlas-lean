@@ -8,10 +8,10 @@ If $A$ and all the $A_n$ are bounded below by a single real number $c$, then for
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The unitary exponential of a self-adjoint operator](../unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Lower bound for a symmetric Hilbert-space operator](../unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
-- [Strong convergence of bounded operators](../../../bounded-operators/bounded-extension-and-operator-convergence/strong-convergence-of-operators.md)
+- [Strong convergence of bounded operators](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/strong-convergence-of-operators.md)
 
 ## Expansion
 

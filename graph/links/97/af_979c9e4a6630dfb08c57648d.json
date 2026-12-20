@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/circuit-matrix-apply-mem-adjoin-i.md"}], "id": "af_979c9e4a6630dfb08c57648d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.circuitMatrix_apply_mem_adjoin_I"}}]}

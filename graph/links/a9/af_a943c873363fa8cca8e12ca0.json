@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/schreier-sets/is-strongly-sparse-scanl-iff.md"}], "id": "af_a943c873363fa8cca8e12ca0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted.isStronglySparse_scanl_iff"}}]}

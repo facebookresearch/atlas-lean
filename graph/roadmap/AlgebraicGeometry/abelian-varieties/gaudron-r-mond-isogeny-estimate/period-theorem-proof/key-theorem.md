@@ -2,7 +2,7 @@
 
 Let $(A, L)$ be a polarized
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md), $\deg_L A =
+$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../rigidity-line-bundles-and-duality/polarization.md), $\deg_L A =
 (L^g)$, and $x$ its [degree ratio](degree-ratio.md). For each embedding $\sigma \colon k
 \hookrightarrow \mathbb{C}$ let $B[\sigma]$ be an abelian subvariety of $A_\sigma$ different from
 $A_\sigma$, such that $B[\sigma]$ and $B[\bar\sigma]$ correspond through the isomorphism $f \colon
@@ -63,7 +63,7 @@ function (§4.4, p. 14). A good expansion states and links, following Gaudron an
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The degree ratio of a polarized abelian variety](degree-ratio.md), for $x$ and $x(B[\sigma])$
 - [Avoidance and essential minima](essential-minimum.md), for $\delta_\sigma$
 - [Complex conjugation is an antilinear isometry of the tangent spaces](complex-conjugation-isometry.md),

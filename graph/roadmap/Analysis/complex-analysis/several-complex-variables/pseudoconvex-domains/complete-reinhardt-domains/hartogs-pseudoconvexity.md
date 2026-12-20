@@ -7,7 +7,7 @@ A domain $U\subseteq\mathbb C^n$ is **Hartogs pseudoconvex** if it admits a cont
 
 ## Depends on
 
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the continuous, finite-valued complex-line submean predicate in arbitrary dimension applies to this exhaustion.
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the continuous, finite-valued complex-line submean predicate in arbitrary dimension applies to this exhaustion.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): the exhaustion is finite valued and continuous.
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md): compactness of the closures of sublevel sets.
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): closure in the ambient space.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/endpoint-cells/cartesian-endpoint-cell-rlp-iff.md"}], "id": "af_e7ff093b0439b8058a0a5420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.cartesianEndpointCell_rlp_iff"}}]}

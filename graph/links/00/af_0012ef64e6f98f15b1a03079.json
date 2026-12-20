@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/revenue-le-four-mul-expected-revenue.md"}], "id": "af_0012ef64e6f98f15b1a03079", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.revenue_le_four_mul_expectedRevenue"}}]}

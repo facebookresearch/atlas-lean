@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/adjunction-coresolution/adjunction-coresolution-retraction.md"}], "id": "af_cbedd14e452488898b3ad162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.adjunctionCoresolutionRetraction"}}]}

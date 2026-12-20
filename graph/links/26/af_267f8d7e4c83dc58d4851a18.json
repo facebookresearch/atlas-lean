@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-chain-order-minimal.md"}], "id": "af_267f8d7e4c83dc58d4851a18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.matrixChainOrder_minimal"}}]}

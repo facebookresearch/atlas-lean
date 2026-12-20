@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-induction-and-invariant-principles-for/satisfies-at-eventually.md"}], "id": "af_06cecfedd75195c23be31d8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.satisfiesAt_eventually"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/sorting-networks-and-the-zero-one-principle/decide-le-spread.md"}], "id": "af_34cfc8e99b3d1c61d678ed23", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.decide_le_spread"}}]}

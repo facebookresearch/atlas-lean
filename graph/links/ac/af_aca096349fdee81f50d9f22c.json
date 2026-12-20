@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/pixton-weightings/normalized-sum.md"}], "id": "af_aca096349fdee81f50d9f22c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PixtonWeightings.normalizedSum"}}]}

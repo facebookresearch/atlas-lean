@@ -27,7 +27,7 @@ The source's claims beyond the statement above. Maddux's theorem covers every va
 - [Derivability using the associative law is truth in all semigroups](derivability-is-truth-in-all-semigroups.md)
 - [If a semigroup equation is derivable from finitely many others, Maddux’s equation holds in every diagonal-free cylindric algebra](derivable-equations-give-df-identities.md)
 - [If an assignment into a semigroup satisfies finitely many semigroup equations but not another, Maddux’s equation fails in a full set algebra](underivable-equations-fail-in-set-algebras.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

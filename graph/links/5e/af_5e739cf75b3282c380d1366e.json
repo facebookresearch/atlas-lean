@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/unitization-and-completion-of-normed-algebras/from-completion-norm-isometry.md"}], "id": "af_5e739cf75b3282c380d1366e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.fromCompletion_norm_isometry"}}]}

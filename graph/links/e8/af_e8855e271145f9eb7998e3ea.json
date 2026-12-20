@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/different-and-discriminant-ideals/map-trace-le-span-singleton-iff.md"}], "id": "af_e8855e271145f9eb7998e3ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FractionalIdeal.map_trace_le_spanSingleton_iff"}}]}

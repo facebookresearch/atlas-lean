@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/kleinberg-s-impossibility-theorem-for-clustering/is-gamma-transform.md"}], "id": "af_0b38cfba1bdcef716650c8e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Clustering.IsGammaTransform"}}]}

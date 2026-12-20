@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/deriv-mul-deriv.md"}], "id": "af_a60a93dc8e1e31712baaafb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ContinuumBalances.deriv_mul_deriv"}}]}

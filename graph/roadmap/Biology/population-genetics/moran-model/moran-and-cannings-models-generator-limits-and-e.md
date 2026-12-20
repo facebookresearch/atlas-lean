@@ -10,7 +10,7 @@ exactly (the covariance $\operatorname{Cov}(\nu_1,\nu_2)=-\sigma_M^2/(M-1)$ foll
 
 $$c_M^{-1}\bigl(\mathbb E[f(x')\mid x]-f(x)\bigr)\longrightarrow L_0f(x)=\tfrac12x(1-x)f''(x),$$
 
-uniformly in $x\in\{0,1/M,\dots,1\}$ for $f\in C^3[0,1]$, because the third- and higher-order Taylor terms are $o(c_M)$. The variance effective size is $M_e=(M-1)/\sigma_M^2$. For the Wright–Fisher model $\nu$ is multinomial with $\sigma_M^2=1-1/M$, so $M_e=M$ exactly, recovering the [Wright–Fisher generator limit](../diffusion-theory/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
+uniformly in $x\in\{0,1/M,\dots,1\}$ for $f\in C^3[0,1]$, because the third- and higher-order Taylor terms are $o(c_M)$. The variance effective size is $M_e=(M-1)/\sigma_M^2$. For the Wright–Fisher model $\nu$ is multinomial with $\sigma_M^2=1-1/M$, so $M_e=M$ exactly, recovering the [Wright–Fisher generator limit](../diffusion-theory/construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
 
 **Moran model.** In the neutral [Moran model](moran-matrix.md) with $N$ haploids, each event chooses a parent and an individual to die uniformly and independently, so the mutant count moves $\pm1$ with probability $x(1-x)$ each. One event has $\operatorname{Var}(x'\mid x)=2x(1-x)/N^2$, so $N^2/2$ events form one unit of diffusion time, and the generator sped up by $N^2/2$ converges to $L_0$. Counting $N$ events as one generation, one diffusion time unit is $N/2$ generations: the Moran model has effective size $M_e=N/2$ gene copies. With mutant fitness $r_N=1+s$, $s=\sigma/N$, the fixation probability from frequency $x$ converges to Kimura's $u(\alpha,x)$ with $\alpha=Ns/2$ ([diffusion limit of the Moran fixation probability](tendsto-moran-fixation-diffusion.md)).
 
@@ -18,7 +18,7 @@ uniformly in $x\in\{0,1/M,\dots,1\}$ for $f\in C^3[0,1]$, because the third- and
 
 - [Cannings model of a haploid population](../../coalescent-theory/multiple-merger-coalescents/cannings-models/cannings-model.md)
 - [Moran process as a stochastic matrix](moran-matrix.md)
-- [Wright–Fisher diffusion limit, generator form](../diffusion-theory/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
+- [Wright–Fisher diffusion limit, generator form](../diffusion-theory/construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
 - [Diffusion limit of the Moran fixation probability](tendsto-moran-fixation-diffusion.md)
 
 ## Expansion
@@ -33,7 +33,7 @@ An expansion states each part as a page of its own:
 Prerequisites:
 
 - [Closed form of Kimura's fixation probability](kimura-fixation-half.md)
-- [Wright–Fisher diffusion limit, generator form](../diffusion-theory/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
+- [Wright–Fisher diffusion limit, generator form](../diffusion-theory/construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
 - [Moran process as a stochastic matrix](moran-matrix.md)
 - [Inbreeding, variance and eigenvalue effective population sizes](../effective-population-size/effective-population-size-definitions.md)
 

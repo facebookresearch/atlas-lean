@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/product-form-laws-on-stoichiometric-compatibilit/reaction-vector-mem.md"}], "id": "af_64ad756ec84a2f56f0271e13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNConditioned.reactionVector_mem"}}]}

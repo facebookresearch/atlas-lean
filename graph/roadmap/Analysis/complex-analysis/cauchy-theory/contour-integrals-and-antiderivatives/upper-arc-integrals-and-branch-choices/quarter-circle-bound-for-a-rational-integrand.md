@@ -11,7 +11,7 @@ For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour inte
 ## Depends on
 
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the arc is part of a circle in the complex plane.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
 
 ## Proof depends on
 

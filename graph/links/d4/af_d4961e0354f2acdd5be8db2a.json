@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/finite-mssbound.md"}], "id": "af_d4961e0354f2acdd5be8db2a", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.KadisonSinger.finiteMSSBound"}}]}
