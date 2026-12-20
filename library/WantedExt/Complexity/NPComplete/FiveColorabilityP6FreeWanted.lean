@@ -54,11 +54,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **5-COLORABILITY OF P6-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted fiveColorabilityP6Free_mem_NP :
-    fiveColorabilityP6FreeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to 5-COLORABILITY OF P6-FREE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
