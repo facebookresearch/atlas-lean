@@ -42,8 +42,8 @@ open Cslib.Complexity.Karp (edgeGraph)
 open MaximumLengthBoundedDisjointPaths
 open MathlibExt.Combinatorics.SimpleGraph.MengerEdgeWanted
 
-private abbrev Word := List Bool
-private abbrev Edges := List (ℕ × ℕ)
+public abbrev Word := List Bool
+public abbrev Edges := List (ℕ × ℕ)
 
 /-! ### Comparisons between distinct frames
 
@@ -195,10 +195,10 @@ private theorem readEdge_eq {e : Word} {a : ℕ × ℕ} (h : bitDecode e = some 
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   exact Prod.ext (Option.some.inj h₁) (Option.some.inj h₂)
 
-private def containsArc (E a b : Word) : Bool :=
+public def containsArc (E a b : Word) : Bool :=
   anyF (fun k e => decide (readEdge e = readEdge k)) (delimit a ++ b) E
 
-private theorem containsArc_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (a b : Word) :
+public theorem containsArc_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (a b : Word) :
     containsArc r a b = true ↔ (decodeNat a, decodeNat b) ∈ E := by
   unfold containsArc
   rw [anyF_decode (Q := fun e => decide (e = (decodeNat a, decodeNat b))) h
@@ -211,11 +211,11 @@ private def arcGuard (c e : Word) : Bool :=
     !decide ((readEdge e).1 = (readEdge e).2) &&
     !containsArc (afterFrame c) (afterFrame e) (firstFrame e)
 
-private def simple (N r : Word) : Bool :=
+public def simple (N r : Word) : Bool :=
   distinctPairs (fun _ a b => !decide (readEdge a = readEdge b)) [] r &&
     allF arcGuard (delimit N ++ r) r
 
-private theorem simple_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (N : Word) :
+public theorem simple_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (N : Word) :
     simple N r = true ↔ E.Nodup ∧ ∀ e ∈ E, e.1 < decodeNat N ∧ e.2 < decodeNat N ∧
       e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E := by
   rw [simple, Bool.and_eq_true, distinctPairs_iff (Q := (· ≠ ·)) h (fun _ => not_not.mpr rfl)
@@ -359,12 +359,12 @@ private theorem polyEdgeEq {a b : Word → Word} (ha : IsPolyTime a) (hb : IsPol
   exact combine Bool.and (polyNatEq (ha.comp polyFirstFrame) (hb.comp polyFirstFrame))
     (polyNatEq (ha.comp polyAfterFrame) (hb.comp polyAfterFrame))
 
-private theorem polyContainsArc {r a b : Word → Word} (hr : IsPolyTime r) (ha : IsPolyTime a)
+public theorem polyContainsArc {r a b : Word → Word} (hr : IsPolyTime r) (ha : IsPolyTime a)
     (hb : IsPolyTime b) : IsPolyTime fun z => containsArc (r z) (a z) (b z) :=
   polyAnyF (P := fun k e => decide (readEdge e = readEdge k))
     (polyEdgeEq polyAfterFrame polyFirstFrame) (polyPack ha hb) hr
 
-private theorem polySimple {N r : Word → Word} (hn : IsPolyTime N) (hr : IsPolyTime r) :
+public theorem polySimple {N r : Word → Word} (hn : IsPolyTime N) (hr : IsPolyTime r) :
     IsPolyTime fun z => simple (N z) (r z) := by
   have f := polyFirstFrame
   have a := polyAfterFrame
