@@ -4,12 +4,12 @@ The decision problem that asks, for two conjunctive queries with inequalities $q
 $\Pi_2^p$-complete: it lies in $\Pi_2^p$, and every problem in $\Pi_2^p$ has a polynomial-time many-one reduction to it.
 Non-containment is decided in $\Sigma_2^p$ by guessing $h \in H_{q,q'}$ and checking with an NP oracle that
 no homomorphism maps $q'$ to $h(q^+)$, with $H_{q,q'}$ and $h(q^+)$ as in the
-[homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md). Equivalence of such queries is $\Pi_2^p$-complete as well.
+[Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md). Equivalence of such queries is $\Pi_2^p$-complete as well.
 
 ## Expansion
 
 A page is still needed for a checked polynomial-time many-one reduction from
-[universal-existential Boolean formula truth](forall-exists-boolean-formulas-pi2p-complete.md)
+the decision problem in [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
 to containment of conjunctive queries with inequalities (Exercise 4.4).
 
 ## Depends on
