@@ -7,7 +7,7 @@ See also: [Termination of two-piece linear integer loops from a polyhedral set i
 ## Depends on
 
 - [Two-piece linear integer loops](two-piece-linear-integer-loops.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Expansion
 

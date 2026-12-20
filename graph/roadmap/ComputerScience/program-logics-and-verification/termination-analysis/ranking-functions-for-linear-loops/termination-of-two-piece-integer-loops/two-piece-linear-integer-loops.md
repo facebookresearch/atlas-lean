@@ -19,8 +19,8 @@ An infinite execution is a sequence $x^{(0)},x^{(1)},\ldots$ in $\mathbb Z^n$ su
 
 ## Depends on
 
-- [Linear-constraint loops](linear-constraint-loops.md)
-- [Integer step by guard and update](../integer-step-iff.md)
+- [Linear-constraint loops](../linear-constraint-loops.md)
+- [Integer step by guard and update](../../integer-step-iff.md)
 
 ## Sources
 
