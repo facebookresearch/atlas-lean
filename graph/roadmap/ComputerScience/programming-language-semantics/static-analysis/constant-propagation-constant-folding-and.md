@@ -4,13 +4,13 @@ Constant propagation is the monotone framework over the flat lattice $\mathbb{Z}
 
 ## Depends on
 
-- [Small steps of IMP with uninitialized variables](initialization-sensitive-imp-steps.md)
-- [Definite initialization of IMP commands](definite-initialization-judgment.md)
+- [Small steps of IMP with uninitialized variables](classical-dataflow-analyses/definite-initialization/initialization-sensitive-imp-steps.md)
+- [Definite initialization of IMP commands](classical-dataflow-analyses/definite-initialization/definite-initialization-judgment.md)
 
 ## Proof depends on
 
-- [Soundness of definite initialization for IMP](definite-initialization-soundness.md)
-- [Monotone frameworks and the worklist algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
+- [Soundness of definite initialization for IMP](classical-dataflow-analyses/definite-initialization/definite-initialization-soundness.md)
+- [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
 - [Simulation diagrams for compiler correctness](../compilers-parsing-translation-and-code-generation/compiler-correctness/simulation-diagrams-for-compiler-correctness.md)
 
 ## Expansion

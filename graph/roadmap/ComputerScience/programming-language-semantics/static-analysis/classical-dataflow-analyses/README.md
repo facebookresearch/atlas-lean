@@ -7,3 +7,4 @@ The bit-vector analyses of an optimizing compiler, as instances of [monotone fra
 - [Very busy expressions analysis](very-busy-expressions-analysis.md)
 - [Gen/kill transfer functions are distributive](gen-kill-transfer-functions-are-distributive.md)
 - [Def-use chains and webs](def-use-chains-and-webs.md)
+- [Definite initialization for IMP](definite-initialization/README.md)
