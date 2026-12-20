@@ -48,6 +48,7 @@ theorem originalInclusion_toCofiber (n : ℤ) :
   | negSucc m =>
       exact (originalPoint_negative P p (Int.negSucc m) (by omega)).eq_of_src _ _
   | ofNat m =>
+      simp only [Int.ofNat_eq_natCast] at hpq ⊢
       rw [← Category.assoc, originalInclusion_ι, Category.assoc, toCofiber_ι_succ]
       simp only [CategoryTheory.Linear.comp_units_smul, Category.assoc,
         Iso.inv_hom_id_assoc]
@@ -71,7 +72,8 @@ theorem fromCofiber_toCofiber (n : ℤ) :
   · rw [← Category.assoc, fromCofiber_inl,
       CategoryTheory.Linear.units_smul_comp, originalInclusion_toCofiber, smul_smul]
     simp
-  · rw [← Category.assoc, fromCofiber_inr, targetInclusion_toCofiber, Category.comp_id]
+  · rw [← Category.assoc, fromCofiber_inr, targetInclusion_toCofiber]
+    exact (Category.comp_id _).symm
 
 /-- Mapping from the augmented total to the cofiber and back fixes the augmented degree. -/
 @[reassoc]
@@ -92,6 +94,7 @@ theorem toCofiber_fromCofiber (n : ℤ) :
           simp only [targetInclusion, Category.assoc, Iso.hom_inv_id_assoc,
             Category.comp_id]
       | succ m =>
+          simp only [Int.ofNat_eq_natCast] at hpq ⊢
           rw [← Category.assoc, toCofiber_ι_succ, CategoryTheory.Linear.units_smul_comp]
           simp only [Category.assoc, fromCofiber_inl,
             CategoryTheory.Linear.comp_units_smul, smul_smul]

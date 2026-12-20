@@ -78,10 +78,23 @@ def extendRestrictionRowsIso :
           | negSucc n =>
               exact (integerRow_negative B hB (Int.negSucc n) (by omega)).eq_of_tgt _ _
           | ofNat n =>
-              simp only [extendRestrictionPointIso]
+              change
+                ((integerRowsRestriction B).extendXIso ComplexShape.embeddingDownNatToInt
+                  (rfl : ComplexShape.embeddingDownNatToInt.f m =
+                    ComplexShape.embeddingDownNatToInt.f m)).hom ≫
+                    (integerRowsRestriction B).d m n =
+                  ((integerRowsRestriction B).extend ComplexShape.embeddingDownNatToInt).d
+                      (ComplexShape.embeddingDownNatToInt.f m)
+                      (ComplexShape.embeddingDownNatToInt.f n) ≫
+                    ((integerRowsRestriction B).extendXIso ComplexShape.embeddingDownNatToInt
+                      (rfl : ComplexShape.embeddingDownNatToInt.f n =
+                        ComplexShape.embeddingDownNatToInt.f n)).hom
               rw [(integerRowsRestriction B).extend_d_eq
-                ComplexShape.embeddingDownNatToInt (rfl : (m : ℤ) = m)
-                (rfl : (n : ℤ) = n)]
+                ComplexShape.embeddingDownNatToInt
+                (rfl : ComplexShape.embeddingDownNatToInt.f m =
+                  ComplexShape.embeddingDownNatToInt.f m)
+                (rfl : ComplexShape.embeddingDownNatToInt.f n =
+                  ComplexShape.embeddingDownNatToInt.f n)]
               simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- Exchanging the indices recovers the unaugmented integer bicomplex. -/
@@ -101,13 +114,13 @@ theorem extendRestrictionRowsIso_hom_f_negative (q : ℤ) (hq : q < 0) :
   ((integerRowsRestriction B).isZero_extend_X ComplexShape.embeddingDownNatToInt q
     (by intro m; change (m : ℤ) ≠ q; omega)).eq_of_src _ _
 
-/-- An existing integer total supplies the total of the recovered natural-number rows. -/
-instance restrictedOriginalHasTotal [B.HasTotal (ComplexShape.down ℤ)] :
+/-- An integer total with zero negative rows supplies the total of the recovered rows. -/
+theorem restrictedOriginalHasTotal
+    (hB : ∀ (p q : ℤ), q < 0 → IsZero ((B.X p).X q))
+    [B.HasTotal (ComplexShape.down ℤ)] :
     (originalBicomplex (integerRowsRestriction B)).HasTotal (ComplexShape.down ℤ) := by
-  exact GradedObject.hasMap_of_iso
-    (((HomologicalComplex₂.toGradedObjectFunctor C (ComplexShape.down ℤ)
-      (ComplexShape.down ℤ)).mapIso (recoveredBicomplexIso B hB)).symm)
-    (ComplexShape.π (ComplexShape.down ℤ) (ComplexShape.down ℤ) (ComplexShape.down ℤ))
+  exact HomologicalComplex₂.hasTotal_of_iso
+    (e := (recoveredBicomplexIso B hB).symm) (c₁₂ := ComplexShape.down ℤ)
 
 /-- The recovered total is isomorphic to the integer bicomplex total. -/
 def recoveredTotalIso [B.HasTotal (ComplexShape.down ℤ)] :

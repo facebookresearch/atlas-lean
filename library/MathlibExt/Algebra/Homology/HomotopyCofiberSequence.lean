@@ -48,25 +48,27 @@ variable {F G : ChainComplex C ℤ} (φ : F ⟶ G)
 /-- The right inclusion is the homotopy-cofiber chain map. -/
 noncomputable abbrev cofiberInr : G ⟶ homotopyCofiber φ := homotopyCofiber.inr φ
 
-noncomputable def cofiberProjection : homotopyCofiber φ ⟶ cofiberShift F :=
-  ChainComplex.ofHom
-    (fun i => homotopyCofiber.fstX φ i (i - 1) (by exact cofiber_down_rel i)) (by
-      intro i
-      have h₁ : (ComplexShape.down ℤ).Rel (i + 1) (i + 1 - 1) := by
-        simp only [ComplexShape.down_Rel]
-        omega
-      have h₂ : (ComplexShape.down ℤ).Rel (i + 1 - 1) (i - 1) := by
-        simp only [ComplexShape.down_Rel]
-        omega
-      simpa only [cofiberShift, add_sub_cancel_right,
-        Preadditive.comp_neg, Preadditive.neg_comp] using
-        (homotopyCofiber.d_fstX φ (i + 1) (i + 1 - 1) (i - 1) h₁ h₂).symm)
+noncomputable def cofiberProjection : homotopyCofiber φ ⟶ cofiberShift F where
+  f i := homotopyCofiber.fstX φ i (i - 1) (by exact cofiber_down_rel i)
+  comm' i j hij := by
+    have hji : j = i - 1 := by
+      simp only [ComplexShape.down_Rel] at hij
+      omega
+    subst j
+    change homotopyCofiber.fstX φ i (i - 1) (cofiber_down_rel i) ≫
+        (-F.d (i - 1) (i - 1 - 1)) =
+      (homotopyCofiber φ).d i (i - 1) ≫
+        homotopyCofiber.fstX φ (i - 1) (i - 1 - 1) (cofiber_down_rel (i - 1))
+    rw [homotopyCofiber_d]
+    simpa only [Preadditive.comp_neg, Preadditive.neg_comp] using
+      (homotopyCofiber.d_fstX φ i (i - 1) (i - 1 - 1)
+        (cofiber_down_rel i) (cofiber_down_rel (i - 1))).symm
 
 lemma cofiberInr_projection : cofiberInr φ ≫ cofiberProjection φ = 0 := by
-  apply HomologicalComplex.hom_ext
+  apply HomologicalComplex.hom_ext (cofiberInr φ ≫ cofiberProjection φ) 0
   intro i
-  change homotopyCofiber.inrX φ i ≫
-    homotopyCofiber.fstX φ i (i - 1) (cofiber_down_rel i) = 0
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.zero_f,
+    cofiberInr, cofiberProjection, homotopyCofiber.inr_f]
   exact homotopyCofiber.inrX_fstX φ i (i - 1) (cofiber_down_rel i)
 
 noncomputable def cofiberSequence : ShortComplex (ChainComplex C ℤ) :=
@@ -74,27 +76,27 @@ noncomputable def cofiberSequence : ShortComplex (ChainComplex C ℤ) :=
 
 noncomputable def cofiberSequence_termSplitting (i : ℤ) :
     ((cofiberSequence φ).map
-      (HomologicalComplex.eval C (ComplexShape.down ℤ) i)).Splitting where
-  r := homotopyCofiber.sndX φ i
-  s := homotopyCofiber.inlX φ (i - 1) i (by exact cofiber_down_rel i)
-  f_r := by
-    change homotopyCofiber.inrX φ i ≫ homotopyCofiber.sndX φ i = 𝟙 _
-    exact homotopyCofiber.inrX_sndX φ i
-  s_g := by
-    change homotopyCofiber.inlX φ (i - 1) i (cofiber_down_rel i) ≫
-      homotopyCofiber.fstX φ i (i - 1) (cofiber_down_rel i) = 𝟙 _
-    exact homotopyCofiber.inlX_fstX φ (i - 1) i (cofiber_down_rel i)
-  id := by
-    change homotopyCofiber.sndX φ i ≫ homotopyCofiber.inrX φ i +
-      homotopyCofiber.fstX φ i (i - 1) (cofiber_down_rel i) ≫
-        homotopyCofiber.inlX φ (i - 1) i (cofiber_down_rel i) = 𝟙 _
-    apply homotopyCofiber.ext_from_X φ (i - 1) i (cofiber_down_rel i)
-    · simp only [Preadditive.comp_add, ← Category.assoc,
-        homotopyCofiber.inlX_sndX, homotopyCofiber.inlX_fstX,
-        Limits.zero_comp, Category.id_comp, Category.comp_id, zero_add]
-    · simp only [Preadditive.comp_add, ← Category.assoc,
-        homotopyCofiber.inrX_sndX, homotopyCofiber.inrX_fstX,
-        Limits.zero_comp, Category.id_comp, Category.comp_id, add_zero]
+      (HomologicalComplex.eval C (ComplexShape.down ℤ) i)).Splitting := by
+  have hrel : (ComplexShape.down ℤ).Rel i (i - 1) := by
+    simp only [ComplexShape.down_Rel]
+    omega
+  change (ShortComplex.mk
+    (homotopyCofiber.inrX φ i)
+    (homotopyCofiber.fstX φ i (i - 1) hrel)
+    (homotopyCofiber.inrX_fstX φ i (i - 1) hrel)).Splitting
+  refine
+    { r := homotopyCofiber.sndX φ i
+      s := homotopyCofiber.inlX φ (i - 1) i hrel
+      f_r := homotopyCofiber.inrX_sndX φ i
+      s_g := homotopyCofiber.inlX_fstX φ (i - 1) i hrel
+      id := ?_ }
+  apply homotopyCofiber.ext_from_X φ (i - 1) i hrel
+  · simp only [Preadditive.comp_add, ← Category.assoc,
+      homotopyCofiber.inlX_sndX, homotopyCofiber.inlX_fstX,
+      Limits.zero_comp, Category.id_comp, Category.comp_id, zero_add]
+  · simp only [Preadditive.comp_add, ← Category.assoc,
+      homotopyCofiber.inrX_sndX, homotopyCofiber.inrX_fstX,
+      Limits.zero_comp, Category.id_comp, Category.comp_id, add_zero]
 
 lemma cofiberSequence_shortExact : (cofiberSequence φ).ShortExact := by
   apply HomologicalComplex.shortExact_of_degreewise_shortExact

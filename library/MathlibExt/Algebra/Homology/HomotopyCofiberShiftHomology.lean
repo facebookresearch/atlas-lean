@@ -23,11 +23,6 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-private lemma cofiberShift_rel (i : ℤ) :
-    (ComplexShape.down ℤ).Rel i (i - 1) := by
-  simp only [ComplexShape.down_Rel]
-  omega
-
 /-- Negation is an involutive isomorphism of an object in an abelian category. -/
 noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
   hom := -𝟙 X
@@ -36,11 +31,6 @@ noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
     simp only [Preadditive.neg_comp, Preadditive.comp_neg, neg_neg, Category.id_comp]
   inv_hom_id := by
     simp only [Preadditive.neg_comp, Preadditive.comp_neg, neg_neg, Category.id_comp]
-
-private lemma cofiber_cast_d (F : ChainComplex C ℤ) {a b c : ℤ} (h : a = b) :
-    eqToHom (congrArg F.X h) ≫ F.d b c = F.d a c := by
-  subst b
-  simp
 
 /-- The negative-shift adjacent complex has its two signed endpoint charts.
 
@@ -58,8 +48,11 @@ noncomputable def cofiberShiftExplicitShortComplexIso
   · change (eqToHom (congrArg F.X (by omega : (i + 1) - 1 = i)) ≫
       (-𝟙 (F.X i))) ≫ F.d i (i - 1) =
         (-F.d ((i + 1) - 1) (i - 1)) ≫ 𝟙 (F.X (i - 1))
-    simp only [Preadditive.comp_neg, Category.comp_id, Preadditive.neg_comp,
-      cofiber_cast_d]
+    have hcast := F.XIsoOfEq_hom_comp_d
+      (by omega : (i + 1) - 1 = i) (i - 1)
+    simpa only [HomologicalComplex.XIsoOfEq, eqToIso.hom,
+      Preadditive.comp_neg, Category.comp_id, Preadditive.neg_comp] using
+      congrArg (fun f : F.X ((i + 1) - 1) ⟶ F.X (i - 1) => -f) hcast
   · change 𝟙 (F.X (i - 1)) ≫ F.d (i - 1) ((i - 1) - 1) =
       (-F.d (i - 1) ((i - 1) - 1)) ≫ (-𝟙 (F.X ((i - 1) - 1)))
     simp only [Category.id_comp, Preadditive.comp_neg, Preadditive.neg_comp,
@@ -69,21 +62,25 @@ noncomputable def cofiberShiftShortComplexIso (F : ChainComplex C ℤ) (i : ℤ)
     (cofiberShift F).sc i ≅ F.sc (i - 1) := by
   have h₁ : (ComplexShape.down ℤ).Rel (i + 1) i := by
     simp only [ComplexShape.down_Rel]
-  have h₂ : (ComplexShape.down ℤ).Rel i (i - 1) := by exact cofiberShift_rel i
+  have h₂ : (ComplexShape.down ℤ).Rel i (i - 1) := by
+    simp only [ComplexShape.down_Rel]
+    omega
   have h₃ : (ComplexShape.down ℤ).Rel (i - 1) ((i - 1) - 1) := by
-    exact cofiberShift_rel (i - 1)
-  exact (((cofiberShift F).isoSc'
+    simp only [ComplexShape.down_Rel]
+    omega
+  exact (((cofiberShift F).isoSc' (i + 1) i (i - 1)
       (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₁)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₂)) ≪≫
     cofiberShiftExplicitShortComplexIso F i) ≪≫
-    (F.isoSc' (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₂)
+    (F.isoSc' i (i - 1) ((i - 1) - 1)
+      (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₂)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₃)).symm
 
 lemma cofiberShiftShortComplexIso_middle (F : ChainComplex C ℤ) (i : ℤ) :
-    (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 (F.X (i - 1)) := by
-  change (𝟙 (F.X (i - 1)) ≫ 𝟙 (F.X (i - 1))) ≫
-    𝟙 (F.X (i - 1)) = 𝟙 (F.X (i - 1))
-  simp only [Category.id_comp]
+    (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 _ := by
+  simp [cofiberShiftShortComplexIso, cofiberShiftExplicitShortComplexIso,
+    HomologicalComplex.isoSc']
+  rfl
 
 noncomputable def cofiberShiftHomologyIso (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homology i ≅ F.homology (i - 1) :=
@@ -96,8 +93,10 @@ noncomputable def cofiberShiftCycleMap (F : ChainComplex C ℤ) (i : ℤ) :
 @[reassoc] lemma cofiberShiftCycleMap_i (F : ChainComplex C ℤ) (i : ℤ) :
     cofiberShiftCycleMap F i ≫ F.iCycles (i - 1) = (cofiberShift F).iCycles i := by
   have h := ShortComplex.cyclesMap_i (cofiberShiftShortComplexIso F i).hom
-  simpa only [cofiberShiftCycleMap, cofiberShiftShortComplexIso_middle,
-    Category.comp_id] using h
+  change cofiberShiftCycleMap F i ≫ F.iCycles (i - 1) =
+    (cofiberShift F).iCycles i ≫ (cofiberShiftShortComplexIso F i).hom.τ₂ at h
+  rw [cofiberShiftShortComplexIso_middle] at h
+  exact h.trans (Category.comp_id ((cofiberShift F).iCycles i))
 
 @[reassoc] lemma cofiberShiftHomologyIso_π (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homologyπ i ≫ (cofiberShiftHomologyIso F i).hom =
