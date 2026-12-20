@@ -39,13 +39,13 @@ specialize to independently editable parity blocks. -/
 def legal (S : J → Finset I) (failed : J → Bool) (D : J → Finset I) :=
   ∀ j,D j ⊆ S j ∧ (D j).card%2=if failed j then 1 else 0
 
-/-- **Exact soft-cost optimum and tie multiplicity.** Assume strictly positive prices
-in finite, nonempty blocks and choose a cheapest witness per block.
-The empty edit is the only optimum
-for a satisfied check. For a failed check, flip any one cheapest coordinate: positivity
-rules out all larger sets at the same cost. The total optimum is the sum of these prices
-across failed checks. All optima form independent local choices counted by a product.
-This is a radius for disjoint constraints, not an iterative decoding guarantee.
+/-- **Exact soft-cost optimum and tie multiplicity.** Take finitely many blocks $S_j$ with
+strictly positive prices $w_j(i)$ on $S_j$, a cheapest coordinate $v_j \in S_j$ in each block, and
+let $C_j$ be the coordinates of $S_j$ priced like $v_j$. The allowed choices in block $j$ are the
+empty edit for a satisfied check and the singletons $\{i\}$, $i \in C_j$, for a failed check. Then
+every legal edit costs at least $m$, the sum of $w_j(v_j)$ over failed checks; a legal edit costs
+exactly $m$ iff it picks an allowed choice in every block; the number of such picks is the product
+of $|C_j|$ over failed checks; every such pick is legal; and at least one exists.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.5, pp. 161–162. The LDPC exercise asks about expansion and correction. The
@@ -59,6 +59,7 @@ theorem optimum (S : J → Finset I) (f : J → Bool) (w : J → I → ℝ) (v :
       (∀ D,legal S f D → ((∑ j,∑ i ∈ D j,w j i)=(∑ j,if f j then w j (v j) else 0) ↔
         D ∈ Fintype.piFinset opts)) ∧
       (Fintype.piFinset opts).card=(∏ j,if f j then (C j).card else 1) ∧
+      (∀ D ∈ Fintype.piFinset opts,legal S f D) ∧
       ∃ D, legal S f D ∧ D ∈ Fintype.piFinset opts := by
   classical
   intro C opts
@@ -86,7 +87,7 @@ theorem optimum (S : J → Finset I) (f : J → Bool) (w : J → I → ℝ) (v :
         exact ⟨i,mem_filter.mpr ⟨sub hi,wi⟩,by rw [← insert_erase hi,emp]; simp⟩
       · rintro ⟨k,hk,rfl⟩; simpa using (mem_filter.mp hk).2
   have loc D (h : legal S f D) j := localOpt j (D j) (h j).1 (h j).2
-  refine ⟨fun D h ↦ sum_le_sum (fun j _ ↦ (loc D h j).1),?_,?_,?_⟩
+  refine ⟨fun D h ↦ sum_le_sum (fun j _ ↦ (loc D h j).1),?_,?_,?_,?_⟩
   · intro D h; rw [Fintype.mem_piFinset]; constructor
     · intro eq j
       have zero : (∑ i,((∑ t ∈ D i,w i t)-(if f i then w i (v i) else 0)))=0 := by
@@ -98,6 +99,11 @@ theorem optimum (S : J → Finset I) (f : J → Bool) (w : J → I → ℝ) (v :
   · rw [Fintype.card_piFinset]; apply prod_congr rfl; intro j _
     have inj : Function.Injective (fun i : I ↦ ({i}:Finset I)) := by intro a b e; simpa using e
     cases h : f j <;> simp [opts,h,card_image_of_injective _ inj]
+  · intro D hD j; have m := Fintype.mem_piFinset.mp hD j
+    cases h : f j
+    · simp only [opts,h,Bool.false_eq_true,ite_false,mem_singleton] at m; simp [m]
+    · simp only [opts,h,ite_true,mem_image] at m; obtain ⟨a,ha,e⟩ := m
+      rw [← e]; simp [(mem_filter.mp ha).1]
   · refine ⟨fun j ↦ if f j then {v j} else ∅,?_,?_⟩
     · intro j; cases h : f j <;> simp [h,hv]
     · apply Fintype.mem_piFinset.mpr; intro j; cases h : f j <;> simp [opts,h,C,hv]
