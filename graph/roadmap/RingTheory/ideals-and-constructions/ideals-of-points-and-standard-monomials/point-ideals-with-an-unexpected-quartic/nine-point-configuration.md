@@ -22,9 +22,9 @@ $$
 
 ## Depends on
 
-- [Projective Plane](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/projective-plane.md), for the complex projective plane $\mathbb P^2(\mathbb C)$ containing $Z$ and $P$.
-- [Point Ideal](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/point-ideal.md), for the ideal $I(Q)$ of each point $Q$, and hence $I(Z)$ and $I(P)$.
-- [Has Multiplicity At Least](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/has-multiplicity-at-least.md), with $m=3$, for the triple-point condition $I(P)^3$ at $P$.
+- [Projective Plane](../../../../AlgebraicGeometry/varieties-and-projective-geometry/nagata-curve-degree-bound/projective-plane.md), for the complex projective plane $\mathbb P^2(\mathbb C)$ containing $Z$ and $P$.
+- [Point Ideal](../../../../AlgebraicGeometry/varieties-and-projective-geometry/nagata-curve-degree-bound/point-ideal.md), for the ideal $I(Q)$ of each point $Q$, and hence $I(Z)$ and $I(P)$.
+- [Has Multiplicity At Least](../../../../AlgebraicGeometry/varieties-and-projective-geometry/nagata-curve-degree-bound/has-multiplicity-at-least.md), with $m=3$, for the triple-point condition $I(P)^3$ at $P$.
 - [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md) and [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md), for the homogeneous coordinates and the conditions imposed by $Z$.
 - [Projectivity and projective linear group](../../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md), for equivalence of unordered point sets under $\mathrm{PGL}_3(\mathbb C)$.
 - Definitions 1.1 and 1.3 of Farnik, Galuppi, Sodomaco and Trok (v3, pp. 1–2), for fat point ideals and the expected dimension relative to $I(Z)_4$.
