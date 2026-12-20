@@ -126,12 +126,20 @@ private lemma fund : Pell.IsFundamental U := by
       nlinarith only [P,V,Z]
 
 /-- **The least positive Pell solutions jump sharply at radicand 109.**
-The neighboring radicands $108$ and $110$ have least second coordinates $130$ and $2$,
-while the least one for $109$ is $15140424455100$. Its period of length fifteen yields a
-norm-minus-one convergent, whose square gives the norm-one pair $(158070671986249,15140424455100)$.
+For $d=108,109,110$, the positive integer solutions $(x,y)$ of $x^2-dy^2=1$ with the
+smallest $x$ and, at the same time, the smallest $y$ among all positive integer solutions are
+$(1351,130)$, $(158070671986249,15140424455100)$ and $(21,2)$ respectively. In the
+continued fraction of $\sqrt{109}$ (Mathlib's `GenContFract.of`), every partial numerator is
+$1$ and the partial denominators after the integer part repeat the block
+$2,3,1,2,4,1,6,6,1,4,2,1,3,2,20$ forever.
+Its convergent at index $14$ (the integer part has index $0$) has numerator $8890182$ and
+denominator $851525$, with $8890182^2-109\cdot851525^2=-1$, and its convergent at index
+$29$ has numerator $158070671986249$ and denominator $15140424455100$. Squaring,
+$8890182^2+109\cdot851525^2=158070671986249$ and $2\cdot8890182\cdot851525=15140424455100$.
 
 Source: K. Conrad, [*Pell’s equation, I*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn1.pdf),
-§2, second table, p. 2. The continued-fraction and minimality certificates are derived here. -/
+§2, second table, p. 2, for the three least solutions. The continued-fraction and minimality
+certificates are derived here. -/
 public theorem least_pell_solutions_at_108_109_and_110 :
     let least (d X Y : ℤ) := X^2-d*Y^2=1 ∧ 0<X ∧ 0<Y ∧
       ∀ x y : ℤ, 0<x → 0<y → x^2-d*y^2=1 → X≤x ∧ Y≤y
