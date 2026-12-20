@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/is-subterm.md"}], "id": "af_f8f99ccf4c6c502f14017a5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.GroundCongruence.IsSubterm"}}]}

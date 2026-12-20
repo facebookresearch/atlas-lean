@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/indexed-cyk-for-the-canonical-encoded-grammar/recognizes-encoded-time-le.md"}], "id": "af_0f2f9cea49c07ee9fcde3364", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.recognizesEncoded_time_le"}}]}

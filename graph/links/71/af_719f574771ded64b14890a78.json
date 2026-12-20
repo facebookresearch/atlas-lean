@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/extinction-prob-mem-ico.md"}], "id": "af_719f574771ded64b14890a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.extinctionProb_mem_Ico"}}]}

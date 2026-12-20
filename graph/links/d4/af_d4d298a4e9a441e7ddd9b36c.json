@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/abs-sequential-posted-price-pay-le.md"}], "id": "af_d4d298a4e9a441e7ddd9b36c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.abs_sequentialPostedPrice_pay_le"}}]}

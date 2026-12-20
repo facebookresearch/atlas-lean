@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/universal-mixed-sums/oeis-a253187/first-pentagonal-value.md"}], "id": "af_f7cea759a7388653fc26cc10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA253187Wanted.firstPentagonalValue"}}]}

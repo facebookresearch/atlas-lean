@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/emission-update.md"}], "id": "af_74f194299fdbf9a2ebebf0ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch.emission_update"}}]}

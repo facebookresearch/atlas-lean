@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/on-qubits.md"}], "id": "af_e05ce63d36df9f25bd74e92f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.onQubits"}}]}

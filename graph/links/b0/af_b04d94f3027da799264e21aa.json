@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/donoho-stark-uncertainty-principle/eq-zero-of-card-mul-card-lt-card.md"}], "id": "af_b04d94f3027da799264e21aa", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.eq_zero_of_card_mul_card_lt_card"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/success-edge-forward.md"}], "id": "af_f7bb5f4eb14ff114c9f81ea2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.success_edge_forward"}}]}

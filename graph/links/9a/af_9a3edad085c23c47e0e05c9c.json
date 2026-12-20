@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/equivariant-section-weights/regular-times-section.md"}], "id": "af_9a3edad085c23c47e0e05c9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantSectionWeights.regularTimesSection"}}]}

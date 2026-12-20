@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/exists-is-feasible-forall-pos.md"}], "id": "af_f2cd37839662e416b2d032c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.exists_isFeasible_forall_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/weak-hennessy-milner-logic/bottom.md"}], "id": "af_04b5fc9ff00f4de0af420f59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.ObservationFormula.bottom"}}]}

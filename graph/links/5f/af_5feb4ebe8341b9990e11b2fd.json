@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/rules.md"}], "id": "af_5feb4ebe8341b9990e11b2fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.DenseNormalForm.Rules"}}]}

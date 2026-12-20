@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/lindelof-hypothesis/zero-lower-bound-holds.md"}], "id": "af_51df4afa3db620c663461102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LindelofHypothesisWanted.zeroLowerBound_holds"}}]}

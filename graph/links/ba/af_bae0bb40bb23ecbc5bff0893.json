@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/birational-resolution/restrict-over.md"}], "id": "af_bae0bb40bb23ecbc5bff0893", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BirationalResolution.restrictOver"}}]}

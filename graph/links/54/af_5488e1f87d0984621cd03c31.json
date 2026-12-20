@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/satisfies-offset-eq.md"}], "id": "af_5488e1f87d0984621cd03c31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LRV.Formula.satisfies_offsetEq"}}]}

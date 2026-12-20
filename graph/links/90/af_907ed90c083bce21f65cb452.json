@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/competitive-exclusion-of-viral-variants/is-lyapunov-stable.md"}], "id": "af_907ed90c083bce21f65cb452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRSCompetitiveExclusionWanted.IsLyapunovStable"}}]}

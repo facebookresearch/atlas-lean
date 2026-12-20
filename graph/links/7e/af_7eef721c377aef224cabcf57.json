@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/tate-modules/nonempty-basis-of-nat-card-torsion-by-po.md"}], "id": "af_7eef721c377aef224cabcf57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TateModule.nonempty_basis_of_natCard_torsionBy_pow_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/factorial-binomial-and-catalan-asymptotics/asymptotic-expansion-of-the-catalan-numbers/tendsto-pow-mul-sub-bernoulli-sum-of-log.md"}], "id": "af_1361a98ab73fe166b1e2d2c9", "object": [{"location": {"declaration": "Real.tendsto_pow_mul_sub_bernoulli_sum_of_log_diff"}}]}

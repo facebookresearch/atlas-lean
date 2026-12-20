@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/with-density-power-posterior-one.md"}], "id": "af_938b5bfd7ad35081c45ba3e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.MutationalSignatures.PoissonNMF.withDensity_powerPosterior_one"}}]}

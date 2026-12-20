@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/de-groot/degroot-opinion-smul-initial.md"}], "id": "af_ed397ecf37827cb089b9143a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.degrootOpinion_smul_initial"}}]}

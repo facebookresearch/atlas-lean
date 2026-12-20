@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-sets/fiber-is-pullback.md"}], "id": "af_4a1a0c07ef6e8151748fcf94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.fiber_isPullback"}}]}

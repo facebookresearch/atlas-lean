@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/exists-refutation.md"}], "id": "af_4df5861408c6df2a1d5f3d44", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.MaximalConsistent.exists_refutation"}}]}

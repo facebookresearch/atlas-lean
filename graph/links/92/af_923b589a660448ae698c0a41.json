@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/bertrand-duopoly/is-bertrand-nash-marginal-cost.md"}], "id": "af_923b589a660448ae698c0a41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Bertrand.isBertrandNash_marginalCost"}}]}

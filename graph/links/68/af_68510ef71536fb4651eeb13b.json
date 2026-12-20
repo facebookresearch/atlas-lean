@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/clock-regions-of-timed-automata.md"}], "id": "af_68510ef71536fb4651eeb13b", "object": [{"location": {"declaration": "Cslib.Timed.clockRegions"}}]}
