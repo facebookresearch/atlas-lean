@@ -24,6 +24,9 @@ private def z : W := ![true,false,true]
 private def t : W := ![false,true,true]
 -- Every pair here is at distance two. Three unit balls share a center, but adding the
 -- fourth parent removes all centers, despite leaving every pairwise budget test satisfied.
-example : ∃ u, d x u ≤ 1 ∧ d y u ≤ 1 ∧ d z u ≤ 1 := by decide +kernel
-example : ¬∃ u, d x u ≤ 1 ∧ d y u ≤ 1 ∧ d z u ≤ 1 ∧ d t u ≤ 1 := by decide +kernel
+example : ∃ u, hammingDist x u ≤ 1 ∧ hammingDist y u ≤ 1 ∧ hammingDist z u ≤ 1 := by
+  decide +kernel
+example : ¬∃ u, hammingDist x u ≤ 1 ∧ hammingDist y u ≤ 1 ∧ hammingDist z u ≤ 1 ∧
+    hammingDist t u ≤ 1 := by
+  decide +kernel
 end CommonCenterThreeBinaryWordsTest
