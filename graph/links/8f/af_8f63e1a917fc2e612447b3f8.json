@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/packed-ops.md"}], "id": "af_8f63e1a917fc2e612447b3f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct.PackedOps"}}]}

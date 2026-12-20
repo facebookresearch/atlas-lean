@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/final-size-of-a-stochastic-epidemic-in-a-large-p/final-size.md"}], "id": "af_7dd1506cdf0d41195c8f6acb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.finalSize"}}]}

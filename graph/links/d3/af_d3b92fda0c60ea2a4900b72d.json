@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/has-rvuproperty.md"}], "id": "af_d3b92fda0c60ea2a4900b72d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.OptimisticHedgeRVU.HasRVUProperty"}}]}

@@ -8,14 +8,14 @@ By multi-opening extraction, an efficient prover is bound to a single proof tabl
 
 ## Depends on
 
-- [Interactive arguments](../../signatures-and-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
+- [Interactive arguments](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
 - [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../TheoryOfComputation/pcp-and-inapproximability/pcp-theorem.md)
 - [Merkle root](../merkle-trees/root.md)
 
 ## Proof depends on
 
 - [Extraction from multi-opening Merkle commitments](merkle-tree-multi-opening-extraction.md)
-- [Succinct arguments from probabilistically checkable proofs](../../signatures-and-protocols/zero-knowledge-and-arguments/succinct-arguments-from-probabilistically.md)
+- [Succinct arguments from probabilistically checkable proofs](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-from-probabilistically.md)
 
 ## Sources
 

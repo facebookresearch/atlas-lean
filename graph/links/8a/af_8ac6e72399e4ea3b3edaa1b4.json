@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/restrict-2.md"}], "id": "af_8ac6e72399e4ea3b3edaa1b4", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.restrict"}}]}

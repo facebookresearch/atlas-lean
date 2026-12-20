@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/accepts-iff.md"}], "id": "af_5ecdb0864dbf58ed81d00b17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Safety.accepts_iff"}}]}

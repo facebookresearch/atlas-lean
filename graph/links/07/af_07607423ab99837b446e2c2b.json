@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/weak-solution-of-scalar-conservation-law.md"}], "id": "af_07607423ab99837b446e2c2b", "object": [{"location": {"declaration": "MathlibExt.Analysis.ScalarConservationLawWanted.IsIntegralWeakSolution"}}]}

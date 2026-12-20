@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/mutual-information-on-finite-types-in-nats/prod-joint-apply.md"}], "id": "af_3e4eb1b26855b36ee48cfc90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.prodJoint_apply"}}]}

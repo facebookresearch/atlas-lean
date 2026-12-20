@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-mass-of-nonneg-diagonal.md"}], "id": "af_40c7c09bdb2e40097887ac3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.traceMass_of_nonneg_diagonal"}}]}

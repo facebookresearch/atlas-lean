@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/lower-bound-for-comparison-sorting/num-leaves-le-two-pow-height.md"}], "id": "af_0069614c9b040539fcc79542", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.DecisionTreeCounting.numLeaves_le_two_pow_height"}}]}

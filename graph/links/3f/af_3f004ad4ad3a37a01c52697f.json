@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/non-crossover-rate/integral-naive-estimate-sample-law.md"}], "id": "af_3f004ad4ad3a37a01c52697f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.NonCrossoverRate.integral_naiveEstimate_sampleLaw"}}]}

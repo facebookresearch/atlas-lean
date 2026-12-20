@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/decision-trees-and-testing/decision-tree-tree.md"}], "id": "af_17e0f2dd586ee92d7909c03a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DecisionTree.Tree"}}]}

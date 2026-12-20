@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/metapopulation-and-mobility-models/metapopulation-seir-on-travel-networks/next-state.md"}], "id": "af_e4919e72826381dd3dde215f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ChainBinomialSEIRWanted.nextState"}}]}

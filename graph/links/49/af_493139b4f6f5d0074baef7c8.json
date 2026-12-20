@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/embedding-propositional-logic-into-first-order-l/realize-embed-iff-eval-bool.md"}], "id": "af_493139b4f6f5d0074baef7c8", "object": [{"location": {"declaration": "Cslib.Logic.FOL.Proposition.realize_embed_iff_evalBool"}}]}

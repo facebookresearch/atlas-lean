@@ -10,8 +10,10 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.GetD
+import Mathlib.Data.List.Sort
 import Mathlib.Order.Interval.Finset.Fin
 
 /-!
@@ -746,5 +748,79 @@ public theorem isNaplesParkingFunction_iff_of_monotone {n k : ℕ} {α : Fin n �
     have h' := h (j - 1) (by omega)
     rw [e] at h'
     exact h' hneg
+
+/-- Undo one insertion by moving the inserted car past each smaller preference. -/
+private theorem park_of_orderedInsert {n k a : ℕ} {occ prefs : List ℕ}
+    (ha : 1 ≤ a ∧ a ≤ n) (hp : ∀ t ∈ prefs, 1 ≤ t ∧ t ≤ n)
+    (h : (naplesPark n k occ (prefs.orderedInsert (· ≤ ·) a)).isSome) :
+    (naplesPark n k occ (a :: prefs)).isSome := by
+  induction prefs generalizing occ with
+  | nil => rwa [List.orderedInsert_nil] at h
+  | cons b prefs ih =>
+    by_cases hab : a ≤ b
+    · rwa [List.orderedInsert_cons_of_le _ _ hab] at h
+    rw [List.orderedInsert_of_not_le _ _ hab] at h
+    have htail := fun t ht => hp t (List.mem_cons_of_mem b ht)
+    apply naplesPark_swap_of_le (le_of_not_ge hab) (hp b List.mem_cons_self) ha htail
+    obtain ⟨out, hout⟩ := Option.isSome_iff_exists.mp h
+    obtain ⟨x, hx, hr⟩ := Option.bind_eq_some_iff.mp hout
+    rw [naplesPark, hx, Option.bind_some]
+    exact ih htail (Option.isSome_iff_exists.mpr ⟨out, hr⟩)
+
+private theorem park_of_insertionSort {n k : ℕ} {occ prefs : List ℕ}
+    (hp : ∀ t ∈ prefs, 1 ≤ t ∧ t ≤ n)
+    (h : (naplesPark n k occ (prefs.insertionSort (· ≤ ·))).isSome) :
+    (naplesPark n k occ prefs).isSome := by
+  induction prefs generalizing occ with
+  | nil => rfl
+  | cons a prefs ih =>
+    have htail := fun t ht => hp t (List.mem_cons_of_mem a ht)
+    rw [List.insertionSort_cons] at h
+    have h' := park_of_orderedInsert (hp a List.mem_cons_self)
+      (fun t ht => htail t ((List.mem_insertionSort _).mp ht)) h
+    obtain ⟨out, hout⟩ := Option.isSome_iff_exists.mp h'
+    obtain ⟨x, hx, hr⟩ := Option.bind_eq_some_iff.mp hout
+    rw [naplesPark, hx, Option.bind_some]
+    exact ih htail (Option.isSome_iff_exists.mpr ⟨out, hr⟩)
+
+private theorem preferencePath_comp_perm {n : ℕ} (α : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+    preferencePath (α ∘ σ) = preferencePath α := by
+  have h (s : ℕ) : (Finset.univ.filter fun i => (α ∘ σ) i = s).card =
+      (Finset.univ.filter fun i => α i = s).card :=
+    Finset.card_equiv σ (by simp)
+  funext j
+  simp only [preferencePath, h]
+
+/-- **When every rearrangement of a preference is $k$-Naples.** Let
+$\alpha = (a_1, \dots, a_n) \in \{1, \dots, n\}^n$ and let $P$ be its lattice path: for each
+spot $s = 1, \dots, n$ in turn, one Up step for every car preferring $s$, then one Down step
+(this is also the lattice path of the ascending rearrangement of $\alpha$). The height of $P$
+after $m$ steps is the number of Up steps minus the number of Down steps among its first $m$
+steps. Then every rearrangement of $\alpha$ is a $k$-Naples parking function if and only if,
+for every $i$ with $1 \le i \le 2n$ such that the height of $P$ after $i$ steps is negative,
+there is a $j$ with $i < j \le i + 2k$ and $j \le 2n$ such that the height of $P$ after $j$
+steps is positive.
+
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Corollary 2.7 (published as Corollary 1). -/
+public theorem forall_perm_isNaplesParkingFunction_iff {n k : ℕ} {α : Fin n → ℕ}
+    (hα : ∀ i, 1 ≤ α i ∧ α i ≤ n) :
+    (∀ σ : Equiv.Perm (Fin n), IsNaplesParkingFunction k (α ∘ σ)) ↔
+      ∀ i < 2 * n, latticeHeight (preferencePath α) (i + 1) < 0 →
+        ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * n ∧
+          0 < latticeHeight (preferencePath α) j := by
+  have hm := Tuple.monotone_sort α
+  rw [← preferencePath_comp_perm α (Tuple.sort α),
+    ← isNaplesParkingFunction_iff_of_monotone (α := α ∘ Tuple.sort α) (k := k)
+      (fun i => hα (Tuple.sort α i)) hm]
+  refine ⟨fun h => h _, fun h σ => ⟨fun i => hα (σ i), park_of_insertionSort ?_ ?_⟩⟩
+  · intro t ht
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ht
+    exact hα (σ i)
+  · have hp := (List.perm_insertionSort (· ≤ ·) (List.ofFn (α ∘ σ))).trans
+      ((σ.ofFn_comp_perm α).trans ((Tuple.sort α).ofFn_comp_perm α).symm)
+    rw [hp.eq_of_sortedLE List.sortedLE_insertionSort hm.sortedLE_ofFn]
+    exact h.2
 
 end MetaMathlibExt

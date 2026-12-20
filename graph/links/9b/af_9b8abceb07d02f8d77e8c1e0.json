@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/to-bounded-continuous-function-apply.md"}], "id": "af_9b8abceb07d02f8d77e8c1e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.toBoundedContinuousFunction_apply"}}]}

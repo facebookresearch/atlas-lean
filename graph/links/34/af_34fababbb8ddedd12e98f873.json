@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/nested-effects-models/joint-density.md"}], "id": "af_34fababbb8ddedd12e98f873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NestedEffectsLikelihoodWanted.jointDensity"}}]}

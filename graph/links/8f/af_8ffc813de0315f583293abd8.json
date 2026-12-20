@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/cyclic-locally-nilpotent/word-ker-succ.md"}], "id": "af_8ffc813de0315f583293abd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.wordKer_succ"}}]}
