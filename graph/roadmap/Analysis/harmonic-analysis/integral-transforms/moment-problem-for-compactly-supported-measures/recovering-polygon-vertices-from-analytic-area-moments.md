@@ -4,7 +4,7 @@ Let $P\subset\mathbb C$ be a closed convex polygon of positive area, with ordina
 
 $$m_k=\int_P z^k\,dA(z),\qquad 0\le k\le 2M-3,$$
 
-determine $N$ and the unordered vertices in the given complex coordinates, hence the entire polygon. Mixed moments involving $\bar z$ are not required. An explicit construction uses $s_0=s_1=0$ and $s_l=l(l-1)m_{l-2}$ for $2\le l\le 2M-1$: $N$ is the rank of $(s_{i+j})_{0\le i,j<M}$, and a single linear system with the leading $N\times N$ submatrix gives a monic polynomial whose roots are precisely the vertices.
+determine $N$ and the unordered vertices in the given complex coordinates, hence the entire polygon. Mixed moments involving $\bar z$ are not required. An explicit construction uses $s_0=s_1=0$ and $s_l=l(l-1)m_{l-2}$ for $2\le l\le 2M-1$: $N$ is the rank of $(s_{i+j})_{0\le i,j<M}$ over $\mathbb C$, and a single linear system with the leading $N\times N$ submatrix gives a monic polynomial whose roots are precisely the vertices.
 
 For the counterclockwise vertex list $v_1,\ldots,v_N$ (cyclic indices) set $d_j=v_{j+1}-v_j$, $\tau_j=\bar d_j/d_j$ and $w_j=(\tau_j-\tau_{j-1})/(2i)$. The associated exterior Cauchy transform $C_P(\zeta)=\int_P(\zeta-z)^{-1}\,dA(z)$ satisfies, on the unbounded component outside $P$,
 
@@ -20,24 +20,30 @@ If $D<(\delta/2)^N$, their vertices can be matched bijectively with every displa
 
 ## Depends on
 
-- [Convex polygons](../../../../Geometry/convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-polygon.md): use the extreme points of the filled convex polygon. Its counterclockwise boundary is a simple closed polygonal path with nonzero edges and no collinear consecutive edges. The two coordinates of each vertex are encoded by one complex number.
-- [Finite Hankel matrix](../../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md): the Hankel entries depend on the sum of indices, not their difference. All matrices and ranks in the recovery procedure are over $\mathbb C$.
+- [Convex polygons](../../../../Geometry/convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-polygon.md)
+- [Finite Hankel matrix](../../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md)
 
 ## Proof depends on
 
-- [Green's theorem](../../../real-functions/multivariable-calculus/greens-theorem.md): oriented planar Green integration applied separately to real and imaginary parts gives $\int_{\partial P} F(z)\,dz=2i\int_P\partial_{\bar z}F(z)\,dA(z)$ for smooth $F$, since the curl of the one-form $F\,dx+iF\,dy$ is $iF_x-F_y$. Take $F=\bar z z^k$ to get $2i m_k=\oint_{\partial P}\bar z z^k\,dz$. Integrate by parts once around the continuous closed boundary to replace the right side by $-\oint z^{k+1}d\bar z/(k+1)$. On edge $j$, $d\bar z=\tau_j dz$. Its contribution is therefore $-\tau_j(v_{j+1}^{k+2}-v_j^{k+2})/((k+1)(k+2))$. Regrouping the two contributions at each vertex proves $s_l=\sum_jw_jv_j^l$ for $l\ge2$. At order zero $\sum_jw_j=0$ by telescoping; at order one $2i\sum_j w_jv_j=-\sum_j\tau_jd_j=-\sum_j\bar d_j=0$ because the edges close. Use $z^0=1$ also at the origin. Equality $\tau_j=\tau_{j-1}$ would make the two edge directions equal modulo $\pi$, contrary to a genuine corner. Thus the two leading cancellations do not imply any vanishing individual weight.
-- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md): outside a disk containing $P$, expand $1/(\zeta-z)$ into its uniformly convergent geometric series in $z/\zeta$ and integrate to get $C_P(\zeta)=\sum_{k\ge0}m_k\zeta^{-k-1}$. On compact subsets there both derivatives converge normally by geometric domination. The series for $C_P''$ is $\sum_{l\ge0}s_l\zeta^{-l-1}$, where the zero coefficients at $l=0,1$ are essential. Summing the finitely many vertex series gives the displayed rational expression. The integral is holomorphic throughout the exterior (the distance to $P$ is positive on compact exterior sets), and the same holds there for the rational function, so equality extends on the connected exterior. Its rational continuation has a genuine simple pole at every vertex, regardless of the choice of origin.
-- [Evaluated Lagrange basis polynomial](../../../approximation-theory/lagrange-interpolation/eval-basis.md): let $V_b$ be the $b\times N$ matrix with entries $(V_b)_{ij}=v_j^i$, $0\le i<b$. The complex Lagrange polynomials $L_j(z)=\prod_{l\ne j}(z-v_l)/(v_j-v_l)$ take the values $L_j(v_l)=\mathbf1_{j=l}$. Thus evaluation of polynomials of degree less than $N$ at the $N$ vertices is onto, hence bijective, and $V_N$ is invertible. The moment Hankel matrix of size $M$ factors as $V_M\operatorname{diag}(w_j)V_M^\top$, with transpose, **not** conjugate transpose. Since $V_M$ has full column rank and its transpose full row rank, and the middle matrix is invertible, the product has rank $N$. In particular the leading $N\times N$ Hankel matrix $H_N$ is invertible. It is unnecessary and in general incorrect to assume that all smaller leading minors are nonzero.
-
-Solve $H_N(c_0,\ldots,c_{N-1})^\top=-(s_N,\ldots,s_{2N-1})^\top$. For $A(z)=z^N+\sum_{j<N}c_jz^j$ the equations say $V_N\operatorname{diag}(w_j)(A(v_j))_j=0$, so all the distinct $v_j$ are roots. This monic polynomial is therefore exactly their product of linear factors, even with a zero root. All used moments are among the supplied data. If desired, solving $V_N(w_j)_j=(s_0,\ldots,s_{N-1})^\top$ also recovers the complex weights after the roots are obtained.
-
-For stability let $u_1,\dots,u_N$ be the vertices of $Q$, $A_Q(z)=\prod_l(z-u_l)$ and put $B_j=L_j A_Q$. It has degree at most $2N-1$. Its sum of absolute coefficient values is at most $(1+R)^{2N-1}/\delta^{N-1}$: each linear factor contributes at most $1+R$, coefficient sums are submultiplicative, and the denominator in $L_j$ has modulus at least $\delta^{N-1}$. Apply the difference of the two vertex moment functionals to $B_j$. Every term for $Q$ vanishes; the only surviving term for $P$ is $w_j(P)A_Q(v_j)$. By the moment error and coefficient bound, $|A_Q(v_j)|\le D$. Hence some $u_l$ lies within $D^{1/N}$ of $v_j$. Under the stated strict smallness, no two $v_j$ can choose the same $u_l$, since their distance would be less than $\delta$. The matching is bijective. All other $u$'s are at least $\delta/2$ away from $v_j$, using the separation in $Q$ and the triangle inequality. Dividing the product bound by those $N-1$ distances improves the matched distance to the linear bound in the statement. This includes $D=0$ without dividing by the matched factor.
-- [The convex hull of a finite set is compact](../../../convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md): the filled polygon is the compact convex hull of the recovered roots. Given a matching with maximal distance $e$, any convex combination of one vertex family lies within $e$ of the combination with the same coefficients in the other family. Apply the same reasoning in reverse to bound both directed distances and hence the Hausdorff distance between the filled polygons. Finally take a regular $N$-gon centered at zero. Rotation invariance through $2\pi/N$ forces $m_k=e^{2\pi ik/N}m_k$, so all moments with $1\le k<N$ vanish. An arbitrary rotation preserves the area, thus also every listed moment through $N-1$. A rotation not in the polygon’s symmetry group gives a different vertex set in the fixed coordinates. This counterexample concerns unnormalized area and is independent of scale.
+- [Green's theorem](../../../real-functions/multivariable-calculus/greens-theorem.md)
+- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Evaluated Lagrange basis polynomial](../../../approximation-theory/lagrange-interpolation/eval-basis.md)
+- [The convex hull of a finite set is compact](../../../convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
 
 ## Related topics
 
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): compact real-interval determinacy uses all integer moments; the finite analytic-moment assertion here relies on the planar polygon model.
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that the consecutive edge vectors of a convex polygon, taken counterclockwise through its genuine corners, always turn strictly left;
+- a page stating the complex form $\oint_{\partial P}F\,dz=2i\int_P\partial_{\bar z}F\,dA$ of Green's formula (Ivrii, Appendix A.1.1, (A.1.4), printed p. 402, gives the real form);
+- a page stating the corner-weight identity $s_l=\sum_jw_jv_j^l$ for $l\ge0$, and that each corner weight is nonzero;
+- a page stating that the Hankel matrix of the power sums $\sum_jw_jv_j^{i+j}$ with distinct nodes and nonzero weights factors through a Vandermonde matrix and has rank equal to the number of nodes;
+- a page stating the Lagrange-interpolation stability bound for the nodes of such power sums.
+
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=412), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix A.1.1, (A.1.4), printed p. 402, for Green’s formula with counterclockwise boundary orientation. The polygon corner weights, analytic area moment and exterior rational transform identities, finite reconstruction, explicit local stability estimates and rotation obstruction are deductions here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=412), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix A.1.1, (A.1.4), printed p. 402, for the counterclockwise boundary orientation. The main result is derived here.
