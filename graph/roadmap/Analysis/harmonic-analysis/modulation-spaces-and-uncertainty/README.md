@@ -23,3 +23,4 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Singular values of a shrinking Fourier window](singular-values-of-a-shrinking-fourier-window.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](gaussian-stft-phase-space-localization.md)
 - [Summable local suprema of the Short-Time Fourier Transform on Feichtinger's algebra](stft-summable-local-suprema.md)
+- [Singular values of Fourier transformation through two Gaussian windows](singular-values-of-a-gaussian-windowed-fourier-map.md)
