@@ -59,6 +59,11 @@ existence of quotients of AF-schemes).
   as a finite flat epimorphism and the finite flat kernels $A[p^n]$
 - [Homomorphisms of abelian schemes and commutativity](../homomorphisms-of-abelian-schemes.md), for the
   morphisms of abelian schemes that preserve the zero section
+- [Quotient of an abelian scheme by a finite locally free subgroup](quotient-by-a-finite-locally-free-subgroup.md), to construct the abelian scheme $B/K$ once the kernel $K$ has been obtained
+
+## Expansion
+
+The [quotient theorem](quotient-by-a-finite-locally-free-subgroup.md) supplies the step that forms $B/K$ as an abelian scheme. The remaining inputs are Katz’s infinitesimal lifting criterion for homomorphisms, including its use in constructing the finite flat kernel, and the existence of an initial abelian-scheme lift over the affine nilpotent thickening.
 
 ## Sources
 
