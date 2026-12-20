@@ -29,13 +29,12 @@ def courses {T : Type*} [DecidableEq T] {n : Nat} (slot : Fin n → T) (t : T) :
   Finset.univ.filter (fun j => slot j = t)
 
 /-- **Room number of a course in the canonical assignment.**
-Number rooms from zero and count the strictly earlier course indices that occupy the same
-slot. The count can be reused at another time but not by another course at that time.
+The number of course indices strictly smaller than `i` that share the slot of `i`; read as a
+room number counted from zero. Its properties as a room assignment are stated in `feasible`.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.4, Time tables, p. 235,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This constructive
-assignment supplies room witnesses for the fixed-slot subproblem. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
 def rank {T : Type*} [DecidableEq T] {n : Nat} (slot : Fin n → T) (i : Fin n) :=
   ((courses slot (slot i)).filter (· < i)).card
 
@@ -53,10 +52,12 @@ private theorem within {T : Type*} [DecidableEq T] {n : Nat} (s : Fin n → T) (
 
 /-- **Professor checks and a count per slot characterize feasible room assignments.**
 Given fixed slots, instructor assignments, an availability predicate and $r$ interchangeable
-rooms, a room assignment avoiding simultaneous use exists exactly when each instructor is
-available, no instructor is double-booked, and each slot has at most $r$ courses. Whenever
-these hold, the rank assignment witnesses the bound and has no conflicts. Empty courses,
-unused times and zero rooms need no special convention.
+rooms, a room assignment exists such that every course's instructor is available at its slot
+and any two distinct courses in the same slot have different instructors and different rooms,
+exactly when each instructor is available at their course's slot, no two distinct courses in
+one slot share an instructor, and each slot has at most $r$ courses. Whenever each slot has at
+most $r$ courses, every rank is below $r$ and distinct courses in the same slot get distinct
+ranks. Empty courses, unused times and zero rooms need no special convention.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.4, Time tables, p. 235,
