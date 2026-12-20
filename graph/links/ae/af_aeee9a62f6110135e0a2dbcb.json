@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-edge-inspections.md"}], "id": "af_aeee9a62f6110135e0a2dbcb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Prim.prim_edge_inspections"}}]}

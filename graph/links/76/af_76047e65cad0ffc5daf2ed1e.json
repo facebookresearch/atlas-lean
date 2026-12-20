@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-degree-one/one-hom-ext.md"}], "id": "af_76047e65cad0ffc5daf2ed1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Splitting.one_hom_ext"}}]}

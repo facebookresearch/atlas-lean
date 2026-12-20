@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/mem-queries-or-eq-eval.md"}], "id": "af_d6efd135b0bad3f36f67c1c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.mem_queries_or_eq_eval"}}]}

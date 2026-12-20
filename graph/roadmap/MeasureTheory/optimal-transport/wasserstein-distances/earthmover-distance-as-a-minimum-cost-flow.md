@@ -32,8 +32,8 @@ dependency sections below:
 
 ## Depends on
 
-- [Coupling of two weight vectors](../../../Probability/not-yet-classified/part-17/finite-transport/is-coupling.md)
-- [Earthmover value](../../../Probability/not-yet-classified/part-17/finite-transport/earthmover.md)
+- [Coupling of two weight vectors](../finite-transport/is-coupling.md)
+- [Earthmover value](../finite-transport/earthmover.md)
 
 ## Sources
 

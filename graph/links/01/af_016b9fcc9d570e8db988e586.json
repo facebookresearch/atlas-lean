@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/exists-smul-eq-self-and-smul-eq-zero.md"}], "id": "af_016b9fcc9d570e8db988e586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSimpleModule.exists_smul_eq_self_and_smul_eq_zero"}}]}

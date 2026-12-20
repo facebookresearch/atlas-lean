@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/is-simple-dominant-unit-eigenvector.md"}], "id": "af_d68e0da34b8af9afa9643b36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsSimpleDominantUnitEigenvector"}}]}

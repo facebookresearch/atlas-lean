@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/of-fn-mem-domain-product.md"}], "id": "af_866bf4a001e2a78a2684ff3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.ofFn_mem_domainProduct"}}]}

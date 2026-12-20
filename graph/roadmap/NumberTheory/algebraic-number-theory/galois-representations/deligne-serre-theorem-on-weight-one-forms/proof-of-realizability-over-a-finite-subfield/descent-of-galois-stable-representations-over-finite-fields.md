@@ -11,28 +11,6 @@ with $D = \operatorname{End}_A(V)$, the simple constituents of $V$ over an exten
 and contains the values of their characters (Corollaries 2.5.10–2.5.13); over a finite field $D$ is commutative, because
 there is no finite noncommutative division algebra, so the Schur index is $1$ (Corollary 2.5.14 (a)).
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- Wedderburn's little theorem, that a finite division ring is commutative, which Mathlib has (`littleWedderburn`);
-- the realizability of a simple module over every field containing its character values that splits the endomorphism
-  algebra of the simple module it comes from, which is the Schur-index theory of Wiese's Corollaries 2.5.10–2.5.13;
-- the decomposition of a semisimple representation into $\operatorname{Gal}(k'/k)$-orbits of simple constituents, each orbit
-  realizable over $k$.
-
-Mathlib's Hilbert's Theorem 90 for the multiplicative group of a finite Galois extension
-(`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`), the one-dimensional case of such a descent, and its
-Brauer group (`BrauerGroup`) can serve the expansion.
-
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,

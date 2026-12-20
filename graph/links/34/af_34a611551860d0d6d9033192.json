@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/efx-allocations-charity-and-counterexamples/is-approx-efx.md"}], "id": "af_34a611551860d0d6d9033192", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.PartialEFXAllocation.IsApproxEFX"}}]}

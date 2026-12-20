@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/config-after.md"}], "id": "af_c9bfe7cb313d5990454d818c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.TopplingSequence.configAfter"}}]}

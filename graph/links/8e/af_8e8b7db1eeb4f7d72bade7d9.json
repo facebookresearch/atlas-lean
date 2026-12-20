@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-winding/shw-vert-step-right.md"}], "id": "af_8e8b7db1eeb4f7d72bade7d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shw_vertStep_right"}}]}

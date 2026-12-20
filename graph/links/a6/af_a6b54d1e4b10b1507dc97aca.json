@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/coding/prefix-idx-succ-ge.md"}], "id": "af_a6b54d1e4b10b1507dc97aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.prefixIdx_succ_ge"}}]}

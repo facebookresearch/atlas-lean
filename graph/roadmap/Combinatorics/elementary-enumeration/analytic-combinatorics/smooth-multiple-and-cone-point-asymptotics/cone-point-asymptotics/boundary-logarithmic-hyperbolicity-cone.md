@@ -15,7 +15,7 @@ If $q(z_0)=0$ at $z_0=x_0+iy_0$ and $A$ is its initial homogeneous form there, t
 
 - [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
 - [Local hyperbolicity and the initial form](initial-form-between-local-hyperbolicities.md)
-- [Laurent representation over a convex logarithmic base](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-representation.md)
+- [Laurent representation over a convex logarithmic base](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-series-of-holomorphic-functions.md)
 - [Logarithmic convexity of Laurent convergence](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-convex-laurent-convergence.md)
 
 ## Sources

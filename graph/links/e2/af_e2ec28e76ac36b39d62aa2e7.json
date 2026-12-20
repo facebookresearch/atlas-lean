@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/xos-not-submodular-eq-max-clauses.md"}], "id": "af_e2ec28e76ac36b39d62aa2e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.xosNotSubmodular_eq_max_clauses"}}]}

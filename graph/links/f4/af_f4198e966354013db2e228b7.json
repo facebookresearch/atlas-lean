@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/plus-rules.md"}], "id": "af_f4198e966354013db2e228b7", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.plusRules"}}]}

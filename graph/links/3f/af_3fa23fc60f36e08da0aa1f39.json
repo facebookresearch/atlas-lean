@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-j-invariants-of-the-square-and-hexagonal-lat/j-invariant-hexagonal.md"}], "id": "af_3fa23fc60f36e08da0aa1f39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant_hexagonal"}}]}

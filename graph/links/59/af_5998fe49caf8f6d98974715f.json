@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/is-max-on-sum-rate-bits-of-kkt.md"}], "id": "af_5998fe49caf8f6d98974715f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.isMaxOn_sumRateBits_of_kkt"}}]}

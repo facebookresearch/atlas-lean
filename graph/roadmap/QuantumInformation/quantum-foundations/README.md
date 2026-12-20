@@ -4,6 +4,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 
 - [Gleason's theorem](gleason-s-theorem/README.md)
 - [The CHSH game](the-chsh-game/README.md)
+- [Tsirelson's bound](tsirelson-s-bound/README.md)
 - [The Einstein–Podolsky–Rosen argument](the-einstein-podolsky-rosen-argument/README.md)
 - [Kochen–Specker theorem in $\mathbb{R}^3$](kochen-specker-finite-real-three.md)
 - [Tsirelson's bound is attained](tsirelson-bound-tight.md)
@@ -28,3 +29,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Quantum logic](quantum-logic/README.md)
 - [Quantum measurement occurrence](quantum-measurement-occurrence/README.md)
 - [Undecidable problems for nonlocal games](undecidable-problems-for-nonlocal-games/README.md)
+- [Commuting density operators can be broadcast](commuting-states-can-be-broadcast.md)
+- [Equality in the measurement bound for fidelity](measurement-fidelity-equality.md)
+- [Broadcasting preserves fidelity](broadcasting-preserves-fidelity.md)
+- [Cloning criterion for two density operators](mixed-state-cloning-criterion.md)

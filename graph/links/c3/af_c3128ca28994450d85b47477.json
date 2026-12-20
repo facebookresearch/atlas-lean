@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists-computable.md"}], "id": "af_c3128ca28994450d85b47477", "object": [{"location": {"declaration": "Cslib.Decidability.TM2Decidable.exists_computable"}}]}
