@@ -12,7 +12,7 @@ The lower estimate uses only the lower mass bound, and the upper estimate only t
 
 ## Proof depends on
 
-- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): write $K_y(s)=y/(s^2+y^2)$ and integrate $-K_y^{\prime}(s)$ over $|t-x|<s<\delta$ in either order.
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): write $K_y(s)=y/(s^2+y^2)$ and integrate $-K_y^{\prime}(s)$ over $|t-x|<s<\delta$ in either order.
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the term from the upper radius and the integral of $-sK_y^{\prime}(s)$ together equal $\arctan(\delta/y)$. In particular, $\delta K_y(\delta)+\int_0^\delta -sK_y'(s)\,ds=\int_0^\delta K_y(s)\,ds=\arctan(\delta/y)$.
 
 ## Sources
