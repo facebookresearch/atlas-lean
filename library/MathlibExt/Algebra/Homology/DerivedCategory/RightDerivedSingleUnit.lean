@@ -1537,6 +1537,7 @@ private theorem singleCochainDerivedUnit_closedForm (M : C) :
   have hfinish : b ≫ q ≫ u ≫ v =
       (singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q ≫ u ≫ w := by
     rw [hb, hv]
+    rfl
   exact Eq.trans hstep hfinish
 
 private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
