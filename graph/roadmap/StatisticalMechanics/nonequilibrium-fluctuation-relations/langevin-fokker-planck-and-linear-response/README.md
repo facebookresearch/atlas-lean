@@ -9,3 +9,4 @@ Overdamped and underdamped Langevin SDEs, Fokker–Planck detailed balance, Kubo
 - [Kubo linear response formula and fluctuation–dissipation theorem](kubo-linear-response-and-fluctuation-dissipation-theorem.md)
 - [Green–Kubo formulas for linear transport coefficients](green-kubo-transport-coefficient-formulas.md)
 - [Onsager–Casimir reciprocal relations](onsager-casimir-reciprocal-relations.md)
+- [The phase-space Gibbs flux is divergence-free](kramers-gibbs-stationary-flux.md)
