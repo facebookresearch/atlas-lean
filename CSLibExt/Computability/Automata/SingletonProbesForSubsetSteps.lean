@@ -29,21 +29,21 @@ def machine {Q : Type*} (R : Q → Set Q) : NFA Unit Q := ⟨fun q _ => R q,∅,
 /-- **Universal identification by active-set probes requires every singleton probe.**
 Fix any family of allowed input subsets. Two arbitrary transition tables agreeing on all
 reported successor sets must coincide exactly when every singleton belongs to the family.
-Indeed, after omitting the probe at $q$, even observing every other subset cannot separate
-a table which always leads to $q$ from the same table with the $q$-row emptied. This is
-about learning arbitrary tables, not distinguishing a fixed pair known in advance.
+This is about learning arbitrary tables, not distinguishing a fixed pair known in advance.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.5, proof of Theorem 2.5.1, pp. 42–43,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text takes unions
-of NFA successors. The indistinguishable pair and sharp probe requirement are derived here for
-full observations of that update. -/
+of NFA successors. The singleton-probe criterion is derived here for full observations of that
+update. -/
 theorem identifies {Q : Type*} (P : Set (Set Q)) :
     (∀ R S : Q → Set Q, (∀ U ∈ P, (machine R).stepSet U ()=(machine S).stepSet U ()) → R=S) ↔
     ∀ q : Q, {q} ∈ P := by
   classical
   constructor
   · intro all q; by_contra miss
+    -- Without the probe at `q`, observing every other allowed subset cannot separate the table
+    -- that always leads to `q` from the same table with the `q`-row emptied.
     let R : Q → Set Q := fun _ => {q}
     let S : Q → Set Q := fun p => if p=q then ∅ else {q}
     have eq := all R S (by
