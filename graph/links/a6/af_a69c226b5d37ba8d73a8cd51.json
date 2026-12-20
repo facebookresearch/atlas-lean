@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/cell-tree-increment/root-map.md"}], "id": "af_a69c226b5d37ba8d73a8cd51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeIncrement.rootMap"}}]}

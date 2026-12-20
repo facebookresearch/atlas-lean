@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/mem-language-b-iff.md"}], "id": "af_1d957e0f50f421fefc5acb62", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.memLanguageB_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/is-maximal-safe.md"}], "id": "af_f4ef91c858122f441ede4a7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Digraph.SafeSequences.IsMaximalSafe"}}]}

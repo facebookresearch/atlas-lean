@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/realization/realized-pushout.md"}], "id": "af_61d3ed7c4ebd8310ff4cee0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MobiusSeam.realized_pushout"}}]}

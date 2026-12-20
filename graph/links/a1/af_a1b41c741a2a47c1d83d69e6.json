@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/strict-mono-on-enthalpy-residual.md"}], "id": "af_a1b41c741a2a47c1d83d69e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.strictMonoOn_enthalpyResidual"}}]}

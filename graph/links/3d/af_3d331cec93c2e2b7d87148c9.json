@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/hom-equiv-is-iso-iff.md"}], "id": "af_3d331cec93c2e2b7d87148c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenReplacementQuillenCriterion.homEquiv_isIso_iff"}}]}

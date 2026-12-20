@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/unimodular-taylor/zero-count-const.md"}], "id": "af_c0dd7c2162a322f24bb745f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.zeroCount_const"}}]}

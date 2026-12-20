@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/undecidable-outcome-problems/to-impartial-game.md"}], "id": "af_bf089eda341cdddb44f8f737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.RewriteGame.toImpartialGame"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-xor-entropy-gap/entropy-bits.md"}], "id": "af_8d69d741766d7641a44b3e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.BinaryXorEntropyGap.entropyBits"}}]}

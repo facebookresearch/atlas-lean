@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/graph-saturation/is-saturated-iff-forall-gt.md"}], "id": "af_88486d62c62af5d0b204030f", "object": [{"location": {"declaration": "SimpleGraph.isSaturated_iff_forall_gt"}}]}

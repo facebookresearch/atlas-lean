@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/van-kampen/inclusion-sub.md"}], "id": "af_092a557db82e0a6fc1d9bb67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Homotopy.VanKampenWanted.inclusionSub"}}]}

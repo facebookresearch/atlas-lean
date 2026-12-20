@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/triple-sequence-exact/exact-triple-sequence.md"}], "id": "af_bcd92cfd1f7c99b056676384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.IsExact.exact_tripleSequence"}}]}

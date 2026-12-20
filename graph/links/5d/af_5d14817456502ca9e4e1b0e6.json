@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/is-gaussian-iff-exists-char-fun-eq.md"}], "id": "af_5d14817456502ca9e4e1b0e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.isGaussian_iff_exists_charFun_eq"}}]}

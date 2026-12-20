@@ -191,48 +191,52 @@ private noncomputable def Dterm (x : ℝ) (n : ℕ) : ℝ :=
 
 private lemma Dterm_zero (x : ℝ) : Dterm x 0 = 0 := by simp [Dterm]
 
+/-- For `0 < r`, `1 ≤ n` and `|y| ≤ r`, the term `Dterm y n` satisfies
+`‖Dterm y n‖ ≤ (4 / r) * ((n + 1) * (r ^ 2) ^ n)`. -/
+private lemma Dterm_le_of_abs_le (r : ℝ) (hr : 0 < r) (n : ℕ) (hn : 1 ≤ n) (y : ℝ)
+    (hyr : |y| ≤ r) :
+    ‖Dterm y n‖ ≤ (4 / r) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
+  have hratio := ratio_le n hn
+  have hnR : (0:ℝ) < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hd : dcoef n = ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ) := by
+    simp only [dcoef]; field_simp
+  have epos : (0:ℝ) ≤ 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) := by
+    positivity
+  have hnorm : ‖Dterm y n‖
+      = 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) * |y| ^ (2 * n - 1) := by
+    simp only [Dterm, show n ≠ 0 by omega, ↓reduceIte, hd]
+    rw [Real.norm_eq_abs]
+    simp only [abs_mul, abs_pow, abs_of_nonneg epos]
+  rw [hnorm]
+  have hle2 : (2:ℝ) * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) ≤ 4 := by linarith
+  have hpow_le : |y| ^ (2 * n - 1) ≤ r ^ (2 * n - 1) :=
+    pow_le_pow_left₀ (abs_nonneg y) hyr _
+  have hpow_eq : r ^ (2 * n - 1) = (r ^ 2) ^ n / r := by
+    rw [pow_sub₀ r hr.ne' (by omega : 1 ≤ 2 * n), pow_one, pow_mul, div_eq_mul_inv]
+  have eA : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * ((r ^ 2) ^ n / r)
+      ≤ 4 * ((n : ℝ) * ((r ^ 2) ^ n / r)) := by
+    have hmul := mul_le_mul_of_nonneg_right hle2 (by positivity : (0:ℝ) ≤ (n : ℝ) * ((r ^ 2) ^ n / r))
+    linarith
+  have eB : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * |y| ^ (2 * n - 1)
+      ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (r ^ (2 * n - 1)) := by
+    apply mul_le_mul_of_nonneg_left hpow_le (by positivity)
+  calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * |y| ^ (2 * n - 1)
+      ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (r ^ (2 * n - 1)) := eB
+    _ = 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * ((r ^ 2) ^ n / r) := by
+        rw [hpow_eq]
+    _ ≤ 4 * ((n : ℝ) * ((r ^ 2) ^ n / r)) := eA
+    _ = (4 / r) * ((n : ℝ) * (r ^ 2) ^ n) := by ring
+    _ ≤ (4 / r) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        have : (n : ℝ) * (r ^ 2) ^ n ≤ ((n : ℝ) + 1) * (r ^ 2) ^ n :=
+          mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (sq_nonneg r) n)
+        exact this
+
 -- key bound for n ≥ 1
 private lemma Dterm_bound (x : ℝ) (hx0 : x ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
     ‖Dterm x n‖ ≤ (4 / |x|) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by
-  have hratio := ratio_le n hn
-  have hnR : (0:ℝ) < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have habs : (0:ℝ) < |x| := abs_pos.mpr hx0
-  have hd : dcoef n = ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ) := by
-    simp only [dcoef]; field_simp
-  have hnorm : ‖Dterm x n‖ = 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) * |x| ^ (2 * n - 1) := by
-    simp only [Dterm, show n ≠ 0 by omega, ↓reduceIte]
-    rw [Real.norm_eq_abs, abs_mul, abs_mul]
-    rw [abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
-    rw [abs_of_nonneg (dcoef_nonneg n)]
-    rw [abs_pow, hd]
-  rw [hnorm]
-  have hle2 : (2:ℝ) * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) ≤ 4 := by linarith
-  have hpow_abs : |x| ^ (2 * n - 1) = (|x| ^ 2) ^ n / |x| := by
-    have h1 : |x| ^ (2 * n) = (|x| ^ 2) ^ n := by rw [← pow_mul]
-    have h2 : 2 * n = (2 * n - 1) + 1 := by omega
-    have h3 : |x| ^ (2 * n) = |x| ^ (2 * n - 1) * |x| := by conv_lhs => rw [h2]; rw [pow_succ]
-    have hne : |x| ≠ 0 := ne_of_gt habs
-    have h4 : |x| ^ (2 * n - 1) = |x| ^ (2 * n) / |x| := by
-      field_simp
-      exact h3.symm
-    rw [h4, h1]
-  rw [hpow_abs]
-  have hsq : (|x| ^ 2) ^ n = (x ^ 2) ^ n := by rw [sq_abs]
-  rw [hsq]
-  have hpos : (0:ℝ) ≤ (x ^ 2) ^ n / |x| := by positivity
-  calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * ((x ^ 2) ^ n / |x|)
-      ≤ (4 * (n : ℝ)) * ((x ^ 2) ^ n / |x|) := by
-        have h4 : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ))
-            ≤ 4 * (n : ℝ) := by
-          have := mul_le_mul_of_nonneg_right hle2 (le_of_lt hnR)
-          linarith
-        exact mul_le_mul_of_nonneg_right h4 hpos
-    _ = (4 / |x|) * ((n : ℝ) * (x ^ 2) ^ n) := by ring
-    _ ≤ (4 / |x|) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        have : (n : ℝ) * (x ^ 2) ^ n ≤ ((n : ℝ) + 1) * (x ^ 2) ^ n :=
-          mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (sq_nonneg x) n)
-        exact this
+  have h := Dterm_le_of_abs_le |x| (abs_pos.mpr hx0) n hn x le_rfl
+  rwa [sq_abs] at h
 
 private lemma summable_Dterm (x : ℝ) (hx : |x| < 1) : Summable (Dterm x) := by
   by_cases hx0 : x = 0
@@ -265,13 +269,14 @@ private noncomputable def Hfun (x : ℝ) : ℝ := (2 * x / Real.sqrt (1 - x ^ 2)
 
 private lemma S2term_zero (x : ℝ) : S2term x 0 = 0 := by simp [S2term]
 
-private lemma S2term_bound (x : ℝ) (hx0 : x ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
-    ‖S2term x n‖ ≤ (8 / x ^ 2) * ((n : ℝ) ^ 2 * (x ^ 2) ^ n)
-      + (4 / x ^ 2) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by
+/-- For `0 < r`, `1 ≤ n` and `|y| ≤ r`, the term `S2term y n` satisfies
+`‖S2term y n‖ ≤ (8 / r ^ 2) * (n ^ 2 * (r ^ 2) ^ n) + (4 / r ^ 2) * ((n + 1) * (r ^ 2) ^ n)`. -/
+private lemma S2term_le_of_abs_le (r : ℝ) (hr : 0 < r) (n : ℕ) (hn : 1 ≤ n) (y : ℝ)
+    (hyr : |y| ≤ r) :
+    ‖S2term y n‖ ≤ (8 / r ^ 2) * ((n : ℝ) ^ 2 * (r ^ 2) ^ n)
+      + (4 / r ^ 2) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
   have hratio := ratio_le n hn
   have hnR : (0:ℝ) < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have hx2pos : (0:ℝ) < x ^ 2 := by positivity
-  have hCnonneg : (0:ℝ) ≤ (4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) := by positivity
   have hcast : (((2 * n - 1 : ℕ)) : ℝ) = 2 * (n : ℝ) - 1 := by
     have h : 1 ≤ 2 * n := by omega
     have hsub := Nat.cast_sub (R := ℝ) (m := 1) (n := 2 * n) h
@@ -284,50 +289,52 @@ private lemma S2term_bound (x : ℝ) (hx0 : x ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
   have e2 : (0:ℝ) ≤ 2 * (n : ℝ) - 1 := by
     have : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn
     linarith
-  have hnorm : ‖S2term x n‖
+  have hnorm : ‖S2term y n‖
       = 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ))
-        * (2 * (n : ℝ) - 1) * |x| ^ (2 * n - 2) := by
+        * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2) := by
     simp only [S2term, show n ≠ 0 by omega, ↓reduceIte, hcast, hd]
     rw [Real.norm_eq_abs]
     simp only [abs_mul, abs_pow, abs_of_nonneg e1, abs_of_nonneg e2]
   rw [hnorm]
   have hle2 : (2:ℝ) * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) ≤ 4 := by linarith
-  have hpow : |x| ^ (2 * n - 2) = (x ^ 2) ^ n / x ^ 2 := by
-    have h1 : |x| ^ (2 * n) = (|x| ^ 2) ^ n := by rw [← pow_mul]
-    have h2 : 2 * n = (2 * n - 2) + 2 := by omega
-    have h3 : |x| ^ (2 * n) = |x| ^ (2 * n - 2) * |x| ^ 2 := by
-      conv_lhs => rw [h2]; rw [pow_add]
-    have hne : (|x| ^ 2 : ℝ) ≠ 0 := by
-      rw [sq_abs]; exact ne_of_gt hx2pos
-    have hsq : (|x| ^ 2 : ℝ) = x ^ 2 := sq_abs x
-    have h4 : |x| ^ (2 * n - 2) = |x| ^ (2 * n) / |x| ^ 2 := by
-      field_simp; exact h3.symm
-    rw [h4, h1, hsq]
-  rw [hpow]
-  have hpos : (0:ℝ) ≤ (x ^ 2) ^ n / x ^ 2 :=
-    div_nonneg (pow_nonneg (sq_nonneg x) n) (sq_nonneg x)
+  have hpow_le : |y| ^ (2 * n - 2) ≤ r ^ (2 * n - 2) :=
+    pow_le_pow_left₀ (abs_nonneg y) hyr _
+  have hpow_eq : r ^ (2 * n - 2) = (r ^ 2) ^ n / r ^ 2 := by
+    rw [pow_sub₀ r hr.ne' (by omega : 2 ≤ 2 * n), pow_mul, div_eq_mul_inv]
   have hnn21 : (0:ℝ) ≤ (n : ℝ) * (2 * (n : ℝ) - 1) := by
     apply mul_nonneg (by positivity); linarith
   have hstep : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1)
       ≤ 4 * ((n : ℝ) * (2 * (n : ℝ) - 1)) := by
     have hmul := mul_le_mul_of_nonneg_right hle2 hnn21
     linarith
-  calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * ((x ^ 2) ^ n / x ^ 2)
-      ≤ (4 * ((n : ℝ) * (2 * (n : ℝ) - 1))) * ((x ^ 2) ^ n / x ^ 2) :=
-        mul_le_mul_of_nonneg_right hstep hpos
-    _ = (4 / x ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (x ^ 2) ^ n) := by ring
-    _ ≤ (8 / x ^ 2) * ((n : ℝ) ^ 2 * (x ^ 2) ^ n) + (4 / x ^ 2) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by
-        have hq : (0:ℝ) ≤ (x ^ 2) ^ n := pow_nonneg (sq_nonneg x) n
+  have hmono : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2)
+      ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * r ^ (2 * n - 2) := by
+    apply mul_le_mul_of_nonneg_left hpow_le (by positivity)
+  calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2)
+      ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * r ^ (2 * n - 2) := hmono
+    _ = (2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1)) * ((r ^ 2) ^ n / r ^ 2) := by
+        rw [hpow_eq]
+    _ ≤ (4 * ((n : ℝ) * (2 * (n : ℝ) - 1))) * ((r ^ 2) ^ n / r ^ 2) :=
+        mul_le_mul_of_nonneg_right hstep (by positivity)
+    _ = (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n) := by ring
+    _ ≤ (8 / r ^ 2) * ((n : ℝ) ^ 2 * (r ^ 2) ^ n) + (4 / r ^ 2) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
+        have hq : (0:ℝ) ≤ (r ^ 2) ^ n := pow_nonneg (sq_nonneg r) n
         have hcoef : (n : ℝ) * (2 * (n : ℝ) - 1) ≤ 2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1) := by
           nlinarith [sq_nonneg (n : ℝ)]
-        have := mul_le_mul_of_nonneg_right hcoef hq
-        have hdiv : (4 / x ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (x ^ 2) ^ n)
-            ≤ (4 / x ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (x ^ 2) ^ n) := by
+        have hmul2 := mul_le_mul_of_nonneg_right hcoef hq
+        have hdiv : (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n)
+            ≤ (4 / r ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (r ^ 2) ^ n) := by
           apply mul_le_mul_of_nonneg_left _ (by positivity)
-          nlinarith [this]
-        calc (4 / x ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (x ^ 2) ^ n)
-            ≤ (4 / x ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (x ^ 2) ^ n) := hdiv
-          _ = (8 / x ^ 2) * ((n : ℝ) ^ 2 * (x ^ 2) ^ n) + (4 / x ^ 2) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by ring
+          nlinarith [hmul2]
+        calc (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n)
+            ≤ (4 / r ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (r ^ 2) ^ n) := hdiv
+          _ = (8 / r ^ 2) * ((n : ℝ) ^ 2 * (r ^ 2) ^ n) + (4 / r ^ 2) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by ring
+
+private lemma S2term_bound (x : ℝ) (hx0 : x ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
+    ‖S2term x n‖ ≤ (8 / x ^ 2) * ((n : ℝ) ^ 2 * (x ^ 2) ^ n)
+      + (4 / x ^ 2) * (((n : ℝ) + 1) * (x ^ 2) ^ n) := by
+  have h := S2term_le_of_abs_le |x| (abs_pos.mpr hx0) n hn x le_rfl
+  rwa [sq_abs] at h
 
 private lemma summable_S2term (x : ℝ) (hx : |x| < 1) : Summable (S2term x) := by
   by_cases hx0 : x = 0
@@ -416,55 +423,11 @@ private lemma mem_ball_zero_iff (y r : ℝ) : y ∈ Metric.ball (0 : ℝ) r ↔ 
 private lemma Dterm_uniform_bound (r : ℝ) (hr : 0 < r) (n : ℕ) (y : ℝ)
     (hy : y ∈ Metric.ball (0 : ℝ) r) :
     ‖Dterm y n‖ ≤ (4 / r) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
-  have hyr : |y| < r := (mem_ball_zero_iff y r).mp hy
-  have hyr0 : |y| ≤ r := le_of_lt hyr
   by_cases hn : n = 0
   · subst hn
     simp only [Dterm_zero, norm_zero]
     positivity
-  · have hratio := ratio_le n (by omega)
-    have hnR : (0:ℝ) < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
-    have hd : dcoef n = ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ) := by
-      simp only [dcoef]; field_simp
-    have epos : (0:ℝ) ≤ 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) := by
-      positivity
-    have hnorm : ‖Dterm y n‖
-        = 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) * |y| ^ (2 * n - 1) := by
-      simp only [Dterm, hn, ↓reduceIte, hd]
-      rw [Real.norm_eq_abs]
-      simp only [abs_mul, abs_pow, abs_of_nonneg epos]
-    rw [hnorm]
-    have hle2 : (2:ℝ) * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) ≤ 4 := by linarith
-    have hpow_le : |y| ^ (2 * n - 1) ≤ r ^ (2 * n - 1) :=
-      pow_le_pow_left₀ (abs_nonneg y) hyr0 _
-    have hpow_eq : r ^ (2 * n - 1) = (r ^ 2) ^ n / r := by
-      have h1 : r ^ (2 * n) = (r ^ 2) ^ n := by rw [← pow_mul]
-      have h2 : 2 * n = (2 * n - 1) + 1 := by omega
-      have h3 : r ^ (2 * n) = r ^ (2 * n - 1) * r := by
-        conv_lhs => rw [h2]; rw [pow_succ]
-      have hne : (r : ℝ) ≠ 0 := ne_of_gt hr
-      have h4 : r ^ (2 * n - 1) = r ^ (2 * n) / r := by
-        field_simp; exact h3.symm
-      rw [h4, h1]
-    have hqpos : (0:ℝ) ≤ (r ^ 2) ^ n / r := by positivity
-    have eA : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * ((r ^ 2) ^ n / r)
-        ≤ 4 * ((n : ℝ) * ((r ^ 2) ^ n / r)) := by
-      have hmul := mul_le_mul_of_nonneg_right hle2 (by positivity : (0:ℝ) ≤ (n : ℝ) * ((r ^ 2) ^ n / r))
-      linarith
-    have eB : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * |y| ^ (2 * n - 1)
-        ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (r ^ (2 * n - 1)) := by
-      apply mul_le_mul_of_nonneg_left hpow_le (by positivity)
-    calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * |y| ^ (2 * n - 1)
-        ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (r ^ (2 * n - 1)) := eB
-      _ = 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * ((r ^ 2) ^ n / r) := by
-          rw [hpow_eq]
-      _ ≤ 4 * ((n : ℝ) * ((r ^ 2) ^ n / r)) := eA
-      _ = (4 / r) * ((n : ℝ) * (r ^ 2) ^ n) := by ring
-      _ ≤ (4 / r) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
-          apply mul_le_mul_of_nonneg_left _ (by positivity)
-          have : (n : ℝ) * (r ^ 2) ^ n ≤ ((n : ℝ) + 1) * (r ^ 2) ^ n :=
-            mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (sq_nonneg r) n)
-          exact this
+  · exact Dterm_le_of_abs_le r hr n (by omega) y (le_of_lt ((mem_ball_zero_iff y r).mp hy))
 
 private lemma S2term_uniform_bound (r : ℝ) (hr : 0 < r) (n : ℕ) (y : ℝ)
     (hy : y ∈ Metric.ball (0 : ℝ) r) :
@@ -474,69 +437,7 @@ private lemma S2term_uniform_bound (r : ℝ) (hr : 0 < r) (n : ℕ) (y : ℝ)
   · subst hn
     simp only [S2term_zero, norm_zero]
     positivity
-  · have hyr0 : |y| ≤ r := le_of_lt ((mem_ball_zero_iff y r).mp hy)
-    have hratio := ratio_le n (by omega)
-    have hnR : (0:ℝ) < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
-    have hcast : (((2 * n - 1 : ℕ)) : ℝ) = 2 * (n : ℝ) - 1 := by
-      have h : 1 ≤ 2 * n := by omega
-      have hsub := Nat.cast_sub (R := ℝ) (m := 1) (n := 2 * n) h
-      push_cast at hsub ⊢
-      linarith
-    have hd : dcoef n = ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ) := by
-      simp only [dcoef]; field_simp
-    have e1 : (0:ℝ) ≤ 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ)) := by
-      positivity
-    have e2 : (0:ℝ) ≤ 2 * (n : ℝ) - 1 := by
-      have : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
-      linarith
-    have hnorm : ‖S2term y n‖
-        = 2 * (((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) * (n : ℝ))
-          * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2) := by
-      simp only [S2term, hn, ↓reduceIte, hcast, hd]
-      rw [Real.norm_eq_abs]
-      simp only [abs_mul, abs_pow, abs_of_nonneg e1, abs_of_nonneg e2]
-    rw [hnorm]
-    have hle2 : (2:ℝ) * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ))) ≤ 4 := by linarith
-    have hpow_le : |y| ^ (2 * n - 2) ≤ r ^ (2 * n - 2) :=
-      pow_le_pow_left₀ (abs_nonneg y) hyr0 _
-    have hpow_eq : r ^ (2 * n - 2) = (r ^ 2) ^ n / r ^ 2 := by
-      have h1 : r ^ (2 * n) = (r ^ 2) ^ n := by rw [← pow_mul]
-      have h2 : 2 * n = (2 * n - 2) + 2 := by omega
-      have h3 : r ^ (2 * n) = r ^ (2 * n - 2) * r ^ 2 := by
-        conv_lhs => rw [h2]; rw [pow_add]
-      have hne : (r ^ 2 : ℝ) ≠ 0 := by positivity
-      have h4 : r ^ (2 * n - 2) = r ^ (2 * n) / r ^ 2 := by
-        field_simp; exact h3.symm
-      rw [h4, h1]
-    have hnn21 : (0:ℝ) ≤ (n : ℝ) * (2 * (n : ℝ) - 1) := by
-      apply mul_nonneg (by positivity); linarith
-    have hstep : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1)
-        ≤ 4 * ((n : ℝ) * (2 * (n : ℝ) - 1)) := by
-      have hmul := mul_le_mul_of_nonneg_right hle2 hnn21
-      linarith
-    have hmono : 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2)
-        ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * r ^ (2 * n - 2) := by
-      apply mul_le_mul_of_nonneg_left hpow_le (by positivity)
-    calc 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * |y| ^ (2 * n - 2)
-        ≤ 2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1) * r ^ (2 * n - 2) := hmono
-      _ = (2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1)) * (r ^ (2 * n - 2)) := by ring
-      _ = (2 * ((4 ^ n : ℝ) / ((n : ℝ) * (Nat.choose (2 * n) n : ℝ)) * (n : ℝ)) * (2 * (n : ℝ) - 1)) * ((r ^ 2) ^ n / r ^ 2) := by
-          rw [hpow_eq]
-      _ ≤ (4 * ((n : ℝ) * (2 * (n : ℝ) - 1))) * ((r ^ 2) ^ n / r ^ 2) :=
-          mul_le_mul_of_nonneg_right hstep (by positivity)
-      _ = (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n) := by ring
-      _ ≤ (8 / r ^ 2) * ((n : ℝ) ^ 2 * (r ^ 2) ^ n) + (4 / r ^ 2) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by
-          have hq : (0:ℝ) ≤ (r ^ 2) ^ n := pow_nonneg (sq_nonneg r) n
-          have hcoef : (n : ℝ) * (2 * (n : ℝ) - 1) ≤ 2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1) := by
-            nlinarith [sq_nonneg (n : ℝ)]
-          have hmul2 := mul_le_mul_of_nonneg_right hcoef hq
-          have hdiv : (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n)
-              ≤ (4 / r ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (r ^ 2) ^ n) := by
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            nlinarith [hmul2]
-          calc (4 / r ^ 2) * ((n : ℝ) * (2 * (n : ℝ) - 1) * (r ^ 2) ^ n)
-              ≤ (4 / r ^ 2) * ((2 * (n : ℝ) ^ 2 + ((n : ℝ) + 1)) * (r ^ 2) ^ n) := hdiv
-            _ = (8 / r ^ 2) * ((n : ℝ) ^ 2 * (r ^ 2) ^ n) + (4 / r ^ 2) * (((n : ℝ) + 1) * (r ^ 2) ^ n) := by ring
+  · exact S2term_le_of_abs_le r hr n (by omega) y (le_of_lt ((mem_ball_zero_iff y r).mp hy))
 
 private lemma hasDerivAt_Sfun (x : ℝ) (hx : |x| < 1) : HasDerivAt Sfun (Dfun x) x := by
   set r := (|x| + 1) / 2 with hr_def

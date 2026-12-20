@@ -6,7 +6,7 @@ $$\delta_G(e)=\frac{\tau_G(e)}{\tau_G}\in[0,1],$$
 
 the fraction of equally optimal MSTs in which $e$ appears, a support value for $e$ analogous to a bootstrap proportion.
 
-Let $L$ be the (unweighted) Laplacian of $G$, $L_{(i)}$ the matrix $L$ with row and column $i$ deleted, and $L_{(ij)}$ the matrix $L$ with rows and columns $i$ and $j$ deleted. By the [matrix-tree theorem](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md), $\det L_{(i)}$ is the number of spanning trees of $G$ for every $i$.
+Let $L$ be the (unweighted) Laplacian of $G$, $L_{(i)}$ the matrix $L$ with row and column $i$ deleted, and $L_{(ij)}$ the matrix $L$ with rows and columns $i$ and $j$ deleted. By the [matrix-tree theorem](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md), $\det L_{(i)}$ is the number of spanning trees of $G$ for every $i$.
 
 **Theorem (spanning trees through an edge).** For $e=(i,j)\in E$, $\det L_{(ij)}$ equals the number of spanning trees of $G$ that contain $e$.
 
@@ -14,7 +14,7 @@ Let $L$ be the (unweighted) Laplacian of $G$, $L_{(i)}$ the matrix $L$ with row 
 
 ## Proof depends on
 
-- [Matrix-tree theorem for principal minors of the Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md)
+- [Matrix-tree theorem for principal minors of the Laplacian](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md)
 
 ## Expansion
 
