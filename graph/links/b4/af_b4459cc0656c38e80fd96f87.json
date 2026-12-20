@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/coupled-within-iff.md"}], "id": "af_b4459cc0656c38e80fd96f87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TotalVariationCoupling.coupledWithin_iff"}}]}

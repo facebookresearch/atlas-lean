@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/equivalence/finite-of-finite.md"}], "id": "af_bbaf15b9542548e94c5ef63c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.finite_of_finite"}}]}

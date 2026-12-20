@@ -12,7 +12,7 @@ Accumulators and inputs are both evaluation claims, so the scheme accumulates cl
 - [The random oracle model](../../public-key/random-oracle-constructions/the-random-oracle-model.md)
 - [Accumulation scheme for a predicate](accumulation-scheme.md)
 - [Proof-carrying data for a compliance predicate](pcd-scheme.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 
 ## Proof depends on
 

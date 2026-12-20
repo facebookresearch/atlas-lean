@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/closed-graph-transform/closed-graph-first-transform-nonneg.md"}], "id": "af_a8916f3a4dc2f7c0bf2e2551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.closedGraphFirstTransform_nonneg"}}]}

@@ -13,7 +13,7 @@ Write $f^{\#}_\beta=f^{\#}_{\beta,\infty}$. The mean that is subtracted is the m
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md): use Euclidean distance and Lebesgue measure.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the averaging sets are open balls with a fixed center and varying positive radii.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): integrate the function to form its mean, then its absolute deviation from that mean.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): the supremum of the nonnegative oscillations is taken in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): the supremum of the nonnegative oscillations is taken in the extended nonnegative reals.
 
 ## Sources
 

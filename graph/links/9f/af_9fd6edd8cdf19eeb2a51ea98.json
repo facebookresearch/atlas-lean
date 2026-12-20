@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/hitting-survival-nonneg.md"}], "id": "af_9fd6edd8cdf19eeb2a51ea98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hittingSurvival_nonneg"}}]}

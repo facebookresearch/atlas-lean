@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/rotating-frame.md"}], "id": "af_32ae7b32ef2786c4749d78b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.SpaceTrajectoryModels.rotatingFrame"}}]}

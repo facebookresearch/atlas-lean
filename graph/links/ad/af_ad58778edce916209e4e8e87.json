@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/succ-le-two-mul-card.md"}], "id": "af_ad58778edce916209e4e8e87", "object": [{"location": {"declaration": "Nat.Partition.succ_le_two_mul_card"}}]}

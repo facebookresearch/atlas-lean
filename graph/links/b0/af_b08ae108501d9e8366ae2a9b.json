@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/galois-descent-data-on-the-adele-ring/identity-descent.md"}], "id": "af_b08ae108501d9e8366ae2a9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IdeleGaloisDescent.identityDescent"}}]}

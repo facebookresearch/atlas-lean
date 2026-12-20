@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/monge-kantorovich-existence-theorem/lower-semicontinuous-lintegral.md"}], "id": "af_05327a48d297d6702d211917", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Existence.lowerSemicontinuous_lintegral"}}]}

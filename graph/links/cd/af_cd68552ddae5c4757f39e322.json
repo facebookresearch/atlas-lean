@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/bilateral-trade/pay-seller-eq-of-lt.md"}], "id": "af_cd68552ddae5c4757f39e322", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BilateralTrade.paySeller_eq_of_lt"}}]}

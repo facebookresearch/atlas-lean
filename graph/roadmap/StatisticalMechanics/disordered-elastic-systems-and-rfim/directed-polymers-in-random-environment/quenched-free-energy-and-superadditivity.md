@@ -36,7 +36,7 @@ $$
 ## Proof depends on
 
 - [Directed polymer partition function and Gibbs measure](directed-polymer-partition-function.md): supermultiplicative inequality $Z_{m+n}(\beta; x+y) \ge Z_m(\beta; x) \cdot Z_n(\beta; y) \circ \theta_{m,x}$
-- [Kingman's subadditive ergodic theorem](../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md): Kingman's subadditive ergodic theorem applied to $-\log Z_n(\beta)$
+- [Kingman's subadditive ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md): Kingman's subadditive ergodic theorem applied to $-\log Z_n(\beta)$
 - [McDiarmid's bounded-differences inequality, finite i.i.d. case](../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/mcdiarmid-one-sided-finite-iid.md): bounded-differences / martingale concentration of $\log Z_n(\beta)$ around its mean
 
 ## Sources

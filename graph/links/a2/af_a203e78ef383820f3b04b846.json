@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/abs-card-hfree-sub-le.md"}], "id": "af_a203e78ef383820f3b04b846", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PowerFreeParity.abs_card_hfree_sub_le"}}]}

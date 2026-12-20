@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rectangular-subgame-payoffs/merge-boxes.md"}], "id": "af_2d5d7499300bb0ce1bf4f9b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RectangularSubgamePayoffs.merge_boxes"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/projective-garbling-correctness/eval-gate.md"}], "id": "af_58980c9951b4c2ce0e1e670c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ProjectiveGarbling.evalGate"}}]}

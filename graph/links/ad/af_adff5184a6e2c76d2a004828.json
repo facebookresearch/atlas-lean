@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/quantified-modal-logics/satisfies-of-modal.md"}], "id": "af_adff5184a6e2c76d2a004828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Quantified.PredicateModel.satisfies_ofModal"}}]}

@@ -28,6 +28,7 @@ Combining the two inequalities gives the reduced claim. ∎
 
 ## Depends on
 
+- [Supply-chain economy and exogenous network equilibrium](supply-chain-economy-and-exogenous-network-equilibrium.md)
 - [Aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md)
 - [Bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md)
 

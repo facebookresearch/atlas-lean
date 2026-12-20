@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/twisted-complexes-and-closures-of-dg-categories/dgshift-closure/dg-map.md"}], "id": "af_63e6e692fdfff730588fee0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGShiftClosure.dgMap_ι"}}]}

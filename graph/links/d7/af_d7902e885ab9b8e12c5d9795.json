@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-mapping-spaces/mapping-space.md"}], "id": "af_d7902e885ab9b8e12c5d9795", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMappingSpaces.mappingSpace"}}]}

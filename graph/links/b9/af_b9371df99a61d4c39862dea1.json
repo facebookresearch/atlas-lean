@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/eq-isotope-min-add-isotope-shift.md"}], "id": "af_b9371df99a61d4c39862dea1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.eq_isotopeMin_add_isotopeShift"}}]}
