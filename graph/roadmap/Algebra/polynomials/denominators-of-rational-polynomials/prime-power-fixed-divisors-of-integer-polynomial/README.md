@@ -40,6 +40,8 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Bounds for the factorial valuation cutoff](factorial-cutoff-bounds.md)
 - [Remainders modulo spaced products preserve divisibility on a residue class](spaced-product-remainder.md)
 - [A finite generating set from factorial valuations at every exponent](factorial-cutoff.md)
+- [Ordinary powers inside a single evaluation ideal](ordinary-power-single-lift.md) — a single lift gives a strict containment exactly when the exponent exceeds one.
+- [Product and intersection of ordinary residue-class ideal powers](ordinary-power-factorization.md) — the ordinary power of the first fixed-divisor ideal factors over the residues modulo the prime.
 
 ## Related results
 
