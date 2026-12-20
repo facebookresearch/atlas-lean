@@ -6,6 +6,7 @@ Uniform polynomial approximation on intervals with constraints, limits of polyno
 - [Lagrange interpolation](lagrange-interpolation/README.md)
 - [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
 - [Vanishing of all Chebyshev U moments forces a function to vanish](eq-zero-on-ioo-of-forall-interval-integr.md)
+- [Markov's inequality for polynomial derivatives](markov-inequality-for-polynomial-derivatives.md)
 - [Interpolation Error](abs-sub-interpolate-le.md)
 - [Uniform limits of polynomials of bounded degree](bounded-degree-limits/README.md)
 - [B-spline basis functions](bspline/README.md)
