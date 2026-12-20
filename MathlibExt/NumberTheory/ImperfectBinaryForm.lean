@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic
 
 /-!
-# A reduced binary form becoming a multiple line
+# The binary form $X^p+aY^p$ over an imperfect field
 
 ## References
 
@@ -24,10 +24,11 @@ import Mathlib.Tactic
 
 namespace Polynomial
 
-/-- **An irreducible binary form becomes a nonreduced line after scalar extension.**
-Over a field of characteristic $p$, a coefficient $a$ without a $p$th root gives the irreducible
-form $X^p+aY^p$. After adjoining a root $u^p=a$, the linear factor $X+uY$ has nilpotence
-index exactly $p$ in the quotient. We write the bivariate ring as $k[Y][X]$.
+/-- **Over an imperfect field, $X^p+aY^p$ is irreducible but becomes the $p$th power of a line.**
+Let $K$ be a field of characteristic $p$ and $a\in K$ not a $p$th power. Then the form
+$X^p+aY^p$ is irreducible. Over any field $L$ of characteristic $p$ containing $K$ and an element
+$u$ with $u^p=a$, the form equals $(X+uY)^p$, and the class of $X+uY$ in the quotient by the form
+satisfies $(X+uY)^n=0$ exactly when $n\ge p$. We write the bivariate ring as $K[Y][X]$.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), I, Example 1.2, p. 6. The explicit nilpotence index in the quotient is derived here. -/
 public theorem imperfect_binary_form_becomes_nonreduced {K L : Type*} [Field K] [Field L]
