@@ -6,17 +6,25 @@ This frontier node covers the mathematical theory of high-dimensional nonlinear 
 
 ## Depends on
 
+
 - [Equivalence of linear-Gaussian 4D-Var and the Kalman smoother](linear-gaussian-4d-var-kalman-smoother-equivalence.md)
 - [Subspace invariance, unbiased covariance update, and large-ensemble limit of the linear EnKF](enkf-unbiased-analysis-and-large-ensemble-limit.md)
 - [Ensemble collapse for continuous-time ensemble Kalman inversion](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/eki-ensemble-collapse.md)
+- [Perturbed-observation ensemble Kalman filter (EnKF) cycle](ensemble-kalman-filter-climate-assimilation.md)
+- [Kalman gain with Schur-localized forecast covariance](schur-product-covariance-localization.md)
 
 ## Proof depends on
 
+
 - [Subspace invariance, unbiased covariance update, and large-ensemble limit of the linear EnKF](enkf-unbiased-analysis-and-large-ensemble-limit.md)
+- [Long-time mean-square bound for the additively inflated EnKF](additively-inflated-enkf-mean-square-bound.md)
 
 ## Expansion
 
-A complete expansion splits this umbrella node into: (1) Kelly–Law–Stuart long-time $L^2$ accuracy theorem for inflated 3D-Var and EnKF on dissipative chaotic systems and catastrophic filter divergence mechanisms (Gottwald and Majda 2013); (2) Schur-product positive-definiteness preservation of compactly supported Gaspari–Cohn (1999) covariance localization; (3) deterministic Ensemble Transform Kalman Filter (ETKF) square-root equivalence removing observation-perturbation sampling error; and (4) cross-domain error-covariance observability conditions for strongly coupled atmosphere–ocean climate reanalysis.
+1. **Long-time accuracy and catastrophic divergence.** The attractor-relative flow estimate supports a long-time mean-square bound for the fully observed, additively inflated perturbed-observation EnKF in finite dimensions when the ensemble size is at least the state dimension. The inflated 3D-Var accuracy result and EnKF accuracy outside this regime, including the rank-deficient regime and stability under multiplicative inflation, remain separate steps. Gottwald–Majda, Sections 4–5, give numerical evidence that sparse, accurate observations and finite-ensemble covariance errors can yield off-attractor analyses, after which rapid return toward the attractor can make the numerical forecast unstable. A mathematical account of the conditions for that chain, including when off-attractor analyses cause stiffness and numerical blow-up, remains open in this expansion.
+2. **Gaspari–Cohn localization.** The localized gain specifies where the entrywise taper enters the Kalman update. The compactly supported Gaspari–Cohn taper, positivity of its correlation matrices under the applicable spatial hypotheses, and the Schur-product conditions preserving positive semidefiniteness or strict positive definiteness remain separate steps.
+3. **Deterministic ETKF.** The ensemble-space square-root transform and the proof that it realizes the Kalman analysis covariance exactly without memberwise observation perturbations remain separate steps.
+4. **Strongly coupled reanalysis.** The cross-domain error-covariance observability conditions for strongly coupled atmosphere–ocean state and parameter estimation remain separate steps.
 
 ## Sources
 

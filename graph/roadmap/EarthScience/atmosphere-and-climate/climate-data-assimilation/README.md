@@ -10,6 +10,9 @@ Strong-constraint four-dimensional variational (4D-Var) data assimilation, exact
 - [Nonlinear EnKF accuracy, covariance localization, and coupled climate reanalysis](coupled-nonlinear-climate-assimilation-frontier.md)
 - [Strong-constraint 4D-Var with one observation time is 3D-Var](strong-constraint-four-dvar-cost-zero-eq.md)
 - [Weak-constraint four-dimensional variational (4D-Var) cost functional](weak-constraint-four-dvar-cost.md)
+- [Flow separation from a trajectory on the attractor](attractor-relative-flow-separation.md)
+- [Long-time mean-square bound for the additively inflated EnKF](additively-inflated-enkf-mean-square-bound.md)
+- [Kalman gain with Schur-localized forecast covariance](schur-product-covariance-localization.md)
 
 ## Related topics
 
