@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/finrank-period-lattice.md"}], "id": "af_7ccf52b1316f6644cf193013", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Siegel.finrank_periodLattice"}}]}

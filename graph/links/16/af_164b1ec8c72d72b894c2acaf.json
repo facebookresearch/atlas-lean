@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78/is-some-snd-of-mem-drop-last-encode.md"}], "id": "af_164b1ec8c72d72b894c2acaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ78.isSome_snd_of_mem_dropLast_encode"}}]}

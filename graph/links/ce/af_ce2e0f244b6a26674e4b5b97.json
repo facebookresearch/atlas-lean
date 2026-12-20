@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/lattices-of-ancestral-configurations/labeled-histories.md"}], "id": "af_ce2e0f244b6a26674e4b5b97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AncestralConfiguration.labeledHistories"}}]}

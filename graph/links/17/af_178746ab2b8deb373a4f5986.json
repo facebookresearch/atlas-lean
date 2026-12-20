@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-steps-memory-access-legality-and-pointer-ju/pointer-jump-step-crew.md"}], "id": "af_178746ab2b8deb373a4f5986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.pointerJumpStep_crew"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/log-marginal-likelihood-2.md"}], "id": "af_6f1e1f63acf5211fd85a3704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.log_marginalLikelihood"}}]}

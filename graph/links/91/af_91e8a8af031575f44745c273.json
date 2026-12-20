@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/init.md"}], "id": "af_91e8a8af031575f44745c273", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.ConjugateGradient.init"}}]}

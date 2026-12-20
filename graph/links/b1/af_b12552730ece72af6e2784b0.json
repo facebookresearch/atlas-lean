@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/airway-closure-and-reopening/coordinate-deriv.md"}], "id": "af_b12552730ece72af6e2784b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AirFingerPropagationWanted.coordinateDeriv"}}]}

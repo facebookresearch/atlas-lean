@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pair-homology-dinaturality.md"}], "id": "af_afe036ed63e70a4c09a32da6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainChainGradedPairing.pairHomology_dinaturality"}}]}

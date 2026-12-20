@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/hardening-duffing-oscillator/is-compact-duffing-sublevel.md"}], "id": "af_3936a86d75d1c68ca86ec001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.DuffingOscillator.isCompact_duffingSublevel"}}]}

@@ -238,11 +238,6 @@ lemma heat_add {f g : V → E} {C D : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖
     heat s (fun z => f z + g z) x = heat s f x + heat s g x :=
   integral_add (integrable_heat_integrand hfc hf s x) (integrable_heat_integrand hgc hg s x)
 
-omit [BorelSpace V] in
-lemma heat_smul (c : ℝ) (f : V → E) (s : ℝ) (x : V) :
-    heat s (fun z => c • f z) x = c • heat s f x :=
-  integral_smul c _
-
 /-- Differentiation under Gaussian smoothing. -/
 private lemma hasFDerivAt_heat {f : V → E} {C₀ C : ℝ} (hfc : Continuous f) (hf₀ : ∀ z, ‖f z‖ ≤ C₀)
     (hd : Differentiable ℝ f) (hdc : Continuous (fderiv ℝ f)) (hb : ∀ z, ‖fderiv ℝ f z‖ ≤ C)

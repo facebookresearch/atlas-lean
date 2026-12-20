@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/quotient-mk-multilinearize.md"}], "id": "af_ff8c3801b208b5f7e1729e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.quotient_mk_multilinearize"}}]}

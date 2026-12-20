@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-universally-truthful-pure-iff.md"}], "id": "af_6eea00551f55c22773d9ee8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.isUniversallyTruthful_pure_iff"}}]}
