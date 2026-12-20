@@ -15,15 +15,15 @@ For $x \ne y$, $Ax = Ay$ iff $A(x - y) = 0$, which happens with probability $2^{
 ## Depends on
 
 - [Weighted Freq](../streaming-and-memory-hierarchy-models/weighted-freq.md)
-- [Counter](../../data-structures/hashing/count-min-sketch-deterministic-guarantees/counter.md)
+- [Counter](../../../data-structures/hashing/count-min-sketch-deterministic-guarantees/counter.md)
 - [Seeded Estimate](../streaming-and-memory-hierarchy-models/seeded-estimate.md)
-- [Indexed universal hash family](../../data-structures/hashing/universal-hashing/is-universal-on.md)
-- [Bits](../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/bits.md)
+- [Indexed universal hash family](../../../data-structures/hashing/universal-hashing/is-universal-on.md)
+- [Bits](../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/bits.md)
 
 ## Proof depends on
 
 - [The Count-Min sketch](../streaming-and-memory-hierarchy-models/the-count-min-sketch.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 
