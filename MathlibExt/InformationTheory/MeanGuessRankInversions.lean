@@ -21,16 +21,19 @@ namespace InformationTheory
 open Finset
 
 /-- **Excess mean guessing rank is the sum of probability gaps over inverted pairs.**
-Sort finitely many symbols by nonincreasing mass, indexing ranks from zero. Any alternative
-order incurs exactly one charge $p_i-p_j$ for each pair $i<j$ that it reverses. Thus the
-minimum expected rank is achieved by the sorted order, and the other optimizers are exactly
-those orders that reverse only ties. With normalized masses the same excess holds if the
-first guess is counted as one rather than zero.
+Let $p_0\ge p_1\ge\dots\ge p_{n-1}$ be real weights (for instance a probability mass function
+sorted by nonincreasing mass), and let a permutation $r$ of $\{0,\dots,n-1\}$ guess symbol $i$ at
+zero-based position $r(i)$, with cost $\sum_i p_i\,r(i)$. Then this cost equals the sorted cost
+$\sum_i p_i\,i$ plus one charge $p_i-p_j$ for each pair $i<j$ with $r(j)<r(i)$. Hence the sorted
+cost is at most the cost of $r$, with equality if and only if $p_i=p_j$ for every such reversed
+pair.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §10.1, Theorem 10.2, pp. 198–199, ranks symbols by mass to assign
-lossless codewords of increasing length. The exact rank-cost decomposition and equality
-criterion for guessing orders are derived here; rank is not binary codeword length.
+Sources: the inequality and its equality criterion are the rearrangement inequality and its
+equality case, stated in Mathlib as `Antivary.sum_mul_le_sum_mul_comp_perm` and
+`Antivary.sum_mul_eq_sum_mul_comp_perm_iff`. Y. Polyanskiy and Y. Wu, *Information Theory: From
+Coding to Learning*, author edition of August 16, 2024, §10.1, Theorem 10.2, pp. 198–199, ranks
+symbols by mass to assign lossless codewords of increasing length. The inversion-sum identity
+for the cost is derived here; rank is not binary codeword length.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem mean_guess_rank_inversions {n : ℕ} (p : Fin n → ℝ) (hp : Antitone p) :
     let cost := fun r : Equiv.Perm (Fin n) => ∑ i, p i * ((r i).val : ℝ)
