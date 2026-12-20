@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/craig-interpolation/eval-bool-elim-atoms.md"}], "id": "af_133c6e182f3b7017e6463866", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool_elimAtoms"}}]}

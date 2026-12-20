@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.Finsupp.Lex
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Finsupp.WellFounded
@@ -119,10 +120,13 @@ namespace subcollectionLT_eval_eq_eval_bar
 
 private abbrev Digits := ℕ →₀ ℕ
 
-private theorem asc_iff {x y : Digits} : AscLexLT x y ↔ toColex x < toColex y := by
+/-- Ascending lexicographic comparison of finite digit strings is the colex order. -/
+public theorem asc_iff {x y : ℕ →₀ ℕ} : AscLexLT x y ↔ toColex x < toColex y := by
   simp only [AscLexLT, Finsupp.Colex.lt_iff, ofColex_toColex, and_comm]
 
-private theorem below_pred {E : Set Digits} {x p z : Digits}
+/-- A member of `E` lies strictly below `x` exactly when it is at most the immediate
+predecessor of `x` in `E`, in the colex order. -/
+public theorem below_pred {E : Set (ℕ →₀ ℕ)} {x p z : ℕ →₀ ℕ}
     (hp : IsImmediatePredecessor E x p) (hz : z ∈ E) :
     toColex z < toColex x ↔ toColex z ≤ toColex p := by
   constructor

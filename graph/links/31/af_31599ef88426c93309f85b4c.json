@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/sum-drop-le-two-mul-price.md"}], "id": "af_31599ef88426c93309f85b4c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.sum_drop_le_two_mul_price"}}]}

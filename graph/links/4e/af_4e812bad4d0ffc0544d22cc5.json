@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/has-deriv-at-import-choice.md"}], "id": "af_4e812bad4d0ffc0544d22cc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.HornMaggiStaiger.Model.hasDerivAt_importChoice"}}]}

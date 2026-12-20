@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/not-orbit-finite-of-forall-not-has-at-mo.md"}], "id": "af_99bee678802f6dc8094a3600", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.not_orbitFinite_of_forall_not_hasAtMostOrbits"}}]}

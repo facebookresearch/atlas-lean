@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/joint-replenishment/plan-cost.md"}], "id": "af_0d8cdcc7d6b3b62091a64f12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.JointReplenishment.planCost"}}]}

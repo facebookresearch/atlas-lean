@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/e-values-and-e-processes/of-integral-le-one.md"}], "id": "af_e4b3fb296297b227d09a599b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.IsEValue.of_integral_le_one"}}]}

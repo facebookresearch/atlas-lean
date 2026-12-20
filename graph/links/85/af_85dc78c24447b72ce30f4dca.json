@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-upper-horn-correction/correct-upper-face.md"}], "id": "af_85dc78c24447b72ce30f4dca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.correctUpper_face"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/benchmark-smooth-welfare/equilibrium-welfare.md"}], "id": "af_7c0469ebf1fc87b79193fe29", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BenchmarkWelfare.equilibrium_welfare"}}]}

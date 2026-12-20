@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/indistinguishable.md"}], "id": "af_33f62206e91642e17e47eeae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogicImperfectInformationWanted.Indistinguishable"}}]}

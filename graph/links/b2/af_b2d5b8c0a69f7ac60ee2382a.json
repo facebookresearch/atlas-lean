@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/game-dynamics-weight-succ.md"}], "id": "af_b2d5b8c0a69f7ac60ee2382a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hedge.gameDynamics_weight_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/colimit-iso-hom-naturality.md"}], "id": "af_efe457049b76e3797a97eb13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.colimitIso_hom_naturality"}}]}

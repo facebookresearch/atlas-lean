@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trunc-getransition/quasi-iso-at-trunc-getransition.md"}], "id": "af_2c1345e1777948599602d5ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.quasiIsoAt_truncGETransition"}}]}

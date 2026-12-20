@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sq-sum-abs-weighted-inner-le.md"}], "id": "af_f7d44290e8e503a7e638f1ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sq_sum_abs_weighted_inner_le"}}]}

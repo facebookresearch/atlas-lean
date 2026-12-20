@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pointed-top-cat/add-basepoint.md"}], "id": "af_8ab9020d3cc5d0b9a81c18aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedTopCat.addBasepoint"}}]}

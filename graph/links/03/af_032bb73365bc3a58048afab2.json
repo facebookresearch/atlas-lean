@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/receptor-occupancy-and-response/pd-hysteresis-and-indirect-response/stim-factor.md"}], "id": "af_032bb73365bc3a58048afab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.IndirectResponse.stimFactor"}}]}
