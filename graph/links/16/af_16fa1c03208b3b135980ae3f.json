@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/arch-base-change.md"}], "id": "af_16fa1c03208b3b135980ae3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfiniteAdeleRing.archBaseChange"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-powers/snoc-equiv-tmul.md"}], "id": "af_688603b2a42ee1c5e6cd4477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorPower.snocEquiv_tmul"}}]}

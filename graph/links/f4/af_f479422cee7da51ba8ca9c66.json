@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/native-relative-cells/vertex-incl.md"}], "id": "af_f479422cee7da51ba8ca9c66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.NativeRelativeCells.vertexIncl"}}]}

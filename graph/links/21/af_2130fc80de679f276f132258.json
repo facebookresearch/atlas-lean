@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/indep-mle.md"}], "id": "af_2130fc80de679f276f132258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MutualExclusivity.indepMLE"}}]}

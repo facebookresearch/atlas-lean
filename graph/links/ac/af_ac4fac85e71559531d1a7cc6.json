@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/simplex-algorithm.md"}], "id": "af_ac4fac85e71559531d1a7cc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.OptimisticHedgeRVU.SimplexAlgorithm"}}]}

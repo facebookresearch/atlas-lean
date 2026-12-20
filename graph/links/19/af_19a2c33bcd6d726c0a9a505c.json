@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/exact-correctness-of-slice-reversal/reverse-range-perm.md"}], "id": "af_19a2c33bcd6d726c0a9a505c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ReverseRangeSpec.reverseRange_perm"}}]}

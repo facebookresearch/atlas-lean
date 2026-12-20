@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/integral-score-g.md"}], "id": "af_4cb379dfe03b3476aa9275c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GREMLREML.integral_scoreG"}}]}

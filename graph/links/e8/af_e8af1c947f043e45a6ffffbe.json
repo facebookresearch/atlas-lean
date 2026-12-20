@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/qudit-pauli-commute-iff.md"}], "id": "af_e8af1c947f043e45a6ffffbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.QuditPauliWanted.qudit_pauli_commute_iff"}}]}

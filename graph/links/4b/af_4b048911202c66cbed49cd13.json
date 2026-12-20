@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/priority-rank-lt-card.md"}], "id": "af_4b048911202c66cbed49cd13", "object": [{"location": {"declaration": "Cslib.Games.EncodedParityGame.priorityRank_lt_card"}}]}

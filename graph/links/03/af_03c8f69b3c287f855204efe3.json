@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/le-best-packing.md"}], "id": "af_03c8f69b3c287f855204efe3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.le_bestPacking"}}]}

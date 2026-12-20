@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/kernel-causal-bayesian-networks/joint.md"}], "id": "af_8386a910c7152c18dd48595a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.KernelCBN.joint"}}]}

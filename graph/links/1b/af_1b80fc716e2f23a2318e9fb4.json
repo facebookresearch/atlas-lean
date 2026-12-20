@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/powerloop/powerloop-trace-safe.md"}], "id": "af_1b80fc716e2f23a2318e9fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PowerloopTraceSafe"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/ppamod.md"}], "id": "af_dc9175a6e66c31ab6661ffe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.PPAMod"}}]}

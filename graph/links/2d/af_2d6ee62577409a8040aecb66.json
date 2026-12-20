@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/knuth-and-moore-s-lower-bound-alpha-beta-is-opti/alpha-beta-query.md"}], "id": "af_2d6ee62577409a8040aecb66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.alphaBetaQuery"}}]}

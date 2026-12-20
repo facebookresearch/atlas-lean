@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplicial/chain-complex-iso-inv-f.md"}], "id": "af_3e2a0b2fff11fdc8343b292f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.chainComplexIso_inv_f"}}]}

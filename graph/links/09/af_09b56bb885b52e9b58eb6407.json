@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/full-pdcrystalline-tests/inclusion.md"}], "id": "af_09b56bb885b52e9b58eb6407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FullPDCrystallineTests.Obj.inclusion"}}]}

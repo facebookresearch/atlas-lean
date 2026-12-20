@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/backwards-analysis-entropy/floor-div-le-entropy-of-weights.md"}], "id": "af_5af4e1bcbf94721e166b28a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BackwardsAnalysis.floor_div_le_entropy_of_weights"}}]}

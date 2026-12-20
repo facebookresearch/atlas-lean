@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/flux-gibbs-eq-zero.md"}], "id": "af_646ecf909eb6869fcddbceb2", "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.flux_gibbs_eq_zero"}}]}

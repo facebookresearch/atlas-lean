@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/lattices-and-rigidity/small-displacement-subgroups-compactness-step-of/exists-lt-mul-inv-mem.md"}], "id": "af_92d9a591df706c310a423d8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCompact.exists_lt_mul_inv_mem"}}]}

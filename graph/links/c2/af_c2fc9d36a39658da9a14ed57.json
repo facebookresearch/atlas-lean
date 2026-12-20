@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/exists-nat-max-flow.md"}], "id": "af_c2fc9d36a39658da9a14ed57", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.MaxFlowMinCut.exists_nat_max_flow"}}]}

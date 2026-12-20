@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/total-and-reverse-qssa/total-substrate-rate.md"}], "id": "af_c58073a08fbc165005ab0916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TotalSubstrateWanted.totalSubstrateRate"}}]}

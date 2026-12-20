@@ -15,9 +15,9 @@ Since $\mathrm{P} \subseteq \mathrm{BQP}$, an unconditional proof of the conject
 
 ## Proof depends on
 
-- [BPP is contained in BQP](../../bounded-error-quantum-polynomial-time-bqp/bpp-subset-bqp.md)
-- [BQP is contained in PP](../../bounded-error-quantum-polynomial-time-bqp/bqp-subset-pp.md)
-- [Raz-Tal: an oracle relative to which BQP is not contained in PH](../../../hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracle-separation-of-bqp-and-ph.md)
+- [BPP is contained in BQP](../../quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bpp-subset-bqp.md)
+- [BQP is contained in PP](../../quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pp.md)
+- [Raz-Tal: an oracle relative to which BQP is not contained in PH](../../../computational-complexity/hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracle-separation-of-bqp-and-ph.md)
 
 ## What would settle it
 

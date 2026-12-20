@@ -8,13 +8,13 @@ For a real point $x$, there exists a disk about $x$ and a holomorphic function t
 
 ## Depends on
 
-- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): use the same reciprocal and sign on the lower half-plane as on the upper one; normalize a nonzero finite positive measure to a probability measure if needed.
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): use the same reciprocal and sign on the lower half-plane as on the upper one; normalize a nonzero finite positive measure to a probability measure if needed.
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the measure is on the real Borel sets and the real intervals in the support criterion are open.
 
 ## Proof depends on
 
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): a disk whose closure stays away from the support has uniformly bounded reciprocal kernels and derivatives there. Since the total mass is finite, the same integral defines a holomorphic function throughout that disk.
-- [Stieltjes inversion formula](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): if the two restrictions agree with one holomorphic function across $x$, the upper and lower values approach the same limit uniformly on a smaller closed interval. Inversion on a subinterval containing $x$ with non-atomic endpoints then gives zero mass.
+- [Stieltjes inversion formula](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): if the two restrictions agree with one holomorphic function across $x$, the upper and lower values approach the same limit uniformly on a smaller closed interval. Inversion on a subinterval containing $x$ with non-atomic endpoints then gives zero mass.
 
 ## Sources
 

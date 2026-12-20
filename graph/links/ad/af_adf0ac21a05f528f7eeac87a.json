@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/reversal-distances/signed-cyclic-reversal/identity.md"}], "id": "af_adf0ac21a05f528f7eeac87a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.SignedCyclicReversal.SignedOrder.identity"}}]}

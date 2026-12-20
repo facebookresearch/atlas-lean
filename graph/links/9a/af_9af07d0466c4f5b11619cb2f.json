@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/sum-cost-eq.md"}], "id": "af_9af07d0466c4f5b11619cb2f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PotentialMethod.sum_cost_eq"}}]}
