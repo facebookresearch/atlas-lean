@@ -33,10 +33,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 regular graph. The prefix count for a sorted ticket representation is local. -/
 def prefixCount (r : Fin k → Fin n) (z : Fin n) := #{t | r t ≤ z}
 
-/-- **One-ticket monotonicity criterion.** For a finite ordered state space and rows of
-the same integer length, sort each row by destination. Moving to a higher starting state
-weakly decreases every prefix probability exactly when each fixed ticket acts monotonically.
-Thus a single uniform ticket simultaneously realizes the transitions in ordered states.
+/-- **One-ticket monotonicity criterion.** Take a finite ordered state space and rows of the
+same length $k$ (possibly zero), each sorted by destination. Moving to a higher starting state
+weakly decreases every prefix ticket count exactly when each fixed ticket acts monotonically on
+starting states. When $k>0$, dividing the counts by $k$ reads this as: a single uniform ticket
+simultaneously realizes the transitions from ordered states.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and row evolution, pp. 35–36. Vadhan evolves the law of a finite walk.
@@ -74,9 +75,11 @@ def follow (R : Fin n → Fin k → Fin n) (x : Fin n) (ts : List (Fin k)) : Fin
 
 /-- **Extreme trajectories certify simultaneous coalescence.** If every ticket preserves
 state order, a fixed tape acts constantly on a finite nonempty chain precisely when it sends
-the two endpoints to the same state. For any two initial states and finite tape weight law,
-their probability of differing is bounded by the endpoint disagreement probability. The
-conclusion holds even when the tickets on the common tape are correlated.
+the two endpoints to the same state. For any two initial states and any natural weights on a
+finite family of tapes, the total weight of tapes on which their paths differ is at most the
+total weight of tapes on which the paths from the two endpoints differ. When the total weight is
+positive, dividing both sides by it bounds the probability of differing by the endpoint
+disagreement probability; the tickets on a tape may be correlated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and row evolution, pp. 35–36. The source studies mixing by matrix norms.
