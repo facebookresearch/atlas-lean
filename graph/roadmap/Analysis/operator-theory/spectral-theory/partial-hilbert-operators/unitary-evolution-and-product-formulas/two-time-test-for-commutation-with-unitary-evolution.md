@@ -23,6 +23,16 @@ For one fixed sample $t>0$, if the spectrum of $A$ lies in an interval of length
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that, for $s,t>0$ with $s/t$ irrational, the subgroup $\{ms+nt:m,n\in\mathbb Z\}$ is dense in $\mathbb R$.
+- A page stating that a bounded operator commuting with $U(s)$ and $U(t)$ commutes with $U(r)$ for every $r$ in the closure of $\{ms+nt:m,n\in\mathbb Z\}$.
+- A page stating that a bounded operator $B$ commutes with every $U(r)$ if and only if $B D(A)\subseteq D(A)$ and $ABx=BAx$ for every $x\in D(A)$.
+- A page stating that, if $\sigma(A)$ lies in an interval of length less than $2\pi/t$, then $A$ is bounded and is an operator-norm limit of polynomials in $U(t)$ and $U(t)^{-1}$.
+- A page giving the diagonal $2\times2$ examples that show the strict bound $2\pi/t$ and the irrationality of $s/t$ cannot be dropped.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §5.1, Theorem 5.1, pp. 145–146, for the setting: the unitary group $U(t)=e^{-itA}$ of a self-adjoint operator $A$, with its sign convention. The main result is derived here.
