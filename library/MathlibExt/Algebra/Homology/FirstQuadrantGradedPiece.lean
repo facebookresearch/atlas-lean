@@ -479,7 +479,7 @@ theorem horizontalFilteredTopι_eq_native_section (p q : ℕ) :
   change K.partialTotalComponent p ⟨p, Nat.lt_succ_self p⟩ q (p + q) rfl =
     (K.partialTotalLastRowIso p).inv.f q ≫
       (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) p q (p + q) rfl
-  unfold partialTotalComponent partialTotal
+  unfold partialTotalComponent partialTotal partialTotalLastRowIso
   dsimp only
   simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
 
@@ -644,8 +644,12 @@ theorem horizontalFilteredTotalToTotal_totalTopProjection (p q : ℕ) :
       horizontalFilteredTopProjection K p q
     exact (horizontalFilteredTopι_topProjection K p q).symm
   · rw [dite_eq_right hap]
+    have hle : a ≤ p := by
+      change a ≤ p at ha
+      exact ha
+    have hlt : a < p := by omega
     exact (horizontalFilteredTotalι_topProjection_of_lt K p q
-      ⟨⟨(a, b), hab⟩, ha⟩ (by omega)).symm
+      ⟨⟨(a, b), hab⟩, ha⟩ hlt).symm
 
 omit [HasZeroObject C] in
 /-- Vanishing of lower horizontal boundary terms under top projection.
@@ -763,7 +767,8 @@ theorem horizontalFilteredTotalD_topProjection (p q : ℕ) :
   rw [Category.assoc, K.totalRow_d_eq p (q + 1) q (p + q + 1) (p + q)
     (by omega) rfl] at hcomm
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] at hcomm
-  simpa only [horizontalFilteredTotalD, horizontalFilteredTopProjection, Category.assoc,
+  simpa only [horizontalFilteredTotalD, horizontalFilteredTopProjection,
+    horizontalFilteredTotalObj, Nat.add_assoc, Category.assoc,
     show ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) (p, q + 1) = (ComplexShape.down ℕ).ε p from rfl] using hcomm
 
