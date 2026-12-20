@@ -1,6 +1,6 @@
 # A positive finite count of ideal vertices
 
-Fix an integer $n\ge1$ and a commutative ring $R$ with identity. The graph $\mathbb{AG}(R)$ has exactly $n$ vertices if and only if there are exactly $n$ nonzero proper ideals of $R$. The count excludes both the zero ideal and the entire ring; this statement is not an assertion for arbitrary infinite cardinals.
+Let $R$ be a commutative ring with identity and let $n$ be an integer with $n\ge 1$. The annihilating-ideal graph $\mathbb{AG}(R)$ has exactly $n$ vertices if and only if $R$ has exactly $n$ nonzero proper ideals. Here a vertex is a nonzero ideal $I$ such that $IJ=(0)$ for some nonzero ideal $J$ of $R$, and the nonzero proper ideals are those satisfying $(0)\subsetneq I\subsetneq R$.
 
 ## Depends on
 
@@ -9,16 +9,18 @@ Fix an integer $n\ge1$ and a commutative ring $R$ with identity. The graph $\mat
 
 ## Proof depends on
 
-- [Finiteness detected by the neighbors of every ideal vertex](finite-neighbor-sets.md)
+- [A finite nonempty ideal vertex set forces Artinianness](artinian-from-finite-nonempty-vertices.md)
 - [The ideal vertices of an Artinian ring](artinian-vertices.md)
-- [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
-- [Chain conditions on ideal vertices](inclusion-chains.md)
+- [Finiteness of the nonzero proper ideals makes each a vertex](vertices-from-finitely-many-proper-ideals.md)
 
-## Expansion
+## Proof
 
-A finite nonempty vertex set forces a finite ideal set. In the reverse direction, finiteness of the ideal set gives the descending chain condition directly. In the resulting Artinian ring identify the vertices with the nonzero proper ideals and compare the counts.
+Every vertex is a nonzero proper ideal: the whole ring cannot annihilate a nonzero ideal $J$, since $RJ=J$. If there are exactly $n$ vertices, their set is finite and nonempty, so $R$ is Artinian. In an Artinian ring every nonzero proper ideal is a vertex, giving the same count. Conversely, if there are exactly $n$ nonzero proper ideals, their set is finite, so each is a vertex. The two sets then coincide and the graph has exactly $n$ vertices.
+
+## Remarks
+
+The positivity hypothesis matters: an integral domain that is not a field has no ideal vertices, but any nonzero nonunit generates a nonzero proper ideal. The cited version is the arXiv preprint.
 
 ## Sources
 
-- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, last assertion of Theorem 1.4 and its proof, p. 5.
-- Behboodi and Rakeei, *The Annihilating-Ideal Graph of Commutative Rings I*, *Journal of Algebra and Its Applications* 10 (2011), 727–739 (not read; unverified)
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (2011), §1, final assertion of Theorem 1.4 and its proof, p. 5.

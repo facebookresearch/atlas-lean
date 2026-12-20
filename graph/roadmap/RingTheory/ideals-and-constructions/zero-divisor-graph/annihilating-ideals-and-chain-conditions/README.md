@@ -27,6 +27,8 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [Finite neighbor sets give finitely many subideals](finite-subideals-from-neighbors.md) — Count the subideals of a principal vertex and its annihilator.
 - [A minimal ideal in a local ring is adjacent to every other vertex](local-minimal-ideal-neighbors.md) — Its annihilator is the unique maximal ideal.
 - [Finite neighbor sets of coordinate ideals give finitely many ideals](product-coordinate-neighbors.md) — Each coordinate ideal bounds the number of nonzero ideals in the opposite factor.
+- [A finite nonempty ideal vertex set forces Artinianness](artinian-from-finite-nonempty-vertices.md) — A vertex supplies nonzero zero divisors, and finiteness supplies the descending chain condition.
+- [Finiteness of the nonzero proper ideals makes each a vertex](vertices-from-finitely-many-proper-ideals.md) — Finiteness of the ideal set lets the Artinian vertex criterion apply.
 
 ## Related results
 
