@@ -11,7 +11,11 @@ Let $i \ge 1$ be an integer (for $i = 0$, take $\mathrm{PV}_1$ in place of $T^0_
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [Polynomial induction in bounded arithmetic (PIND)](../bounded-arithmetic-correspondences/buss-pind.md)
 - [Bounded quantifier hierarchy and the polynomial hierarchy](bounded-quantifier-hierarchy-and-ph.md)
 - [The KPT witnessing theorem](../../../../../TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/kpt-witnessing-theorem.md)
 

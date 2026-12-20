@@ -14,7 +14,8 @@ The proof has three steps. First, $S^1_2$ is formulated in a sequent calculus wi
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories $S^i_2$ and $T^i_2$](buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](buss-s2i.md)
+- [The bounded formula classes $\Pi^b_i$](buss-pi-b.md)
 - [Extended Frege proof systems](../extended-and-substitution-frege/extended-frege-system.md)
 
 ## Proof depends on

@@ -8,11 +8,17 @@ Let $L_2 = \{0, S, +, \cdot, |x|, \lfloor x/2 \rfloor, \#, \le\}$ be Buss's lang
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [The standard model of Buss's language](../bounded-arithmetic-correspondences/buss-standard-model.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [The standard model of Buss's language](../bounded-arithmetic-correspondences/buss-standard-model.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
 
 ## Sources
 

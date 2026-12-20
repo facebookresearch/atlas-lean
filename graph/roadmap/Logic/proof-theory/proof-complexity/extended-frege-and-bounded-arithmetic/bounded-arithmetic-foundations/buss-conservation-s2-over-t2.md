@@ -12,7 +12,12 @@ Let $i \ge 1$ be an integer, and let $\forall \exists \Sigma^b_{i+1}$ denote the
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
+- [Ordinary induction in bounded arithmetic (IND)](../bounded-arithmetic-correspondences/buss-ind.md)
+- [Polynomial induction in bounded arithmetic (PIND)](../bounded-arithmetic-correspondences/buss-pind.md)
 - [Hierarchy inclusions between S^i_2 and T^i_2](inclusions-between-s2i-and-t2i.md)
 
 ## Proof depends on

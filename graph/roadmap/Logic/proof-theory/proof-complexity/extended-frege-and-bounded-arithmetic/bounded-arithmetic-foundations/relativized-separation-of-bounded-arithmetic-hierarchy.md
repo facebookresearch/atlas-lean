@@ -12,7 +12,12 @@ Extend Buss's language $L_2$ with a new uninterpreted unary predicate symbol $\a
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
+- [Polynomial induction in bounded arithmetic (PIND)](../bounded-arithmetic-correspondences/buss-pind.md)
+- [Ordinary induction in bounded arithmetic (IND)](../bounded-arithmetic-correspondences/buss-ind.md)
 - [Buss–Krajíček PLS witnessing theorem for T^1_2](pls-witnessing-for-t21.md)
 - [Krajíček–Pudlák–Takeuti collapse theorem](krajicek-pudlak-takeuti-collapse-theorem.md)
 
