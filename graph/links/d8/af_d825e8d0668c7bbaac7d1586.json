@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matchings-with-singles/blocks.md"}], "id": "af_d825e8d0668c7bbaac7d1586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.PartialAssignment.Blocks"}}]}

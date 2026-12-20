@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-triples/gen-cohn-tree-nil-is-gen-cohn-triple.md"}], "id": "af_05b26c369a6c844516a123d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genCohnTree_nil_isGenCohnTriple"}}]}

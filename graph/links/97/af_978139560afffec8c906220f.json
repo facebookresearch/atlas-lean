@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-relative-projective-comp-iff-of-refle.md"}], "id": "af_978139560afffec8c906220f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRelativeProjective_comp_iff_of_reflects"}}]}

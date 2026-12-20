@@ -8,7 +8,7 @@ where $t(P_i)$ denotes the top alternative of $P_i$.
 
 ## Remarks
 
-The "only if" direction is Corollary 1 of Gibbard (1977, Section 5, pp. 677–678), credited there to Sonnenschein: a strategy-proof decision scheme that is Pareto optimific ex post, on at least three alternatives, is a probability mixture of dictatorial decision schemes (Definition 11, p. 677: voter $k$ is a dictator for $d$ if $x\,P_k\,y$ implies $d(y,P)=0$). Its proof uses the weak version of the theorem of Section 4 (p. 671): every strategy-proof decision scheme is a probability mixture of decision schemes each of which is *unilateral* (Definition 1: only one voter's ranking affects the lottery) or *duple* (Definition 2: there are alternatives $x$ and $y$ such that $d(z,P)=0$ for every other alternative $z$ and every profile $P$).
+The source's claims beyond the statement above. The *only if* direction is Corollary 1 of Gibbard (1977, Section 5, pp. 677–678), which Gibbard attributes to Sonnenschein. With at least three alternatives, it writes any scheme that is both strategy-proof and Pareto optimific ex post as a weighted average, with nonnegative weights summing to one, of dictatorial schemes; by Definition 11 (p. 677), voter $k$ is a dictator for $d$ when $x\,P_k\,y$ always forces $d(y,P)=0$. The proof of the corollary rests on the weak form of the main theorem of Section 4 (p. 671), by which every strategy-proof scheme is such a weighted average of schemes that are each either *unilateral* (Definition 1: the lottery depends on the ranking of a single voter) or *duple* (Definition 2: two fixed alternatives $x$ and $y$ carry all the probability at every profile, so $d(z,P)=0$ for every other $z$).
 
 ## Expansion
 

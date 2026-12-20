@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-apply-cofinite-zero.md"}], "id": "af_189cfa2313e81b895b1438af", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.OrthonormalWeakConvergence.tendsto_apply_cofinite_zero"}}]}

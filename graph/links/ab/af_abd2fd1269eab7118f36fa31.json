@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/backtracking-with-forward-checking-enumerating-a/eq-of-mem-search-enum.md"}], "id": "af_abd2fd1269eab7118f36fa31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CSPBacktracking.eq_of_mem_searchEnum"}}]}

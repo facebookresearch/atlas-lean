@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/integral-payment-lt-ae.md"}], "id": "af_13597988ab461128a5bef372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.integral_payment_lt_ae"}}]}

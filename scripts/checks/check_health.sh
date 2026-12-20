@@ -7,6 +7,16 @@ cd "$REPO_ROOT"
 
 LIBRARIES=(CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt)
 
+# Each library's sources are in library/<name>, or library/tests/<name> for a test
+# library (lakefile.toml's srcDir).
+source_dir() {
+  if [[ "$1" == *Test ]]; then
+    printf 'library/tests/%s' "$1"
+  else
+    printf 'library/%s' "$1"
+  fi
+}
+
 check_build_surface() {
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_lake_surface.py
 }
@@ -31,8 +41,11 @@ check_declared_libraries() {
 
 check_no_symlinks() {
   local hits
-  if ! hits="$(find CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
-    -type l -print | LC_ALL=C sort)"; then
+  local folders=() library
+  for library in "${LIBRARIES[@]}"; do
+    folders+=("$(source_dir "$library")")
+  done
+  if ! hits="$(find "${folders[@]}" -type l -print | LC_ALL=C sort)"; then
     echo "FAIL [symlinks]: could not enumerate symlinked paths in the audited libraries." >&2
     return 1
   fi
@@ -51,6 +64,8 @@ check_migrated_subjects() {
   for root in MathlibExt MathlibExtTest; do
     dest=Domains
     [[ "$root" != MathlibExtTest ]] || dest=DomainsTest
+    root="$(source_dir "$root")"
+    dest="$(source_dir "$dest")"
     for subject in Biology Economics OperationsResearch Transport Urban; do
       old="$root/$subject"
       [[ -d "$old" ]] || continue
@@ -67,7 +82,51 @@ check_wanted_modules() {
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/checks/check_wanted_modules.py
 }
 
+# A branch based on the layout before library/ can bring a library's folder back to
+# the repository root, where Lake no longer looks for its modules: they would
+# stop building without an error.
+check_library_layout() {
+  local library path stray
+  local roots=() prune=()
+  for library in "${LIBRARIES[@]}"; do
+    if [[ -e "$library" || -L "$library" ]]; then
+      echo "FAIL [layout]: $library/ is at the repository root; its files belong in $(source_dir "$library")/." >&2
+      return 1
+    fi
+  done
+  for path in library library/tests publications verified-software; do
+    if [[ -L "$path" ]]; then
+      echo "FAIL [layout]: $path is a symbolic link; make it a directory." >&2
+      return 1
+    fi
+  done
+  # A Lean file under library/ outside the libraries' folders, or under publications/ or verified-software/,
+  # which no library holds yet, is built and audited by nothing.
+  for path in library publications verified-software; do
+    [[ -d "$path" ]] && roots+=("$path")
+  done
+  ((${#roots[@]})) || {
+    echo "ok [layout]: every library is under library/."
+    return 0
+  }
+  for library in "${LIBRARIES[@]}"; do
+    prune+=(-path "$(source_dir "$library")" -o)
+  done
+  unset 'prune[${#prune[@]}-1]'
+  if ! stray="$(find "${roots[@]}" \( "${prune[@]}" \) -prune -o -name '*.lean' -print)"; then
+    echo "FAIL [layout]: could not list the Lean files under ${roots[*]}." >&2
+    return 1
+  fi
+  if [[ -n "$stray" ]]; then
+    echo "FAIL [layout]: these Lean files are outside the libraries' folders, so no library builds them:" >&2
+    printf '%s\n' "$stray" | head -n 20 | sed 's/^/  /' >&2
+    return 1
+  fi
+  echo "ok [layout]: every library is under library/."
+}
+
 status=0
+check_library_layout || status=1
 check_migrated_subjects || status=1
 check_wanted_modules || status=1
 check_build_surface || status=1

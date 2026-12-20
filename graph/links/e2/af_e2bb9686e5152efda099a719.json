@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/heavy-elements.md"}], "id": "af_e2bb9686e5152efda099a719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ThreeSum.heavyElements"}}]}

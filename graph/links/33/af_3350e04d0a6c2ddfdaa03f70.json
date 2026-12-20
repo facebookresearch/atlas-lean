@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/vertices.md"}], "id": "af_3350e04d0a6c2ddfdaa03f70", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.vertices"}}]}

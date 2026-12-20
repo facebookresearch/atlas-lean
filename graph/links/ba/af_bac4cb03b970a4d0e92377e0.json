@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/tangential-and-bicentric-quadrilaterals/is-quadrilateral-incircle.md"}], "id": "af_bac4cb03b970a4d0e92377e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.IsQuadrilateralIncircle"}}]}

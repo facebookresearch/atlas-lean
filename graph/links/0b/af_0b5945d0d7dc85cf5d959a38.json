@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration-subcritical/isc-partial-sum-le.md"}], "id": "af_0b5945d0d7dc85cf5d959a38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.IntegrationSubcritical.isc_partial_sum_le"}}]}

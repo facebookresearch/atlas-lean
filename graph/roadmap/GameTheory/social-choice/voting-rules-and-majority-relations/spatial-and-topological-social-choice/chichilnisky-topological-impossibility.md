@@ -4,7 +4,7 @@ Let $m\ge 2$ and $n\ge 2$. There is no aggregation rule $F\colon(S^{m-1})^n\to S
 
 ## Remarks
 
-Lauwers (2000, Section 1) (not read; unverified) notes that this impossibility for linear preferences on $\mathbb{R}^{\ell}$, represented by points of the sphere $S^{\ell-1}$, already appears in Chichilnisky's early work, including Chichilnisky (1980). Lauwers (2000, Section 4) (not read; unverified) treats linear preferences and proves the relation between degrees of maps on the sphere that the expansion uses.
+The source's claims beyond the statement above. Lauwers (2000, Section 1) explains that a linear preference on $\mathbb{R}^{\ell}$ has a constant normalized gradient field, so it is represented by one point of the unit sphere $S^{\ell-1}$, and that this sphere admits no aggregation rule; he traces this social choice paradox to Chichilnisky (1979, 1980). In Section 4 he defines the degree of a continuous map between spheres (Definition 4.1.2) and proves, for a continuous $F\colon(S^{\ell-1})^n\to S^{\ell-1}$, that the degree of the diagonal map $p\mapsto F(p,\dots,p)$ equals the sum of the degrees of the individual maps obtained by varying one coordinate (Lemma 4.1.4). Theorem 4.2.1 then states that no map $F\colon(S^{\ell-1})^n\to S^{\ell-1}$ is continuous, anonymous and unanimous; its proof uses anonymity to equalize the individual degrees and unanimity to make the diagonal map the identity, which gives $1=n$ times a common degree.
 
 ## Expansion
 
@@ -20,4 +20,4 @@ Lauwers (2000, Section 1) (not read; unverified) notes that this impossibility f
 ## Sources
 
 - Graciela Chichilnisky, *Social choice and the topology of spaces of preferences*, *Advances in Mathematics* 37(2):165–176, 1980, [doi:10.1016/0001-8708(80)90032-8](https://doi.org/10.1016/0001-8708(80)90032-8) (not read; unverified).
-- Luc Lauwers, *Topological social choice*, *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Sections 1 and 4 (not read; unverified).
+- Luc Lauwers, *Topological social choice*, *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Section 1 (linear preferences and the sphere), Section 4.1 (Definition 4.1.2 and Lemma 4.1.4) and Section 4.2 (Theorem 4.2.1 with its proof).

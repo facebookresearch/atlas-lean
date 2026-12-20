@@ -4,7 +4,7 @@ Let $A$ be a randomized algorithm for a decision problem. If $A$ has one-sided e
 
 ## Depends on
 
-- [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
 
 ## Expansion
 

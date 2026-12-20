@@ -15,7 +15,7 @@ Fix rate $\lambda > 0$ and jump size $\alpha > 0$. For integers $N > \lambda$, c
 ## Depends on
 
 - [Free cumulants of a moment sequence](../free-cumulant.md)
-- [Marchenko–Pastur distribution and its Stieltjes transform](../../wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
+- [Marchenko–Pastur distribution and its Stieltjes transform](../../random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
 - [Free additive convolution and additivity of the analytic $R$-transform](free-additive-convolution-and-r-transform-additivity.md)
 
 ## Proof depends on
@@ -23,7 +23,7 @@ Fix rate $\lambda > 0$ and jump size $\alpha > 0$. For integers $N > \lambda$, c
 - [Free cumulants of a moment sequence](../free-cumulant.md)
 - [The free cumulants of the semicircle law](../free-cumulant-semicircle.md)
 - [The R-transform of the semicircle law is $z$](../r-transform-semicircle.md)
-- [Marchenko–Pastur distribution and its Stieltjes transform](../../wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
+- [Marchenko–Pastur distribution and its Stieltjes transform](../../random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
 - [Free additive convolution and additivity of the analytic $R$-transform](free-additive-convolution-and-r-transform-additivity.md)
 
 ## Sources

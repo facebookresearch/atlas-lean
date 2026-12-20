@@ -4,7 +4,7 @@ Let $N=\{1,\dots,n\}$ with $n\ge 2$, and let $X$ be a set of alternatives with $
 
 ## Remarks
 
-This is Theorem II of Sen (1970, Section II, p. 154). It strengthens Theorem I there (p. 153), whose liberalism condition (Condition L) gives every individual a pair of alternatives over which that individual is decisive. Sen's proof exhibits, for each case, a set of three or four alternatives with no best element (p. 154).
+The source's claims beyond the statement above. This is Theorem II of Sen (1970, Section II, p. 154). It strengthens Theorem I there (p. 153), whose liberalism condition (Condition L) gives every individual a pair of alternatives over which that individual is decisive. Sen's proof exhibits, for each case, a set of three or four alternatives with no best element (p. 154).
 
 ## Expansion
 

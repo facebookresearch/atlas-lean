@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/three-class-quasispecies-equilibria/jacobian.md"}], "id": "af_2e5bcc76d91b8b6c8f685b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ThreeClassQuasispecies.jacobian"}}]}

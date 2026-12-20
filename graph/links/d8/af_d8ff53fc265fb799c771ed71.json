@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/has-neumann-laplacian.md"}], "id": "af_d8ff53fc265fb799c771ed71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.NeumannCylinder.HasNeumannLaplacian"}}]}

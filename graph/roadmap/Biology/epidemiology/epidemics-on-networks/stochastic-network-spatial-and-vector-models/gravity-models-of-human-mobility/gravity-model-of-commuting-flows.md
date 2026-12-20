@@ -14,7 +14,7 @@ with proportionality constant $\theta > 0$, exponents $\tau_f, \tau_t \ge 0$ tun
 
 ## Remarks
 
-The source leaves implicit that distances are symmetric ($d_{ij} = d_{ji}$), the premise of property 3: M. Ajelli, B. Gonçalves, D. Balcan et al. (2010), Methods, "The agent-based modeling scheme", after Equation (1), write "$d_{ij}$ is the distance between the two municipalities".
+The source leaves implicit that distances are symmetric ($d_{ij} = d_{ji}$), the premise of property 3: M. Ajelli, B. Gonçalves, D. Balcan et al. (2010), Methods, "The agent-based modeling scheme", after Equation (1), define $d_{ij}$ as how far apart the two municipalities are.
 
 ## Expansion
 

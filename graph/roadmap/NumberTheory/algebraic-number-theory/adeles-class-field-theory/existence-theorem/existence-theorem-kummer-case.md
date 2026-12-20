@@ -15,7 +15,7 @@ $p^s$ and unramified outside $S$, and let
 $E = \prod_{v \in S} K_v^{\times p} \times \prod_{v \notin S} \mathcal{O}_v^\times$. Then
 $E \subseteq \mathrm{Nm}_{L/K}(\mathbb{I}_L)$: at $v \in S$ because
 $K_v^\times / \mathrm{Nm}_{L_w/K_v}(L_w^\times) \cong \mathrm{Gal}(L_w/K_v)$ is killed by $p$, by the
-[local Artin map](../../../p-adic-numbers/local-class-field-theory.md) (at a real place,
+[local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md) (at a real place,
 $\mathbb{R}^{\times 2} = \mathbb{R}_{>0} = \mathrm{Nm}_{\mathbb{C}/\mathbb{R}}(\mathbb{C}^\times)$); at
 $v \notin S$ because $L_w/K_v$ is unramified. So $K^\times E \subseteq K^\times \mathrm{Nm}_{L/K}(\mathbb{I}_L)$,
 and the second group has index $[L : K] = p^s$ by the
@@ -25,12 +25,12 @@ $\mathbb{I}_K = K^\times \mathbb{I}_{K,S}$ and $K^\times \cap \mathbb{I}_{K,S} =
 $$(\mathbb{I}_K : K^\times E) = (\mathbb{I}_{K,S} : E) \, / \, (U(S) : K^\times \cap E)$$
 
 (Milne's Lemma VII.6.5). Here $(\mathbb{I}_{K,S} : E) = \prod_{v \in S} (K_v^\times : K_v^{\times p}) = p^{2s}$,
-by the [local index of $p$-th powers](../../../p-adic-numbers/index-of-n-th-powers.md) and the
+by the [local index of $p$-th powers](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md) and the
 [product formula](../adeles-and-ideles/adelic-norm-principal-embedding.md) applied to $p$; and
 $K^\times \cap E = U(S)^p$, because an $S$-unit that is a $p$-th power in $K_v$ for every $v \in S$ is a
 $p$-th power in $K$ ([S-units that are local p-th powers are global p-th powers](../cohomology-of-idele-classes/local-powers-are-global-powers.md),
 with $T = \emptyset$; Milne's Proposition VII.9.2), so $(U(S) : K^\times \cap E) = p^s$ by
-[Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md). Hence
+[Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md). Hence
 $(\mathbb{I}_K : K^\times E) = p^s$ and $K^\times E = K^\times \mathrm{Nm}_{L/K}(\mathbb{I}_L)$. Finally $U$
 contains $\mathbb{I}_K^p$, since $C_K / V$ is killed by $p$, and $\prod_{v \notin S} \mathcal{O}_v^\times$, so
 $U \supseteq K^\times E$, and $V$ contains the norm group $\mathrm{Nm}_{L/K}(C_L)$, the image of $K^\times E$; it
@@ -49,11 +49,11 @@ equality $K^\times \cap E = U(S)^p$ that the conclusion also needs is his Propos
 - [Global reciprocity law](../reciprocity-law/global-reciprocity-law.md), for the index of the norm group of $L/K$
 - [Subgroups containing a norm group are norm groups](overgroups-of-norm-groups.md)
 - [S-units that are local n-th powers are global n-th powers](../cohomology-of-idele-classes/local-powers-are-global-powers.md), for $n = p$ and $T = \emptyset$
-- [Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md), for $(U(S) : U(S)^p) = p^s$
+- [Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md), for $(U(S) : U(S)^p) = p^s$
 - [Minkowski's bound: every ideal class of a number field contains an integral ideal of small norm](../../number-fields-embeddings/minkowski-bound.md), for the finiteness of the class group of $K$, in the choice of $S$
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for $K_v^{\times p} \subseteq \mathrm{Nm}_{L_w/K_v}(L_w^\times)$
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the norm of units in unramified extensions (its item 1)
-- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/index-of-n-th-powers.md), for $(K_v^\times : K_v^{\times p})$
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for $K_v^{\times p} \subseteq \mathrm{Nm}_{L_w/K_v}(L_w^\times)$
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the norm of units in unramified extensions (its item 1)
+- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md), for $(K_v^\times : K_v^{\times p})$
 - [Product formula for principal ideles](../adeles-and-ideles/adelic-norm-principal-embedding.md), for $\prod_{v \in S} |p|_v = 1$
 
 ## Sources

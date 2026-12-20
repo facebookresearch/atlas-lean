@@ -18,7 +18,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.graph import card_moves, cards, check_pages
+from scripts.graph import card_moves, cards, check_pages, fragments
 from scripts.graph import generate_wiki as wiki
 from scripts.graph import graph_batch
 from scripts.graph import sync_wiki as sync
@@ -29,7 +29,8 @@ def af(number: int) -> str:
 
 
 def row(page: str, article: str | None, declaration: str | None = None, **own) -> str:
-    """A links row about *page* (below roadmap/), as the sync writes one."""
+    """A links row about *page* (below roadmap/), as the sync writes one, in the legacy form: its references relative
+    to graph/links/, as a combined file holds them."""
     value: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}]}
     if article is not None:
         value["id"] = article
@@ -40,7 +41,36 @@ def row(page: str, article: str | None, declaration: str | None = None, **own) -
     return json.dumps(value)
 
 
+def link(article: str) -> str:
+    """The file of the row of *article*, its fragment."""
+    return fragments.link_path(article)
+
+
+def fragment(line: str) -> str:
+    """The text of the fragment that holds the row *line* (as row() writes it): its references one folder deeper, in
+    the canonical form when it is strict JSON, else as written."""
+    try:
+        return fragments.dumps(fragments.to_fragment(fragments.strict_loads(line))).decode()
+    except (ValueError, RecursionError):
+        return line.replace('"uri": "../', '"uri": "../../') + "\n"
+
+
+def fragment_files(lines: list[str]) -> dict[str, str]:
+    """The fragments that hold the rows *lines*, each in the file its id names."""
+    return {link(json.loads(line)["id"]): fragment(line) for line in lines}
+
+
 # A small wiki: a subject with a folder page, two statement pages (one credited), and a card.
+ROOT_ROW = row("README.md", af(1))
+ALGEBRA = [
+    row("Algebra/README.md", af(2)),
+    row("Algebra/a.md", af(3), "MathlibExt.Foo.a"),
+    row("Algebra/b.md", af(4)),
+    row("Algebra/groups/README.md", af(5)),
+    row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g"),
+]
+# Its rows in the legacy layout, which the cutover retired: a combined file a subject.
+LEGACY = {"graph/links/roadmap.jsonl": ROOT_ROW + "\n", "graph/links/Algebra.jsonl": "\n".join(ALGEBRA) + "\n"}
 BASE = {
     "graph/links/_defaults.json": json.dumps(check_pages.json.loads(
         (Path(sync.LINKS) / "_defaults.json").read_text())) + "\n"
@@ -51,18 +81,14 @@ BASE = {
     "graph/roadmap/Algebra/b.md": "# B\n\nPlain text.\n\n## A section\n\nMore.\n",
     "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [G](g.md)\n",
     "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group, see [B](../b.md).\n",
-    "graph/links/roadmap.jsonl": row("README.md", af(1)) + "\n",
-    "graph/links/Algebra.jsonl": "\n".join([
-        row("Algebra/README.md", af(2)),
-        row("Algebra/a.md", af(3), "MathlibExt.Foo.a"),
-        row("Algebra/b.md", af(4)),
-        row("Algebra/groups/README.md", af(5)),
-        row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g"),
-    ]) + "\n",
+    **fragment_files([ROOT_ROW, *ALGEBRA]),
     "scripts/card-moves.jsonl": "",
-    "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\ntheorem a : True := trivial\n\n"
+    "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\ntheorem a : True := trivial\n\n"
                            "/-- The group $g$. -/\ntheorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n",
 }
+# The files that put the base's rows in the legacy layout, and those that put them back in the fragments.
+TO_LEGACY = {**dict.fromkeys(fragment_files([ROOT_ROW, *ALGEBRA])), **LEGACY}
+TO_FRAGMENTS = {**dict.fromkeys(LEGACY), **fragment_files([ROOT_ROW, *ALGEBRA])}
 
 
 class Repository:
@@ -105,13 +131,23 @@ class Fixture(unittest.TestCase):
         self.repo = Repository(self.tmp)
         self.base = self.repo.commit(BASE, "base")
 
-    def check(self, head: str, files: set[str] | None = None, base: str | None = None) -> list[check_pages.Finding]:
+    def checked(self, head: str, base: str | None = None, files: set[str] | None = None) -> check_pages.Check:
         with patch.object(wiki, "ROOT", self.repo.root):
             found = check_pages.Check(check_pages.Git(self.repo.root), base or self.base, head, files)
             found.run()
-        internal = [finding.line() for finding in found.findings if finding.check == "internal"]
-        self.assertEqual(internal, [])
-        return found.findings
+        self.assertEqual([finding.line() for finding in found.findings if finding.check == "internal"], [])
+        return found
+
+    def check(self, head: str, files: set[str] | None = None, base: str | None = None) -> list[check_pages.Finding]:
+        return self.checked(head, base, files).findings
+
+    def links(self, lines: list[str]) -> dict[str, str | None]:
+        """The files that make the rows *lines* the checkout's rows, the root page's aside: their fragments, and None
+        (removed) for every other."""
+        files = {path.relative_to(self.repo.root).as_posix(): None
+                 for path in (self.repo.root / "graph/links").glob("*/af_*.json")}
+        files.pop(link(af(1)), None)
+        return {**files, **fragment_files(lines)}
 
     def errors(self, findings, check: str | None = None) -> list[str]:
         return [f.line() for f in findings if f.level == "error" and (check is None or f.check == check)]
@@ -134,9 +170,10 @@ class GraphFolder(Fixture):
     def setUp(self) -> None:
         super().setUp()
         self.addCleanup(check_pages.use_folder, check_pages.VAULT.rstrip("/"))
-        # The base before the move has blueprint/, whichever folder the fixture wrote its wiki in: the move's sweep
-        # rewrites the fixtures' paths to graph/.
+        # The base before the move has blueprint/, whichever folder the fixture wrote its wiki in (the move's sweep
+        # rewrites the fixtures' paths to graph/), and its rows in the legacy layout: the fragments came after it.
         if (self.repo.root / "graph").is_dir():
+            self.repo.commit(TO_LEGACY, "the rows before the cutover")
             self.repo.git("mv", "graph", "blueprint")
             self.base = self.repo.commit({}, "the wiki before the move")
 
@@ -144,18 +181,12 @@ class GraphFolder(Fixture):
         self.repo.git("mv", "blueprint", "graph")
         return self.repo.commit(files or {}, "move")
 
-    def checked(self, head: str, base: str | None = None) -> check_pages.Check:
-        with patch.object(wiki, "ROOT", self.repo.root):
-            found = check_pages.Check(check_pages.Git(self.repo.root), base or self.base, head, None)
-            found.run()
-        self.assertEqual([finding.line() for finding in found.findings if finding.check == "internal"], [])
-        return found
-
     def test_the_move_alone_is_a_rename_and_changes_nothing(self) -> None:
         head = self.moved()
         # Git, comparing the two commits as they are, finds every file of the folder renamed, and nothing else.
         status = self.repo.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", self.base, head).splitlines()
-        self.assertEqual(len(status), len([path for path in BASE if path.startswith(("blueprint/", "graph/"))]))
+        files = self.repo.git("ls-tree", "-r", "--name-only", self.base, "blueprint").split()
+        self.assertEqual(len(status), len(files))
         self.assertTrue(all(line.startswith("R100\tblueprint/") for line in status), status)
         # The check reads the base in the head's folder: no page, row or ledger row changes.
         check = self.checked(head)
@@ -186,8 +217,7 @@ class GraphFolder(Fixture):
         head = self.repo.commit({
             "graph/roadmap/Algebra/groups/sub/README.md": "# Sub\n\n- [G](g.md)\n",
             "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [Sub](sub/README.md)\n",
-            "graph/links/Algebra.jsonl": (BASE.get("blueprint/links/Algebra.jsonl")
-                                          or BASE["graph/links/Algebra.jsonl"]).replace(
+            "graph/links/Algebra.jsonl": LEGACY["graph/links/Algebra.jsonl"].replace(
                 "Algebra/groups/g.md", "Algebra/groups/sub/g.md") + row("Algebra/groups/sub/README.md", af(7)) + "\n",
             "scripts/card-moves.d/20261201T000000Z-sub.jsonl": json.dumps(
                 {"page": "Algebra/groups/g", "to": "Algebra/groups/sub/g", "article_id": af(6)}) + "\n"})
@@ -216,14 +246,12 @@ class GraphFolder(Fixture):
 
 
 class NoCleanPassOnAWrongRoot(unittest.TestCase):
-    """check_pages, sync_wiki and graph_batch, run by their paths in scripts/graph/ and through the shims at the old
-    paths, refuse a tree with no roadmap, or a checkout whose layout is not the data's (scripts of one layout laid
-    over data of the other), loudly, rather than report "0 pages" or "in step"."""
+    """check_pages, sync_wiki and graph_batch refuse a tree with no roadmap, or a checkout whose layout is not the
+    data's (scripts of one layout laid over data of the other), loudly, rather than report "0 pages" or "in step"."""
 
-    MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
-               "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
-               "website/check_blueprint_site.py", "landing/merged_list.py",
-               "check_pages.py", "sync_wiki.py", "graph_batch.py")
+    MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/fragments.py", "graph/generate_wiki.py",
+               "graph/graph_batch.py", "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py",
+               "graph/graph_folder.py", "graph/page_markup.py", "graph/site_markdown.yml", "landing/merged_list.py")
 
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="wrong-root-test-")).resolve()
@@ -232,9 +260,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         for name in self.MODULES:
             (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scripts / name, self.root / "scripts" / name)
-        (self.root / "website").mkdir()
-        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
-        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\n")
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
@@ -254,48 +280,40 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 
     def refused(self, base: str, message: str) -> None:
-        for path in ("scripts/graph/check_pages.py", "scripts/check_pages.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "--base", base, "--head", "HEAD")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("0 pages", ran.stdout)
-        for path in ("scripts/graph/sync_wiki.py", "scripts/sync_wiki.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "declarations", "--base", base, "--check")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("In step: yes", ran.stdout)
-        for path in ("scripts/graph/graph_batch.py", "scripts/graph_batch.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "base")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
+        ran = self.run_tool("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("0 pages", ran.stdout)
+        ran = self.run_tool("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("In step: yes", ran.stdout)
+        ran = self.run_tool("scripts/graph/graph_batch.py", "base")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
 
     def test_a_head_with_a_file_left_under_blueprint_after_the_move_is_refused(self) -> None:
         # A pull request made before the move adds a links file under blueprint/ and merges after it: the head has both
         # folders, refused by every tool, never read as graph/ with the leftover silently unread (graph_folder).
         files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
         base = self.commit(files)
         self.git("mv", "blueprint", "graph")
         self.commit({"blueprint/links/B.jsonl": "{}\n"})
         self.refused(base, "has both graph/ and blueprint/")
 
     def test_a_tree_with_no_roadmap_is_refused(self) -> None:
-        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n", "scripts/../README.md": "x\n"})
-        self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n\ntheorem u : True := trivial\n"})
+        base = self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n", "scripts/../README.md": "x\n"})
+        self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n\ntheorem u : True := trivial\n"})
         self.refused(base, "has neither graph/roadmap nor blueprint/roadmap")
 
     def test_a_base_with_no_roadmap_is_refused(self) -> None:
         # The library fails closed (graph_folder.at, through laid_out): a base with neither folder is no empty wiki.
-        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n"})
+        base = self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"})
         self.commit({"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": ""})
         message = f"the commit {base} has neither graph/roadmap nor blueprint/roadmap"
         for argv in (("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check"),
-                     ("scripts/sync_wiki.py", "declarations", "--base", base, "--check")):
+                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")):
             with self.subTest(argv=argv):
                 ran = self.run_tool(*argv)
                 self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
@@ -305,7 +323,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
 
     def test_a_checkout_in_another_layout_than_its_data_is_refused(self) -> None:
         files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
         base = self.commit(files)
         self.git("mv", "blueprint", "graph")
         self.commit({})
@@ -322,7 +340,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
 class Imports(unittest.TestCase):
     def test_every_name_the_check_imports_is_still_there(self) -> None:
         modules = {"sync_wiki": sync, "graph_batch": graph_batch, "generate_wiki": wiki, "card_moves": card_moves,
-                   "graph_folder": check_pages.graph_folder}
+                   "fragments": fragments, "graph_folder": check_pages.graph_folder}
         for module, names in check_pages.IMPORTED.items():
             found = modules.get(module) or importlib.import_module(module)
             for name in names:
@@ -338,19 +356,20 @@ class Imports(unittest.TestCase):
                           Declaration.__dataclass_fields__, f"Declaration.{name} is gone")
 
     def test_the_imported_names_are_the_ones_it_uses(self) -> None:
-        # Every `sync.`, `batch.`, `wiki.` and `card_moves.` name the code uses is listed, and every one listed is used.
+        # Every `sync.`, `batch.`, `wiki.`, `card_moves.` and `fragments.` name the code uses is listed, and every one
+        # listed is used.
         source = Path(check_pages.__file__).read_text()
         code = "\n".join(line for line in source.split("\n") if not line.lstrip().startswith("#"))
-        aliases = {"sync": "sync_wiki", "batch": "graph_batch", "wiki": "generate_wiki", "card_moves": "card_moves"}
-        used = {(aliases[alias], name) for alias, name in re.findall(r"\b(sync|batch|wiki|card_moves)\.([A-Za-z_]+)\b",
-                                                                     code.split("IMPORTED = {", 1)[0][-1:] + code)
-                if not name.endswith("py")}
+        aliases = {"sync": "sync_wiki", "batch": "graph_batch", "wiki": "generate_wiki", "card_moves": "card_moves",
+                   "fragments": "fragments"}
+        used = {(aliases[alias], name) for alias, name in re.findall(
+                    r"\b(sync|batch|wiki|card_moves|fragments)\.([A-Za-z_]+)\b",
+                    code.split("IMPORTED = {", 1)[0][-1:] + code) if not name.endswith("py")}
         listed = {(module, name) for module, names in check_pages.IMPORTED.items() for name in names
                   if module in aliases.values()}
         # The docstrings name the functions they mirror or follow, which are no uses.
         mentioned = {("generate_wiki", "slugify"), ("generate_wiki", "DISPLAY_MATH"), ("sync_wiki", "KINDS"),
-                     ("sync_wiki", "read_rows"), ("sync_wiki", "json_object"), ("graph_batch", "math_issues"),
-                     ("sync_wiki", "unique_keys"), ("sync_wiki", "no_constant")}
+                     ("sync_wiki", "read_rows"), ("graph_batch", "math_issues"), ("fragments", "read_links")}
         self.assertEqual(used - mentioned, listed)
 
     def test_the_mirrored_slug_is_the_generators(self) -> None:
@@ -370,6 +389,12 @@ class Imports(unittest.TestCase):
         page, why = sync.subject_of(sync.merged(json.loads(text), sync.template_of(b"{}")))
         self.assertEqual(found.plain[0], "graph/" + os.path.relpath(page, Path(sync.LINKS).parent))
         self.assertIsNone(why)
+        # A fragment's, one folder deeper, reads as the same row, and a row of the other layout's form is no plain one.
+        deeper = fragment(text).removesuffix("\n")
+        self.assertEqual(check_pages.Row(link(af(9)), 1, deeper, fragment=True).plain, found.plain)
+        self.assertEqual(check_pages.Row(link(af(9)), 1, deeper, fragment=True).data, json.loads(text))
+        self.assertIsNone(check_pages.Row(link(af(9)), 1, text, fragment=True).plain)
+        self.assertIsNone(check_pages.Row("graph/links/Algebra.jsonl", 1, deeper).plain)
 
 
 class Clean(Fixture):
@@ -434,7 +459,7 @@ class Links(Fixture):
         self.assertClean(self.check(head))
 
     def test_a_link_that_leaves_the_wiki_keeps_only_its_text(self) -> None:
-        head = self.repo.commit({"graph/roadmap/Algebra/b.md": "# B\n\nSee [the code](../../../MathlibExt/Foo.lean)"
+        head = self.repo.commit({"graph/roadmap/Algebra/b.md": "# B\n\nSee [the code](../../../library/MathlibExt/Foo.lean)"
                                                                    " and [ext](https://example.org/x).\n\n"
                                                                    "## A section\n"})
         self.assertClean(self.check(head))
@@ -444,8 +469,8 @@ class Links(Fixture):
         head = self.repo.commit({
             "graph/roadmap/Algebra/groups/sub/README.md": "# Sub\n\n- [G](g.md)\n",
             "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [Sub](sub/README.md)\n",
-            "graph/links/Algebra.jsonl": BASE["graph/links/Algebra.jsonl"].replace(
-                "Algebra/groups/g.md", "Algebra/groups/sub/g.md") + row("Algebra/groups/sub/README.md", af(7)) + "\n",
+            **self.links([line.replace("Algebra/groups/g.md", "Algebra/groups/sub/g.md") for line in ALGEBRA]
+                         + [row("Algebra/groups/sub/README.md", af(7))]),
             "scripts/card-moves.d/20261201T000000Z-sub.jsonl": json.dumps(
                 {"page": "Algebra/groups/g", "to": "Algebra/groups/sub/g", "article_id": af(6)}) + "\n"})
         findings = self.check(head)
@@ -459,8 +484,7 @@ class Links(Fixture):
 
     def test_a_symbolic_link_is_refused(self) -> None:
         os.symlink("b.md", self.repo.root / "graph/roadmap/Algebra/c.md")
-        head = self.repo.commit({"graph/links/Algebra.jsonl": BASE["graph/links/Algebra.jsonl"]
-                                 + row("Algebra/c.md", af(8)) + "\n"})
+        head = self.repo.commit(fragment_files([row("Algebra/c.md", af(8))]))
         self.assertFound(self.check(head), "pages", "symbolic link")
 
 
@@ -471,7 +495,7 @@ class Limits(Fixture):
         lines = rows_with() + [row("Algebra/big.md", af(12))]
         head = self.repo.commit({"graph/roadmap/Algebra/big.md": page,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
-                                 + "- [Big](big.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 + "- [Big](big.md)\n", **self.links(lines)})
         findings = self.check(head)
         self.assertEqual([f.line() for f in findings], [
             "warning: graph/roadmap/Algebra/big.md: is larger than the 250,000 bytes the check reads: its "
@@ -482,12 +506,12 @@ class Limits(Fixture):
         lines = rows_with() + [row("Algebra/big.md", af(12))]
         base = self.repo.commit({"graph/roadmap/Algebra/big.md": big,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
-                                 + "- [Big](big.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 + "- [Big](big.md)\n", **self.links(lines)})
         lines = [line for line in lines if "Algebra/b.md" not in line]
         head = self.repo.commit({"graph/roadmap/Algebra/b.md": None,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
                                  .replace("- [B](b.md)\n", "") + "- [Big](big.md)\n",
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         self.assertIn("warning: graph/roadmap/Algebra/big.md: is larger than the 250,000 bytes the check reads, so "
                       "its links into what the change removes are not checked here; the site's build checks them "
                       "[inbound]", [f.line() for f in self.check(head, base=base)])
@@ -498,8 +522,7 @@ class Limits(Fixture):
         lines = rows_with() + [row("Algebra/crowded.md", af(12))]
         head = self.repo.commit({"graph/roadmap/Algebra/crowded.md": page,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
-                                 + "- [Crowded](crowded.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines)
-                                 + "\n"})
+                                 + "- [Crowded](crowded.md)\n", **self.links(lines)})
         started = time.monotonic()
         findings = self.check(head)
         self.assertLess(time.monotonic() - started, 30)
@@ -519,7 +542,7 @@ class Limits(Fixture):
         lines = rows_with() + [row("Algebra/long.md", af(12))]
         head = self.repo.commit({"graph/roadmap/Algebra/long.md": page,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
-                                 + "- [Long](long.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 + "- [Long](long.md)\n", **self.links(lines)})
         started = time.monotonic()
         findings = self.check(head)
         self.assertLess(time.monotonic() - started, 10)
@@ -541,7 +564,7 @@ class Inbound(Fixture):
         """The files of a change that deletes groups/g.md, retiring it for b.md, and leaves a.md as it was."""
         return {"graph/roadmap/Algebra/groups/g.md": None,
                 "graph/roadmap/Algebra/groups/README.md": "# Groups\n",
-                "graph/links/Algebra.jsonl": "\n".join(rows_with()[:4]) + "\n",
+                **self.links(rows_with()[:4]),
                 "scripts/card-moves.d/20261201T000000Z-retire.jsonl": json.dumps(
                     {"statement": af(6), "page": "Algebra/groups/g", "replaced_by": af(4)}) + "\n"}
 
@@ -572,7 +595,7 @@ class Inbound(Fixture):
 
 def rows_with(**pages) -> list[str]:
     """The base's Algebra rows, with the row of each page given (`a_md` for Algebra/a.md) replaced."""
-    lines = BASE["graph/links/Algebra.jsonl"].splitlines()
+    lines = list(ALGEBRA)
     for key, text in pages.items():
         page = "Algebra/" + key.replace("__", "/").replace("_md", ".md")
         lines = [text if f'"../roadmap/{page}"' in line else line for line in lines]
@@ -580,10 +603,42 @@ def rows_with(**pages) -> list[str]:
 
 
 class Rows(Fixture):
-    links = "graph/links/Algebra.jsonl"
-
     def edit_rows(self, lines: list[str], **files) -> str:
-        return self.repo.commit({self.links: "\n".join(lines) + "\n", **files})
+        return self.repo.commit({**self.links(lines), **files})
+
+    def test_this_checkout_s_defaults_are_read_through_no_symbolic_link(self) -> None:
+        # A head that changes graph/links/_defaults.json is warned about when the file differs from this checkout's,
+        # whose defaults the credits are read with (checkout_defaults). This checkout's file is read through no
+        # symbolic link: a links folder that is one, there already or put there just before the file is opened, leads
+        # to a copy holding the head's very bytes, which is never read, so that the head still differs.
+        from scripts.graph.test_sync_wiki import swapped_when_opened
+
+        theirs = '{"object": {"type": "lean", "uri": "../.."}, "extensions": {"org.example": {"note": 1}}}\n'
+        head = self.repo.commit({"graph/links/_defaults.json": theirs})
+        links, kept, copy = self.tmp / "checkout/graph/links", self.tmp / "checkout/graph/kept", self.tmp / "copy"
+        links.mkdir(parents=True)
+        copy.mkdir()
+        (copy / "_defaults.json").write_text(theirs)
+
+        def warned() -> bool:
+            return any("differs from this checkout's" in line for line in self.warnings(self.check(head), "rows"))
+
+        def linked() -> None:
+            links.rename(kept)
+            links.symlink_to(copy)
+
+        with patch.object(sync, "LINKS", links):
+            (links / "_defaults.json").write_text(theirs)
+            self.assertFalse(warned())
+            (links / "_defaults.json").write_text(BASE["graph/links/_defaults.json"])
+            self.assertTrue(warned())
+            linked()
+            self.assertTrue(warned())
+            links.unlink()
+            kept.rename(links)
+            with swapped_when_opened("_defaults.json", linked) as swapped:
+                self.assertTrue(warned())
+            self.assertEqual(swapped, ["_defaults.json"])
 
     def test_a_page_without_a_row_is_an_error(self) -> None:
         head = self.repo.commit({"graph/roadmap/Algebra/c.md": "# C\n",
@@ -592,48 +647,59 @@ class Rows(Fixture):
         self.assertFound(self.check(head), "rows", "has no row in graph/links/")
 
     def test_a_page_with_a_row_passes(self) -> None:
-        lines = BASE[self.links].splitlines() + [row("Algebra/c.md", af(8))]
+        lines = rows_with() + [row("Algebra/c.md", af(8))]
         head = self.edit_rows(lines, **{"graph/roadmap/Algebra/c.md": "# C\n",
                                         "graph/roadmap/Algebra/README.md":
                                             BASE["graph/roadmap/Algebra/README.md"] + "- [C](c.md)\n"})
         self.assertEqual(self.check(head), [])
 
     def test_a_page_with_two_rows_is_an_error(self) -> None:
-        head = self.edit_rows(BASE[self.links].splitlines() + [row("Algebra/b.md", af(9))])
+        head = self.edit_rows(rows_with() + [row("Algebra/b.md", af(9))])
         self.assertFound(self.check(head), "rows", "has 2 rows")
 
-    def test_a_line_that_is_no_json_is_an_error(self) -> None:
-        head = self.edit_rows(BASE[self.links].splitlines() + ['{"subject": ['])
-        self.assertFound(self.check(head), "rows", "is a line that is no JSON object")
+    def test_a_row_that_is_no_json_is_an_error(self) -> None:
+        head = self.repo.commit({link(af(13)): '{"subject": [\n'})
+        self.assertFound(self.check(head), "rows", f"{link(af(13))}: holds no JSON object")
 
     def test_a_row_that_is_no_strict_json_is_an_error(self) -> None:
+        # In the words of the one strict reader, fragments.strict_loads.
         start = '{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/b.md"}], '
-        for text, said in ((start + '"id": "%s", "id": "%s"}' % (af(4), af(4)), "the key 'id' is given twice"),
+        for text, said in ((start + '"id": "%s", "id": "%s"}' % (af(4), af(4)), "twice"),
                            ('{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/b.md"}], "id": "%s", '
-                            '"x": NaN}' % af(4), "it holds NaN")):
+                            '"x": NaN}' % af(4), "NaN")):
             with self.subTest(said=said):
+                with self.assertRaises(ValueError) as refused:
+                    fragments.strict_loads(text)
+                self.assertIn(said, str(refused.exception))
                 head = self.edit_rows(rows_with(b_md=text))
-                self.assertFound(self.check(head), "rows", f"is no strict JSON: {said}")
+                self.assertFound(self.check(head), "rows", f"is no strict JSON: {refused.exception}")
 
     def test_a_row_nested_too_deep_is_no_json_object(self) -> None:
-        head = self.edit_rows(BASE[self.links].splitlines() + ['{"a": ' * 200000 + "1" + "}" * 200000])
-        self.assertFound(self.check(head), "rows", "is a line that is no JSON object")
+        head = self.repo.commit({link(af(13)): '{"a": ' * 200000 + "1" + "}" * 200000 + "\n"})
+        self.assertFound(self.check(head), "rows", "holds no JSON object")
 
     def test_a_row_with_kind_is_an_error(self) -> None:
-        lines = BASE[self.links].splitlines()
+        lines = rows_with()
         lines[2] = lines[2][:-1] + ', "kind": "theorem"}'
         self.assertIn("Algebra/b.md", lines[2])
         self.assertFound(self.check(self.edit_rows(lines)), "rows", "carries `kind` or `status`")
 
     def test_a_row_without_an_id_or_with_a_malformed_one_is_an_error(self) -> None:
-        lines = rows_with(a_md=row("Algebra/a.md", None, "MathlibExt.Foo.a"), b_md=row("Algebra/b.md", "af_nothex"))
-        findings = self.check(self.edit_rows(lines))
+        head = self.repo.commit({link(af(3)): fragment(row("Algebra/a.md", None, "MathlibExt.Foo.a")),
+                                 link(af(4)): fragment(row("Algebra/b.md", "af_nothex"))})
+        findings = self.check(head)
         self.assertFound(findings, "rows", "has no id")
         self.assertFound(findings, "rows", "which is no article id")
 
     def test_an_id_on_two_rows_is_an_error(self) -> None:
-        lines = rows_with(b_md=row("Algebra/b.md", af(3)))
-        self.assertFound(self.check(self.edit_rows(lines)), "rows", f"has the id {af(3)}, which")
+        # b.md's file holds a.md's id.
+        head = self.repo.commit({link(af(4)): fragment(row("Algebra/b.md", af(3)))})
+        self.assertFound(self.check(head), "rows", f"{link(af(4))}: has the id {af(3)}, which {link(af(3))} has too")
+
+    def test_a_row_in_a_file_its_id_does_not_name_is_an_error(self) -> None:
+        head = self.repo.commit({link(af(4)): fragment(row("Algebra/b.md", af(10)))})
+        self.assertFound(self.check(head), "rows", f"{link(af(4))}: has the id {af(10)}: a row's file is named by its "
+                                                   f"id, {link(af(10))}")
 
     def test_two_rows_crediting_one_declaration_is_an_error(self) -> None:
         lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.a"))
@@ -654,7 +720,7 @@ class Rows(Fixture):
                                                    "deletes")
 
     def test_an_article_gone_without_a_ledger_row_is_an_error(self) -> None:
-        lines = [line for line in BASE[self.links].splitlines() if "Algebra/b.md" not in line]
+        lines = [line for line in rows_with() if "Algebra/b.md" not in line]
         files = {"graph/roadmap/Algebra/b.md": None,
                  "graph/roadmap/Algebra/README.md": "# Algebra\n\n- [A](a.md)\n- [Groups](groups/README.md)\n",
                  "graph/roadmap/Algebra/a.md": "# A\n",
@@ -663,7 +729,7 @@ class Rows(Fixture):
         self.assertFound(findings, "rows", f"the article {af(4)} (graph/roadmap/Algebra/b.md) is gone")
 
     def test_an_article_retired_by_a_ledger_row_passes(self) -> None:
-        lines = [line for line in BASE[self.links].splitlines() if "Algebra/b.md" not in line]
+        lines = [line for line in rows_with() if "Algebra/b.md" not in line]
         files = {"graph/roadmap/Algebra/b.md": None,
                  "graph/roadmap/Algebra/README.md": "# Algebra\n\n- [A](a.md)\n- [Groups](groups/README.md)\n",
                  "graph/roadmap/Algebra/a.md": "# A\n",
@@ -675,6 +741,59 @@ class Rows(Fixture):
     def test_a_page_that_changes_its_id_is_an_error(self) -> None:
         lines = rows_with(b_md=row("Algebra/b.md", af(10)))
         self.assertFound(self.check(self.edit_rows(lines)), "rows", f"which was {af(4)}: an article keeps its id")
+
+
+class Layouts(Fixture):
+    """The rows in either layout: a commit before the cutover holds them in combined files, one a subject, and one after
+    it in a file a row named by its id (fragments.py). The check reads each commit in its own layout, and a row that
+    only moves from the one to the other is no change: the cutover adds and removes no row."""
+
+    def test_the_cutover_and_its_rollback_change_no_row(self) -> None:
+        # A combined file's line in another form than the canonical one (keys in another order, no spaces) is the same
+        # row as the fragment that holds it.
+        loose = json.dumps({"id": af(4), "subject": [{"type": "generic", "uri": "../roadmap/Algebra/b.md"}]},
+                           separators=(",", ":"))
+        legacy = self.repo.commit({**TO_LEGACY, "graph/links/Algebra.jsonl": "\n".join(rows_with(b_md=loose)) + "\n"})
+        split = self.repo.commit(TO_FRAGMENTS)
+        for base, head in ((legacy, split), (split, legacy)):
+            with self.subTest(head=head):
+                check = self.checked(head, base)
+                self.assertEqual(len(check.scope.links), 8)
+                self.assertEqual((check.findings, check.changed_rows(), check.counted["rows"]), ([], ([], []), 0))
+
+    def test_a_row_the_cutover_changes_is_checked(self) -> None:
+        legacy = self.repo.commit(TO_LEGACY)
+        head = self.repo.commit({**TO_FRAGMENTS, link(af(4)): None, **fragment_files([row("Algebra/b.md", af(10))])})
+        check = self.checked(head, legacy)
+        added, removed = check.changed_rows()
+        self.assertEqual(([row.where for row in added], [row.where for row in removed]),
+                         ([link(af(10))], ["graph/links/Algebra.jsonl:3"]))
+        self.assertFound(check.findings, "rows", f"{link(af(10))}: gives graph/roadmap/Algebra/b.md the id {af(10)}, "
+                                                 f"which was {af(4)}")
+
+    def test_both_commits_before_the_cutover_are_read_as_before(self) -> None:
+        legacy = self.repo.commit(TO_LEGACY)
+        files = {"graph/roadmap/Algebra/c.md": "# C\n",
+                 "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"] + "- [C](c.md)\n"}
+        head = self.repo.commit({**files, "graph/links/Algebra.jsonl": LEGACY["graph/links/Algebra.jsonl"]
+                                 + row("Algebra/c.md", af(8)) + "\n"})
+        self.assertEqual(self.check(head, base=legacy), [])
+        head = self.repo.commit({"graph/links/Algebra.jsonl": LEGACY["graph/links/Algebra.jsonl"]
+                                 + row("Algebra/c.md", af(3)) + "\n"})
+        self.assertFound(self.check(head, base=legacy), "rows", f"graph/links/Algebra.jsonl:6: has the id {af(3)}, "
+                                                                "which graph/links/Algebra.jsonl:2 has too")
+
+    def test_a_file_of_neither_layout_or_of_the_retired_one_is_an_error(self) -> None:
+        misnamed = (f"graph/links/01/{af(4)}.json", "graph/links/00/b.json", "graph/links/b.json",
+                    f"graph/links/00/{af(4)}.jsonl", "graph/links/README.md")
+        head = self.repo.commit({"graph/links/Algebra.jsonl": LEGACY["graph/links/Algebra.jsonl"],
+                                 **{path: fragment(ALGEBRA[2]) for path in misnamed}})
+        findings = self.check(head)
+        self.assertFound(findings, "rows", "graph/links/Algebra.jsonl: is a combined file of the legacy layout, which "
+                                           "the cutover retired")
+        for path in misnamed:
+            self.assertFound(findings, "rows", f"{path}: is no row's file: graph/links/ holds _defaults.json and each "
+                                               "row as the file <id[3:5]>/<id>.json")
 
 
 class Ledger(Fixture):
@@ -695,8 +814,7 @@ class Ledger(Fixture):
             "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [G](g.md)\n- [B](b.md)\n",
             "graph/roadmap/Algebra/a.md": "# A\n\nSee [B](groups/b.md) and [its section](groups/b.md#a-section).\n",
             "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group, see [B](b.md).\n",
-            "graph/links/Algebra.jsonl": BASE["graph/links/Algebra.jsonl"].replace(
-                "Algebra/b.md", "Algebra/groups/b.md"),
+            **self.links(rows_with(b_md=row("Algebra/groups/b.md", af(4)))),
             "scripts/card-moves.d/20261201T000000Z-move-b.jsonl": json.dumps(
                 {"page": "Algebra/b", "to": "Algebra/groups/b", "article_id": af(4)}) + "\n"})
         self.assertEqual(self.errors(self.check(head)), [])
@@ -708,8 +826,7 @@ class Ledger(Fixture):
             "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [G](g.md)\n- [B](b.md)\n",
             "graph/roadmap/Algebra/a.md": "# A\n\nSee [B](groups/b.md).\n",
             "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group, see [B](b.md).\n",
-            "graph/links/Algebra.jsonl": BASE["graph/links/Algebra.jsonl"].replace(
-                "Algebra/b.md", "Algebra/groups/b.md")})
+            **self.links(rows_with(b_md=row("Algebra/groups/b.md", af(4))))})
         self.assertFound(self.check(head), "cards", "Algebra/b is now Algebra/groups/b, and no row leads there")
 
 
@@ -720,7 +837,7 @@ class Takeover(Fixture):
     def head(self, ledger: bool) -> str:
         # a.md no longer credits MathlibExt.Foo.a, and b.md does.
         lines = rows_with(a_md=row("Algebra/a.md", af(3)), b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.a"))
-        files = {"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"}
+        files = self.links(lines)
         if ledger:
             files["scripts/card-moves.d/20261201T000000Z-retire-a.jsonl"] = json.dumps(
                 {"statement": af(3), "page": "Algebra/a", "replaced_by": af(4)}) + "\n"
@@ -744,10 +861,10 @@ class Takeover(Fixture):
         base = self.repo.commit({"graph/roadmap/Algebra/empty/README.md": "# Empty\n",
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
                                  + "- [Empty](empty/README.md)\n",
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         head = self.repo.commit({"graph/roadmap/Algebra/empty/README.md": None,
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"],
-                                 "graph/links/Algebra.jsonl": "\n".join(rows_with()) + "\n"})
+                                 **self.links(rows_with())})
         findings = self.check(head, base=base)
         mine = sorted(f.message for f in findings if f.check in ("ledger", "cards") and f.level == "error")
         self.assertTrue(any("is emptied and its folder page is gone, but no row leaves an address below it" in line
@@ -757,9 +874,7 @@ class Takeover(Fixture):
 
     def test_the_real_card_check_agrees_on_moves(self) -> None:
         self.repo.move("graph/roadmap/Algebra/b.md", "graph/roadmap/Algebra/groups/b.md")
-        files = {"graph/links/Algebra.jsonl": BASE["graph/links/Algebra.jsonl"].replace(
-            "Algebra/b.md", "Algebra/groups/b.md")}
-        moved = self.repo.commit(files)
+        moved = self.repo.commit(self.links(rows_with(b_md=row("Algebra/groups/b.md", af(4)))))
         ledger = self.repo.commit({"scripts/card-moves.d/20261201T000000Z-move-b.jsonl": json.dumps(
             {"page": "Algebra/b", "to": "Algebra/groups/b", "article_id": af(4)}) + "\n"})
         for head in (moved, ledger):
@@ -771,24 +886,24 @@ class Takeover(Fixture):
 
 def real_card_check(repo: Repository, base: str, head: str) -> list[str]:
     """What cards.check_moves, the card check of `check the cards`, says of *head* against *base*, run on a checkout of
-    *head* with the base's ledger, rows and Git's renames, as that job gives them."""
+    *head* with the base's ledger, rows and Git's renames, as that job gives them; each side's rows as the graph's
+    reader reads them (fragments.read_links), in either layout."""
+    def annotations(commit: str) -> dict[Path, dict]:
+        links = fragments.read_links(fragments.Revision(commit, repo.root))
+        return cards.by_page({"rows": [found.row for found in links if found.row is not None]})
+
     repo.git("checkout", "-q", head)
     folder = repo.root.parent / f"base-{base[:8]}"
-    if not folder.exists():
-        (folder / "links").mkdir(parents=True)
-        for name in repo.git("ls-tree", "--name-only", base, "graph/links/").split():
-            (folder / "links" / Path(name).name).write_bytes(subprocess.run(
-                ["git", "-C", str(repo.root), "show", f"{base}:{name}"], capture_output=True, check=True).stdout)
+    folder.mkdir(exist_ok=True)
     renames = folder / f"renames-{head[:8]}.tsv"
     renames.write_text(repo.git("diff", "--name-status", "-M", base, head, "--", "graph/roadmap"))
     vault = repo.root / "graph"
     with patch.object(wiki, "ROOT", repo.root), patch.object(card_moves, "ROOT", repo.root), \
             patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"), \
             patch.object(cards.sync, "LINKS", vault / "links"):
-        annotations = cards.read_annotations()
+        rows = annotations(head)
         base_ledger, problems = card_moves.base_at(base, repo.root)
-        errors = cards.check_moves(annotations, cards.card_folders(annotations), base_ledger,
-                                   base_annotations=cards.read_links(folder / "links"),
+        errors = cards.check_moves(rows, cards.card_folders(rows), base_ledger, base_annotations=annotations(base),
                                    renames=cards.read_renames(renames), notes=[])
     repo.git("checkout", "-q", "main")
     return problems + errors
@@ -796,19 +911,28 @@ def real_card_check(repo: Repository, base: str, head: str) -> list[str]:
 
 class Lean(Fixture):
     def test_a_removed_declaration_a_row_credits_is_an_error(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         self.assertFound(self.check(head), "lean", "credits MathlibExt.Foo.a, which the change removes or renames")
 
+    def test_a_declaration_the_head_declares_in_another_file_is_not_removed(self) -> None:
+        # The change takes `a` out of its file, but a file of the head's libraries that it leaves alone, under
+        # library/, declares it too: the row's credit stands.
+        base = self.repo.commit({"library/MathlibExt/Bar.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
+                                                                "theorem a : True := trivial\n\nend MathlibExt.Foo\n"})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                                                "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
+        self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+
     def test_a_removed_declaration_relinked_passes(self) -> None:
         lines = rows_with(a_md=row("Algebra/a.md", af(3), "MathlibExt.Foo.a'"))
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("theorem a :",
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("theorem a :",
                                                                                             "theorem a' :"),
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         self.assertEqual(self.errors(self.check(head), "lean"), [])
 
     def test_a_restated_declaration_whose_page_stays_is_a_warning(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("1 = 1 := rfl",
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("1 = 1 := rfl",
                                                                                             "2 = 2 := rfl")})
         self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
                                                    "statement", "warning")
@@ -819,26 +943,26 @@ class Lean(Fixture):
                          "warning")
 
     def test_a_removed_declaration_a_held_marker_or_a_duplicates_entry_names_is_an_error(self) -> None:
-        lean = BASE["MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", "/-- C. -/\ntheorem c : 3 = 3 := rfl\n\n"
+        lean = BASE["library/MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", "/-- C. -/\ntheorem c : 3 = 3 := rfl\n\n"
                                                     "/-- D. -/\ntheorem d : 4 = 4 := rfl\n\nend MathlibExt.Foo\n")
         held = {"declaration": "MathlibExt.Foo.d", "reason": "false", "issue": 1}
         for own, said in (({"duplicates": ["MathlibExt.Foo.d"]}, "lists as a duplicate MathlibExt.Foo.d"),
                           ({"held": held}, "holds back MathlibExt.Foo.d")):
             with self.subTest(said=said):
                 lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c", **own))
-                base = self.repo.commit({"MathlibExt/Foo.lean": lean,
-                                         "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-                head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("/-- D. -/\ntheorem d : 4 = 4 := rfl\n\n",
+                base = self.repo.commit({"library/MathlibExt/Foo.lean": lean,
+                                         **self.links(lines)})
+                head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("/-- D. -/\ntheorem d : 4 = 4 := rfl\n\n",
                                                                              "")})
                 self.assertFound(self.check(head, base=base), "lean", f"{said}, which the change removes or renames "
-                                 "(MathlibExt/Foo.lean): update or remove the")
+                                 "(library/MathlibExt/Foo.lean): update or remove the")
                 # Updated in the same pull request, it passes.
                 lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c"))
-                head = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                head = self.repo.commit({**self.links(lines)})
                 self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
 
     def test_a_lean_path_out_of_the_tree_is_an_error_and_never_written(self) -> None:
-        # A crafted tree may name `MathlibExt/../../../evil.lean`, which Git refuses to check out.
+        # A crafted tree may name `library/MathlibExt/../../../evil.lean`, which Git refuses to check out.
         def git(*arguments: str, data: str | None = None) -> str:
             return subprocess.run(["git", "-C", str(self.repo.root), *arguments], input=data, check=True,
                                   capture_output=True, text=True).stdout.strip()
@@ -847,41 +971,43 @@ class Lean(Fixture):
         evil = git("mktree", data=f"100644 blob {blob}\tevil.lean\n")
         up = git("mktree", data=f"040000 tree {evil}\t..\n")
         upper = git("mktree", data=f"040000 tree {up}\t..\n")
-        library = git("mktree", data=git("ls-tree", f"{self.base}:MathlibExt") + f"\n040000 tree {upper}\t..\n")
-        top = "\n".join(line if not line.endswith("\tMathlibExt") else f"040000 tree {library}\tMathlibExt"
+        crafted = git("mktree", data=git("ls-tree", f"{self.base}:library/MathlibExt") + f"\n040000 tree {upper}\t..\n")
+        library = git("mktree", data="\n".join(line if not line.endswith("\tMathlibExt") else f"040000 tree {crafted}\tMathlibExt"
+                                               for line in git("ls-tree", f"{self.base}:library").splitlines()) + "\n")
+        top = "\n".join(line if not line.endswith("\tlibrary") else f"040000 tree {library}\tlibrary"
                         for line in git("ls-tree", self.base).splitlines())
         head = git("commit-tree", git("mktree", data=top + "\n"), "-p", self.base, "-m", "crafted")
         folder = self.tmp / "temporary"
         folder.mkdir()
         with patch.object(tempfile, "tempdir", str(folder)):
             findings = self.check(head)
-        self.assertFound(findings, "paths", "MathlibExt/../../../evil.lean: has a `..`, `.` or empty part")
+        self.assertFound(findings, "paths", "library/MathlibExt/../../../evil.lean: has a `..`, `.` or empty part")
         self.assertEqual(sorted(path.name for path in folder.rglob("*")), [])
         self.assertEqual([path for path in self.tmp.rglob("evil.lean")], [])
 
     def test_a_wanted_statement_proved_as_it_was_stated_passes(self) -> None:
-        base = self.repo.commit({"WantedExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+        base = self.repo.commit({"library/WantedExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                        "theorem_wanted g : 1 = 1\n\nend MathlibExt.Foo\n",
-                                 "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
+                                 "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
                                                         "theorem a : True := trivial\n\nend MathlibExt.Foo\n"})
-        head = self.repo.commit({"WantedExt/Foo.lean": None, "MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"]
+        head = self.repo.commit({"library/WantedExt/Foo.lean": None, "library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"]
                                  .replace("theorem g :", "public theorem g\n    :")})
         self.assertEqual(self.check(head, base=base), [])
         # Proved as another statement, it is restated.
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"]
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"]
                                  .replace("theorem g : 1 = 1", "public theorem g\n    : 2 = 2")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.g, whose statement", "warning")
 
     def test_a_docstring_only_edit_of_a_hand_linked_declaration_passes(self) -> None:
         # A hand-linked page does not render the docstring: the shapes of #30530 and #30833, a credited declaration
         # proved under its name with its credit lines reworded.
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
         self.assertEqual(self.warnings(self.check(head), "lean"), [])
 
     def test_a_docstring_only_edit_of_a_docstring_fed_declaration_is_a_warning(self) -> None:
         lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
-        base = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        base = self.repo.commit({**self.links(lines)})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
         self.assertFound(self.check(head, base=base), "lean", "linked page not updated: it credits MathlibExt.Foo.g, "
                                                               "whose docstring the change edits", "warning")
 
@@ -889,19 +1015,19 @@ class Lean(Fixture):
         # Linked by hand at the base and fed from the docstring at the head, the page left as it was is what the
         # docstring renders from now on.
         lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+                                 **self.links(lines)})
         self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
                                                    "docstring the change edits", "warning")
 
     def test_a_statement_and_docstring_edit_of_a_hand_linked_declaration_is_a_warning(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again")
                                  .replace("1 = 1 := rfl", "2 = 2 := rfl")})
         self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
                                                    "statement and docstring the change edits", "warning")
 
     def test_a_restated_declaration_whose_page_the_change_fixes_passes(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
                                  "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group again, see [B](../b.md).\n"})
         self.assertEqual(self.warnings(self.check(head), "lean"), [])
 
@@ -913,28 +1039,28 @@ class Lean(Fixture):
                 "/-- A pair. -/\nstructure S where\n  x : ℕ\n  y : ℕ\n\nend MathlibExt.Foo\n")
         lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.conjecture")) + [
             row("Algebra/s.md", af(11), "MathlibExt.Foo.S")]
-        return self.repo.commit({"MathlibExt/Foo.lean": lean, "graph/roadmap/Algebra/s.md": "# S\n",
+        return self.repo.commit({"library/MathlibExt/Foo.lean": lean, "graph/roadmap/Algebra/s.md": "# S\n",
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
-                                 + "- [S](s.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 + "- [S](s.md)\n", **self.links(lines)})
 
     def test_a_restated_definition_s_value_is_a_warning(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("∃! p", "∃ p")})
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("∃! p", "∃ p")})
         self.assertFound(self.check(head, base=base), "lean", "Algebra/b.md: linked page not updated: it credits "
                                                               "MathlibExt.Foo.conjecture, whose statement", "warning")
 
     def test_a_restated_structure_field_is_a_warning(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("  y : ℕ", "  y : ℤ")})
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("  y : ℕ", "  y : ℤ")})
         self.assertFound(self.check(head, base=base), "lean", "Algebra/s.md: linked page not updated: it credits "
                                                               "MathlibExt.Foo.S, whose statement", "warning")
 
     def test_a_new_proof_of_a_theorem_passes(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("theorem a : True := trivial",
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("theorem a : True := trivial",
                                                                      "theorem a : True := by\n  trivial")})
         self.assertEqual(self.check(head, base=base), [])
 
@@ -943,12 +1069,12 @@ class Lean(Fixture):
         """Findings of a change from a base whose b.md credits MathlibExt.Foo.<name>, declared in *before* (after the
         base's a and g), to a head whose Foo.lean declares *after* instead."""
         def foo(text: str) -> str:
-            return BASE["MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", text + "\nend MathlibExt.Foo\n")
+            return BASE["library/MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", text + "\nend MathlibExt.Foo\n")
 
         lines = rows_with(b_md=row("Algebra/b.md", af(4), f"MathlibExt.Foo.{name}"))
-        base = self.repo.commit({"MathlibExt/Foo.lean": foo(before), "graph/links/Algebra.jsonl":
-                                 "\n".join(lines) + "\n", **(base_files or {})})
-        head = self.repo.commit({"MathlibExt/Foo.lean": foo(after), **(files or {})})
+        base = self.repo.commit({"library/MathlibExt/Foo.lean": foo(before), **self.links(lines),
+                                 **(base_files or {})})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": foo(after), **(files or {})})
         return [f for f in self.check(head, base=base) if f.check == "lean"]
 
     def assertRestated(self, findings: list, name: str) -> None:
@@ -1023,9 +1149,9 @@ class Lean(Fixture):
         # The shape of #21103: a wanted statement declared as `Sub.b`, proved as `b` in `namespace Sub`.
         lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.Sub.b"))
         wanted = "namespace MathlibExt.Foo\n\n/-- B. -/\npublic theorem_wanted Sub.b : 2 = 2\n\nend MathlibExt.Foo\n"
-        base = self.repo.commit({"WantedExt/Foo.lean": wanted,
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-        head = self.repo.commit({"WantedExt/Foo.lean": None, "MathlibExt/Sub.lean": "namespace MathlibExt.Foo.Sub\n\n"
+        base = self.repo.commit({"library/WantedExt/Foo.lean": wanted,
+                                 **self.links(lines)})
+        head = self.repo.commit({"library/WantedExt/Foo.lean": None, "library/MathlibExt/Sub.lean": "namespace MathlibExt.Foo.Sub\n\n"
                                  "/-- B. -/\npublic theorem b : 2 = 2 := rfl\n\nend MathlibExt.Foo.Sub\n"})
         self.assertEqual([f.line() for f in self.check(head, base=base) if f.check == "lean"], [])
 
@@ -1095,38 +1221,54 @@ class Lean(Fixture):
         alias = '@[deprecated (since := "2026-12-06")] alias rel := MathlibExt.Bar.rel\n'
         moved = ("namespace MathlibExt.Bar\n\n/-- The relation. -/\ndef rel (S : Type) (s t : S) : Prop := s = t\n\n"
                  "end MathlibExt.Bar\n")
-        self.assertEqual(self.restated(before, alias, "rel", {"MathlibExt/Bar.lean": moved}), [])
-        restated = self.restated(before, alias, "rel", {"MathlibExt/Bar.lean": moved.replace("s = t", "s ≠ t")})
+        self.assertEqual(self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved}), [])
+        restated = self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved.replace("s = t", "s ≠ t")})
         self.assertRestated(restated, "rel")
         # Its target in a file the change leaves as it was.
-        self.assertEqual(self.restated(before, alias, "rel", base_files={"MathlibExt/Bar.lean": moved}), [])
+        self.assertEqual(self.restated(before, alias, "rel", base_files={"library/MathlibExt/Bar.lean": moved}), [])
 
     def test_a_docstring_with_a_display_formula_on_its_own_lines_passes(self) -> None:
         # The generator sets the formula apart as a block of its own, so its page pairs every delimiter.
-        head = self.repo.commit({"MathlibExt/Bar.lean": "/-- For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\n"
+        head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\n"
                                                         "for all real `x > 1`. -/\ntheorem bound : True := trivial\n"})
         self.assertEqual(self.check(head), [])
 
     def test_a_docstring_with_a_spaced_span_is_a_warning(self) -> None:
-        head = self.repo.commit({"MathlibExt/Bar.lean": "/-- For $M = $ `fitMax`, a bound. -/\n"
+        head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For $M = $ `fitMax`, a bound. -/\n"
                                                         "theorem bound : True := trivial\n"})
         self.assertFound(self.check(head), "lean", "opens or closes on a space", "warning")
 
 
 class Folders(Fixture):
     def test_an_unlisted_page_is_a_warning(self) -> None:
-        lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row("Algebra/c.md", af(8))]
+        lines = rows_with() + [row("Algebra/c.md", af(8))]
         head = self.repo.commit({"graph/roadmap/Algebra/c.md": "# C\n",
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         self.assertFound(self.check(head), "listing", "does not list it", "warning")
 
+    def test_a_part_its_folder_page_links_by_a_heading_is_listed(self) -> None:
+        # A folder split into parts lists each part by the heading the sync writes for it (sync_wiki.PART_HEADING), not
+        # by an item; such a heading in a code block lists nothing.
+        def listing(readme: str) -> list[str]:
+            lines = rows_with() + [row("Algebra/part-01/README.md", af(8))]
+            return self.warnings(self.check(self.repo.commit({
+                "graph/roadmap/Algebra/part-01/README.md": "# Algebra, part 1 of 1\n",
+                "graph/roadmap/Algebra/README.md": readme,
+                **self.links(lines)})), "listing")
+
+        base = BASE["graph/roadmap/Algebra/README.md"]
+        self.assertEqual(listing(base + "\n## [Part 1 of 1](part-01/README.md)\n"), [])
+        unlisted = listing(base + "\n```\n## [Part 1 of 1](part-01/README.md)\n```\n")
+        self.assertEqual(len(unlisted), 1)
+        self.assertIn("graph/roadmap/Algebra/README.md does not list it", unlisted[0])
+
     def add_folder(self, name: str, title: str) -> list:
-        lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row(f"Algebra/{name}/README.md", af(8))]
+        lines = rows_with() + [row(f"Algebra/{name}/README.md", af(8))]
         head = self.repo.commit({
             f"graph/roadmap/Algebra/{name}/README.md": f"# {title}\n",
             "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
             + f"- [T]({name}/README.md)\n",
-            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+            **self.links(lines)})
         return self.check(head)
 
     def test_a_new_folder_named_as_its_slug_but_for_the_cut_or_the_accents_is_a_warning(self) -> None:
@@ -1145,16 +1287,59 @@ class Folders(Fixture):
         self.assertEqual(self.warnings(self.add_folder("short-name", "A much longer title of the topic"), "folders"),
                          [])
 
+    def test_a_folder_a_placement_names_passes_in_either_layout_of_the_taxonomy(self) -> None:
+        title = "Sums of squares and the representation numbers of quadratic forms"
+        name = wiki.slugify(title, 1000)
+        placement = {"folder": name, "title": title, "to": "Algebra"}
+        core = {"schema": fragments.TAXONOMY_SCHEMA}
+        split = {"graph/taxonomy.json": json.dumps(core) + "\n",
+                 "graph/taxonomy/MathlibExt/Foo.json": fragments.placement_bytes("MathlibExt/Foo", placement).decode()}
+        combined = {"scripts/taxonomy.json": json.dumps({**core, "placements": {"MathlibExt/Foo": placement}}) + "\n"}
+        for layout, files in (("fragments", split), ("legacy", {**dict.fromkeys(split), **combined})):
+            with self.subTest(layout=layout):
+                self.repo.commit(files)
+                self.assertEqual(self.warnings(self.add_folder(name, title), "folders"), [])
+
     def test_a_card_whose_statements_miss_a_page_is_a_warning(self) -> None:
         card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
         lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
         head = self.repo.commit({
             "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
                                                           "## Statements\n\n",
-            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+            **self.links(lines)})
         self.assertEqual(self.warnings(self.check(head), "cards"), [
             "warning: graph/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list g.md "
             "[cards]"])
+
+    def test_a_card_statement_whose_label_holds_an_escaped_bracket_is_listed(self) -> None:
+        # As the sync reads a folder item (OWN_ITEM): an escaped "\\]" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On \\[a, b\\]](g.md)\n",
+            **self.links(lines)})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_matched_brackets_is_listed(self) -> None:
+        # As the sync reads a folder item (ITEM_LABEL): brackets written in matched pairs are the link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [The modulus on [-1, 1]](g.md)\n",
+            **self.links(lines)})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_a_bracket_in_a_formula_is_listed(self) -> None:
+        # The check reads each item as the sync does (sync_wiki.masked_item): "]" in "$(0,1]$" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On $(0,1]$ and `[1]`](g.md)\n",
+            **self.links(lines)})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
 
 
 class CardsAgainstTheBase(Fixture):
@@ -1163,7 +1348,7 @@ class CardsAgainstTheBase(Fixture):
         lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
         readme = "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n## Statements\n\n"
         base = self.repo.commit({"graph/roadmap/Algebra/groups/README.md": readme,
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         # The change edits the card's page: the card is touched, and its warning is the base's.
         head = self.repo.commit({"graph/roadmap/Algebra/groups/g.md": "# G\n\nA group, see [B](../b.md). More.\n"})
         self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [])
@@ -1182,13 +1367,11 @@ class CardItems(Fixture):
         lines += [row(page.removeprefix("graph/roadmap/"), af(20 + number))
                   for number, page in enumerate(sorted(files))]
         return self.repo.commit({"graph/roadmap/Algebra/groups/README.md": readme,
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n", **files})
+                                 **self.links(lines), **files})
 
     def add(self, *pages: str) -> str:
-        lines = (self.repo.root / "graph/links/Algebra.jsonl").read_text().splitlines()
-        lines += [row(page.removeprefix("graph/roadmap/"), af(40 + number)) for number, page in enumerate(pages)]
-        return self.repo.commit({**{page: "# New\n" for page in pages},
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        lines = [row(page.removeprefix("graph/roadmap/"), af(40 + number)) for number, page in enumerate(pages)]
+        return self.repo.commit({**{page: "# New\n" for page in pages}, **fragment_files(lines)})
 
     def test_a_page_the_statements_miss_beside_one_the_base_missed_is_said(self) -> None:
         # The base's card already leaves g.md out of its statements; the change adds h.md, left out too.
@@ -1228,23 +1411,21 @@ class Command(Fixture):
 
     def test_a_row_that_starts_as_the_sync_writes_one_but_is_broken_is_a_finding(self) -> None:
         broken = row("Algebra/b.md", af(4))[:-1] + ', "x": }'
-        lines = rows_with(b_md=broken)
-        head = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n",
+        head = self.repo.commit({link(af(4)): fragment(broken),
                                  "graph/roadmap/Algebra/b.md": "# B\n\nEdited.\n\n## A section\n"})
         status, out = self.run_main("--base", self.base, "--head", head)
         self.assertEqual(status, 1, out)
-        self.assertIn("graph/links/Algebra.jsonl:3: is a line that is no JSON object", out)
+        self.assertIn(f"{link(af(4))}: holds no JSON object", out)
         self.assertNotIn("could not run", out)
 
     def test_a_declaration_with_an_escape_json_lacks_is_a_finding(self) -> None:
         bad = row("Algebra/b.md", af(4), "MathlibExt.Foo.a").replace('"MathlibExt.Foo.a"', '"MathlibExt.Foo.\\q"')
-        lines = rows_with(b_md=bad)
-        head = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n",
-                                 "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+        head = self.repo.commit({link(af(4)): fragment(bad),
+                                 "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         status, out = self.run_main("--base", self.base, "--head", head)
         self.assertEqual(status, 1, out)
-        self.assertIn("graph/links/Algebra.jsonl:3: is a line that is no JSON object", out)
+        self.assertIn(f"{link(af(4))}: holds no JSON object", out)
         self.assertIn("credits MathlibExt.Foo.a, which the change removes or renames", out)
         self.assertNotIn("could not run", out)
 
@@ -1344,7 +1525,7 @@ class Command(Fixture):
                                                                         "(groups/README.md)\n",
                                  "graph/roadmap/Algebra/groups/README.md": "# Groups\n",
                                  "graph/roadmap/Algebra/a.md": "# A\n",
-                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                                 **self.links(lines)})
         everything = self.errors(self.check(head))
         self.assertTrue(any("Algebra/b" in line for line in everything) and any("groups/g" in line
                                                                                 for line in everything))
@@ -1373,8 +1554,9 @@ class Command(Fixture):
     def test_a_name_or_a_row_that_is_no_utf8_is_printed_escaped(self) -> None:
         bad = os.fsdecode(b"bad\xff.md")
         head = self.repo.commit({f"graph/roadmap/Algebra/{bad}": "# Bad\n\nSee [C](c.md).\n"})
-        links = self.repo.root / "graph/links/Algebra.jsonl"
-        links.write_bytes(links.read_bytes() + b"\xff\xfe\x00garbage\n")
+        garbage = self.repo.root / link(af(13))
+        garbage.parent.mkdir(parents=True, exist_ok=True)
+        garbage.write_bytes(b"\xff\xfe\x00garbage\n")
         head = self.repo.commit({})
         report = self.tmp / "report.json"
         status, out = self.run_strict("--base", self.base, "--head", head, "--report", str(report))
@@ -1416,6 +1598,137 @@ class Command(Fixture):
         lines = out.splitlines()
         self.assertEqual(sum(line.startswith(("error:", "warning:")) for line in lines), check_pages.SHOWN)
         self.assertTrue(any(line.startswith("... and ") for line in lines))
+
+
+class ManyRows(Fixture):
+    """The cutover changes some 290,000 files at once, one a row: no git command the check runs takes the paths a change
+    changes on its command line, which Linux bounds (2 MiB of arguments and environment)."""
+
+    def test_no_git_command_takes_the_paths_the_change_changes(self) -> None:
+        lines = [row(f"Algebra/p{number}.md", af(100 + number)) for number in range(2_000)]
+        legacy = self.repo.commit({**TO_LEGACY, "graph/links/Algebra.jsonl": "\n".join(ALGEBRA + lines) + "\n"})
+        split = self.repo.commit({**TO_FRAGMENTS, **fragment_files(lines)})
+        commands, run = [], subprocess.run
+
+        def spy(argv, *arguments, **options):
+            commands.append(sum(len(os.fsencode(str(part))) + 1 for part in argv))
+            return run(argv, *arguments, **options)
+
+        with patch.object(subprocess, "run", spy):
+            check = self.checked(split, legacy)
+        self.assertEqual(len(check.scope.links), 2_008)
+        self.assertEqual((check.findings, check.changed_rows()), ([], ([], [])))
+        # The paths of the change take some 90,000 bytes.
+        self.assertLess(max(commands), 2_000)
+
+
+class ManyPaths(unittest.TestCase):
+    """A change of tens of thousands of files, as a move of the libraries is, does not fit one git command line (Linux
+    takes 2 MiB of arguments and environment): the paths go to several commands, with the result one command gives."""
+
+    # Names whose order shows git's: a file before a folder of a longer name, a folder before a name with a byte above
+    # "/", a folder before a file whose name extends it, and a name that is not ASCII.
+    NAMES = ("a-b.lean", "a.b/y.lean", "a/x.lean", "a0.lean", "ab/z.lean", "abc", "é/x.lean", "MathlibExt/A.lean")
+    # Exclusions in each form, and the names they leave.
+    EXCLUSIONS = (":(exclude)a/x.lean", ":!abc", ":^é/x.lean", ":(top,exclude)a0.lean")
+    KEPT = {"a-b.lean", "a.b/y.lean", "ab/z.lean", "MathlibExt/A.lean"}
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="check-pages-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.repo = Repository(self.tmp)
+        self.head = self.repo.commit({name: f"text {index}\n" for index, name in enumerate(self.NAMES)})
+        self.git = check_pages.Git(self.repo.root)
+        # More than 60,000 paths, about 4 MB: none of them is in the commit but the fixture's, spread among them.
+        self.paths = [f"MathlibExt/Generated/Deeply/Nested/Folder/Module{index:06d}.lean" for index in range(65_000)]
+        for at, name in enumerate(reversed(self.NAMES)):
+            self.paths.insert(at * 7_000, name)
+
+    def listed(self) -> dict[str, tuple[str, str, str]]:
+        """The whole tree, as one command lists it."""
+        found = {}
+        for record in self.repo.git("ls-tree", "-r", "-z", "--full-tree", self.head).split("\0"):
+            if record:
+                meta, _, path = record.partition("\t")
+                found[path] = tuple(meta.split(" "))
+        return found
+
+    def bounded(self, read):
+        """What *read* returns, checking that each git command it runs takes at most PATH_BYTES bytes of paths (or one
+        path); and how many commands it ran."""
+        commands = []
+        run = check_pages.Git.run
+
+        def spy(git, *arguments, **options):
+            paths = arguments[arguments.index("--") + 1:] if "--" in arguments else ()
+            commands.append(paths)
+            return run(git, *arguments, **options)
+
+        with patch.object(check_pages.Git, "run", spy):
+            result = read()
+        for paths in commands:
+            self.assertTrue(len(paths) <= 1 or sum(len(os.fsencode(path)) + 1 for path in paths)
+                            <= check_pages.PATH_BYTES, f"{len(paths)} paths in one command")
+        return result, len(commands)
+
+    def test_more_paths_than_one_command_line_takes(self) -> None:
+        found, commands = self.bounded(lambda: self.git.tree(self.head, *self.paths))
+        self.assertEqual(list(found.items()), list(self.listed().items()))
+        self.assertGreater(commands, 30)
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.paths))[0], set(self.NAMES))
+        self.assertEqual(self.git.grep(self.head, ["text 7"], *self.paths), {"MathlibExt/A.lean"})
+        runs = check_pages.batched(tuple(self.paths))
+        self.assertEqual([path for run in runs for path in run], self.paths)
+
+    def test_the_result_is_one_command_s_however_the_paths_are_cut(self) -> None:
+        whole = list(self.git.tree(self.head, *self.NAMES).items())
+        self.assertEqual(whole, list(self.listed().items()))
+        self.assertEqual([path for path, _ in whole], ["MathlibExt/A.lean", "a-b.lean", "a.b/y.lean", "a/x.lean",
+                                                       "a0.lean", "ab/z.lean", "abc", "é/x.lean"])
+        folders = ("ab", "ab/z.lean", "a", "a/x.lean")
+        some = list(self.git.tree(self.head, *folders).items())
+        self.assertEqual([path for path, _ in some], ["a/x.lean", "ab/z.lean"])
+        for limit in (1, 20, 40):
+            with self.subTest(limit=limit), patch.object(check_pages, "PATH_BYTES", limit):
+                self.assertGreater(len(check_pages.batched(self.NAMES)), 2)
+                self.assertEqual(list(self.bounded(lambda: self.git.tree(self.head, *reversed(self.NAMES)))[0].items()),
+                                 whole)
+                self.assertEqual(list(self.bounded(lambda: self.git.tree(self.head, *folders))[0].items()), some)
+                self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.NAMES))[0],
+                                 set(self.NAMES))
+        self.assertEqual(check_pages.batched(()), [()])
+        self.assertEqual(list(self.git.tree(self.head).items()), whole)
+        self.assertEqual(self.git.grep(self.head, ["text"]), set(self.NAMES))
+
+    def test_pathspec_magic_goes_to_one_command_or_is_refused(self) -> None:
+        # Git applies an exclusion to all of a command's pathspecs: paths with magic that fit one command go to git as
+        # they are; paths with magic that take several commands stop the check rather than give a wrong result.
+        mixed = (*self.NAMES[:2], self.EXCLUSIONS[0], *self.NAMES[2:5], *self.EXCLUSIONS[1:], *self.NAMES[5:])
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *mixed)), (self.KEPT, 1))
+        self.assertEqual(self.bounded(lambda: self.git.grep(self.head, ["text"], *self.EXCLUSIONS)), (self.KEPT, 1))
+        many = [f":(exclude)MathlibExt/Generated/Deeply/Nested/Folder/Module{index:06d}.lean"
+                for index in range(52_001)]
+        reads = [lambda: self.git.grep(self.head, ["text"], *many),
+                 lambda: self.git.grep(self.head, ["text"], *self.paths[:30_000], *many, *self.paths[30_000:]),
+                 lambda: self.git.tree(self.head, ":(top)a/x.lean", *self.paths)]
+        for at, read in enumerate(reads):
+            with self.subTest(read=at), self.assertRaises(check_pages.GitError) as raised:
+                self.bounded(read)
+            self.assertIn("pathspec magic", str(raised.exception))
+        with patch.object(check_pages, "PATH_BYTES", 20), self.assertRaises(check_pages.GitError):
+            self.git.grep(self.head, ["text"], *mixed)
+
+    def test_magic_that_excludes_nothing_is_refused_too_when_it_takes_several_commands(self) -> None:
+        # An attribute whose value holds an escaped comma, and a name that git reads literally under
+        # GIT_LITERAL_PATHSPECS: neither excludes; each goes to git whole in one command, or stops the check in several.
+        head = self.repo.commit({".gitattributes": "other kind=tag,exclude\n", "other": "text\n",
+                                 ":!literal": "text\n"})
+        for pathspec, env, found in ((r":(attr:kind=tag\,exclude)other", {}, "other"),
+                                     (":!literal", {"GIT_LITERAL_PATHSPECS": "1"}, ":!literal")):
+            with self.subTest(pathspec=pathspec), patch.dict(os.environ, env):
+                self.assertEqual(self.git.grep(head, ["text"], pathspec, "a-b.lean"), {found, "a-b.lean"})
+                with patch.object(check_pages, "PATH_BYTES", 10), self.assertRaises(check_pages.GitError):
+                    self.git.grep(head, ["text"], pathspec, "a-b.lean")
 
 
 if __name__ == "__main__":
