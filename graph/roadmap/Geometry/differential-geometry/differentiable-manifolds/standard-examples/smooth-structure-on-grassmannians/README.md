@@ -59,7 +59,7 @@ The [graph charts](graph-chart-homeomorph.md) give local coordinates on the real
 
 Write $D_F=F\cap\overline B(0,1)$. Comparing the whole planes does not work: if $x$ in one plane has positive distance from the other, the distance of $tx$ grows without bound. Instead take $d(F,W)=d_H(D_F,D_W)$, the Hausdorff distance between the two sections. They are nonempty compact sets, even for the zero plane, and each spans its plane, so this is a metric. Equivalently, take the infimum of the positive radii for which each section lies in the open neighbourhood of that radius around the other.
 
-The [real orthogonal projectors](../../../../../AlgebraicGeometry/not-yet-classified/real-projection-bundle-maps/orthogonal-projector.md) are the symmetric idempotent matrices. The ones of rank $k$ correspond to the planes here: such a matrix is the orthogonal projection onto its image. For $P=P_F$ and $Q=P_W$ the correspondence is an isometry:
+The [real orthogonal projectors](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/real-projection-bundle-maps/orthogonal-projector.md) are the symmetric idempotent matrices. The ones of rank $k$ correspond to the planes here: such a matrix is the orthogonal projection onto its image. For $P=P_F$ and $Q=P_W$ the correspondence is an isometry:
 
 $$
 d(F,W)=\max\{\|(I-Q)P\|,\|(I-P)Q\|\}=\|P-Q\|.

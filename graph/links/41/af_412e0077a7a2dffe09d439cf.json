@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-crossing-decay/kcd-horizontal-tendsto-zero-of-exp.md"}], "id": "af_412e0077a7a2dffe09d439cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kcd_horizontal_tendsto_zero_of_exp"}}]}

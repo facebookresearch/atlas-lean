@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/level-1-network-identifiability/not-trans-gen-root.md"}], "id": "af_a01bc3026c9dd26f71dc1913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork.not_transGen_root"}}]}

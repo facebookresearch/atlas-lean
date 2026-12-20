@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-economic-dispatch-as-a-linear-program/decode-optimal.md"}], "id": "af_5591be0211c1470ac5197471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchEncoding.decode_optimal"}}]}

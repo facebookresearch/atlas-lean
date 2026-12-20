@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtnative-nonconnective-models/map-2.md"}], "id": "af_b098e22e63691edc591eb77f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTNativeNonconnectiveModels.SpectrumColimitMap.map"}}]}

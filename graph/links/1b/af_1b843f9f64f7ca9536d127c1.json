@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/weighted-shift-fun-zero.md"}], "id": "af_1b843f9f64f7ca9536d127c1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.weightedShiftFun_zero"}}]}

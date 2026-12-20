@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/system-f-erasure-and-closing-environments/erase-with-open-rec.md"}], "id": "af_4d60f6160dd919dfa72f6bdf", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.eraseWith_openRec"}}]}

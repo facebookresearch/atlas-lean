@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/partial-valuation.md"}], "id": "af_2c14d34e51604aaf70b4db7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Freeze.PartialValuation"}}]}

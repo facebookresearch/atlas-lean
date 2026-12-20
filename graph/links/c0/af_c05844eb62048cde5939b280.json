@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/regret-of-hoo.md"}], "id": "af_c05844eb62048cde5939b280", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.HOO.integral_pseudoRegret_coinRun_le"}}]}

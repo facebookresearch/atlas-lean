@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/0-cfa-control-flow-analysis/propagate-2.md"}], "id": "af_c45e5f81585e649f2a5ff97a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ZeroCFA.CubicCost.propagate"}}]}

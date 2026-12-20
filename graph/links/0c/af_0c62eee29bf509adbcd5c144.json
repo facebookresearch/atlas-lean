@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/norm-snd.md"}], "id": "af_0c62eee29bf509adbcd5c144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsLightlike.norm_snd"}}]}

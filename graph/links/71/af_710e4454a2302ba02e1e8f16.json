@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/multicommodity-flow-quasispecies-reconstruction/arc.md"}], "id": "af_710e4454a2302ba02e1e8f16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.ForkedReadGraph.Arc"}}]}

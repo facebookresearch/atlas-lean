@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/offline-memory-checking-and-lasso/table-multilinear-ext.md"}], "id": "af_a95811e0683ee5c58630ab85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.DecomposableLookupTables.tableMultilinearExt"}}]}

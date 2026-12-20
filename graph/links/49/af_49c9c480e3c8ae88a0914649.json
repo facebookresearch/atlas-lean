@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-splitting/splitting-of-is-split-mono.md"}], "id": "af_49c9c480e3c8ae88a0914649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.splittingOfIsSplitMono"}}]}

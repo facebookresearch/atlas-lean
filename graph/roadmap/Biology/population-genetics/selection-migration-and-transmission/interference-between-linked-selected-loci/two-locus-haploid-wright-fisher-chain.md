@@ -22,7 +22,7 @@ where $\phi_j = 1 + s_j(p_j - q_j)/2$, $\phi_k = 1 + s_k(p_k - q_k)/2$ and $\bar
 mean fitness, which is positive. From the propagules $2N$ haploid juveniles are sampled with replacement, so that,
 given the whole history of censuses so far, the numbers of the four chromosomes $P_jP_k$, $P_jQ_k$, $Q_jP_k$ and
 $Q_jQ_k$ at the next census follow the
-[multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+[multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 of $2N$ throws whose cell probabilities are the chromosome frequencies of the propagules of the latest census. The
 two-locus haploid Wright–Fisher chain started at a census $c_0$ is the resulting random sequence of censuses, count
 vectors of the four chromosomes with total $2N$, whose first census is $c_0$. The ranges $-2 < s_j, s_k < 2$ and

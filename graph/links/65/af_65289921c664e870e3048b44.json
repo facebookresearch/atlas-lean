@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/conservative-curve-integrals/neg-gradient-affine-potential.md"}], "id": "af_65289921c664e870e3048b44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.neg_gradient_affinePotential"}}]}

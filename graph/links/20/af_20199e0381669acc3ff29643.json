@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/learning-k-cnf-by-elimination/measurable-set-disagreement.md"}], "id": "af_20199e0381669acc3ff29643", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.KCNF.measurableSet_disagreement"}}]}

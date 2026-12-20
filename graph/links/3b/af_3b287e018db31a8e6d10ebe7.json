@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/meromorphic-torsor-completion/completed-finite-pole-map.md"}], "id": "af_3b287e018db31a8e6d10ebe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.completedFinitePoleMap"}}]}

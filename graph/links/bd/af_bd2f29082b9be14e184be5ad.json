@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/consistent-s-union-of-is-chain.md"}], "id": "af_bd2f29082b9be14e184be5ad", "object": [{"location": {"declaration": "Cslib.Logic.FOL.consistent_sUnion_of_isChain"}}]}

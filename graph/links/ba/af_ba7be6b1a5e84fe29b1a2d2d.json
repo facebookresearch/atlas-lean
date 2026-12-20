@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/regret-swap-internal/internal-regret-eq-one-swap-regret-eq-of.md"}], "id": "af_ba7be6b1a5e84fe29b1a2d2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.internalRegret_eq_one_swapRegret_eq_of_uniform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/weisfeiler-leman-complexity/wl-graph-identification-exptime-complete.md"}], "id": "af_8fb602fd1a1e44b403abc7d6", "extensions": {"org.autoform": {"not_ready": true}}, "object": [{"location": {"declaration": "Cslib.WLIdentificationEXPTIMEWanted.wl_identification_exptime_complete"}}]}

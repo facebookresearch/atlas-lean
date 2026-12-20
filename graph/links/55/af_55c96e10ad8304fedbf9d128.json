@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/summable-dirichlet-kernel-terms.md"}], "id": "af_55c96e10ad8304fedbf9d128", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.summable_dirichletKernel_terms"}}]}

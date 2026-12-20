@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/reduction-pi-map-zmod-two-pow-witness.md"}], "id": "af_f469241491aef0c9596ff154", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.reductionPiMap_zmod_two_pow_witness"}}]}

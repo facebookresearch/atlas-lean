@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/non-closure-of-context-free-languages/mem-kstar-singleton.md"}], "id": "af_e2cc6e9033b320dac0a194ca", "object": [{"location": {"declaration": "Cslib.Language.mem_kstar_singleton"}}]}

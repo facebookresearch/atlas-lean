@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-winding/shw-star-hull-mpl-is-cycle.md"}], "id": "af_86f9e6a8ba13a5a4fbe2f753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shw_starHull_mpl_isCycle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/ropelength-and-crossing-number/le-tight-knot-constant.md"}], "id": "af_cc6a76dc21b57fb99d4d34b8", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.TightKnot.le_tightKnotConstant"}}]}

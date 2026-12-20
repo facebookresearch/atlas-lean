@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/compact-root-under-presentability/right-presentable.md"}], "id": "af_d52841d0bdffeebf83b2b392", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CompactRootUnderPresentability.rightPresentable"}}]}

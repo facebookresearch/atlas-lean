@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/det-re-le-pow-trace-div.md"}], "id": "af_b1b87f2f3ea6057ae41526d3", "object": [{"location": {"declaration": "Matrix.PosSemidef.det_re_le_pow_trace_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/locking-policies-and-serializability/txn.md"}], "id": "af_0f257e162d25aa86716fb4cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ScheduleNotOutputBySafeLockingPolicy.txn"}}]}

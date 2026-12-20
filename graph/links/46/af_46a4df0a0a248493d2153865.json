@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-until-expansion.md"}], "id": "af_46a4df0a0a248493d2153865", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsUntil_expansion"}}]}

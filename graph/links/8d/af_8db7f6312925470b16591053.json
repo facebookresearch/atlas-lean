@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/localizing-the-favored-mutation-in-a-sweep/isafe-nonneg-and-le.md"}], "id": "af_8db7f6312925470b16591053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.ISAFE.isafe_nonneg_and_le"}}]}

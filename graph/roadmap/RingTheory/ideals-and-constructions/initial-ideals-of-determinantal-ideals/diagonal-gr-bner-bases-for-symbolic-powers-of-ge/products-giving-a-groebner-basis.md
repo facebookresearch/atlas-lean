@@ -16,7 +16,7 @@ There is no standardness condition on these products. The weight here is exactly
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md)
 - [Initial ideal for a monomial order](../initial-ideal.md)
-- [Membership in the saturation](../../localization-of-ideals-and-submodules/mem-localized-at.md), for the symbolic power defined by contraction.
+- [Membership in the saturation](../../localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md), for the symbolic power defined by contraction.
 
 ## Proof depends on
 

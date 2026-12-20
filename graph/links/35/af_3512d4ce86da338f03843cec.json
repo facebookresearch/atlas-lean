@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/boundary-boundary.md"}], "id": "af_3512d4ce86da338f03843cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.boundary_boundary"}}]}
