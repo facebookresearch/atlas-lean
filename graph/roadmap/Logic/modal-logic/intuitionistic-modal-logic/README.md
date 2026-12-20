@@ -24,7 +24,7 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 
 - [Cut-free derivations in LCK](lck-derivations.md)
 - [Soundness and completeness of LCK for CK theorems](lck-ck-equivalence.md)
-- [The subformula property of LCK](lck-subformula.md)
+- [Diamond-freeness in cut-free LCK derivations](lck-subformula.md)
 - [Diamond-free LCK inferences in the box-only system](lck-box-steps.md)
 
 ## Box-only theorems

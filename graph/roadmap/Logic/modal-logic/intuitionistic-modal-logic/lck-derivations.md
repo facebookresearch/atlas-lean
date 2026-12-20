@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-Specify the representation of antecedents and the initial sequents, then give the propositional, structural and modal rules with their exact context conventions and side conditions. Distinguish primitive rules from admissible ones. The definition must retain the derivation tree, not just the truth value of derivability: the subformula property ranges over formulas at every node, including those in antecedents.
+Specify the representation of antecedents and the initial sequents, then give the propositional, structural and modal rules with their exact context conventions and side conditions. Distinguish primitive rules from admissible ones. Retain the derivation tree so that diamond-freeness can be checked at each node, including in its antecedent.
 
 ## Sources
 

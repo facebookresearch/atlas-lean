@@ -1,8 +1,6 @@
-# The subformula property of LCK
+# Diamond-freeness in cut-free LCK derivations
 
-Let $D$ be a cut-free LCK derivation of $\Gamma\Rightarrow A$. Every formula on either side of any sequent in $D$ is a subformula of $A$ or of a formula in $\Gamma$. A subformula is the formula itself or any subtree of its syntax tree, including subtrees inside either modality.
-
-In particular, if $A$ and all formulas in $\Gamma$ are diamond-free, every formula throughout $D$ is diamond-free. For an empty antecedent the only end formula to consider is $A$.
+The proof obligation is to show that a cut-free LCK derivation of a diamond-free sequent contains only diamond-free formulas. A sequent $\Gamma\Rightarrow A$ is diamond-free when $A$ and every formula in the antecedent $\Gamma$ belong to $\mathcal L_\Box$. The restriction on the derivation concerns both sides of every sequent in the tree.
 
 ## Depends on
 
@@ -11,8 +9,12 @@ In particular, if $A$ and all formulas in $\Gamma$ are diamond-free, every formu
 
 ## Proof depends on
 
-None beyond the rules of LCK and the formula grammar.
+The rule-specific prerequisites remain to be identified in the expansion.
+
+## Expansion
+
+Determine the precise form of the subformula property used for the box fragment, including any restrictions on antecedents. Check which LCK rules require separate lemmas to pass diamond-freeness from a conclusion to its premises. Link those lemmas and account explicitly for the case $\Rightarrow A$ with empty antecedent needed for conservativity.
 
 ## Sources
 
-- A. Das and S. Marin, [*On Intuitionistic Diamonds (and Lack Thereof)*](https://doi.org/10.1007/978-3-031-43513-3_16), TABLEAUX 2023, Figure 3 (p. 286) and the use of the subformula property in Corollary 6 (p. 287) (not read; unverified).
+- A. Das and S. Marin, [*On Intuitionistic Diamonds (and Lack Thereof)*](https://doi.org/10.1007/978-3-031-43513-3_16), TABLEAUX 2023, Figure 3 (p. 286) and Corollary 6 (p. 287) (not read; unverified).
