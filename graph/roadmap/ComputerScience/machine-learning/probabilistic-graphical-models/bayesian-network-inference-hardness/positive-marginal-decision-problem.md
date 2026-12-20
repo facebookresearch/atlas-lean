@@ -2,7 +2,8 @@
 
 Decode the whole input bitstring as a pair $(N,(i,x))$. The list $N$ describes a Bayesian
 network on binary variables, $i$ is a natural number indexing the query node $X$, and $x$ is
-a Boolean. If $N$ has length $n$, require $i<n$, so the network cannot be empty.
+a Boolean. Throughout, the Boolean false stands for value $0$ and true for value $1$.
+If $N$ has length $n$, require $i<n$, so the network cannot be empty.
 
 - List the nodes in topological order, numbered from $0$. Node $k$ is a pair $(U,T)$.
   The list $U$ gives its parents as distinct natural numbers less than $k$. These lists
@@ -33,25 +34,25 @@ assignments that give $X$ the value $x$. There is no evidence to condition on.
 
 ## Depends on
 
-- [Bayesian network](bayesian-networks/bayes-net.md)
-- [Joint distribution of a Bayesian network](bayesian-networks/joint-2.md)
-- [Marginal on a finite set of nodes as a filtered sum](bayesian-networks/marginal-coe.md)
-- [Decision problems](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
-- [Node](../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/node.md)
-- [Is Node](../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/is-node.md)
-- [Is Distribution](../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/is-distribution.md)
-- [Bitstring encodings](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bitstring-encoding.md)
-- [Encoding function of a bitstring encoding](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bit-encode.md)
-- [Decoding function of a bitstring encoding](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bit-decode.md)
-- [Self-delimiting form of a bitstring](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/delimit.md)
-- [Parsing one self-delimiting block](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/undelimit.md)
-- [Parsing a list of booleans into self-delimiting blocks](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/undelimit-blocks.md)
-- [Normalization of a raw binary natural-number payload](../../../TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalizing-the-total-binary-natural-number-deco/normalize-nat.md)
+- [Bayesian network](../bayesian-networks/bayes-net.md)
+- [Joint distribution of a Bayesian network](../bayesian-networks/joint-2.md)
+- [Marginal on a finite set of nodes as a filtered sum](../bayesian-networks/marginal-coe.md)
+- [Decision problems](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
+- [Node](../../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/node.md)
+- [Is Node](../../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/is-node.md)
+- [Is Distribution](../../../../TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/is-distribution.md)
+- [Bitstring encodings](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bitstring-encoding.md)
+- [Encoding function of a bitstring encoding](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bit-encode.md)
+- [Decoding function of a bitstring encoding](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bit-decode.md)
+- [Self-delimiting form of a bitstring](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/delimit.md)
+- [Parsing one self-delimiting block](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/undelimit.md)
+- [Parsing a list of booleans into self-delimiting blocks](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/undelimit-blocks.md)
+- [Normalization of a raw binary natural-number payload](../../../../TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalizing-the-total-binary-natural-number-deco/normalize-nat.md)
 
 ## Related topics
 
-- [Payload normalization agrees with decode-then-encode](../../../TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalizing-the-total-binary-natural-number-deco/normalize-nat-eq-encode-decode.md)
-- [BN positivity (Cooper's PIBNETD)](../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/bn-pos-dec.md)
+- [Payload normalization agrees with decode-then-encode](../../../../TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalizing-the-total-binary-natural-number-deco/normalize-nat-eq-encode-decode.md)
+- [BN positivity (Cooper's PIBNETD)](../../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/bn-pos-dec.md)
 
 ## Sources
 

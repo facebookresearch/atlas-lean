@@ -15,22 +15,22 @@ polynomial-time many-one reduction to it.
 ## Depends on
 
 - [Positive marginal decision problem for a Bayesian network](positive-marginal-decision-problem.md)
-- [Bayesian network](bayesian-networks/bayes-net.md)
-- [Joint distribution of a Bayesian network](bayesian-networks/joint-2.md)
-- [Marginal on a finite set of nodes as a filtered sum](bayesian-networks/marginal-coe.md)
-- [Decision problems](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
-- [The complexity class NP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [Bayesian network](../bayesian-networks/bayes-net.md)
+- [Joint distribution of a Bayesian network](../bayesian-networks/joint-2.md)
+- [Marginal on a finite set of nodes as a filtered sum](../bayesian-networks/marginal-coe.md)
+- [Decision problems](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
+- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [Factorization of a Bayesian network](bayesian-networks/joint-eq-prod-2.md)
-- [3SAT is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [Cook–Levin theorem: SAT is NP-complete](../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
-- [The reduction map on bit strings](../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/reduce-bn.md)
-- [Cooper's network is well-formed](../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/cooper-net-well-formed.md)
-- [Reduction correctness for arbitrary CNF formulas](../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/cnf-sat-iff-out-prob-pos.md)
+- [Factorization of a Bayesian network](../bayesian-networks/joint-eq-prod-2.md)
+- [3SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [The reduction map on bit strings](../../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/reduce-bn.md)
+- [Cooper's network is well-formed](../../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/cooper-net-well-formed.md)
+- [Reduction correctness for arbitrary CNF formulas](../../../../TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/cnf-sat-iff-out-prob-pos.md)
 
 ## Sources
 
