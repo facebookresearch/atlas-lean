@@ -7,6 +7,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [A small-time operator-norm dichotomy for unitary evolution](small-time-norm-dichotomy-for-unitary-evolution.md)
 - [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
+- [Splitting off the kernel in the energy of an abstract wave](splitting-off-the-kernel-in-abstract-wave-energy.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
 - [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)
 - [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md)
