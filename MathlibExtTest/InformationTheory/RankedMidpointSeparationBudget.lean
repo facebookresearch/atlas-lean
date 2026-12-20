@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Interior sign-crossing loss in midpoint threshold surveys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite laws through event probabilities. The sign-crossing penalty for a weighted ordered survey is local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, §6.1.1, Definition 6.2
+and Lemma 6.3, p. 169. Vadhan compares finite laws through event probabilities. The sign-crossing
+penalty for a weighted ordered survey is local. -/
 
 namespace RankedMidpointSeparationBudgetTest
 open MathlibExt.InformationTheory.RankedMidpointSeparationBudget Finset

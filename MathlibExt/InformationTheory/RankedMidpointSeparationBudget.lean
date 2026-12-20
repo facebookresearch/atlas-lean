@@ -16,7 +16,9 @@ import Mathlib.Tactic
 /-!
 # Interior sign-crossing loss in midpoint threshold surveys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite laws through event
 probabilities. The sign-crossing penalty for a weighted ordered survey is local.
 -/
@@ -33,7 +35,9 @@ Order the labels of two equal-mass laws. Let $d_i$ be their mass difference at r
 A fractional threshold accepts earlier labels and accepts the current label with chance
 one half. The reported quantity is twice the resulting signed difference.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical difference with event
 probabilities. This half-label threshold survey is defined here. -/
 def midpoint {n : ℕ} (d : Fin n → ℝ) (i : Fin n) :=
@@ -65,7 +69,9 @@ four times the smaller of $-l,h$ times the weighted sum of the midpoint distance
 to the nearer bracket. Unlike a signed ranking score, the statistic takes an absolute
 value separately at every midpoint. The two bracketing heights must be actual cut values.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical difference through event
 masses. The loss from an interior zero crossing in a weighted survey is proved here. -/
 theorem budget {n : ℕ} (d w : Fin n → ℝ) (bal : ∑ i, d i = 0) (pos : ∀ i, 0 < w i)
