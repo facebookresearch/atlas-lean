@@ -20,7 +20,15 @@ For $z\ne0$ this is $z^{n-1}\overline{P'(1/\overline z)}$. The number of zeros o
 
 ## Expansion
 
-A good expansion links the symmetry across the unit circle, the count of roots with multiplicity, and Rouché's theorem on a disc.
+A good expansion links:
+
+- a page for the identity $\omega Q(z)=nP(z)-zP'(z)$, where $\omega$ is the unimodular factor of the self-inversive polynomial $P$;
+- a page for the logarithmic derivative of a complex polynomial: $F'(z)/F(z)=\sum_j 1/(z-z_j)$ over its zeros counted with multiplicity, wherever $F(z)\ne0$;
+- a page for the pairing $\zeta\mapsto1/\overline\zeta$ of the zeros of a self-inversive polynomial with equal multiplicities, refining [The symmetry across the unit circle](reciprocal-pairs.md);
+- a page for the bound $\operatorname{Re}\,z/(z-\zeta)<1/2$ when $|\zeta|=1$ and $|z|<1$;
+- a page for the identity $\operatorname{Re}\big(z/(z-\alpha)+z/(z-1/\overline\alpha)\big)=1$ when $|z|=1$ and $0<|\alpha|<1$;
+- a page for the fact that $(nP-zP')/P$ has positive real part on every circle $|z|=r$ with $r<1$ close enough to $1$;
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md).
 
 ## Sources
 
