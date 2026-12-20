@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/stab-subset-th-subset-qstab.md"}], "id": "af_b04ee88cb4365a8c02d0ffa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.stab_subset_th_subset_qstab"}}]}

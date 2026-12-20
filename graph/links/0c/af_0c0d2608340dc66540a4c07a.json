@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/congr-has-law.md"}], "id": "af_0c0d2608340dc66540a4c07a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.TendstoInDistribution.congr_hasLaw"}}]}

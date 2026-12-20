@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/fomite-mediated-transmission-with-vaccination/demographic-block.md"}], "id": "af_c71262329e12ab5d523f1a9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SVEIRFomite.demographicBlock"}}]}

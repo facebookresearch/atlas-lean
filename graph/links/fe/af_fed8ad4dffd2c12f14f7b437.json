@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-zero-iso/zero-iso.md"}], "id": "af_fed8ad4dffd2c12f14f7b437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Splitting.zeroIso"}}]}

@@ -11,7 +11,7 @@ Let $u(t;x,h)$ start at $u(0;x,h)=x$. Where this solution exists through time $1
 ## Depends on
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the initial-state and parameter derivatives of the scalar return take the other variable as fixed.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the sensitivities are expressed by integrals on a finite time interval.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the sensitivities are expressed by integrals on a finite time interval.
 
 ## Proof sketch
 
@@ -37,8 +37,8 @@ The integral is positive because $g$ is nonnegative throughout the interval and 
 - [The differential of a nonlinear ODE with respect to its initial data](../dependence-on-initial-data/first-variation-of-a-nonautonomous-banach-ode.md): the first variation gives the initial-state derivative on the open solution domain. Applying it to the augmented system with $\dot h=0$ gives the parameter derivative on the same surviving segment.
 - [Uniqueness for scalar linear equations through an integrating factor](../linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md): uniqueness identifies the scalar sensitivity with the solution given by the integrating-factor formula.
 - [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): differentiating the time integral in the exponential for $\theta(1)$ introduces $-2\int_0^1\theta(s)\,ds$; the path and its initial-state derivative are continuous near the compact segment.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): two surviving bounding paths keep every intermediate solution in a compact strip for $0\le t\le1$.
-- [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md): three zeros of the return minus the identity would force its second derivative to vanish somewhere between them, contradicting the strict sign.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): two surviving bounding paths keep every intermediate solution in a compact strip for $0\le t\le1$.
+- [Rolle's theorem](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md): three zeros of the return minus the identity would force its second derivative to vanish somewhere between them, contradicting the strict sign.
 
 ## Related topics
 

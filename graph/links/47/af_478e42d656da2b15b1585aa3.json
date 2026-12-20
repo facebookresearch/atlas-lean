@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/uniform-of-fintype-fin-succ-bind.md"}], "id": "af_478e42d656da2b15b1585aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.uniformOfFintype_fin_succ_bind"}}]}

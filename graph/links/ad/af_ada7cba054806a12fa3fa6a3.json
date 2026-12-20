@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/network-calculus-arrival-curves-service-curves-a/token-bucket.md"}], "id": "af_ada7cba054806a12fa3fa6a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.tokenBucket"}}]}

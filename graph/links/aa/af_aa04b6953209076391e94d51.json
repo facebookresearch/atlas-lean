@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/conv-apply-of-nonneg.md"}], "id": "af_aa04b6953209076391e94d51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.ExtendedCurve.conv_apply_of_nonneg"}}]}

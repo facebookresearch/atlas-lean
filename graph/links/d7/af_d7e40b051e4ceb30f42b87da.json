@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/head-family-linear-independent.md"}], "id": "af_d7e40b051e4ceb30f42b87da", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.headFamily_linearIndependent"}}]}

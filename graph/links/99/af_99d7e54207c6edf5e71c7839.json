@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/stage-cross-hom.md"}], "id": "af_99d7e54207c6edf5e71c7839", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4OneDegreeFunctorPreflight.stageCrossHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/endpoint-hom-ext.md"}], "id": "af_fd1511791bc2f0ccbfcf7bac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTree.endpoint_hom_ext"}}]}

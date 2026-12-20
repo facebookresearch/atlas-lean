@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-hilbert-growth/macaulay-expansion.md"}], "id": "af_0430f3745474b58b46889a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.MacaulayExpansion"}}]}

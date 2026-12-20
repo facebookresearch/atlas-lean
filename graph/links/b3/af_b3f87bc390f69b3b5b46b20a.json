@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-finite-power-cycles/power-diagonal.md"}], "id": "af_b3f87bc390f69b3b5b46b20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicFinitePowerCycles.powerDiagonal"}}]}

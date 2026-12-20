@@ -6,16 +6,16 @@ Let $A$ be a commutative ring with identity and $I\subseteq J$ ideals of $A$. Wr
 
 - [A ring Henselian at an ideal](henselian-at-an-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
-- [Third isomorphism theorem for commutative rings](../../commutative-rings/operations-on-ideals/third-isomorphism-theorem-for-rings.md)
+- [Third isomorphism theorem for commutative rings](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/third-isomorphism-theorem-for-rings.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 - [A Henselian pair ascends along an integral ring map](integral-extension.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 
@@ -23,7 +23,7 @@ The two successive reductions in an integral test algebra must be identified wit
 
 ## Related results
 
-- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 

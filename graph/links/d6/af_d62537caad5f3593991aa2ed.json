@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/is-maximal-iff-mem-primes-over-maximal-i.md"}], "id": "af_d62537caad5f3593991aa2ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegralClosure.isMaximal_iff_mem_primesOver_maximalIdeal"}}]}

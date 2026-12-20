@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/norm-hilbert-sum-apply-le.md"}], "id": "af_e68b5a4ac5cbf95434cfedb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.norm_hilbertSum_apply_le"}}]}

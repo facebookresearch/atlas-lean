@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/finite-rank-closure/mem-topological-closure-finite-rank-subm.md"}], "id": "af_1722910128d95906f2385f33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCompactOperator.mem_topologicalClosure_finiteRankSubmodule"}}]}

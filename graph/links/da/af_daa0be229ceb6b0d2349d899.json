@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-empty.md"}], "id": "af_daa0be229ceb6b0d2349d899", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_empty"}}]}

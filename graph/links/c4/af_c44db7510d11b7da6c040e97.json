@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/matrix-mechanisms/row-l2-adj.md"}], "id": "af_c44db7510d11b7da6c040e97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.rowL2Adj"}}]}

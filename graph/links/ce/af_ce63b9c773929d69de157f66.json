@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/two-mul-abs-apply-le.md"}], "id": "af_ce63b9c773929d69de157f66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsMinkowskiReduced.two_mul_abs_apply_le"}}]}

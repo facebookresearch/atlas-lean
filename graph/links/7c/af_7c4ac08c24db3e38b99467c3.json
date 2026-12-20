@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/koenigsmann-one-mod-eight/neg-one-left-eq-one-of-rat.md"}], "id": "af_7c4ac08c24db3e38b99467c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "padicHilbertSymbol.neg_one_left_eq_one_of_rat"}}]}
