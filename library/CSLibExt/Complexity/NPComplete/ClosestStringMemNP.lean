@@ -21,12 +21,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
 /-!
 # CLOSEST STRING belongs to NP
 
-The certificate is the center itself. Checking its length against each row also checks that
-all rows have equal length. With no rows we require the empty certificate.
-
-A Boolean frame has fixed framing bits surrounding its one payload bit. Thus XOR of two
-encoded rows cancels all framing bits, leaving a set bit exactly at each differing payload.
-A scan emits one frame per such bit, so the binary bound can be compared to the frame count.
+The certificate is a center string, empty when the input family is empty.
 -/
 
 @[expose] public section
@@ -74,6 +69,8 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
+-- XOR cancels the fixed framing bits of each Boolean. The scan emits one frame for
+-- each differing payload bit so that the verifier can compare the count with the bound.
 private def differenceFrames (u v : Bits) : Bits :=
   scan (fun (_ : Unit) b => ((), if b then delimit [true] else [])) (fun _ => []) ()
     (List.zipWith xor u v)
