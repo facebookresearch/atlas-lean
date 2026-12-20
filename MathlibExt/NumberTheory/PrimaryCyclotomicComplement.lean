@@ -24,14 +24,17 @@ import Mathlib.Tactic
 namespace IntermediateField
 open Set Polynomial Module
 
-/-- **The prime-power cyclotomic tower is disjoint from its entire prime-to-prime complement.**
-The meet of the two directed unions in a common overfield is the rational field, and their join
-is the union of all finite cyclotomic fields. At coprime finite conductors the degree of their
-join is the product of the two degrees, not merely a consequence of pairwise intersections.
+/-- **The prime-power cyclotomic tower is disjoint from the tower of all conductors prime to $p$.**
+Let $E$ be a field of characteristic zero and, for each $n\ne0$, let $C_n\subseteq E$ be an
+$n$-th cyclotomic extension of $\mathbb{Q}$. Fix a prime $p$, let $P$ be the join of the
+$C_{p^r}$ ($r\ge0$) and $T$ the join of the $C_m$ over all $m\ne0$ prime to $p$. Then for all
+coprime nonzero $a,b$ the fields $C_a$ and $C_b$ are linearly disjoint over $\mathbb{Q}$;
+moreover $P\cap T=\mathbb{Q}$, and $P$ and $T$ together generate the join of all $C_n$, $n\ge1$.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-v4.03, Chapter I, Appendix, Example A.5(c), p. 54. The assertion for one prime against all the
-other conductors together is derived from the printed primary decomposition. -/
+v4.03, Chapter I, Appendix, Example A.5(c), p. 54. Both the linear disjointness of $C_a$ and
+$C_b$ for coprime conductors and the assertion for one prime against all the other conductors
+together are derived from the printed primary decomposition. -/
 public theorem prime_primary_cyclotomic_tower_disjoint_from_complement {E : Type*} [Field E]
     [CharZero E] (C : ℕ → IntermediateField ℚ E)
     (hc : ∀ n, n ≠ 0 → IsCyclotomicExtension {n} ℚ (C n)) {p : ℕ} (hp : p.Prime) :
