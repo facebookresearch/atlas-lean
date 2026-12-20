@@ -77,24 +77,29 @@ private theorem polyDistinctBy {α : Type} [DecidableEq α] {f : Word → α}
 
 /-! ### The checks on decoded entries -/
 
-/-- Along axis `j`, the cell `y` lies across the face `(a, s)` of the cell `x`: when `a = j`
-coordinate `j` grows by one if `s` and shrinks by one otherwise; when `a ≠ j` it is unchanged. -/
+/-- Compares the coordinates `xj` and `yj` along axis `j` with the axis `a` and sign `s` of a
+face: when `a = j`, `yj = xj + 1` if `s` and `xj = yj + 1` otherwise; when `a ≠ j`, `yj = xj`. -/
 private def axisStep (j a xj yj : ℕ) (s : Bool) : Bool :=
   (decide (a = j) && ((s && decide (yj = xj + 1)) || (!s && decide (xj = yj + 1)))) ||
     (!decide (a = j) && decide (yj = xj))
 
-/-- The cell `y` lies across the face `f` of the cell `x`. -/
+/-- `axisStep` holds along axes `0`, `1` and `2` for the coordinates of `x` and `y` and the face
+`f`. When the axis of `f` is below `3`, this says that the cell `y` lies across the face `f` of
+the cell `x`. -/
 private def across (x : ℕ × ℕ × ℕ) (f : ℕ × Bool) (y : ℕ × ℕ × ℕ) : Bool :=
   axisStep 0 f.1 x.1 y.1 f.2 && axisStep 1 f.1 x.2.1 y.2.1 f.2 &&
     axisStep 2 f.1 x.2.2 y.2.2 f.2
 
-/-- The entry `u` follows the entry `t`: its cell lies across the exit face of `t`, and it is
-entered through that face, seen from the other side. -/
+/-- `across` holds for the cell of `t`, the exit face of `t` and the cell of `u`, and the entry
+face of `u` has the axis of that exit face and the other sign. When the exit axis of `t` is below
+`3`, this says that the entry `u` follows the entry `t`: its cell lies across the exit face of
+`t`, and it is entered through that face, seen from the other side. -/
 private def stepOk (t u : Entry) : Bool :=
   across t.1 t.2.2 u.1 && decide (u.2.1.1 = t.2.2.1) && (u.2.1.2 == !t.2.2.2)
 
-/-- The faces of the entry `t` fit the symbol `b`: on different axes for a turn (`true`), opposite
-for a straight cube (`false`). -/
+/-- For a turn (`true`), the entry and exit axes of `t` differ; for a straight cube (`false`), they
+agree and the signs differ. When both axes are below `3`, this says that the faces of the entry `t`
+fit the symbol `b`: on different axes for a turn, opposite for a straight cube. -/
 private def symOk (b : Bool) (t : Entry) : Bool :=
   (b && !decide (t.2.1.1 = t.2.2.1)) ||
     (!b && decide (t.2.1.1 = t.2.2.1) && (t.2.1.2 == !t.2.2.2))
@@ -280,13 +285,19 @@ private theorem frames_of_decode {w : Word} {L : List Entry} (h : bitDecode w = 
 
 /-! ### The verifier on raw bit strings -/
 
-/-- The symbol frame `b` fits the entry frame `r`. -/
+/-- `symOk` holds for the first bit of `b` and the entry read from `r`. When `b` decodes to a
+symbol and `r` to an entry whose axes are below `3`, this says that the faces of that entry fit
+that symbol. -/
 private def symRaw (_ b r : Word) : Bool := symOk (b.headD false) (readEntry r)
 
-/-- The entry frame `r` is in range for the side length frame `n`. -/
+/-- `inRange` holds for the value of `n` and the entry read from `r`. When `n` decodes to `N` and
+`r` to an entry, this says that the coordinates of that entry are below `N` and its axes below
+`3`. -/
 private def rangeRaw (n r : Word) : Bool := inRange (decodeNat n) (readEntry r)
 
-/-- The entry frame `b` follows the entry frame `a`, or `b` is the empty end marker. -/
+/-- `b` is empty (the end marker), or `stepOk` holds for the entries read from `a` and `b`. When
+`a` and `b` decode to entries and the exit axis of the first is below `3`, this says that the
+second follows the first. -/
 private def stepRaw (_ a b : Word) : Bool := b.isEmpty || stepOk (readEntry a) (readEntry b)
 
 /-- The binary encoding of the cube of the value of `n`. -/
