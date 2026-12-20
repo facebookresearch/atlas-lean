@@ -10,6 +10,7 @@ theory is the motivating example.
 - [Mean energy from one complex return amplitude](mean-energy-from-one-complex-return-amplitude.md)
 - [Hausdorff moment determinacy on \[0, 1\]](measure-eq-of-forall-integral-pow-eq.md)
 - [Compactly supported measures from resolvent samples at infinity](compact-measures-from-resolvent-samples-at-infinity.md)
+- [Recovering a cyclic projection pair from alternating norms](recovering-a-cyclic-projection-pair-from-alternating-norms.md)
 - [Moment bounds confine the support](measure-lt-abs-eq-zero-of-integral-pow-l.md)
 - [Positive definite Hankel matrices of interval moments](positive-definite-hankel-matrices-of-interval-moments.md)
 - [Least square integral of a polynomial with prescribed value one](least-square-integral-with-prescribed-point-value.md)
