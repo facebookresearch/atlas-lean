@@ -18,9 +18,11 @@ the move or blueprint/ before it, and the base and the head as if theirs had tha
 so that a page keeps its path across the move; a revision with both folders, or neither roadmap, stops the check. The
 Lean is read likewise in the libraries' layout at the tip of `--main`, each library in library/<library>/ or, before
 that layout, at the top (generate_wiki.library_folder), and module names leave the folder out; a revision with no
-library folder stops the check. A branch with more than `--max-targets` targets (default 200) is refused before the
-library is read, and again once pages' owners are resolved, and a changed file over 1 MiB at either revision is skipped
-unread.
+library folder stops the check. The graph's rows are read in either layout of its links/, a file a subject
+(links/<Subject>.jsonl) or a file a row (links/<id[3:5]>/<id>.json), as scripts/graph/fragments.py reads them, so that a
+row reads alike in both; a revision with rows in both layouts, or in neither, stops the check. A branch with more than
+`--max-targets` targets (default 200) is refused before the library is read, and again once pages' owners are resolved,
+and a changed file over 1 MiB at either revision is skipped unread.
 
 For each declaration it retrieves the 10 nearest proved theorems and lemmas of the four libraries and `theorem_wanted`
 statements, at most 5 of them private, up to 5 public theorems of the modules the new file imports directly, taken in
@@ -52,8 +54,8 @@ asks; a target whose answer is incomplete after one retry, or that times out, is
 SIGTERM or SIGHUP stops the judges and writes the report of what was judged. report.md then lists the level-3 overlaps
 with the judge's reason, quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate:
 the exit status is 0 whatever is found, 2 for a usage or Git error, a revision whose graph folder cannot be told (both
-folders, or neither roadmap) or that has no library folder, existing output files or too many targets, and 1 when a
-target could not be judged.
+folders, or neither roadmap), that has no library folder or whose links hold rows in both layouts or in neither,
+existing output files or too many targets, and 1 when a target could not be judged.
 """
 from __future__ import annotations
 
@@ -80,11 +82,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 if __package__:
-    from ..graph import graph_folder
+    from ..graph import fragments, graph_folder
 else:
-    # graph_folder.py, which imports nothing of scripts/, lives in scripts/graph/.
+    # graph_folder.py and fragments.py, which import nothing of scripts/, live in scripts/graph/.
     if str(Path(__file__).resolve().parents[1] / "graph") not in sys.path:
         sys.path.append(str(Path(__file__).resolve().parents[1] / "graph"))
+    import fragments
     import graph_folder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -246,27 +249,33 @@ def usable(paths: list[str]) -> list[str]:
     return out
 
 
-def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
-    """{path: text} at rev, through one `git cat-file --batch`; a path missing at rev is left out."""
-    paths = usable(paths)
-    if not paths:
-        return {}
+def batch(objects: list[str]):
+    """The bytes of each object Git names by *objects* (`rev:path`, or an object id, much faster for many), through one
+    `git cat-file --batch`, in their order; None for one that is missing."""
+    if not objects:
+        return
     run = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input="".join(
-        f"{rev}:{p}\n" for p in paths).encode(), capture_output=True)
+        f"{o}\n" for o in objects).encode(), capture_output=True)
     if run.returncode:
         raise subprocess.CalledProcessError(run.returncode, run.args, stderr=run.stderr.decode("utf-8", "replace"))
-    data = run.stdout
-    out, i = {}, 0
-    for p in paths:
+    data, i = run.stdout, 0
+    for _ in objects:
         nl = data.index(b"\n", i)
         head = data[i:nl].split()
         if head[-1] == b"missing":
             i = nl + 1
+            yield None
             continue
         size = int(head[2])
-        out[p] = data[nl + 1:nl + 1 + size].decode("utf-8", "replace")
+        yield data[nl + 1:nl + 1 + size]
         i = nl + 1 + size + 1
-    return out
+
+
+def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
+    """{path: text} at rev, through one `git cat-file --batch`; a path missing at rev is left out."""
+    paths = usable(paths)
+    return {p: blob.decode("utf-8", "replace") for p, blob in zip(paths, batch([f"{rev}:{p}" for p in paths]))
+            if blob is not None}
 
 
 def blob_sizes(rev: str, paths: list[str]) -> dict[str, int]:
@@ -831,7 +840,7 @@ def library_of(path: str) -> str | None:
 
 
 class LayoutError(Exception):
-    """A revision with no library folder."""
+    """A revision with no library folder, or whose links hold rows in both layouts or in neither."""
 
 
 def library_folders(rev: str) -> dict[str, str]:
@@ -945,25 +954,57 @@ def is_exposition(row: dict) -> bool:
     return row["state"] == "planned" and not (row["kind"] or row["not_ready"] or row["held"])
 
 
+class Revision:
+    """A revision's files as fragments.read_links reads them, its entries and their bytes, from Git's objects; also a
+    tree that branch() lays out, which fragments.Revision, a commit's, cannot read."""
+
+    KINDS = {"100644": "file", "100755": "file", "040000": "folder", "120000": "link"}  # fragments._kind
+
+    def __init__(self, rev: str):
+        self.rev, self.listed, self.objects = rev, {}, {}
+
+    def __repr__(self) -> str:
+        return LAID_OUT.get(self.rev, self.rev)[:12]
+
+    def entries(self, folder: str) -> dict[str, str]:
+        if folder not in self.listed:
+            self.listed[folder] = {}
+            for meta, _, path in (r.partition("\t") for r in git("ls-tree", "-r", "-t", "-z", self.rev, "--",
+                                                                    folder).split("\0") if r):
+                if path.startswith(folder + "/"):
+                    mode, _, self.objects[path] = meta.split(" ")
+                    self.listed[folder][path] = self.KINDS.get(mode, "other")
+        return self.listed[folder]
+
+    def read(self, paths) -> dict[str, bytes]:
+        """The bytes of the listed files *paths*, by object id; one missing is left out, as read_blobs leaves it."""
+        paths = list(paths)
+        return {p: blob for p, blob in zip(paths, batch([self.objects[p] for p in paths])) if blob is not None}
+
+
 def page_rows(rev: str) -> dict[str, dict]:
     """{page path: row_state(row)} for the rows of the graph's links/ at rev that are about one page (subject_page), a
     legacy row with the declaration its module and name give at rev, or none; a malformed row is skipped with a
-    message."""
-    out = {}
-    for file, text in read_blobs(rev, [p for p in tree_files(rev, f"{FOLDER}/links") if p.endswith(".jsonl")]).items():
-        for number, line in enumerate(text.splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-                if row.get("id") is not None and not isinstance(row["id"], str):
-                    raise TypeError("id")
-                state, page = row_state(row), subject_page(row)
-            except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
-                warn(f"skipping the malformed row {quoted(file)}, line {number}, at {LAID_OUT.get(rev, rev)[:12]}")
-                continue
-            if page:
-                out[page] = state
+    message. The rows are read in the links' layout at rev, as fragments.read_links reads them: in the legacy form,
+    their references relative to links/. A revision with rows in both layouts, or in neither, is a LayoutError."""
+    tree, out = Revision(rev), {}
+    try:
+        if fragments.links_layout(tree, FOLDER) == "none":
+            raise fragments.LayoutError(f"{tree!r} has no rows in {FOLDER}/links/, in either layout")
+        links = fragments.read_links(tree, FOLDER)
+    except fragments.LayoutError as error:
+        raise LayoutError(str(error)) from None
+    for link in links:
+        try:
+            row = link.row  # None for a line or file that holds no JSON object
+            if row.get("id") is not None and not isinstance(row["id"], str):
+                raise TypeError("id")
+            state, page = row_state(row), subject_page(row)
+        except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
+            warn(f"skipping the malformed row {quoted(link.path)}, line {link.line}, at {tree!r}")
+            continue
+        if page:
+            out[page] = state
     legacy = {p: r for p, r in out.items() if r["state"] == "legacy"}
     texts = read_blobs(rev, list({module_file(r["module"]) for r in legacy.values()}))
     found = {f: [n for d in declarations(t, f) for n in [d["name"], *d["fields"]]] for f, t in texts.items()}

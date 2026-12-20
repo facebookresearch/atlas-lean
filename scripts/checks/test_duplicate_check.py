@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "graph"))  # sync_wiki and cards, which MirrorTest imports
 import duplicate_check as dc  # noqa: E402
+import fragments  # noqa: E402
 
 # The graph's folder in the tests' repositories and paths: graph/, its name since the move. The *BlueprintTest classes
 # run the same tests on blueprint/, its name before the move, which the check still reads in older revisions.
@@ -396,6 +397,7 @@ class Repo:
         dc.WARNED.clear()  # a message is printed once per run, and each repository is a run of its own
         self.write(f"{folder or G}/roadmap/README.md", "# Roadmap\n")  # the check refuses a revision with no roadmap
         self.write("MathlibExt/README.md", "# MathlibExt\n")  # and one with no library folder
+        self.write(f"{folder or G}/links/roadmap.jsonl", "")  # and one with no links rows
 
     def write(self, path, text):
         (self.path / path).parent.mkdir(parents=True, exist_ok=True)
@@ -1284,6 +1286,7 @@ class GitHandlingTest(unittest.TestCase):
         run_git(self.repo, "config", "user.name", "A")
         self.root, dc.ROOT = dc.ROOT, self.repo
         self.write(f"{G}/roadmap/README.md", "# Roadmap\n")
+        self.write(f"{G}/links/roadmap.jsonl", "")
 
     def tearDown(self):
         dc.ROOT = self.root
@@ -1795,6 +1798,96 @@ class MoveTest(unittest.TestCase):
             status = dc.main(["--head", "topic", "--main", "main", "--out", str(Path(out) / "x")])
         self.assertEqual(status, 2)
         self.assertIn("both graph/ and blueprint/", err.getvalue())
+
+
+def fragment(line):
+    """The path and text of the row of a links line (link_row) in the layout of a file a row."""
+    row = json.loads(line)
+    return fragments.link_path(row["id"], G), fragments.dumps(fragments.to_fragment(row)).decode()
+
+
+class LinksLayoutTest(unittest.TestCase):
+    """The graph's rows left their files a subject (links/<Subject>.jsonl) for files a row (links/<id[3:5]>/<id>.json):
+    every revision is read in its own layout, its rows in the legacy form, so that a row reads alike in both, and a
+    revision with rows in both layouts, or in neither, stops the check."""
+
+    OLD, KEPT, NEW = (f"af_{c * 24}" for c in "abc")
+
+    def setUp(self):
+        self.repo = repo = Repo(self)
+        repo.write("MathlibExt/Old.lean", "theorem card_finRotate (n : ℕ) : card (finRotate n) = n := rfl\n")
+        repo.write(f"{G}/roadmap/A/old-page.md", "# Rotations\n\nThe card of finRotate n is n.\n")
+        repo.write(f"{G}/roadmap/A/kept.md", "# Kept\n\nThe card of the empty set is zero.\n")
+        repo.write(f"{G}/links/A.jsonl", link_row("A/old-page.md", self.OLD, kind="theorem")
+                   + link_row("A/kept.md", self.KEPT, kind="theorem"))
+        self.base = repo.commit("base")
+
+    def split(self):
+        """The cutover: each row of the legacy files to its own file."""
+        repo = self.repo
+        for path in sorted((repo.path / G / "links").glob("*.jsonl")):
+            for line in path.read_text().splitlines():
+                repo.write(*fragment(line))
+            repo.remove(f"{G}/links/{path.name}")
+
+    def add_page(self, split):
+        line = link_row("A/new-page.md", self.NEW, kind="theorem")
+        self.repo.write(f"{G}/roadmap/A/new-page.md", "# Counting rotations\n\nThe card of finRotate n is n.\n")
+        if split:
+            self.repo.write(*fragment(line))
+        else:
+            self.repo.write(f"{G}/links/A.jsonl", (self.repo.path / G / "links" / "A.jsonl").read_text() + line)
+
+    def test_a_row_reads_alike_in_both_layouts(self):
+        self.split()
+        split = self.repo.commit("split")
+        self.assertEqual(dc.page_rows(split), dc.page_rows(self.base))
+        self.assertEqual(dc.page_rows(split)[f"{G}/roadmap/A/kept.md"]["id"], self.KEPT)
+
+    def test_a_branch_from_before_the_split_against_a_target_after_it(self):
+        repo = self.repo
+        repo.checkout("-b", "topic")
+        self.add_page(split=False)
+        head = repo.commit("a page")
+        repo.checkout("main")
+        self.split()
+        repo.write(f"{G}/roadmap/A/other.md", "# Rotations again\n\nThe card of finRotate n is n.\n")
+        main = repo.commit("split, and another page")
+        b = dc.branch(self.base, head, main)
+        self.assertEqual([(t["path"], t["id"]) for t in b["page_targets"]], [(f"{G}/roadmap/A/new-page.md", self.NEW)])
+        pages = {p["path"]: p["id"] for p in b["library"].pages}
+        self.assertEqual(pages[f"{G}/roadmap/A/old-page.md"], self.OLD)  # its row, read from its own file
+        self.assertIn(f"{G}/roadmap/A/other.md", pages)
+
+    def test_a_head_that_merged_the_split_is_its_own_change_only(self):
+        repo = self.repo
+        repo.checkout("-b", "topic")
+        self.split()
+        self.add_page(split=True)
+        head = repo.commit("split, and a page")
+        b = dc.branch(self.base, head, head)
+        self.assertEqual([(t["path"], t["id"]) for t in b["page_targets"]], [(f"{G}/roadmap/A/new-page.md", self.NEW)])
+        self.assertEqual(b["deleted_pages"], set())
+
+    def test_rows_in_both_layouts_or_in_neither_stop_the_check(self):
+        repo = self.repo
+        repo.checkout("-b", "both")
+        self.add_page(split=True)  # a row of its own file beside the legacy files
+        repo.commit("a page, its row in the other layout")
+        repo.checkout("main")
+        repo.remove(f"{G}/links/A.jsonl")
+        repo.remove(f"{G}/links/roadmap.jsonl")
+        repo.commit("no rows")
+        repo.checkout("-b", "theorem", self.base)
+        repo.write("MathlibExt/New.lean", "theorem rotations_card (n : ℕ) : card (finRotate n) = n := by simp\n")
+        repo.commit("a theorem")
+        for head, target, says in (("both", self.base, "both"), ("theorem", "main", "no rows")):
+            err = io.StringIO()
+            with self.subTest(says=says), tempfile.TemporaryDirectory() as out, contextlib.redirect_stderr(err), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                status = dc.main(["--head", head, "--main", target, "--out", str(Path(out) / "x")])
+                self.assertEqual(status, 2)
+                self.assertIn(says, err.getvalue())
 
 
 class LibraryLayoutTest(unittest.TestCase):
