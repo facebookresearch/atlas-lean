@@ -1,4 +1,4 @@
-# One-sided inverses of square matrices over semirings
+# One-sided inverses of square matrices over commutative semirings
 
 Every commutative semiring $R$ is stably finite: for every natural number $n$, if $A,B$ are $n$-by-$n$ matrices over $R$ and $AB$ is the identity, then $BA$ is the identity as well.
 
