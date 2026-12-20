@@ -23,3 +23,5 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Boundedness of linear systems under integrable perturbations](boundedness-under-integrable-perturbations.md)
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
 - [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
+- [Eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md)
+- [Stability criteria for autonomous linear systems](autonomous-linear-stability-criteria.md)
