@@ -26,36 +26,36 @@ namespace MathlibExt.Probability.BinaryObservationCalibratedScore
 open Finset
 variable {Y : Type*} [Fintype Y]
 
-/-- **Response mass and signed sensitivity.** For an interior bit-one prior, mix the two
-finite response laws. Replacing the zero-bit law by the one-bit law changes each response
-mass by their difference. The statistic below divides that signed change by the prior mass
-of the response; it is centered under the prior mixture.
+/-- **Mixture response mass.** For real functions $p$ and $q$ on a finite type $Y$, a real $t$ and
+$y\in Y$, the value is $m_y=(1-t)p_y+tq_y$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. The book
-observes oracle values directly. This contrast instead uses a supplied binary response channel.
+observes oracle values directly. This mixture is formed from a supplied binary response channel.
 -/
 noncomputable def mix (p q : Y → ℝ) (t : ℝ) (y : Y) := (1-t)*p y+t*q y
 
-/-- **Response information and optimal score.** Sum the squared row differences divided
-by the response masses. For positive information, scale the likelihood contrast by its
-reciprocal and shift by the bit-one prior. This score need not lie between zero and one:
-it corrects a noisy observation rather than predicting by a posterior probability.
+/-- **Response information.** For real functions $p$ and $q$ on a finite type $Y$ and a real $t$,
+the value is $I=\sum_y (q_y-p_y)^2/m_y$, where $m_y=(1-t)p_y+tq_y$ is the mixture mass; with
+Lean's real division, a response with $m_y=0$ contributes $0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
-estimates bounded oracle means by averaging. The score derived here is constrained to remain
-unbiased for each latent bit. -/
+estimates bounded oracle means by averaging. This information is defined here. -/
 noncomputable def info (p q : Y → ℝ) (t : ℝ) := ∑ y,(q y-p y)^2/mix p q t y
 
-/-- **Exact price of deviating from the optimal calibrated score.** For normalized
-finite response laws with strictly positive mixture masses and positive information, the
-specified score has row means zero and one. At the chosen prior, its squared risk for the
-latent bit is $1/I-t(1-t)$. Any other score with both calibration constraints has excess
-risk precisely its mean squared difference from this score under the response mixture.
-Thus equality forces identical scores on all responses. The arithmetic also works for
-signed normalized rows with positive mixture masses; probabilities require nonnegative rows
-and an interior prior.
+/-- **Exact price of deviating from the optimal calibrated score.** Let $p$ and $q$ be real
+functions on a finite type $Y$ with $\sum_y p_y=\sum_y q_y=1$ (entries may be negative), and let
+$t$ be real. Suppose every mixture mass $m_y=(1-t)p_y+tq_y$ is positive and the information
+$I=\sum_y (q_y-p_y)^2/m_y$ is positive. Define the score $z_y=t+(q_y-p_y)/(m_y I)$ and, for
+$a\colon Y\to\mathbb R$, the risk $R(a)=(1-t)\sum_y p_y a_y^2+t\sum_y q_y(a_y-1)^2$. Then
+$\sum_y p_y z_y=0$, $\sum_y q_y z_y=1$ and $R(z)=1/I-t(1-t)$, and every $a$ with
+$\sum_y p_y a_y=0$ and $\sum_y q_y a_y=1$ satisfies $R(a)-R(z)=\sum_y m_y(a_y-z_y)^2$.
+
+When $p$ and $q$ are probability vectors (nonnegative entries) and $0\le t\le 1$, they are the
+response laws of the two values of a latent bit, $t$ is the prior probability of bit one, and
+$R(a)$ is the squared risk of the score $a$ for that bit; the positivity assumptions on the
+masses and on $I$ are still required.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
