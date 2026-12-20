@@ -15,7 +15,7 @@ For independent letters $F_H=0$, and the affine variance formula is exact for $n
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the spectral gap gives geometric convergence of $P^k$ to its stationary projection.
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the spectral gap gives geometric convergence of $P^k$ to its stationary projection.
 
 ## Sources
 

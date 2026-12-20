@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/interface-connected-singleton/ifc-interface-connected.md"}], "id": "af_2a4f261b1701c36b30e6c301", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ifc_interfaceConnected"}}]}

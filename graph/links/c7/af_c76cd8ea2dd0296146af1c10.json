@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/smul-def.md"}], "id": "af_c76cd8ea2dd0296146af1c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.HomogeneousLocalizationModule.smulDef"}}]}

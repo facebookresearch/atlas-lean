@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/coefficient-transport-for-k-hler-differentials/comp.md"}], "id": "af_3c8c119b593d3ca8d0be658c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.CoefficientRingSquare.comp"}}]}

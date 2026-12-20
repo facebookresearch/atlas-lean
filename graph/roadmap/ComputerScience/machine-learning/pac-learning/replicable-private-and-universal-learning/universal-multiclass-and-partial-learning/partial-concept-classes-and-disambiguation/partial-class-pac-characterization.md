@@ -20,7 +20,7 @@ Necessity follows from the usual shattering lower bound applied to a shattered s
 ## Proof depends on
 
 - [Shattering lower bound for PAC learning](../../../../generalization-bounds-and-concentration/shattering-lower-bound-for-pac-learning.md)
-- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
+- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 - [Leave-one-out bounds give optimal high-probability risk bounds for aggregated learners](../optimal-pac-learners-beyond-uniform-convergence/leave-one-out-to-high-probability.md)
 
 ## Sources

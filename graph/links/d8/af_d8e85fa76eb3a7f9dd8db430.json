@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/map-deletion-iter-le.md"}], "id": "af_d8e85fa76eb3a7f9dd8db430", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteRationalizability.map_deletionIter_le"}}]}

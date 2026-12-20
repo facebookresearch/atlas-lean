@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/nontrivial-spectral-radius-eq.md"}], "id": "af_e27d215918fb1ebb85633870", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.nontrivialSpectralRadius_eq"}}]}

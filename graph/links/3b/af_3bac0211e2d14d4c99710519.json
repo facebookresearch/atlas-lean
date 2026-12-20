@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/eq-of-terminal-append-nonterminal.md"}], "id": "af_3bac0211e2d14d4c99710519", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.eq_of_terminal_append_nonterminal"}}]}

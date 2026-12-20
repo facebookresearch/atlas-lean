@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/is-theta-step-one-iff.md"}], "id": "af_e7ed1ea61b3cda2629d8b77a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ODE.isThetaStep_one_iff"}}]}

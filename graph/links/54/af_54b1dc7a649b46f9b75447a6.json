@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/path-length-to-nnreal-le-trans.md"}], "id": "af_54b1dc7a649b46f9b75447a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.pathLength_toNNReal_le_trans"}}]}

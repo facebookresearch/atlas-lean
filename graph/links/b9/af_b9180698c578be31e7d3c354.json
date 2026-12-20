@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/adjoint-triples-and-quadruples/infinitesimal-flat.md"}], "id": "af_b9180698c578be31e7d3c354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Quadruple.infinitesimalFlat"}}]}

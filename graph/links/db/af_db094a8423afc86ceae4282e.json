@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/step-flags.md"}], "id": "af_db094a8423afc86ceae4282e", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.stepFlags"}}]}

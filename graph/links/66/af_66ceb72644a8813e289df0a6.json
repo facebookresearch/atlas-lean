@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-cohesive-sum-smul-unanimity.md"}], "id": "af_66ceb72644a8813e289df0a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isCohesive_sum_smul_unanimity"}}]}

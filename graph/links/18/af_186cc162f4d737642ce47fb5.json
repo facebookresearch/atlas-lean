@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/a-linear-time-machine-for-total-binary-payload-n/run.md"}], "id": "af_186cc162f4d737642ce47fb5", "object": [{"location": {"declaration": "Cslib.Complexity.FramedCNF.NormalizeMachine.run"}}]}

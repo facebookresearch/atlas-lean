@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/annihilator-quotient-finite.md"}], "id": "af_cea9a4dfdd1fb6507473d34d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.annihilatorQuotient_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/has-deriv-at-norm-order.md"}], "id": "af_878714a52c3221e0f019ff3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.OttAntonsenOrder.hasDerivAt_norm_order"}}]}

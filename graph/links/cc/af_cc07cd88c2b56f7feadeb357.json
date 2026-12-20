@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/equalizers-compat/of-mono.md"}], "id": "af_cc07cd88c2b56f7feadeb357", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Fork.IsLimit.ofMono"}}]}

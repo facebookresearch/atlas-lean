@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md"}], "id": "af_96f41610018118f0705dee73", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isValidPValue_monteCarloPermutationPValue"}}]}

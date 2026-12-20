@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/resource-constrained-scheduling/well-formed-5.md"}], "id": "af_ebbf5aa1e2f1ab5db5a6e68c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceScheduling.WellFormed"}}]}

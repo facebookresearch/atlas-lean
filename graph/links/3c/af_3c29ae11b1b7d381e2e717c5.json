@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/exists-global-flow-of-bounded.md"}], "id": "af_3c29ae11b1b7d381e2e717c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.exists_global_flow_of_bounded"}}]}
