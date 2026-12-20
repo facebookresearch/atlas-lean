@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -65,6 +66,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (fld₀ fld₁ fld₂ polyFld₀ polyFld₁ polyFld₂)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
@@ -443,14 +445,8 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
 
 /-! ### The check on raw bit strings -/
 
--- The fields of a raw tuple `delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ delimit t₃ ++ t₄`: an
--- instance `(n, E, W, B₁, B₂)` or an entry `(v, p, d, A, B)`.
-private def fld₀ (q : List Bool) : List Bool := firstFrame q
-
-private def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
-
-private def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
-
+-- The last fields of a raw tuple `delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ delimit t₃ ++ t₄`
+-- (an instance `(n, E, W, B₁, B₂)` or an entry `(v, p, d, A, B)`), after `fld₀`, `fld₁`, `fld₂`.
 private def fld₃ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame (afterFrame q)))
 
 private def fld₄ (q : List Bool) : List Bool := afterFrame (afterFrame (afterFrame (afterFrame q)))
@@ -674,13 +670,6 @@ theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
   simp [Cslib.Complexity.Karp.SSVerify.pick]
 
 /-! ### The raw check is polynomial-time -/
-
-private theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
-
-private theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
-
-private theorem polyFld₂ : IsPolyTime fld₂ :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
 
 private theorem polyFld₃ : IsPolyTime fld₃ :=
   ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame

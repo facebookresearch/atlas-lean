@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -56,6 +57,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (posRaw notEmpty_eq isEmpty_eq)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
@@ -748,9 +750,6 @@ public theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (
 /-- `a ≤ b` on binary payloads. -/
 private def leRaw (_c a b : List Bool) : Bool := !decide (decodeNat b < decodeNat a)
 
-/-- A positive binary natural, that is, a nonempty payload. -/
-private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
-
 /-- A requirement row `row`, read on `delimit B ++ row`: entry by entry within the bounds `B`. -/
 private def rowOkRaw (B row : List Bool) : Bool := all2 leRaw [] row B
 
@@ -843,27 +842,10 @@ theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
-private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp only [List.isEmpty_cons, Bool.not_false]
-    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
-
 private theorem not_decide_lt (a b : ℕ) : (!decide (b < a)) = decide (a ≤ b) := by
   by_cases h : a ≤ b
   · simp [h, Nat.not_lt.2 h]
   · simp [h, Nat.lt_of_not_le h]
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp [this]
 
 /-- A successfully decoded list is a concatenation of frames whose payloads decode to the
 corresponding list entries, in order. -/

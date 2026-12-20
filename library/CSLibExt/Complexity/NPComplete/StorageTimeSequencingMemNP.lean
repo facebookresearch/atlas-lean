@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.StorageTimeSequencingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
 import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -18,6 +19,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -51,12 +53,12 @@ running total of edge products ends at most `K`.
   a well-formed feasible instance passes `certificateOf i perm`, whose encoding has at most
   `100 (|x| + 1)³` bits on an encoding `x` of the instance (`length_certificateOf_le`).
 * `verify`: the check on bit strings, built from `Cslib.Complexity.PolynomialEncoding.FrameLoop`
-  and local frame projections, positivity and empty-payload lemmas and the frame normalizer
-  `normFrames`, the multiplicity check
+  and `Cslib.Complexity.PolynomialEncoding.FrameHelpers` (frame projections, positivity and
+  empty-payload lemmas, and the frame normalizer `normFrames`), the multiplicity check
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical arc codes (adapted from
   the arc-canonicalization scans of `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, using
-  `canonCloseBit`), the binary-addition test
+  `MetaMathlibExt.Complexity.NPComplete.BanksWinner.closeBit`), the binary-addition test
   `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq` (with its
   `size_decodeNat_le` and `blocks_of_decode`), the
   list-encoding size helpers adapted from
@@ -77,6 +79,10 @@ open Cslib.Complexity.Karp (encodeSS)
 open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
 open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
   (polyAddEq size_decodeNat_le blocks_of_decode)
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers
+  (fld₀ fld₁ fld₂ polyFld₀ polyFld₁ polyFld₂ posRaw notEmpty_eq isEmpty_eq normFrames
+  normFrames_frames polyNormFrames)
+open MetaMathlibExt.Complexity.NPComplete.BanksWinner (closeBit append_closeBit)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -653,73 +659,6 @@ private theorem check_complete {i : StorageTimeSequencingInstance} (hw : WellFor
   rw [← hpr]
   exact hEzip r hrE
 
-/-! ### Local frame and decoding helpers -/
-
--- The first three fields of a framed tuple.
-private def fld₀ (q : List Bool) : List Bool := firstFrame q
-
-private def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
-
-private def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
-
-private theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
-
-private theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
-
-private theorem polyFld₂ : IsPolyTime fld₂ :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-
--- Positivity of a binary payload: `true` exactly when the payload is nonempty.
-private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
-
-private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp only [List.isEmpty_cons, Bool.not_false]
-    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp [this]
-
--- Normalizing every frame `delimit p` of a concatenation to `delimit (normalizeNat p)`.
-private def normFrames : List Bool → List Bool :=
-  blocks [] (fun b => [true, b])
-    (fun o => if o = some false then [true, true, false] else [false])
-
-private theorem normFrames_frames (bs : List (List Bool)) :
-    normFrames (bs.map delimit).flatten =
-      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
-  induction bs with
-  | nil => simp [normFrames]
-  | cons p bs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
-      Cslib.Complexity.FramedCNF.normalizeNat]
-    congr 1
-    split
-    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
-    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-
-private theorem polyNormFrames : IsPolyTime normFrames := polyBlocks _ _ _
-
--- The closing bit that turns a binary payload into the canonical code of its value.
-private def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
-
-private theorem append_canonCloseBit (p : List Bool) :
-    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
-  rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
-    Cslib.Complexity.FramedCNF.normalizeNat]
-  split_ifs <;> simp
-
 /-! ### Canonical arc codes and raw bit-string transforms -/
 
 -- Finite-state scan that turns a raw triple `(t₁, t₂, w)` (`delimit p₁ ++ (delimit p₂ ++ p₃)`)
@@ -729,10 +668,10 @@ private def arcStep :
     Fin 3 × Bool × Option Bool → Bool → (Fin 3 × Bool × Option Bool) × List Bool
   | (0, true, _), b => ((0, false, some b), [true, b])
   | (0, false, l), true => ((0, true, l), [])
-  | (0, false, l), false => ((1, false, none), delimit (canonCloseBit l))
+  | (0, false, l), false => ((1, false, none), delimit (closeBit l))
   | (1, true, _), b => ((1, false, some b), [b])
   | (1, false, l), true => ((1, true, l), [])
-  | (1, false, l), false => ((2, false, none), canonCloseBit l)
+  | (1, false, l), false => ((2, false, none), closeBit l)
   | (2, _, _), _ => ((2, false, none), [])
 
 private theorem scan_arc_skip (r : List Bool) (d : Bool) (l : Option Bool) :
@@ -743,7 +682,7 @@ private theorem scan_arc_skip (r : List Bool) (d : Bool) (l : Option Bool) :
 
 private theorem scan_arc_snd (q r : List Bool) (l : Option Bool) :
     scan arcStep (fun _ => []) (1, false, l) (delimit q ++ r) =
-      q ++ canonCloseBit (q.getLast?.or l) := by
+      q ++ closeBit (q.getLast?.or l) := by
   induction q generalizing l with
   | nil => simp [delimit, scan, arcStep, scan_arc_skip]
   | cons b q ih =>
@@ -752,7 +691,7 @@ private theorem scan_arc_snd (q r : List Bool) (l : Option Bool) :
 
 private theorem scan_arc_fst (p r : List Bool) (l : Option Bool) :
     scan arcStep (fun _ => []) (0, false, l) (delimit p ++ r) =
-      delimit (p ++ canonCloseBit (p.getLast?.or l)) ++
+      delimit (p ++ closeBit (p.getLast?.or l)) ++
         scan arcStep (fun _ => []) (1, false, none) r := by
   induction p generalizing l with
   | nil => simp [delimit, scan, arcStep]
@@ -765,8 +704,8 @@ private theorem scan_arc_triple {r : List Bool} {e : ℕ × ℕ × ℕ} (h : bit
   obtain ⟨t₁, t₂, w⟩ := e
   obtain ⟨p₁, r₁, rfl, hp₁, hr₁⟩ := decoded_pair_parts h
   obtain ⟨p₂, p₃, rfl, hp₂, -⟩ := decoded_pair_parts hr₁
-  rw [scan_arc_fst, scan_arc_snd, Option.or_none, Option.or_none, append_canonCloseBit,
-    append_canonCloseBit, Option.some.inj hp₁, Option.some.inj hp₂]
+  rw [scan_arc_fst, scan_arc_snd, Option.or_none, Option.or_none, append_closeBit,
+    append_closeBit, Option.some.inj hp₁, Option.some.inj hp₂]
   rfl
 
 -- Canonical `(t₁, t₂)` codes of the triples in a raw edge list, framed.
