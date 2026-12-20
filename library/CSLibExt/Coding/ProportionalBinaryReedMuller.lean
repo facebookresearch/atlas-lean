@@ -17,7 +17,8 @@ import Mathlib.Tactic
 # Binary Reed–Muller codes at proportional order
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§9.5, Exercise 9.8, p. 185. The exercise asks for a binary Reed–Muller family with powers of the
+§9.3, remark after Theorem 9.3.3, p. 178 (not read; unverified), and §9.5, Exercise 9.8, p. 185.
+The exercise asks for a binary Reed–Muller family with powers of the
 length specified for its rate and relative distance. Here proportional order is rounded down and
 the powers are proved as logarithmic limits, not exact finite equalities. The dimension and
 distance come from `Cslib.CodingTheory.ReedMuller.binary_parameters`. -/
@@ -99,9 +100,9 @@ $\ln\delta/\ln N\to-\tau$, where $H_2(\tau)$ is the binary entropy of $\tau$ in 
 (natural-log binary entropy divided by $\ln 2$).
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§9.5, Exercise 9.8, p. 185. The exercise states the rate and relative distance as powers of the
-block length; the statement as limits of normalized logarithms, with the order rounded down, is
-derived here. -/
+§9.3, remark after Theorem 9.3.3, p. 178 (not read; unverified), and §9.5, Exercise 9.8, p. 185.
+Here the order is $\lfloor\tau m\rfloor$ and the rate and relative distance are compared with
+powers of $N$ through the limits of $\ln R/\ln N$ and $\ln\delta/\ln N$. -/
 theorem proportional_exponents {τ : ℝ} (hτ : 0 < τ) (hhalf : τ < 1 / 2) :
     let C (m : ℕ) := ReedMuller.code (ZMod 2) (Fin m) ⌊τ * m⌋₊
     let N (m : ℕ) := (2 : ℝ) ^ m
