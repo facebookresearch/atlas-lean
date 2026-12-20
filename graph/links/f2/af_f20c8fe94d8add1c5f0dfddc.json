@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/infinite-tree-automata-model/finitely-many-bon-each-path.md"}], "id": "af_f20c8fe94d8add1c5f0dfddc", "extensions": {"org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Logic.TreeAutomata.finitelyManyBOnEachPath"}}]}
