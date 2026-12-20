@@ -24,6 +24,17 @@ then the profile has settled by $t$ and stays settled. Replacing all unknown $|a
 - [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
 - [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
+## Expansion
+
+A good expansion links:
+
+- Heat kernel of the circle: the periodized Gaussian, with Fourier coefficients $e^{-j^2t}$ relative to $dx/(2\pi)$, equal to its absolutely convergent Fourier series.
+- Heat evolution of a probability measure on the circle: the series $\sum_j a_je^{-j^2t}e^{ijx}$, smooth in $x$ for $t>0$ and differentiable term by term.
+- Level-crossing count: a $C^1$ function that crosses a level only downward crosses it at most once on an interval.
+- The certificate lemma: $\cos(my)$ plus a cosine tail with $\sum_{j>m}j^2c_j<m^2$ has exactly $m$ nondegenerate maxima and $m$ nondegenerate minima.
+- The two-harmonic threshold $m^2/(m+1)^2$ for a degenerate critical point of $\cos(mx)+b\cos((m+1)x-\phi)$.
+- A worst-case measure for the lower bound: equal atoms at the $m$-th roots and at the shifted $(m+1)$-th roots of unity, with weights $\delta$ and $1-\delta$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.18)–(4.5.22), printed p. 162, for the complex Fourier series and coefficient conventions; §6.1.3(c), printed p. 212, for the periodic endpoint conditions.
