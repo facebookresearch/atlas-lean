@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
 public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum
 
@@ -73,8 +74,8 @@ private theorem modTwoMap_condition : action ≫ modTwoMap = 0 := by
   apply AddCommGrpCat.ext
   intro m
   change ((m.down.unop * 2 : ℤ) : ZMod 2) = 0
-  rw [Int.cast_mul]
-  norm_num
+  have htwo : (2 : ZMod 2) = 0 := by decide
+  rw [Int.cast_mul, htwo, mul_zero]
 
 private def cokernelReader :
     ModuleCat.RegularElement.coefficientRightCokernel ℤ 2 A ⟶
@@ -92,6 +93,7 @@ private theorem ext_one_value : extReader.hom positiveClass = (1 : ZMod 2) := by
   change cokernelReader.hom
     ((ModuleCat.RegularElement.quotientExtOneIso ℤ A 2 two_regular).hom.hom
       positiveClass) = 1
+  dsimp only [positiveClass]
   rw [ModuleCat.RegularElement.quotientExtOneIso_class]
   have h := ConcreteCategory.congr_hom
     (cokernel.π_desc action modTwoMap modTwoMap_condition) integralOne
@@ -161,20 +163,23 @@ private def unboundedReader :=
 private theorem bounded_class_value : boundedReader.hom boundedClass = (1 : ZMod 2) := by
   have hi := ConcreteCategory.congr_hom
     (BoundedUnboundedExtOne.boundedIso X R).inv_hom_id positiveClass
+  change (BoundedUnboundedExtOne.boundedIso X R).hom.hom
+    ((BoundedUnboundedExtOne.boundedIso X R).inv.hom positiveClass) = positiveClass at hi
   change extReader.hom
     ((BoundedUnboundedExtOne.boundedIso X R).hom.hom
       ((BoundedUnboundedExtOne.boundedIso X R).inv.hom positiveClass)) = 1
-  rw [hi]
-  exact ext_one_value
+  exact (congrArg extReader.hom hi).trans ext_one_value
 
 private theorem unbounded_class_value : unboundedReader.hom unboundedClass = (1 : ZMod 2) := by
   have hi := ConcreteCategory.congr_hom
     (BoundedUnboundedExtOne.unboundedIso X replacements RF α R).inv_hom_id positiveClass
+  change (BoundedUnboundedExtOne.unboundedIso X replacements RF α R).hom.hom
+    ((BoundedUnboundedExtOne.unboundedIso X replacements RF α R).inv.hom positiveClass) =
+      positiveClass at hi
   change extReader.hom
     ((BoundedUnboundedExtOne.unboundedIso X replacements RF α R).hom.hom
       ((BoundedUnboundedExtOne.unboundedIso X replacements RF α R).inv.hom positiveClass)) = 1
-  rw [hi]
-  exact ext_one_value
+  exact (congrArg extReader.hom hi).trans ext_one_value
 
 private theorem comparison_class :
     (H.map (comparison.hom.app (DerivedCategory.Plus.Q.obj P))).hom boundedClass =
