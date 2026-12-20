@@ -108,7 +108,8 @@ r\rfloor+1)^n-1$ if $r$ is irrational and $0$ if $r$ is rational, so the count d
 $\liminf$ $0$ and $\limsup$ $1$.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §2.4,
-worked example, p. 17, <https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=17>. The positive rational/irrational dichotomy, exact formula and extremal limits refine Clark's integer-count and irrational-growth comparison. -/
+worked example, p. 17 (not read; unverified). The positive rational/irrational dichotomy,
+exact formula and extremal limits refine Clark's integer-count and irrational-growth comparison. -/
 public theorem punctured_cube_dilation_enumerator (n : ℕ) (hn : 0 < n) :
     volume (rationalPuncturedCube n)=1 ∧
     (∀ r : ℝ, 0 < r → puncturedCount n r = if Irrational r then (⌊r⌋₊+1)^n-1 else 0) ∧
