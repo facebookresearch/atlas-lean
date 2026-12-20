@@ -16,9 +16,9 @@ import Mathlib.Tactic
 # Distinct one-reversal observations of a word
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan counts observations through
-aligned Hamming errors. These are arbitrary-alphabet words with repeated symbols, not permutation
-pattern classes, and the operation reverses a whole interval.
+§5.1.1, Definition 5.2, p. 133, as background on Hamming distance and decoding. The count of
+one-reversal observations is derived here. These are arbitrary-alphabet words with repeated
+symbols, not permutation pattern classes, and the operation reverses a whole interval.
 -/
 
 @[expose] public section
@@ -31,8 +31,8 @@ unchanged; inside, position $i$ receives the symbol at $a+b-i$. Extending a fini
 to natural indices is harmless because all allowed endpoints lie within the finite word.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source measures aligned Hamming
-errors. Here one reversal can move several aligned symbols in a single operation. -/
+§5.1.1, Definition 5.2, p. 133, as background on Hamming distance. Here one reversal can move
+several aligned symbols in a single operation. -/
 def rev (x : ℕ → A) (a b i : ℕ) := if a ≤ i ∧ i ≤ b then x (a+b-i) else x i
 
 omit [DecidableEq A] in
@@ -80,8 +80,8 @@ these canonical pairs. In particular, repetitions reduce the number of distinct 
 without reducing the number of possible reversal scripts. The empty word has one outcome.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan uses ball size to quantify
-possible received words. This counts an interval-reversal channel, not a Hamming ball or a
+§5.1.1, Definition 5.2, p. 133, as background on Hamming distance and decoding. The count is
+derived here; it counts the outputs of an interval-reversal channel, not a Hamming ball or a
 sorting distance on permutations. -/
 theorem volume (x : ℕ → A) (n : ℕ) :
     let P := ((range n) ×ˢ (range n)).filter (fun p ↦ p.1 ≤ p.2)

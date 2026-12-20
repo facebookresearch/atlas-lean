@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Distinct one-reversal observations of a word
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan counts observations through aligned Hamming errors. These are arbitrary-alphabet words with repeated symbols, not permutation pattern classes, and the operation reverses a whole interval. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133, as background on Hamming distance and decoding. The count of one-reversal observations is derived here. These are arbitrary-alphabet words with repeated symbols, not permutation pattern classes, and the operation reverses a whole interval. -/
 
 open MathlibExt.InformationTheory.SingleReversalObservationCount Finset
 namespace SingleReversalObservationCountTest
