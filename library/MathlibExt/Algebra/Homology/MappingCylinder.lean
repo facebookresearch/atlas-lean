@@ -440,17 +440,21 @@ noncomputable def functor (H : ∀ j, ∃ i, c.Rel i j) :
     Arrow (HomologicalComplex C c) ⥤ HomologicalComplex C c :=
   arrowFunctor C c ⋙ HomologicalComplex.homotopyCofiberFunctor H
 
+/-- Cylinder object evaluation is the cofiber evaluation of its cylinder arrow. -/
 @[simp]
 theorem functor_obj (H : ∀ j, ∃ i, c.Rel i j)
     (f : Arrow (HomologicalComplex C c)) :
-    (functor H).obj f = mappingCylinder f.hom :=
-  rfl
+    (functor H).obj f = mappingCylinder f.hom := by
+  change (HomologicalComplex.homotopyCofiberFunctor H).obj ((arrowFunctor C c).obj f) = _
+  exact HomologicalComplex.homotopyCofiberFunctor_obj H ((arrowFunctor C c).obj f)
 
+/-- Cylinder square evaluation applies the cofiber map rule to the cylinder-arrow square. -/
 @[simp]
 theorem functor_map (H : ∀ j, ∃ i, c.Rel i j)
     {f f' : Arrow (HomologicalComplex C c)} (a : f ⟶ f') :
-    (functor H).map a = map f.hom f'.hom H a :=
-  rfl
+    (functor H).map a = map f.hom f'.hom H a := by
+  change (HomologicalComplex.homotopyCofiberFunctor H).map ((arrowFunctor C c).map a) = _
+  exact HomologicalComplex.homotopyCofiberFunctor_map H ((arrowFunctor C c).map a)
 
 /-- Let C be preadditive with binary biproducts in object/morphism universes u,v, and c a complex
 shape on I in w. Assume c.Rel is decidable. Assume every j∈I admits i with c.Rel(i,j). The
