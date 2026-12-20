@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/angular-synchronization/is-phase-vector.md"}], "id": "af_c42cd024d2834d11731c58e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AngularSynchronizationShared.IsPhaseVector"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/affine-flat-local-decoder/flat-decode.md"}], "id": "af_183320cba0c6a428ca2500aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.flatDecode"}}]}

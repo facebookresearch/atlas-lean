@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/components-condensation-acyclic.md"}], "id": "af_42b375e75b15f945f2d6e7b1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_condensationAcyclic"}}]}

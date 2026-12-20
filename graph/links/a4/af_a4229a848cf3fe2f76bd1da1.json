@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/irrationality-exponent/irrationality-exponent.md"}], "id": "af_a4229a848cf3fe2f76bd1da1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.irrationalityExponent"}}]}

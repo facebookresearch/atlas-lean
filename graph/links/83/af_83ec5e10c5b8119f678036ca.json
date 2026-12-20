@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/envy-graph/exists-refl-trans-gen-is-rotation-step.md"}], "id": "af_83ec5e10c5b8119f678036ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyGraph.exists_reflTransGen_isRotationStep"}}]}

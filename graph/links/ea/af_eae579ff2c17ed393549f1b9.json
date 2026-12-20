@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/read-depth-mixtures/interval-prob-eq.md"}], "id": "af_eae579ff2c17ed393549f1b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ReadDepthMixture.Profile.intervalProb_eq"}}]}

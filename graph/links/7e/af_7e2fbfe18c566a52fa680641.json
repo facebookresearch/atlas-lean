@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/integral-energy-physical-error-le-mesh.md"}], "id": "af_7e2fbfe18c566a52fa680641", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.integral_energy_physicalError_le_mesh"}}]}

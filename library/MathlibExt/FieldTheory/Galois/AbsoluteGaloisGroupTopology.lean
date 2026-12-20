@@ -43,10 +43,4 @@ noncomputable instance instMulSemiringAction :
     MulSemiringAction (Field.absoluteGaloisGroup K) (AlgebraicClosure K) :=
   inferInstanceAs (MulSemiringAction Gal(AlgebraicClosure K/K) (AlgebraicClosure K))
 
--- The stabilizer of each element of the algebraic closure is open in the Krull topology.
-theorem isOpen_stabilizer (x : AlgebraicClosure K) :
-    IsOpen (MulAction.stabilizer (Field.absoluteGaloisGroup K) x :
-      Set (Field.absoluteGaloisGroup K)) :=
-  stabilizer_isOpen_of_isIntegral x
-
 end Field.absoluteGaloisGroup

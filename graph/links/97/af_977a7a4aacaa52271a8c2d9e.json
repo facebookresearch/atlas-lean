@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/mutilate-set.md"}], "id": "af_977a7a4aacaa52271a8c2d9e", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.mutilateSet"}}]}

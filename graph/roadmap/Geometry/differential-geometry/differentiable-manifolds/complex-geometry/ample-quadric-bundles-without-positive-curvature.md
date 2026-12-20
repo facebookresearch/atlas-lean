@@ -6,7 +6,7 @@ In a dual frame with positive Hermitian matrix $H$, the strict condition is posi
 
 ## Depends on
 
-- [Complex atlas](../../../../AlgebraicGeometry/not-yet-classified/hyperkahler-complex-structures/complex-atlas.md)
+- [Complex atlas](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/hyperkahler-complex-structures/complex-atlas.md)
 - Principal-open bundle cocycles, projectivization with dual transition matrices, and curvature invariant under change of frame.
 
 ## Proof depends on

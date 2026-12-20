@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/fir-overflow-eq-false-of-range-bounds.md"}], "id": "af_4a8eef654ddb936ac429ac75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIR.firOverflow_eq_false_of_range_bounds"}}]}

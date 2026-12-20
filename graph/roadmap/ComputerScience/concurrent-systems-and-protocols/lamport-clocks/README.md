@@ -50,8 +50,8 @@ In this model happened-before is an irreflexive partial order by construction (a
 
 - [Vector clocks](../vector-clocks/README.md): the same execution model; vector timestamps characterise happened-before exactly, which Lamport timestamps cannot, since the converse of the clock condition fails.
 - [Linear extensions of posets](../../../Combinatorics/partially-ordered-sets/linear-extensions-of-posets/README.md): Lamport's total order is a linear extension of happened-before, and every linear extension arises from some clock system.
-- [Paxos consensus](../paxos-consensus/README.md): Lamport's state-machine approach needs a total order of commands; Paxos, run once per command (*Paxos Made Simple*, Section 3), provides one despite crash failures.
-- [Bakery algorithm](../bakery-algorithm/README.md): the shared-memory counterpart, which breaks ties between equal tickets by process name, as the total order here breaks ties between equal clock values.
+- [Paxos consensus](../consensus-agreement-and-leader-election/paxos-consensus/README.md): Lamport's state-machine approach needs a total order of commands; Paxos, run once per command (*Paxos Made Simple*, Section 3), provides one despite crash failures.
+- [Bakery algorithm](../mutual-exclusion-and-deadlock/bakery-algorithm/README.md): the shared-memory counterpart, which breaks ties between equal tickets by process name, as the total order here breaks ties between equal clock values.
 
 ## Sources
 

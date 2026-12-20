@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/uncoupling-witness.md"}], "id": "af_370d87fb5f7d275cc4b32b1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxCouplingWanted.UncouplingWitness"}}]}
