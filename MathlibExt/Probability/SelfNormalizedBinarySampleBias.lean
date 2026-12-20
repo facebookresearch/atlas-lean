@@ -29,8 +29,7 @@ open Finset
 
 /-- **A reweighted binary mean.** Give a success weight $a$ and a failure weight $b$.
 The reported fraction of total weight on successes is the weighted success mass divided
-by the sum of the success and failure masses. Positive weights keep the denominator nonzero
-on the entire unit interval.
+by the sum of the success and failure masses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
@@ -41,10 +40,10 @@ noncomputable def ratio (a b x : ℝ) := a*x/(b+(a-b)*x)
 /-- **Exact signed bias and its equality case.** Let a random empirical proportion
 on a finite probability space take values in $[0,1]$ with mean $p$. For positive weights
 $a,b$, the true reweighted mean minus the expected self-normalized estimate is a constant
-times a weighted squared error. The multiplier has the sign of $a-b$. The estimate is
-unbiased exactly when the weights agree or the proportion is constant on positive-mass
-samples. The absolute bias is controlled by the variance divided by the smaller weight,
-with the displayed normalization. No iid hypothesis is needed after specifying this law.
+times a weighted squared error. The estimate is unbiased exactly when the weights agree or
+the proportion is constant on positive-mass samples. The absolute bias is controlled by the
+variance divided by the smaller weight, with the displayed normalization. No iid hypothesis
+is needed after specifying this law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
