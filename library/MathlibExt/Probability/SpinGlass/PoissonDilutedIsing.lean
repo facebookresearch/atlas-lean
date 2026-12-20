@@ -64,7 +64,11 @@ by convention if the log partition function is not integrable.
 At field `x` the mass of spin `s = ±1` is `Q(x,s) = exp (x s) / (2 cosh x)`. The edge weight
 averages `exp (θ(s))` under the product of these masses at the `p` trial fields. The message
 at `j` fixes the spin there and averages over the other coordinates only, without a factor
-for `j` and without taking a logarithm. -/
+for `j` and without taking a logarithm.
+
+Source: ATLAS roadmap, *Poisson-diluted Ising energy and conditional cavity weights*
+(`graph/roadmap/StatisticalMechanics/spin-glasses/poisson-diluted-ising-law.md`,
+opening paragraph, line 3). -/
 noncomputable def model {N p : ℕ+} (α : ℝ) (hα : 0 < α) (ν : Measure (Interaction p))
     [IsProbabilityMeasure ν] (h : Fin N → ℝ) : Observables N p :=
   let rate : ℝ≥0 := ⟨α * (N : ℕ), mul_nonneg hα.le (Nat.cast_nonneg _)⟩
