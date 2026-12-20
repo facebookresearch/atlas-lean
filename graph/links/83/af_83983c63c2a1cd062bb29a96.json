@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/is-degenerate-bot.md"}], "id": "af_83983c63c2a1cd062bb29a96", "object": [{"location": {"declaration": "SimpleGraph.isDegenerate_bot"}}]}

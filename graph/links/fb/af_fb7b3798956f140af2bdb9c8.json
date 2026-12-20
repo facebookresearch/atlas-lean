@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/structure-map/smash-pow-adjoint-structure-map.md"}], "id": "af_fb7b3798956f140af2bdb9c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.smashPowAdjointStructureMap"}}]}

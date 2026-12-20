@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-simulation-algorithms/nonneg-of-rel-le.md"}], "id": "af_062f42fe3b1af71d510a9ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRNGridChoice.nonneg_of_rel_le"}}]}

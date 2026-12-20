@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/anonymous-reserve-revenue-iid-top.md"}], "id": "af_0771f229f6023e8a282bfa70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_iid_top"}}]}

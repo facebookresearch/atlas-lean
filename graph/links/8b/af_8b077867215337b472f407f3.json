@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/is-facet-link-iff.md"}], "id": "af_8b077867215337b472f407f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.isFacet_link_iff"}}]}

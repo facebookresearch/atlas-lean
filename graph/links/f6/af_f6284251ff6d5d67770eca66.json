@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/map/is-hopf-order-map.md"}], "id": "af_f6284251ff6d5d67770eca66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfOrder.isHopfOrder_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/inverse-homomorphic-images-of-regular-languages/word-morphism-preimage-eq-flatten.md"}], "id": "af_532a2ddb29079af5e6b0083e", "object": [{"location": {"declaration": "Cslib.Language.wordMorphismPreimage_eq_flatten"}}]}

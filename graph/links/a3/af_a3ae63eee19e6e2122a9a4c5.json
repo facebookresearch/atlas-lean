@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/s-mtr-to-exists-saturate-m-tr.md"}], "id": "af_a3ae63eee19e6e2122a9a4c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.sMTr_to_exists_saturate_mTr"}}]}

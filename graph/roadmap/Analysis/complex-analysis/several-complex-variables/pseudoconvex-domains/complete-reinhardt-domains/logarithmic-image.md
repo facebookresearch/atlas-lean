@@ -9,7 +9,7 @@ The domain is **logarithmically convex** if this image is convex in the ordinary
 ## Depends on
 
 - [Complete Reinhardt domain](complete-reinhardt-domain.md)
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): only positive arguments occur here.
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): only positive arguments occur here.
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md): the ambient vector space for the image is real.
 
 ## Sources

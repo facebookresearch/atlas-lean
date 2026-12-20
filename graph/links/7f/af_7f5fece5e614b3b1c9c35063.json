@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/finite-coproduct-successor/first-hom.md"}], "id": "af_7f5fece5e614b3b1c9c35063", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.FiniteCoproductSuccessor.first_hom"}}]}

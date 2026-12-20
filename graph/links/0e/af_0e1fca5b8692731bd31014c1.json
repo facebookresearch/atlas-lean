@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-lucas-numbers/bernoulli-fibonacci-and-euler-lucas-double-sums/sum-gen-lucas-coeff-neg-fib-beta.md"}], "id": "af_0e1fca5b8692731bd31014c1", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteSumsFibLucasWanted.sum_genLucasCoeff_neg_fibBeta"}}]}

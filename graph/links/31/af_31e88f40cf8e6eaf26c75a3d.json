@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/bayes-optimal-predictor/kernel-true-prob.md"}], "id": "af_31e88f40cf8e6eaf26c75a3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.kernelTrueProb"}}]}

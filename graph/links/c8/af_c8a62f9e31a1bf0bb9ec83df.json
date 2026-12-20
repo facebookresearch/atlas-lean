@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coproducts/to-sset-map-sigma-cofan-is-colimit.md"}], "id": "af_c8a62f9e31a1bf0bb9ec83df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.toSSetMapSigmaCofanIsColimit"}}]}

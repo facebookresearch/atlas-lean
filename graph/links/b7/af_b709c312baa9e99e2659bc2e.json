@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/complete-quadrilaterals/miquel-four-lines.md"}], "id": "af_b709c312baa9e99e2659bc2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.MiquelFourLines"}}]}

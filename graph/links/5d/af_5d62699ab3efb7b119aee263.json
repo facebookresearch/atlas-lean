@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/value-self.md"}], "id": "af_5d62699ab3efb7b119aee263", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Eval.value_self"}}]}

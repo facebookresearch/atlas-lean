@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/thinning-with-position-dependent-retention.md"}], "id": "af_19af783c3365609442d8e675", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.poissonPointProcess_thinning"}}]}
