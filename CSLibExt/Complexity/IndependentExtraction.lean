@@ -168,8 +168,8 @@ forced-inclusion procedure and query format are specified here. -/
 Assume the input adjacency bits are symmetric and have a zero diagonal, and the subroutine
 correctly decides threshold independent set on encoded simple graphs. The returned original
 vertices are distinct and have no mutual edge. Every independent subset of vertices has
-cardinality at most the output length, even if other maximum solutions tie. The routine makes
-at most $2n$ adaptive Boolean queries and each actual query uses at most $n^2+2n+2$ bits.
+cardinality at most the output length, even if other maximum solutions tie. The returned
+transcript has at most $2n$ entries, each of at most $n^2+2n+2$ bits.
 This is an oracle construction, not an unconditional polynomial-time independent-set solver.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §1.1.2, Example 1.1, p. 13,
