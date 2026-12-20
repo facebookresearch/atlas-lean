@@ -1,6 +1,6 @@
 # Limits and colimits of topological spaces
 
-For a diagram $F$ of topological spaces indexed by a category $J$, the limit cone has as apex the set of families $(u_j)$, with $u_j$ in $F(j)$, such that $F(f)(u_i)=u_j$ for every morphism $f:i\to j$, with the topology induced from the product topology, and the projections to the $F(j)$.
+For a diagram $F$ of topological spaces indexed by a category $J$, with spaces taken in a universe large enough to hold the objects of $J$, the limit cone has as apex the set of families $(u_j)$, with $u_j$ in $F(j)$, such that $F(f)(u_i)=u_j$ for every morphism $f:i\to j$, with the topology induced from the product topology, and the projections to the $F(j)$.
 
 ## Idea
 

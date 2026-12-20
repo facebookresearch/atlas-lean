@@ -1,6 +1,6 @@
 # Locales as the opposite of frames
 
-The category of locales is the opposite of the category of frames: a locale is a frame, and morphisms of locales are frame homomorphisms in the reverse direction.
+The category of locales is the opposite of the category of frames, where a frame is a complete lattice in which finite meets distribute over arbitrary joins and a frame homomorphism preserves finite meets and arbitrary joins: a locale is a frame, and morphisms of locales are frame homomorphisms in the reverse direction.
 
 ## Sources
 
