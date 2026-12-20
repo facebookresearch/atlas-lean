@@ -11,12 +11,12 @@ where $u_i'$ is the weak derivative. In $L^1(I)$ the sequence tends to the funct
 ## Depends on
 
 - [Sobolev class `W^{k,p}(U)`](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the ramps are bounded by one on a finite interval and converge pointwise to the indicated step, identifying the only possible $L^1$ limit.
+- [Dominated convergence theorem along a countably generated filter](../../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the ramps are bounded by one on a finite interval and converge pointwise to the indicated step, identifying the only possible $L^1$ limit.
 
 ## Expansion
 

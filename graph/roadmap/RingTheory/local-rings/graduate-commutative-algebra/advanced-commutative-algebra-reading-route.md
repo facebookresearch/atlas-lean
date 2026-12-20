@@ -24,13 +24,13 @@ Chapter 47 (Dualizing Complexes) and Chapter 51 (Local Cohomology) for the elect
    generated submodules is stable exactly when that module is finitely generated
    ([`Ideal.Filtration.submodule_fg_iff_stable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Filtration.lean#L335 "Ideal.Filtration.submodule_fg_iff_stable"),
    the engine of the proof of Stacks Lemma 10.51.2).
-2. [Artin–Rees lemma](../artin-rees-lemma.md) and
-   [Krull's intersection theorem](../krull-intersection-theorem.md).
+2. [Artin–Rees lemma](../adic-and-derived-completion/artin-rees-lemma.md) and
+   [Krull's intersection theorem](../adic-and-derived-completion/krull-intersection-theorem.md).
 3. [Nakayama's lemma](../nakayama-lemma.md), used throughout.
-4. [Adic completion](../adic-completion/README.md): complete modules,
+4. [Adic completion](../adic-and-derived-completion/adic-completion/README.md): complete modules,
    flatness and Noetherianity of the completion.
-5. [Cohen rings](../adic-completion/cohen-ring.md) and the
-   [Cohen structure theorem](../adic-completion/cohen-structure-theorem.md).
+5. [Cohen rings](../adic-and-derived-completion/adic-completion/cohen-ring.md) and the
+   [Cohen structure theorem](../adic-and-derived-completion/adic-completion/cohen-structure-theorem.md).
 
 Exercises: show that the $I$-adic and $J$-adic topologies agree when $\sqrt I = \sqrt J$ in a
 Noetherian ring; compute the completion of $k[x]$ at $(x)$ and of $\mathbb Z$ at $(p)$; show that
@@ -40,7 +40,7 @@ Krull's intersection theorem fails for the ring of germs of smooth functions at 
 
 1. [Length of a module](filtrations-and-hilbert-functions/module-length.md).
 2. [Hilbert polynomials of graded modules](filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
-   and the [multigraded Hilbert–Serre theorem](../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md).
+   and the [multigraded Hilbert–Serre theorem](../../syzygies-and-resolutions/hilbert-serre.md).
    A rational series $p(t)/(1-t)^d$ over a field of characteristic $0$ has coefficients given
    eventually by a unique polynomial ([`Polynomial.existsUnique_hilbertPoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/HilbertPoly.lean#L203 "Polynomial.existsUnique_hilbertPoly")).
 3. [Hilbert–Samuel function](filtrations-and-hilbert-functions/hilbert-samuel-function.md)
@@ -111,10 +111,10 @@ one-dimensional; check that $k[x,y]/(x^2, y^2)$ is Gorenstein and $k[x,y]/(x^2, 
 ## 6. Homological methods: Tor, Ext, Koszul complexes and dimension
 
 1. [Derived functors, Tor and Ext](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/README.md),
-   including [extensions classified by $\mathrm{Ext}^1$](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md).
-2. [Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/README.md),
-   [their exactness for regular sequences](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/README.md)
-   and [the resulting resolutions](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
+   including [extensions classified by $\mathrm{Ext}^1$](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/classification-of-short-exact-extensions-by-ext/README.md).
+2. [Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/koszul-complexes-of-finite-families/README.md),
+   [their exactness for regular sequences](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/positive-degree-exactness-of-weakly-regular-kosz/README.md)
+   and [the resulting resolutions](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/projective-resolutions-from-weakly-regular-koszu/README.md).
 3. [Projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md),
    [of a quotient by a regular sequence](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension-regular-quotient.md),
    and [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md).
@@ -146,33 +146,33 @@ is Cohen–Macaulay exactly when $H^i_{\mathfrak m}(R)$ is nonzero only for $i =
 
 ## 8. Differentials, smooth and étale algebras
 
-1. [Kähler differentials](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md),
+1. [Kähler differentials](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md),
    with their universal property $\operatorname{Hom}_S(\Omega_{S/R}, M) \cong \operatorname{Der}_R(S, M)$
    ([`KaehlerDifferential.linearMapEquivDerivation`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Basic.lean#L355 "KaehlerDifferential.linearMapEquivDerivation"), Stacks Lemma 10.131.3),
    the first fundamental sequence $B \otimes_A \Omega_{A/R} \to \Omega_{B/R} \to \Omega_{B/A} \to 0$
    ([`KaehlerDifferential.exact_mapBaseChange_map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Basic.lean#L781 "KaehlerDifferential.exact_mapBaseChange_map"), Stacks Lemma 10.131.7)
    and the conormal sequence $I/I^2 \to B \otimes_A \Omega_{A/R} \to \Omega_{B/R} \to 0$ for $B = A/I$
    ([`KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Basic.lean#L864 "KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange"), Stacks Lemma 10.131.9),
-   and the [results on particular algebras](../../algebras-and-differentials/k-hler-differentials/README.md).
+   and the [results on particular algebras](../../algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/README.md).
    Exercise: for $S = k[x, y]/(y^2 - x^3)$, show $\Omega_{S/k}$ is generated by $dx, dy$ with the
    single relation $2y\, dy = 3x^2\, dx$.
 2. Formally smooth algebras
    ([`Algebra.FormallySmooth`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Smooth/Basic.lean#L68 "Algebra.FormallySmooth")),
    characterized by lifting along square-zero thickenings
    ([`Algebra.FormallySmooth.iff_comp_surjective`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Smooth/Basic.lean#L368 "Algebra.FormallySmooth.iff_comp_surjective"), Stacks Definition 10.138.1),
-   and [smooth algebras](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/smooth-algebra.md).
+   and [smooth algebras](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/smooth-algebra.md).
 3. Formally unramified algebras, with $\Omega_{A/R} = 0$
    ([`Algebra.FormallyUnramified`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Unramified/Basic.lean#L55 "Algebra.FormallyUnramified"), Stacks Definition 10.148.1 and Lemma 10.148.3, [Tag 00UO](https://stacks.math.columbia.edu/tag/00UO)),
    formally étale algebras, both formally unramified and formally smooth
    ([`Algebra.FormallyEtale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L44 "Algebra.FormallyEtale"), Stacks Definition 10.150.1 and the remark after it),
    and étale algebras, formally étale of finite presentation
    ([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale"), Stacks Definition 10.143.1, equivalent by Lemma 10.150.3, [Tag 00UR](https://stacks.math.columbia.edu/tag/00UR));
-   [finite étale algebras and the trace form](../../algebras-and-differentials/tale-algebras-and-the-trace-form/README.md),
+   [finite étale algebras and the trace form](../../algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/README.md),
    and [localizations of smooth and étale algebras](../../algebras-and-differentials/localizations-of-smooth-and-tale-algebras/README.md).
-4. The [Jacobian criterion over a field](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
-   and the [local structure of smooth and étale algebras](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/local-structure-of-smooth-and-etale-algebras.md).
-5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/smooth-morphisms/README.md)
-   and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md).
+4. The [Jacobian criterion over a field](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
+   and the [local structure of smooth and étale algebras](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/local-structure-of-smooth-and-etale-algebras.md).
+5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/README.md)
+   and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md).
 
 Exercises: compute $\Omega_{B/A}$ for $B = A[x]/(f)$ and show that $B$ is étale over $A$ when $f$
 is monic with $f'$ a unit in $B$; show that a finite field extension is étale exactly when it is

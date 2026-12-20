@@ -1,0 +1,7 @@
+# Scaling values of a finite-support family
+
+Suppose each fibre of a family has a zero and a scalar multiplication operation satisfying $b\mathbin{\cdot}0=0$ for every scalar $b$. No monoid laws for the scalars are required. For a scalar $b$, a dependently typed finitely supported function $v$ and an index $i$, the value of $b$ acting on $v$ at $i$ is $b$ acting on $v(i)$.
+
+## Sources
+
+- Mathlib, [`DFinsupp.smul_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/DFinsupp/Module.lean#L39 "DFinsupp.smul_apply").

@@ -17,8 +17,8 @@ $$\partial_i\partial_j\phi(0)=B_{ij}-v_j B_{ik}-v_i B_{jk}+v_iv_j B_{kk}+v_iv_j+
 
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Second derivatives of an implicit function](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/second-derivatives-of-an-implicit-function.md)
 
 ## Proof outline

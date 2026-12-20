@@ -21,13 +21,13 @@ For a uniform continuous block of finite positive volume, replace the single and
 ## Depends on
 
 - [Spatial support of an observation](observation-support.md)
-- [Covariance matrix of a random vector](../../../Probability/moments/covariance-matrices/cov-matrix.md)
-- [Ordinary-kriging error variance](../../../Probability/not-yet-classified/part-09/kriging-variance/kriging-error-variance.md)
+- [Covariance matrix of a random vector](../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
+- [Ordinary-kriging error variance](../kriging-variance/kriging-error-variance.md)
 
 ## Proof depends on
 
 - [Variance of a linear combination as a quadratic form](../../../Biology/statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/variance-fun-sum-mul-eq.md)
-- [Optimality of the ordinary-kriging weights](../../../Probability/not-yet-classified/part-09/kriging-variance/kriging-error-variance-le.md)
+- [Optimality of the ordinary-kriging weights](../kriging-variance/kriging-error-variance-le.md)
 
 ## Sources
 
