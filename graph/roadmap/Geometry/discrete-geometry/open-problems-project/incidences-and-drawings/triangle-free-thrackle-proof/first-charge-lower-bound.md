@@ -15,10 +15,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md): the argument counts bad edges along the short cycles.
-
-## Expansion
-
-Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proceedings attribute to reference [4].
+- [Two $6$-cycles of a thrackleable graph share no vertex](../two-six-cycles-share-no-vertex.md): with the previous page it rules out an $8$-face with seven bad edges, whose seven bad edges would put two $6$-faces at a common vertex.
 
 ## Sources
 
