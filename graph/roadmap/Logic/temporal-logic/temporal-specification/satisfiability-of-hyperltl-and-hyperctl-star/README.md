@@ -10,6 +10,7 @@ The satisfiability, realizability and alternation-level problems of HyperLTL and
 - [HyperLTL satisfiability over ultimately periodic traces is Σ¹₁-complete](hyperltl-satisfiability-over-ultimately-periodic.md)
 - [Satisfiability of ∀∃ HyperLTL is undecidable](satisfiability-of-forall-exists-hyperltl.md)
 - [Realizability of ∀∃ HyperLTL is undecidable](hyperltl-realizability-undecidable.md)
+- [Recurring tiling instance](recurring-tiling-instance.md)
 - [Recurring tiling below the diagonal](recurring-tiling-below-diagonal.md)
 - [Transposition exchanges row and column recurrence in triangular tilings](transpose-recurring-triangle-tilings.md)
 - [Marked HyperLTL traces encode recurring triangular tilings](triangular-tilings-to-hyperltl.md)
