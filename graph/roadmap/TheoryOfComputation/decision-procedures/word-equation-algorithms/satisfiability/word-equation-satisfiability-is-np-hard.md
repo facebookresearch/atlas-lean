@@ -6,7 +6,7 @@ The following decision problem on bitstrings is NP-hard, that is, every decision
 
 Saarela's unary problem $\mathrm{EqSat}(?,1)$ is the sourced main result here. The fixed-binary single-equation restriction is a derived consequence explained in Expansion, not a second source-stated main result.
 
-For general word equations, the cited sources give NP-hardness as the best lower bound and leave membership in NP open; their best upper bound is [nondeterministic linear space](word-equation-satisfiability-in-nondeterministic-linear-space.md), in particular [PSPACE](word-equation-satisfiability-in-pspace.md).
+For general word equations, the cited sources give NP-hardness as the best lower bound and leave membership in NP open; their best upper bound is [nondeterministic linear space](word-equation-satisfiability-in-nondeterministic-linear-space.md), in particular [PSPACE](word-equation-pspace-upper-bound.md).
 
 
 ## Depends on
