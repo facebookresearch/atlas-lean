@@ -8,14 +8,45 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Nat.Factorial.Basic
 import MathlibExt.Combinatorics.Enumerative.HypergeometricTerm
 
 /-! # Tests for hypergeometric terms and similarity -/
 
 open Polynomial MetaMathlibExt
 
+example : IsHypergeometricTerm (fun k : Set.Ici (0 : ℤ) ↦ (k.val.toNat.factorial : ℚ)) := by
+  refine ⟨X + 1, 1, one_ne_zero, ⟨0, Set.self_mem_Ici⟩, ?_⟩
+  intro k _
+  have hk : 0 ≤ k.val := k.property
+  have hs : (k.val + 1).toNat = k.val.toNat + 1 := by omega
+  have hc : (k.val.toNat : ℚ) = (k.val : ℚ) := by
+    rw [← Int.cast_natCast, Int.toNat_of_nonneg hk]
+  simp [hs, Nat.factorial_succ, hc]
+
+example : IsHypergeometricTerm (fun k : Set.Ici (0 : ℤ) ↦ (2 : ℚ) ^ k.val.toNat) := by
+  refine ⟨C 2, 1, one_ne_zero, ⟨0, Set.self_mem_Ici⟩, ?_⟩
+  intro k _
+  have hk : 0 ≤ k.val := k.property
+  have hs : (k.val + 1).toNat = k.val.toNat + 1 := by omega
+  simp [hs, pow_succ']
+
 example (k₀ : ℤ) : IsHypergeometricTerm (0 : Set.Ici k₀ → ℚ) :=
   IsHypergeometricTerm.zero
+
+-- A nonzero term can have a zero tail, where the consecutive quotient is undefined.
+example : IsHypergeometricTerm (fun k : Set.Ici (0 : ℤ) ↦ if k.val = 0 then (1 : ℚ) else 0) := by
+  refine ⟨0, 1, one_ne_zero, ⟨0, Set.self_mem_Ici⟩, ?_⟩
+  intro k _
+  have hk : 0 ≤ k.val := k.property
+  have hs : k.val + 1 ≠ 0 := by omega
+  simp [hs]
+
+example {K : Type*} [Field K] [CharZero K] {k₀ : ℤ} {t : Set.Ici k₀ → K}
+    (ht : IsHypergeometricTerm t) (hne : t ≠ 0) : IsHypergeometricTerm.Similar t t := by
+  refine ⟨ht, ht, hne, hne, 1, one_ne_zero, k₀, ?_⟩
+  intro k _ _ _ _
+  simp
 
 example (k₀ : ℤ) (t : Set.Ici k₀ → ℚ) :
     ¬ IsHypergeometricTerm.Similar t (0 : Set.Ici k₀ → ℚ) := by

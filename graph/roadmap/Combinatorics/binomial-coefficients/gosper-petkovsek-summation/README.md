@@ -2,7 +2,8 @@
 
 Algebraic decision procedures for univariate hypergeometric summation and closed-form solutions of linear recurrences: hypergeometric terms, polynomial dispersion, Gosper–Petkovšek normal form, Gosper's algorithm, Abramov's universal denominator, and Petkovšek's Hyper algorithm.
 
-- [Hypergeometric term and term similarity](hypergeometric-term.md)
+- [Hypergeometric term](univariate-hypergeometric-term.md)
+- [Similarity of hypergeometric terms](hypergeometric-term-similarity.md)
 - [Dispersion of two polynomials](polynomial-dispersion.md)
 - [Linear difference operator with polynomial coefficients](linear-difference-operator.md)
 - [Gosper–Petkovšek normal form of a rational function](gosper-petkovsek-normal-form.md)
