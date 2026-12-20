@@ -56,7 +56,7 @@ Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approa
 8 January 2007 web draft, <https://theory.cs.princeton.edu/complexity/book.pdf>, §1.2.1, pp. 15–17
 (not read; unverified), for the machine model with a read-only input tape, and Claim 1.11, p. 21
 (not read; unverified), for tapes infinite in both directions. Defined here: a raw read-only bit
-input with blank padding and no start symbol, the verdict as a Boolean exit label instead of an
+input with no start symbol, the verdict as a Boolean exit label instead of an
 output tape and halting state, and the default symbol as the only designated work symbol. -/
 structure Machine (k : ℕ) (A Q : Type) where
   start : Q
@@ -349,11 +349,12 @@ work tape is initially blank. After $t$ local steps a left summand is a live con
 a right summand is a Boolean verdict. A halted machine keeps its configuration at later times.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Claim 1.8, pp. 19–20,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text gives a fixed-alphabet simulation with time $4\log_2 |\Gamma|\,T(n)$ using binary
-symbols and its special tape markers. The raw-word initialization, absence of an input rewrite
-and observation of a live label or absorbing verdict at every clock are specified here. -/
+8 January 2007 web draft, <https://theory.cs.princeton.edu/complexity/book.pdf>, §1.2.1, p. 17
+(not read; unverified), for the start configuration and the step-by-step run, and Claim 1.8,
+pp. 19–20, which gives a fixed-alphabet simulation with time $4\log_2 |\Gamma|\,T(n)$ using binary
+symbols and its special tape markers. Specified here: the input head starts on the first input
+bit with no start symbol, the work tapes carry no start symbol, and the result is read as a live
+control label or a Boolean verdict after each number of steps. -/
 def Machine.status (M : Machine k A Q) (w : List Bool) (t : ℕ) : Q ⊕ Bool :=
   ((Machine.step M)^[t] (.inl M.start, Tape.mk₁ (w.map some), fun _ => Tape.mk₁ [])).1
 
