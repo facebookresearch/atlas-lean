@@ -111,9 +111,9 @@ end DeterminantalHlawka
 open DeterminantalHlawka in
 /-- **Hlawka's inequality for determinants of positive semidefinite matrices.**
 For complex Hermitian positive semidefinite $A,B,C$ of the same size,
-$\det(A+B)+\det(A+C)+\det(B+C)\le\det(A+B+C)+\det A+\det B+\det C$.
-The determinants are real, so the comparison uses their real parts. No invertibility or
-commutativity of the summands is required.
+$\operatorname{Re}\det(A+B)+\operatorname{Re}\det(A+C)+\operatorname{Re}\det(B+C)
+\le\operatorname{Re}\det(A+B+C)+\operatorname{Re}\det A+\operatorname{Re}\det B
++\operatorname{Re}\det C$. No invertibility or commutativity of the summands is assumed.
 
 Source: M. Lin, *A determinantal inequality for positive definite matrices*, Electron. J.
 Linear Algebra 27 (2014), 821–826, Theorem 1.1, states this inequality, rearranged, for positive
