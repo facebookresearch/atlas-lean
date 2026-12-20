@@ -12,7 +12,7 @@ Paths have no repeated vertices and length counts edges. Cycles are taken as sub
 
 - [Finite simple graph](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Degree of a vertex](../../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md)
 - [Internally disjoint walks](../../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/internally-disjoint.md)
 
 ## Proof depends on

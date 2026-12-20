@@ -13,7 +13,7 @@ The multiset of degrees at the vertices of degree at least three is either $\{4\
 
 ## Proof depends on
 
-- [Ordered adjacent pairs inside a vertex set](../../../../../GraphTheory/extremal-graph-theory/erd-s-stone-theorem/adj-pairs-in.md): the degree-sum identity on the whole vertex set.
+- [Twice the number of edges](../../../../../GraphTheory/graphs-subgraphs-homomorphisms/the-degree-sum-formula/twice-the-number-of-edges.md): the degree-sum identity on the whole vertex set.
 
 ## Sources
 
