@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import WantedExt.Geometry.ConnectingLinesLowerBoundErdosProblem211Wanted
+public import MathlibExt.Geometry.ConnectingLinesLowerBoundErdosProblem211
 
 @[expose] public section
 
