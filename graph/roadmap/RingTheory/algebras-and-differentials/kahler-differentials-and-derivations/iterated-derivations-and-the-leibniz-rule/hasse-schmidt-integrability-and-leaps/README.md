@@ -11,6 +11,9 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
 - [A leap in the modules of integrable derivations](leaps.md)
+- [Logarithmic integrals of higher derivations](logarithmic-integrals.md) — extends a prescribed sequence while preserving the ideal at every index.
+- [Right composition by a logarithmic sequence preserves the final obstruction](composition-preserves-top-obstruction.md) — the final coefficient changes only by an ideal-preserving operator.
+- [Extending a spaced sequence to just before the next multiple](extending-across-a-gap-between-multiples.md) — arbitrary derivations fill the next gap, and a zero tail preserves logarithmicity.
 
 ## Polynomial presentations and early lengths
 
