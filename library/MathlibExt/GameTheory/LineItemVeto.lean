@@ -67,8 +67,9 @@ of the four subsets, indexed by the resulting package. Otherwise action zero ena
 the other available action signs the proposal unchanged. Codes $0,1,2,3$ mean neither, military,
 jobs and both, in that order.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.1, Example 6.1.3 and Figure 6.2, pp. 115–117. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §6.1, Example 6.1.3 and Figure 6.2, pp. 115–117, for the
+packages available at each proposal. The numeric package and action labels are defined here. -/
 def enact (lineItem : Bool) (b : Fin 4) (k : Fin (menuExtra lineItem b + 1)) : Fin 4 :=
   if h : lineItem = true ∧ b = 3 then
     ⟨k.val, by simpa [menuExtra, h.1, h.2] using k.isLt⟩
@@ -79,8 +80,10 @@ executive then chooses from the menu for that proposal, observed in full. Each l
 utility vector $u$ of the enacted package. The Boolean rule flag selects ordinary (false) or
 line-item (true) veto; there is no chance move.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.1, Example 6.1.3 and Figure 6.2, pp. 115–117. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §6.1, Example 6.1.3 and Figure 6.2, pp. 115–117, give the
+ordinary and item-veto trees with numerical payoffs. The Boolean encoding and the tree
+parameterized by an arbitrary real utility function are defined here. -/
 def tree (u : Fin 4 → Bool → ℝ) (lineItem : Bool) : PerfectInfoGame Bool :=
   .node false fun b : Fin 4 => .node true fun k => .leaf (u (enact lineItem b k))
 

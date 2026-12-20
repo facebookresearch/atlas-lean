@@ -10,6 +10,8 @@ module
 
 import MathlibExt.GameTheory.ThreeStackBuildingNim
 
+/-! Source: The examples in this file are verified here. -/
+
 open MathlibExt.GameTheory.BuildingNim
 
 namespace MathlibExtTest.GameTheory.ThreeStackBuildingNim
