@@ -99,8 +99,9 @@ theorem pass_iff (w v : List Letter) : pass w = some v ↔ ∃ i j t,
 
 /-- **The order check is sufficient on three blocks but cannot be omitted on general input.**
 Starting from a word consisting of three ordered runs, repeated successful passes empty
-it exactly when the three lengths agree. The unordered input $aabcbc$ also empties under
-these passes. Thus the initial scan for block order adds a genuine language condition.
+it exactly when the three lengths agree. The input $aabcbc$ also empties under these passes,
+and it is not of the form $a^ib^jc^k$, so it is unordered and not in the language. Thus the
+initial scan for block order adds a genuine language condition.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §4.2.3, Stages 1 and 2, pp. 143–145,
@@ -110,7 +111,9 @@ projected pass relation. -/
 theorem guarded (i j k : Nat) :
     let R := fun w v => pass w = some v
     (Relation.ReflTransGen R (List.replicate i a ++ List.replicate j b ++ List.replicate k c) [] ↔
-      i=j ∧ j=k) ∧ Relation.ReflTransGen R [a,a,b,c,b,c] [] := by
+      i=j ∧ j=k) ∧ Relation.ReflTransGen R [a,a,b,c,b,c] [] ∧
+    ∀ x y z : Nat,
+      [a,a,b,c,b,c] ≠ List.replicate x a ++ List.replicate y b ++ List.replicate z c := by
   intro R
   have diff {u v} (p : R u v) (x : Letter) : u.count x = v.count x+1 := by
     obtain ⟨i,j,t,rfl,rfl⟩ := (pass_iff ..).mp p
@@ -129,6 +132,12 @@ theorem guarded (i j k : Nat) :
       | succ k ih =>
         apply Relation.ReflTransGen.head _ ih
         exact (pass_iff ..).2 ⟨k,k,List.replicate k c,by simp [List.replicate_succ],rfl⟩
-  · exact .head (show R [a,a,b,c,b,c] [a,b,c] from rfl) (.single rfl)
+  refine ⟨.head (show R [a,a,b,c,b,c] [a,b,c] from rfl) (.single rfl), ?_⟩
+  intro x y z h
+  have ha : 2 = x := by simpa [List.count_replicate] using congrArg (List.count a) h
+  have hb : 2 = y := by simpa [List.count_replicate] using congrArg (List.count b) h
+  have hc : 2 = z := by simpa [List.count_replicate] using congrArg (List.count c) h
+  subst ha hb hc
+  simp [List.replicate] at h
 
 end TripleMark
