@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import Mathlib.Analysis.Matrix.Spectrum
+public import MathlibExt.Physics.LatticeHamiltonianGap
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
@@ -105,20 +105,6 @@ def localInteractionStrength {d : ℕ} (h₁ : OnSiteMatrix d)
   max ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin d × Fin d) hRow‖
     (max ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin d × Fin d) hCol‖
       ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin d) h₁‖)
-
-/-- Real parts of characteristic roots sorted increasingly, retaining their multiplicities.
-For the Hermitian Hamiltonians below these are precisely the real eigenvalues. -/
-def energyLevels {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : List ℝ :=
-  (H.charpoly.roots.map Complex.re).sort (· ≤ ·)
-
-/-- The lowest eigenvalue; the default is unused for the permitted nonempty systems. -/
-def groundEnergy {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : ℝ :=
-  (energyLevels H).getD 0 0
-
-/-- Difference of the two lowest eigenvalues, counted with multiplicity.
-The defaults are unused when `d ≥ 2` and the size is permitted. -/
-def spectralGap {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : ℝ :=
-  (energyLevels H).getD 1 0 - groundEnergy H
 
 /-- Frustration-freeness of a finite system: every summand is positive semidefinite and
 its ground-state energy vanishes. -/
