@@ -40,8 +40,7 @@ noncomputable def ledger (w : B → K → ℝ) (S : B → Finset K) :=
 /-- **Primary exchange does not consume overflow.** Fix a heaviest key in each finite
 nonempty bucket and nonnegative query weights. From any feasible retained subsets construct
 others containing the designated primaries, with no larger overflow count and at least the
-old hit mass. An empty bucket allocation may acquire its primary for free. For a nonempty
-allocation lacking the primary, exchanging one retained item suffices.
+old hit mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67. The source handles collisions by avoiding them. The
@@ -52,6 +51,8 @@ theorem canonical (w : B → K → ℝ) (A S : B → Finset K) (p : B → K)
     ∃ T : B → Finset K, (∀ b, T b ⊆ A b ∧ p b ∈ T b) ∧
       (ledger w T).1 ≤ (ledger w S).1 ∧ (ledger w S).2 ≤ (ledger w T).2 := by
   classical
+  -- An empty bucket allocation may acquire its primary for free. For a nonempty allocation
+  -- lacking the primary, exchanging one retained item suffices.
   have localChoice b : ∃ t : Finset K, (t ⊆ A b ∧ p b ∈ t) ∧ t.card-1 ≤ (S b).card-1 ∧
       (∑ k ∈ S b,w b k) ≤ ∑ k ∈ t,w b k := by
     by_cases inside : p b ∈ S b
