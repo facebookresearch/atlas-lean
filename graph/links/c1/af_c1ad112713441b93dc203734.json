@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/banach-ne-as-babu-ka-theorem/sharp-equiv.md"}], "id": "af_c1ad112713441b93dc203734", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BanachNecasBabuska.sharpEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-06/lt-of-pair-status-eq.md"}], "id": "af_6badf66d155bd62879029e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayScoreCLT.lt_of_pairStatus_eq"}}]}

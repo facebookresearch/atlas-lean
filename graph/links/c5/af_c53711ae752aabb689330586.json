@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/jin-four-optimal-ratio-mem.md"}], "id": "af_c53711ae752aabb689330586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.jinFour_optimal_ratio_mem"}}]}

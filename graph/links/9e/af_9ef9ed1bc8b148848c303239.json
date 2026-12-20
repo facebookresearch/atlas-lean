@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/real-ans.md"}], "id": "af_9ef9ed1bc8b148848c303239", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.realAns"}}]}

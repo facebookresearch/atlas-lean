@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/injective-of-maps-injective.md"}], "id": "af_097c61c6085625727ec6fbbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.IsColimit.ι_injective_of_maps_injective"}}]}

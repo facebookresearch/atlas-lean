@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-covering-graphs-and-path-lifting/cover-parent-exists.md"}], "id": "af_7779cd008d419a9ec00b167b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.cover_parent_exists"}}]}

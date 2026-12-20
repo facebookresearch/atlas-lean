@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/vertex-state-de-bruijn-graph-compaction/side-state.md"}], "id": "af_57accb29a3b1ef7be1fe8a29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton.SideState"}}]}

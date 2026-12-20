@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerant-gates/logical-unitaries-of-a-code-form-a-group.md"}], "id": "af_f2bcd2c6fb5f5b7118ac5cca", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.exists_closed_logicalUnitarySubgroup"}}]}

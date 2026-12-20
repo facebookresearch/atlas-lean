@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/hotelling-s-lemma/net-supply-unique-of-has-fderiv-at.md"}], "id": "af_20e5523075e561f50a7fc5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.netSupply_unique_of_hasFDerivAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/has-temp-access.md"}], "id": "af_037231463dd8cf5c3e11434c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.AccessTrace.HasTempAccess"}}]}

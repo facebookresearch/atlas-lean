@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/length-le-card-of-sorted.md"}], "id": "af_2aa3d3e1730deba69c1926fd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.length_le_card_of_sorted"}}]}

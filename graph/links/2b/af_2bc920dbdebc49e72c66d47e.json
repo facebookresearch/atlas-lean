@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/f3-of-parents-eq-singleton.md"}], "id": "af_2bc920dbdebc49e72c66d47e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.AdmixtureGraph.f3_of_parents_eq_singleton"}}]}

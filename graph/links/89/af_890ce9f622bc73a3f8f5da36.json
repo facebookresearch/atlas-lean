@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/primitive-divisors/le-of-dvd.md"}], "id": "af_890ce9f622bc73a3f8f5da36", "object": [{"location": {"declaration": "IntegerSequence.IsPrimitiveDivisor.le_of_dvd"}}]}

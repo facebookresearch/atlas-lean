@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/dyadic-truncation-of-finite-distributions/abs-acceptance-sub-le.md"}], "id": "af_ce2bbf4e7183ae3119911a4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicTruncation.abs_acceptance_sub_le"}}]}

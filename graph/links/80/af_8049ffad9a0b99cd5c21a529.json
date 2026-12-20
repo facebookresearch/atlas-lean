@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-metric-and-its-isometries/isometry-iff-angle-eq.md"}], "id": "af_8049ffad9a0b99cd5c21a529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.isometry_iff_angle_eq"}}]}

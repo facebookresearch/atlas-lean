@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/kraus-equivalence/kraus-mix-kraus-eq-iff-isometry.md"}], "id": "af_a8537265304fe45e2401602b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.kraus_mixKraus_eq_iff_isometry"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/online-mechanism-design/reporting-policy.md"}], "id": "af_5ea18c85e9aea89bc6191ef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicPivotWanted.reportingPolicy"}}]}

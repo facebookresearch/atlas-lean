@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/serre-positivity-conjecture/intersection-multiplicity.md"}], "id": "af_bad2d6addb9f9f6de42031a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.SerrePositivityConjectureWanted.intersectionMultiplicity"}}]}

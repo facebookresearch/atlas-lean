@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/divisor-scheme.md"}], "id": "af_ce6e15087d41a9d90cf67e17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HurwitzBranchModels.DivisorScheme"}}]}

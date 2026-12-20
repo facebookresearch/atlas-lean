@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-03/is-empty-iff-mset-eq-zero.md"}], "id": "af_9b8a4a08e99d8ec21a4786b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.isEmpty_iff_mset_eq_zero"}}]}

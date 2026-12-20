@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk-loss-sum-eq.md"}], "id": "af_11210ac13f28cb5466e8125a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.valueAtRisk_loss_sum_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/iterate-right-seed.md"}], "id": "af_a54bd3c79c92f28faa807592", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTwoSidedPeriodicPoint.iterate_right_seed"}}]}

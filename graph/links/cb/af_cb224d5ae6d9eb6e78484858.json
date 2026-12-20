@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/l-functions-of-elliptic-curves/is-multiplicative-lfunction.md"}], "id": "af_cb224d5ae6d9eb6e78484858", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.isMultiplicative_LFunction"}}]}
