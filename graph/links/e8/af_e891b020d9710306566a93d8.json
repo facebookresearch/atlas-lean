@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/step.md"}], "id": "af_e891b020d9710306566a93d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PollardRho.step"}}]}

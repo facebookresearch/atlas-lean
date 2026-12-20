@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/context-quotient-2.md"}], "id": "af_1e5c8f7afaa525493eba725a", "object": [{"location": {"declaration": "Cslib.Language.Recognizes.contextQuotient"}}]}

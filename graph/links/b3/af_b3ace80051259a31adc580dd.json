@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/ab-energy-plus-eq-ab-mixing-eigen-plus.md"}], "id": "af_b3ace80051259a31adc580dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.abEnergyPlus_eq_abMixingEigenPlus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-coherent-squares/zero-source-chain.md"}], "id": "af_f1ce0f7f0184bf014159b893", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumCoherentSquares.zeroSourceChain"}}]}

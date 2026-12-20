@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hurwitz-division/exists-hurwitz-division.md"}], "id": "af_a36e3e9338fd157ac54c95c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quaternion.exists_hurwitz_division"}}]}

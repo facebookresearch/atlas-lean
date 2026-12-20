@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/measure-real-sum-eq-neg-binomial-pmf.md"}], "id": "af_a77662df53dd19d998626823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.measureReal_sum_eq_negBinomialPMF"}}]}

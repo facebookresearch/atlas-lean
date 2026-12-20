@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/preserves-cofibrant-objects-2.md"}], "id": "af_1b1dc3046e116c895b1fc574", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenAdjunction.preservesCofibrantObjects"}}]}

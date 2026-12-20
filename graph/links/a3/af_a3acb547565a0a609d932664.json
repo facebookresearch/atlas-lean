@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/eisenberg-gale-objective-midpoint-gt.md"}], "id": "af_a3acb547565a0a609d932664", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.eisenbergGaleObjective_midpoint_gt"}}]}

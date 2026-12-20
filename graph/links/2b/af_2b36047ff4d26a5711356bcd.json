@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/mem-of-consistent-insert.md"}], "id": "af_2b36047ff4d26a5711356bcd", "object": [{"location": {"declaration": "Cslib.Logic.FOL.MaximalConsistent.mem_of_consistent_insert"}}]}

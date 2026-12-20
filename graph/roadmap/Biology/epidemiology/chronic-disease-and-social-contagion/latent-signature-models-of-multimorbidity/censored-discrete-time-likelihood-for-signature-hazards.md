@@ -22,8 +22,8 @@ $$1 - \prod_{t=t_0+1}^{t_0+h}\bigl(1 - \pi_{idt}\bigr).$$
 
 ## Proof depends on
 
-- [Product-limit identity before a point](../../../../Probability/nonparametric-survival/consistency-of-the-kaplan-meier-estimator/prod-lt-one-sub-hazard.md)
-- [Discrete product-limit identity](../../../../Probability/nonparametric-survival/consistency-of-the-kaplan-meier-estimator/prod-one-sub-hazard.md)
+- [Product-limit identity before a point](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/consistency-of-the-kaplan-meier-estimator/prod-lt-one-sub-hazard.md)
+- [Discrete product-limit identity](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/consistency-of-the-kaplan-meier-estimator/prod-one-sub-hazard.md)
 
 ## Proof sketch
 

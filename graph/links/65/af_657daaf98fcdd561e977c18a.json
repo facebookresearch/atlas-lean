@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-moment.md"}], "id": "af_657daaf98fcdd561e977c18a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.LinearPressurePanel.linearPressureMoment"}}]}

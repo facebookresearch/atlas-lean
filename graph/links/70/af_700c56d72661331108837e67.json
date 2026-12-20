@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/cyclotomic-proth-iff.md"}], "id": "af_700c56d72661331108837e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "NumberTheory.cyclotomic_proth_iff"}}]}

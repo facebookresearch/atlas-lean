@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/has-eval-of-mem-radical.md"}], "id": "af_c99b865e4c72cb0d1e62f92b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.hasEval_of_mem_radical"}}]}

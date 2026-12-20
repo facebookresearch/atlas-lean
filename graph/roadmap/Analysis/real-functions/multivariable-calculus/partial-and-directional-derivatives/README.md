@@ -2,6 +2,8 @@
 
 Partial and directional derivatives on Rⁿ, higher partials and their order, mean values on rectangles, and counterexamples about continuity and differentiability at the origin.
 
+- [Laplacian as a sum of second derivatives](laplacian-as-a-sum-of-second-derivatives/README.md)
+- [Rademacher’s theorem](rademacher-s-theorem/README.md)
 - [Partial derivatives and symmetry of mixed partials](partial-derivatives-and-symmetry-of-mixed-partia/README.md)
 - [Existence of mixed partial derivatives](existence-of-mixed-partial-derivatives/README.md)
 - [Continuity and differentiability at the origin in the plane](continuity-and-differentiability-at-the-origin-i/README.md)

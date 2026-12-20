@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/minimum-test-set/minimum-test-set-mem-np.md"}], "id": "af_b6fa620b234f5ccf53e12d98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinimumTestSet.minimumTestSet_mem_NP"}}]}

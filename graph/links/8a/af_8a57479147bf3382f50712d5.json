@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-holomorphic-near-spectrum.md"}], "id": "af_8a57479147bf3382f50712d5", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["isHolomorphicNearSpectrum_coe"]}}, "object": [{"location": {"declaration": "IsHolomorphicNearSpectrum"}}]}

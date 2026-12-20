@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/spread-families-and-robust-sunflowers/is-rel-spread-iff-uniform-occurrence-mea.md"}], "id": "af_8ab1038f07c13beb43cd33fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SetFamily.isRelSpread_iff_uniformOccurrenceMeasure"}}]}

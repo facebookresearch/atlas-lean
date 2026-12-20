@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/generating.md"}], "id": "af_7f4c2cbe78bda89943394ec5", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.generating"}}]}

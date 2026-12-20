@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cosimplicial-hom-input-naturality/hom-input-equivalence-restriction.md"}], "id": "af_d197a7a6e0ccec27539f6eb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CosimplicialObject.homInputEquivalenceRestriction"}}]}

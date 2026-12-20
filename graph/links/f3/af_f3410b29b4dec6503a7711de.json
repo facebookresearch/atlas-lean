@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-change/two-sided-bar-restrict-comp-iso.md"}], "id": "af_f3410b29b4dec6503a7711de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.twoSidedBarRestrictCompIso"}}]}

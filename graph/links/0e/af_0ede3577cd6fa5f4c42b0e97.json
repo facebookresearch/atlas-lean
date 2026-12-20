@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-07/edges-ok.md"}], "id": "af_0ede3577cd6fa5f4c42b0e97", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.edgesOk"}}]}

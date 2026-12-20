@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/cherry-and-pitchfork-statistics-of-ranked-trees/joint-mass.md"}], "id": "af_5bd6f753ad3d62bb336f1399", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries.jointMass"}}]}

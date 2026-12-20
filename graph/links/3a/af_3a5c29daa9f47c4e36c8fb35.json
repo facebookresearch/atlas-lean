@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-orbit-count/swap-pair-eq-of-same-orbit.md"}], "id": "af_3a5c29daa9f47c4e36c8fb35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.swapPair_eq_of_sameOrbit"}}]}
