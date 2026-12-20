@@ -9,6 +9,7 @@
 - [Square-integrable holomorphic extension across a zero set](square-integrable-holomorphic-extension-across-a-zero-set.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
 - [Mixed partials and Taylor coefficients from polydisc boundary values](mixed-partials-and-taylor-coefficients-from-polydisc-boundary-values.md)
+- [The vector Cauchy estimate on the distinguished boundary of a polydisc](the-vector-cauchy-estimate-on-the-distinguished-boundary-of-a-polydisc.md)
 - [Iterated integral over a polydisc](hartogs-polydisc-integral.md)
 - [The Cauchy integral on the distinguished boundary of a polydisc](the-cauchy-integral-on-the-distinguished-boundary-of-a-polydisc.md)
 - [Sub-mean-value inequality on a polydisc](hartogs-polydisc-submean.md)
