@@ -12,7 +12,7 @@ Weakening (C2) to require only that each definable query be decidable in polynom
 ## Depends on
 
 - [Logics on finite structures as query languages](finite-model-theory/logics-on-finite-structures-as-query-languages.md)
-- [The complexity class P](../complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 
