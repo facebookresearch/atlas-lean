@@ -20,13 +20,16 @@ import Mathlib.Tactic.Ring
 namespace InformationTheory
 open Finset
 
-/-- **A two-alternative variance bound with an exact residual certificate.**
-Let $u,v$ be two centered contrasts on a finite reference experiment. In the statistical
-case they are likelihood ratios minus one, and the two moments of the centered estimator
-against them are its mean shifts. When their Gram determinant is positive, jointly projecting
-onto the two contrasts gives a lower bound for variance with a cross term that does not
-appear in either individual bound. Its shortfall is exactly the mean squared residual.
-Equality requires a specified linear combination on every positive-mass observation.
+/-- **Two-contrast variance identity.**
+Let $p$ be nonnegative weights on a finite type, and let $u,v$ satisfy
+$\sum_i p_i u_i=\sum_i p_i v_i=0$. Write $\mu=\sum_i p_i f_i$, $A=\sum_i p_i u_i^2$,
+$B=\sum_i p_i u_i v_i$, $C=\sum_i p_i v_i^2$, $d=\sum_i p_i(1+u_i)f_i-\mu$,
+$e=\sum_i p_i(1+v_i)f_i-\mu$, $\Delta=AC-B^2$, $s=(Cd-Be)/\Delta$, $t=(Ae-Bd)/\Delta$,
+$V=\sum_i p_i(f_i-\mu)^2$ and $L=(Cd^2-2Bde+Ae^2)/\Delta$. If $\Delta>0$, then
+$V=L+\sum_i p_i(f_i-\mu-su_i-tv_i)^2$ and $L\le V$, and $V=L$ if and only if
+$f_i-\mu=su_i+tv_i$ for every $i$ with $p_i>0$. Here $d$ and $e$ are the changes in the
+$p$-weighted sum of $f$ when each weight $p_i$ is replaced by $p_i(1+u_i)$ or $p_i(1+v_i)$,
+and $V$ is the variance of $f$ under $p$ when the weights sum to $1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §29.1.1, Theorem 29.1, pp. 575–576, uses an alternative law to bound
