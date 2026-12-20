@@ -1879,14 +1879,14 @@ indices `j` satisfying `U j ω ≤ p ((s ω).toReal + D j)`; it equals `⊤` if 
 test or if `s ω = ⊤`.
 
 The definition accepts arbitrary real increments `T`, marks `U`, and threshold function `p` without
-requiring nonnegative increments or `0 ≤ p ≤ 1`. When all increments `T i ω` are nonnegative, `D j`
-is nondecreasing and nonnegative, so the infimum is the earliest accepted proposal time in index
-order.
+requiring nonnegative increments or `0 ≤ p ≤ 1`.
 
 Source: generalized from the thinning step of J. A. Palacios and V. N. Minin, *Gaussian
 Process-Based Bayesian Nonparametric Inference of Population Trajectories from Gene Genealogies*,
 arXiv:1112.4138v2 (2012), §2.6 (crediting Lewis and Shedler 1979 and Ogata 1981) and Algorithm 1;
 the `ℝ≥0∞`-valued infimum for arbitrary real increments is derived here. -/
+-- When all increments `T i ω` are nonnegative, `D j` is nondecreasing and nonnegative, so the
+-- infimum agrees with the earliest accepted proposal time in index order.
 noncomputable def firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ :=
   ⨅ j : ℕ, if U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω) then
     s ω + ENNReal.ofReal (arrivalTime T (j + 1) ω) else ⊤
@@ -1910,8 +1910,8 @@ theorem lt_firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ �
     simpa [arrivalTime] using this
   · exact le_top
 
-/-- The first kept point is measurable, for a measurable acceptance probability, start, and
-interarrival times and marks. -/
+/-- The first kept point is measurable, for a measurable threshold `p : ℝ → ℝ`, start,
+interarrival times, and marks. -/
 theorem measurable_firstAccepted {p : ℝ → ℝ} {s : Ω → ℝ≥0∞} {T U : ℕ → Ω → ℝ}
     (hp : Measurable p) (hs : Measurable s) (hT : ∀ i, Measurable (T i))
     (hU : ∀ i, Measurable (U i)) : Measurable (firstAccepted p s T U) := by
@@ -2030,8 +2030,8 @@ private lemma locallyIntegrable_of_mem_Icc {q : ℝ → ℝ} (hq : Measurable q)
 
 /-- The thinning event on the canonical space: `partialSum z.1 m ≤ u < partialSum z.1 (m + 1)`
 and the first `m` marks satisfy `q (a + partialSum z.1 (j + 1)) < z.2 j` for all `j < m`. When
-all interarrival times are strictly positive, this is the event that exactly `m` proposals fall in
-`(a, a + u]` and all are rejected. -/
+`0 ≤ u` and all interarrival times are strictly positive, this is the event that exactly `m`
+proposals fall in `(a, a + u]` and all are rejected. -/
 private def thinGap (q : ℝ → ℝ) (a u : ℝ) (m : ℕ) : Set ((ℕ → ℝ) × (ℕ → ℝ)) :=
   {z | partialSum z.1 m ≤ u ∧ u < partialSum z.1 (m + 1) ∧
     ∀ j < m, q (a + partialSum z.1 (j + 1)) < z.2 j}

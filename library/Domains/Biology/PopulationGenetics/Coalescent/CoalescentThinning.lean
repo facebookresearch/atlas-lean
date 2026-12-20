@@ -90,12 +90,13 @@ Explicitly, at stage `k` with finite start `t_k ω` and partial sums
 `t_k ω + max(D j, 0)` (via `ENNReal.ofReal`) among indices `j` satisfying
 `U k j ω ≤ (lam * Ne ((t_k ω).toReal + D j))⁻¹` (with `0⁻¹ = 0`), or `⊤` if no index satisfies the
 test or if `t_k ω = ⊤`. The definition accepts arbitrary real increments `E`, marks `U`, `Ne`, and
-`lam` without requiring nonnegative increments or a valid bound `1 / Ne ≤ lam`; when the increments
-`E k i ω` are nonnegative, the infimum is the earliest accepted proposal time in index order.
+`lam` without requiring nonnegative increments or a valid bound `1 / Ne ≤ lam`.
 
 Source: J. A. Palacios and V. N. Minin, *Gaussian Process-Based Bayesian Nonparametric Inference of
 Population Trajectories from Gene Genealogies*, arXiv:1112.4138v2 (2012), §2.6 and Algorithm 1;
 the `ℝ≥0∞`-valued recursive infimum for arbitrary real increments and parameters is derived here. -/
+-- When the increments `E k i ω` are nonnegative, each stage's infimum agrees with the earliest
+-- accepted proposal time in index order.
 noncomputable def thinningTime (Ne : ℝ → ℝ) (lam : ℝ) (n : ℕ) (E U : ℕ → ℕ → Ω → ℝ) (k : ℕ) :
     Ω → ℝ≥0∞ :=
   if h : n ≤ k ∨ k = 0 then fun _ ↦ 0
@@ -322,13 +323,15 @@ theorem thinningTime_coalescent {μ : Measure Ω} {Ne : ℝ → ℝ} {lam : ℝ}
   rw [thinningTime_sub_one Ne lam E U hk]
   exact lt_firstAccepted _ _ _ _ (hω k hk 0) (fun i ↦ (hω k hk i).le) htop
 
-/-- **The thinning algorithm reaches one lineage almost surely and simulates the coalescent.**
-Under the hypotheses of `thinningTime_coalescent` together with the divergent-integral condition
-`∫_0^∞ (Ne u)⁻¹ du = ∞` (expressed as `Tendsto (fun x ↦ ∫ u in 0..x, (Ne u)⁻¹) atTop atTop`),
-write `t_k` for `thinningTime Ne lam n E U k` (`t_n = 0`). Then:
+/-- **Almost-sure finiteness and strict ordering of the thinning times.** Let `Ne : ℝ → ℝ` be a
+measurable population trajectory with `Ne t > 0` and `(Ne t)⁻¹ ≤ lam` for all `t ≥ 0` and divergent
+integral `∫_0^∞ (Ne u)⁻¹ du = ∞` (expressed as `Tendsto (fun x ↦ ∫ u in 0..x, (Ne u)⁻¹) atTop
+atTop`). For a sample size `n`, let the waits `E k i` (exponential of rate `C(k, 2) lam`) and marks
+`U k i` (uniform on `[0, 1]`) for `2 ≤ k ≤ n` and `i : ℕ` be measurable and mutually independent.
+Write `t_k` for `thinningTime Ne lam n E U k` (`t_n = 0`). Then:
 
-* almost surely, every coalescent time `t_k` (`1 ≤ k ≤ n`) is finite (`t_k ≠ ⊤`) and the times are
-  strictly increasing, `t_k < t_{k-1}` for all `2 ≤ k ≤ n`;
+* almost surely, every `t_k` for `1 ≤ k ≤ n` is finite (`t_k ≠ ⊤`) and `t_k < t_{k-1}` for all
+  `2 ≤ k ≤ n` (in particular, for `n ≥ 1` the algorithm reaches one lineage in finite time);
 * for `2 ≤ k ≤ n` and finite `x ≥ 0` (`x : ℝ≥0`), given `t_n, …, t_k`, the conditional probability
   that `t_{k-1} > x` is almost surely `exp (-∫_{t_k}^x C(k, 2) / Ne)` where `t_k ≤ x` and `1` where
   `t_k > x`;
