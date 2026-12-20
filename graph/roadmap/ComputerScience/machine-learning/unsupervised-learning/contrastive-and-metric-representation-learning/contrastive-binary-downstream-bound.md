@@ -28,7 +28,7 @@ where $\mathcal R_S$ is the unnormalized Rademacher average on $S$ and $\log$ is
 - [Average binary loss of the mean classifier](contrastive-average-binary-loss.md)
 - [Rademacher average on contrastive triples](contrastive-rademacher-average.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 

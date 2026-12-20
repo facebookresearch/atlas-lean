@@ -14,7 +14,7 @@ For a binary task, require $\tau<1$ and take the unordered pair $T=\{c^+,c^-\}$ 
 
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 

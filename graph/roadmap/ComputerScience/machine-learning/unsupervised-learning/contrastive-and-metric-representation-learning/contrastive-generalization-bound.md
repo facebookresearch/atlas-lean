@@ -22,7 +22,7 @@ Here $\mathcal R_S$ is the unnormalized Rademacher average on the triples and $\
 - [Empirical risk minimizer](../../pac-learning/empirical-risk-minimization/is-erm.md)
 - [Rademacher average on contrastive triples](contrastive-rademacher-average.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 
