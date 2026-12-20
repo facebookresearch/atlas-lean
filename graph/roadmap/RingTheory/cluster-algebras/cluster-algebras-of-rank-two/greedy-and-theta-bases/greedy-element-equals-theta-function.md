@@ -12,7 +12,7 @@ $$
 x_1^{-a_1}x_2^{-a_2}\sum_{u,v\ge0} C(u,v)x_1^{bu}x_2^{cv}.
 $$
 
-Here $C(0,0)=1$, and for $(u,v)\ne(0,0)$ the coefficient is the larger of the following two sums, using zero for an empty sum and $\binom{N}{k}=0$ if $N<k$:
+Here $C(0,0)=1$, and for $(u,v)\ne(0,0)$ the coefficient is the larger of the following two sums, using zero for an empty sum and $\binom{N}{k}=0$ if $N<k$, the convention of Lee, Li and Zelevinsky (arXiv v3, p. 3) (not read; unverified):
 
 $$
 \sum_{k=1}^{u}(-1)^{k-1}C(u-k,v)\binom{a_2-cv+k-1}{k},\qquad
@@ -33,7 +33,7 @@ In particular the greedy basis and the theta basis coincide.
 
 - [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md) and [Rank-two exchange recurrence](../rank-two-seq.md) give the rational function field and the alternating relations, indexed here as in (2.1) of the paper.
 - [Cluster variables of a seed pattern](../../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) give the generators, and [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md) gives the ring for comparing the two expansions.
-- The [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md) supplies the ordinary binomial weights with nonnegative upper index in the pointed recurrence; Cheung et al., §2, Theorem 2.4, recalls its characterization of the Lee–Li–Zelevinsky element.
+- The [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md) supplies the ordinary binomial weights with nonnegative upper index in the pointed recurrence; Cheung et al., §2, Theorem 2.4, recalls the Lee–Li–Zelevinsky characterization of their greedy element.
 - Definitions 3.6–3.7 and 4.1 specify the broken-line sum and the modified diagram; Remark 4.5 describes how its labels differ from the original $g$-vectors.
 
 ## Proof depends on
@@ -53,3 +53,4 @@ Formalize the elementwise identification in Theorem 5.1 with the modified diagra
 ## Sources
 
 - Man Wai Cheung, Mark Gross, Greg Muller, Gregg Musiker, Dylan Rupel, Salvatore Stella and Harold Williams, [*The greedy basis equals the theta basis: A rank two haiku*](https://doi.org/10.1016/j.jcta.2016.08.004), *Journal of Combinatorial Theory, Series A* **145** (2017), 150–171. Locators for [arXiv:1508.01404v2](https://arxiv.org/abs/1508.01404v2): Theorem 1.1 and (2.1), p. 2; greedy elements and support, pp. 3–5; broken lines and theta functions, pp. 8–9; the change of diagram, pp. 11–13; Theorem 5.1, p. 13, and proof, pp. 13–16.
+- Lee, Li and Zelevinsky, *Greedy elements in rank 2 cluster algebras*, *Selecta Mathematica* **20** (2014), 57–82. Locators for arXiv:1208.2391v3: the binomial and empty-sum convention, p. 3, just before Definition 1.3; Definition 1.3, equation (1.5) and Theorem 1.7 (not read; unverified).
