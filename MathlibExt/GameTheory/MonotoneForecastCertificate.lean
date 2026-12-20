@@ -20,15 +20,29 @@ namespace MathlibExt.GameTheory.MonotoneForecastCertificate
 open Finset
 
 /-- **Weighted squared reporting error.** For bins $0,\ldots,n$ with observed binary event
-rates $y_i$, real reports $q_i$ and bin masses $w_i$, sum $w_i(q_i-y_i)^2$. With event rates
-and reports in the unit interval, this differs from the expected quadratic forecast loss
-only by a constant independent of the reports. The algebra below does not require the
-entries to lie in the unit interval.
+rates $y_i$, real reports $q_i$ and bin masses $w_i$, sum $w_i(q_i-y_i)^2$. By the next
+theorem, this differs from the expected quadratic forecast loss only by a constant independent
+of the reports. The algebra below does not require the entries to lie in the unit interval.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §16.3.1, p. 293, discusses calibration by bins; §16.3.2, p. 294,
 obtains the quadratic scoring rule from Proposition 16.3.1. This ordered loss is defined here. -/
 def loss (n : ℕ) (w y q : ℕ → ℝ) := ∑ i ∈ range (n + 1), w i * (q i - y i) ^ 2
+
+/-- **Expected quadratic loss is the squared error plus a report-free constant.** For bins
+$0,\ldots,n$ with weights $w_i$, event rates $y_i$ and reports $q_i$, the weighted expected
+quadratic loss $\sum_i w_i\bigl(y_i(q_i-1)^2+(1-y_i)q_i^2\bigr)$ equals the weighted squared
+error plus $\sum_i w_i y_i(1-y_i)$, which does not depend on the reports.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, §16.3.2, p. 294, obtains the quadratic scoring rule. This
+identity is derived here. -/
+theorem expected_loss_eq (n : ℕ) (w y q : ℕ → ℝ) :
+    ∑ i ∈ range (n + 1), w i * (y i * (q i - 1) ^ 2 + (1 - y i) * q i ^ 2) =
+      loss n w y q + ∑ i ∈ range (n + 1), w i * (y i * (1 - y i)) := by
+  unfold loss
+  rw [← sum_add_distrib]
+  exact sum_congr rfl fun i _ => by ring
 
 private theorem parts (n : ℕ) (z d : ℕ → ℝ) : let P := fun j => ∑ i ∈ range (j + 1), z i
     (∑ i ∈ range (n + 1), z i * d i) = P n * d n+∑ j ∈ range n, P j * (d j - d (j + 1)) := by
@@ -42,9 +56,10 @@ private theorem parts (n : ℕ) (z d : ℕ → ℝ) : let P := fun j => ∑ i �
 nondecreasing, all bin weights are strictly positive, and the cumulative residuals
 $P_j=\sum_{i≤j}w_i(y_i-q_i)$ are nonnegative, with $P_n=0$. At every strict fitted jump
 require $P_j=0$. For every nondecreasing competitor $v$, excess loss is the sum of its
-weighted squared distance to $q$ and $2\sum_{j<n}P_j(v_{j+1}-v_j)$. Both terms are
-nonnegative. Consequently $q$ uniquely minimizes loss on the used bins, and the first
-term bounds how far any nearly optimal competing reports can move.
+weighted squared distance to $q$ and $2\sum_{j<n}P_j(v_{j+1}-v_j)$. The weighted distance is
+nonnegative and at most the excess loss. Consequently, among nondecreasing reports, $q$
+minimizes the loss, uniquely on the used bins $0,\ldots,n$, and the distance bounds how far
+any nearly optimal competing reports can move.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §16.3.2, p. 294, obtains the quadratic scoring rule from
@@ -56,7 +71,8 @@ theorem certify (n : ℕ) (w y q : ℕ → ℝ) (pos : ∀ i ≤ n, 0 < w i)
     ∀ v : ℕ → ℝ, (∀ j < n, v j ≤ v (j + 1)) →
       let D := ∑ i ∈ range (n + 1), w i * (v i - q i) ^ 2
       loss n w y v - loss n w y q = D + 2*∑ j ∈ range n, P j * (v (j + 1) - v j) ∧
-        D ≤ loss n w y v - loss n w y q ∧ (loss n w y v=loss n w y q ↔ ∀ i ≤ n, v i=q i) := by
+        D ≤ loss n w y v - loss n w y q ∧ 0 ≤ D ∧ loss n w y q ≤ loss n w y v ∧
+        (loss n w y v=loss n w y q ↔ ∀ i ≤ n, v i=q i) := by
   intro P nn endP flat v mv D
   have orth (j) (hj : j < n) : P j * (q (j + 1) - q j)=0 := by
     rcases (mono j hj).eq_or_lt with eq|lt
@@ -76,7 +92,9 @@ theorem certify (n : ℕ) (w y q : ℕ → ℝ) (pos : ∀ i ≤ n, 0 < w i)
     rw [expand, part]; ring
   have slack := sum_nonneg (s := range n) (fun j hj =>
     mul_nonneg (nn j (mem_range.mp hj)) (sub_nonneg.mpr (mv j (mem_range.mp hj))))
-  refine ⟨eq, by linarith, ?_⟩; constructor
+  have Dnn : 0 ≤ D := sum_nonneg fun j hj =>
+    mul_nonneg (pos j (by simpa using hj)).le (sq_nonneg _)
+  refine ⟨eq, by linarith, Dnn, by linarith, ?_⟩; constructor
   · intro tie i hi
     have dn j (hj : j ∈ range (n + 1)) : 0 ≤ w j * (v j - q j) ^ 2 :=
       mul_nonneg (pos j (by simpa using hj)).le (sq_nonneg _)
