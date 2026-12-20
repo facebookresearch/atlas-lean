@@ -30,6 +30,19 @@ If $T$ is positive semidefinite but singular, there is exactly one representing 
 - [The logarithm of the norm is harmonic on the punctured plane](../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
+## Expansion
+
+A good expansion links:
+
+- the Gram identity $\int|Q|^2\,d\mu=q^*Tq$ for a representing measure $\mu$ and a polynomial $Q$ of degree at most $N$ with coefficient column $q$ (no page yet);
+- the zero-free property of the predictor polynomial: for positive definite $T$, $P$ has no zeros in the closed unit disk (no page yet);
+- the moment property of $s/|P|^2\,dm$: it reproduces $c_0,\ldots,c_N$ (no page yet);
+- the uniqueness, atomic support and existence of the representing measure for singular positive semidefinite $T$ (no page yet);
+- [Toeplitz matrix](../../../../LinearAlgebra/special-matrices/toeplitz-matrices/is-toeplitz-matrix.md);
+- [Mean-value property of harmonic functions, and its converse](../../../potential-theory/maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md);
+- [The logarithm of the norm is harmonic on the punctured plane](../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md);
+- [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.19), printed p. 162, for the normalized complex Fourier coefficient convention. The main result is derived here.
