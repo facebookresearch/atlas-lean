@@ -12,7 +12,7 @@ A rule producing $\widehat G_n$ from the first $n$ independent observations of l
 ## Depends on
 
 - [Minimum volume at a prescribed mass](minimum-volume-set.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on

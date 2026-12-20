@@ -29,7 +29,7 @@ Here each resolution bound is required for some $c>0$ and all sufficiently large
 ## Proof depends on
 
 - [Mass and volume bounds for MV-ERM](minimum-volume-erm-bound.md)
-- [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/vapnik-chervonenkis-inequality.md): countable-domain version of the VC step in §2.1.
+- [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/vapnik-chervonenkis-inequality.md): countable-domain version of the VC step in §2.1.
 - [Uniform deviation of the empirical risk over a finite class](../../generalization-bounds-and-concentration/measure-real-exists-abs-empirical-risk-s.md)
 - [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 

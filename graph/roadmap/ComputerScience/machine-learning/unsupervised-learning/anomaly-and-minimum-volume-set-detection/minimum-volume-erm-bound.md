@@ -16,7 +16,7 @@ Here $\varepsilon=0$ for an exact minimum. If the empirical infimum is not attai
 - [Minimum volume at a prescribed mass](minimum-volume-set.md)
 - [Distribution-free complexity penalty for a class of sets](minimum-volume-complexity-penalty.md)
 - [Empirical risk minimization for minimum volume sets](minimum-volume-erm.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 
