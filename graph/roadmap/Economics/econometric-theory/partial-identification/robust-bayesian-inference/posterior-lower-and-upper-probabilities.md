@@ -49,7 +49,7 @@ The source proves this in its Appendix A along the following route, first for $\
 
 ## Proof depends on
 
-- [Regular conditional distribution](../../../../Probability/foundations/regular-conditional-distributions/regular-conditional-distribution.md): the conditional priors and the decomposition of the posterior of $\theta$.
+- [Regular conditional distribution](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md): the conditional priors and the decomposition of the posterior of $\theta$.
 
 ## Sources
 

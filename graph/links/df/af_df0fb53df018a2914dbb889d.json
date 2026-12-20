@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/rotor-unicycle/accessible.md"}], "id": "af_df0fb53df018a2914dbb889d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LabeledDigraph.Rotor.Accessible"}}]}

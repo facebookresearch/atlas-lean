@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/down-up-composition-count-last-lt.md"}], "id": "af_e53c65e43f9d0d580652fd05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.downUpCompositionCount_last_lt"}}]}

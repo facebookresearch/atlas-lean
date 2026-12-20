@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/pcp-characterization-of-a-string-constraint-fami/sat-mem-domino-regex.md"}], "id": "af_320d4ed7172b2744de78a354", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.sat_mem_dominoRegex"}}]}

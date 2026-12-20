@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-01/col-occ.md"}], "id": "af_6644ced993760e9e5895d682", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.colOcc"}}]}

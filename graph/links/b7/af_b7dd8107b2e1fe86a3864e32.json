@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/multipliers.md"}], "id": "af_b7dd8107b2e1fe86a3864e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NuSVR.Multipliers"}}]}

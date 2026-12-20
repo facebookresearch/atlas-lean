@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/syntax-of-integer-state-imp/eval-not.md"}], "id": "af_5934ef3a4ba1461926b81beb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TimedIMP.BExp.eval_not"}}]}

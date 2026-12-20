@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/arithmetic-subsequences/tendsto-interleaved-sample-iff.md"}], "id": "af_7e224ac32319744db29f8c52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Filter.tendsto_interleaved_sample_iff"}}]}

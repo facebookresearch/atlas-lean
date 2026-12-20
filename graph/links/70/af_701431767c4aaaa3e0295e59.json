@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-partial-bijections/to-embedding.md"}], "id": "af_701431767c4aaaa3e0295e59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PartialMatchingCount.toEmbedding"}}]}

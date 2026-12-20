@@ -43,6 +43,8 @@ In that case $W^{+}$ and $W^{-}$ are unique and $v$ is unique up to multiplicati
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
 Tversky and Kahneman (1992) set out the cumulative functional, with gains and losses weighted separately, in their Section 1.1 (from p. 299) and analyze it axiomatically in their Appendix (from p. 317), whose Theorem 2 (p. 319) uses a double-matching condition. By Observation 8.1 of Wakker and Tversky (1993, p. 160), that condition is redundant in part (c) of Theorem 2 of Tversky and Kahneman as soon as there are at least three states and strong monotonicity holds.
 
 ## Sources
@@ -52,3 +54,4 @@ Tversky and Kahneman (1992) set out the cumulative functional, with gains and lo
 - Alain Chateauneuf and Peter Wakker, *From local to global additive representation*, *Journal of Mathematical Economics* 22:523–545, 1993, [doi:10.1016/0304-4068(93)90002-3](https://doi.org/10.1016/0304-4068(93)90002-3), Appendix C, Theorem C.6 (p. 543, products of two rank-ordered sets) and Corollary C.5 (p. 542, a single rank-ordered set without its extreme alternatives).
 - Peter P. Wakker, *Additive Representations of Preferences*, Theory and Decision Library, Springer, 1989, [doi:10.1007/978-94-015-7815-8](https://doi.org/10.1007/978-94-015-7815-8), Theorem III.6.6(iii) (additive representation on full product sets) and Theorem VI.5.1 (comonotonic tradeoff consistency), as cited in Wakker and Tversky 1993, pp. 155 and 168–170 (not read; unverified).
 - Gerard Debreu, *Topological methods in cardinal utility theory*, in *Mathematical Methods in the Social Sciences* (1960), reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 120–132, [doi:10.1017/ccol052123736x.010](https://doi.org/10.1017/ccol052123736x.010), Theorem 3 (additive representation with at least three essential components) (not read; unverified).
+- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, [DTIC AD0708563](https://apps.dtic.mil/sti/pdfs/AD0708563.pdf), Section 5.4, Theorem 5.5, pp. 71–72 (Debreu's additive representation for $n \ge 3$ connected separable factors that are all essential, with continuous additive value functions unique up to similar positive linear transformations).

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-selection/conditional-mean-shift-linear-eq-zero-of.md"}], "id": "af_10334a79520875e4acb115f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.conditionalMeanShift_linear_eq_zero_of_crossCovariance_eq_zero"}}]}

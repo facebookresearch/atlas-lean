@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/prophet-and-secretary-stopping-rules/secretary-nonasymptotic-bounds.md"}], "id": "af_14a1f6a44069801a67dc233a", "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.floor_div_exp_one_threshold_bound"}}]}

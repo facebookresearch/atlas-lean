@@ -20,4 +20,5 @@ Fix a program $y^0$ and set $u(a) = U(a, y^0)$, which is continuous by K1 and no
 
 ## Sources
 
-- Tjalling C. Koopmans, *Stationary Ordinal Utility and Impatience*, *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722), Postulates P1–P5 (the five postulates on a utility function for programs) and p. 292 (the recursive form they imply).
+- Tjalling C. Koopmans, *Stationary Ordinal Utility and Impatience*, *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722), Postulates P1–P5 (the five postulates on a utility function for programs) and p. 292 (the recursive form they imply) (not read; unverified).
+- David K. Backus, Bryan R. Routledge, and Stanley E. Zin, *Recursive Preferences*, revised December 5, 2005, prepared for *The New Palgrave Dictionary of Economics*, 2nd ed., Palgrave Macmillan, 2008, [archive.nyu.edu/bitstream/2451/26114/2/5-19.pdf](http://archive.nyu.edu/bitstream/2451/26114/2/5-19.pdf), Section 3 (Koopmans's stationary recursive preferences $U_t = V(c_t, U_{t+1})$ with a time aggregator $V$, derived by Koopmans 1960 from conditions on a utility function of consumption sequences).

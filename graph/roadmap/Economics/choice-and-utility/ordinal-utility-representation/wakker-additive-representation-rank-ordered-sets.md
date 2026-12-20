@@ -23,7 +23,7 @@ $$f \succsim g \iff \sum_{s \in S} V_s\bigl(f(s)\bigr) \ge \sum_{s \in S} V_s\bi
 
 Moreover, the additive representation $f \mapsto \sum_{s \in S} V_s(f(s))$ on $C_{\rho, k}$ is unique up to a positive affine transformation (equivalently, any other continuous additive family $(W_s)_{s \in S}$ representing $\succsim$ on $C_{\rho, k}$ satisfies $W_s = \alpha V_s + \beta_s$ for a single $\alpha > 0$ and constants $\beta_s \in \mathbb{R}$).
 
-The sign index is restricted to $0 < k < n$. For $k = n$ or $k = 0$ the set $C_{\rho, k}$ is a single rank-ordered set of gains or of losses, and the same hypotheses yield continuous additive value functions only after the extreme alternatives are removed (Chateauneuf–Wakker 1993, Corollary C.5); at boundary alternatives the additive value functions can be driven to infinity (Chateauneuf–Wakker 1993, Section 3). For those cones the conclusion above is not asserted; the cumulative prospect theory representation handles them with tradeoff consistency instead.
+The sign index is restricted to $0 < k < n$; for $k = n$ or $k = 0$ the conclusion above is not asserted.
 
 ## Depends on
 
@@ -38,8 +38,15 @@ The sign index is restricted to $0 < k < n$. For $k = n$ or $k = 0$ the set $C_{
 - Boundary: every boundary act of $C_{\rho, k}$ is a limit of interior acts, and for a product of two rank-ordered sets every alternative is matched to interior or lower-order matched alternatives, so the additive value functions extend with finite values to all of $C_{\rho, k}$ and the extended representation is continuous and unique up to a common positive affine transformation (Chateauneuf–Wakker 1993, Theorem 3.3, p. 532, and the proof of Theorem C.6, p. 543).
 - Strict increase: for $a < b$ in $\Gamma_s$ with $s = \rho(j)$, take the act $f$ that equals $a$ at $s$, equals $\max(b, 0)$ at the positions ranked above $s$, equals $\min(a, 0)$ at the positions ranked below $s$; then $f$ and $b_{\{s\}} f_{-\{s\}}$ both lie in $C_{\rho, k}$, strong monotonicity gives $b_{\{s\}} f_{-\{s\}} \succ f$, and so $V_s(b) > V_s(a)$.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+For $k = n$ or $k = 0$ the set $C_{\rho, k}$ is a single rank-ordered set of gains or of losses. On a single rank-ordered set the same hypotheses yield continuous additive value functions after the extreme alternatives are removed (Chateauneuf–Wakker 1993, Lemma C.4 and Corollary C.5, p. 542), and at boundary alternatives additive value functions can be driven to infinity (Chateauneuf–Wakker 1993, Section 3, p. 529). Wakker and Tversky (1993, Appendix A2, pp. 168–170) treat these two cones in the cumulative prospect theory representation with tradeoff consistency instead of the additive theorem.
+
 ## Sources
 
 - Alain Chateauneuf and Peter Wakker, *From local to global additive representation*, *Journal of Mathematical Economics* 22:523–545, 1993, [doi:10.1016/0304-4068(93)90002-3](https://doi.org/10.1016/0304-4068(93)90002-3), Section 2 (Structural Assumption 2.1 and Theorem 2.2, p. 526; the additivity axioms and Corollary 2.3, p. 527), Section 3 (additive value functions driven to infinity at the boundary, p. 529; Theorem 3.3, p. 532) and Appendix C (Lemma C.3, p. 541; Lemma C.4 and Corollary C.5, p. 542, a single rank-ordered set without its extreme alternatives; Theorem C.6 and its proof, p. 543, products of two rank-ordered sets).
 - Peter Wakker and Amos Tversky, *An axiomatization of cumulative prospect theory*, *Journal of Risk and Uncertainty* 7(2):147–175, 1993, [doi:10.1007/bf01065812](https://doi.org/10.1007/bf01065812), Appendix A2, p. 170 (applies Theorem C.6 and Remark C.7 of Chateauneuf and Wakker, cited in their working-paper version, to the sign-comonotonic sets on which both gains and losses are essential).
 - Gerard Debreu, *Topological methods in cardinal utility theory*, in *Mathematical Methods in the Social Sciences* (1960), reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 120–132, [doi:10.1017/ccol052123736x.010](https://doi.org/10.1017/ccol052123736x.010), Theorem 3 (additive representation on connected separable products with at least three essential coordinates) (not read; unverified).
+- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, [DTIC AD0708563](https://apps.dtic.mil/sti/pdfs/AD0708563.pdf), Section 5.4, Theorem 5.5, pp. 71–72 (Debreu's additive representation for $n \ge 3$ connected separable factors that are all essential, with continuous additive value functions unique up to similar positive linear transformations).

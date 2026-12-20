@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/encode.md"}], "id": "af_ffc72120ce2e5d2dfea50bb1", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.encode"}}]}

@@ -4,7 +4,7 @@ For $\alpha<1/2$, the _bounded distance decoding problem_ $\mathrm{BDD}_{\alpha}
 
 ## Remarks
 
-The source's own version, in Regev's words (Section 2, the paragraph after Definition 2.9, p. 17): "For an $n$-dimensional lattice $L$, and some $d > 0$, we say that an algorithm solves CVP$_{L,d}$ if, given a point $\mathbf{x} \in \mathbb{R}^n$ whose distance to $L$ is at most $d$, the algorithm finds the closest lattice point to $\mathbf{x}$. In this paper $d$ will always be smaller than $\lambda_1(L)/2$ and hence the closest vector is unique."
+The source's own version (Regev, Section 2, the paragraph after Definition 2.9, p. 17): for an $n$-dimensional lattice $L$ and $d > 0$, an algorithm solves CVP$_{L,d}$ when, for every point $\mathbf{x} \in \mathbb{R}^n$ within distance $d$ of $L$, it returns the lattice point nearest to $\mathbf{x}$. Throughout the paper $d$ stays below $\lambda_1(L)/2$, so that nearest vector is unique.
 
 ## Sources
 

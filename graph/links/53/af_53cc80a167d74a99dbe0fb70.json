@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/finite-galois-self-tensor-decomposition/finite-galois-tensor-to-functions.md"}], "id": "af_53cc80a167d74a99dbe0fb70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.finiteGaloisTensorToFunctions"}}]}

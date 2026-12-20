@@ -16,7 +16,7 @@ A point marked on a rolling wheel stops for an instant when it meets the track. 
 
 ## Proof depends on
 
-- [The length of a smooth path from its speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [The length of a smooth path from its speed](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 

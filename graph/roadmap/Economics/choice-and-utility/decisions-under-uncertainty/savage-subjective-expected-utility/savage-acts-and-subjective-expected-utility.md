@@ -24,4 +24,4 @@ Equivalently, the function $f \mapsto \int u \circ f\,d\mu$ represents $\succsim
 ## Sources
 
 - Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed., Dover, 1972, Chapter 5, Sections 5.3–5.4.
-- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, Chapter 14, §14.1 (Savage's theory, including boundedness of utility) (not read; unverified).
+- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, [DTIC AD0708563](https://apps.dtic.mil/sti/pdfs/AD0708563.pdf), Chapter 14: Section 14.1, Theorem 14.1, pp. 192–193 (Savage's theory on all functions from states to consequences, with a probability measure on all subsets of $S$ and a bounded utility unique up to a positive linear transformation) and Section 14.5, Theorem 14.5, p. 206 (boundedness of utility).

@@ -63,7 +63,7 @@ boundary, pp. 64–66).
 
 ## Proof depends on
 
-- [Embeddings and descent for blow-up sequence functors](embedding-and-descent-for-blow-up-sequence-functors.md),
+- [Descent of blow-up sequence functors along smooth surjections](descent-of-blow-up-sequence-functors.md),
   for the globalization of local constructions by descent
 
 ## Sources
