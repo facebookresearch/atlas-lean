@@ -176,8 +176,9 @@ theorem search_spec (G : V → V → Bool) (c : V → C) :
         obtain ⟨u,hu,_⟩ := found (p := fun b => decide ((univ,b) ∈ layer G c m)) ⟨v, by simp [mem]⟩
         simp [search, hu]
 
-/-- **Uniform finite probability.** Fraction of the finite seed space satisfying an event.
-The probability statements below assume a nonempty seed type.
+/-- **Uniform finite probability.** Fraction of the finite seed space satisfying an event,
+i.e. the number of seeds satisfying it divided by the number of seeds. On an empty seed type
+every event, even the sure one, gets chance `0` (division by zero is `0`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72, draws a random hash function. Here uniform seeds may represent
@@ -189,7 +190,8 @@ variable {R : Type*} [Fintype R]
 
 /-- **Uniform on distinct k-tuples.** For uniform finite seeds, the coloring assigns any
 prescribed ordered tuple of `k` colors to `k` distinct vertices with probability `1/k^k`.
-No joint independence involving more than `k` vertices is assumed.
+No joint independence involving more than `k` vertices is assumed. When `k > n` there are no
+`k` distinct vertices, so the condition holds vacuously, for any seed type, even an empty one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72; Construction 3.32 and Proposition 3.33 give a finite-field
@@ -229,7 +231,9 @@ theorem colorful (h : R → V → C) (hh : KUniform h) (e : C ↪ V) :
   have evt : (fun s => Function.Injective (h s ∘ e)) = fun s => h s ∘ e ∈ S := by simp [S]
   rw [evt, by_cells]; simp only [hh e, sum_const, nsmul_eq_mul, S, perms]; ring
 
-/-- **One-sided success.** Fix a simple directed path, indexed by the injection `e` in
+/-- **One-sided success.** Let the coloring family `h` be k-wise uniform (`KUniform h`): a
+uniform seed assigns each prescribed tuple of `k` colors to any `k` distinct vertices with
+probability `1/k^k`. Fix a simple directed path, indexed by the injection `e` in
 endpoint-first order. The chance of returning some path is *at least* `k!/k^k`: colorfulness
 of this path suffices, but the search may succeed using another path when this one collides.
 With no simple path, `search_spec` prevents a positive answer on any seed.
@@ -246,8 +250,8 @@ theorem success (G : V → V → Bool) (h : R → V → C) (hh : KUniform h) (e 
   simpa only [List.map_ofFn, List.nodup_ofFn] using hs
 
 /-- **Independent attempts.** Given `t` seeds, stop on the first returned path; `none` means
-all colorings failed. The product seed space in `amplified` is uniform, i.e. fresh independent
-seeds, which is stronger than k-wise independence inside a single hash draw.
+all colorings failed. Two separate conditions enter `amplified`: the `t` seeds are independent
+uniform draws (the product seed space is uniform), and each single draw is k-wise uniform.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.2, p. 18, defines the RP setting. This finite search and its repeat-trial analysis are
@@ -270,8 +274,11 @@ private theorem product_miss [Nonempty R] (f : R → Bool) (t : ℕ) :
   simp only [chance, h, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, ← div_pow]
   congr 1; rw [num]; field_simp
 
-/-- **Amplified failure bound.** On a graph containing the fixed `k`-vertex path `e`, the
-probability that all `t` independent attempts fail is at most `(1-k!/k^k)^t`. A single trial
+/-- **Amplified failure bound.** Let the seed space be finite and nonempty, let the coloring
+family `h` be k-wise uniform (`KUniform h`: a uniform seed assigns each prescribed tuple of `k`
+colors to any `k` distinct vertices with probability `1/k^k`), and draw `t` seeds independently
+and uniformly. On a graph containing the fixed `k`-vertex path `e`, the
+probability that all `t` attempts fail is at most `(1-k!/k^k)^t`. A single trial
 may do strictly better than the fixed-path bound.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -289,7 +296,8 @@ theorem amplified [Nonempty R] (G : V → V → Bool) (h : R → V → C) (hh : 
 
 /-- **Fully independent colors instantiate the hash hypothesis.** With a positive palette size
 `k`, use the entire uniformly sampled table `Fin n → Fin k` as the seed. All ordered tuples on
-`k` distinct vertices then have probability `1/k^k`. Swapping colors separately at the selected
+`k` distinct vertices then have probability `1/k^k`; when `k > n` this holds vacuously, as
+there are no `k` distinct vertices. Swapping colors separately at the selected
 vertices gives bijections between any two restriction fibers.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
