@@ -26,8 +26,10 @@ open scoped ENNReal
 /-- **Inner list for a binary block.** For a finite symbol alphabet, select those symbols whose
 $m$-bit inner encodings differ from the received block in at most $r$ positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.2(1), p. 298, suggests forming inner lists for its decoding problem;
-this list at real radius $r$ is defined here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.2, Definition 7.2.1 and the following paragraph, p. 137 (not read; unverified),
+defines the list of codewords within Hamming distance $\rho n$ of a received word; §14.4,
+Exercise 14.2(1), p. 298, list-decodes each inner block. This is that list for the inner code,
+indexed by outer symbols. -/
 @[expose] noncomputable def innerList {A : Type*} [Fintype A] {m : ℕ} (I : A → Fin m → Bool)
     (y : Fin m → Bool) (r : ℝ) : Finset A := univ.filter fun a ↦ (hammingDist (I a) y : ℝ) ≤ r
 
