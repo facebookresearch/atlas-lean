@@ -1,8 +1,8 @@
 # Embedded multivalued dependencies as template dependencies
 
 Let $[X, Y]$ be an [embedded multivalued dependency](embedded-multivalued-dependency.md) over a finite universe $U$.
-Choose tuples $t_1, t_2$ over $U$ that agree on $X \cap Y$ and whose other entries are pairwise distinct values,
-also distinct from the shared entries, and a tuple $w$ with $w[X] = t_1[X]$, $w[Y] = t_2[Y]$ and, on
+Choose tuples $t_1, t_2$ over $U$ whose entries are all pairwise distinct values, except that
+$t_1(A) = t_2(A)$ for each $A \in X \cap Y$, and a tuple $w$ with $w[X] = t_1[X]$, $w[Y] = t_2[Y]$ and, on
 $U \setminus (X \cup Y)$, pairwise distinct values that occur neither in $t_1$ nor in $t_2$. Then a relation over $U$ satisfies
 $[X, Y]$ if and only if it satisfies the [template dependency](template-dependency.md)
 $\langle w, \{t_1, t_2\} \rangle$, which is typed when $U$ is typed. With value sets coded by natural numbers, the
