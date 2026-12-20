@@ -20,6 +20,15 @@ There is exactly one maximizing measure. Define $p(t)=M_n v(t)^{\mathsf T}H^{-1}
 
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): gives uniqueness from the entire moment sequence; the finite-data problem here instead identifies the largest admissible endpoint mass.
 
+## Expansion
+
+A good expansion links:
+
+- The Hankel moment matrix $(m_{i+j})_{0\le i,j\le n}$ of a finite positive measure with infinite support is positive definite (no page yet).
+- The extremal property $\min\{\int p^2\,d\mu: \deg p\le n,\ p(a)=1\}=1/(v(a)^{\mathsf T}H^{-1}v(a))$, attained only by $p(t)=M_nv(t)^{\mathsf T}H^{-1}v(a)$ (no page yet).
+- Orthogonal polynomials for a finite positive measure in place of a weight density, here $(t-a)\,d\mu(t)$, and their zeros (no page yet for a measure; Teschl, §10.3, Problem 10.4, printed p. 264, for orthogonal polynomials with a measure), with [Orthogonal polynomial for a weight](../../../numerical-analysis/numerical-quadrature/orthogonal-polynomial-for-a-weight.md) and [Zeros of orthogonal polynomials](../../../numerical-analysis/numerical-quadrature/zeros-of-orthogonal-polynomials.md).
+- Quadrature with one node fixed at the endpoint $a$ and $n$ free nodes, exact for polynomials of degree at most $2n$, with positive weights $\int l_i^2\,d\mu$ (no page yet), extending [Gaussian quadrature](../../../numerical-analysis/numerical-quadrature/gaussian-quadrature.md) and [The weights of Gaussian quadrature are positive](../../../numerical-analysis/numerical-quadrature/gaussian-quadrature-weights-are-positive.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=276), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §10.3, setup and final parenthetical note of Problem 10.4, printed p. 264, for orthogonal polynomials with a measure in place of a weight density. The main result is derived here.
