@@ -42,16 +42,12 @@ private theorem density_increase_and_decrease
     (hφ : Continuous φ) (hA : Continuous A)
     (hASpace : ∀ j p,
       HasLineDerivAt ℝ (fun x => A (p.1, x)) (spatialPartial A j p) p.2 (Pi.single j 1))
-    (hASpaceCont : ∀ j, Continuous (spatialPartial A j))
     (hψTime : ∀ p, HasDerivAt (fun t => ψ (t, p.2)) (timePartial ψ p) p.1)
-    (hψTimeCont : Continuous (timePartial ψ))
     (hψSpace : ∀ j p,
       HasLineDerivAt ℝ (fun x => ψ (p.1, x)) (spatialPartial ψ j p) p.2 (Pi.single j 1))
-    (hψSpaceCont : ∀ j, Continuous (spatialPartial ψ j))
     (hψSpaceSpace : ∀ j k p,
       HasLineDerivAt ℝ (fun x => spatialPartial ψ k (p.1, x))
         (spatialPartial (spatialPartial ψ k) j p) p.2 (Pi.single j 1))
-    (hψSpaceSpaceCont : ∀ j k, Continuous (spatialPartial (spatialPartial ψ k) j))
     (hSchrodinger : ∀ p, Complex.I * (3 : ℂ) * timePartial ψ p =
       kineticOperator 3 1 A ψ p / (4 : ℂ) + (φ p : ℂ) * ψ p)
     (p : ℝ × (Fin 3 → ℝ)) :
@@ -60,13 +56,12 @@ private theorem density_increase_and_decrease
     (timePartial (density ψ) p < 0 →
       ∃ j, 0 < spatialPartial (fun r => current 2 3 1 A ψ r j) j p) := by
   have h := WantedExt.Physics.probability_current_continuity
-    Set.univ isOpen_univ Set.univ isOpen_univ Set.ordConnected_univ
-    2 3 1 (by norm_num) (by norm_num) φ A ψ hφ.continuousOn hA.continuousOn
-    (fun j p _ => hASpace j p) (fun j => (hASpaceCont j).continuousOn)
-    (fun p _ => hψTime p) hψTimeCont.continuousOn
-    (fun j p _ => hψSpace j p) (fun j => (hψSpaceCont j).continuousOn)
+    Set.univ Set.univ
+    2 3 1 (by norm_num) (by norm_num) φ A ψ
+    (fun j p _ => hASpace j p)
+    (fun p _ => hψTime p)
+    (fun j p _ => hψSpace j p)
     (fun j k p _ => hψSpaceSpace j k p)
-    (fun j k => (hψSpaceSpaceCont j k).continuousOn)
     (fun p _ => by simpa only [one_mul, Complex.ofReal_mul, Complex.ofReal_ofNat,
       show (2 : ℂ) * 2 = 4 by norm_num] using hSchrodinger p) p (by simp)
   dsimp only at h

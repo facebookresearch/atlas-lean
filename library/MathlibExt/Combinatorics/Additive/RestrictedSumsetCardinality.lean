@@ -176,8 +176,9 @@ private lemma exists_pos_step {A : Finset ℤ} (hA : 2 ≤ A.card)
     omega
   · exact ⟨a, d, hd, hcard, hterms⟩
 
-/-- **Nathanson's bound for restricted sumsets and its inverse.** Let $A$ be a nonempty finite
-set of $k$ integers and let $h$ be a natural number with $1 \le h \le k$. Then the restricted
+/-- **Nathanson's bound for restricted sumsets and its inverse.** Let $A$ be a finite set of $k$
+integers and let $h$ be a natural number with $1 \le h \le k$ (which automatically forces $A$ to
+be nonempty). Then the restricted
 sumset $h^{\wedge} A$ has at least $hk - h^2 + 1$ elements. Moreover, if $k \ge 5$ and
 $2 \le h \le k - 2$, then $h^{\wedge} A$ has exactly $hk - h^2 + 1$ elements if and only if there
 are integers $a$ and $d > 0$ such that $A$ is the arithmetic progression of length $k$ with
@@ -186,12 +187,11 @@ first term $a$ and difference $d$, that is, $A = \{a + nd : 0 \le n < k\}$.
 Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
 Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 2. -/
 public theorem card_restrictedSumset_ge_and_eq_iff_ap
-    (h : ℕ) (A : Finset ℤ) (hA : A.Nonempty) (hh : 1 ≤ h) (hhA : h ≤ A.card) :
+    (h : ℕ) (A : Finset ℤ) (hh : 1 ≤ h) (hhA : h ≤ A.card) :
     ((restrictedSumset h A).card : ℤ) ≥ (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ∧
     (5 ≤ A.card → 2 ≤ h → h ≤ A.card - 2 →
       (((restrictedSumset h A).card : ℤ) = (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ↔
         ∃ a d : ℤ, 0 < d ∧ (A : Set ℤ).IsAPOfLengthWith A.card a d)) := by
-  have _ := hA
   obtain ⟨hlower, heq⟩ := yangChen_card_generalizedHFoldSumset_ge_and_eq_indices
     (fun _ : Fin A.card => 1) (by simp) h (by omega) (by simpa using hhA)
   have hbound : yangChenBound (fun _ : Fin A.card => 1) h = (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 := by
