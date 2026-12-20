@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/nat-tail/type-tail-iso-inv.md"}], "id": "af_d2ef01c03f6944de6dafca36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTail.typeTailIso_inv"}}]}

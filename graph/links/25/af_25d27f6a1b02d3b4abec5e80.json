@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/node-real-power-eq-sum-mul-sin.md"}], "id": "af_25d27f6a1b02d3b4abec5e80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.nodeRealPower_eq_sum_mul_sin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/orbit-covers-boundary/ocb-left-fence-data.md"}], "id": "af_e3141a8e8dccb98df49e55f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ocb_leftFence_data"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/generators-and-relations-equivalence/from-simplex-category.md"}], "id": "af_0791fec412b362dd6156c6cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.fromSimplexCategory"}}]}

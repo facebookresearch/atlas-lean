@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/icu-total-eq.md"}], "id": "af_407709f429622ee8e29723a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.InfectionRateFeedback.IsHospitalEquilibrium.icuTotal_eq"}}]}

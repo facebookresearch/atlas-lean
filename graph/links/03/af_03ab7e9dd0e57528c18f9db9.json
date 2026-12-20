@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/is-random-sign-sequence.md"}], "id": "af_03ab7e9dd0e57528c18f9db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomSignSequenceShared.IsRandomSignSequence"}}]}

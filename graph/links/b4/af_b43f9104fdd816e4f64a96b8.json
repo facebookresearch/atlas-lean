@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-orders/is-choice-closed.md"}], "id": "af_b43f9104fdd816e4f64a96b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Market.IsChoiceClosed"}}]}

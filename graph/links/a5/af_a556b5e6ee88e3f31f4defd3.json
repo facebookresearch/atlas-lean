@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/valuative-fano-geometry/local-algebra.md"}], "id": "af_a556b5e6ee88e3f31f4defd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuativeFanoGeometry.localAlgebra"}}]}

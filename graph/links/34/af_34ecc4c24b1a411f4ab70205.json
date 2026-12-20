@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/mc-cann-condition-porous-medium-iff.md"}], "id": "af_34ecc4c24b1a411f4ab70205", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.mcCannCondition_porousMedium_iff"}}]}

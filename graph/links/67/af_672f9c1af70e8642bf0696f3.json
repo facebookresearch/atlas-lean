@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/write-move-left-mk.md"}], "id": "af_672f9c1af70e8642bf0696f3", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.write_moveLeft_mk₁"}}]}

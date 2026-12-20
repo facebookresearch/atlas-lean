@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/conditional-means-of-a-real-distribution-on-half/cond-mean-iic-mono.md"}], "id": "af_d746b7e3e23fefc812e48d44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.condMean_Iic_mono"}}]}

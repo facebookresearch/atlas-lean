@@ -10,13 +10,13 @@ Its only periodic solutions are the two constant ones, $(x(t),y(t))=(0,0)$ and $
 
 ## Depends on
 
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): a closed trajectory is the image of a nonconstant periodic solution.
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential here is real.
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): a closed trajectory is the image of a nonconstant periodic solution.
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the exponential here is real.
 
 ## Proof depends on
 
 - [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the coordinate divergence is $y^2 e^x$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating $e^x$ in the first component.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating $e^x$ in the first component.
 - [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): Lebl applies the divergence test on the entire plane.
 
 ## Expansion

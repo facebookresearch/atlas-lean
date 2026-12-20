@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/soundness-of-unit-propagation-conflicts/upconflict.md"}], "id": "af_31e3d7673c15324c989089c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.UnitPropagation.UPConflict"}}]}

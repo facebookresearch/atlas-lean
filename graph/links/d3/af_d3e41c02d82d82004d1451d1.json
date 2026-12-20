@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/soft-threshold-block-optimization/feasible.md"}], "id": "af_d3e41c02d82d82004d1451d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SoftThresholdBlock.feasible"}}]}

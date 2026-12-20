@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/haar-regular-representation/haar-left-regular-apply.md"}], "id": "af_b15bd0e2c1cda1bef1887a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StronglyContinuousUnitaryRepresentation.haarLeftRegular_apply"}}]}

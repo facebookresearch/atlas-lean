@@ -31,7 +31,7 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 
 ## Related topics
 
-- [Representation of a densely defined closed nonnegative form](../../closed-nonnegative-form-representation.md)
+- [Representation of a densely defined closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 
 ## Sources
 

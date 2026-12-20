@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/negative-tensor-normalizations/tensor-extension-model.md"}], "id": "af_0fc2b361cb4f640abf86e0c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.NegativeTensorNormalizations.TensorExtensionModel"}}]}

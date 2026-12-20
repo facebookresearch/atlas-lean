@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/multispecies-network-coalescent-with-branch-lengths/count-generator.md"}], "id": "af_2bd00afbd5f42d3331e95288", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BirthHybridizationPriorWanted.countGenerator"}}]}

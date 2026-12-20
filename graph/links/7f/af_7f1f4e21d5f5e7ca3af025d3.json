@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/satisfies-update-atom-congr-of-modalised.md"}], "id": "af_7f1f4e21d5f5e7ca3af025d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.satisfies_updateAtom_congr_of_modalised"}}]}

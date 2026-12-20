@@ -26,8 +26,8 @@ The source states this classical fact in Section 2.1, citing Amemiya (1974), Cha
 
 ## Proof depends on
 
-- [Taking out what is known](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[A d_i' \mid x_i] = A\, E[d_i' \mid x_i]$.
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): $E\{E[V \mid x_i]\} = E[V]$.
+- [Taking out what is known](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[A d_i' \mid x_i] = A\, E[d_i' \mid x_i]$.
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): $E\{E[V \mid x_i]\} = E[V]$.
 
 ## Sources
 
