@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/exact-to-cycles.md"}], "id": "af_505b4c5c2f958b05f8de2029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.exact_toCycles"}}]}

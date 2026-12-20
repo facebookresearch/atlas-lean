@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/historical-powersort-invariant-for-the-open-scan/open-span-chain.md"}], "id": "af_516c71adac97dee7d38b2a2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ScanPowerForestInv.openSpanChain"}}]}

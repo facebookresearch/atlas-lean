@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/derivatives-of-model-trigonometry/model-cos-div-model-sin-of-pos.md"}], "id": "af_a367b7f9bfca82849341e1ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelCos_div_modelSin_of_pos"}}]}

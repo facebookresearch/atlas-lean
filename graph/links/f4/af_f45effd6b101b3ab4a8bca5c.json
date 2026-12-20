@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-tensor/scalar-tensor-map-diagram-naturality.md"}], "id": "af_f45effd6b101b3ab4a8bca5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.scalarTensorMap_diagram_naturality"}}]}

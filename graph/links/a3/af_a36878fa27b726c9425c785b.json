@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/mrca.md"}], "id": "af_a36878fa27b726c9425c785b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DerivedMutationDistance.MutatedGenealogy.mrca"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/get-val-length-le.md"}], "id": "af_13fbe75b4c00bb7a23b91b20", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.getVal_length_le"}}]}

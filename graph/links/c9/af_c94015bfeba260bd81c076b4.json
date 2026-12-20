@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/wave-speed-pos.md"}], "id": "af_c94015bfeba260bd81c076b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LineWaveTermination.waveSpeed_pos"}}]}

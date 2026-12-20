@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/of-star-projection.md"}], "id": "af_e568dcb5fe26d61b04b0a4f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.ofStarProjection"}}]}

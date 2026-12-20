@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/semantic-tableaux/propositional-tableau-rule-eq-none-iff.md"}], "id": "af_508cff761265a928fa27a2cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.propositionalTableau_rule_eq_none_iff"}}]}

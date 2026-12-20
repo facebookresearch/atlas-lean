@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-edge-disjoint-stpaths.md"}], "id": "af_dcaa2cbfc5871efb307a26ce", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MengerEdgeWanted.IsEdgeDisjointSTPaths"}}]}

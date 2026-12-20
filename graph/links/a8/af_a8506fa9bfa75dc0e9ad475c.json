@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/univ-time.md"}], "id": "af_a8506fa9bfa75dc0e9ad475c", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.univTime"}}]}

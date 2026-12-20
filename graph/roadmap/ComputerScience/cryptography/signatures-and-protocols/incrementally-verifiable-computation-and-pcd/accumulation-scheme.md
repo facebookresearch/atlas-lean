@@ -4,7 +4,7 @@ Let $\Phi$ be a predicate on *inputs* $q$ (for example, the expensive part of a 
 
 ## Depends on
 
-- [Succinct arguments and SNARKs](../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Succinct arguments and SNARKs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 
 ## Sources
 

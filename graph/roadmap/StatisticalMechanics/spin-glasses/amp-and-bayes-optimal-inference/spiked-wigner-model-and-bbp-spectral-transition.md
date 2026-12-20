@@ -34,15 +34,15 @@ while the second eigenvalue remains pinned to the semicircle edge: $\lambda_2(Y)
 
 ## Depends on
 
-- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/wigner-semicircle.md): Wigner semicircle law on $[-2, 2]$ for $W \sim \mathrm{GOE}(N)$
-- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): Stieltjes transform $G_{\mathrm{sc}}(z)$ of the semicircle law
-- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): almost-sure convergence $\lambda_1(W) \to 2$
+- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-semicircle.md): Wigner semicircle law on $[-2, 2]$ for $W \sim \mathrm{GOE}(N)$
+- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): Stieltjes transform $G_{\mathrm{sc}}(z)$ of the semicircle law
+- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/random-matrices/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): almost-sure convergence $\lambda_1(W) \to 2$
 
 ## Proof depends on
 
-- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/wigner-semicircle.md): convergence of the quadratic form $u^\top (z I - W)^{-1} u$ to $G_{\mathrm{sc}}(z)$
-- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): explicit semicircle Stieltjes transform $G_{\mathrm{sc}}(\mu) = (\mu - \sqrt{\mu^2 - 4})/2$ for $\mu > 2$
-- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): edge control $\lambda_1(W) \to 2$ ensuring $\mu I - W$ is invertible for $\mu > 2$
+- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-semicircle.md): convergence of the quadratic form $u^\top (z I - W)^{-1} u$ to $G_{\mathrm{sc}}(z)$
+- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): explicit semicircle Stieltjes transform $G_{\mathrm{sc}}(\mu) = (\mu - \sqrt{\mu^2 - 4})/2$ for $\mu > 2$
+- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/random-matrices/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): edge control $\lambda_1(W) \to 2$ ensuring $\mu I - W$ is invertible for $\mu > 2$
 
 ## Background
 

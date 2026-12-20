@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-continuous-modification/brownian-dyadic-limit-eq-of-le.md"}], "id": "af_878cc1a1e7b7d28c1e3c6f0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicLimit_eq_of_le"}}]}

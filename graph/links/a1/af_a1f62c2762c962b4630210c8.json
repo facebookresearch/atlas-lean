@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/independent-iff-witness.md"}], "id": "af_a1f62c2762c962b4630210c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.ConstantFreeWordEquations.independent_iff_witness"}}]}

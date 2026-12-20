@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sparse-rna-secondary-structure-alignment/is-greatest-kept.md"}], "id": "af_b062a56ffc9b0f1a46a3cb9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SparseRNAAlignment.isGreatest_kept"}}]}

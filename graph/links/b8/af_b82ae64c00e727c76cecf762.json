@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/shoup-generic-dlog-lower-bound.md"}], "id": "af_b82ae64c00e727c76cecf762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.ShoupGenericDlog.shoupGenericDlogLowerBound"}}]}

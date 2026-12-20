@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/map-cochain-complex-bounded-degreewise-s.md"}], "id": "af_9d3e4b61c7371e0b907dbb23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapCochainComplexBounded_degreewiseSplitMonomorphisms"}}]}

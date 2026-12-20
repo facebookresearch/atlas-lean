@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-functor/mem-obj-iff.md"}], "id": "af_79eb0613ab6c02fad9f95732", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.mem_obj_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/survival-prob-eq-zero-of-lt-tree-pc.md"}], "id": "af_4969e94bf19419b54e8084d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.survivalProb_eq_zero_of_lt_treePc"}}]}

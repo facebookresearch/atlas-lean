@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/correctness-of-the-msi-snooping-protocol.md"}], "id": "af_0d5a5ec0020d9c9aa0a399fe", "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.msi_snooping_maintains_coherence"}}]}
