@@ -97,25 +97,6 @@ public theorem relativePosition_deletion_fibonacciWord (n : ℕ) (hn : 1 ≤ n) 
   push_cast at hb' ha'
   omega
 
-private theorem bothLettersInfinite_fibonacci : BothLettersInfinite (fun i => !fibInf i) := by
-  obtain ⟨ha, hb, _⟩ := fibonacciWord_letterPosition_diff
-  refine bothLettersInfinite_iff.mpr fun b => ?_
-  by_contra! h
-  have hf : (Set.ofPred fun i => (!fibInf i) = b).Finite := h
-  let n := hf.toFinset.card + 1
-  have hzero : letterPosition (fun i => !fibInf i) b (n + 1) = 0 := by
-    rw [letterPosition_succ, Nat.nth_of_card_le hf (by dsimp [n]; omega)]
-  have hn : 1 ≤ n := by dsimp [n]; omega
-  cases b
-  · have hh := hb n hn
-    change letterPosition (fun i => !fibInf i) false (n + 1) - _ = _ at hh
-    rw [hzero] at hh
-    split at hh <;> omega
-  · have hh := ha n hn
-    change letterPosition (fun i => !fibInf i) true (n + 1) - _ = _ at hh
-    rw [hzero] at hh
-    split at hh <;> omega
-
 /-- **Relative position of iterated deletions of the Fibonacci word.** Let
 $f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
 $b \mapsto a$. Let $D$ be the operator on infinite words over $\{a, b\}$ that deletes the first
@@ -132,7 +113,7 @@ public theorem relativePosition_deletion_iterate_fibonacciWord (k : ℕ) :
   let f : ℕ → Bool := fun i => !fibInf i
   have hinf (j : ℕ) : BothLettersInfinite (deletion^[j] f) := by
     induction j with
-    | zero => simpa only [Function.iterate_zero, id_eq] using bothLettersInfinite_fibonacci
+    | zero => simpa only [Function.iterate_zero, id_eq] using bothLettersInfinite_fibonacciWord
     | succ j ih =>
       rw [Function.iterate_succ_apply']
       exact bothLettersInfinite_deletion ih

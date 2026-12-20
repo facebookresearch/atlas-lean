@@ -14,7 +14,7 @@ The source also proves the hardness for $\epsilon$-approximate equilibria with $
 ## Proof depends on
 
 - [Equilibria of SPLC markets can be chosen rational](splc-equilibria-can-be-chosen-rational.md)
-- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
+- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/covering-packing-and-exact-cover-of-set-systems/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
 
 ## Proof sketch
 

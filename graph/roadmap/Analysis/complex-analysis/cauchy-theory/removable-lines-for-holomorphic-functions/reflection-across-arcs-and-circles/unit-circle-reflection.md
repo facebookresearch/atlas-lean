@@ -8,11 +8,11 @@ where a zero in the denominator corresponds to the value $\infty$ on the Riemann
 
 ## Depends on
 
-- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
+- [Meromorphic function on a region](../../isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 
 ## Proof depends on
 

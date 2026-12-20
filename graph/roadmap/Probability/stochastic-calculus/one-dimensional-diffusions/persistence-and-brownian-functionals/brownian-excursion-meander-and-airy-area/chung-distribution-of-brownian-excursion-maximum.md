@@ -27,7 +27,7 @@ $$
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
 - [Vervaat's transformation from Brownian bridge to Brownian excursion](vervaat-transformation-bridge-to-excursion.md)
-- [Barrier crossing probability of a Brownian bridge](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/bridge-barrier-crossing-probability.md)
+- [Barrier crossing probability of a Brownian bridge](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/bridge-barrier-crossing-probability.md)
 
 ## Sources
 

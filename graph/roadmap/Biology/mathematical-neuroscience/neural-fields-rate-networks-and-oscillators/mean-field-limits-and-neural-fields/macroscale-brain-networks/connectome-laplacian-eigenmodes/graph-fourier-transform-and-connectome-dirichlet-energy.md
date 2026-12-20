@@ -12,19 +12,19 @@ Representing a brain activity map in the orthonormal normalized-Laplacian eigenb
 
 ## Depends on
 
-- [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
-- [Normalized quadratic](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-quadratic.md)
-- [Sum eigenscore sq](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/sum-eigenscore-sq.md)
-- [Rayleigh eq sum eigenscore](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-sum-eigenscore.md)
+- [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md)
+- [Normalized quadratic](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized-quadratic.md)
+- [Sum eigenscore sq](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/sum-eigenscore-sq.md)
+- [Rayleigh eq sum eigenscore](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-sum-eigenscore.md)
 - [Exists head submodule](../../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-head-submodule.md)
 - [Exists unit ge of submodule](../../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-unit-ge-of-submodule.md)
 
 ## Proof depends on
 
-- [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
-- [Normalized quadratic](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-quadratic.md)
-- [Sum eigenscore sq](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/sum-eigenscore-sq.md)
-- [Rayleigh eq sum eigenscore](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-sum-eigenscore.md)
+- [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md)
+- [Normalized quadratic](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized-quadratic.md)
+- [Sum eigenscore sq](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/sum-eigenscore-sq.md)
+- [Rayleigh eq sum eigenscore](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-sum-eigenscore.md)
 - [Exists head submodule](../../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-head-submodule.md)
 - [Exists unit ge of submodule](../../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-unit-ge-of-submodule.md)
 

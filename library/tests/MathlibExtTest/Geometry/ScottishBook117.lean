@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Basic.Real.Sign
 import MathlibExt.Geometry.ScottishBook117
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
@@ -26,19 +27,12 @@ private noncomputable def e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.si
 
 private theorem norm_e₀ : ‖e₀‖ = 1 := by simp [e₀]
 
-private theorem sign_mul_abs (r : ℝ) : Real.sign r * |r| = r := by
-  rcases lt_trichotomy r 0 with h | rfl | h
-  · rw [Real.sign_of_neg h, abs_of_neg h]
-    ring
-  · simp
-  · rw [Real.sign_of_pos h, abs_of_pos h, one_mul]
-
 -- Test section: oriented tangents. A line traversed at unit speed has an oriented tangent at
 -- every parameter, in its direction of travel.
 example (t : ℝ) : HasTangentLineAt (fun s => s • e₀) t := by
   refine ⟨e₀, norm_e₀, fun ε hε => ⟨1, one_pos, fun s _ _ => ?_⟩⟩
   beta_reduce
-  rw [← sub_smul, norm_smul, Real.norm_eq_abs, norm_e₀, mul_one, sign_mul_abs, sub_self,
+  rw [← sub_smul, norm_smul, Real.norm_eq_abs, norm_e₀, mul_one, Real.sign_mul_abs, sub_self,
     norm_zero]
   positivity
 
