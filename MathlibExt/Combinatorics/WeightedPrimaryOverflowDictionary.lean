@@ -70,17 +70,13 @@ theorem canonical (w : B → K → ℝ) (A S : B → Finset K) (p : B → K)
   choose T h using localChoice
   exact ⟨T,fun b ↦ (h b).1,sum_le_sum (fun b _ ↦ (h b).2.1),sum_le_sum (fun b _ ↦ (h b).2.2)⟩
 
-/-- **The residual cache is a global top-weight selection.** Once all primaries are
-installed, order the remaining candidate keys across all finite buckets. Any legal residual
-set of exactly $k$ keys is optimal iff it never omits a strictly heavier candidate than one
-it keeps. This compares the residual contribution alone because the primary hit mass is
-fixed. With nonnegative weights, using all available slots up to the number of candidates
-cannot hurt; equal weights can give several solutions.
+/-- **Exchange criterion for a maximum-weight subset of a given size.** For `T ⊆ A`, `T` has
+the largest `w`-sum among subsets of `A` with as many elements as `T` iff no element of `A \ T`
+weighs more than an element of `T`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67. The dictionary example does not choose which hits
-to sacrifice. This exact exchange test describes the overflow optimization after the primary
-reduction. -/
+to sacrifice. The exchange criterion is derived here. -/
 theorem overflow {J : Type*} [DecidableEq J] (A T : Finset J) (w : J → ℝ) (sub : T ⊆ A) :
     (∀ U ⊆ A, U.card=T.card → (∑ i ∈ U,w i) ≤ ∑ i ∈ T,w i) ↔
       ∀ i ∈ T, ∀ j ∈ A \ T,w j ≤ w i := by
