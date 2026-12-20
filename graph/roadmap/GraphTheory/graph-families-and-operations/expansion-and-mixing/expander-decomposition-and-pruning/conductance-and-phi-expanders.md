@@ -12,8 +12,8 @@ For $S \subseteq V$, $G[S]$ is the induced subgraph, and $G\{S\}$ is obtained fr
 
 ## Depends on
 
-- [Volume of a vertex set](../../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
-- [Weighted degree](../../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/weighted-degree.md)
+- [Volume of a vertex set](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/volume.md)
+- [Weighted degree](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/weighted-degree.md)
 
 ## Sources
 
