@@ -17,7 +17,8 @@ import Mathlib.Tactic
 /-!
 # Oriented idle-site law of a congested relay ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite probability laws through
 event probabilities. The optimal oriented relay schedule and its forced idle-site frequencies are
 local.
@@ -48,7 +49,8 @@ On the ring with $2m+1$ labeled sites, place a chosen bit at site $s$. The next 
 sends one, the following site sends zero, and continue alternating back to $s$. Every
 one immediately followed by zero forms a handshake; these disjoint pairs leave $s$ idle.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan considers distributions on finite outcomes.
 These specific relay words are defined here. -/
 def schedule {m : ℕ} (s : Fin (m + m + 1)) (b : Bool) (j : Fin (m + m + 1)) : Bool :=
@@ -97,7 +99,8 @@ sending margins and attain every target. Under any finite sampler with the given
 meeting all the targets, the handshake masses and the two oriented idle frequencies
 at every site must equal these same values. Thus no larger common factor is possible.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite laws by event masses. The
 crowded ring schedule and forced oriented idle frequencies are proved here. -/
 theorem crowded (m : ℕ) (p : Fin (m + m + 1) → ℝ)

@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Oriented idle-site law of a congested relay ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite probability laws through event probabilities. The optimal oriented relay schedule and its forced idle-site frequencies are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite probability laws through event probabilities. The optimal oriented relay schedule and its forced idle-site frequencies are local. -/
 
 namespace OddRelayDefectOrientationTest
 open MathlibExt.Probability.OddRelayDefectOrientation
