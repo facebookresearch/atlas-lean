@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/has-mfderiv-at-proj.md"}], "id": "af_ce62bb1287c01510cf72dbaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Bundle.hasMFDerivAt_proj"}}]}

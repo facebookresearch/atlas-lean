@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/map-comp.md"}], "id": "af_f7f288073400636c10850dde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.map_comp"}}]}

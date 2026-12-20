@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/characteristic-speed/greenshields-characteristic-speed-neg.md"}], "id": "af_3770651047c85ce16da28506", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.greenshields_characteristicSpeed_neg"}}]}

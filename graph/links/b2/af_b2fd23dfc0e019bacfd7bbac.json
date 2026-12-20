@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/product-rate-qss.md"}], "id": "af_b2fd23dfc0e019bacfd7bbac", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.productRate_qss"}}]}

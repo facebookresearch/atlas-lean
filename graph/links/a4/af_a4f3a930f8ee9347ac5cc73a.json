@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/finite-equiv-symm-apply.md"}], "id": "af_a4f3a930f8ee9347ac5cc73a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.finiteEquiv_symm_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/two-point-rate-eq-zero-iff.md"}], "id": "af_729be569c0ee67dfb9197735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ClonalGrowthRate.twoPointRate_eq_zero_iff"}}]}

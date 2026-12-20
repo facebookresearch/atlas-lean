@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/hierarchical-dirichlet-process/hdp-break-law.md"}], "id": "af_261f2a2e7ea0136978444305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hdpBreakLaw"}}]}

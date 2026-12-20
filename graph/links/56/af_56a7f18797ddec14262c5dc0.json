@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/unit-cells-and-bravais-types/coe-lattice-equiv-int.md"}], "id": "af_56a7f18797ddec14262c5dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.coe_latticeEquivInt"}}]}

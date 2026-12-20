@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplex-coordinates/simplex-map-of-epi-tprod.md"}], "id": "af_fd7cd33efe7e1bf5fa7427cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.simplexMap_of_epi_tprod"}}]}

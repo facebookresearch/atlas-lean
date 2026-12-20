@@ -9,7 +9,7 @@ Let $M$ be a real continuous local martingale for a filtration satisfying the us
 
 ## Proof depends on
 
-- [Quadratic sums of a continuous function of bounded variation vanish](../../stochastic-calculus/quadratic-variation-of-brownian-motion/tendsto-sum-sq-increments-of-bounded-var.md)
+- [Quadratic sums of a continuous function of bounded variation vanish](../../stochastic-calculus/construction-of-brownian-motion/quadratic-variation-of-brownian-motion/tendsto-sum-sq-increments-of-bounded-var.md)
 - [Orthogonality of martingale increments](../square-integrable-martingales/integral-sub-mul-eq-zero.md)
 
 ## Sources

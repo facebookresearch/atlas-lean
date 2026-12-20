@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/frobenius-pseudoprimes/unfold-2.md"}], "id": "af_7e60f0a942e8fe74ac121b92", "object": [{"location": {"declaration": "Nat.IsFrobeniusProbablePrime.unfold"}}]}

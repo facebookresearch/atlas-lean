@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/norm-signed-integral-dual-eq-total-varia.md"}], "id": "af_505d01a5355a35769507025b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.norm_signedIntegralDual_eq_totalVariation"}}]}

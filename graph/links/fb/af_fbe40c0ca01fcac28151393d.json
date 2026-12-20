@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/exists-split-eq-nw-score-xs.md"}], "id": "af_fbe40c0ca01fcac28151393d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_split_eq_nwScore_xs"}}]}

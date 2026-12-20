@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centers-eq-zero-of-forall-ne.md"}], "id": "af_69a29df736de6819087dfde6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.centers_eq_zero_of_forall_ne"}}]}

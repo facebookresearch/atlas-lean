@@ -23,12 +23,12 @@ By the classical Sipser–Spielman expander-code distance bound applied to both 
 ## Depends on
 
 - [Parameters of hypergraph product codes](../homological-quantum-ldpc-codes/parameters-of-hypergraph-product-codes.md)
-- [Expander code distance](../../../InformationTheory/error-correcting-codes/expander-code-distance.md)
+- [Expander code distance](../../../InformationTheory/error-correcting-codes/graph-based-and-expander-codes/expander-code-distance.md)
 
 ## Proof depends on
 
 - [Parameters of hypergraph product codes](../homological-quantum-ldpc-codes/parameters-of-hypergraph-product-codes.md)
-- [Expander code distance](../../../InformationTheory/error-correcting-codes/expander-code-distance.md)
+- [Expander code distance](../../../InformationTheory/error-correcting-codes/graph-based-and-expander-codes/expander-code-distance.md)
 
 ## Sources
 

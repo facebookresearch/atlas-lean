@@ -72,16 +72,16 @@ Dividing by $w_j > 0$ for $1 \le j \le N - 1$ yields part 2, while solving for $
 
 ## Depends on
 
-- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
+- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/interpolatory-quadrature.md)
 
 ## Proof depends on
 
-- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
+- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/interpolatory-quadrature.md)
 
 ## Background
 
 - [Trapezoidal and Hermite–Simpson direct collocation](trapezoidal-and-hermite-simpson-direct-collocation.md): fixed-order piecewise-polynomial collocation alternative.
-- [Chebyshev spectral differentiation matrix](../../../../Analysis/numerical-analysis/spectral-collocation-methods/chebyshev-spectral-differentiation-matrix.md): related orthogonal-polynomial spectral differentiation.
+- [Chebyshev spectral differentiation matrix](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/chebyshev-spectral-differentiation-matrix.md): related orthogonal-polynomial spectral differentiation.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/to-real-sbm-graph-pmf-apply.md"}], "id": "af_3e734b7f47037d9f3e8b9828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.toReal_sbmGraphPMF_apply"}}]}

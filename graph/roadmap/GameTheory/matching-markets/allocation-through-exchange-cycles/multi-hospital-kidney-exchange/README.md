@@ -7,7 +7,7 @@ Kidney exchange among incompatible patient–donor pairs pooled by several hospi
 
 ## Related topics
 
-- [Cycle covers](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/README.md): cycles in simple graphs.
+- [Cycle covers](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/README.md): cycles in simple graphs.
 
 ## Sources
 
