@@ -23,22 +23,25 @@ pair is empty. A mismatch at the front can never be repaired by appending more t
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, p. 5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is a local
-verifier for the positive correspondence examples, not a decision procedure for instances
-without a length bound. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+supplies the Post correspondence example; this cancellation step is defined here, not taken
+from the lecture. It is a verifier for given tile sequences, not a decision procedure. -/
 def cancel {A : Type*} [DecidableEq A] : List A → List A → Option (Domino A)
   | [],r => some ([],r)
   | a::s,[] => some (a::s,[])
   | a::s,b::t => if a=b then cancel s t else none
 
 /-- **Consume a sequence of tiles starting from a previous residual.**
-Append each tile to the unmatched sides only. Failure propagates unchanged; a successful
-full equality is represented by two empty lists, not by failure.
+With no tiles, the input is returned unchanged (whatever it is, for example
+`some ([0],[0])`). Otherwise the tiles are processed in order: from a state `some (a,b)` and a
+tile `(u,v)`, the next state is `cancel (a ++ u) (b ++ v)`, so the tile's sides are appended and
+equal leading letters are then removed; from the failure state `none` the state stays `none`.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, p. 5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This gives the
-streaming correspondence check used here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+supplies the Post correspondence example; this streaming check is defined here, not taken from
+the lecture. -/
 def feed {A : Type*} [DecidableEq A] : Option (Domino A) → List (Domino A) → Option (Domino A)
   | v,[] => v
   | v,d::ds => feed (v.bind fun (a,b) => cancel (a++d.1) (b++d.2)) ds
@@ -65,8 +68,9 @@ including empty sides. A Post solution additionally requires a nonempty allowed 
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, p. 5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This strengthens
-final equality to a continuation invariant for the verifier. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+supplies the Post correspondence example; this continuation invariant of the locally defined
+verifier is proved here, not taken from the lecture. -/
 theorem continuation {A : Type*} [DecidableEq A] (ds : List (Domino A)) (x y : List A) :
     (∃ a b, feed (some ([],[])) ds=some (a,b) ∧ a++x=b++y) ↔ top ds++x=bottom ds++y := by
   have fold (v : Option (Domino A)) : fits (feed v ds) x y ↔ fits v (top ds++x) (bottom ds++y) := by
@@ -89,10 +93,10 @@ private def seqs {A : Type*} (p : List A) : Nat → List (List A)
   | 0 => [[]]
   | k+1 => p.flatMap fun d => (seqs p k).map (d::·)
 
-/-- **The displayed three-tile instance has a unique shortest solution.**
-Indexing the displayed pairs in order by $a,b,c$, only $cbca$ passes with positive length
-at most four. All four length layers are enumerated below. Concatenating its actual tile
-sides gives $110011100$. This is a bounded minimality assertion for this instance only.
+/-- **A three-tile instance has a unique shortest solution.**
+Take the tiles, as ordered (top, bottom) pairs of words over $\{0,1\}$, $a=(0,100)$,
+$b=(01,00)$ and $c=(110,11)$. Among nonempty sequences of at most four of these tiles, with
+repetition allowed, exactly $cbca$ has equal top and bottom words; both are $110011100$.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, p. 5,
