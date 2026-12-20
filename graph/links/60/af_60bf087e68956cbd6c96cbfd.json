@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/covolume.md"}], "id": "af_60bf087e68956cbd6c96cbfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.covolume"}}]}

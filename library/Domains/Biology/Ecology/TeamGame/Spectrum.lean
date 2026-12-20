@@ -94,7 +94,7 @@ private theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} (hg : Integra
     {c : ℝ} (h : ∀ x ∈ Icc (0 : ℝ) 1, ∫ y in (0 : ℝ)..x, extend g y = c * x) :
     g =ᵐ[unitMeasure] fun _ => c :=
   MathlibExt.MeasureTheory.IndefiniteIntegral.ae_eq_of_integral_eq_affine (c := 0)
-    (integrable_extend_iff.1 hg) fun x hx => by
+    ((MeasureTheory.integrable_indicator_iff measurableSet_Icc).1 hg) fun x hx => by
       rw [zero_add, ← intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ hx]
       exact h x hx
 

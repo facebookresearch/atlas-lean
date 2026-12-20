@@ -22,7 +22,7 @@ Holding $z$ fixed holds the distribution of the unobservables fixed, so the diff
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): by the conditioning restriction,
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md): by the conditioning restriction,
 
     $$
     E(y \mid x'', z) - E(y \mid x', z) = \int [m(x'', \varepsilon) - m(x', \varepsilon)] f(\varepsilon \mid x', z)\, d\varepsilon;

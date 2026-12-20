@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/det-of-pow-sub-sq-ne-zero.md"}], "id": "af_d65366ea3187ae19f8db2742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.det_of_pow_sub_sq_ne_zero"}}]}

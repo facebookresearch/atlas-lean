@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-moment-matching/gamma-measure-mean-variance-eq-iff.md"}], "id": "af_73ef004f022bacf206e4c1b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gammaMeasure_mean_variance_eq_iff"}}]}

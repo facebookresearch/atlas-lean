@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/keynesian-cross/keynesian-cross-solution.md"}], "id": "af_50b234a849894738b41e121e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.KeynesianCross.keynesianCross_solution"}}]}

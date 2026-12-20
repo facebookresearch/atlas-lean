@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/gaussian-smoothing/abs-heat-sub-heat-sub-le.md"}], "id": "af_2e88c424e38b61e1a7360de1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.GaussianSmoothing.BddSmooth.abs_heat_sub_heat_sub_le"}}]}

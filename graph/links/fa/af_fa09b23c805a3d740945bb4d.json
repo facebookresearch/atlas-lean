@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/slh-dsa-addresses-and-tweakable-hash-calls/encode-eq.md"}], "id": "af_fa09b23c805a3d740945bb4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.SLHDSA.Address.encode_eq"}}]}

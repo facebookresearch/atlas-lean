@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/temporary-merge-storage-representation-invariant/physical-slots.md"}], "id": "af_6d685c037e060447196f3142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempStorage.physicalSlots"}}]}

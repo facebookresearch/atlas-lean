@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/fragile-breakage-model-distance-estimation/k-break-dist.md"}], "id": "af_467b3ebd3e5ce31e043142b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.KBreakDistances.kBreakDist"}}]}

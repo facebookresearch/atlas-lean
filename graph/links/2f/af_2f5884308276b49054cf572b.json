@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/congruences-for-delannoy-numbers/harmonic-mod-zero.md"}], "id": "af_2f5884308276b49054cf572b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DelannoyTriangleWanted.harmonicMod_zero"}}]}

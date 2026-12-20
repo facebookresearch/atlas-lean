@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/matrix-multiplication-tensor-contraction-2.md"}], "id": "af_4b6e1c799d8fa7d13f81fc7e", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.matrixMultiplicationTensorContraction_eq_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-transition/gen-bound-uni.md"}], "id": "af_2f5c62e84076778eb877f42b", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Family.genBound_uni"}}]}
