@@ -85,8 +85,8 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
       infer_instance
     have hunit : IsIso (F.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.singleFunctor C 0).obj I)) := by infer_instance
-    dsimp only [η, RightDerivedFunctorPlusSingle.singleUnit,
-      NatTrans.comp_app,
+    dsimp only [η, rightDerivedFunctorPlusSingleUnit,
+      RightDerivedFunctorPlusSingle.singleUnit, NatTrans.comp_app,
       whiskerLeft_app, whiskerRight_app]
     infer_instance
   let P := injectiveResolution A
