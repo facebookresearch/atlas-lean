@@ -18,14 +18,17 @@ namespace BooleanCube
 open Finset
 open scoped Interval BigOperators
 
-/-- **Uniformly averaging the noise rate inverts the shifted cube Laplacian.**
-Define $A f(x)=\int_0^1 (T_r f)(x)\,dr$ and $Lf(x)=\sum_i(f(x)-f(x^{(i)}))/2$.
-The coefficient of $Af$ at $S$ is $\widehat f(S)/(1+|S|)$. Thus $A$ inverts $I+L$ on both
-sides, and $Af$ is the unique solution of $g+Lg=f$, including the constant mode.
+/-- **Uniformly averaging the noise correlation inverts the shifted cube Laplacian.**
+Let $f,g$ be arbitrary real-valued functions on $\{-1,1\}^n$. For a correlation $r$, $T_r f(x)$
+averages $f$ after independently flipping each bit of $x$ with probability $(1-r)/2$, and
+$x^{(i)}$ is $x$ with just bit $i$ flipped. Define $A f(x)=\int_0^1 (T_r f)(x)\,dr$ and
+$Lf(x)=\sum_i(f(x)-f(x^{(i)}))/2$. For every subset $S$ of the coordinates, the uniform Walsh
+coefficient of $Af$ at $S$ is $\widehat f(S)/(1+|S|)$. Moreover $A$ inverts $I+L$ on both
+sides, and $Af$ is the unique solution $g$ of $g+Lg=f$, including the constant mode.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 2.47, p. 55, gives the Fourier expansion of the cube noise
-operator. The uniform rate integral and its characterization as the two-sided inverse of the
+operator. The uniform correlation integral and its characterization as the two-sided inverse of the
 identity plus the sum of coordinate half-differences are proved here. -/
 theorem cube_noise_resolvent_integral {n : ℕ} (f : BoolCube n → ℝ) :
     let A := fun (g : BoolCube n → ℝ) x => ∫ r in (0:ℝ)..1,boolNoiseOp r g x
