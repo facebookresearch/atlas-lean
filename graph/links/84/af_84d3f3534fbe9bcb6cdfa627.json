@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/is-neutral-iff-of-homogeneous.md"}], "id": "af_84d3f3534fbe9bcb6cdfa627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.MoranEnvironment.Environment.isNeutral_iff_of_homogeneous"}}]}

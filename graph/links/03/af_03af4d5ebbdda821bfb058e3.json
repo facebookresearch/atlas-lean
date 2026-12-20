@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/encryption-from-hard-core-predicates/predict-game.md"}], "id": "af_03af4d5ebbdda821bfb058e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.HardCoreEncryption.predictGame"}}]}

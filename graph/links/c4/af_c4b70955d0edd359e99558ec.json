@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/runs-in-time-exponential-of-space.md"}], "id": "af_c4b70955d0edd359e99558ec", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.runsInTime_exponential_of_space"}}]}

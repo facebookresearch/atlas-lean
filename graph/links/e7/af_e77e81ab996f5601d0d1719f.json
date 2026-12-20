@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/leading-one-densities/begins-with-one.md"}], "id": "af_e77e81ab996f5601d0d1719f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.beginsWithOne"}}]}

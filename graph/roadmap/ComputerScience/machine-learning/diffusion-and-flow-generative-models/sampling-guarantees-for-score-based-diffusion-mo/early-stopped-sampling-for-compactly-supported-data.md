@@ -8,7 +8,7 @@ This node collects the guarantees of Chen et al. for score-based diffusion sampl
 - [Score of a density](log-density-score.md)
 - [DDPM sampler laws](ddpm-law.md)
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/output-prob-uncontrolled-phase-oracle-no.md"}], "id": "af_bcc00f37c66afaae05dccf64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.outputProb_uncontrolledPhaseOracle_not"}}]}

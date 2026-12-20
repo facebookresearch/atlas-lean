@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/connected-induce-compl.md"}], "id": "af_377ce516a4a50ac7f6c4ecc2", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.connected_induce_compl"}}]}

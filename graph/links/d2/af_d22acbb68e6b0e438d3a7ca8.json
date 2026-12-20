@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/samuelson-condition-for-public-goods/eq-zero.md"}], "id": "af_d22acbb68e6b0e438d3a7ca8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkPublicGoods.IsComplementary.eq_zero"}}]}

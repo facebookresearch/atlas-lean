@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-derived-models/loop-class.md"}], "id": "af_edc2e75531fc2a7c4cb07069", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialDerivedModels.loopClass"}}]}

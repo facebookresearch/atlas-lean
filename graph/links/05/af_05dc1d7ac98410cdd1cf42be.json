@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/le-iff-men-weakly-prefer.md"}], "id": "af_05dc1d7ac98410cdd1cf42be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingDistribLattice.le_iff_menWeaklyPrefer"}}]}

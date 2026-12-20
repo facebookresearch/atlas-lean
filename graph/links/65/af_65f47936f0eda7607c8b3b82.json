@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/max-covered-ne-one.md"}], "id": "af_65f47936f0eda7607c8b3b82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.maxCovered_ne_one"}}]}

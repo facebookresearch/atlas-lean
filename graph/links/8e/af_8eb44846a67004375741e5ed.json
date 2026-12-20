@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/acunification-feasible.md"}], "id": "af_8eb44846a67004375741e5ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ACUnification.ACUnificationFeasible"}}]}

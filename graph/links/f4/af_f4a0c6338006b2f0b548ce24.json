@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md"}], "id": "af_f4a0c6338006b2f0b548ce24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.KakutaniFixedPoint.exists_mem_self"}}]}

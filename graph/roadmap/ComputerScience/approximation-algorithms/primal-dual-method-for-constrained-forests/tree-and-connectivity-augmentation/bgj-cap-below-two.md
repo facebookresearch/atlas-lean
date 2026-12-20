@@ -9,13 +9,13 @@ CAP reduces to cactus augmentation (CacAP). Following Basavaraju et al., a CacAP
 ## Depends on
 
 - [Weighted connectivity augmentation problem (WCAP)](connectivity-augmentation.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
-- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
+- [Approximation algorithms and approximation ratios](../../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
+- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
 
 ## Proof depends on
 
 - [Augmenting odd edge-connectivity reduces to tree augmentation](odd-cap-reduces-to-tap.md)
-- [Steiner tree instances](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
+- [Steiner tree instances](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/steiner-tree/steiner-tree-instance.md)
 
 ## Sources
 

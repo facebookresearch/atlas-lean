@@ -15,13 +15,13 @@ $$D_t(x, y)^2 = \sum_{j=1}^{n-1} \lambda_j^{2t}\bigl(\psi_j(x) - \psi_j(y)\bigr)
 ## Depends on
 
 - [Coifman–Lafon anisotropic diffusion kernel and Markov operator](coifman-lafon-anisotropic-diffusion-kernel.md)
-- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md)
-- [Normalized](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
+- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md)
+- [Normalized](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md)
 
 ## Proof depends on
 
 - [Coifman–Lafon anisotropic diffusion kernel and Markov operator](coifman-lafon-anisotropic-diffusion-kernel.md)
-- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
 ## Sources
 

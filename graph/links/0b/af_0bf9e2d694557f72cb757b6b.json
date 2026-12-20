@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/copulas/map-cdf-eq-uniform.md"}], "id": "af_0bf9e2d694557f72cb757b6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.map_cdf_eq_uniform"}}]}
