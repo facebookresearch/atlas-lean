@@ -49,10 +49,11 @@ private lemma half (k : ℕ) :
   change 2 * A.card = 2^(2 * k + 1)
   omega
 
-/-- **A fair output cost halves the best success probability at the mean-cost boundary.**
+/-- **Best joint success one half for a noiseless channel with fair cost bits
+at odd block lengths.**
 A channel reports its input without noise and appends an independent fair cost bit on each
-use. The expected cost per use is always one half. In a block of odd length, declare a
-failure either for a wrong message or for more than half the cost bits being one. For any
+use. A block of length `2k+1` fails the cost condition when more than `k` of its `2k+1`
+cost bits are one; declare a failure either for a wrong message or for this. For any
 injective encoder the greatest joint-success probability over decoders is exactly one
 half, even when the decoder sees the cost bits. No encoder can exceed it. Counts below
 use uniform messages and equiprobable cost words, without rounding any probabilities.
