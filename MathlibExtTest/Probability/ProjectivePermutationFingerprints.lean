@@ -77,7 +77,9 @@ There are 24 projective transformations and 24 permutations; inclusion is inject
 Source: S. P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012, §3.5.5, Definition 3.31, p. 72, concerns independent function values.
-The coincidence with the full permutation group in this example is verified here. -/
+The isomorphism $\mathrm{PGL}(2,3)\cong S_4$ is classical: Wikipedia,
+[*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+(December 2026 version), section "Finite fields". -/
 public theorem three : Function.Bijective (fun g : group (ZMod 3) ↦ g.val) := by
   classical
   refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨Subtype.val_injective, ?_⟩

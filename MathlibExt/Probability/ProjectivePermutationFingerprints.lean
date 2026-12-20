@@ -16,10 +16,19 @@ import Mathlib.Tactic
 /-!
 # Projective permutations as fingerprints on triples and quadruples
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65; §3.5.5, Definition 3.31 and Proposition 3.33, p. 72. Vadhan
-proves independence for affine and bounded-degree polynomial function families. The projective
-permutations, sampling without replacement and cross-ratio constraint are separate results here.
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.2, Proposition 3.24, p. 65; §3.5.5, Definition 3.31 and Proposition 3.33, p. 72. Vadhan
+  proves independence for affine and bounded-degree polynomial function families, not for
+  projective maps.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line, and
+  sections "Order" and "Finite fields", for the classical facts used about projective maps: sharp
+  3-transitivity on the projective line, the order of $\mathrm{PGL}(2,q)$, and the isomorphism
+  $\mathrm{PGL}(2,3)\cong S_4$.
+- Wikipedia, [*Cross-ratio*](https://en.wikipedia.org/wiki/Cross-ratio) (December 2026 version),
+  section "Transformational approach", for the cross-ratio as the normalizing projective map and its
+  invariance.
 -/
 
 open Matrix Equiv Finset OnePoint
@@ -112,9 +121,12 @@ Over any field the map sending a projective permutation to the images of a fixed
 is a bijection onto all frames. Its inverse selects a unique permutation, not a unique
 matrix representative.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Proposition 3.33, p. 72, counts interpolating polynomials. Here invertible
-fractional-linear transformations interpolate precisely the distinct triples. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.5, Proposition 3.33, p. 72, counts interpolating polynomials.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line:
+  sharp 3-transitivity on the projective line. -/
 public noncomputable def evaluation (p : T) : group F ≃ T :=
   (Equiv.mulRight (frameEquiv.symm p)).trans frameEquiv
 
@@ -135,9 +147,12 @@ For three different projective points $p$ and any fourth point $x$, apply the un
 projectivity taking $p$ to $(∞,0,1)$. The output may itself be infinite; this convention
 also assigns meaningful coordinates if $x$ equals one of the three points.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72, describes fixed-key distributions, not this cross-ratio. The
-normalizing projective map is defined here. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.5, Definition 3.31, p. 72, describes fixed-key distributions, not this cross-ratio.
+- Wikipedia, [*Cross-ratio*](https://en.wikipedia.org/wiki/Cross-ratio) (December 2026 version),
+  section "Transformational approach": the cross-ratio as the image under the projectivity sending
+  three distinct points to fixed reference points. -/
 public noncomputable def cross (p : T) (x : L) : L := (frameEquiv.symm p).val.symm x
 
 /-- **The fourth output is forced by cross-ratio.**
@@ -157,9 +172,12 @@ If an invertible two-by-two field matrix carries the ordered frame $p$ to $(∞,
 action on any additional projective point computes the cross-ratio. The formula uses the
 projective action, so the point may be a pole or infinity.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65, uses affine maps. The matrix normalization for fractional-linear
-maps is verified here. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.2, Proposition 3.24, p. 65, uses affine maps.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line: the
+  fractional-linear map sending three points to $0,1,\infty$, identified with the cross-ratio. -/
 public theorem normalized (p : T) (m : G) (hm : ∀ i, m • p i = base F i) (x : L) :
     cross p x = m • x := by
   let g : group F := ⟨MulAction.toPermHom G L m, m, rfl⟩
@@ -176,9 +194,12 @@ If the first three points are distinct finite values $a,b,c$ in the field $F$, t
 finite $t≠a$ is $(t-b)(c-a)/((t-a)(c-b))$. Thus normalization by a projective frame computes the
 usual ratio, without performing division at a pole or at infinity.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72, describes joint function outputs. This explicit projective
-invariant is proved here from a nonsingular two-by-two matrix. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.5, Definition 3.31, p. 72, describes joint function outputs.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line: the
+  explicit fractional-linear formula of the cross-ratio. -/
 public theorem cross_finite (p : T) {a b c t : F} (h₀ : p 0 = ↑a) (h₁ : p 1 = ↑b)
     (h₂ : p 2 = ↑c) (ht : t ≠ a) :
     cross p (↑t) = (((t - b) * (c - a) / ((t - a) * (c - b)) : F) : L) := by
@@ -215,9 +236,13 @@ In a field of order $q$, sample uniformly from the actual projective permutation
 are $(q+1)q(q-1)$ of them. Given three distinct inputs and *any* ordered target values,
 exactly one map realizes a distinct triple and none realizes a triple with repetitions.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31 and Proposition 3.33, p. 72, give uniform values with replacement for
-polynomial functions. Here uniformity is only on distinct triples. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.5, Definition 3.31 and Proposition 3.33, p. 72, give uniform values with replacement for
+  polynomial functions.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line, and
+  section "Order": sharp 3-transitivity and the order of $\mathrm{PGL}(2,q)$. -/
 public theorem triple_law (p : T) (t : Fin 3 → L) :
     let q := Fintype.card F
     let C := (univ.filter fun g : group F ↦ ∀ i, g.val (p i) = t i).card
@@ -252,9 +277,13 @@ cross-ratios of the fourth input (against the input frame) and of the fourth tar
 the target frame) agree, and zero otherwise; so the quadruple has probability
 $1/((n+1)n(n-1))$ or zero. The fourth input may repeat an input.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Proposition 3.33, p. 72, supplies fixed-coordinate independence for polynomial functions.
-This fourth-point orbit law is derived separately. -/
+Sources:
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+  §3.5.5, Proposition 3.33, p. 72, supplies fixed-coordinate independence for polynomial
+  functions.
+- Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+  (December 2026 version), the list on the action of $\mathrm{PGL}(2,K)$ on the projective line: a
+  projectivity is fixed by three points, and the cross-ratio decides where a fourth point goes. -/
 public theorem quadruple_law (p q : T) (x y : L) :
     let C := (univ.filter fun g : group F ↦ (∀ i, g.val (p i) = q i) ∧ g.val x = y).card
     let n := Fintype.card F
