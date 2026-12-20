@@ -10,9 +10,9 @@ Replace each gate $g$ by $d + 1$ gates computing its homogeneous components $g^{
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
 
-## Proof depends on
+## Related topics
 
-- [Homogeneous depth-four circuits with bounded bottom fan-in](homogeneous-depth-four.md)
+- [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
 
 ## Sources
 

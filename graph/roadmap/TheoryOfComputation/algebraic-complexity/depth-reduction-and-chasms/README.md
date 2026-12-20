@@ -1,6 +1,14 @@
 # Depth Reduction and Chasms
 
-- [Homogeneous depth-four circuits with bounded bottom fan-in](homogeneous-depth-four.md)
+- [Depth-four circuit presentation](homogeneous-depth-four.md)
+- [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
+- [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
+- [Size of a depth-four circuit](size-of-a-depth-four-circuit.md)
+- [Formal degree of a depth-three presentation](depth-three-formal-degree.md)
+- [Polynomial of a circuit factor](polynomial-of-a-circuit-factor.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Evaluation of a depth-four circuit](evaluation-of-a-depth-four-circuit.md)
 - [Valiant–Skyum–Berkowitz–Rackoff depth reduction](vsbr-depth-reduction.md)
 - [Fischer's identity: products of variables as sums of powers of linear forms](fischer-identity.md)
 - [Homogenization and division elimination for arithmetic circuits](homogenization-lemma.md)

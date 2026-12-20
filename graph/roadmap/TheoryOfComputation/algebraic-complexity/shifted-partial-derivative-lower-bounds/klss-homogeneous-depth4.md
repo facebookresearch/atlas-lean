@@ -9,7 +9,10 @@ Handle large bottom fan-in by random restriction: setting each variable to zero 
 ## Depends on
 
 - [Projected shifted partials and the Nisan–Wigderson design polynomial](projected-shifted-partials.md)
-- [Homogeneous depth-four circuits with bounded bottom fan-in](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Depth-four circuit presentation](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](../depth-reduction-and-chasms/polynomial-of-a-depth-four-circuit.md)
+- [Homogeneity of a depth-four circuit](../depth-reduction-and-chasms/homogeneity-of-depth-four-circuits.md)
+- [Size of a depth-four circuit](../depth-reduction-and-chasms/size-of-a-depth-four-circuit.md)
 
 ## Proof depends on
 

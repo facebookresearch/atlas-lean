@@ -15,7 +15,10 @@ By the product rule every $k$-th order derivative of $T$ is a sum of terms of th
 ## Depends on
 
 - [The dimension of shifted partial derivatives](shifted-partials-measure.md)
-- [Homogeneous depth-four circuits with bounded bottom fan-in](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Depth-four circuit presentation](../depth-reduction-and-chasms/homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](../depth-reduction-and-chasms/polynomial-of-a-depth-four-circuit.md)
+- [Depth-four circuits with bounded factor degree](../depth-reduction-and-chasms/depth-four-circuits-with-bounded-factor-degree.md)
+- [Homogeneity of a depth-four circuit](../depth-reduction-and-chasms/homogeneity-of-depth-four-circuits.md)
 
 ## Sources
 
