@@ -55,9 +55,13 @@ variable {K W : Type*} [DecidableEq K]
 /-- **Register value on distinct keys.** For a table from keys to words and a natural-valued
 rank, return the maximum rank seen on the finite set, using zero for the empty set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.6, pp. 75–76, considers frequency-sensitive signed counters. This
-duplicate-insensitive maximum statistic is defined here instead. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §3.6, Problem 3.6, pp. 75–76, considers frequency-sensitive signed
+counters. Vadhan's chapter notes credit Problem 3.6 to N. Alon, Y. Matias and M. Szegedy, *The space
+complexity of approximating the frequency moments*, J. Comput. System Sci. 58 (1999), 137–147, whose
+§2.3 F₀ estimator keeps the largest rank seen over a stream; `reg` is that statistic on a finite key
+set, with zero for the empty set. -/
 def reg (rank : W → ℕ) (S : Finset K) (h : K → W) : ℕ := S.sup fun i ↦ rank (h i)
 
 /-- **Merge, duplicates and reordering.** Concatenating two finite streams takes the maximum
@@ -209,9 +213,11 @@ theorem identify (rank : W → ℕ) (A B C D : Finset K) (t : ℕ)
 zero-based index of the first true bit, or $w$ if all bits are zero. The zero-width word has
 rank zero, and ranks have not been shifted up by one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, pp. 66–67, discusses hashing into finite tables. This finite word rank is specified here;
-it is not the signed hash used in Problem 3.6. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §3.5.3, pp. 66–67, discusses hashing into finite tables. Alon,
+Matias and Szegedy, J. Comput. System Sci. 58 (1999), §2.3, rank a word by its run of zero bits at
+one end; `leading` counts the zero bits from the front. -/
 def leading (w : ℕ) (x : Fin w → Bool) : ℕ :=
   (insert w ((univ.filter (fun i ↦ x i)).image Fin.val)).min' ⟨w,mem_insert_self ..⟩
 
@@ -232,9 +238,11 @@ private lemma cutoff (w r : ℕ) (x : Fin w → Bool) : r < leading w x ↔
 $r<w$ is $1-2^{-(r+1)}$; for $r\ge w$ it is one. The tail is a fixed prefix of $r+1$ zeros,
 so all-zero words are included at the terminal rank and no infinite-word limit is assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, pp. 66–67, uses uniform finite hash outputs. The leading-zero prefix count and endpoint
-are calculated here for the specified maximum register. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §3.5.3, pp. 66–67, uses uniform finite hash outputs. Alon, Matias
+and Szegedy, J. Comput. System Sci. 58 (1999), §2.3, note that a uniform word has rank at least $r$
+with probability $2^{-r}$; for $r<w$ the CDF here is the complement of that tail at $r+1$. -/
 theorem leading_cdf (w r : ℕ) : prob (fun x ↦ leading w x ≤ r) =
     if r < w then 1 - ((2 : ℝ)^(r+1))⁻¹ else 1 := by
   classical
