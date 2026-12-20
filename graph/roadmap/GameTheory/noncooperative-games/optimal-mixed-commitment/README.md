@@ -12,4 +12,4 @@ In a bimatrix game the leader commits to a mixed strategy, and the follower, who
 
 - [Commitment payoffs](../stackelberg-commitment/commitment-payoffs.md): the leader's payoffs when the leader commits to a mixed strategy and the follower plays a pure best response.
 - [Commitment is worth at least any Nash equilibrium](../commitment-is-worth-at-least-any-nash-equilibrium.md)
-- [Optimal mixed strategy to commit to in two-player Bayesian games](../../../TheoryOfComputation/np-completeness/set-systems-and-location/optimal-mixed-strategy-to-commit-to-in-two-playe/README.md): the threshold decision version is NP-complete.
+- [Optimal mixed strategy to commit to in two-player Bayesian games](../../../TheoryOfComputation/np-completeness/set-systems-and-location/social-choice-games-and-stable-matching/optimal-mixed-strategy-to-commit-to-in-two-playe/README.md): the threshold decision version is NP-complete.
