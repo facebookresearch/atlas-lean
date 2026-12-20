@@ -46,18 +46,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The polynomial-time many-one reduction from SAT remains to be proved. For membership in
+`Cslib.Complexity.NP`, see `CSLibExt.Complexity.NPComplete.KRelevancyMemNP`.
 -/
-
-/-- **K-RELEVANCY belongs to NP.** A certificate is the chosen set $S$ of at most $K$
-constraints together with, for each constraint $(x, b)$ of $X$, nonnegative Farkas multipliers
-$\lambda$ over $S$ with $\sum_k \lambda_k x_k = x$ and $\sum_k \lambda_k b_k \le b$, or a single
-multiplier vector showing that $S$ has no rational solution. The multipliers can be taken basic,
-so Cramer's rule bounds their size polynomially. -/
-public theorem_wanted kRelevancy_mem_NP :
-    kRelevancyDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to K-RELEVANCY.** The reduction is polynomial-time and preserves the decision on
 every bit string.
