@@ -19,12 +19,12 @@ Then:
 
 ## Depends on
 
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 - [Least fixed point of a Scott-continuous map](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
 
 ## Proof depends on
 
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 - [Guarded widening iteration reaches a sound bound](../../static-analysis/widening-and-narrowing/upward.md)
 - [Kleene's supremum for dcpos is the least fixed point of the ω-chain construction](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-eq-lfp.md)
 

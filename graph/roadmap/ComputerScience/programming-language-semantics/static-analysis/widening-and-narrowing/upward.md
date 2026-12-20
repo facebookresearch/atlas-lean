@@ -10,7 +10,7 @@ The recurrence stops extrapolating as soon as the current approximation contains
 
 ## Depends on
 
-- [Widening and narrowing operators](operators.md)
+- [Widening operator](operators.md)
 - [Least fixed point of a Scott-continuous map](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
 
 ## Proof depends on
