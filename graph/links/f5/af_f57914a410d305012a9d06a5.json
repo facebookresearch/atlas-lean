@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/excess-mutation-tests-for-regulatory-elements/p-value-eq.md"}], "id": "af_f57914a410d305012a9d06a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonExcessMutation.pValue_eq"}}]}

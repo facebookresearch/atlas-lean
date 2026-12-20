@@ -22,7 +22,7 @@ The upper bound needs the divisibility of a product of consecutive integers by t
 
 ## Related results
 
-- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
+- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/predecessor-distance.md"}], "id": "af_1dcf8cd17939945aeb002b24", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.predecessor_distance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/collapse-moment-diagram-abs-le.md"}], "id": "af_f44af7d6dd75bbd3ad2d9dc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.collapseMomentDiagram_abs_le"}}]}

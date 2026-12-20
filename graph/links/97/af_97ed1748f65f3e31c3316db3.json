@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/summable-arcsin-integral-series-term.md"}], "id": "af_97ed1748f65f3e31c3316db3", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.summable_arcsinIntegralSeries_term"}}]}

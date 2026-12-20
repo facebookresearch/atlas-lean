@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-scale.md"}], "id": "af_30c06bf9d4946afb06671ba2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftScale"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-short-complex-augmentation/cochain-flip-coaugmentation-exact.md"}], "id": "af_079d7f245e5cbba81d014e70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.cochainFlipCoaugmentation_exact"}}]}

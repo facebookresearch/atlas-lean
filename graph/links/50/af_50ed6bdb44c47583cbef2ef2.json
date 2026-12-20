@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/map-conv-pow.md"}], "id": "af_50ed6bdb44c47583cbef2ef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.map_convPow"}}]}

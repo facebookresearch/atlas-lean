@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/vars-restrict-subset.md"}], "id": "af_5d76301bf0325faa7c1b90bc", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.vars_restrict_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/suffix-witness/scan-suffix-candidates.md"}], "id": "af_619cb5970ffdf28cf02c1ead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.scanSuffixCandidates"}}]}

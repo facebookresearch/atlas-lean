@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/implicit-computational-complexity/bc-zero.md"}], "id": "af_0ee0ccabd7901526a6e18005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BellantoniCookWanted.bcZero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/linear-quadratic-control/linear-quadratic-regulation/pos-def-r-add-transpose-mul-mul.md"}], "id": "af_df24b496ec15c4e98d13756d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.posDef_R_add_transpose_mul_mul"}}]}

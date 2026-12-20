@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/strict-rational-cuts/is-strict-lower-cut-iff-exists-real-endp.md"}], "id": "af_3c8873b94b116a20c7b50c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.isStrictLowerCut_iff_exists_real_endpoint"}}]}

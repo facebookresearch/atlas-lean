@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/semantic-tableaux/propositional-tableau-rule-eq-some-iff.md"}], "id": "af_899072890e74310d1f4790cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.propositionalTableau_rule_eq_some_iff"}}]}

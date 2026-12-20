@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/deg-one-sum-add-log-is-big-o.md"}], "id": "af_db33b89954f1c84c4d1e7aaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.degOneSum_add_log_isBigO"}}]}

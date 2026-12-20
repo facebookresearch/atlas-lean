@@ -11,7 +11,7 @@ with the following conventions. The coefficients of $Q_i$ are taken modulo $n/\a
 - [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
