@@ -32,8 +32,9 @@ zero displacement has one; so does an exact half revolution when the modulus is 
 Lengths beyond the half revolution are not possible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. Vadhan defines Hamming shells
-through aligned symbols. This multiplicity uses shortest motion around a residue circle instead.
+§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. These definitions (relative
+Hamming distance, open Hamming balls and their size) are motivation only; this Lee-distance
+multiplicity is defined here.
 -/
 def ways (q k : ℕ) := if 2*k>q then 0 else if k=0 ∨ 2*k=q then 1 else 2
 
@@ -74,25 +75,25 @@ theorem oneShell (q : ℕ) [NeZero q] (k : ℕ) :
   · rw [insert_eq_of_mem (mem_singleton.mpr h),card_singleton]; simp [ways,big,tie.mp h]
   · rw [card_insert_of_notMem (by simpa using h),card_singleton]; simp [ways,big,mt tie.mpr h]
 
-/-- **Convolution of exact word-shell counts.** Count length-$n$ displacement words of
-prescribed total Lee weight, relative to a transmitted word by coordinatewise subtraction.
-Adding one coordinate gives a finite convolution with the one-symbol multiplicity. Terms
-of cost greater than the requested total contribute zero rather than using truncated natural
-subtraction. Translation shows that the transmitted symbols themselves do not affect the count.
+/-- **Exact Lee-weight shell count.** For a positive alphabet size $q$, `shell q n W` is the
+number of vectors $x$ of length $n$ with entries in $\mathbb Z/q\mathbb Z$ such that the absolute
+values of the absolutely least representatives of the entries sum to exactly $W$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. Definition 5.6 concerns
-substitution-ball volume. The recurrence below uses modular costs, including the zero and
-antipodal exceptions. -/
+§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. These definitions (relative
+Hamming distance, open Hamming balls and their size) are motivation only; this exact Lee
+shell count is defined here. -/
 def shell (q : ℕ) [NeZero q] (n W : ℕ) := #{x : Fin n → ZMod q | (∑ i,(x i).valMinAbs.natAbs)=W}
 
-/-- **Append one cyclic symbol.** Combine its cost with the total cost on the shorter
-word. The sum runs over all feasible single-coordinate distances, with no extra factor for
-an even antipode.
+/-- **Append one cyclic symbol.** For a positive alphabet size $q$ and all $n, W$,
+`shell q (n+1) W` equals the sum over $k = 0, \dots, \lfloor q/2 \rfloor$ of `ways q k` times
+`shell q n (W - k)`, where a term with $k > W$ contributes zero (so no truncated natural
+subtraction enters the sum).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. The source enumerates Hamming
-balls. This recurrence enumerates exact Lee shells instead. -/
+§5.1.1, Definition 5.2, p. 133; §5.1.2, Definition 5.6, p. 135. These definitions (relative
+Hamming distance, open Hamming balls and their size) are motivation only; this recurrence for
+exact Lee shells is derived here. -/
 theorem recur (q : ℕ) [NeZero q] (n W : ℕ) :
     shell q (n+1) W=∑ k ∈ range (q/2+1),ways q k*(if k ≤ W then shell q n (W-k) else 0) := by
   classical
