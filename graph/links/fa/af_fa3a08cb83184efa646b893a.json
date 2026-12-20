@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/ideal-sheaves-closed-subschemes-and-divisors/is-effective-cartier.md"}], "id": "af_fa3a08cb83184efa646b893a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CartierIdealModels.IsEffectiveCartier"}}]}

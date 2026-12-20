@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/parsing-expression-languages/complete.md"}], "id": "af_2639016a8f281cd803f19e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PEG.Grammar.Complete"}}]}

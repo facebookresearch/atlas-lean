@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/round-quadratic-forms/ratio-equivalent.md"}], "id": "af_57ce8670aba8bd561a5eaf0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticMap.IsRound.ratio_equivalent"}}]}

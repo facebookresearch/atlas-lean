@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-structures-on-functor-categories/exp-obj-equiv-chosen-exp-obj.md"}], "id": "af_5c5dfc6fb9597a4065e12e62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.expObjEquivChosenExpObj"}}]}

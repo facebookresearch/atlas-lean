@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-start-gen-encode.md"}], "id": "af_e8afec14ac3db018d0e662d7", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_start_genEncode"}}]}

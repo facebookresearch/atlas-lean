@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/pow-detailed-balance.md"}], "id": "af_3ebee1dfa92e69e4e42f85df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Flows.pow_detailedBalance"}}]}

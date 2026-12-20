@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/node-paths.md"}], "id": "af_327aa3d51e5a5b5227a09119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoasLayout.nodePaths"}}]}

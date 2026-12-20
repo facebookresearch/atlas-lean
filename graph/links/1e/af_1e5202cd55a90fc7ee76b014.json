@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-outcomes-the-observed-data-map-mcar-and/observed-data-congr.md"}], "id": "af_1e5202cd55a90fc7ee76b014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.observedData_congr"}}]}

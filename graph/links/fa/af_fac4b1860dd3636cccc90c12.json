@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/neg-one-le-lambert-w.md"}], "id": "af_fac4b1860dd3636cccc90c12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.neg_one_le_lambertW"}}]}

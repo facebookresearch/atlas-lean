@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/quadratic-prime-run-iff-small-prime-root.md"}], "id": "af_ea62f2623f8bff224e7604ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.quadratic_prime_run_iff_small_prime_root_free"}}]}

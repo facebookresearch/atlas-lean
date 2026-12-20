@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/pitch-moment.md"}], "id": "af_edb5bd0c902fac580e1b3b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.pitchMoment"}}]}

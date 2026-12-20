@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/augmentation-ideal-pow-eq-bot.md"}], "id": "af_28be9ff313c1096a45a340a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.augmentationIdeal_pow_eq_bot"}}]}

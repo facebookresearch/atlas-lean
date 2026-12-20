@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/leaf-instance.md"}], "id": "af_0774016b3558f74065173d96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.LeafInstance"}}]}

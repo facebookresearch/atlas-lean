@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/trans.md"}], "id": "af_d0caa65fa6e388db5a009820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.RC11.Trace.IsPrefix.trans"}}]}

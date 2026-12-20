@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completed-tensor-model-unitary-right-smu.md"}], "id": "af_8a5d57057db6d5986250e133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedTensorModelUnitary_right_smul"}}]}

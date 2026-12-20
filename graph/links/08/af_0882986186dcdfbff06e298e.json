@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/coupled-oscillators/kuramoto-network-field.md"}], "id": "af_0882986186dcdfbff06e298e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.KuramotoPositiveCoupling.kuramotoNetworkField"}}]}

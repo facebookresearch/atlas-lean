@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/sym-sum-empty.md"}], "id": "af_ddf37f7a788d3f0864c9ff27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomTranspositionFiltration.symSum_empty"}}]}

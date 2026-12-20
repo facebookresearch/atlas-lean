@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/adaboost/two-mul-sqrt-le-exp-edge.md"}], "id": "af_65fdb9718ef9f6856b7b4fe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaBoost.two_mul_sqrt_le_exp_edge"}}]}

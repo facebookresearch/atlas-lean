@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/degreewise-split-monomorphisms-comp.md"}], "id": "af_6e8190c941d1607cc8ab6431", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.degreewiseSplitMonomorphisms_comp"}}]}

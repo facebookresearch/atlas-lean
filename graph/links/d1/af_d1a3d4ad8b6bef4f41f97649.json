@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/is-intertwining-map-dual-iff-invariant.md"}], "id": "af_d1a3d4ad8b6bef4f41f97649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.isIntertwiningMap_dual_iff_invariant"}}]}

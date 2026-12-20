@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/sorting-networks-and-the-zero-one-principle/run-perm.md"}], "id": "af_e72ed9c747f71fae69e46d4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.run_perm"}}]}

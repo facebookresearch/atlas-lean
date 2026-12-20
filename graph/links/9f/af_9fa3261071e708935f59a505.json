@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/gini-coefficient/bias-corrected-gini.md"}], "id": "af_9fa3261071e708935f59a505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Inequality.biasCorrectedGini"}}]}

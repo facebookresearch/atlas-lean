@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/smoothed-best-response-vaccination/vacc-prob.md"}], "id": "af_10a68fb437a815214187ebac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRVLogitVaccination.vaccProb"}}]}

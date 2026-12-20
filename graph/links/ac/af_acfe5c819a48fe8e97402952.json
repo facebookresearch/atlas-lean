@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/intervening-vs-conditioning/snoc3-eq.md"}], "id": "af_acfe5c819a48fe8e97402952", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.InterveningVsConditioning.snoc3_eq"}}]}

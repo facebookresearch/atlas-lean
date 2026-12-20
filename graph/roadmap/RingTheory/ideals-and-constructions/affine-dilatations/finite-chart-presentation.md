@@ -11,10 +11,10 @@ that sends $Y_i$ to $a_i/a$. Its kernel consists exactly of those classes in $D$
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Saturation of a submodule at a submonoid](../localization-of-ideals-and-submodules/localized-at.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Saturation of a submodule at a submonoid](../localization-of-rings-and-modules/localization-of-ideals-and-submodules/localized-at.md)
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
 

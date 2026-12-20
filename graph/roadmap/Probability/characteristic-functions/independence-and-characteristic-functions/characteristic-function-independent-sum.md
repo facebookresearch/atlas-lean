@@ -16,7 +16,7 @@ $E e^{itX_1} \, E e^{itX_2}$.
 ## Depends on
 
 - [Characteristic function of a random variable](../characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

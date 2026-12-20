@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-learning/measure-real-risk-average-gt-le.md"}], "id": "af_8a80827e6192dbacf6f2f28c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineToBatch.measureReal_risk_average_gt_le"}}]}

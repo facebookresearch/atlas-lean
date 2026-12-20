@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/min-sum-multicenter/min-sum-multicenter/graph.md"}], "id": "af_2e747cfb3bbb2e62e88c745c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinSumMulticenter.Graph"}}]}

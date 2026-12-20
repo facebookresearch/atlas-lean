@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/theta-function-sum-lower-bound/arithmetic-parity-sum.md"}], "id": "af_8545b35ad4a175a933bd8987", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ThetaFunctionSumLowerBoundWanted.arithmeticParitySum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/repdigits-reverse-multiples/oeis-a083753/is-decimal-palindrome.md"}], "id": "af_1c7e54e2725de71736e27dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA083753Wanted.IsDecimalPalindrome"}}]}

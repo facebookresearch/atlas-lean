@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/kogge-stone-clog-eq-prefix.md"}], "id": "af_30cdbb61873eb651a39517a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.koggeStone_clog_eq_prefix"}}]}

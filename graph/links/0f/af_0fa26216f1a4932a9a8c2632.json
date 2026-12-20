@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/cut-free-proofs-cut-admissibility-and-cut-elimin/split-replicate-cons.md"}], "id": "af_0fa26216f1a4932a9a8c2632", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.splitReplicateCons"}}]}
