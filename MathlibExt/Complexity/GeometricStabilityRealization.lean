@@ -19,10 +19,11 @@ namespace BooleanCube
 open Finset Matrix
 
 /-- **Nonnegative level weights characterize geometric stability samples of real scores.**
-Take $0<r<1$ and $n+1$ real numbers $d_j$. These are noise stabilities of a real cube table
-at correlations $r^j$ exactly when $d_j=\sum_k w_k(r^j)^k$ for nonnegative weights $w_k$.
-The weights are unique and equal its level energies. Each nonnegative energy profile is
-realized by choosing one frequency of each degree $k$ and assigning it coefficient $\sqrt{w_k}$.
+Take $0<r<1$ and real numbers $d_j$ for $j=0,\dots,n$. These are the noise stabilities of a
+real cube table at correlations $r^j$ exactly when $d_j=\sum_k w_k(r^j)^k$ for nonnegative
+weights $w_0,\dots,w_n$. Weights satisfying these $n+1$ equations are unique. Every nonnegative
+profile $(w_k)$ is the level-energy profile $W^k[f]=\sum_{|S|=k}\hat f(S)^2$ of some real
+table $f$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 2.49, p. 56, expresses noise stability using nonnegative level
