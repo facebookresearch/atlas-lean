@@ -26,7 +26,8 @@ coordinate permutation and the toggle set are unique, even in dimension zero.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.25, p. 63, asks for the Fourier representation of bit noise.
 The classification of vertex permutations preserving the transition probabilities at one
-interior nonzero correlation as coordinate permutations followed by translations is proved here. -/
+correlation strictly between 0 and 1 as coordinate permutations followed by translations is
+proved here. -/
 theorem cube_noise_kernel_relabeling {n : ℕ} (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1)
     (F : Equiv.Perm (Finset (Fin n))) :
     let K := fun S T : Finset (Fin n) => t^(S ∆ T).card/(1+t)^n
