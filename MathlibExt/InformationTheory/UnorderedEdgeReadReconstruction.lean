@@ -15,9 +15,9 @@ import Mathlib.Tactic
 # Reconstruction from unordered edge reports
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan explains uniqueness through
-disjoint observations for ordinary substitutions. These lossless but unordered local reports form
-a different deterministic channel.
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. That passage sets up unique and list
+decoding for symbol errors; it does not contain the results below for unordered edge reports,
+which are derived here.
 -/
 
 @[expose] public section
@@ -29,8 +29,9 @@ the endpoints are known but the two reported symbols have lost their orientation
 alignment is allowed separately on each edge, including the repeated-symbol case.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source compares possible received
-reports. These reports contain unordered pairs, not ordinary single coordinates. -/
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, sets up unique and list decoding for
+symbol errors; this encoding of unordered edge reports is not in that passage and is defined
+here. -/
 def agrees (E : V → V → Prop) (x y : V → A) := ∀ u v,E u v →
   (x u=y u ∧ x v=y v) ∨ (x u=y v ∧ x v=y u)
 
@@ -40,8 +41,8 @@ root symbol determines every vertex, without restricting alphabet size. For an u
 graph use the symmetric edge relation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan describes uniqueness in terms of
-observations. Here agreement propagates along a path because its two unordered pairs agree. -/
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, sets up unique decoding for symbol
+errors; this statement for unordered edge reports is not in that passage and is derived here. -/
 theorem pinned (E : V → V → Prop) (o : V) (connected : ∀ v, Relation.ReflTransGen E o v)
     (x y : V → A) (h : agrees E x y) (root : x o = y o) : x=y := by
   funext v; induction connected v with
@@ -83,8 +84,8 @@ edge, any three labelings giving the same reports contain two equal labelings. T
 entire assignments, not just the choices on one edge.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source relates uniqueness to lists.
-The bound of two here uses the specific unoriented observation channel and connectivity. -/
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, sets up list decoding for symbol
+errors; this bound for unordered edge reports is not in that passage and is derived here. -/
 theorem atMostTwo (E : V → V → Prop) (o : V) (connected : ∀ v, Relation.ReflTransGen E o v)
     (neighbor : ∃ v, E o v) (x y z : V → A) (hy : agrees E x y) (hz : agrees E x z) :
     x=y ∨ x=z ∨ y=z := by
