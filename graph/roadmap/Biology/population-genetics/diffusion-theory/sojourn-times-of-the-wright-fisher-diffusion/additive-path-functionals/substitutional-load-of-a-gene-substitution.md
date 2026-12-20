@@ -14,6 +14,8 @@ where $u(p)$ is the probability that $A_1$ is eventually fixed, the [scale-funct
 
 The source's claims beyond the statement above. $F(p)$ is also the expected total amount of selective elimination from time $0$ on, and the total load is divided by $u(p)$ because $A_1$ is fixed only with probability $u(p)$; Kimura and Maruyama attribute this definition of $L$ to Maruyama (1967) (§2, p. 103). For a haploid population they use the same definitions with $\ell(x) = s(1 - x)$, $M(x) = sx(1 - x)$ and $V(x) = x(1 - x)/N_e$ (§2, (2.3)–(2.5), pp. 102–103). Kimura and Crow (1969, §5, p. 137) explain the excess of $L$ over the deterministic value by the advantageous mutants that are lost, whose load is spent without producing a substitution.
 
+Other pages state related results: the node [Mutation and substitution loads as path functionals](mutation-and-substitution-loads-as-functionals.md) treats the same total for a general fitness deficit, whose case for an advantageous allele is the [substitutional load](substitutional-load-with-dominance.md), and plans the part of it carried by origins that fix, whereas $L(p)$ divides the total over all origins by $u(p)$.
+
 Measured in units of $2N_e$ generations, $M$ and $V$ become the [drift with dominance](../../selection-duality-and-general-one-dimensional-di/dominance-drift.md) with $c = S$ and the variance $x(1 - x)$, which define a [regular diffusion](../../selection-duality-and-general-one-dimensional-di/is-regular-diffusion-dominance.md).
 
 ## Depends on
