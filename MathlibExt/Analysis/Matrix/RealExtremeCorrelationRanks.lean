@@ -39,7 +39,9 @@ Source: J. Kiukas and J.-P. Pellonpää, *A note on infinite extreme correlation
 Linear Algebra and its Applications 428 (2008), nos. 11–12, 2501–2508,
 [DOI](https://doi.org/10.1016/j.laa.2007.12.001), read in
 [arXiv:math/0612537v1](https://arxiv.org/pdf/math/0612537v1#page=6), Remark 2, pp. 6–7.
-The remark attributes the finite construction to Li and Tam [8, §2.1] (as attributed, not read). -/
+The remark attributes the finite construction to C.-K. Li and B.-S. Tam, *A note on extreme
+correlation matrices*, SIAM Journal on Matrix Analysis and Applications 15 (1994), 903–908,
+§2.1 (not read; unverified). -/
 @[expose] public noncomputable def pairVector {ι : Type*} [DecidableEq ι] : Sym2 ι → ι → ℝ :=
   Sym2.lift ⟨fun i j ↦ if i = j then Pi.single i 1 else
     (Real.sqrt 2)⁻¹ • (Pi.single i 1 + Pi.single j 1), by
@@ -306,9 +308,12 @@ Source: J. Kiukas and J.-P. Pellonpää, *A note on infinite extreme correlation
 Linear Algebra and its Applications 428 (2008), nos. 11–12, 2501–2508,
 [DOI](https://doi.org/10.1016/j.laa.2007.12.001), read in
 [arXiv:math/0612537v1](https://arxiv.org/pdf/math/0612537v1#page=1). On p. 1 the authors
-report the finite real rank threshold $r^2+r\le 2n$ and credit Grone, Pierce and Watkins [4]
-(as attributed, not read). Remark 2, pp. 6–7, credits the finite construction to Li and Tam
-[8, §2.1] (as attributed, not read). The arbitrary covering-list formulation is proved here. -/
+report the finite real rank threshold $r^2+r\le 2n$ and credit it to R. Grone, S. Pierce and
+W. Watkins, *Extremal correlation matrices*, Linear Algebra and its Applications 134 (1990),
+63–70 (not read; unverified). Remark 2, pp. 6–7, credits the finite construction to C.-K. Li
+and B.-S. Tam, *A note on extreme correlation matrices*, SIAM Journal on Matrix Analysis and
+Applications 15 (1994), 903–908, §2.1 (not read; unverified). The arbitrary covering-list
+formulation is proved here. -/
 public theorem extreme_rank_iff_and_pair_gram {n r : ℕ} (hr : 0 < r) :
     let elliptope := {C : Matrix (Fin n) (Fin n) ℝ | C.PosSemidef ∧ ∀ i, C i i = 1}
     ((∃ C ∈ elliptope.extremePoints ℝ, C.rank = r) ↔ r * (r + 1) / 2 ≤ n) ∧
