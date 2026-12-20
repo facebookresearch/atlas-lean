@@ -12,4 +12,5 @@
 - TOPP 15: [Output-sensitive hulls in higher dimensions](output-sensitive-hulls-in-higher-dimensions.md)
 - TOPP 19: [Vertical decomposition in dimension five and above](vertical-decomposition-in-dimension-five-and-above.md)
 - TOPP 20: [Spanning trees of minimum stabbing number](spanning-trees-of-minimum-stabbing-number.md)
-- TOPP 63: [Nearest-neighbor queries with planar insertions and deletions](nearest-neighbor-queries-with-planar-insertions-and-deletions.md)
+- [Dynamic planar nearest-neighbor queries](dynamic-planar-nearest-neighbor-queries.md) (TOPP 63)
+- [Logarithmic dynamic planar nearest-neighbor queries](logarithmic-dynamic-planar-nearest-neighbor-queries.md) (TOPP 63)
