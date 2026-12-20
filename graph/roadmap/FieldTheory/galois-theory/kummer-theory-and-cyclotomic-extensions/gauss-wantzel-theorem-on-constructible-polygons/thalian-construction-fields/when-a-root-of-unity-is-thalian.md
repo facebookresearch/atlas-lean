@@ -12,14 +12,14 @@ The root $\zeta_m$ is supplied at the start; $i$ is the point whose constructibi
 
 ## Depends on
 
-- [Standard primitive n-th root of unity $e^{2\pi i/n}$](../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta.md), for the distinguished root $\zeta_m$.
+- [Standard primitive n-th root of unity $e^{2\pi i/n}$](../../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta.md), for the distinguished root $\zeta_m$.
 - [A field criterion for constructing the imaginary unit](field-criterion-for-the-imaginary-unit.md), for the starting data, allowed operations and meaning of Thalian.
-- [The bisector through a segment midpoint](../../../../Geometry/euclidean-geometry/distances-and-projections/perpendicular-bisectors/the-bisector-through-a-segment-midpoint.md), for the perpendicular bisectors among the allowed operations.
+- [The bisector through a segment midpoint](../../../../../Geometry/euclidean-geometry/distances-and-projections/perpendicular-bisectors/the-bisector-through-a-segment-midpoint.md), for the perpendicular bisectors among the allowed operations.
 
 ## Proof depends on
 
 - Alperin's field criterion (Theorem 2.11, p. 125) applied to the real and imaginary parts of $\zeta_m$.
-- [Minimal polynomial of $2\cos(2\pi k/n)$ for $k$ coprime to $n$](../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/real-cyclotomic-polynomial-eq-minpoly-tw.md) and [Real cyclotomic polynomial has degree half the totient](../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/nat-degree-real-cyclotomic-polynomial.md), for the cosine-field degree in the proof. Alperin credits D. H. Lehmer for the degree of $\sin(2\pi/m)$ when $4\nmid m$.
+- [Minimal polynomial of $2\cos(2\pi k/n)$ for $k$ coprime to $n$](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/real-cyclotomic-polynomial-eq-minpoly-tw.md) and [Real cyclotomic polynomial has degree half the totient](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/nat-degree-real-cyclotomic-polynomial.md), for the cosine-field degree in the proof. Alperin credits D. H. Lehmer for the degree of $\sin(2\pi/m)$ when $4\nmid m$.
 
 ## Expansion
 
