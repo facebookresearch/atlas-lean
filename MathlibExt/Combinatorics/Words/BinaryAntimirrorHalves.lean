@@ -18,8 +18,8 @@ import Mathlib.Tactic
 namespace AntiMirror
 
 /-- **Reverse a binary word and exchange its two letters.**
-Both operations preserve length. Applying the combination twice restores the original
-word, while applying it to a concatenation also exchanges the order of its two parts.
+The result is the reverse of the word with every letter negated (`false` and `true`
+exchanged).
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 6 and 8(d), pp. 9–10,
@@ -28,8 +28,9 @@ two string operations compared in the exercise. -/
 def flipRev (w : List Bool) := w.reverse.map (!·)
 
 /-- **List every binary half of length $n$ exactly once.**
-The two prefix classes at a positive length are disjoint. The zero-length list of halves
-has one element, the empty word, not zero elements.
+Defined by recursion: at length $0$ the list is `[[]]`; at length $n+1$ it is the list at
+length $n$ with `false` prefixed to each word, in order, followed by the same list with
+`true` prefixed to each word, in order.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 6 and 8(d), pp. 9–10,
