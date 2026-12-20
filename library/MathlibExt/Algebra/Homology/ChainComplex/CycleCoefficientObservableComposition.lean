@@ -59,13 +59,17 @@ theorem cycleCoefficientIso_observable_comp (e : F ⋙ G ≅ H) {X : C}
   let b := G.map χF ≫ χG
   let m := cyclesMap ((Functor.mapHomologicalComplexCompIso e c).app K).hom i
   have hF : χF ≫ (cycleCoefficientIso F K i).inv = 𝟙 _ := by
+    change cycleCoefficientComparison F K i ≫ (cycleCoefficientIso F K i).inv = 𝟙 _
     rw [← cycleCoefficientIso_hom F K i]
     exact (cycleCoefficientIso F K i).hom_inv_id
   have hG : χG ≫
       (cycleCoefficientIso G ((F.mapHomologicalComplex c).obj K) i).inv = 𝟙 _ := by
+    change cycleCoefficientComparison G ((F.mapHomologicalComplex c).obj K) i ≫
+      (cycleCoefficientIso G ((F.mapHomologicalComplex c).obj K) i).inv = 𝟙 _
     rw [← cycleCoefficientIso_hom G ((F.mapHomologicalComplex c).obj K) i]
     exact (cycleCoefficientIso G ((F.mapHomologicalComplex c).obj K) i).hom_inv_id
   have hH : χH ≫ (cycleCoefficientIso H K i).inv = 𝟙 _ := by
+    change cycleCoefficientComparison H K i ≫ (cycleCoefficientIso H K i).inv = 𝟙 _
     rw [← cycleCoefficientIso_hom H K i]
     exact (cycleCoefficientIso H K i).hom_inv_id
   have hcomp : b ≫ m = e.hom.app (K.cycles i) ≫ χH := by
@@ -106,9 +110,10 @@ theorem cycleCoefficientIso_observable_comp (e : F ⋙ G ≅ H) {X : C}
           e.hom.app X := by
         rw [hG]
         simp only [Category.id_comp]
-      _ = G.map (χF ≫ (cycleCoefficientIso F K i).inv ≫ F.map a) ≫ e.hom.app X :=
-        congrArg (fun f => f ≫ e.hom.app X)
-          (G.map_comp χF ((cycleCoefficientIso F K i).inv ≫ F.map a)).symm
+      _ = G.map (χF ≫ (cycleCoefficientIso F K i).inv ≫ F.map a) ≫ e.hom.app X := by
+        simpa only [Category.assoc] using
+          (congrArg (fun f => f ≫ e.hom.app X)
+            (G.map_comp χF ((cycleCoefficientIso F K i).inv ≫ F.map a)).symm)
       _ = G.map (F.map a) ≫ e.hom.app X := by
         rw [← Category.assoc χF (cycleCoefficientIso F K i).inv (F.map a), hF,
           Category.id_comp]
