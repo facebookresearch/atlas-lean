@@ -28,11 +28,14 @@ namespace MathlibExt.Probability.ExchangeableTranscriptQueryLaw
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I] {r : ℕ}
 
-/-- **Mass of one ordered answer transcript.** A bit population is the set of its one
-coordinates. Its mass here is determined by its size, as for any coordinate-exchangeable
-law. For a fixed ordered response transcript, represented by its one positions, the query
-path specifies an injective list of coordinates. Sum over populations consistent with the
-positive and negative answers on that path.
+/-- **Signed mass of one ordered answer transcript.** Given real weights $w_k$, one for each
+support size $k$, an injective list `path` of $r$ coordinates and a set $b$ of positions
+$j<r$ (the positions answered one), `prob w path b` is the sum of $w_{|S|}$ over all sets $S$ of
+coordinates such that, for every $j<r$, the $j$-th queried coordinate lies in $S$ exactly when
+$j\in b$. For arbitrary real weights this is a signed weight. It is the probability of the
+transcript under a coordinate-exchangeable law on $N$ sites, with $w_k$ the probability of each
+single support of size $k$, when the weights are nonnegative and
+$\sum_{k=0}^{N}\binom Nk w_k=1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Proposition 2.25, pp. 24–25; §7.1.1, Definition 7.1, p.
@@ -41,12 +44,11 @@ specialized to exchangeable Boolean populations. -/
 noncomputable def prob (w : ℕ → ℝ) (path : Fin r ↪ I) (b : Finset (Fin r)) :=
   ∑ S : Finset I with ∀ j, (path j ∈ S ↔ j ∈ b),w S.card
 
-/-- **A path's weight depends on its number of ones only.** For any finite Boolean
-population, write $w_k$ for the probability of each specific size-$k$ support, not the
-whole layer. After $r$ distinct inspections a particular transcript with $b$ ones has
-mass obtained by summing over the number of uninspected ones. In a deterministic adaptive
-tree the query list may depend on the transcript; for each leaf it is fixed, so the same
-formula works as for a fixed list. Signed weights also satisfy this counting identity.
+/-- **A transcript's mass depends only on its number of ones.** Let $N$ be the number of
+coordinates. For any real weights $w$, any injective list `path` of $r$ coordinates and any
+answer set $b$ with $m$ elements, `prob w path b` equals
+$\sum_{k=0}^{N-r}\binom{N-r}{k}\,w_{m+k}$: for $0\le k\le N-r$ there are $\binom{N-r}{k}$
+consistent supports with $k$ ones among the uninspected coordinates, each of size $m+k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Proposition 2.25, pp. 24–25; §7.1.1, Definition 7.1, p.
@@ -97,12 +99,14 @@ theorem leaf (w : ℕ → ℝ) (path : Fin r ↪ I) (b : Finset (Fin r)) :
       rw [card_union_of_disjoint (dis T (mem_powerset.mpr s)),bs,c])
   simpa [card_powersetCard,sizeT,nsmul_eq_mul] using eq
 
-/-- **All distinct-query trees yield the same transcript distance.** For two finite
-exchangeable bit laws, the half absolute difference summed over ordered answer transcripts
-is unchanged by replacing the path at each leaf by one fixed injective query list. Thus
-adaptivity cannot improve the best event-test advantage at this budget. Indeed, counts of
-ones alone suffice: transcripts with the same weight have the same likelihood under each
-law. For probabilistic interpretation both input tables must be nonnegative and normalized.
+/-- **Replacing each leaf's queries by one fixed list keeps the transcript distance.** Let
+$p,q$ be real weight tables. Suppose that each answer set $b$ of positions $j<r$ comes with an
+injective list `paths b` of exactly $r$ distinct coordinates (as at the leaves of a query tree
+that makes exactly $r$ distinct queries on every path), and let `fixed` be one injective list of
+$r$ coordinates. Then half the sum over all $b$ of
+$|\mathrm{prob}\ p\ (\mathrm{paths}\ b)\ b-\mathrm{prob}\ q\ (\mathrm{paths}\ b)\ b|$ equals
+the same expression with `fixed` in place of every `paths b`. For the probabilistic reading both
+weight tables must be nonnegative and normalized.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Proposition 2.25, pp. 24–25; §7.1.1, Definition 7.1, p.
