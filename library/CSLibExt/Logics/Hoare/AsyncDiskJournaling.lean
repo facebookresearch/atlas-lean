@@ -8,8 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Hoare.AsyncDisk
+
+/-!
+# Write-ahead data journaling on the asynchronous disk model
+
+Journal records, transactions and their normal program, and the journal scan that recovery uses.
+`DataJournalingModel` specifies a data-journaling protocol on the asynchronous disk model by an
+equation or an equivalence for each operation, and `writeAheadDataJournaling` defines each
+operation as the right-hand side of its specification.
+-/
 
 @[expose] public section
 
@@ -178,6 +186,29 @@ means one crash, with no crash during recovery. No performance or atomicity theo
 Source: R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*,
 Arpaci-Dusseau Books, 2018, file-system crash consistency chapter,
 https://pages.cs.wisc.edu/~remzi/OSTEP/. -/
-def_wanted writeAheadDataJournaling (size : ℕ) (Value : Type*) : DataJournalingModel size Value
+noncomputable def writeAheadDataJournaling (size : ℕ) (Value : Type*) :
+    DataJournalingModel size Value :=
+  let recover (journal : List ℕ) (crashed : Disk size (Record Value)) :
+      Option (Disk size (Record Value)) :=
+    letI := Classical.propDecidable
+    (readJournal size Value journal crashed).bind fun records =>
+      let transactions := scan Value records
+      if journal.Nodup ∧ ∀ transaction ∈ transactions,
+          ∀ update ∈ transaction.2, update.home ∉ journal then
+        execute size Value (transactions.flatMap fun transaction =>
+          homeWrites Value transaction.2) crashed |>.map
+            (AsyncDisk.model size (Record Value)).sync
+      else none
+  { run journal transaction disk :=
+      letI := Classical.propDecidable
+      if Available size Value journal transaction disk then
+        execute size Value (transactionActions Value transaction) disk else none
+    recover
+    crashThenRecover journal before after :=
+      (AsyncDisk.model size (Record Value)).crashThenRecover
+        (fun crashed recovered => recover journal crashed = some recovered) before after
+    run_spec _ _ _ := rfl
+    recover_spec _ _ := rfl
+    crashThenRecover_spec _ _ _ := Iff.rfl }
 
 end Cslib.Hoare.AsyncDisk.Journaling
