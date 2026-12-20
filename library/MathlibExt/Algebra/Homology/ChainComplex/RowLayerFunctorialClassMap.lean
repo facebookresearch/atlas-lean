@@ -106,9 +106,24 @@ noncomputable def rowLayerHomologyTransport (f : Q.X k ⟶ R.X k) (p : ℤ) :
     ShortComplex.homologyMap (rowLayerShortComplexMap (k := k) f p) ≫
       (rowLayerTotalHomologyChart R k p).inv
 
-/-- The identity row map induces the identity on layer homology.
+/-- The identity row map induces the identity on actual layer homology.
 
-Thus \(\widetilde H(1)=1\). -/
+Let \(C\) be abelian, \(k\in\mathbb N\), \(p\in\mathbb Z\), and \(Q\) a natural
+chain of integer-indexed chain complexes whose row-\(k\) layer has its actual total.
+For each such row family \(X\), set \(L_kX:=\mathrm{rowLayerBicomplex}\ X\ k\) and
+\(\widetilde H_X:=H_{p+k}(\operatorname{Tot}L_kX)\). Write
+\(A_X:=\mathrm{rowLayerRowShortComplex}\ X\ k\ p\),
+\(S_X:=\mathrm{rowLayerTotalShortComplex}\ X\ k\ p\), and
+\(e_X:=\mathrm{rowLayerShortComplexIso}\ X\ k\ p:A_X\simeq S_X\).
+For \(f:X_k\to Y_k\), the original row map \(\operatorname{sc}(f):A_X\to A_Y\)
+has components \(f_{p+1},f_p,f_{p-1}\); define
+\(s(f):=e_X^{-1}\gg\operatorname{sc}(f)\gg e_Y:S_X\to S_Y\).
+The total-to-short-complex homology chart is
+\(h_X:=\mathrm{rowLayerTotalHomologyChart}\ X\ k\ p:
+  \widetilde H_X\simeq H(S_X)\).
+Define the actual transport by
+\(\widetilde H(f):=h_X\gg H(s(f))\gg h_Y^{-1}:\widetilde H_X\to\widetilde H_Y\).
+The identity law is \(\widetilde H(1_{Q_k})=1_{\widetilde H_Q}\). -/
 @[simp]
 theorem rowLayerHomologyTransport_id (p : ℤ) :
     rowLayerHomologyTransport (k := k) (𝟙 (Q.X k)) p = 𝟙 _ := by
@@ -118,10 +133,25 @@ theorem rowLayerHomologyTransport_id (p : ℤ) :
 variable {T : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex T k).HasTotal (ComplexShape.down ℤ)]
 
-/-- The earned homology transport respects composition of original row maps.
+/-- Actual layer homology transports respect composition of original row maps.
 
-It satisfies \(\widetilde H(fg)=\widetilde H(f)\widetilde H(g)\),
-by native short-complex functoriality and cancellation of the middle chart. -/
+Let \(C\) be abelian, \(k\in\mathbb N\), \(p\in\mathbb Z\), and \(Q,R,T\) natural
+chains of integer-indexed chain complexes with their actual row-\(k\) layer totals.
+For each \(X\in\{Q,R,T\}\), set \(L_kX:=\mathrm{rowLayerBicomplex}\ X\ k\) and
+\(\widetilde H_X:=H_{p+k}(\operatorname{Tot}L_kX)\). Write
+\(A_X:=\mathrm{rowLayerRowShortComplex}\ X\ k\ p\),
+\(S_X:=\mathrm{rowLayerTotalShortComplex}\ X\ k\ p\), and
+\(e_X:=\mathrm{rowLayerShortComplexIso}\ X\ k\ p:A_X\simeq S_X\).
+For a row map \(u:X_k\to Y_k\), \(\operatorname{sc}(u):A_X\to A_Y\) has components
+\(u_{p+1},u_p,u_{p-1}\); define
+\(s(u):=e_X^{-1}\gg\operatorname{sc}(u)\gg e_Y:S_X\to S_Y\).
+Let \(h_X:=\mathrm{rowLayerTotalHomologyChart}\ X\ k\ p:
+  \widetilde H_X\simeq H(S_X)\) be the total-to-short-complex homology chart.
+The actual transport is
+\(\widetilde H(u):=h_X\gg H(s(u))\gg h_Y^{-1}:\widetilde H_X\to\widetilde H_Y\).
+For \(f:Q_k\to R_k\) and \(g:R_k\to T_k\), the law is
+\(\widetilde H(f\gg g)=\widetilde H(f)\gg\widetilde H(g)\), with the middle chart
+cancelled by the native short-complex homology functoriality. -/
 @[reassoc]
 theorem rowLayerHomologyTransport_comp (f : Q.X k ⟶ R.X k)
     (g : R.X k ⟶ T.X k) (p : ℤ) :

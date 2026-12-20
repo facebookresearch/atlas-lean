@@ -209,6 +209,6 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
   dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
     CategoryTheory.eqToIso]
-  simp only [eqToHom_trans, Category.comp_id]
+  exact eqToHom_trans _ _
 
 end ChainComplex
