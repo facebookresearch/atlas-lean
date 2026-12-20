@@ -386,8 +386,8 @@ theorem uncountable_fundamentalGroup : Uncountable (FundamentalGroup Plane base)
   exact winding_surjective.uncountable
 
 /-- **Small earring loops need not contract even in the whole space.** The planar
-shrinking wedge of circles is not semilocally simply connected. At the common origin
-there is no neighborhood in which every based loop is nullhomotopic in the earring.
+shrinking wedge of circles is not semilocally simply connected: not every point has a
+neighborhood all of whose loops based there are nullhomotopic in the earring.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, p. 63, for the shrinking wedge of Example 1.25, p. 49. -/
