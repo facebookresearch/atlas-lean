@@ -46,9 +46,8 @@ it reads `t(2) + t(0) = 2`, but the statement keeps the hypothesis `k ≥ 1`.
 `tribNat`, `trib` and `trib_add_two_sub_three_mul_add_two` keep the full names, bodies,
 statements and docstrings they had in
 `WantedExt.Combinatorics.Enumerative.NColorCompositionsWanted`, so their namespace reads
-`NColorCompositionsWanted`. That module imports this one and keeps its other wanted statements
-about these numbers and about restricted `n`-color compositions; the docstring of
-`trib_add_two_sub_three_mul_add_two` cites the source of the statement.
+`NColorCompositionsWanted`. The docstring of `trib_add_two_sub_three_mul_add_two` cites the
+source of the statement.
 -/
 
 @[expose] public section
