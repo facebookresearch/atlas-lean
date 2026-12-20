@@ -23,14 +23,9 @@ doi:10.1016/j.ipl.2019.02.006 (arXiv:1810.04379).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexRegular
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 
 @[expose] public section
 
@@ -60,45 +55,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+`CSLibExt.Complexity.NPComplete.ChromaticIndexRegular` proves membership in `Cslib.Complexity.NP`.
+The remaining target is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ChromaticIndexRegularInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : ChromaticIndexRegularInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-open Classical in
-/-- Well-formedness of an instance for the fixed degree `k`: the edge list describes a simple
-graph (no duplicate edges in either orientation, no self-loops, endpoints in range), and the
-graph is `k`-regular: every vertex has degree exactly `k`. -/
-def WellFormed (k : ℕ) (i : ChromaticIndexRegularInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsRegularOfDegree k
-
-/-- The edges can be colored with `k` colors, edges sharing an endpoint getting different
-colors: the line graph is `k`-colorable (chromatic index at most `k`). -/
-def ChromaticIndexRegularFeasible (k : ℕ) (i : ChromaticIndexRegularInstance) : Prop :=
-  (Graph i).lineGraph.Colorable k
-
-open Classical in
-/-- CHROMATIC INDEX of `k`-regular graphs, for the fixed `k`, as a decision problem over
-bitstrings. -/
-noncomputable def chromaticIndexRegularDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChromaticIndexRegularInstance) x with
-  | some i => decide (WellFormed k i ∧ ChromaticIndexRegularFeasible k i)
-  | none => false
-
-/-- **CHROMATIC INDEX of k-regular graphs belongs to NP for every fixed `k ≥ 3`.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted chromaticIndexRegular_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
-    chromaticIndexRegularDec k ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC INDEX of k-regular graphs for every fixed `k ≥ 3`.** The reduction
 is polynomial-time and preserves the decision on every bit string.
