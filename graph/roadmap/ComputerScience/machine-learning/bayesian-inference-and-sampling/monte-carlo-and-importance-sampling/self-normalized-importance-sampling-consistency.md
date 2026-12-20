@@ -43,7 +43,7 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
 - [Radon–Nikodym derivative of a measure](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Importance-sampling estimate](is-estimate.md)
@@ -61,7 +61,7 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
 - [Integral against a multiple of a measure](../../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integral-smul-measure.md)
 - [Constant functions are integrable on a finite measure space](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md)
 - [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
-- [Two members of an independent family of random variables are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-indep-fun.md)
+- [Two members of an independent family of random variables are independent](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-indep-fun.md)
 - [Importance sampling is consistent](tendsto-is-estimate.md)
 - [Limit of a quotient in a group with zero](../../../../Topology/topological-rings-fields/topological-groups-with-zero-and-open-unit-group/tendsto-div.md)
 - [Effective sample size as inverse Simpson diversity of the normalized weights](effective-sample-size-as-inverse-simpson.md)
@@ -96,3 +96,8 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
   for the two separate averages with observables $f$ and $1$, and
   [Monte Carlo unbiasedness](https://github.com/facebookresearch/atlas-lean/blob/6d98c84f17f62e9f402040ac96fee5ca17961253/library/CSLibExt/MachineLearning/Sampling/MonteCarlo.lean#L64-L83)
   for the sample mean when $q=\pi$. Neither result asserts the full ratio theorem.
+- The main result is derived here: the almost-sure consistency under a first
+  moment, the two ESS equality criteria and the case $q=\pi$ are combined from the
+  results above, and the proof is in the pull request that added this page. The
+  sources above are credited only for the definitions, conventions and ingredients
+  named with them.
