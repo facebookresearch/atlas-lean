@@ -1,6 +1,6 @@
 # Boundary arcs from two radial harmonic measure traces
 
-Let $E$ be an unknown measurable subset of the unit circle. At two labeled angles $0$ and $\alpha$, observe the radial traces $u_E(r,0)$ and $u_E(r,\alpha)$, $0<r<1$, where $u_E$ is the harmonic measure of $E$ at $re^{i\phi}$, equivalently the Poisson extension of its indicator. The first radius fixes the angular origin, and the orientation and the second direction are known. Sets are identified up to arclength-null sets. These are readings of a single fixed set, not extrema over rearrangements or a distribution of readings over a circle.
+Let $E$ be an unknown measurable subset of the unit circle. At two labeled angles $0$ and $\alpha$, observe the radial traces $u_E(r,0)$ and $u_E(r,\alpha)$, $0<r<1$, where $u_E(r,\phi)$ is the Poisson integral of the indicator $\mathbf 1_E$ over the unit circle at $re^{i\phi}$, against normalized arclength $d\ell=dt/(2\pi)$. The first ray fixes the angular origin, and the orientation and the second direction are known. Sets are identified up to arclength-null sets. These are readings of a single fixed set, not extrema over rearrangements or a distribution of readings over a circle.
 
 If $\alpha/\pi$ is irrational, the two traces determine every measurable $E$. If $\alpha/\pi=p/q$ in lowest terms, $q\ge1$, let $R$ be rotation by $2\alpha$ and $S$ reflection in the real axis. Almost every orbit of the group they generate has $2q$ points, comprising the two rotation classes of $t$ and $St$. The only freedom is the following: on any measurable collection of orbits on which $E$ contains *all* of one rotation class and *none* of the other, interchange those two classes. Leave every other orbit unchanged. This gives precisely all measurable sets with the same full traces, up to null sets.
 
@@ -8,11 +8,11 @@ Suppose instead that $E$ is known to be a union of at most $m$ arcs, $m\ge1$. Me
 
 ## Depends on
 
-- [Harmonic measure](is-harmonic-measure.md): for this disk, harmonic measure is represented by the Poisson density against normalized arclength $d\ell=dt/(2\pi)$. Indeed the Poisson formula gives the representing measure for continuous boundary data; these tests determine the finite measure and hence determine its values on Borel sets and their arclength completion. Thus changing an indicator on a null set has no effect.
+- [Poisson integral](../poisson-integral-formula-on-a-disc/poisson-integral.md): $u_E$ is the Poisson integral of $\mathbf 1_E$; changing $E$ on an arclength-null set does not change it.
 
 ## Proof depends on
 
-- [Uniqueness of Fourier coefficients in L²](../../harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md): write $f=\mathbf1_E$ and $c_k=\int f(t)e^{-ikt}d\ell(t)$. The Poisson kernel expansion, absolutely summable for fixed $r<1$, gives
+- [Uniqueness of Fourier coefficients in L²](../../harmonic-analysis/fourier-series/fourier-coefficients/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md): write $f=\mathbf1_E$ and $c_k=\int f(t)e^{-ikt}d\ell(t)$. The Poisson kernel expansion, absolutely summable for fixed $r<1$, gives
 
 $$u_f(r,\phi)=c_0+2\sum_{k\ge1}r^k\operatorname{Re}(e^{ik\phi}c_k).$$
 
