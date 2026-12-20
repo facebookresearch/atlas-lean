@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-flow-witness.md"}], "id": "af_6c66181f2516fff1b7e605b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipePoiseuilleFlow_witness"}}]}

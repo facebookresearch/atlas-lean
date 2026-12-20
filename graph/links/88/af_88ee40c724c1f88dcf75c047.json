@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/k-induction-for-labelled-transition-systems/k-induction-can-reach.md"}], "id": "af_88ee40c724c1f88dcf75c047", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.k_induction_canReach"}}]}

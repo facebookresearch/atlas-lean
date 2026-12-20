@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/zero-term-bound.md"}], "id": "af_c2e318dcadc5b1f5aa31a462", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.Arithmetic.zeroTermBound"}}]}

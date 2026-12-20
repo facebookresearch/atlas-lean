@@ -29,7 +29,7 @@ The source's claims beyond the statement above. For sample-size planning at a fi
 ## Depends on
 
 - [Deviation from Hardy-Weinberg proportions](../hw-deviation.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Proof depends on
 

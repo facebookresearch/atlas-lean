@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/measurable-embedding-point.md"}], "id": "af_b12eb5607f85bb154255364b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.AffineTest.measurableEmbedding_point"}}]}

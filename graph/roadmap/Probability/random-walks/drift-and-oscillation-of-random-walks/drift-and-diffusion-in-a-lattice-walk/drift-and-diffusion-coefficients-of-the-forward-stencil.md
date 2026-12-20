@@ -9,7 +9,7 @@ For the formal continuum scaling, hold $\lambda,\mu$ fixed and allow the transit
 ## Depends on
 
 - [Probability mass function on $\mathbb{Z}^d$](../../../distributions/discrete/convolution-of-discrete-log-concave-distribution/is-probability-mass-function.md): use $d=1$ and label site $nh$ by the integer $n$.
-- [Is Probability Density](../../../not-yet-classified/part-17/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
+- [Is Probability Density](../../../high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
 - [Partial derivative on Euclidean coordinate space](../../../stochastic-calculus/fokker-planck-equation/pderiv.md)
 
 ## Proof depends on

@@ -15,13 +15,13 @@ Proof: using $\operatorname{tr}(S G) = \operatorname{tr}\!\bigl((\sum_{r=1}^k v_
 ## Depends on
 
 - [Dual Performance Estimation semidefinite program](dual-pep-semidefinite-program.md)
-- [Factored certificate gives a lower bound for the semidefinite program](../../../factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
+- [Factored certificate gives a lower bound for the semidefinite program](../../../convex-programs-and-certificates/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
 - [The trace of a product of positive semidefinite matrices has nonnegative real part](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/trace-of-a-product-of-psd-matrices/trace-mul-nonneg-re.md)
 
 ## Proof depends on
 
 - [Dual Performance Estimation semidefinite program](dual-pep-semidefinite-program.md)
-- [Factored certificate gives a lower bound for the semidefinite program](../../../factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
+- [Factored certificate gives a lower bound for the semidefinite program](../../../convex-programs-and-certificates/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
 - [The trace of a product of positive semidefinite matrices has nonnegative real part](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/trace-of-a-product-of-psd-matrices/trace-mul-nonneg-re.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/hopcroft-s-algorithm/hopcroft-cost-init-trace-le-log.md"}], "id": "af_883cbcc1a01547d6fa728f86", "object": [{"location": {"declaration": "DFA.Hopcroft.hopcroftCost_init_trace_le_log"}}]}

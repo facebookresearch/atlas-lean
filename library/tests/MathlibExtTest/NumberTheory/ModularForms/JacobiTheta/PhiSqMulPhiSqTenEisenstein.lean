@@ -34,3 +34,12 @@ example : ramanujanThetaRaw 0 0 ^ 2 * ramanujanThetaRaw 0 0 ^ 2 = 1 := by
   have h := phi_sq_mul_phi_sq_ten_eisenstein 0 (by simp)
   norm_num [zero_pow (Nat.succ_ne_zero _)] at h
   exact h
+
+open MetaMathlibExt.phi_sq_mul_phi_sq_ten_eisenstein
+
+-- Check the constant term, a composite index and the strict truncation boundary.
+example : eisensteinCoefficient 0 = 1 ∧ eisensteinCoefficient 12 = -672 := by decide +kernel
+
+example : cutMonomial 3 (2 : ℤ) 3 = 0 ∧ cutMonomial 3 (2 : ℤ) 2 = 4 := by decide
+
+example : eulerApprox 6 2 (10 : ℤ) 1 = 99891 := by decide +kernel

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/put-head.md"}], "id": "af_cd97806a1ea98aaf17b1603c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.put_head?"}}]}

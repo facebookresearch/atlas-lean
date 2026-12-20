@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/is-markov-basis-iff-span-eq-toric-ideal.md"}], "id": "af_54b50b0d049b4984abdbdd33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MarkovBasis.isMarkovBasis_iff_span_eq_toricIdeal"}}]}

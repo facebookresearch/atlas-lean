@@ -6,7 +6,7 @@ A subclass used for lower bounds is the span-restricted procedures, with $x_1 = 
 
 ## Depends on
 
-- [Subdifferential of a convex function](../../subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/bicommutant-finite-orbit-mem-closure.md"}], "id": "af_5f0d8f4a0a5e8b77649a9e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.bicommutant_finiteOrbit_mem_closure"}}]}

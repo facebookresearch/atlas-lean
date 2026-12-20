@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nra-and-co-nra-imp-dra-hier-eq-nat.md"}], "id": "af_6894411ffc912059fca34a7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.nra_and_coNra_imp_dra_hierEq_nat"}}]}

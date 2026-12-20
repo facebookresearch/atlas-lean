@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/exponential-time-k-sat-algorithms/first-false-clause-eq-none-iff.md"}], "id": "af_8767282a518b5f1ee4de5bac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.Schoening.firstFalseClause_eq_none_iff"}}]}

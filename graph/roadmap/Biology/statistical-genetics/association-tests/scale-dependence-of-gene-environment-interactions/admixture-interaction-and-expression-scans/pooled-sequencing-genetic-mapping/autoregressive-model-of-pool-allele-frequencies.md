@@ -18,13 +18,13 @@ and the Rauch–Tung–Striebel backward recursion gives the smoothed laws $x_i 
 ## Depends on
 
 - [Binomial probability mass function](../../../../../cancer-genomics/detection-power-for-somatic-mutations/binom-pmf.md): the switch counts, the stationary law and the read counts
-- [Stationary distribution](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
-- [Reversible stochastic matrix](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
+- [Stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Reversible stochastic matrix](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
 - [Kalman filter step](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md): the filtering recursion of item 4
 
 ## Proof depends on
 
-- [Detailed balance implies stationarity](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md): stationarity of $\mathrm{Bin}(N, \tfrac12)$
+- [Detailed balance implies stationarity](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md): stationarity of $\mathrm{Bin}(N, \tfrac12)$
 - [Variance of an AR(1) step with equal input and output variances](../../../../../../Probability/point-processes/stationary-ar-1-variance/stationary-ar1-variance.md): the stationary variance $1/(4N)$
 - [The Kalman filter gives the conditional law given the whole observation history](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md): the filtered laws
 

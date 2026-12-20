@@ -12,3 +12,6 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 - [Brownian ratchets and molecular motors](brownian-ratchets-and-molecular-motors/README.md)
 - [Active soft matter and nematodynamics](active-soft-matter/README.md)
 - [Cardiac and muscular tissue continuum mechanobiology](cardiac-and-muscular-mechanobiology/README.md)
+- [The freely jointed chain under force](freely-jointed-chain/README.md)
+- [Stratonovich Steady Velocity Wanted](stratonovich-steady-velocity.md)
+- [The worm-like chain and its end-to-end distance](worm-like-chain/README.md)

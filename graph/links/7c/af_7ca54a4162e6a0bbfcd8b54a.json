@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/homomorphic-encryption-correctness-and.md"}], "id": "af_7ca54a4162e6a0bbfcd8b54a", "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.CompactlyEvaluates"}}]}

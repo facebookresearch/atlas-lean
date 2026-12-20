@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/spherical-cap-discrepancy/normalized-area.md"}], "id": "af_89ee9cee2fa9f642c24b6767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SphericalCapDiscrepancyErdosProblem988Wanted.normalizedArea"}}]}

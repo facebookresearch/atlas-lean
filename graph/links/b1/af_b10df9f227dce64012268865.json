@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep-matrix-mem-row-stochastic.md"}], "id": "af_b10df9f227dce64012268865", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.gibbsSweepMatrix_mem_rowStochastic"}}]}
