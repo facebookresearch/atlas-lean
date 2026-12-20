@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-07/length-cols.md"}], "id": "af_ee68efb75ad3953363a60a89", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.length_cols"}}]}

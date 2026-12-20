@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/algebra-valued-two-sided-monadic-bar-constructio/algebra-bar-hom.md"}], "id": "af_b679e85dd617d068488fa311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.algebraBarHom"}}]}

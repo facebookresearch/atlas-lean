@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-double-complex/bounded.md"}], "id": "af_62ae85edcebece93013f1f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleComplex.Bounded"}}]}

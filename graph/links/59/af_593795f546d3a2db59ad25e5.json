@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/portfolio-weight.md"}], "id": "af_593795f546d3a2db59ad25e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PortfolioReturn.portfolioWeight"}}]}

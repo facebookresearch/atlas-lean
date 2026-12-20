@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/to-bits-be-injective.md"}], "id": "af_d90280e64765b730fc32d566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZMod.toBitsBE_injective"}}]}

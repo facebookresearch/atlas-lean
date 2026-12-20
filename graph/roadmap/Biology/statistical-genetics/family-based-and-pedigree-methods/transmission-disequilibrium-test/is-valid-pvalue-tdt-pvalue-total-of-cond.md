@@ -7,7 +7,7 @@ $\mu(D = d) > 0$, the count $B$ has the law $\mathrm{Bin}(d, 1/2)$ under $\mu$ c
 event $\{D = d\}$ (the null of no linkage, with the transmissions treated as independent fair coins
 given $d$). Then the [TDT p-value](tdt-pvalue.md) at the observed total,
 $P(\omega) = \Pr[\mathrm{Bin}(D(\omega), 1/2) \ge B(\omega)]$, is
-[valid](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+[valid](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 under $\mu$: $\mu(P \le t) \le t$ for every $t \in [0, 1]$. It follows by averaging the
 [validity for a fixed number of transmissions](is-valid-pvalue-tdt-pvalue.md) over the values of
 $D$.

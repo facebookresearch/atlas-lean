@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/nonce-cpasecure-iff.md"}], "id": "af_0085faa6995936b2f130d1be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.nonceCPASecure_iff"}}]}

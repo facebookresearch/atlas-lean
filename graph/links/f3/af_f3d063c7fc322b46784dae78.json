@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/electric-double-layer-capacitance/diffuse-potential.md"}], "id": "af_f3d063c7fc322b46784dae78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.diffusePotential"}}]}

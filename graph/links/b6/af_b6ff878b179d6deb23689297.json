@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/group-rank-projector/group-rank-projector-trace.md"}], "id": "af_b6ff878b179d6deb23689297", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KruskalWallis.groupRankProjector_trace"}}]}

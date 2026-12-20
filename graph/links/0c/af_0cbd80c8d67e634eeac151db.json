@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-sequence-results/minrun-ceil-div.md"}], "id": "af_0cbd80c8d67e634eeac151db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunCeilDiv"}}]}

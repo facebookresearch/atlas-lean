@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/differences-of-primes/is-delta-star.md"}], "id": "af_b9ce3e25fba358678596d731", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.MailletLargenessWanted.IsDeltaStar"}}]}

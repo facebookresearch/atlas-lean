@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/unital-quotient-map-to-non-unital-star-a.md"}], "id": "af_c20e7b0a089cc26548077b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.unitalQuotientMap_toNonUnitalStarAlgHom"}}]}

@@ -18,7 +18,7 @@ Here "distance at least $d$" is defined with the Pauli operators of [CSS codes](
 ## Related topics
 
 - [Knill–Laflamme conditions](../knill-laflamme-conditions/README.md): the criterion from which the correction of $t$ errors follows.
-- [Bounds on code size](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/README.md): the classical counterpart, where a minimum distance $2t + 1$ likewise allows correcting $t$ errors.
+- [Bounds on code size](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/README.md): the classical counterpart, where a minimum distance $2t + 1$ likewise allows correcting $t$ errors.
 
 ## Sources
 

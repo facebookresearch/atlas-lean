@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/eisenberg-gale-product-eq-zero.md"}], "id": "af_fc3f9c368cace64dc1a627a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.eisenbergGaleProduct_eq_zero"}}]}

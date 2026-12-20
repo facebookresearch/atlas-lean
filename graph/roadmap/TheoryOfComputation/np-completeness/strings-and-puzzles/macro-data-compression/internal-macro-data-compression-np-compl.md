@@ -26,7 +26,7 @@ The proof has two independent parts: [INTERNAL MACRO DATA COMPRESSION belongs to
 - [INTERNAL MACRO DATA COMPRESSION belongs to NP](internal-macro-data-compression-mem-np.md)
 - [SAT reduces to INTERNAL MACRO DATA COMPRESSION](sat-dec-poly-many-one-red-internal-macro-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

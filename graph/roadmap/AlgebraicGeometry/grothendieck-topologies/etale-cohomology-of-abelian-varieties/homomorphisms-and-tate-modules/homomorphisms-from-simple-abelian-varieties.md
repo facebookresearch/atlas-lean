@@ -2,7 +2,7 @@
 
 Let $k$ be an algebraically closed field, $A'$ a simple
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, one whose only
-[abelian subvarieties](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
+[abelian subvarieties](../../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
 $\beta \colon A' \to B$ a [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) to an abelian
 variety $B$ over $k$.
 
@@ -14,26 +14,27 @@ Milne uses 1 in the proof of his Lemma I.10.6, and 2 is his remark on the endomo
 abelian variety; for a field that is not perfect, he notes that the geometric reducedness of the
 component of the kernel used below needs an argument.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- that the reduced connected component through $0$ of the kernel of a homomorphism of abelian
-  varieties over an algebraically closed field is an abelian subvariety;
-- that a closed subgroup scheme of finite type over $k$ with infinitely many $k$-points has a
-  component of positive dimension, hence so does the connected component through $0$, all components
-  being translates of it; by simplicity that component is $A'$, so $\beta$ vanishes on $A'$;
-- for 2, that a homomorphism with finite kernel from $A'$ to itself has image of dimension
-  $\dim A'$, hence is surjective.
-
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   homomorphisms
 - [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies
+
+## Proof depends on
+
+- [Schemes of finite type over a field of dimension zero are finite](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/dimension-zero-algebraic-scheme-is-finite.md),
+  for the finiteness of a kernel of dimension $0$
+- [Group schemes locally of finite type over a field are equidimensional](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes-over-a-field/locally-algebraic-group-scheme-is-equidimensional.md),
+  for the dimension of the component of the kernel through $0$
+- [Irreducible component through the identity](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes-over-a-field/exists-unique-minimal-primes-stalk-and-i.md),
+  for the unique irreducible component of the kernel through $0$
+- [Reduced identity component of a closed subgroup of an abelian variety](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/reduced-identity-component-of-a-subgroup.md),
+  for the abelian subvariety $(G^0)_{\mathrm{red}}$ and its dimension
+- [Characterizations of isogenies of abelian varieties](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/characterizations-of-isogenies.md),
+  for 2: equal dimensions and a finite kernel make an isogeny
 
 ## Sources
 

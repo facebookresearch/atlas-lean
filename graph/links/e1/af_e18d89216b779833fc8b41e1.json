@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/family-mean-squared-error-eq-variance-ad.md"}], "id": "af_e18d89216b779833fc8b41e1", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.EstimationRisk.familyMeanSquaredError_eq_variance_add_sq_familyBias"}}]}
