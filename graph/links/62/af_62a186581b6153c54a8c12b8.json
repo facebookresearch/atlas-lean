@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/cyclic-orbit-projection/cyclic-orbit-subspace-invariant.md"}], "id": "af_62a186581b6153c54a8c12b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.cyclicOrbitSubspace_invariant"}}]}

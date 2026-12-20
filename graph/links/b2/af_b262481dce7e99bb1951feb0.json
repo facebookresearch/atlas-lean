@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/binary-greater-than/binary-greater-than-positive.md"}], "id": "af_b262481dce7e99bb1951feb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Boolean.binaryGreaterThan_positive"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/tight-bid.md"}], "id": "af_bfe56788791a35c21d1dbb96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.tightBid"}}]}

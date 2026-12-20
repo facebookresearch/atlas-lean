@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/comp-step-fst.md"}], "id": "af_8e22883d150ad785ef53cd15", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.comp_step_fst"}}]}

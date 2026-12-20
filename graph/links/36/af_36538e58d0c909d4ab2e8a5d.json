@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/aeval.md"}], "id": "af_36538e58d0c909d4ab2e8a5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Abstract.ValueDomain.aeval"}}]}

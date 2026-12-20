@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/ordinary-cohesive-adjoint-strings/disc-adj.md"}], "id": "af_a11b1e3b6d522939a3776d19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CohesiveStructure.π₀DiscAdj"}}]}

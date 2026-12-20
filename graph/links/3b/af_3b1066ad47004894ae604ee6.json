@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bernoulli-escape-code/mean-exact.md"}], "id": "af_3b1066ad47004894ae604ee6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.BernoulliEscape.mean_exact"}}]}

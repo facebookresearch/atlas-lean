@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/integral-stopped-value-snell-stopping-ti.md"}], "id": "af_d7097df78cc25671048af62c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.integral_stoppedValue_snellStoppingTime"}}]}

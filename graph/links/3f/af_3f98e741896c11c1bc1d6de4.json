@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/ideal-gas-pressure-alone-eq-partial-pres.md"}], "id": "af_3f98e741896c11c1bc1d6de4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.idealGas_pressure_alone_eq_partialPressure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/differentiation-of-measures/real-line-differentiation/ae-tendsto-interval-mean.md"}], "id": "af_b9e6251115c136fc7fefc92f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.ae_tendsto_interval_mean"}}]}

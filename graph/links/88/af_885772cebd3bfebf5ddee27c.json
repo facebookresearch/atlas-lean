@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/mem-invariant.md"}], "id": "af_885772cebd3bfebf5ddee27c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.Hybrid.ClosedInvariantAutomaton.Reachable.mem_invariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/subst-single-weaken.md"}], "id": "af_7378f3164b7025c50c058f85", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Tm.subst_single_weaken"}}]}

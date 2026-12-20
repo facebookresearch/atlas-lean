@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/boussinesq-parcel-oscillator.md"}], "id": "af_b14bd3ecdd15461059c9732e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.boussinesq_parcel_oscillator"}}]}

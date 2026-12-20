@@ -44,7 +44,7 @@ The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded inte
 - [A rising-edge register with reset and enable](reset-enable-register.md)
 - [Capture check at the receiving register](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
 - [Static two-path multiplexer function](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
-- [Ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder.md)
+- [Ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder.md)
 
 ## Proof depends on
 
@@ -52,7 +52,7 @@ The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded inte
 - [A rising-edge register with reset and enable](reset-enable-register.md)
 - [Capture check at the receiving register](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
 - [Static two-path multiplexer function](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
-- [Sum bits of the ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder-sum.md)
+- [Sum bits of the ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder-sum.md)
 
 ## Sources
 

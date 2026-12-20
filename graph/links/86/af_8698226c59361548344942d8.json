@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/tendsto-coalescence-rate.md"}], "id": "af_8698226c59361548344942d8", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tendsto_coalescence_rate"}}]}

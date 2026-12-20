@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/bit-serial-crc-and-framing/fixed-length-crc-frame-parser-recovers-encoded-payloads.md"}], "id": "af_1d0ebf67cb8df377acabf773", "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFramesWanted.fixed_length_crc_frame_recovers_payload"}}]}

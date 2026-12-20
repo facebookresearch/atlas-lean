@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-reed-solomon-image/exists-rounded.md"}], "id": "af_2fd477d116c1687d0130ff10", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryReedSolomon.exists_rounded"}}]}
