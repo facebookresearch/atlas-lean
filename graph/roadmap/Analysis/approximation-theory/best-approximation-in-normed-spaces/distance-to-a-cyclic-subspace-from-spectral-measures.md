@@ -17,7 +17,7 @@ where $\mathcal P$ ranges over finite Borel partitions of $\mathbb R$ and zero-d
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): disjoint Borel sets have orthogonal ranges and $E(B)E(D)=E(B\cap D)$. Self-adjointness makes $\langle E(B)v,w\rangle=\langle v,E(B)w\rangle$ the scalar coefficient with the stated convention.
+- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): disjoint Borel sets have orthogonal ranges and $E(B)E(D)=E(B\cap D)$. Self-adjointness makes $\langle E(B)v,w\rangle=\langle v,E(B)w\rangle$ the scalar coefficient with the stated convention.
 - [Orthogonal complement in a Hilbert space](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md): the residual is perpendicular to every finite linear combination of the spectral pieces of $v$, and hence to their closed span.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $L^2(\mu_v)$ uses the finite positive measure of the generating vector. A density for the complex coefficient means $\eta(B)=\int_B h\,d\mu_v$ on every Borel set.
 

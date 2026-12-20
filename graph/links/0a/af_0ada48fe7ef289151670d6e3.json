@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sum-of-squares-average-case-lower-bounds/edge-count.md"}], "id": "af_0ada48fe7ef289151670d6e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PseudoCalibration.edgeCount"}}]}

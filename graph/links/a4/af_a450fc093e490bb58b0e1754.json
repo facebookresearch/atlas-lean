@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/master-theorem-for-divide-and-conquer-recurrence/of-ceil.md"}], "id": "af_a450fc093e490bb58b0e1754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AkraBazziRecurrence.ofCeil"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/predecessor-eq-none-iff.md"}], "id": "af_1dc4866b0ffac911e73849aa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.predecessor_eq_none_iff"}}]}

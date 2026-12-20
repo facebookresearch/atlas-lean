@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-series/neg.md"}], "id": "af_4da40291224aa694b82b1aee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.ConvergesOnPuncturedUnitDisc.neg"}}]}

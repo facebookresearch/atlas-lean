@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/term-substitution-laws-and-stability-of-full-red/subst.md"}], "id": "af_2b324d2476df6ab8ce56aaf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.FullStep.subst"}}]}

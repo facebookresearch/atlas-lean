@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/continuous-map/continuous-map-star-alg-equiv-symm-apply.md"}], "id": "af_838fcdaa91e1432089620309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.continuousMapStarAlgEquiv_symm_apply"}}]}

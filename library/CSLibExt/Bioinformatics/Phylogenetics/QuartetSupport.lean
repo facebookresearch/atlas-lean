@@ -379,7 +379,7 @@ theorem displaysQuartet_iff_induces (T : UnrootedBinaryTree X) {x y z w : X}
 
 /-- Quartets with a repeated taxon are displayed by every unrooted binary tree or by none:
 the answer is `x ≠ z ∧ x ≠ a ∧ y ≠ z ∧ y ≠ a`. -/
-private theorem displaysQuartet_iff_of_not_distinct (T : UnrootedBinaryTree X) {x y z a : X}
+theorem displaysQuartet_iff_of_not_distinct (T : UnrootedBinaryTree X) {x y z a : X}
     (hnd : ¬ (x ≠ y ∧ x ≠ z ∧ x ≠ a ∧ y ≠ z ∧ y ≠ a ∧ z ≠ a)) :
     DisplaysQuartet T x y z a ↔ (x ≠ z ∧ x ≠ a ∧ y ≠ z ∧ y ≠ a) := by
   constructor

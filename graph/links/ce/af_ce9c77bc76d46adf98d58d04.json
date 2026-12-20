@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-run-end/gtp-ksd-run-end-reconnect.md"}], "id": "af_ce9c77bc76d46adf98d58d04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gtp_ksd_runEndReconnect"}}]}

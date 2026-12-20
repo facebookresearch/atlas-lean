@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/realize-to-sentence.md"}], "id": "af_54a7345718d78d6078edcbfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.ScalarPresburger.Sentence.realize_toSentence"}}]}

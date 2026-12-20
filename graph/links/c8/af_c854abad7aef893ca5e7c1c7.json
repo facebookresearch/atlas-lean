@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/part-02/exists-depth-one-correction-dirichlet.md"}], "id": "af_c854abad7aef893ca5e7c1c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.ChainDirichlet.exists_depthOne_correction_dirichlet"}}]}

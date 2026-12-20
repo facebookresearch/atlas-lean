@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/exact-precomposition-of-functors/precompose-2.md"}], "id": "af_a856582cfde9bdb335c62b9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HomologicalDeltaFunctor.precompose"}}]}

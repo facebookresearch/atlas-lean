@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-as-contracts/find-eq-some-iff-of-pairwise.md"}], "id": "af_102f7fbb8e6be5b6649f96c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Admissions.find?_eq_some_iff_of_pairwise"}}]}

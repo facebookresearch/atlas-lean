@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/exists-mem-inter-of-cross.md"}], "id": "af_ad983a49ec43d496ea2e737e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_mem_inter_of_cross"}}]}

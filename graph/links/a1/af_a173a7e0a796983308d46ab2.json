@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/looped-vertex-nim/linked-iff-induced.md"}], "id": "af_a173a7e0a796983308d46ab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoopedVertexNim.linked_iff_induced"}}]}

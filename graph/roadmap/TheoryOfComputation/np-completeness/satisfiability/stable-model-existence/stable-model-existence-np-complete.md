@@ -16,7 +16,7 @@ The proof has two independent parts: [STABLE MODEL EXISTENCE belongs to NP](stab
 - [STABLE MODEL EXISTENCE belongs to NP](stable-model-existence-mem-np.md)
 - [SAT reduces to STABLE MODEL EXISTENCE](sat-dec-poly-many-one-red-stable-model-e.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

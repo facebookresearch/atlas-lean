@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/functorial-kinjective-resolution.md"}], "id": "af_64d697ef958555a0c9ff4423", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.FunctorialKInjectiveResolution"}}]}
