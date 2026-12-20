@@ -10,6 +10,7 @@ Permuting columns of a matrix together with the entries of the vector it multipl
 
 - [Customizable constraint systems](customizable-constraint-system.md)
 - [Rank-1 constraint systems](../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
+- [Satisfying pair](../relaxed-r1cs-folding-schemes/is-satisfying.md)
 
 ## Sources
 

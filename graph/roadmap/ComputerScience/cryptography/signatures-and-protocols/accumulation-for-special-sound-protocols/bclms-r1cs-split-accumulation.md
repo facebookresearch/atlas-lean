@@ -10,6 +10,7 @@ The decider's linear checks are preserved by random linear combinations because 
 
 - [Split accumulation and NARKs with accumulation](../incrementally-verifiable-computation-and-pcd/split-accumulation.md)
 - [Rank-1 constraint systems](../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
+- [Satisfying pair](../relaxed-r1cs-folding-schemes/is-satisfying.md)
 - [Pedersen commitment scheme](../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/scheme.md)
 - [Discrete-logarithm experiment](../../public-key/hardness-assumptions/dlog-game.md)
 - [The random oracle model](../../public-key/random-oracle-constructions/the-random-oracle-model.md)
