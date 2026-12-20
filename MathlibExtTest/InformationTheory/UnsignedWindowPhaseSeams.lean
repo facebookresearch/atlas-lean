@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Seams of sign ambiguity in unsigned window scans
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan describes relative Hamming agreement for symbols. The two-width unsigned-scan compatibility theorem is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
+§5.1, Definition 5.2, p. 133. Vadhan describes relative Hamming agreement for symbols. The
+two-width unsigned-scan compatibility theorem is local. -/
 
 namespace UnsignedWindowPhaseSeamsTest
 open MathlibExt.InformationTheory.UnsignedWindowPhaseSeams

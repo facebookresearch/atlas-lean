@@ -15,7 +15,8 @@ import Mathlib.Tactic
 /-!
 # Seams of sign ambiguity in unsigned window scans
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan describes relative Hamming agreement for symbols. The
 two-width unsigned-scan compatibility theorem is local.
 -/
@@ -29,7 +30,8 @@ Starting at $i$, add the next $k$ integer entries. For a tape of signs the magni
 of this total is the unordered excess of one symbol over the other; the identity of
 the more frequent symbol is lost separately at every start.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan compares finite binary words by their symbols. The unsigned
 moving-window observation is local. -/
 def scan (x : ℕ → ℤ) (i : ℕ) : ℕ → ℤ
@@ -63,7 +65,8 @@ the rival equals the original signed total times $e_0$. Checking the seam restri
 alone does not impose that initial weighted balance. The unknown signs are unrelated
 to any common rotation or assumed periodicity of the tapes themselves.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan discusses agreement between binary strings. The full
 compatibility criterion for two unsigned window widths is proved here. -/
 theorem seams (m : ℕ) (x y : ℕ → ℤ)
