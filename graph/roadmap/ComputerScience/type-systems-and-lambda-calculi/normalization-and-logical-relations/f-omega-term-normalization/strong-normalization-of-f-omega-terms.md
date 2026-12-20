@@ -22,13 +22,13 @@ and annotations. There is no requirement that $M$ be closed.
 
 ## Proof depends on
 
-- [Kind-indexed candidate semantics for F-omega](kind-indexed-candidate-semantics-for-f-omega.md)
+- [Kind-indexed candidate semantics for F-omega](../kind-indexed-candidate-semantics-for-f-omega.md)
 - [Strong normalization of beta-eta reduction on F-omega types](f-omega-type-beta-eta-normalization.md)
 
 ## Related topics
 
-- [Strong normalization of System F](strong-normalization-of-system-f.md)
-- [Strong normalization of F-omega type constructors](strong-normalization-of-f-omega-type.md) treats $\beta$-reduction in the pure type system presentation.
+- [Strong normalization of System F](../strong-normalization-of-system-f.md)
+- [Strong normalization of F-omega type constructors](../strong-normalization-of-f-omega-type.md) treats $\beta$-reduction in the pure type system presentation.
 
 ## Sources
 
