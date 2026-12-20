@@ -7,3 +7,4 @@ Prime powers and the multiplicity of a prime in integers and factorials, maximal
 - [Prime divisors of factorials](prime-divisors-of-factorials/README.md)
 - [Squarefreeness and repeated prime factors](squarefreeness-and-repeated-prime-factors/README.md)
 - [Removing a common power from a family of integers](exists-pow-smul-eq-and-not-dvd.md)
+- [Radical of an integer](radical-of-an-integer/README.md)
