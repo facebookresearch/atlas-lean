@@ -14,4 +14,4 @@ Head normal forms, solvable terms and the separation results of the untyped λ-c
 - [Böhm transformations](bohm-transformations.md)
 - [Separating head normal forms of different shape](separating-head-normal-forms-of-different-shape.md)
 - [Böhm separation with applicators](bohm-separation-with-applicators.md)
-- [Equality in the λ-theory Hω is Π¹₁-complete](equality-in-h-omega-is-pi11-complete.md)
+- [Well-founded trees and Hω equality](well-founded-trees-and-h-omega-equality/README.md)
