@@ -38,12 +38,20 @@ noncomputable def factors (P : I → I → ℝ) (μ : I → ℝ) (i : I) : List 
   | j::L => let q := factors P μ j L; (P i j*q.1,P j i*q.2)
 
 /-- **Edge evidence.** Take the natural logarithm of the ratio of the two oriented edge
-flows. Interchanging the ends reverses the sign when both flows are positive.
+flows. Interchanging the ends reverses the sign (`edge_swap`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and transition matrices, pp. 35–36. The source defines graph-walk
 transitions. This signed statistic compares stationary forward and backward flows. -/
 noncomputable def edge (P : I → I → ℝ) (μ : I → ℝ) (i j : I) := Real.log ((μ i*P i j)/(μ j*P j i))
+
+/-- **Edge evidence is antisymmetric.** Interchanging the two ends of an edge negates its
+evidence. No positivity is needed, since the logarithm of an inverse is the negated logarithm.
+
+This sign identity is proved here. -/
+theorem edge_swap (P : I → I → ℝ) (μ : I → ℝ) (i j : I) :
+    edge P μ j i = -edge P μ i j := by
+  unfold edge; rw [← Real.log_inv, inv_div]
 
 /-- **Sum along one realized path.** Accumulate the edge log ratios without dividing by
 path length. Repeated vertices and self-loops are allowed; a zero-step path contributes zero.
