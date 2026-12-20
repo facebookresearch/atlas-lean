@@ -14,12 +14,12 @@ namespace MetaMathlibExt.modifiedDegenerateBernoulli_three_term
 
 local notation "B" => modifiedDegenerateBernoulli
 
--- At the first allowed degree, both endpoints of each sum contribute.
+-- At degree one, both endpoints of each sum contribute.
 example (lam x y z : ℂ) (hlam : lam ≠ 0) (hlam1 : lam ≠ -1) (hxyz : x + y + z = 1) :
     (B lam 1 x * B lam 0 y - B lam 0 x * B lam 1 y) +
       (B lam 1 y * B lam 0 z - B lam 0 y * B lam 1 z) +
       (B lam 1 z * B lam 0 x - B lam 0 z * B lam 1 x) = 0 := by
-  have h := modifiedDegenerateBernoulli_three_term 1 (by decide) lam hlam hlam1
+  have h := modifiedDegenerateBernoulli_three_term 1 lam hlam hlam1
     (1 / 3) (1 / 3) (1 / 3) x y z (by norm_num) hxyz
   norm_num [Finset.sum_range_succ, Ring.choose_zero_right, Ring.choose_one_right] at h
   linear_combination (9 : ℂ) * h
@@ -34,7 +34,7 @@ private theorem choose_two (a : ℂ) : Ring.choose a 2 = a * (a - 1) / 2 := by
 example (lam x y z : ℂ) (hlam : lam ≠ 0) (hlam1 : lam ≠ -1) (hxyz : x + y + z = 1) :
     B lam 0 0 * (B lam 2 x + B lam 2 y + B lam 2 z) +
       2 * (B lam 1 x * B lam 1 y + B lam 1 y * B lam 1 z + B lam 1 z * B lam 1 x) = 0 := by
-  have h := modifiedDegenerateBernoulli_three_term 2 (by decide) lam hlam hlam1
+  have h := modifiedDegenerateBernoulli_three_term 2 lam hlam hlam1
     (-1) (3 / 2) (3 / 2) x y z (by norm_num) hxyz
   have hz (u : ℂ) : B lam 0 u = B lam 0 0 := by simp [modifiedDegenerateBernoulli]
   norm_num [Finset.sum_range_succ, Ring.choose_zero_right, Ring.choose_one_right, choose_two] at h
