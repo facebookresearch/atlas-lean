@@ -18,6 +18,7 @@
 - [When the Poisson and Cauchy integrals of circle data agree](when-poisson-and-cauchy-integrals-reproduce-the-same-circle-data.md)
 - [Holomorphic parameter integrals with a local integrable majorant](holomorphic-integrals-with-local-measure-majorants.md)
 - [The two shrinking-ball errors in the Bochner–Martinelli formula](the-two-shrinking-ball-errors-in-the-bochner-martinelli-formula.md)
+- [A logarithmic boundary and area formula for the Cauchy–Green integral](a-logarithmic-boundary-and-area-formula-for-the-cauchy-green-integral.md)
 
 ## Primitives from contour integrals
 
