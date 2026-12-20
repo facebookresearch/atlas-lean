@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/collatz-problem/collatz-iterate.md"}], "id": "af_dcacceaa72c18612db6e2279", "object": [{"location": {"declaration": "Nat.collatzIterate"}}]}

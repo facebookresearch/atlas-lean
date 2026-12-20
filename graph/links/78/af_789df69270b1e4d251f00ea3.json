@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/multiparty-session-types-finite-global-types-and/local-type.md"}], "id": "af_789df69270b1e4d251f00ea3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.LocalType"}}]}

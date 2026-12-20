@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/selberg-sieve/indicator-coprime-le-sq-sum.md"}], "id": "af_eb08692dc15724cb272a00a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SelbergSieve.indicator_coprime_le_sq_sum"}}]}

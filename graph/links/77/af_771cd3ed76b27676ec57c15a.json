@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/restriction-of-lie-module-representations/restrict-map.md"}], "id": "af_771cd3ed76b27676ec57c15a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieModuleCat.restrictMap"}}]}

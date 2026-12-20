@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-construction/find-collision.md"}], "id": "af_62a8d7f84e705a3098ac77eb", "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgard.findCollision"}}]}

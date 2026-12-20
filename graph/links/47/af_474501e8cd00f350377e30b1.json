@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/worm.md"}], "id": "af_474501e8cd00f350377e30b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.worm"}}]}

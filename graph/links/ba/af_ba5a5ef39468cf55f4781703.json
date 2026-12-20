@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/linear-arrangement/abs-linear-arrangement-level-le-degree.md"}], "id": "af_ba5a5ef39468cf55f4781703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.abs_linearArrangementLevel_le_degree"}}]}

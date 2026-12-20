@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/periods-and-averages-of-lucas-sequences-modulo-n/lucas-u-double-return-two-pow.md"}], "id": "af_9b8a1d21f694f4060bec5c7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasU_double_return_two_pow"}}]}

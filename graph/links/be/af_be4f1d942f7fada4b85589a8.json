@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/convex-iff-monotone-gradient.md"}], "id": "af_be4f1d942f7fada4b85589a8", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.convexOn_iff_monotone_gradient"}}]}

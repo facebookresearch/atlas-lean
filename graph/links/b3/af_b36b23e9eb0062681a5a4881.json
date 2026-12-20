@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/precedence-constrained-list-scheduling/slot-load-unit.md"}], "id": "af_b36b23e9eb0062681a5a4881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.slotLoad_unit"}}]}

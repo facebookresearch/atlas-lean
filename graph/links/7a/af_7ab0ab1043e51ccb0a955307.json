@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/points-functor/subgroup-functor-incl-app.md"}], "id": "af_7ab0ab1043e51ccb0a955307", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.HopfAlgebra.subgroupFunctorIncl_app"}}]}

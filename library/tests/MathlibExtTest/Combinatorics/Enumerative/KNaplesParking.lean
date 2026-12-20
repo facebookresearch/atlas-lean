@@ -40,3 +40,7 @@ example : naplesPark 3 0 [] [2, 2, 1] = some [1, 3, 2] ∧
 
 example : IsNaplesParkingFunction 1 ![2, 2, 1] :=
   IsNaplesParkingFunction.succ (k := 0) (by decide)
+
+-- Both cars first choose 3. Swapping them leaves 5 instead of 2 for the last car.
+example : (naplesPark 5 1 [4] [4, 3, 3]).isSome := by
+  apply naplesPark_swap_of_le <;> decide

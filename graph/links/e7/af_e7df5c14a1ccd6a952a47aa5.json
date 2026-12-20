@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/quasi-isometries/exists-quasi-inverse.md"}], "id": "af_e7df5c14a1ccd6a952a47aa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsQuasiIsometry.exists_quasiInverse"}}]}
