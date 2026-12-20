@@ -388,6 +388,16 @@ private theorem gcCheck_reduce {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ
       undelimit_delimit, Option.bind_some, hN, hE, Option.map_some]
   simp only [gcCheck, hr, hE]
 
+/-- On a decoded instance `(n, E, K)`, the GRAPH COLORING check with `n` colours and
+`E` as its own list of colour pairs accepts exactly the well-formed edge lists. -/
+theorem selfColoring_iff {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
+    (hx : bitDecode x = some (n, E, K)) :
+    gcCheck (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x))
+      (firstFrame (afterFrame x)) = true ↔ GraphColoring.WellFormed (n, E, K) := by
+  change gcCheck (reduce x) _ = true ↔ _
+  rw [gcCheck_reduce hx]
+  exact ⟨fun h => (GraphColoring.Verification.sound h).1, ok_self⟩
+
 private theorem decode_pathRaw {w : List Bool} {D : List ℕ} {l : ℕ}
     (hw : bitDecode w = some (D, l)) : bitDecode (α := List ℕ) (pathRaw w) = some (D ++ [l]) := by
   obtain ⟨hD, hl⟩ := decode_pair_fields hw
