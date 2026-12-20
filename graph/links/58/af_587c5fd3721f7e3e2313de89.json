@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/buchi-kosaraju-emptiness/block-cyclic-b-eq-true.md"}], "id": "af_587c5fd3721f7e3e2313de89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BuchiKosarajuEmptiness.blockCyclicB_eq_true"}}]}

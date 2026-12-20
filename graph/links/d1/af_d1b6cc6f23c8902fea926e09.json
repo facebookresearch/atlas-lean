@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/is-unit-sub-i-smul-one-of-is-self-adjoin.md"}], "id": "af_d1b6cc6f23c8902fea926e09", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.isUnit_sub_I_smul_one_of_isSelfAdjoint"}}]}

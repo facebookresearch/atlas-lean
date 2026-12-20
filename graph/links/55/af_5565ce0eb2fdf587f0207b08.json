@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/read-based-single-individual-haplotyping/origin.md"}], "id": "af_5565ce0eb2fdf587f0207b08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.ArgmaxTable.origin"}}]}

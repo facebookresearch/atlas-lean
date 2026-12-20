@@ -36,13 +36,13 @@ $\#(\Gamma \cap G_t) \ll t^m$ for the elements of norm at most $t$.
 ## Depends on
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the finite volume of the quotients and the finitely many arithmetic quotients $\Gamma_i \backslash G_\infty^1$ at a fixed level $L$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the finite volume of the quotients and the finitely many arithmetic quotients $\Gamma_i \backslash G_\infty^1$ at a fixed level $L$
 
 ## Proof depends on
 
-- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/analytic-elliptic-regularity.md), for the real analyticity of a class annihilated by a nonconstant polynomial in the elliptic operator $\Omega + \sum_j Z_j^2$
+- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/elliptic-equations/analytic-elliptic-regularity.md), for the real analyticity of a class annihilated by a nonconstant polynomial in the elliptic operator $\Omega + \sum_j Z_j^2$
 - [Harish-Chandra's convolution identity and uniform moderate growth](harish-chandra-convolution-identity.md), for the convolution identity applied to the smooth representative, in its adelic form at the fixed level $L$, which gives its moderate growth together with the $L^p$ bound
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the polynomial bound on the number of elements of bounded height, the counting estimate in Borel's Lemma 4.5
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the polynomial bound on the number of elements of bounded height, the counting estimate in Borel's Lemma 4.5
 
 ## Sources
 

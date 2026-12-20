@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/edge-at.md"}], "id": "af_2fc100e376095d07895749eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.TriangleExpansion.edgeAt"}}]}

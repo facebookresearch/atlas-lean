@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty-reflection/mem-zero-at-infty-neg-even-part-iff.md"}], "id": "af_57575c57761ffd5ef31a1d35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.mem_zeroAtInftyNeg_evenPart_iff"}}]}

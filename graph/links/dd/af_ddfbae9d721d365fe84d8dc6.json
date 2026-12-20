@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/le-of-refl-trans-gen.md"}], "id": "af_ddfbae9d721d365fe84d8dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsTopologicalOrder.le_of_reflTransGen"}}]}

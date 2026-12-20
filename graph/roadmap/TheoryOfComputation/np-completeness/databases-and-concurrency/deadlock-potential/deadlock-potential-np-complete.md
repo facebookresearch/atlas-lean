@@ -16,7 +16,7 @@ The proof has two independent parts: [DEADLOCK POTENTIAL belongs to NP](deadlock
 - [DEADLOCK POTENTIAL belongs to NP](deadlock-potential-mem-np.md)
 - [SAT reduces to DEADLOCK POTENTIAL](sat-dec-poly-many-one-red-deadlock-poten.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

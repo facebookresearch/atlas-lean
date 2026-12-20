@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/max-log-lik-m1a-le-m2a.md"}], "id": "af_7ed89f753dad7cf7d4b78888", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.maxLogLik_m1a_le_m2a"}}]}

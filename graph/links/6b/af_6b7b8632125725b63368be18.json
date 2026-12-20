@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/radon-riesz-property/tendsto-of-tendsto-inner-and-tendsto-nor.md"}], "id": "af_6b7b8632125725b63368be18", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RadonRiesz.tendsto_of_tendsto_inner_and_tendsto_norm"}}]}

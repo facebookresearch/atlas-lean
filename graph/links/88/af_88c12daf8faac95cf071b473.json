@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/is-valid.md"}], "id": "af_88c12daf8faac95cf071b473", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.Parenthesization.IsValid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/petrov-galerkin-iff-eq-of-is-unit-det.md"}], "id": "af_1c260097631bbe809acc95bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.petrovGalerkin_iff_eq_of_isUnit_det"}}]}

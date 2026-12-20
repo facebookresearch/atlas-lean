@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-ret-succ-low.md"}], "id": "af_cc54e748b3fe72da391201c3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fft_ret_succ_low"}}]}

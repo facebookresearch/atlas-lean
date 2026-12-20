@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/finite-coordinate-star-alg-hom-mem-bicom.md"}], "id": "af_0219f105559bbcd86105d971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.finiteCoordinateStarAlgHom_mem_bicommutant"}}]}

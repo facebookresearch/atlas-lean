@@ -6,7 +6,7 @@ $$dX_t=b(X_t)\,dt+\sigma(X_t)\,dB_t .$$
 
 A weak solution is a filtered probability space $(\Omega,\mathcal A,P,(\mathcal F_t))$ with an $(\mathcal F_t)$-Brownian motion $B$ (adapted, with $B_t-B_s$ independent of $\mathcal F_s$ for $s\le t$) and a continuous adapted process $X$ with $\int_0^t(|b(X_s)|+\sigma(X_s)^2)\,ds<\infty$ almost surely and $X_t=X_0+\int_0^tb(X_s)\,ds+\int_0^t\sigma(X_s)\,dB_s$ for all $t$. Pathwise uniqueness holds if any two weak solutions on the same filtered space, with the same Brownian motion and $X_0=X'_0$ almost surely, are indistinguishable.
 
-**Theorem.** Let $(X^i,B^i)$ on $(\Omega_i,\mathcal A_i,P_i,(\mathcal F^i_t))$, $i=1,2$, be weak solutions such that $(X^1_0,B^1)$ and $(X^2_0,B^2)$ have the same law $\nu$ on $\mathbb R\times W$. Let $Q_i(x_0,w;dy)$ be a [regular conditional distribution](../../foundations/regular-conditional-distributions/regular-conditional-distribution.md) of $X^i$ given $(X^i_0,B^i)$, and on $\hat\Omega=W\times W\times\mathbb R\times W$ with coordinates $(y_1,y_2,x_0,w)$ define
+**Theorem.** Let $(X^i,B^i)$ on $(\Omega_i,\mathcal A_i,P_i,(\mathcal F^i_t))$, $i=1,2$, be weak solutions such that $(X^1_0,B^1)$ and $(X^2_0,B^2)$ have the same law $\nu$ on $\mathbb R\times W$. Let $Q_i(x_0,w;dy)$ be a [regular conditional distribution](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md) of $X^i$ given $(X^i_0,B^i)$, and on $\hat\Omega=W\times W\times\mathbb R\times W$ with coordinates $(y_1,y_2,x_0,w)$ define
 
 $$\hat P(dy_1,dy_2,dx_0,dw)=Q_1(x_0,w;dy_1)\,Q_2(x_0,w;dy_2)\,\nu(dx_0,dw).$$
 
@@ -14,7 +14,7 @@ Let $(\hat{\mathcal F}_t)$ be the usual augmentation under $\hat P$ of $\sigma(y
 
 ## Depends on
 
-- [Regular conditional distribution (measure-valued family)](../../foundations/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Regular conditional distribution (measure-valued family)](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matchings-with-singles/exists-is-stable-single.md"}], "id": "af_c68d0054988f91612ea5a473", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.exists_isStableSingle"}}]}

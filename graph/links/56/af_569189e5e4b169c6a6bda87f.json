@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/homology-map-comp-eq-to-hom.md"}], "id": "af_569189e5e4b169c6a6bda87f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyMap_comp_eqToHom"}}]}

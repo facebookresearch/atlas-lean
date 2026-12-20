@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/quadratic-fibers-of-regular-radical.md"}], "id": "af_a1291db1b56982f80721a6ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.quadratic_fibers_of_regular_radical"}}]}

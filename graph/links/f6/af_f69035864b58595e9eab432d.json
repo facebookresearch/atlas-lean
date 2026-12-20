@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/fiber-equivalence-costructured-arrow-of.md"}], "id": "af_f69035864b58595e9eab432d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.fiberEquivalenceCostructuredArrowOfIsDiscrete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/neyman-pearson-lemma/min-le-hinge-integrand.md"}], "id": "af_2674a3bb2e238a549bf0a7b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk.min_le_hingeIntegrand"}}]}
