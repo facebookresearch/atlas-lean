@@ -25,6 +25,16 @@ Each of these coefficients gives such a factorization. In every case, with $A$ o
 
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 
+## Expansion
+
+A good expansion links:
+
+- the Riccati reduction: a real $C^1$ coefficient $\phi$ satisfies $\phi^2-\phi'=\kappa^2$ exactly when $\phi=-w'/w$ for a positive $C^2$ solution $w$ of $w''=\kappa^2w$ (no page yet);
+- the general real solution $w=ae^{\kappa x}+be^{-\kappa x}$ of $w''=\kappa^2w$ (no page yet);
+- density of $C_c^\infty(\mathbb R)$ in $L^2(\mathbb R)$ and in $H^1(\mathbb R)$ (no page yet);
+- the product rule in $H^1(\mathbb R)$ for a $C^1$ multiplier with bounded derivative, and integration by parts $\int f'g=-\int fg'$ for $f,g\in H^1(\mathbb R)$ (no page yet);
+- [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md) and [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md), for identifying the adjoint of $A$ and the domains of $AA^*$ and $A^*A$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=227), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.4, Problem 8.3, printed p. 215, for the setting (a positive constant potential and its reversed product $H_1$), with the factor order and notation from the preceding Problem 8.2; §2.7, (2.117), (2.120)–(2.121), p. 95, for Sobolev spaces on intervals, infinite endpoints included. The main result is derived here.
