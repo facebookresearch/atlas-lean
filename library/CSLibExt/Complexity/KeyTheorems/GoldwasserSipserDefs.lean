@@ -7,20 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Goldwasser-Sipser: private coins add no power to interactive proofs
-
-Source:
-S. Goldwasser and M. Sipser, "Private coins versus public coins in interactive proof systems",
-Proceedings of the Eighteenth Annual ACM Symposium on Theory of Computing (STOC 1986),
-59-68 (journal version in Advances in Computing Research 5 (1989), 73-90).
+# Public-coin interactive proofs: definitions
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
-public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
+
+/-!
+# Public-coin interactive proofs: definitions
+
+The public-coin interactive-proof game (`PubIPGame`) and the class `PubIP` of decision problems
+with public-coin interactive proofs. These are the definitions that the statement of the
+Goldwasser-Sipser theorem uses, moved here unchanged (names included) so that its proof can
+import them.
+
+Source: S. Goldwasser and M. Sipser, "Private coins versus public coins in interactive proof
+systems", Proceedings of the Eighteenth Annual ACM Symposium on Theory of Computing (STOC 1986),
+59-68.
+-/
 
 @[expose] public section
 
@@ -28,22 +34,6 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.GoldwasserSipser
 
 open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
-
-/-!
-# Goldwasser-Sipser: private coins add no power to interactive proofs
-
-In the shared `IP` definition the prover never sees the verifier's coins (the transcript
-contains verifier messages and prover replies only): those are *private* coins. In a
-*public-coin* (Arthur-Merlin) protocol with polynomially many rounds, the prover sees the
-verifier's coins at every round, but only the coins revealed so far: the total coin tape
-is divided into one block of `chunk` fresh coins per round, the verifier's message in a
-round depends only on the prefix revealed up to that round, and the prover in that round
-sees only that prefix, never future coins. (Handing the prover the whole tape at once
-would collapse the game toward one-round AM.) Goldwasser and Sipser showed the two
-models coincide: `IP = AM` with polynomially many rounds, i.e. private coins add no power
-to interactive proofs. (The one-round class of the shared file, `AM`, is the `k = 1` case;
-the theorem needs polynomially many rounds.)
--/
 
 /-- **Public-coin interactive-proof game.** The game takes a length cap $c$, a number $k$ of
 fresh coins per round, a verifier message function $V_{\mathrm{msg}}$, a verifier decision
@@ -105,17 +95,5 @@ def PubIP : DecisionComplexityClass :=
             PubIPGame (q.eval x.length) (chunk.eval x.length) Vmsg Vdec P
               x (List.ofFn coins) (r.eval x.length) (r.eval x.length) [] = true} ≤
             2 ^ ((r.eval x.length) * (chunk.eval x.length)))}
-
-/-- **Goldwasser-Sipser: private coins add no power to interactive proofs.** The class
-$\mathsf{IP}$ of decision problems with (private-coin) interactive proofs equals the class
-$\mathsf{PubIP}$ of decision problems with public-coin interactive proofs with polynomially many
-rounds.
-
-Source: S.
-Goldwasser and M. Sipser, "Private coins versus public coins in interactive proof systems",
-Proceedings of the Eighteenth Annual ACM Symposium on Theory of Computing (STOC 1986),
-59-68 (journal version in Advances in Computing Research 5 (1989), 73-90). -/
-public theorem_wanted goldwasser_sipser :
-    IP = PubIP
 
 end MetaMathlibExt.Complexity.KeyTheorems.GoldwasserSipser
