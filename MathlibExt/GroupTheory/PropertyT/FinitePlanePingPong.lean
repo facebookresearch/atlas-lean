@@ -48,7 +48,12 @@ open Finset
 $T : \alpha \to \alpha$ and $b : \alpha \to \mathbb{R}$,
 
 $$\sum_{\xi \in \alpha} \lvert b(T^{-1} \xi) - b(\xi) \rvert
-= \sum_{\xi \in \alpha} \lvert b(T \xi) - b(\xi) \rvert.$$ -/
+= \sum_{\xi \in \alpha} \lvert b(T \xi) - b(\xi) \rvert.$$
+
+This is a direct corollary of Mathlib's invariance of a finite sum under reindexing by a
+bijection, applied with $\xi = T \eta$, together with
+$\lvert x - y \rvert = \lvert y - x \rvert$. -/
+-- Corollary of Mathlib's `Equiv.sum_comp`.
 theorem sum_abs_comp_symm_sub {α : Type*} [Fintype α] (T : α ≃ α) (b : α → ℝ) :
     ∑ ξ, |b (T.symm ξ) - b ξ| = ∑ ξ, |b (T ξ) - b ξ| := by
   rw [← Equiv.sum_comp T]

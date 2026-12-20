@@ -133,14 +133,24 @@ variable {α : Type*} [Fintype α]
 /-- **Squared $L^2$ norm of a real function.** For a finite set $\alpha$ and
 $u : \alpha \to \mathbb{R}$, the $L^2$ norm
 $\lVert u \rVert_2 = \bigl(\sum_{x \in \alpha} u(x)^2\bigr)^{1/2}$ satisfies
-$\lVert u \rVert_2^2 = \sum_{x \in \alpha} u(x)^2$. -/
+$\lVert u \rVert_2^2 = \sum_{x \in \alpha} u(x)^2$.
+
+This is a direct corollary of Mathlib's formula
+$\lVert u \rVert_2^2 = \sum_{x} \lVert u(x) \rVert^2$ for the $L^2$ norm of a finite family,
+specialized to real entries. -/
+-- Corollary of Mathlib's `PiLp.norm_sq_eq_of_L2`.
 theorem sq_norm_toLp_eq_sum_sq (u : α → ℝ) : ‖WithLp.toLp 2 u‖ ^ 2 = ∑ x, u x ^ 2 := by
   simp [PiLp.norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs]
 
 /-- **Cauchy–Schwarz inequality for real functions.** For a finite set $\alpha$ and
 $u, v : \alpha \to \mathbb{R}$,
 $\sum_{x \in \alpha} \lvert u(x) \rvert \lvert v(x) \rvert \le \lVert u \rVert_2 \lVert v \rVert_2$,
-where $\lVert u \rVert_2 = \bigl(\sum_{x \in \alpha} u(x)^2\bigr)^{1/2}$. -/
+where $\lVert u \rVert_2 = \bigl(\sum_{x \in \alpha} u(x)^2\bigr)^{1/2}$.
+
+This is a direct corollary of Mathlib's Cauchy–Schwarz inequality for finite sums of real numbers,
+$\sum_{x} a(x) b(x) \le \bigl(\sum_{x} a(x)^2\bigr)^{1/2} \bigl(\sum_{x} b(x)^2\bigr)^{1/2}$,
+applied to $a = \lvert u \rvert$ and $b = \lvert v \rvert$ over all of $\alpha$. -/
+-- Corollary of Mathlib's `Real.sum_mul_le_sqrt_mul_sqrt`.
 theorem sum_abs_mul_abs_le_norm_toLp_mul (u v : α → ℝ) :
     ∑ x, |u x| * |v x| ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
   simpa [PiLp.norm_eq_of_L2, Real.norm_eq_abs, sq_abs] using

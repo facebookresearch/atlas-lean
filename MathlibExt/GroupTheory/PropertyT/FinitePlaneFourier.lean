@@ -68,7 +68,14 @@ variable [NeZero p]
 $e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$. For every
 $c \in (\mathbb{Z}/p\mathbb{Z})^2$,
 $\sum_{\xi \in (\mathbb{Z}/p\mathbb{Z})^2} e_p(\xi \cdot c)$ equals $p^2$ if $c = 0$ and $0$
-otherwise, where $\xi \cdot c = \xi_1 c_1 + \xi_2 c_2$. -/
+otherwise, where $\xi \cdot c = \xi_1 c_1 + \xi_2 c_2$.
+
+This is a direct corollary of the orthogonality of the characters of
+$(\mathbb{Z}/N\mathbb{Z})^{\iota}$ for a finite index set $\iota$: the sum
+$\sum_{\xi} e_N(\xi \cdot c)$, with $e_N(a) = \exp(2 \pi i a / N)$, is $N^{\lvert \iota \rvert}$
+if $c = 0$ and $0$ otherwise. Here
+$N = p$ and $\iota$ has two elements, and the vectors are reindexed as pairs. -/
+-- Corollary of `MetaMathlibExt.sum_stdAddChar_dot`.
 theorem sum_stdAddChar_planeDot (c : ZMod p × ZMod p) :
     ∑ ξ : ZMod p × ZMod p, ZMod.stdAddChar (planeDot ξ c) = if c = 0 then (p : ℂ) ^ 2 else 0 := by
   have h := MetaMathlibExt.sum_stdAddChar_dot (N := p) ![c.1, c.2]

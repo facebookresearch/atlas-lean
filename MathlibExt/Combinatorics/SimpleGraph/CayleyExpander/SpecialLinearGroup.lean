@@ -132,7 +132,7 @@ private theorem sum_leftTranslate_mul_eq_add (s : G) (f : G → ℝ) :
   rw [this, h1]
   ring
 
-/-- On average over the group a mean-zero `f` is moved by `√2 ‖f‖`. -/
+/-- On average over the group, the squared displacement of a mean-zero `f` is `2 ‖f‖ ^ 2`. -/
 private theorem sum_sq_norm_toLp_leftTranslate_sub {f : G → ℝ} (hf : ∑ g, f g = 0) :
     ∑ g, ‖WithLp.toLp 2 (leftTranslate g f - f)‖ ^ 2 =
       2 * Fintype.card G * ‖WithLp.toLp 2 f‖ ^ 2 := by

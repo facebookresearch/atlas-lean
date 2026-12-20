@@ -34,8 +34,10 @@ the normalized bound `((12 - c) / 12) ^ 3 ^ n` as small as wanted; repairing the
 and padding with copies and inverse pairs gives every large even size
 (`exists_symmGen_isExpander_of_hasBound`).
 
-The source obtains such families explicitly from Ramanujan generating sets of `PSL₂(𝔽_q)`
-(Theorem 2.17 and Proposition 2.18 of arXiv:2207.11929); only their existence is needed here.
+In the source's construction (arXiv:2207.11929v1, Section 4, proof of Theorem 4.1) this role is
+played by the explicit Cayley graphs of `PSL₂(𝔽_q)` of Theorem 2.17 and Proposition 2.18, which
+bound only the second largest eigenvalue and have degrees near `p + 1` for primes `p ≡ 1 (mod 4)`.
+The two-sided bound for every large even degree is proved here, by the route above.
 
 `SymmGen.toSymmFamily` and `SymmFamily.toSymmGen` convert between the labelled symmetric generating
 families of `MathlibExt.Combinatorics.Coding.GoodLTC.Basic` and the symmetric families of
