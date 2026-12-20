@@ -134,8 +134,9 @@ magnitudes is equivalent to $F=1$.
 Source: A. Roverato and R. Castelo, *Path weights in concentration graphs*, Biometrika 107
 (2020), no. 3, 705–722 ([DOI](https://doi.org/10.1093/biomet/asaa010)), read in
 [arXiv:1907.05781v2, Theorem 5.2, p. 7](https://arxiv.org/pdf/1907.05781v2#page=7). The source
-assumes $K$ is supported on the graph off the diagonal. The individual path identity is proved
-here without that restriction; no expansion of a covariance into a sum of paths is asserted. -/
+states this for $K$ supported on the graph off the diagonal; its proof does not use that
+hypothesis, and this declaration omits it. No expansion of a covariance into a sum of paths is
+asserted. -/
 public theorem Matrix.PosDef.pathWeight_inflation {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {K : Matrix V V ℝ} (hK : K.PosDef) {x y : V} (p : G.Path x y)
     (A : Finset V) (hP : p.val.support.toFinset ⊆ A) :
