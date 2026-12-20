@@ -35,7 +35,7 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, Chapter 7 exercises, Exercise 2 and hint, p. 132,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is binary repeated squaring from
 the hint with an explicit operation count. -/
-def binary {R : Type*} [Monoid R] (a : R) (r : R × Nat) : List (Bool × Bool) → R × Nat
+def binary {R : Type*} [Mul R] (a : R) (r : R × Nat) : List (Bool × Bool) → R × Nat
   | [] => r
   | (h,l)::w =>
     let x := r.1*r.1; let y := if h then x*a else x; let z := y*y
@@ -50,7 +50,7 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, Chapter 7 exercises, Exercise 2 and hint, p. 132,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is a two-bit-window refinement of
 the exercise's suggested algorithm. -/
-def window {R : Type*} [Monoid R] (a square cube : R) (r : R × Nat) :
+def window {R : Type*} [Mul R] (a square cube : R) (r : R × Nat) :
     List (Bool × Bool) → R × Nat
   | [] => r
   | (h,l)::w =>
