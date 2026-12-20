@@ -3411,11 +3411,59 @@ class StatementRetirement(Vault):
         self.assertEqual(status, 1)
         self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it; a file's rows come in the order they happened",
                       errors)
-        # Moving a different folder out of g/node stays refused.
+        # Moving a different folder out of g/node stays refused by both card_moves and moved.read_ledger.
         self.folder(f"{g}/other-folder/README.md", "Other", [], {"id": af(51)})
         self.write()
-        self.assertRefused(retire, {"folder": f"{g}/node", "to": f"{g}/other-folder", "article_id": af(51)},
+        wrong_move = {"folder": f"{g}/node", "to": f"{g}/other-folder", "article_id": af(51)}
+        self.assertRefused(retire, wrong_move,
                            error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+        with self.assertRaises(hook.CardDataError):
+            hook.read_ledger([(cards.MOVES, "".join(json.dumps(row) + "\n" for row in (retire, wrong_move)))])
+
+    def test_later_card_retirement_keeps_earlier_folder_replacement_move_valid(self) -> None:
+        # Statement 20 is retired at g/node for card/folder 50, folder 50 moves g/node -> g/moved-card,
+        # and later card 50 is retired at g/moved-card for live card 1 (at g/c): ownership at the move row
+        # is still 50, while redirects follow 20 -> 50 -> 1 to g/c.
+        g = self.g
+        retire_stmt = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(50)}
+        move_folder = {"folder": f"{g}/node", "to": f"{g}/moved-card", "article_id": af(50)}
+        retire_card = {"card": af(50), "folder": f"{g}/moved-card", "replaced_by": af(1)}
+        status, errors, made = self.check(retire_stmt, move_folder, retire_card)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(1): {"kind": "folder", "node": f"{g}/c"}})
+        hook = load_hook()
+        pages = hook.Pages(hook.read_index(site_index(hook)))
+        replacements = {article: (info["kind"], info["node"]) for article, info in made["replacements"].items()}
+        read = hook.read_ledger([(cards.MOVES, "".join(
+            json.dumps(row) + "\n" for row in (retire_stmt, move_folder, retire_card)))])
+        routes = hook.history(read, pages, replacements)
+        self.assertEqual(routes[("page", f"{g}/node")], f"{g}/c")
+        self.assertEqual(routes[("folder", f"{g}/node")], f"{g}/c")
+
+    def test_later_retirement_cannot_retroactively_legitimize_wrong_folder_move(self) -> None:
+        # Statement 20 is retired at g/node for 21; moving unrelated folder 50 through g/node and only later
+        # retiring 21 at g/node-a for 50 must be refused by both card_moves and moved.read_ledger.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        self.folder(f"{g}/moved-folder/README.md", "Moved", ["child.md"], {"id": af(50)})
+        self.leaf(f"{g}/moved-folder/child.md", 52, facts=None)
+        self.write()
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        move_in = {"folder": f"{g}/earlier-folder", "to": f"{g}/node", "article_id": af(50)}
+        move_out = {"folder": f"{g}/node", "to": f"{g}/moved-folder", "article_id": af(50)}
+        later = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(50)}
+        status, errors, _ = self.check(first, move_in, move_out, later)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{g}/node is the last address of the retired statement {af(20)} and moved", errors)
+        self.assertIn("it builds on line 4, below it", errors)
+        hook = load_hook()
+        with self.assertRaises(hook.CardDataError):
+            hook.read_ledger([(cards.MOVES, "".join(
+                json.dumps(row) + "\n" for row in (first, move_in, move_out, later)))])
+        # Placing `later` before the moves makes the sequence valid.
+        status, errors, made = self.check(first, later, move_in, move_out)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(50): {"kind": "folder", "node": f"{g}/moved-folder"}})
 
     def test_a_final_replacement_moves_out_only_after_the_retirement_that_freed_the_address(self) -> None:
         # 20 is retired at g/node for 21, 21 at g/node-a for 24; 24 lives at g/node, then moves to g/moved.

@@ -545,19 +545,23 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
     moving out: that retirement freed the address for it. ``fresh``, the new fragments when the base is known, chooses
     the fix (ordering_fix)."""
     shape = {"card": "folder", "statement": "page"}
-    replaced = {row.article: row.fields["replaced_by"] for row in rows if row.kind in ("card", "statement")}
+    replaced: dict[str, tuple[int, str]] = {}
+    for position, row in enumerate(rows):
+        if row.kind in ("card", "statement"):
+            replaced.setdefault(row.article, (position, row.fields["replaced_by"]))
 
-    def leads_to(article: str, target: str) -> bool:
-        """Whether the replacements of the retired ``article`` reach ``target``."""
-        seen = {article}
+    def chain_to(article: str, target: str) -> list[int]:
+        """Positions of the retirements on the replacement chain from ``article`` to ``target``, or [] if none."""
+        seen, steps = {article}, []
         while article in replaced:
-            article = replaced[article]
+            step, article = replaced[article]
+            steps.append(step)
             if article == target:
-                return True
+                return steps
             if article in seen:
-                return False
+                return []
             seen.add(article)
-        return False
+        return []
 
     moved_in: dict[tuple[str, str, str], list[int]] = defaultdict(list)
     retired_at: dict[str, list[tuple[int, str]]] = defaultdict(list)
@@ -572,9 +576,9 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
     for position, row in enumerate(rows):
         if row.kind in ("page", "folder"):
             bases = moved_in[(row.kind, row.left, row.article)] + [
-                at for at, retired in retired_at[row.left] if leads_to(retired, row.article)] + [
-                at for at, retired in retired_at[row.fields["to"]]
-                if retired != row.article and leads_to(retired, row.article)]
+                step for _, retired in retired_at[row.left] for step in chain_to(retired, row.article)] + [
+                step for _, retired in retired_at[row.fields["to"]]
+                if retired != row.article for step in chain_to(retired, row.article)]
         else:
             bases = moved_in[(shape[row.kind], row.left, row.article)] + handed[(row.left, row.article)]
         later = sorted(at for at in bases if at > position)
@@ -678,15 +682,17 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
         return f"; it builds on {later}, which sorts after it{ordering_fix(row.path, later, fresh_paths)}"
 
     chains: dict[str, dict[str, tuple[str, str]]] = {"page": {}, "folder": {}}
+    move_pos: dict[tuple[str, str], int] = {}
     # The row that moved each article into each address, by kind: an article arrives at an address once.
     arrivals: dict[tuple[str, str, str], LedgerRow] = {}
     retired: dict[str, tuple[str, str]] = {}
     # A retired statement page, by id: what replaces it, and its last address.
     statements: dict[str, tuple[str, str]] = {}
+    retire_pos: dict[str, tuple[int, str]] = {}
     # The retirements at each address, of cards and of statements apart, in the ledger's order: row, id, replacement.
     claims: dict[str, dict[str, list[tuple[LedgerRow, str, str]]]] = {"card": defaultdict(list),
                                                                       "statement": defaultdict(list)}
-    for row in rows:
+    for position, row in enumerate(rows):
         fields, kind = row.fields, row.kind
         if kind in ("page", "folder"):
             if not ARTICLE_ID.fullmatch(fields["article_id"]):
@@ -696,6 +702,7 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
             if fields[kind] in chains[kind]:
                 errors.append(f"{row.where}: {fields[kind]} already moved{hint(row)}")
             chains[kind][fields[kind]] = (fields["to"], fields["article_id"])
+            move_pos[(kind, fields[kind])] = position
             # Two moves of one article into one address, from two old addresses, would be two branches of one
             # history: it never leaves the address in between, as no address moves twice.
             arrival = (kind, fields["article_id"], fields["to"])
@@ -713,6 +720,7 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
             if fields["card"] in retired:
                 errors.append(f"{row.where}: the card {fields['card']} is already retired{hint(row)}")
             retired.setdefault(fields["card"], (fields["replaced_by"], fields["folder"]))
+            retire_pos.setdefault(fields["card"], (position, fields["replaced_by"]))
             claims["card"][fields["folder"]].append((row, fields["card"], fields["replaced_by"]))
         else:
             if not (ARTICLE_ID.fullmatch(fields["statement"]) and ARTICLE_ID.fullmatch(fields["replaced_by"])):
@@ -722,6 +730,7 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
             if fields["statement"] in statements:
                 errors.append(f"{row.where}: the statement {fields['statement']} is already retired{hint(row)}")
             statements.setdefault(fields["statement"], (fields["replaced_by"], fields["page"]))
+            retire_pos.setdefault(fields["statement"], (position, fields["replaced_by"]))
             claims["statement"][fields["page"]].append((row, fields["statement"], fields["replaced_by"]))
 
     # An address has one owner: the retirements at one address are one history, each replaced in place by the next,
@@ -845,10 +854,21 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
                 break
             seen.add(at)
             at = (statements if at in statements else retired)[at][0]
+        def replacement_before(limit: int) -> str | None:
+            seen_at, cur = {statement}, statement
+            while cur in retire_pos and retire_pos[cur][0] < limit:
+                cur = retire_pos[cur][1]
+                if cur in seen_at:
+                    return None
+                seen_at.add(cur)
+            return None if cur == statement else cur
+
         page_move = chains["page"].get(address)
-        page_conflict = page_move is not None and (at is None or page_move[1] != at)
+        page_conflict = page_move is not None and (
+            at is None or replacement_before(move_pos[("page", address)]) != page_move[1])
         folder_move = chains["folder"].get(address)
-        folder_conflict = folder_move is not None and (at is None or folder_move[1] != at)
+        folder_conflict = folder_move is not None and (
+            at is None or replacement_before(move_pos[("folder", address)]) != folder_move[1])
         if page_conflict or folder_conflict or address in folders:
             errors.append(f"{MOVES}: {address} is the last address of the retired statement {statement} and moved or "
                           "was a retired card's too; an address has one owner")

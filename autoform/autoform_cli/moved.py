@@ -183,14 +183,15 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     one owner, as scripts/graph/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
-    page_moved: dict[str, str] = {}
-    folder_moved: dict[str, str] = {}
+    page_moved: dict[str, tuple[int, str]] = {}
+    folder_moved: dict[str, tuple[int, str]] = {}
+    retire_pos: dict[str, tuple[int, str]] = {}
     # Each article moved into each address, by kind: two such moves would make its history branch.
     arrived: set[tuple[str, str, str]] = set()
     claims: dict[str, dict[str, list[tuple[str, str]]]] = {"card": defaultdict(list), "statement": defaultdict(list)}
     lines = [(path, number, line) for path, text in ([(LEDGER, parts)] if isinstance(parts, str) else parts)
              for number, line in enumerate(text.splitlines(), 1)]
-    for path, number, line in lines:
+    for position, (path, number, line) in enumerate(lines):
         if not line.strip():
             continue
         try:
@@ -207,9 +208,9 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  "an address once")
             moved.add((kind, row[kind]))
             if kind == "page":
-                page_moved[row[kind]] = row["article_id"]
+                page_moved[row[kind]] = (position, row["article_id"])
             else:
-                folder_moved[row[kind]] = row["article_id"]
+                folder_moved[row[kind]] = (position, row["article_id"])
             arrived.add((kind, row["article_id"], row["to"]))
             ledger.rows.append((kind, row[kind], row["to"]))
         elif set(row) == {"statement", "page", "replaced_by"}:
@@ -218,6 +219,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  and row["statement"] not in ledger.statements and row["statement"] not in ledger.retired,
                  f"{path}:{number}: a malformed statement retirement row, or a repeated one")
             ledger.statements[row["statement"]] = (row["page"], row["replaced_by"])
+            retire_pos[row["statement"]] = (position, row["replaced_by"])
             ledger.rows.append(("statement", row["statement"], row["page"], row["replaced_by"]))
             claims["statement"][row["page"]].append((row["statement"], row["replaced_by"]))
         else:
@@ -226,6 +228,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  and row["card"] not in ledger.retired and row["card"] not in ledger.statements,
                  f"{path}:{number}: not a page, folder or retirement row, or a repeated one")
             ledger.retired[row["card"]] = (row["folder"], row["replaced_by"])
+            retire_pos[row["card"]] = (position, row["replaced_by"])
             ledger.rows.append(("card", row["card"], row["folder"], row["replaced_by"]))
             claims["card"][row["folder"]].append((row["card"], row["replaced_by"]))
     folders = {folder for folder, _ in ledger.retired.values()}
@@ -239,8 +242,19 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                 at = None
                 break
             seen.add(at)
-        page_conflict = page in page_moved and (at is None or page_moved[page] != at)
-        folder_conflict = page in folder_moved and (at is None or folder_moved[page] != at)
+        def replacement_before(limit: int) -> str | None:
+            seen_at, cur = {statement}, statement
+            while cur in retire_pos and retire_pos[cur][0] < limit:
+                cur = retire_pos[cur][1]
+                if cur in seen_at:
+                    return None
+                seen_at.add(cur)
+            return None if cur == statement else cur
+
+        page_conflict = page in page_moved and (
+            at is None or replacement_before(page_moved[page][0]) != page_moved[page][1])
+        folder_conflict = page in folder_moved and (
+            at is None or replacement_before(folder_moved[page][0]) != folder_moved[page][1])
         need(not page_conflict and not folder_conflict and page not in folders,
              f"{LEDGER}: {page} is the last address of the retired "
              f"statement {statement}, and moved or was a retired card's too; an address has one owner")
