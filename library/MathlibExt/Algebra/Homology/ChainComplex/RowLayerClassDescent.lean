@@ -107,8 +107,12 @@ theorem rowLayerDescHomology_unique (p : ℤ) {X : C}
 
 /-- Postcomposition of a descended map is computed on the original cycle functional.
 
-For \(u:X\to Y\), the map \(\operatorname{desc}(a)u\) is the unique
-descent of \(au\), with boundary vanishing earned by composition. -/
+Let `Q` be a double chain complex whose row `k` layer has its total, and let
+\(a:Z_p(Q_k)\to X\) kill the incoming boundary map
+\(\partial_Q:(Q_k)_{p+1}\to Z_p(Q_k)\). The short-complex descent transported
+to total homology is \(\operatorname{desc}(a):H_{p+k}(\operatorname{Tot}L_kQ)\to X\).
+For \(u:X\to Y\), the map \(a\gg u\) also kills \(\partial_Q\), and
+\(\operatorname{desc}(a)\gg u=\operatorname{desc}(a\gg u)\). -/
 theorem rowLayerDescHomology_comp (p : ℤ) {X Y : C}
     (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a) (u : X ⟶ Y) :
     rowLayerDescHomology Q k p a ha ≫ u =
@@ -123,9 +127,13 @@ variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
 
 /-- Compatibility of original cycle functionals gives compatibility of their descents.
 
-If \(Z(f)b=a\), then \(\widetilde H(f)\operatorname{desc}(b)=
-\operatorname{desc}(a)\). Both descents require their own original boundary
-conditions, while the homology transport is earned from \(f\). -/
+For a row map \(f:Q_k\to R_k\), suppose both row layers have their totals.
+Let \(a:Z_p(Q_k)\to X\) and \(b:Z_p(R_k)\to X\) kill the respective incoming
+boundaries \(\partial_Q:(Q_k)_{p+1}\to Z_p(Q_k)\) and
+\(\partial_R:(R_k)_{p+1}\to Z_p(R_k)\). Their transported descents have sources
+\(H_{p+k}(\operatorname{Tot}L_kQ)\) and \(H_{p+k}(\operatorname{Tot}L_kR)\).
+If \(Z_p(f)\gg b=a\), then the homology transport induced by the charted
+short-complex map satisfies \(\widetilde H(f)\gg\operatorname{desc}(b)=\operatorname{desc}(a)\). -/
 @[reassoc]
 theorem rowLayerDescHomology_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) {X : C}
     (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a)

@@ -56,11 +56,12 @@ theorem cycleCoefficientComparison_comp :
       cycleCoefficientComparison G ((F.mapHomologicalComplex c).obj K) i ≫
         HomologicalComplex.cyclesMap (coefficientComplexCompositionIso F G K).hom i =
       cycleCoefficientComparison (F ⋙ G) K i := by
-  apply (cancel_mono (((F ⋙ G).mapHomologicalComplex c).obj K).iCycles i).1
+  apply (cancel_mono ((((F ⋙ G).mapHomologicalComplex c).obj K).iCycles i)).1
   simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
     cycleCoefficientComparison_iCycles_assoc, cycleCoefficientComparison_iCycles]
   rw [← G.map_comp_assoc, cycleCoefficientComparison_iCycles]
-  simp only [coefficientComplexCompositionIso, Category.comp_id]
+  change G.map (F.map (K.iCycles i)) ≫ 𝟙 _ = G.map (F.map (K.iCycles i))
+  exact Category.comp_id _
 
 variable (H : C ⥤ E) [H.Additive]
 

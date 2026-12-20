@@ -155,11 +155,12 @@ lemma rowLayer_ιTotal_d (p : ℤ) :
       (i₁ := p) (i₁' := p - 1) (by simp only [ComplexShape.down_Rel]; omega)
       (k : ℤ) (p - 1 + k) rfl]
     change (1 : ℤˣ) • _ = _
-    simp only [one_smul]
+    exact one_smul (ℤˣ) _
   have h₂ : B.d₂ (ComplexShape.down ℤ) p (k : ℤ) (p - 1 + k) = 0 := by
     rw [HomologicalComplex₂.d₂_eq (K := B) (c₁₂ := ComplexShape.down ℤ)
       (i₁ := p) (i₂ := (k : ℤ)) (i₂' := (k : ℤ) - 1)
-      (by simp only [ComplexShape.down_Rel]; omega) (p - 1 + k) (by omega)]
+      (by simp only [ComplexShape.down_Rel]; omega) (p - 1 + k)
+      (by change p + ((k : ℤ) - 1) = p - 1 + k; omega)]
     rw [rowLayer_vertical_d_zero Q k p, Limits.zero_comp, smul_zero]
   change B.ιTotal (ComplexShape.down ℤ) p (k : ℤ) (p + k) rfl ≫
       (B.D₁ (ComplexShape.down ℤ) (p + k) (p - 1 + k) +

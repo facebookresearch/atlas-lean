@@ -33,8 +33,11 @@ variable [(rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)]
 
 /-- Row cycle classes detect equality of arbitrary maps out of layer homology.
 
-For \(a,b:H_{p+k}(L_k(Q))\to X\), the condition \(e_Qa=e_Qb\)
-is equivalent to \(a=b\), because the canonical class map \(e_Q\) is epi. -/
+For a double chain complex `Q`, row `k`, degree `p`, and an object `X`,
+suppose \(L_kQ\) has its total. Write
+\(e_Q:Z_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_kQ)\) for the inclusion-induced cycle map
+followed by homology projection. For \(a,b:H_{p+k}(\operatorname{Tot}L_kQ)\to X\),
+\(e_Q\gg a=e_Q\gg b\) implies \(a=b\), since \(e_Q\) is epi. -/
 theorem rowLayerHomology_hom_ext (p : ℤ) {X : C}
     (a b : ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶ X)
     (h : (rowLayerCycleMap Q k p ≫
@@ -47,7 +50,11 @@ theorem rowLayerHomology_hom_ext (p : ℤ) {X : C}
 
 /-- A map out of layer homology is zero exactly when it vanishes on row cycle classes.
 
-The criterion is \(a=0\Longleftrightarrow e_Qa=0\). -/
+For a double chain complex `Q` whose row layer has its total, let
+\(e_Q:Z_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_kQ)\) be the inclusion-induced
+cycle map followed by homology projection. Each
+\(a:H_{p+k}(\operatorname{Tot}L_kQ)\to X\) satisfies
+\(a=0\Longleftrightarrow e_Q\gg a=0\). -/
 theorem rowLayerHomology_eq_zero_iff (p : ℤ) {X : C}
     (a : ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶ X) :
     a = 0 ↔ (rowLayerCycleMap Q k p ≫
@@ -64,8 +71,16 @@ variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
 
 /-- The action on row cycle classes uniquely identifies the canonical homology transport.
 
-If \(a\) acts on classes as \(Z(f)\), then \(a=\widetilde H(f)\),
-where the right-hand map has already been constructed from the original row map. -/
+For a row map \(f:Q_k\to R_k\), suppose both row layers have their totals.
+Let \(e_Q:Z_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_kQ)\) and
+\(e_R:Z_p(R_k)\to H_{p+k}(\operatorname{Tot}L_kR)\) be their cycle-class maps.
+Let \(S_Q,S_R\) be the short complexes of \(\operatorname{Tot}L_kQ\) and
+\(\operatorname{Tot}L_kR\) in degrees \(p+1+k,p+k,p-1+k\).
+Let \(s:S_Q\to S_R\) be the short-complex map obtained by conjugating
+\(\operatorname{sc}(f)\) with the three degree charts. Transporting \(H(s)\)
+through the adjacent homology charts defines \(\widetilde H(f)\).
+Each \(a:H_{p+k}(\operatorname{Tot}L_kQ)\to H_{p+k}(\operatorname{Tot}L_kR)\)
+with \(e_Q\gg a=Z_p(f)\gg e_R\) equals \(\widetilde H(f)\). -/
 theorem rowLayerHomologyTransport_unique (f : Q.X k ⟶ R.X k) (p : ℤ)
     (a : ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶
       ((rowLayerBicomplex R k).total (ComplexShape.down ℤ)).homology (p + k))
@@ -92,8 +107,12 @@ variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
 
 /-- Coefficient cycle classes detect equality with only outgoing-kernel preservation.
 
-The criterion uses the map from \(F(Z_p(Q_k))\) onto the homology of the
-mapped row layer; it makes no comparison with \(F(H_{p+k}(L_k(Q)))\). -/
+For an additive functor `F`, a double chain complex `Q`, row `k`, and degree `p`,
+suppose the mapped layer has its total and `F` preserves the kernel of
+\(Q_{k,p}\to Q_{k,p-1}\). The kernel comparison followed by the inclusion-induced
+class map is \(e_F:FZ_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_k(FQ))\).
+It is epi, so \(e_F\gg a=e_F\gg b\) detects equality of maps from this homology.
+The target is the mapped layer total, rather than \(F(H_{p+k}(\operatorname{Tot}L_kQ))\). -/
 theorem rowLayerCoefficientClass_hom_ext (p : ℤ)
     [PreservesLimit (parallelPair ((Q.X k).d p (p - 1)) 0) F] {X : D}
     (a b : ((rowLayerBicomplex (mapBicomplex F Q) k).total

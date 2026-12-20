@@ -51,9 +51,12 @@ noncomputable def rowLayerShortComplexCycleMap (p : ℤ) :
   ((Q.X k).cyclesIsoSc' (p + 1) p (p - 1) (by simp) (by simp)).hom ≫
     ShortComplex.cyclesMap (rowLayerShortComplexIso Q k p).hom
 
-/-- The row-short-complex cycle map has the canonical inclusion as its chain-group map.
+/-- Let \(S_Q\) be the short complex of \(\operatorname{Tot}L_kQ\) in degrees
+\(p+1+k,p+k,p-1+k\). Its cycle inclusion is \(\iota_S:Z(S_Q)\to(S_Q)_2\).
 
-Its characteristic equation is \(c\iota=\iota_{Q_k}j_Q\). -/
+The row inclusion \(j_Q:Q_{k,p}\to(\operatorname{Tot}L_kQ)_{p+k}\) induces
+\(c'_Q:Z_p(Q_k)\to Z(S_Q)\). With \(\iota_Q:Z_p(Q_k)\to Q_{k,p}\),
+the characteristic equation is \(c'_Q\gg\iota_S=\iota_Q\gg j_Q\). -/
 @[reassoc (attr := simp)]
 theorem rowLayerShortComplexCycleMap_iCycles (p : ℤ) :
     rowLayerShortComplexCycleMap Q k p ≫
@@ -66,9 +69,13 @@ theorem rowLayerShortComplexCycleMap_iCycles (p : ℤ) :
 variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
 
-/-- The canonical short-complex cycle map is natural in the original row map.
+/-- For a row map \(f:Q_k\to R_k\), let \(S_Q,S_R\) be the total-layer
+short complexes in degrees \(p+1+k,p+k,p-1+k\), and let
+\(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R:S_Q\to S_R\) be the transported map.
 
-For \(f:Q_k\to R_k\), it satisfies \(c_QZ(\operatorname{sc}(f))=Z(f)c_R\). -/
+The inclusion-induced cycle maps \(c'_Q:Z_p(Q_k)\to Z(S_Q)\) and
+\(c'_R:Z_p(R_k)\to Z(S_R)\) satisfy
+\(c'_Q\gg Z(s)=Z_p(f)\gg c'_R\). -/
 @[reassoc]
 theorem rowLayerShortComplexCycleMap_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) :
     rowLayerShortComplexCycleMap Q k p ≫

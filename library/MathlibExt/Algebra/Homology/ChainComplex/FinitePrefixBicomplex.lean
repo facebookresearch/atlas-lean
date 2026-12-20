@@ -130,7 +130,11 @@ noncomputable def prefixComponent (p : I) (q : ℤ) : ShortComplex C :=
   ShortComplex.mk (((prefixBicomplexStep Q N).f p).f q)
     (((prefixBicomplexProjection Q N).f p).f q) (prefixBicomplexPoint_zero Q N p q)
 
-/-- The extension term isomorphisms identify the component sequence. -/
+/-- The three inverse extension-and-flip term charts send the original component
+short complex at \(p,q\) to the extended-and-flipped component at \(p,\uparrow q\).
+
+They are the inverse term charts for `rowPrefix Q N`, `rowPrefix Q (N + 1)`,
+and `rowLayer Q (N + 1)`, and commute with the inclusion and projection. -/
 noncomputable def prefixComponentIso (p : I) (q : ℕ) :
     originalPrefixComponent Q N p q ≅ prefixComponent Q N p (q : ℤ) :=
   ShortComplex.isoMk

@@ -64,7 +64,8 @@ end RowClass
 For the native module map \(x\mapsto3x\), its restricted value at one is three. -/
 theorem restricted_scalar_three_at_one :
     ((ModuleCat.restrictScalars.{0} coefficientMap).map
-      (ModuleCat.ofHom (LinearMap.mulLeft (ZMod 9) (3 : ZMod 9)))) (1 : ZMod 9) = 3 := by
+      (ModuleCat.ofHom (LinearMap.mulLeft (ZMod 9) (3 : ZMod 9)))) (1 : ZMod 9) =
+        (3 : ZMod 9) := by
   change (3 : ZMod 9) * 1 = 3
   exact mul_one _
 

@@ -103,14 +103,14 @@ noncomputable def rowPrefixι (Q : ChainComplex D ℕ) (N : ℕ) : rowPrefix Q N
       intro q
       by_cases h₁ : q + 1 ≤ N
       · have h₀ : q ≤ N := Nat.le_trans (Nat.le_succ q) h₁
-        simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, dif_pos h₁, dif_pos h₀]
+        simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, h₀, ↓reduceDIte]
         simpa only [eqToHom_refl, Category.id_comp, Category.comp_id] using
           (prefix_transport_comm
             (rowPrefixX_of_le Q N (q + 1) h₁)
             (rowPrefixX_of_le Q N q h₀)
             (rfl : Q.X (q + 1) = Q.X (q + 1))
             (rfl : Q.X q = Q.X q) (Q.d (q + 1) q))
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, dif_neg h₁,
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
           Limits.zero_comp])
 
 /-- The inclusion obtained by retaining one further row. -/
@@ -129,33 +129,33 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
         have h₁' : q + 1 ≤ N + 1 := Nat.le_trans h₁ (Nat.le_succ N)
         have h₀' : q ≤ N + 1 := Nat.le_trans h₀ (Nat.le_succ N)
         simp only [rowPrefix, ChainComplex.of_d, rowPrefixD,
-          dif_pos h₁, dif_pos h₀, dif_pos h₁']
+          h₁, h₀, h₁', ↓reduceDIte]
         exact prefix_transport_comm
           (rowPrefixX_of_le Q N (q + 1) h₁)
           (rowPrefixX_of_le Q N q h₀)
           (rowPrefixX_of_le Q (N + 1) (q + 1) h₁')
           (rowPrefixX_of_le Q (N + 1) q h₀') (Q.d (q + 1) q)
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, dif_neg h₁,
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
           Limits.zero_comp])
 
 lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by
-  simp only [rowPrefixι, dif_pos h]
+  simp only [rowPrefixι, h, ↓reduceDIte]
 
 lemma rowPrefixι_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixι Q N).f q = 0 := by
-  simp only [rowPrefixι, dif_neg h]
+  simp only [rowPrefixι, h, ↓reduceDIte]
 
 lemma rowPrefixStep_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixStep Q N).f q =
       eqToHom (rowPrefixX_of_le Q N q h) ≫
         eqToHom (rowPrefixX_of_le Q (N + 1) q
           (Nat.le_trans h (Nat.le_succ N))).symm := by
-  simp only [rowPrefixStep, dif_pos h]
+  simp only [rowPrefixStep, h, ↓reduceDIte]
 
 lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixStep Q N).f q = 0 := by
-  simp only [rowPrefixStep, dif_neg h]
+  simp only [rowPrefixStep, h, ↓reduceDIte]
 
 @[reassoc] lemma rowPrefixStep_comp_ι (Q : ChainComplex D ℕ) (N : ℕ) :
     rowPrefixStep Q N ≫ rowPrefixι Q (N + 1) = rowPrefixι Q N := by
@@ -164,9 +164,7 @@ lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q �
     (rowPrefixι Q N).f q
   by_cases h : q ≤ N
   · have h' : q ≤ N + 1 := Nat.le_trans h (Nat.le_succ N)
-    rw [rowPrefixStep_f_of_le Q N q h, rowPrefixι_f_of_le Q (N + 1) q h',
-      rowPrefixι_f_of_le Q N q h]
-    simp only [eqToHom_trans]
+    simp only [rowPrefixStep, rowPrefixι, h, h', ↓reduceDIte, eqToHom_trans]
   · rw [rowPrefixStep_f_of_not_le Q N q h, rowPrefixι_f_of_not_le Q N q h]
     simp only [Limits.zero_comp]
 
@@ -200,21 +198,23 @@ lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
       (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q =
         (rowPrefixι Q N).f q := by
   by_cases hq : q ≤ N
-  · let i : Fin (N + 1) := ⟨q, Nat.lt_succ_of_le hq⟩
-    have hι : (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q =
+  · obtain ⟨i, rfl⟩ : ∃ i : Fin (N + 1),
+        (ComplexShape.embeddingDownNatInitialSegment N).f i = q :=
+      ⟨⟨q, Nat.lt_succ_of_le hq⟩, rfl⟩
+    have hι : (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
+        ((ComplexShape.embeddingDownNatInitialSegment N).f i) =
         (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
           (i := i) rfl).hom := by
-      change (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
-          ((ComplexShape.embeddingDownNatInitialSegment N).f i) = _
       simp only [HomologicalComplex.ιStupidTrunc_f,
         HomologicalComplex.ιStupidTruncf_eq, HomologicalComplex.stupidTruncXIso_rfl]
     dsimp only [rowPrefixNativeTermIso]
     rw [dif_pos hq]
-    change (eqToHom (rowPrefixX_of_le Q N q hq) ≫
+    change (eqToHom (rowPrefixX_of_le Q N (i : ℕ) hq) ≫
         (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
           (i := i) rfl).inv) ≫
-        (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q = _
-    rw [hι, rowPrefixι_f_of_le Q N q hq]
+        (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
+          ((ComplexShape.embeddingDownNatInitialSegment N).f i) = _
+    rw [hι, rowPrefixι_f_of_le Q N (i : ℕ) hq]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · have hzero : IsZero ((rowPrefix Q N).X q) := by
       change IsZero (rowPrefixX Q N q)
@@ -222,19 +222,19 @@ lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
       exact isZero_zero D
     exact hzero.eq_of_src _ _
 
-/-- The coordinate prefix and native stupid truncation are isomorphic as complexes.
+/-- The prefix is isomorphic to the stupid truncation at the initial segment \(0,\dots,N\).
 
-The initial-segment embedding retains precisely degrees \(0,\dots,N\).
-The isomorphism identifies the explicit inclusion with the native inclusion. -/
+The comparison sends each prefix term to the truncation term. Its forward map followed
+by the truncation inclusion equals `rowPrefixι Q N`. -/
 noncomputable def rowPrefixNativeIso (Q : ChainComplex D ℕ) (N : ℕ) :
     rowPrefix Q N ≅ Q.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment N) :=
   HomologicalComplex.Hom.isoOfComponents (rowPrefixNativeTermIso Q N)
     (by
       intro q r hqr
       apply (cancel_mono
-        (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f r).1
-      rw [Category.assoc,
-        ← (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).comm q r]
+        ((Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f r)).1
+      simp only [Category.assoc]
+      rw [← (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).comm q r]
       rw [rowPrefixNativeTermIso_hom_iota_assoc, rowPrefixNativeTermIso_hom_iota]
       exact (rowPrefixι Q N).comm q r)
 
