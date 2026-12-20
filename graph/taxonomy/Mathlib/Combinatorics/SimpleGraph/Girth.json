@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/Girth", "title": "Girth of a graph", "to": "GraphTheory/paths-cycles-connectivity"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/Girth", "title": "Extended girth of a simple graph", "to": "GraphTheory/paths-cycles-connectivity"}

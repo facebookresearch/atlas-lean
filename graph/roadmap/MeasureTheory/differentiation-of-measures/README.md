@@ -8,3 +8,5 @@ Vitali and Besicovitch covering theorems, Vitali families, differentiation of on
 - [Lebesgue differentiation of integrals on the real line](real-line-differentiation/README.md)
 - [Sharpness of the constant three in the Vitali lemma for intervals](vitali-interval-sharpness/README.md)
 - [Vitali families](vitali-families/README.md)
+- [The Besicovitch covering property](the-besicovitch-covering-property/README.md)
+- [Scale invariance of the limsup of closed thickenings](scale-invariance-of-the-limsup-of-closed-thicken/README.md)

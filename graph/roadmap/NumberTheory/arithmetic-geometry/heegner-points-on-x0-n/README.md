@@ -10,6 +10,7 @@
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md)
 - [Explicit Gross–Zagier formula for ring class characters](explicit-gross-zagier-formula-for-ring-class-characters.md)
 - [Archimedean local heights of Heegner divisors](archimedean-local-heights-of-heegner-divisors.md)
+- [Finite local heights](finite-local-heights/README.md)
 - [Non-archimedean local heights of Heegner divisors](non-archimedean-local-heights-of-heegner-divisors.md)
 - [Heights of Heegner divisors are Rankin coefficients](heights-of-heegner-divisors-are-rankin-coefficients.md)
 - [Gross–Zagier theorem for Heegner divisors](gross-zagier-theorem-for-heegner-divisors.md)

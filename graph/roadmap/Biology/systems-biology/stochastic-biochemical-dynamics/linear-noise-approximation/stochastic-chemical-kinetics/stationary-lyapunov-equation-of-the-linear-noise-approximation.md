@@ -8,7 +8,7 @@ $$B = S\,\operatorname{diag}(\rho_1(x^*), \dots, \rho_r(x^*))\, S^\top \succeq 0
 
 Suppose $J$ is **Hurwitz** (every complex eigenvalue $\lambda$ of $J$ satisfies $\operatorname{Re}(\lambda) < 0$).
 
-**Theorem (Stationary LNA fluctuation–dissipation relation).** At $x^*$ the LNA fluctuation $d\xi = J \xi\, dt + E\, dW$, with $W$ a Wiener process and $E E^\top = B$, is a linear stochastic system with Hurwitz drift matrix $A = J$ and $B B^\top$ replaced by $B$. Hence, by the [Lyapunov theorem for linear stochastic systems](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md), the LNA's stationary covariance is the unique solution
+**Theorem (Stationary LNA fluctuation–dissipation relation).** At $x^*$ the LNA fluctuation $d\xi = J \xi\, dt + E\, dW$, with $W$ a Wiener process and $E E^\top = B$, is a linear stochastic system with Hurwitz drift matrix $A = J$ and $B B^\top$ replaced by $B$. Hence, by the [Lyapunov theorem for linear stochastic systems](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-differential-equation-and-the-lyapunov-equation.md), the LNA's stationary covariance is the unique solution
 
 $$\Sigma^* = \int_0^\infty e^{J t}\, B\, e^{J^\top t}\, dt$$
 
@@ -18,12 +18,12 @@ If the network has nontrivial linear conservation laws ($c^\top S = 0$), then $J
 
 ## Depends on
 
-- [Stationary law of a linear stochastic system and the Lyapunov equation](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md)
+- [Stationary law of a linear stochastic differential equation and the Lyapunov equation](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-differential-equation-and-the-lyapunov-equation.md)
 - [Linear noise approximation of density-dependent reaction networks](../linear-noise-approximation-of-density-dependent-reaction-networks.md)
 
 ## Proof depends on
 
-- [Stationary law of a linear stochastic system and the Lyapunov equation](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md)
+- [Stationary law of a linear stochastic differential equation and the Lyapunov equation](../../../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-differential-equation-and-the-lyapunov-equation.md)
 - [Linear noise approximation of density-dependent reaction networks](../linear-noise-approximation-of-density-dependent-reaction-networks.md)
 
 ## Sources
