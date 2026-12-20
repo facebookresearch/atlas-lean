@@ -87,11 +87,13 @@ noncomputable def expected (p : I × I → ℝ) (F : (I → ℝ) → ℝ) : ℕ 
   | 0,f => F f
   | n+1,f => ∑ e, p e*expected p F n (smooth f e.1 e.2)
 
-/-- **Expected energy budget.** For nonnegative unit-sum finite pair weights, the exact
-one-step cost is the weighted endpoint discrepancy. If this discrepancy is at least twice
-$g$ times the energy on profiles with a specified total, the expected energy after $n$ steps
-is at most $(1-g)^n$ times its initial value for $0≤g≤1$. The total stays in the certified
-class. A profile loses no energy iff all positively sampled pairs have equal endpoints.
+/-- **Expected energy budget.** Let $p$ be nonnegative weights on ordered pairs of sites
+summing to one, let $c$ be a center and $0≤g≤1$, and write
+$D(v)=\sum_{(i,j)}p(i,j)(v(i)-v(j))^2$. Assume $D(v)\ge 2g\,E_c(v)$ for every profile $v$ of
+a specified total, where $E_c$ is `energy c`. Then for a starting profile $f$ of that total,
+the expected energy after one step equals $E_c(f)$ iff $f(i)=f(j)$ for every pair $(i,j)$ with
+$p(i,j)>0$, and for every $n$ the expected energy after $n$ steps is at most
+$(1-g)^n E_c(f)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, pp. 36–37; §4.1.2, Definition 4.5, p. 84. Lemma 2.51
