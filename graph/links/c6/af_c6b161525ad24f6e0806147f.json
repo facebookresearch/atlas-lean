@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/linear-policy-matrix.md"}], "id": "af_c6b161525ad24f6e0806147f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.linearPolicyMatrix"}}]}

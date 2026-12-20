@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-cyclic-bar-models/bar-term.md"}], "id": "af_d38a4ea2516b5acff68ce61b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels.barTerm"}}]}

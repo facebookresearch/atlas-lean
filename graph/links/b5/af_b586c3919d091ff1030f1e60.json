@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/mem-augment-one-imp.md"}], "id": "af_b586c3919d091ff1030f1e60", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.mem_augmentOne_imp"}}]}

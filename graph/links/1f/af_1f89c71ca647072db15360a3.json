@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md"}], "id": "af_1f89c71ca647072db15360a3", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.polarCone"}}]}

@@ -18,7 +18,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Kružkov assumes the fluxes are “continuously differentiable” (§2, p. 220) and says that the generalized solution “satisfies integral identity (1.6)” (immediately after Definition 1, (2.2), p. 220).
+The source's claims beyond the statement above. Kružkov takes the fluxes to be continuously differentiable (§2, p. 220) and notes that a generalized solution satisfies the integral identity (1.6) (immediately after Definition 1, (2.2), p. 220).
 
 ## Sources
 

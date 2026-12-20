@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/representative-square.md"}], "id": "af_c19374fd743e0b92640150ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.CompactBaseGeneratorData.representative_square"}}]}

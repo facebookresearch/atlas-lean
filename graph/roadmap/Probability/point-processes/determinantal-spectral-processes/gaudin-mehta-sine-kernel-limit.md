@@ -12,18 +12,18 @@ with $K_{\mathrm{sine}}(u, u) = 1$.
 
 ## Depends on
 
-- [Semicircle distribution defined by its density](../../high-dimensional-probability/wigner-s-semicircle-law/semicircle-real.md)
+- [Semicircle distribution defined by its density](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-real.md)
 - [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 
 ## Proof depends on
 
-- [Semicircle distribution defined by its density](../../high-dimensional-probability/wigner-s-semicircle-law/semicircle-real.md)
+- [Semicircle distribution defined by its density](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-real.md)
 - [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. Anderson, Guionnet and Zeitouni, after Theorem 3.1.1: "(Similar results apply to the sets $A + c\sqrt{n}$ with $|c| < 2$, see Exercise 3.7.5.)"
+The source's claims beyond the statement above. Anderson, Guionnet and Zeitouni, after Theorem 3.1.1: results of the same kind hold for the sets $A + c\sqrt{n}$ with $|c| < 2$ (see Exercise 3.7.5).
 
 ## Sources
 

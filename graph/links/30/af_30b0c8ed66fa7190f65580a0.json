@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/is-algebra-congruence-ker.md"}], "id": "af_30b0c8ed66fa7190f65580a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Hom.isAlgebraCongruence_ker"}}]}

@@ -1,4 +1,4 @@
-"""Old addresses and where they lead now: the wiki's move ledger, resolved for render as the book's site hook does.
+"""Old addresses and where they lead now: the wiki's move ledger, resolved for render.
 
 The wiki's move ledger, scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger
 (docs/graph/cards.md#move-ledger), records every page and folder that moved and every card and statement retired.
@@ -8,11 +8,9 @@ every old address of a statement page or a folder leads to the published page or
 into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
 #part= or #result=.
 
-website/hooks/card_pages.py keeps the same addresses in the book (notices, old anchors and the explorer's rewrite
-table), and keeps its own definitions: the site build loads the hook without the engine. Everything here but map_table,
-map_moved, the Pages base class and head_commit is a copy of the hook's, word for word, and autoform/tests/test_moved.py
-holds the two equal until the hook retires, so that the book and the map never disagree. head_commit runs the system's
-git with no configuration from the environment, where the hook's runs the git on its PATH.
+Everything here but map_table, map_moved, the Pages base class and head_commit began as a copy of the old site's hook,
+which is gone; scripts/graph/test_cards.py tests the replay. head_commit runs the system's git with no configuration
+from the environment.
 """
 
 from __future__ import annotations
@@ -43,6 +41,11 @@ RECEIPT_SCHEMA = "atlas-card-moves/v3"
 RECEIPT_KEYS = {"schema", "commit", "ledger_sha256", "annotations_sha256", "cards", "cards_complete", "replacements"}
 LINKS = "graph/links"
 LINKS_DEFAULTS = "_defaults.json"
+# The files of the links folder the rows are read from: a row's own file in the folder of its id's first two digits,
+# and a links file of the layout from before that (scripts/graph/fragments.py).
+SHARD = re.compile(r"[0-9a-f]{2}")
+ROW_FILE = re.compile(r"af_[0-9a-f]{24}\.json")
+LEGACY_ROWS = re.compile(r"[^/]+\.jsonl")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # In the site source: render's search index, which gives every published page's route and title.
 INDEX = "dependencies/index.json"
@@ -501,9 +504,19 @@ def read_json(path: Path, name: str) -> object:
 
 def links_digest(links: Path) -> str:
     """The digest of the links folder ``links`` as `scripts/graph/cards.py moves` records it (links_digest there), from
-    the files, unparsed: sha256 over every `*.jsonl` file and the defaults file, in sorted order of name, each as its
-    name, a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
-    files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(links.glob("*.jsonl"))}
+    the files, unparsed: sha256 over each regular file the rows are read from, a row's own file
+    (`<id[3:5]>/<id>.json`, below a real folder) or, from before the rows had files of their own, a `*.jsonl` file,
+    and over the defaults file, in sorted order of their paths below the folder, each as that path, a NUL, its length
+    in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
+    files: dict[str, bytes | None] = {}
+    for entry in list(os.scandir(links)) if links.is_dir() else []:
+        if LEGACY_ROWS.fullmatch(entry.name) and entry.is_file(follow_symlinks=False):
+            files[entry.name] = Path(entry.path).read_bytes()
+        elif SHARD.fullmatch(entry.name) and entry.is_dir(follow_symlinks=False):
+            for row in list(os.scandir(entry.path)):
+                if (ROW_FILE.fullmatch(row.name) and row.name[3:5] == entry.name
+                        and row.is_file(follow_symlinks=False)):
+                    files[f"{entry.name}/{row.name}"] = Path(row.path).read_bytes()
     try:
         found = os.lstat(links / LINKS_DEFAULTS)
     except FileNotFoundError:
@@ -580,8 +593,8 @@ def map_table(found: Mapping[tuple[str, str], str], pages: Pages) -> dict[str, d
 def map_moved(root: Path, index: object, served_page: Callable[[str], bool]) -> dict[str, dict[str, str]] | None:
     """The map's "moved" (map_table) for the checkout ``root``: its move ledger, checked against its receipt
     (read_receipt), replayed over render's search index ``index`` (the payload of dependencies/index.json), with the
-    folders whose folder page the site source has (``served_page``, a folder's address to whether it does), as the
-    book's hook replays it (routes). None when the checkout has no move ledger, so that nothing moved; a CardDataError,
+    folders whose folder page the site source has (``served_page``, a folder's address to whether it does), by
+    routes(). None when the checkout has no move ledger, so that nothing moved; a CardDataError,
     or another error, when the ledger, its receipt or its history cannot be read, which the caller reports."""
     if not os.path.lexists(root / LEDGER):
         return None

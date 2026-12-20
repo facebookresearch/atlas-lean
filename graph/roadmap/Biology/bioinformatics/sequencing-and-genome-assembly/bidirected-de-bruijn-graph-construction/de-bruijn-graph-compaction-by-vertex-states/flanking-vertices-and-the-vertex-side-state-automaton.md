@@ -15,7 +15,7 @@ Every vertex is therefore either *flanking* (an endpoint of its maximal unitig) 
 
 ## Remarks
 
-Khan and Patro (2021, Section 4.2) state that an endpoint $v$ of a maximal unitig is flanking "as it is not possible to extend $p$ through $s_v^{out}$ while retaining itself a unitig, due to one of the following cases": multiple edges incident to $s_v^{out}$, or exactly one edge $(v, s_v^{out}, u, s_u)$ incident to $s_v^{out}$ with multiple edges incident to $s_u$.
+Khan and Patro (2021, Section 4.2) state that an endpoint $v$ of a maximal unitig is flanking because $p$ cannot be extended through $s_v^{out}$ and remain a unitig, in either of two cases: multiple edges incident to $s_v^{out}$, or exactly one edge $(v, s_v^{out}, u, s_u)$ incident to $s_v^{out}$ with multiple edges incident to $s_u$.
 
 ## Sources
 

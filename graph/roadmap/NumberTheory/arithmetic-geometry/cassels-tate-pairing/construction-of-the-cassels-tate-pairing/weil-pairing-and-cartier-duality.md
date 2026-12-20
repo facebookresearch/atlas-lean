@@ -2,7 +2,7 @@
 
 Let $k$ be a field, $m \ge 1$ an integer not divisible by the characteristic of $k$, $A$ an
 [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ and $A^\vee$ its
-[dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md). Let
+[dual](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md). Let
 $\langle\,,\rangle_m \colon A[m](\bar k) \times A^\vee[m](\bar k) \to \mu_m(\bar k)$ be the pairing given by the canonical
 identification of $A^\vee[m]$ with the Cartier dual of $A[m]$ (item 3 of the page on the dual abelian variety), and
 $e_m$ the [Weil pairing through a Poincaré divisor](weil-pairing-through-a-poincare-divisor.md).
@@ -32,9 +32,9 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The Weil pairing through a Poincaré divisor](weil-pairing-through-a-poincare-divisor.md)
-- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $\mathrm{Br}(k) = H^2(k, \bar k^\times)$ (its item 2)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cup products
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for $\mathrm{Br}(k) = H^2(k, \bar k^\times)$ (its item 2)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cup products
 
 ## Proof depends on
 

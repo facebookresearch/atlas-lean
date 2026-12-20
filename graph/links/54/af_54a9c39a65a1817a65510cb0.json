@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/unitary-to-gl/unitary-to-gl-coe-matrix.md"}], "id": "af_54a9c39a65a1817a65510cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.unitaryToGL_coe_matrix"}}]}

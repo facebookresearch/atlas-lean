@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/weighted-interval-scheduling/wis-trace.md"}], "id": "af_9c7b1a238e95ca839b8cb746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightedIntervalScheduling.wisTrace"}}]}

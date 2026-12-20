@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/polynomially-bounded-2.md"}], "id": "af_5b1abea3efa8e5d2a74a9ca9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CookReckhowSystem.PSimulates.polynomiallyBounded"}}]}

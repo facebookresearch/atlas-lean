@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/lookup-insert-of-ne.md"}], "id": "af_e9b4c6fc5bd80799705f75ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.lookup_insert_of_ne"}}]}

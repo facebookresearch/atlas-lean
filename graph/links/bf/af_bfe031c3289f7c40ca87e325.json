@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/convex-comparison-under-sub-gaussian-tails/elim.md"}], "id": "af_bfe031c3289f7c40ca87e325", "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexSubGaussianComparison.IsAdmissibleConstant.elim"}}]}

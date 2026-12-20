@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/best-nash-not-potential-minimizer.md"}], "id": "af_773637e18fbe6591b4297a56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairConnection.TrunkBypass.bestNash_not_potentialMinimizer"}}]}

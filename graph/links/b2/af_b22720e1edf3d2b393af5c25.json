@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/closed-loop-map.md"}], "id": "af_b22720e1edf3d2b393af5c25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.GameTheoreticActivationSIS.ActivationParams.closedLoopMap"}}]}

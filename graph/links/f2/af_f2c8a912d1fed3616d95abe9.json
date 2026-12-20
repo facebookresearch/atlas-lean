@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/not-mem-type-preserving.md"}], "id": "af_f2c8a912d1fed3616d95abe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.Mumford.IsTypeExchanger.notMem_typePreserving"}}]}

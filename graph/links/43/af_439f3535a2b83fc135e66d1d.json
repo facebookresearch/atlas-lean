@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/simultaneous-minimum-and-maximum/min-max-time-odd.md"}], "id": "af_439f3535a2b83fc135e66d1d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.minMax_time_odd"}}]}

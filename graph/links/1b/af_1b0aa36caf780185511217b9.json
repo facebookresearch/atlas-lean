@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/pseudo-frobenius/is-pseudo-frobenius.md"}], "id": "af_1b0aa36caf780185511217b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsPseudoFrobenius"}}]}
