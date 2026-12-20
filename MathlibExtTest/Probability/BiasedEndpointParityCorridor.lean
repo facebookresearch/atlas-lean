@@ -23,7 +23,7 @@ example : let s : List (ℝ × ℝ) := [(3/4,1/2),(1/2,1/2),(1/2,1/2)]
     fit (1/4) s (3/4) (1/2) ∧ fit (1/4) t (3/4) (1/2) := by
   intro s t
   apply (MathlibExt.Probability.BiasedEndpointParityCorridor.range (a := 1/4)
-    (by norm_num [Set.mem_Ioo]) s t (by decide) (by norm_num [s,t])
+    (by norm_num [Set.mem_Ioo]) s t
     (by norm_num [s,sound,last,Set.mem_Icc]) (by norm_num [t,sound,last,Set.mem_Icc])
     rfl rfl (1/2)).2
   norm_num [s,corridor,last,Set.mem_Icc]

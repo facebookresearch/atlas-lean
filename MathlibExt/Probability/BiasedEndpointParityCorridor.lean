@@ -179,8 +179,8 @@ private theorem same_span {s t : List (ℝ × ℝ)} (h : s.map Prod.snd = t.map 
       simp only [corridor,ih e.2,e.1]
 
 /-- **Recalibrating biased interior sites preserves the exact joint endpoint range.**
-Start two distinct path surveys at the same one-probability $0<a<1/2$. Each has at
-least three edges. Their final marginals and their lists of edge rates agree. At each
+Start two path surveys at the same one-probability $0<a<1/2$. Their final marginals and
+their lists of edge rates agree. At each
 later site prescribe its one-probability in $[0,1]$ and a disagreement rate $d$ with
 its predecessor, consistent with those two marginals. Input the sites in reverse time
 order. From $[l,h]=[0,0]$ update using each edge rate alone, in chronological order:
@@ -189,14 +189,12 @@ interval with $[|a-r|,\min(a+r,2-a-r)]$ for the last marginal $r$. Every point o
 that intersection, and no other endpoint disagreement, has a coupling respecting all
 given site biases in each survey separately. The two couplings need not use the same
 randomness. Internal marginals enter the local checks but not the corridor update.
-The proof does not use the three-edge minimum or distinctness of the surveys; these
-specify an actual interior recalibration rather than a single marginal feasibility test.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan studies samples observed in order along walks. The endpoint
 range with prescribed interior biases is proved here. -/
 theorem range {a : ℝ} (pa : a ∈ Set.Ioo 0 (1 / 2)) (s t : List (ℝ × ℝ))
-    (_depth : 3 ≤ s.length) (_changed : s ≠ t) (validS : sound a s) (validT : sound a t)
+    (validS : sound a s) (validT : sound a t)
     (edges : s.map Prod.snd = t.map Prod.snd) (ends : last a s = last a t) (y : ℝ) :
     (fit a s (last a s) y ∧ fit a t (last a t) y) ↔
       y ∈ Set.Icc (corridor s).1 (corridor s).2 ∧
