@@ -10,6 +10,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
 - [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
+- [Micronutrient unit equivalences](micronutrient-unit-equivalences/README.md) — unit conversions for vitamin A (RAE), niacin (NE) and vitamin D (µg/IU).
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Amino acid reactions](amino-acid-reactions/README.md): reactions of single enzymes that act on amino acids.
 - [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
