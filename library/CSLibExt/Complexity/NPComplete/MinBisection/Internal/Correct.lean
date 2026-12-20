@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinBisectionDefs
 public import CSLibExt.Computability.Complexity.Karp.CliqueVerify
+import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Correct
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Data.Finset.Prod
@@ -18,20 +19,7 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Combinatorial correctness of the CLIQUE to MINIMUM BISECTION reduction
 
-Given a CLIQUE instance `(k, n, bits)` with `bits.length = (pairs n).length` and `k ≤ n`, build an
-undirected graph on `2 * M` vertices partitioned into three intervals:
-
-* `V = [0, n)` (the original vertices),
-* `C = [n, n + M_C)` (a clique of size `M_C = b + n + k + 2`),
-* `D = [n + M_C, 2 * M)` (a clique of size `M_D = b + n + (n - k) + 2`),
-
-where `b = (pairs n).length` and `M = b + 2 * n + 2`. For each pair `(i, j)` with `i < j < n`,
-include `(i, j)` if `{i, j}` is an edge of `G`, and otherwise include `(j, n + i)` and `(i, n + j)`.
-With cut bound `K = k * (n - k)`, neither `C` nor `D` can be split by a bisection of cut size at
-most `K`, and they cannot both lie on the same side since `M_C + M_D = 2 * M - n > M`. Thus, up to
-complementing the bisection, `D ⊆ S`, `C ∩ S = ∅`, and `S ∩ V` has cardinality `k`; for such a
-bisection, the crossing count equals `k * (n - k)` plus twice the number of non-edges inside
-`S ∩ V`, so cut size at most `k * (n - k)` holds if and only if `S ∩ V` is a `k`-clique in `G`.
+Defines the reduction map `cliqueToMinBisection` and proves `cliqueDec_eq_minBisectionDec`.
 -/
 
 @[expose] public section
@@ -40,6 +28,11 @@ namespace Cslib.Complexity.MinBisection.Internal.Correct
 
 open MetaMathlibExt BitstringEncoding Cslib.Complexity.Karp
 open MetaMathlibExt.Complexity.NPComplete.MinBisection
+
+-- Vertex intervals for a CLIQUE instance `(k, n, bits)` with `b = (pairs n).length` and `k ≤ n`:
+-- `V = [0, n)`, anchor clique `C = [n, n + M_C)` of size `M_C = b + n + k + 2`, and anchor clique
+-- `D = [n + M_C, 2 * M)` of size `M_D = b + n + (n - k) + 2`, with `M = b + 2 * n + 2` and cut
+-- bound `K = k * (n - k)`.
 
 /- Half the vertex count of the constructed MINIMUM BISECTION instance. -/
 def bisectHalf (n : ℕ) : ℕ :=
@@ -451,31 +444,6 @@ private theorem graphEdges_crossings {n : ℕ} {bits : List Bool}
         simp [hcr, hbad] <;> omega
   rw [graphEdges, hmain _ (fun pb hpb => mem_pairs.mp (List.of_mem_zip hpb).1), hmap]
 
-private theorem exists_natClique_iff (n k : ℕ) (bits : List Bool) :
-    (∃ s, (toGraph n bits).IsNClique k s) ↔
-      ∃ S : Finset ℕ, (∀ v ∈ S, v < n) ∧ S.card = k ∧
-        ∀ u ∈ S, ∀ v ∈ S, u < v → adjBits n bits u v = true := by
-  classical
-  let em : Fin n ↪ ℕ := ⟨Fin.val, Fin.val_injective⟩
-  constructor
-  · rintro ⟨s, hs⟩
-    refine ⟨s.map em, fun v hv => by obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp hv; exact u.isLt,
-      by simpa using hs.card_eq, fun u hu v hv huv => ?_⟩
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hu
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hv
-    exact (hs.isClique ha hb (fun h => huv.ne (congrArg em h))).2
-  · rintro ⟨S, hS, hc, h⟩
-    let s := S.preimage (Fin.val : Fin n → ℕ) Fin.val_injective.injOn
-    have hsS : (S : Set ℕ) ⊆ Set.range (Fin.val : Fin n → ℕ) := fun v hv => ⟨⟨v, hS v hv⟩, rfl⟩
-    refine ⟨s, ?_⟩
-    rw [SimpleGraph.isNClique_iff]
-    refine ⟨fun a ha b hb hab => ⟨hab, ?_⟩, ?_⟩
-    · rcases lt_or_gt_of_ne (fun h' => hab (Fin.ext h')) with hl | hl
-      · exact h _ (Finset.mem_preimage.mp ha) _ (Finset.mem_preimage.mp hb) hl
-      · rw [adjBits_comm]
-        exact h _ (Finset.mem_preimage.mp hb) _ (Finset.mem_preimage.mp ha) hl
-    · simpa only [s, Finset.card_preimage, Finset.filter_true_of_mem (fun v hv => hsS hv)] using hc
-
 private theorem adjBits_of_mem_zip {n u v : ℕ} {bits : List Bool} {b : Bool}
     (hb : bits.length = (pairs n).length) (huv : u < v)
     (hmem : ((u, v), b) ∈ (pairs n).zip bits) : adjBits n bits u v = b := by
@@ -567,7 +535,7 @@ private theorem clique_unsplit {m c K : ℕ} (hle : c ≤ m) (hK : K + 1 < m) (h
 public theorem feasible_bisect_iff {n k : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (hk : k ≤ n) :
     MinBisectionFeasible (bisectInstance n k bits) ↔ ∃ s, (toGraph n bits).IsNClique k s := by
-  rw [exists_natClique_iff]
+  rw [Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect.exists_natClique_iff]
   have hlo := bisectLoD_add_D hk
   have hKle := bisectBound_le_pairs hk
   constructor

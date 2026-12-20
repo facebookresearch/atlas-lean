@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.MinBisection.Internal.Prepare
 public import CSLibExt.Complexity.NPComplete.MinBisection.Internal.EmitClique
 public import CSLibExt.Complexity.NPComplete.MinBisection.Internal.PairWalk
 public import CSLibExt.Computability.Complexity.Karp.CliqueComplete
+import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import Mathlib.Tactic.FinCases
 
 /-! # Canonical polynomial-time CLIQUE-to-MINIMUM-BISECTION reduction machine -/
@@ -263,22 +264,6 @@ private theorem assemble_edges (es out : List Bool) (v : Bool) (S : (k : K) → 
   · rw [ht, hf _ (by decide) (by decide), ho]; simp
   · rw [hTf j hj₂ hj₃, hf j hj₁ hj₂]
 
-private theorem encodeList_bound (B : ℕ) (es : List (ℕ × ℕ))
-    (h : ∀ e ∈ es, e.1 ≤ B ∧ e.2 ≤ B) :
-    (bitEncode es).length ≤ es.length * (6 * B + 3) := by
-  induction es with
-  | nil => exact Nat.zero_le _
-  | cons e es ih =>
-    have he := h e (by simp)
-    have h₁ : (bitEncode e.1).length ≤ B := (EmitSS.encodeNat_length_le e.1).trans he.1
-    have h₂ : (bitEncode e.2).length ≤ B := (EmitSS.encodeNat_length_le e.2).trans he.2
-    have ht := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    change (delimit (bitEncode e) ++ bitEncode es).length ≤ _
-    rw [List.length_cons, Nat.succ_mul, List.length_append, length_delimit]
-    change 2 * (delimit (bitEncode e.1) ++ bitEncode e.2).length + 1 + _ ≤ _
-    rw [List.length_append, length_delimit]
-    omega
-
 private theorem bisectEdges_encode_bound {n k : ℕ} (hk : k ≤ n) (bits : List Bool)
     (hbits : bits.length = (pairs n).length) :
     (bitEncode (bisectEdges n k bits)).length ≤
@@ -293,7 +278,8 @@ private theorem bisectEdges_encode_bound {n k : ℕ} (hk : k ≤ n) (bits : List
     have h2 := cliqueEdges_length_le n (bisectCliqueC n k)
     have h3 := cliqueEdges_length_le (bisectLoD n k) (bisectCliqueD n k)
     omega
-  refine (encodeList_bound (2 * bisectHalf n) _ fun e he => ?_).trans ?_
+  refine (Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction.encodeList_bound
+      (2 * bisectHalf n) _ fun e he => ?_).trans ?_
   · have hb := bisectEdges_bounds hk bits he
     exact ⟨(hb.1.trans hb.2).le, hb.2.le⟩
   · have heq : 6 * (2 * bisectHalf n) + 3 = 12 * bisectHalf n + 3 := by omega
