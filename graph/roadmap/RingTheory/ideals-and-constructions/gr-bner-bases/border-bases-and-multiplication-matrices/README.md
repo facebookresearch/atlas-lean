@@ -21,6 +21,8 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 
 ## Comparison with standard monomials
 
+- [Border relations for the five-point ideal](five-point-border-prebasis.md)
+- [A monomial basis for the five-point quotient](five-point-quotient-basis.md)
 - [A border basis whose monomials are not standard for any term order](five-point-example.md)
 
 ## Related results
