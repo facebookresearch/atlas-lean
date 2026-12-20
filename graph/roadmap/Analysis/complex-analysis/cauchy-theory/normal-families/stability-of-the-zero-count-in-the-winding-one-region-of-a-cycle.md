@@ -15,7 +15,7 @@ then every sufficiently large $n$ has the same count $k$ for $f_n$ in $V$. This 
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the functions $f_n$ and $f$ are holomorphic on the open set $U$.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): each closed path has equal initial and final points; no simplicity of its trace is required.
 - [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): density one gives the reciprocal kernel integral off each oriented trace.
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): add the orders of the zeros in the indicated open set; two zeros that coalesce may contribute a double zero.
+- [Multiplicity of a root of $f = w$](../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): add the orders of the zeros in the indicated open set; two zeros that coalesce may contribute a double zero.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the sequence converges uniformly on each compact subset of the open domain.
 
 ## Proof depends on
@@ -25,7 +25,7 @@ then every sufficiently large $n$ has the same count $k$ for $f_n$ in $V$. This 
 - [First derivative of a Cauchy-type integral](../winding-numbers-of-closed-piecewise-c1-paths/first-derivative-of-a-cauchy-type-integral.md): each reciprocal-kernel integral is differentiable, hence continuous, off its trace. There the summed index can only be zero or one, so is locally constant. As it is zero outside $U$, the set $V$ is the entire index-one locus off $T$, is open, and has $\partial V\subseteq T$. In particular $\overline V\subseteq V\cup T\subseteq U$.
 - [Winding numbers vanish near infinity](../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md): every path index vanishes sufficiently far away and there are only finitely many paths. The set $V$ is therefore bounded, even if $U$ is unbounded.
 - [Holomorphic maps of several complex variables are analytic](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md): in one dimension this gives analyticity on a neighborhood of each point of $\overline V$ for both $f$ and $f_n$.
-- [Rouché's theorem for bounded open sets](../rouch-s-theorem/rouche-of-is-bounded.md): apply the bounded-open-set comparison on $V$. Its frontier is contained in $T$, where $|f_n-f|<\delta\le |f|$. Thus the two counts in $V$ agree, with multiplicities; the same index threshold works for the whole region.
+- [Rouché's theorem for bounded open sets](../isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-of-is-bounded.md): apply the bounded-open-set comparison on $V$. Its frontier is contained in $T$, where $|f_n-f|<\delta\le |f|$. Thus the two counts in $V$ agree, with multiplicities; the same index threshold works for the whole region.
 
 ## Sources
 
