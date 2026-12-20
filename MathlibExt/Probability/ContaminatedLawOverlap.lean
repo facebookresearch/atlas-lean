@@ -27,21 +27,20 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Probability completions of a mass floor.** Complete a prescribed nonnegative table
-by adding mass, never removing any, until the finite total is one. A floor equal to a fixed
-fraction of a law models arbitrary mixture contamination of the remaining fraction.
+by adding mass, never removing any, until the finite total is one: `x` completes `p` when
+`p i ≤ x i` for every atom `i` and the values of `x` sum to one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. The source introduces finite statistical distance.
 This completion constraint is defined here. -/
 def Completes (p x : I → ℝ) := (∀ i, p i ≤ x i) ∧ ∑ i, x i = 1
 
-/-- **Positive excess.** Sum the positive differences over all atoms. For two probability
-laws this equals the statistical distance, since the set of positive differences attains the
-largest event gap.
+/-- **Positive excess.** The positive excess of `x` over `y` is the sum over all atoms `i`
+of the positive part `max (x i - y i) 0`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Lemma 6.3 identifies distance with the half-norm.
-This directed excess is equivalent on normalized laws. -/
+This directed excess is defined here. -/
 noncomputable def excess (x y : I → ℝ) := ∑ i, max (x i-y i) 0
 
 private lemma excessEq (x y : I → ℝ) (hy : ∑ i, y i = 1) :
@@ -61,10 +60,10 @@ private lemma between (p m : I → ℝ) (le : ∀ i, p i ≤ m i) (hp : ∑ i, p
   · have h := mul_le_mul_of_nonneg_right (div_le_one_of_le₀ ab hb) (sub_nonneg.mpr (le i)); linarith
 
 /-- **Closest completions and exact intersection threshold.** On a nonempty finite alphabet
-let each nonnegative retained table have mass at most one. The minimum distance between its
-probability completions and those of a second table is the positive part of the total of
-the coordinatewise maxima minus one. A common completed law exists exactly when that total
-is at most one. This includes unequal retained masses and zero contamination on either side.
+let `p` and `q` be nonnegative tables, each with total mass at most one, and let `H` be the
+sum over all atoms of `max (p i) (q i)`. Among all pairs of nonnegative completions `x` of `p`
+and `y` of `q`, the least positive excess of `x` over `y` is `max (H - 1) 0`.
+A common completion of `p` and `q` exists exactly when `H ≤ 1`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan supplies the statistical distance notion,
