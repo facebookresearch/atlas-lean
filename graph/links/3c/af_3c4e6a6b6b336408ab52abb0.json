@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/decode.md"}], "id": "af_3c4e6a6b6b336408ab52abb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Unification.RankedTerm.decode"}}]}

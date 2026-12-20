@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/is-idempotent-elem-f.md"}], "id": "af_683ee5b4ee6059d3badf9cc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProdIdempotent.isIdempotentElem_f"}}]}

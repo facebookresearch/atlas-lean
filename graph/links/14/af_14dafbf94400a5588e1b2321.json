@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/coinvariants/coefficient-source.md"}], "id": "af_14dafbf94400a5588e1b2321", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ActionCategory.coefficientSource"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-02/decode-w-of-none.md"}], "id": "af_954a57d9a13b7c907d88cbb5", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.decodeW_of_none"}}]}

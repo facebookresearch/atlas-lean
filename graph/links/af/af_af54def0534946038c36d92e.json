@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/scalar-kronecker/scalar-kronecker-fin-sub-right.md"}], "id": "af_af54def0534946038c36d92e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.scalarKroneckerFin_sub_right"}}]}

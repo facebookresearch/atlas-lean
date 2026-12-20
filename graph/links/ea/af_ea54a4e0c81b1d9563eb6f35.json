@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action/monoid-module-map.md"}], "id": "af_ea54a4e0c81b1d9563eb6f35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModuleMap"}}]}

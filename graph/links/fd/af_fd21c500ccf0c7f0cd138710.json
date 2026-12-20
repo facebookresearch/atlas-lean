@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/transpose-mul-vec-sub-ols-estimator.md"}], "id": "af_fd21c500ccf0c7f0cd138710", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.transpose_mulVec_sub_olsEstimator"}}]}

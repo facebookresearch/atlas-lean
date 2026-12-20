@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/loan-amortization/principal-repaid-eq.md"}], "id": "af_cc9bd5eddd601f87ef7bcc05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.principalRepaid_eq"}}]}

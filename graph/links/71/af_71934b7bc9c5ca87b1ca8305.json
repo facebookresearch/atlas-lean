@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/regular/map-right-smul.md"}], "id": "af_71934b7bc9c5ca87b1ca8305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.RegularOperator.map_right_smul"}}]}

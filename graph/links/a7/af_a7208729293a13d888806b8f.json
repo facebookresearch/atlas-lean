@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/nonneg-iff-coe-star-mul-self.md"}], "id": "af_a7208729293a13d888806b8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.nonneg_iff_coe_star_mul_self"}}]}

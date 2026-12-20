@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-cone-atlas/coefficient-functor.md"}], "id": "af_7130a7efdb4aa4516b77a769", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineConeAtlas.coefficientFunctor"}}]}

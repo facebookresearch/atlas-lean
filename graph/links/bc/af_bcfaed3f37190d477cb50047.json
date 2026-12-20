@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/simple-walk-last-zero/last-zero-law.md"}], "id": "af_bcfaed3f37190d477cb50047", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SimpleWalkLastZero.lastZero_law"}}]}

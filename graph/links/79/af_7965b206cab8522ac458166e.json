@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/lovasz1979-upper-bound.md"}], "id": "af_7965b206cab8522ac458166e", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted.lovasz1979UpperBound"}}]}

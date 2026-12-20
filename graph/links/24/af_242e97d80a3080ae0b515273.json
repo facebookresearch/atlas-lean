@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/halts-from-iff-of-step-eq.md"}], "id": "af_242e97d80a3080ae0b515273", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsFrom_iff_of_step_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/row-linked-descent/rlc-lex-measure-lt.md"}], "id": "af_80d6993228b6484f0eabd946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.rlc_lexMeasure_lt"}}]}

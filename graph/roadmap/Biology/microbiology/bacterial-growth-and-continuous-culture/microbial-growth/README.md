@@ -16,3 +16,5 @@ saturation by a carrying capacity.
 - [Droop cell-quota model of variable-yield microbial growth](droop-cell-quota-growth-model.md)
 - [Peak growth rate and two-root threshold of Haldane substrate inhibition](haldane-substrate-inhibition-kinetics.md)
 - [Consequences of exponential growth with a generation time](exponential-growth-generation-time.md)
+- [Gompertz growth curve](gompertz-growth-curve.md)
+- [Inflection point, maximum rate and lag time of the Gompertz growth curve](gompertz-lag-time-and-maximum-rate.md)

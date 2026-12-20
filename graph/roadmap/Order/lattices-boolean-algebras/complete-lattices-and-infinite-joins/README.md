@@ -4,3 +4,5 @@ Complete and conditionally complete lattices, infinite joins and meets and the m
 
 - [Complete lattice](complete-lattice.md)
 - [Antitone Finite Inf](exists-finset-forall-eq-i-inf.md)
+
+- [Indexed suprema from set suprema](indexed-suprema-from-set-suprema/README.md)

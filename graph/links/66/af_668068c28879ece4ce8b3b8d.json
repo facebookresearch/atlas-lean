@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-ikfunctor-sources/native-iksource.md"}], "id": "af_668068c28879ece4ce8b3b8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeIKFunctorSources.NativeIKSource"}}]}
