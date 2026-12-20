@@ -30,3 +30,7 @@
 ## The monotone column permanent theorem
 
 - [Monotone Column Permanent](is-real-stable-permanent-add-column-vars.md)
+
+## Necessary conditions for the half-plane property
+
+- [Coefficient phase and matroid support](coefficient-phase-and-matroid-support/README.md)
