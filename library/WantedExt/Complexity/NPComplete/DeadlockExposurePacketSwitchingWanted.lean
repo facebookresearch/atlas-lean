@@ -76,13 +76,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted deadlockExposurePacketSwitching_mem_NP :
     deadlockExposurePacketSwitchingDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1984), NP-completeness column; Toueg and Steiglitz
-(1981). -/
-public theorem_wanted satDec_polyManyOneRed_deadlockExposurePacketSwitching :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec deadlockExposurePacketSwitchingDec
-
 end MetaMathlibExt.Complexity.NPComplete.DeadlockExposurePacketSwitching
