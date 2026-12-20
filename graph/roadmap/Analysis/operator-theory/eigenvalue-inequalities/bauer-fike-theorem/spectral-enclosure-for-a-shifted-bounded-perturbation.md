@@ -8,18 +8,26 @@ In particular the disk is closed, and $B$ is not required to be symmetric. The c
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): $A$ equals its Hilbert adjoint including its domain. A resolvent point of $T$ is a complex $z$ for which $T-zI$ maps $D(T)$ bijectively onto the Hilbert space with bounded inverse; the spectrum is its complement.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the norm bound concerns the difference from a scalar multiple of the identity. Bounded addition leaves the operator domain unchanged and preserves closedness.
+- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness, $A$ equal to its adjoint including the domain.
+- [Spectrum and eigenvalues of a closed operator](../trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the operator norm of $B-z_0I$.
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/separable-unbounded-spectral-multiplication.md): set $w=z-z_0$ and $d=\operatorname{dist}(w,\sigma(A))$. The spectrum is a nonempty closed subset of the real line, so a nearest spectral point exists even if the spectrum is unbounded: a minimizing sequence can be confined to a compact interval. Outside the asserted enclosure $d>r$. In the multiplication representation, the essential range of the real multiplier is $\sigma(A)$ and $(A-wI)^{-1}$ multiplies by the reciprocal of the shifted multiplier. Its norm is at most $1/d$.
-- [The operator norm is submultiplicative](../../bounded-operators/operator-norm-submultiplicative.md): put $E=B-z_0 I$, $R=(A-wI)^{-1}$. On $D(A)$ the exact factorization is $A+B-zI=(I+ER)(A-wI)$. The first factor differs from the identity by an operator of norm at most $r/d<1$. Its inverse is the norm-convergent geometric series $\sum_{j\ge0}(-ER)^j$, as is seen by multiplying the partial sums on either side and letting the remainder tend to zero. Thus $R(I+ER)^{-1}$ is a bounded inverse on the full space with values in $D(A)$. This excludes every point outside the enclosure.
+- [Closedness of the adjoint, and the closure as the double adjoint](../../symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md): $A$ is closed.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/separable-unbounded-spectral-multiplication.md): the resolvent of $A$.
+- [The operator norm is submultiplicative](../../bounded-operators/operator-norm-submultiplicative.md)
 
 ## Related topics
 
 - [Attained form of the Bauer–Fike theorem for normal operators](exists-mem-spectrum-norm-sub-le.md): for a bounded normal starting operator the related result uses its compact spectrum; the starting operator here may be unbounded but is self-adjoint.
 
+## Expansion
+
+- Invertibility of $I+X$ for a bounded $X$ with $\|X\|<1$, by the geometric series (posed in Teschl, first bullet of Problem 2.18, §2.4, p. 88).
+- The resolvent bound $\|(A-wI)^{-1}\|\le1/\operatorname{dist}(w,\sigma(A))$ for a self-adjoint $A$ (posed in Teschl, Problem 3.5, p. 111; from (2.75)–(2.77), p. 84).
+- Closedness of $A+B$ on $D(A)$ for a closed $A$ and a bounded $B$, and closedness of the spectrum.
+
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=123), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Problem 3.6, printed p. 111. The shifted spectral enclosure is posed as an exercise in Problem 3.6, printed p. 111. The exact self-adjoint resolvent norm is posed as an exercise in Problem 3.5 on the same page; only its upper bound is needed here, and it follows from the multiplication formula and essential-range description (2.75)–(2.77), p. 84. Invertibility of the identity plus a strict contraction is posed as an exercise in the first bullet of Problem 2.18, §2.4, p. 88; the geometric-series argument above proves that step.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=123), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Problem 3.6, printed p. 111, for the setting: a self-adjoint $A$ and a bounded $B$ with $\|B-z_0I\|\le r$; the problem poses the enclosure with the ball $B_r(z_0)$ of the book's notation. The main result is derived here.
