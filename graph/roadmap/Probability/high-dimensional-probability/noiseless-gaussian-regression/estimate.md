@@ -1,3 +1,3 @@
 # Estimate
 
-The unit-vector estimate determined by the seed and terminal time and state.
+Statement withdrawn pending an independent re-statement from the literature.
