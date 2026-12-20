@@ -1,6 +1,6 @@
 # Real and imaginary coordinates preserve complex Lebesgue measure
 
-The measurable equivalence sending a complex number $z$ to $(\operatorname{Re}z,\operatorname{Im}z)$ preserves the canonical volume measures: the pushforward of complex Lebesgue measure is product Lebesgue measure on $\mathbb R\times\mathbb R$. Its inverse sends $(x,y)$ to $x+iy$. There is no scale factor. In particular the empty event has zero mass on both sides; the statement does not normalize the plane to a probability space.
+The volume measure on $\mathbb C$ from its real inner-product structure is the additive Haar measure that gives mass one to the unit square spanned by $1$ and $i$. The measurable equivalence $z\mapsto(\operatorname{Re}z,\operatorname{Im}z)$ pushes this measure forward to product Lebesgue measure on $\mathbb R\times\mathbb R$. Its inverse sends $(x,y)$ to $x+iy$.
 
 ## Idea
 
