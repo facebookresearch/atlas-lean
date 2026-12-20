@@ -278,16 +278,11 @@ private lemma ι_map_singleIsoResPlusQh_hom_app_eq (X : C) :
     (congrArg (fun z => DerivedCategory.Qh.map z) hr).trans
       (DerivedCategory.Qh.map_id (resH.obj X))
   have he : e = 𝟙 Y := rfl
-  calc
-    DerivedCategory.Plus.ι.map ((singleIsoResPlusQh (C := C)).hom.app X) =
+  have hstart :
+      DerivedCategory.Plus.ι.map ((singleIsoResPlusQh (C := C)).hom.app X) =
         a ≫ b ≫ c ≫ d ≫ e :=
-      (ι_map_singleIsoResPlusQh_hom_app (C := C) X).trans (by rfl)
-    _ = b ≫ c ≫ d ≫ e :=
-      (congrArg (fun z => z ≫ b ≫ c ≫ d ≫ e) ha).trans (Category.id_comp _)
-    _ = b ≫ c ≫ 𝟙 Y ≫ e := congrArg (fun z => b ≫ c ≫ z ≫ e) hd
-    _ = b ≫ c ≫ e := congrArg (fun z => b ≫ c ≫ z) (Category.id_comp e)
-    _ = b ≫ c ≫ 𝟙 Y := congrArg (fun z => b ≫ c ≫ z) he
-    _ = b ≫ c := congrArg (fun z => b ≫ z) (Category.comp_id c)
+    (ι_map_singleIsoResPlusQh_hom_app (C := C) X).trans (by rfl)
+  simpa only [ha, hd, he, Category.id_comp, Category.comp_id] using hstart
 
 private lemma rightDerivedPlusIsoRes_hom_app (n : ℤ) (X : C) :
     (rightDerivedPlusIsoRes F n).hom.app X =
@@ -319,13 +314,7 @@ private lemma rightDerivedPlusIsoRes_hom_app (n : ℤ) (X : C) :
     (congrArg (fun z => G.map z) h₅).trans (G.map_id (resH.obj X))
   have hcomponent : (rightDerivedPlusIsoRes F n).hom.app X =
       a ≫ b ≫ c ≫ d ≫ e := rfl
-  calc
-    (rightDerivedPlusIsoRes F n).hom.app X = a ≫ b ≫ c ≫ d ≫ e := hcomponent
-    _ = a ≫ b ≫ c ≫ 𝟙 Y ≫ e := congrArg (fun z => a ≫ b ≫ c ≫ z ≫ e) hd
-    _ = a ≫ b ≫ c ≫ e :=
-      congrArg (fun z => a ≫ b ≫ c ≫ z) (Category.id_comp e)
-    _ = a ≫ b ≫ c ≫ 𝟙 Y := congrArg (fun z => a ≫ b ≫ c ≫ z) he
-    _ = a ≫ b ≫ c := congrArg (fun z => a ≫ b ≫ z) (Category.comp_id c)
+  simpa only [hd, he, Category.id_comp, Category.comp_id] using hcomponent
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
@@ -518,17 +507,7 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
       dsimp only [X, H, a, b, c, ComplexShape.Embedding.extendFunctor,
         Functor.comp_obj]
       rfl
-    calc
-      E.hom.app L =
-          𝟙 (H.obj X) ≫ H.map (𝟙 X) ≫ 𝟙 (H.obj X) ≫ a ≫ b ≫ c := hraw
-      _ = 𝟙 (H.obj X) ≫ 𝟙 (H.obj X) ≫ 𝟙 (H.obj X) ≫ a ≫ b ≫ c :=
-        congrArg (fun z => 𝟙 (H.obj X) ≫ z ≫ 𝟙 (H.obj X) ≫ a ≫ b ≫ c) hmap
-      _ = a ≫ b ≫ c :=
-        (Category.id_comp _).trans ((Category.id_comp _).trans (Category.id_comp _))
-      _ = (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
-          (L.extend embeddingUpNat) ≫
-          (L.extendHomologyIso embeddingUpNat (j := n) (j' := (n : ℤ)) rfl).hom ≫
-          (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L := rfl
+    simpa only [hmap, Category.id_comp] using hraw
   exact hstart.trans (hgetter.trans hcomponent)
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
@@ -634,24 +613,16 @@ private theorem isoRightDerivedObj_inv_injectiveResolution (M : A) (n : ℕ) :
     (congrArg (fun f : Q₀.obj I.cocomplex ⟶ Q₀.obj I.cocomplex => R.map f) e).trans
       (R.map_id (Q₀.obj I.cocomplex))
   have hi : (I.isoRightDerivedToHomotopyCategoryObj F).inv = 𝟙 (Q₁.obj L) := by
-    calc
-      (I.isoRightDerivedToHomotopyCategoryObj F).inv =
-          (F.mapHomotopyCategoryFactors (up ℕ)).inv.app I.cocomplex ≫ R.map I.iso.inv := rfl
-      _ = 𝟙 (Q₁.obj L) ≫ R.map I.iso.inv :=
-        congrArg (fun f => f ≫ R.map I.iso.inv) hfinv
-      _ = 𝟙 (Q₁.obj L) ≫ 𝟙 (Q₁.obj L) :=
-        congrArg (fun f => 𝟙 (Q₁.obj L) ≫ f) hmap
-      _ = 𝟙 (Q₁.obj L) := Category.id_comp _
+    have hraw : (I.isoRightDerivedToHomotopyCategoryObj F).inv =
+        (F.mapHomotopyCategoryFactors (up ℕ)).inv.app I.cocomplex ≫ R.map I.iso.inv := rfl
+    simpa only [hfinv, hmap, Category.id_comp] using hraw
   have hhomology : H.map (I.isoRightDerivedToHomotopyCategoryObj F).inv =
       𝟙 (H.obj (Q₁.obj L)) :=
     (congrArg (fun f : Q₁.obj L ⟶ Q₁.obj L => H.map f) hi).trans
       (H.map_id (Q₁.obj L))
-  calc
-    ((injectiveResolution M).isoRightDerivedObj F n).inv =
-        a.inv.app L ≫ H.map (I.isoRightDerivedToHomotopyCategoryObj F).inv := rfl
-    _ = a.inv.app L ≫ 𝟙 (H.obj (Q₁.obj L)) :=
-      congrArg (fun f => a.inv.app L ≫ f) hhomology
-    _ = a.inv.app L := Category.comp_id _
+  have hraw : ((injectiveResolution M).isoRightDerivedObj F n).inv =
+      a.inv.app L ≫ H.map (I.isoRightDerivedToHomotopyCategoryObj F).inv := rfl
+  simpa only [hhomology, Category.comp_id] using hraw
 
 private theorem rightDerivedIso_inv_app_eq (n : ℕ) (M : A) :
     (rightDerivedIso F n).inv.app M = (derivedPlusToStandardObj F M n).hom := by
@@ -711,27 +682,13 @@ private theorem rightDerivedIso_inv_app_eq (n : ℕ) (M : A) :
   have htarget : (derivedPlusToStandardObj F M n).hom =
       (derivedPlusResolutionHomologyIso F I n).hom ≫
         (extendedHomologyIso F I.cocomplex n).hom ≫ (I.isoRightDerivedObj F n).inv := rfl
-  calc
-    (rightDerivedIso F n).inv.app M = (x ≫ y ≫ z) ≫ t := hleft
-    _ = (x ≫ y) ≫ z ≫ t := by simp only [Category.assoc]
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫ z ≫ t :=
-      congrArg (fun f => f ≫ z ≫ t) hhead
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫ (G.map q ≫ a ≫ b) ≫ t :=
-      congrArg (fun f => (derivedPlusResolutionHomologyIso F I n).hom ≫ f ≫ t) hz
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫ G.map q ≫ a ≫ (b ≫ t) := by
-      simp only [Category.assoc]
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫ G.map q ≫ a ≫ (c ≫ d ≫ e) :=
-      congrArg (fun f => (derivedPlusResolutionHomologyIso F I n).hom ≫ G.map q ≫ a ≫ f) htail
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫ (G.map q ≫ a ≫ c ≫ d) ≫ e := by
-      simp only [Category.assoc]
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫
-        (extendedHomologyIso F I.cocomplex n).hom ≫ e :=
-      congrArg (fun f => (derivedPlusResolutionHomologyIso F I n).hom ≫ f ≫ e) hext.symm
-    _ = (derivedPlusResolutionHomologyIso F I n).hom ≫
-        (extendedHomologyIso F I.cocomplex n).hom ≫ (I.isoRightDerivedObj F n).inv :=
-      congrArg (fun f => (derivedPlusResolutionHomologyIso F I n).hom ≫
-        (extendedHomologyIso F I.cocomplex n).hom ≫ f) hiso.symm
-    _ = (derivedPlusToStandardObj F M n).hom := htarget.symm
+  rw [hleft, htarget, hext, hiso]
+  simp only [Category.assoc]
+  rw [← Category.assoc x y (z ≫ t), hhead]
+  simp only [Category.assoc]
+  rw [hz]
+  simp only [Category.assoc]
+  rw [htail]
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
@@ -874,24 +831,9 @@ private theorem ι_map_unit_comp_resolutionDerivedComparison_hom
   have hfactor : (F.mapHomotopyCategory (up ℤ)).map
       ((HomotopyCategory.quotient A (up ℤ)).map (resolutionSingleHom I)) =
       (HomotopyCategory.quotient B (up ℤ)).map g := by
-    let f := (F.mapHomotopyCategory (up ℤ)).map
-      ((HomotopyCategory.quotient A (up ℤ)).map (resolutionSingleHom I))
-    have hx : f ≫ (F.mapHomotopyCategoryFactors (up ℤ)).hom.app
-        (I.cocomplex.extend embeddingUpNat) =
-        (F.mapHomotopyCategoryFactors (up ℤ)).hom.app S.obj ≫
-          (HomotopyCategory.quotient B (up ℤ)).map g :=
+    simpa only [Functor.comp_map, F.mapHomotopyCategoryFactors_hom_app,
+      Category.comp_id, Category.id_comp] using
       (F.mapHomotopyCategoryFactors (up ℤ)).hom.naturality (resolutionSingleHom I)
-    calc
-      f = f ≫ (F.mapHomotopyCategoryFactors (up ℤ)).hom.app
-          (I.cocomplex.extend embeddingUpNat) :=
-        (Category.comp_id f).symm.trans
-          (congrArg (fun z => f ≫ z)
-            (F.mapHomotopyCategoryFactors_hom_app (I.cocomplex.extend embeddingUpNat)).symm)
-      _ = (F.mapHomotopyCategoryFactors (up ℤ)).hom.app S.obj ≫
-          (HomotopyCategory.quotient B (up ℤ)).map g := hx
-      _ = (HomotopyCategory.quotient B (up ℤ)).map g :=
-        (congrArg (fun z => z ≫ (HomotopyCategory.quotient B (up ℤ)).map g)
-          (F.mapHomotopyCategoryFactors_hom_app S.obj)).trans (Category.id_comp _)
   have hmap : DerivedCategory.Plus.ι.map s =
       DerivedCategory.Qh.map ((HomotopyCategory.quotient B (up ℤ)).map g) :=
     (show DerivedCategory.Plus.ι.map s = DerivedCategory.Qh.map
@@ -905,41 +847,11 @@ private theorem ι_map_unit_comp_resolutionDerivedComparison_hom
       (DerivedCategory.quotientCompQhIso B).hom.app L₁ =
       (DerivedCategory.quotientCompQhIso B).hom.app L₀ ≫ DerivedCategory.Q.map g :=
     DerivedCategory.quotientCompQhIso_hom_naturality g
-  calc
-    DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnit.app S) ≫
-        (resolutionDerivedComparison F I).hom =
-        (DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnit.app S) ≫
-          DerivedCategory.Plus.ι.map (derivedPlusResolutionIso F I).hom) ≫
-            (DerivedCategory.quotientCompQhIso B).hom.app L₁ :=
-      (congrArg (fun f => DerivedCategory.Plus.ι.map
-        (F.rightDerivedFunctorPlusUnit.app S) ≫ f) (resolutionDerivedComparison_hom F I)).trans
-          (Category.assoc _ _ _).symm
-    _ = DerivedCategory.Plus.ι.map
-        (F.rightDerivedFunctorPlusUnit.app S ≫ (derivedPlusResolutionIso F I).hom) ≫
-          (DerivedCategory.quotientCompQhIso B).hom.app L₁ :=
-      congrArg (fun f => f ≫ (DerivedCategory.quotientCompQhIso B).hom.app L₁)
-        (DerivedCategory.Plus.ι.map_comp _ _).symm
-    _ = DerivedCategory.Plus.ι.map (c ≫ s) ≫
-        (DerivedCategory.quotientCompQhIso B).hom.app L₁ :=
-      congrArg (fun f => DerivedCategory.Plus.ι.map f ≫
-        (DerivedCategory.quotientCompQhIso B).hom.app L₁) hU
-    _ = ((DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
-        DerivedCategory.Qh.map ((HomotopyCategory.quotient B (up ℤ)).map g)) ≫
-          (DerivedCategory.quotientCompQhIso B).hom.app L₁ :=
-      (congrArg (fun f => f ≫ (DerivedCategory.quotientCompQhIso B).hom.app L₁)
-        (DerivedCategory.Plus.ι.map_comp c s)).trans
-          ((congrArg (fun f => (f ≫ DerivedCategory.Plus.ι.map s) ≫
-            (DerivedCategory.quotientCompQhIso B).hom.app L₁) hc).trans
-              (congrArg (fun f => ((DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫ f) ≫
-                (DerivedCategory.quotientCompQhIso B).hom.app L₁) hmap))
-    _ = (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
-        (DerivedCategory.Qh.map ((HomotopyCategory.quotient B (up ℤ)).map g) ≫
-          (DerivedCategory.quotientCompQhIso B).hom.app L₁) := Category.assoc _ _ _
-    _ = (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
-        ((DerivedCategory.quotientCompQhIso B).hom.app L₀ ≫ DerivedCategory.Q.map g) :=
-      congrArg (fun f => (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫ f) hN
-    _ = DerivedCategory.Q.map g :=
-      Iso.inv_hom_id_assoc ((DerivedCategory.quotientCompQhIso B).app L₀) (DerivedCategory.Q.map g)
+  rw [resolutionDerivedComparison_hom F I, ← Category.assoc,
+    ← DerivedCategory.Plus.ι.map_comp, hU, DerivedCategory.Plus.ι.map_comp,
+    hc, hmap, Category.assoc, hN]
+  exact Iso.inv_hom_id_assoc
+    ((DerivedCategory.quotientCompQhIso B).app L₀) (DerivedCategory.Q.map g)
 
 /-- The coefficient object maps into the cycles of its mapped degree-zero singleton. -/
 def singleCyclesHom (M : A) :
@@ -1035,23 +947,16 @@ private theorem toRightDerivedZero'_eq (M : A) (I : InjectiveResolution M) :
   have h₀ : F.map (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
       f.f 0 ≫ x.hom = F.map (I.ι.f 0) := map_resolutionSingleHom_f_zero F M I
   apply (cancel_mono (L.iCycles 0)).mp
-  calc
-    I.toRightDerivedZero' F ≫ L.iCycles 0 = F.map (I.ι.f 0) :=
-      I.toRightDerivedZero'_comp_iCycles F
-    _ = F.map (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫ f.f 0 ≫ x.hom := h₀.symm
-    _ = (singleCyclesHom F M ≫ S.iCycles 0) ≫ f.f 0 ≫ x.hom :=
-      congrArg (fun z => z ≫ f.f 0 ≫ x.hom) hs.symm
-    _ = singleCyclesHom F M ≫ (S.iCycles 0 ≫ f.f 0) ≫ x.hom := by
-      simp only [Category.assoc]
-    _ = singleCyclesHom F M ≫
-        (HomologicalComplex.cyclesMap f 0 ≫ (L.extend embeddingUpNat).iCycles 0) ≫ x.hom :=
-      congrArg (fun z => singleCyclesHom F M ≫ z ≫ x.hom) hf.symm
-    _ = singleCyclesHom F M ≫ HomologicalComplex.cyclesMap f 0 ≫
-        ((L.extend embeddingUpNat).iCycles 0 ≫ x.hom) := by simp only [Category.assoc]
-    _ = singleCyclesHom F M ≫ HomologicalComplex.cyclesMap f 0 ≫ (e.hom ≫ L.iCycles 0) :=
-      congrArg (fun z => singleCyclesHom F M ≫ HomologicalComplex.cyclesMap f 0 ≫ z) he.symm
-    _ = (singleCyclesHom F M ≫ HomologicalComplex.cyclesMap f 0 ≫ e.hom) ≫ L.iCycles 0 := by
-      simp only [Category.assoc]
+  change I.toRightDerivedZero' F ≫ L.iCycles 0 =
+    (singleCyclesHom F M ≫ HomologicalComplex.cyclesMap f 0 ≫ e.hom) ≫ L.iCycles 0
+  rw [I.toRightDerivedZero'_comp_iCycles F]
+  rw [Category.assoc (singleCyclesHom F M)
+      (HomologicalComplex.cyclesMap f 0 ≫ e.hom) (L.iCycles 0),
+    Category.assoc (HomologicalComplex.cyclesMap f 0) e.hom (L.iCycles 0), he,
+    ← Category.assoc (HomologicalComplex.cyclesMap f 0)
+      ((L.extend embeddingUpNat).iCycles 0) x.hom, hf,
+    Category.assoc (S.iCycles 0) (f.f 0) x.hom,
+    ← Category.assoc (singleCyclesHom F M) (S.iCycles 0) (f.f 0 ≫ x.hom), hs, h₀]
 
 private theorem toRightDerivedZero_comp_computedComparison_inv (M : A) :
     F.toRightDerivedZero.app M ≫ (derivedPlusToStandardObj F M 0).inv =
@@ -1197,7 +1102,15 @@ private theorem toRightDerivedZero_comp_computedComparison_inv (M : A) :
       Z ≫ E.hom = (Z ≫ (derivedPlusResolutionHomologyIso F I 0).hom ≫
           (extendedHomologyIso F I.cocomplex 0).hom) ≫ (I.isoRightDerivedObj F 0).inv := by
         rw [hE]
-        simp only [Category.assoc]
+        exact Eq.trans (α := F.obj M ⟶ (F.rightDerived 0).obj M)
+          (congrArg (fun f => Z ≫ f)
+            (Category.assoc (derivedPlusResolutionHomologyIso F I 0).hom
+              (extendedHomologyIso F I.cocomplex 0).hom
+              (I.isoRightDerivedObj F 0).inv).symm)
+          (Category.assoc Z
+            ((derivedPlusResolutionHomologyIso F I 0).hom ≫
+              (extendedHomologyIso F I.cocomplex 0).hom)
+            (I.isoRightDerivedObj F 0).inv).symm
       _ = (I.toRightDerivedZero' F ≫ L.homologyπ 0) ≫ (I.isoRightDerivedObj F 0).inv :=
         congrArg (fun f => f ≫ (I.isoRightDerivedObj F 0).inv) hkey
       _ = I.toRightDerivedZero' F ≫ L.homologyπ 0 ≫ (I.isoRightDerivedObj F 0).inv :=
@@ -1399,13 +1312,7 @@ private theorem mapHomotopySingleIso_inv_app_eq (M : C) :
   have hc : c = 𝟙 Y :=
     (congrArg (fun f => (F.mapHomotopyCategory (up ℤ)).map f) hC).trans
       ((F.mapHomotopyCategory (up ℤ)).map_id ((HomotopyCategory.singleFunctor C 0).obj M))
-  calc
-    (mapHomotopySingleIso F 0).inv.app M = a ≫ q ≫ b ≫ c := hcomponent
-    _ = q ≫ b ≫ c := (congrArg (fun f => f ≫ q ≫ b ≫ c) hD).trans (Category.id_comp _)
-    _ = q ≫ 𝟙 Y ≫ c := congrArg (fun f => q ≫ f ≫ c) hb
-    _ = q ≫ c := congrArg (fun f => q ≫ f) (Category.id_comp c)
-    _ = q ≫ 𝟙 Y := congrArg (fun f => q ≫ f) hc
-    _ = q := Category.comp_id _
+  simpa only [hD, hb, hc, Category.id_comp, Category.comp_id] using hcomponent
 
 omit [EnoughInjectives C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
@@ -1426,6 +1333,7 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
       Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv,
       whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
       Functor.associator_inv_app, Category.id_comp, Category.comp_id, Category.assoc]
+    rfl
   have ha : a = 𝟙 ((HomotopyCategory.singleFunctor D 0).obj (F.obj M)) := rfl
   have hs : (HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M =
       𝟙 ((HomotopyCategory.Plus.ι C).obj (P.obj M)) := rfl
@@ -1433,17 +1341,10 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
     (congrArg (fun f => R.map f) hs).trans
       (R.map_id ((HomotopyCategory.Plus.ι C).obj (P.obj M)))
   have hd : d = 𝟙 Y := rfl
-  calc
-    (HomotopyCategory.Plus.ι D).map ((mapHomotopyPlusSingleIso F 0).inv.app M) =
-        a ≫ b ≫ c ≫ d := hcomponent
-    _ = b ≫ c ≫ d := (congrArg (fun f => f ≫ b ≫ c ≫ d) ha).trans (Category.id_comp _)
-    _ = b ≫ 𝟙 Y ≫ d := congrArg (fun f => b ≫ f ≫ d) hc
-    _ = b ≫ d := congrArg (fun f => b ≫ f) (Category.id_comp d)
-    _ = b ≫ 𝟙 Y := congrArg (fun f => b ≫ f) hd
-    _ = b := Category.comp_id _
-    _ = (HomotopyCategory.quotient D (up ℤ)).map
-        ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) :=
-      mapHomotopySingleIso_inv_app_eq F M
+  have hnormal : (HomotopyCategory.Plus.ι D).map
+      ((mapHomotopyPlusSingleIso F 0).inv.app M) = b := by
+    simpa only [ha, hc, hd, Category.id_comp, Category.comp_id] using hcomponent
+  simpa only [b, mapHomotopySingleIso_inv_app_eq F M] using hnormal
 
 omit [EnoughInjectives C] [HasDerivedCategory C] in
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
@@ -1541,19 +1442,11 @@ private theorem singleCochainDerivedUnit_closedForm (M : C) :
     (singleQhIso_hom_app_singleCochain (C := D) (F.obj M)).symm
   have hv : v = w := congrArg (fun z => F.rightDerivedFunctorPlus.map z)
     (singleQhIso_inv_app_singleCochain M).symm
-  calc
-    singleCochainDerivedUnit F M = DerivedCategory.Plus.Q.map f ≫
-        F.rightDerivedFunctorPlusUnit.app ((singleCochainPlusFunctor (A := C)).obj M) := rfl
-    _ = DerivedCategory.Plus.Q.map f ≫ (a ≫ u ≫ v) :=
-      congrArg (fun z => DerivedCategory.Plus.Q.map f ≫ z) hu
-    _ = (DerivedCategory.Plus.Q.map f ≫ a) ≫ (u ≫ v) := (Category.assoc _ _ _).symm
-    _ = (b ≫ q) ≫ (u ≫ v) := congrArg (fun z => z ≫ (u ≫ v)) hn
-    _ = ((singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q) ≫ (u ≫ v) :=
-      congrArg (fun z => (z ≫ q) ≫ (u ≫ v)) hb
-    _ = ((singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q) ≫ (u ≫ w) :=
-      congrArg (fun z => ((singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q) ≫ (u ≫ z)) hv
-    _ = (singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q ≫ u ≫ w := by
-      simp only [Category.assoc]
+  change DerivedCategory.Plus.Q.map f ≫
+      F.rightDerivedFunctorPlusUnit.app ((singleCochainPlusFunctor (A := C)).obj M) =
+    (singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q ≫ u ≫ w
+  rw [hu, ← Category.assoc, hn, hb, hv]
+  simp only [Category.assoc]
 
 private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
     actualSingleDerivedUnit F 0 M = singleCochainDerivedUnit F M := by
@@ -1614,22 +1507,15 @@ private theorem singleUnit_app_projection (M : C) :
   let c := (DerivedCategory.homologyFunctorFactors D 0).inv.app K
   have hcycle : singleCyclesHom F M ≫ K.homologyπ 0 =
       a ≫ HomologicalComplex.homologyMap f 0 := singleCyclesHom_comp_homologyπ_eq F M
-  calc
-    (singleUnit F 0).app M = e ≫ H.map (actualSingleDerivedUnit F 0 M) :=
-      singleUnit_app_closedForm F 0 M
-    _ = e ≫ H.map (singleCochainDerivedUnit F M) :=
-      congrArg (fun z => e ≫ H.map z) (actualSingleDerivedUnit_eq_cochain F M)
-    _ = (a ≫ b) ≫ H.map (q ≫ u) :=
-      congrArg (fun z => z ≫ H.map (q ≫ u)) (singleHomologyIso_inv_app_cochain (F.obj M))
-    _ = (a ≫ b) ≫ (H.map q ≫ H.map u) :=
-      congrArg (fun z => (a ≫ b) ≫ z) (H.map_comp q u)
-    _ = a ≫ (b ≫ H.map q) ≫ H.map u := by simp only [Category.assoc]
-    _ = a ≫ (HomologicalComplex.homologyMap f 0 ≫ c) ≫ H.map u :=
-      congrArg (fun z => a ≫ z ≫ H.map u) hn
-    _ = (a ≫ HomologicalComplex.homologyMap f 0) ≫ c ≫ H.map u := by simp only [Category.assoc]
-    _ = (singleCyclesHom F M ≫ K.homologyπ 0) ≫ c ≫ H.map u :=
-      congrArg (fun z => z ≫ c ≫ H.map u) hcycle.symm
-    _ = singleCyclesHom F M ≫ K.homologyπ 0 ≫ c ≫ H.map u := by simp only [Category.assoc]
+  rw [singleUnit_app_closedForm F 0 M, actualSingleDerivedUnit_eq_cochain F M,
+    singleHomologyIso_inv_app_cochain (F.obj M)]
+  change (a ≫ b) ≫ H.map (q ≫ u) =
+    singleCyclesHom F M ≫ K.homologyπ 0 ≫ c ≫ H.map u
+  rw [H.map_comp, ← Category.assoc (a ≫ b) (H.map q) (H.map u),
+    Category.assoc a b (H.map q), Category.assoc a (b ≫ H.map q) (H.map u), hn,
+    Category.assoc (HomologicalComplex.homologyMap f 0) c (H.map u),
+    ← Category.assoc a (HomologicalComplex.homologyMap f 0) (c ≫ H.map u), ← hcycle]
+  exact Category.assoc (singleCyclesHom F M) (K.homologyπ 0) (c ≫ H.map u)
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
