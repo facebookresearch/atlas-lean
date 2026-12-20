@@ -84,12 +84,6 @@ open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
 open MathlibExt.AlgebraicGeometry.AdelicArithmeticModelFrames
 open MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
 
-/-- All original line powers retain their actual local section and completed scalar maps. -/
-public def_wanted allPlacePower {K : Type} [Field K] (A : AdelicField K)
-    (X : Over (Spec (.of K))) (L : X.left.Modules) (hL : IsLineBundle L) (n : ℕ) :
-    MathlibExt.AlgebraicGeometry.RationalAdelicModelMetrics.AllPlacePower
-      (A := A) (X := X) (L := L) n
-
 /-- A supplied full compactification metric restricts by the actual native open and fibre maps. -/
 public def_wanted compactificationRestriction {K : Type} [Field K] (A : AdelicField K)
     (X : Over (Spec (.of K))) (L : X.left.Modules) (M : ArithmeticModel A X L)
