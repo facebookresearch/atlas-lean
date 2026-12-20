@@ -25,9 +25,9 @@ open Finset Filter Topology
 
 /-- **The positive proper powers, with all exponents allowed, have natural density zero.**
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 10, §3,
-Example 4, p. 140. The example states the density; the counting proof is derived here.
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf>. -/
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018 version), Chapter 10,
+§3, Example 4, p. 140 (not read; unverified). The example states the density; the counting proof is
+derived here. -/
 public theorem all_proper_powers_have_density_zero :
     let P := {x : ℕ | ∃ a k : ℕ, 0 < a ∧ 2 ≤ k ∧ a^k = x}
     Tendsto (fun N : ℕ ↦ ((P ∩ Set.Icc 1 N).ncard : ℝ)/N) atTop (𝓝 0) := by
