@@ -50,6 +50,7 @@ open MinimumKConnectedSubgraph (WellFormed MinimumKConnectedSubgraphFeasible)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
+/-- Lists of ordered pairs of natural numbers used for input edges and selected edges. -/
 public abbrev Pairs := List (ℕ × ℕ)
 private abbrev Table := ℕ × Pairs
 private abbrev Cert := Pairs × Pairs × List ℕ × List Table
@@ -360,30 +361,41 @@ of the input value. In particular, the variable bound by a list quantifier is th
 read, not a re-encoding. The final verifier separately checks that its inputs decode.
 -/
 
+/-- A bit string represented by a list of Booleans. -/
 public abbrev Bits := List Bool
 
 section
 
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
+/-- For types with bit-string encodings, `Field f` means that a polynomial-time function on
+bit strings maps every string decoding to `a` to a string decoding to `f a`. -/
 public def Field (f : A → B) : Prop :=
   ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ s a, bitDecode s = some a → bitDecode (F s) = some (f a)
 
+/-- For a type with a bit-string encoding, `Test p` means that a polynomial-time Boolean test
+on bit strings accepts each string decoding to `a` exactly when `p a` holds. Its behaviour on
+undecodable strings is unrestricted. -/
 public def Test (p : A → Prop) : Prop :=
   ∃ P : Bits → Bool, IsPolyTime P ∧ ∀ s a, bitDecode s = some a → (P s = true ↔ p a)
 
 private theorem rawId : IsPolyTime (fun s : Bits => s) :=
   ⟨Turing.idComputableInPolyTime bitEncode⟩
 
+/-- The identity on any type with a bit-string encoding is a field. -/
 public theorem fieldId : Field (fun a : A => a) := ⟨_, rawId, fun _ _ h => h⟩
 
+/-- For types with bit-string encodings and any fixed output `b`, the function with constant
+value `b` is a field. -/
 public theorem fieldConst (b : B) : Field (fun _ : A => b) :=
   ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
 
+/-- The first projection of a pair-valued field is a field. -/
 public theorem Field.fst {f : A → B × C} (h : Field f) : Field fun a => (f a).1 := by
   obtain ⟨F, hF, hf⟩ := h
   exact ⟨_, hF.comp polyFirstFrame, fun s a ha => (decode_pair_fields (hf s a ha)).1⟩
 
+/-- The second projection of a pair-valued field is a field. -/
 public theorem Field.snd {f : A → B × C} (h : Field f) : Field fun a => (f a).2 := by
   obtain ⟨F, hF, hf⟩ := h
   exact ⟨_, hF.comp polyAfterFrame, fun s a ha => (decode_pair_fields (hf s a ha)).2⟩
@@ -411,20 +423,28 @@ private theorem Field.cons {f : A → B} {g : A → List B} (h : Field f) (k : F
 
 variable {p q : A → Prop}
 
+/-- If two predicates on the same encoded type have polynomial-time tests on successful
+decodes, so does their conjunction. -/
 public theorem Test.and (h : Test p) (k : Test q) : Test fun a => p a ∧ q a := by
   obtain ⟨P, hP, hp⟩ := h
   obtain ⟨Q, hQ, hq⟩ := k
   exact ⟨_, combine Bool.and hP hQ, fun s a ha => by simp [hp s a ha, hq s a ha]⟩
 
+/-- If two predicates on the same encoded type have polynomial-time tests on successful
+decodes, so does their disjunction. -/
 public theorem Test.or (h : Test p) (k : Test q) : Test fun a => p a ∨ q a := by
   obtain ⟨P, hP, hp⟩ := h
   obtain ⟨Q, hQ, hq⟩ := k
   exact ⟨_, combine Bool.or hP hQ, fun s a ha => by simp [hp s a ha, hq s a ha]⟩
 
+/-- If a predicate has a polynomial-time test on successful decodes, so does its negation. -/
 public theorem Test.not (h : Test p) : Test fun a => ¬p a := by
   obtain ⟨P, hP, hp⟩ := h
   exact ⟨_, polyNotB hP, fun s a ha => by simp [← hp s a ha]⟩
 
+/-- Given a list-valued field `f` and a polynomial-time test for `r` on decoded pairs,
+there is a polynomial-time test on decoded inputs `a` for `r (a, b)` holding for every `b` in
+`f a`. -/
 public theorem Field.all {f : A → List B} (h : Field f) {r : A × B → Prop} (k : Test r) :
     Test fun a => ∀ b ∈ f a, r (a, b) := by
   classical
@@ -449,12 +469,15 @@ public theorem Field.any {f : A → List B} (h : Field f) {r : A × B → Prop} 
 
 variable {m n : A → ℕ}
 
+/-- Equality of two natural-number fields can be tested in polynomial time on decoded inputs. -/
 public theorem Field.eq (h : Field m) (k : Field n) : Test fun a => m a = n a := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
   exact ⟨_, polyNatEq hF hG, fun s a ha => by
     simp [Option.some.inj (hf s a ha), Option.some.inj (hg s a ha)]⟩
 
+/-- For two natural-number fields, whether the first is strictly less than the second can be
+tested in polynomial time on decoded inputs. -/
 public theorem Field.lt (h : Field m) (k : Field n) : Test fun a => m a < n a := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
@@ -468,6 +491,9 @@ private theorem Field.mem {l : A → List ℕ} (h : Field m) (k : Field l) :
     Test fun a => m a ∈ l a := by
   simpa only [exists_eq_right] using k.any (fieldId.snd.eq h.lift)
 
+/-- For two natural-number fields and a field of lists of ordered pairs of natural numbers,
+membership of the ordered pair of field values in the list can be tested in polynomial time on
+decoded inputs. -/
 public theorem Field.edge {l : A → Pairs} (h : Field m) (k : Field n) (hl : Field l) :
     Test fun a => (m a, n a) ∈ l a := by
   have hh := hl.any ((fieldId.snd.fst.eq h.lift).and (fieldId.snd.snd.eq k.lift))
@@ -475,6 +501,8 @@ public theorem Field.edge {l : A → Pairs} (h : Field m) (k : Field n) (hl : Fi
     rw [Prod.ext_iff]
   simpa only [he, exists_eq_right] using hh
 
+/-- Given a list-valued field and a natural-number field, equality of the list length and
+the number can be tested in polynomial time on decoded inputs. -/
 public theorem Field.count {l : A → List B} (h : Field l) (k : Field n) :
     Test fun a => (l a).length = n a := by
   obtain ⟨F, hF, hf⟩ := h

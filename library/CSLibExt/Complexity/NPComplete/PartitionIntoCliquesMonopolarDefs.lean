@@ -37,4 +37,23 @@ noncomputable def partitionIntoCliquesMonopolarDec :
   | some i => decide (MonopolarWellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
+/-- A simple graph is monopolar exactly when it has an independent set whose complement
+induces a cluster graph. -/
+theorem isMonopolar_iff {V : Type*} (G : SimpleGraph V) :
+    IsMonopolar G ↔ ∃ A : Set V, G.IsIndepSet A ∧ ClusterDeletion.IsClusterGraph (G.induce Aᶜ) :=
+  Iff.rfl
+
+/-- A bit string is accepted exactly when it decodes to a well-formed PARTITION INTO CLIQUES
+instance with a monopolar graph and a partition into at most the specified number of cliques. -/
+theorem partitionIntoCliquesMonopolarDec_iff (x : List Bool) :
+    partitionIntoCliquesMonopolarDec x = true ↔ ∃ i : PartitionIntoCliquesInstance,
+      MetaMathlibExt.BitstringEncoding.bitDecode x = some i ∧ WellFormed i ∧
+        IsMonopolar (Graph i) ∧ PartitionIntoCliquesFeasible i := by
+  unfold partitionIntoCliquesMonopolarDec
+  cases MetaMathlibExt.BitstringEncoding.bitDecode (α := PartitionIntoCliquesInstance) x with
+  | none => simp
+  | some i =>
+    simp only [decide_eq_true_eq]
+    simp [MonopolarWellFormed, and_assoc]
+
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar

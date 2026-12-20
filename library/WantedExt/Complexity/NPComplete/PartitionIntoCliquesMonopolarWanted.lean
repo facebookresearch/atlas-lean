@@ -19,7 +19,6 @@ graphs: NP-complete, with the attribution to Barbato and Bezzi.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs
 
 @[expose] public section
@@ -50,12 +49,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-This module states the membership half of NP-completeness described in `WantedExt/README.md`.
+Both halves of NP-completeness described in `WantedExt/README.md` are proved, so no wanted
+statement remains here. Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarMemNP`, and the reduction from SAT in
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphTriangleFreeHardness`. Wanted
+statements on monopolarity import the definitions through this module.
 -/
-
-/-- **PARTITION INTO CLIQUES on monopolar graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted partitionIntoCliquesMonopolar_mem_NP :
-    partitionIntoCliquesMonopolarDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar
