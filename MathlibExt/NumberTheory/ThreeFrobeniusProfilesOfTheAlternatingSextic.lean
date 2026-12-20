@@ -672,8 +672,13 @@ private lemma primitive {α : Type*} [Fintype α] [DecidableEq α] (G : Subgroup
 
 open Classical in
 /-- **Frobenius at three primes recognizes the alternating group on six roots.**
-The primes 11, 13 and 17 give cycles of types $(5,1)$, $(3,3)$ and $(3,1,1,1)$ for
-$X⁶+15X²+18X-20$. The middle element has order three but is not a three-cycle.
+Let $f=X⁶+15X²+18X-20$ over $ℚ$, acting on its six complex roots. The primes 11, 13 and 17 have
+Frobenius elements with cycle types $(5,1)$, $(3,3)$ and $(3,1,1,1)$, with 1, 0 and 3 fixed
+roots. The polynomial is irreducible, and irreducibility together with this cycle data gives
+that the Galois group contains the alternating group. The square of the Vandermonde
+determinant of the roots, in any order, is $1701000^2$; this square discriminant gives the
+reverse containment. So the Galois group is the alternating group, and the splitting field
+has degree 360 over $ℚ$. The middle element has order three but is not a three-cycle.
 
 Source: K. Conrad, [*Recognizing Galois groups Sₙ and Aₙ*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisSnAn.pdf),
 Examples 1.2 and 2.6, pp. 2, 4. The irreducibility deduction is posed as an exercise in
