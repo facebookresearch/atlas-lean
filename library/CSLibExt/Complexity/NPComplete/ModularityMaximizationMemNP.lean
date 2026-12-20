@@ -27,15 +27,13 @@ import Mathlib.Tactic.Linarith
 /-!
 # MODULARITY MAXIMIZATION belongs to NP
 
-The vertex count is binary, so a certificate cannot in general list a label per vertex.
-Instead the verifier takes a list of vertices and uses each vertex's multiplicity as its label.
-Every list defines a clustering. Conversely, only vertices incident to edges matter: replace
-each label there by its first position among the `2m` endpoint labels. This preserves equality
-of labels and gives a list with at most `4m²` entries.
+The certificate is a list of vertices. Each vertex's multiplicity in the list is its cluster
+label. The verifier checks the input and certificate encodings, the graph and denominator
+conditions, and the modularity threshold. It uses binary arithmetic on counts of internal edges
+and ordered pairs of edge ends with equal labels.
 
-The verifier counts internal edges and ordered pairs of edge ends with equal labels. The latter
-count is the sum of the squared cluster volumes, with an end for every incidence at a vertex.
-It then compares the score to the rational threshold by binary multiplication and addition.
+Every yes-instance encoded in `N` bits admits a certificate of at most `4N²(2N + 3)` bits
+that the verifier accepts.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ModularityMaximization
@@ -96,6 +94,8 @@ private theorem clusterDegree (es : List (ℕ × ℕ)) (n : ℕ)
       decide_eq_true_eq]
     omega
 
+-- Each incidence contributes one edge end, so a cluster of volume `d` contributes `d²`
+-- ordered pairs. Grouping the equal-label pairs by label gives the sum of squared volumes.
 private theorem modularity_scaled {i : ModularityMaximizationInstance} (hw : WellFormed i)
     (c : ℕ → ℕ) :
     modularity i c = (sameCount i.2.1 c : ℚ) / i.2.1.length -
@@ -134,6 +134,9 @@ private theorem scaledTest_iff {i : ModularityMaximizationInstance} (hw : WellFo
 
 /-! ### Compress labels on the support of the graph -/
 
+-- The binary vertex count can be exponentially large. Both counts depend only on endpoints,
+-- so replace each endpoint label by its first position in the list of `2m` labels. This
+-- preserves equality and uses at most `2m` copies of each of at most `2m` distinct vertices.
 private def labelBag (vs : List ℕ) (c : ℕ → ℕ) : List ℕ :=
   vs.dedup.flatMap fun v => List.replicate ((vs.map c).idxOf (c v)) v
 
