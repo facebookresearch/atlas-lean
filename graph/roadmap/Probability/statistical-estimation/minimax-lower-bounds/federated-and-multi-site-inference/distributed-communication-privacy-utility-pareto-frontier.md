@@ -22,10 +22,10 @@ $$
 
 - [Minimax rates for multidimensional mean estimation under local differential privacy](../differentially-private-minimax-theory/ldp-minimax-mean-estimation-rates.md)
 - [Information-theoretic minimax lower bounds for communication-constrained distributed estimation](communication-constrained-distributed-minimax-lower-bound.md)
-
-## Expansion
-
-A good expansion states the lower and upper bounds behind Theorem 2.2 of Chen, Kairouz, and Özgür (arXiv:2007.11707v3) as the source states them, with their locators: the lower bounds $\Omega(d / (n \varepsilon^2))$, $\Omega(d / (n \varepsilon))$, and $\Omega(d / (n b))$ (Section 2, after Theorem 2.1, where the first and the third are credited to earlier work) and the private-coin scheme that achieves Theorem 2.2 (Section 2.2 and Appendix D).
+- [SQKR upper bound for empirical mean estimation](sqkr-empirical-mean-upper-bound.md)
+- [Statistical lower bound for mean estimation under communication and privacy constraints](statistical-mean-communication-privacy-lower-bound.md)
+- [Communication and privacy lower bound for empirical mean estimation](empirical-mean-communication-privacy-lower-bound.md)
+- [Statistical mean estimation without shared randomness](statistical-mean-without-shared-randomness.md)
 
 ## Sources
 
