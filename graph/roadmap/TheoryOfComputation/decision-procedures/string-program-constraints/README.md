@@ -64,3 +64,5 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Accepting Runs pairwise](accepting-runs-pairwise.md)
 - [Mem runs iff](mem-runs-iff.md)
 - [Eval eq none iff](eval-eq-none-iff.md)
+- [Transition table of a two-way finite transducer](two-way-transducer.md)
+- [Runs of a two-way finite transducer](run.md)
