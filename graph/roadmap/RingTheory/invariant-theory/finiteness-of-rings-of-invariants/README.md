@@ -28,5 +28,6 @@
 - [Two minimal generating sets for multisymmetric polynomials](minimal-generators-for-multisymmetric-polynomials.md)
 - [Generator degrees for quiver invariants](generator-degrees-for-quiver-invariants/README.md)
 - [Hilbert's fourteenth problem for linear algebraic groups](invariant-rings-finitely-generated.md)
+- [Invariant degrees for groups containing an index-two cyclic subgroup](noether-numbers-for-cyclic-index-two/README.md)
 - [Rings of invariants of linear algebraic groups need not be finitely generated](invariant-rings-finitely-generated-refut.md)
 - [Groups with large Noether number](groups-with-large-noether-number/README.md)
