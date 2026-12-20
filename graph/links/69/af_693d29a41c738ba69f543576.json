@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/joint-balance-exists-unique.md"}], "id": "af_693d29a41c738ba69f543576", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussEquilibrium.jointBalance_existsUnique"}}]}

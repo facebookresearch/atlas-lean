@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset-iff-bounded.md"}], "id": "af_34b29f452999cf40d7e44423", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isAdmissibleFinset_iff_bounded"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/basic-complete.md"}], "id": "af_7687e65ca2f79a0f60871794", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PositiveRelevant.basic_complete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-measure-real-icc.md"}], "id": "af_dd03238228ccd1855e4ec56d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gammaMeasure_real_Icc"}}]}

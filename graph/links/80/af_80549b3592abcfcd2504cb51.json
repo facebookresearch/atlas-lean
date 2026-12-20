@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/locally-finite/locally-finite-even-order-centralizers-i.md"}], "id": "af_80549b3592abcfcd2504cb51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.locallyFinite_evenOrderCentralizers_iff_involutionCentralizers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-partial-bijections/dom.md"}], "id": "af_e0d2bd0e5f8b73eb537e5098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PartialMatchingCount.dom"}}]}

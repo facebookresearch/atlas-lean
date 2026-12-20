@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-empty.md"}], "id": "af_ece3b148c7e272fb4a396902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.hasAtMostOrbits_empty"}}]}

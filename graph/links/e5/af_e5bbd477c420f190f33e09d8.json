@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/ring-objects/cat-of-representable-by.md"}], "id": "af_e5bbd477c420f190f33e09d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CommRingObj.catOfRepresentableBy"}}]}

@@ -95,13 +95,13 @@ smoothness, flatness, and rational conditions of each form of the result.
 - [The derived category](../../homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 - [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
 - [Mixed and cyclic totalization methods](mixed-complexes/cyclic-totalization-methods.md)
-- [Cotangent and deformation methods](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
+- [Cotangent and deformation methods](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
 
 ## Proof depends on
 
 - [Tensor product of complexes](../bicomplexes-total-complexes-and-tensor-products/tensor-product-chain-complexes.md)
 - [Polynomial cyclic Hodge filtration](../../../../Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md)
-- [The exterior presentation of differential forms](../../../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
+- [The exterior presentation of differential forms](../../../../RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
 
 ## Sources
 

@@ -23,3 +23,4 @@ Models coupling the genetics and demography of small or fragmented populations: 
 
 - [Census size, effective size and what kin-pair and temporal estimators count](conservation-genetics-reading-guide.md)
 - [Estimating squared linkage disequilibrium](estimating-squared-linkage-disequilibrium/README.md)
+- [Establishment and rescue of a doomed lineage](kstep-rescue/README.md)

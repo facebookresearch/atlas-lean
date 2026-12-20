@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-homology-desc/tensor-homology-desc-naturality.md"}], "id": "af_a1535ed6aebd3ecef0483521", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.tensorHomologyDesc_naturality"}}]}

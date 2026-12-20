@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/wave-speed-mul-sqrt.md"}], "id": "af_2dd8c478a54c0fcb90ac03cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LineWaveTermination.waveSpeed_mul_sqrt"}}]}

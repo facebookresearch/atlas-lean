@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/vector-sign-sum-moments.md"}], "id": "af_be43d4884ce7ed09c4f8ac34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.vector_sign_sum_moments"}}]}

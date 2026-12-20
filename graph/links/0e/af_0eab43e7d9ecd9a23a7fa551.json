@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-best-response-to-belief-product-belie.md"}], "id": "af_0eab43e7d9ecd9a23a7fa551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isBestResponseToBelief_productBelief_of_isMixedNash"}}]}

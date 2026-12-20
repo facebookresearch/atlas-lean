@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/restricted-boltzmann-machine-conditionals/cond-hidden-eq-prod-sigmoid.md"}], "id": "af_b34ad3d6bebb74937a162ad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.RBM.condHidden_eq_prod_sigmoid"}}]}

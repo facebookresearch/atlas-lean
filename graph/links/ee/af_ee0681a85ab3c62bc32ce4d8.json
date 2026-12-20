@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob-eq-probability-beta-real.md"}], "id": "af_ee0681a85ab3c62bc32ce4d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.boltzmannProb_eq_probabilityBetaReal"}}]}

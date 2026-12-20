@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/eq-of-mul-vec-eq.md"}], "id": "af_def3f3532a545a9b16fae64b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.SparseRestrictedIsometry.eq_of_mulVec_eq"}}]}

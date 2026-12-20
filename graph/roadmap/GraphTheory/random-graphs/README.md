@@ -16,6 +16,7 @@ Random graph models such as Erdős–Rényi, random regular and random k-out gra
 - [Spanning structures in random graphs](spanning-structures-in-random-graphs/README.md)
 - [Threshold for triangles](threshold-for-triangles/README.md)
 - [Planted Clique](planted-clique/README.md)
+- [Spectral norm of planted-clique noise](planted-clique-model-noise-spectral-tail.md)
 
 ## Related topics
 

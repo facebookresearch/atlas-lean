@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/half-normal-cdf.md"}], "id": "af_13e0368478f25c80aab0d0da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.LocalSimilarity.halfNormalCDF"}}]}

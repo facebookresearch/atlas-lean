@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt-eq-map-suffix-array.md"}], "id": "af_e5b1695474edc0e687afeb75", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.bwt_eq_map_suffixArray"}}]}
