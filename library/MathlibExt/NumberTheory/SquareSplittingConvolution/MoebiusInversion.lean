@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.NumberTheory.SquareSplittingConvolution
 public import Mathlib.NumberTheory.ArithmeticFunction.Zeta
-import Mathlib.Data.Nat.Factorization.Root
 import Mathlib.Data.Nat.Squarefree
 
 /-!
@@ -25,23 +24,6 @@ over addition is proved directly from the defining sum.
 
 namespace MetaMathlibExt
 namespace squareSplit_moebius_inversion
-
-private theorem split_coords {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
-    squareSplitU (u * v ^ 2) = u ∧ squareSplitV (u * v ^ 2) = v := by
-  have hn := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv)
-  have hroot : Nat.floorRoot 2 (u * v ^ 2) = v := by
-    apply Nat.eq_of_factorization_eq (Nat.floorRoot_ne_zero.mpr ⟨by decide, hn⟩) hv
-    intro p
-    rw [Nat.factorization_floorRoot, Finsupp.floorDiv_apply, Nat.factorization_mul hu.ne_zero
-      (pow_ne_zero 2 hv), Nat.factorization_pow]
-    change (u.factorization p + 2 * v.factorization p) / 2 = v.factorization p
-    have := hu.natFactorization_le_one p
-    omega
-  have hV : squareSplitV (u * v ^ 2) = v := by
-    simpa [Nat.floorRoot, hn, squareSplitV] using hroot
-  have h := squareSplitU_mul_squareSplitV_sq hn
-  rw [hV] at h
-  exact ⟨Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hv)) h, hV⟩
 
 /-- Regard an arithmetic function as a function in the squarefree and square-root coordinates. -/
 private def inCoords (f : ArithmeticFunction ℂ) : ArithmeticFunction (ArithmeticFunction ℂ) :=
@@ -59,14 +41,14 @@ private theorem inCoords_conv (f g : ArithmeticFunction ℂ) {u : ℕ} (hu : Squ
   obtain rfl | hv := eq_or_ne v 0
   · simp
   change squareSplitConv f g (u * v ^ 2) = _
-  obtain ⟨hU, hV⟩ := split_coords hu hv
+  obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv
   have hinj : Set.InjOn (fun x : ℕ × ℕ => x.1 * x.2 ^ 2) ↑(u.divisors ×ˢ v.divisors) := by
     rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd h
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
     obtain ⟨hc, hd⟩ := Finset.mem_product.mp hcd
-    have H₁ := split_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha))
+    have H₁ := squareSplit_coords_of_squarefree (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha))
       (Nat.pos_of_mem_divisors hb).ne'
-    have H₂ := split_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc))
+    have H₂ := squareSplit_coords_of_squarefree (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc))
       (Nat.pos_of_mem_divisors hd).ne'
     change a * b ^ 2 = c * d ^ 2 at h
     rw [h] at H₁
