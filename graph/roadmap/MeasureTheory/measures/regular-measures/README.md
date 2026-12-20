@@ -11,3 +11,4 @@
 - [Support membership by positive mass in every neighbourhood](support-membership-by-positive-mass-in-every-nei/README.md)
 - [Contents on compact sets](contents-on-compact-sets/README.md)
 - [Resolvent transform of a measure](resolvent-transform-of-a-measure/README.md)
+- [The measure associated to a Stieltjes function](the-measure-associated-to-a-stieltjes-function/README.md)
