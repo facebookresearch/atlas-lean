@@ -2369,8 +2369,9 @@ just integer multiples of a rational basis need not give this pairing.
 
 Source: Johan de Jong,
 [Variation of Hodge Structures: some examples, Lecture 1](https://swc-math.github.io/aws/2002/02deJongLN1.pdf#page=7),
-§1.2, Theorem 1.2.1, manuscript p. 26. The primitive cup-product kernel
-and the induced polarization motivate these four finite integral calculations. -/
+Arizona Winter School 2002 lecture notes, §1.2, Theorem 1.2.1, manuscript p. 26. The primitive
+cup-product kernel and the induced polarization motivate these four finite integral
+calculations. -/
 public theorem discriminant_groups_of_primitive_middle_forms_for_four_polarizations
     (i : Fin 4) :
     let d : Fin 4 → ℕ :=
