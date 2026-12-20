@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/generic-section-maps/section-hom.md"}], "id": "af_5c6073d8a353677dec1b2a07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GenericSectionMaps.sectionHom"}}]}

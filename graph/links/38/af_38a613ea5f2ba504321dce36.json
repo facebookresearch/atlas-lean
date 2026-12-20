@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/boundary-lifting/extend-component-comparison-2.md"}], "id": "af_38a613ea5f2ba504321dce36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.MatchingLift.extendComponent_comparison"}}]}

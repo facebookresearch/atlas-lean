@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/conj-cnot.md"}], "id": "af_1e3ebf1de262763da1667ca1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.conjCnot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/tumour-factor-nonneg.md"}], "id": "af_edba0205257fce3b2dc1074a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.tumourFactor_nonneg"}}]}

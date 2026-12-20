@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78/token.md"}], "id": "af_af7dfdb67779bf9e6ce317ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ78.Token"}}]}

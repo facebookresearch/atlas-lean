@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-under/kaehler-restrict-inv.md"}], "id": "af_913103f7454624f8b2810c9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.kaehlerRestrictInv"}}]}

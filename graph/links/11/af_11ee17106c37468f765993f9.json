@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/aho-corasick-automata-for-motif-counting/state.md"}], "id": "af_11ee17106c37468f765993f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.AhoCorasick.State"}}]}

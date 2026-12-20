@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-cyclically-monotone-iff-wrap.md"}], "id": "af_81988ecc1dbd7db3e42daba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.isCyclicallyMonotone_iff_wrap"}}]}

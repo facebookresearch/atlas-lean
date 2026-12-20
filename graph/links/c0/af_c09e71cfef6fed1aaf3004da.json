@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/star-degree-reduction/star-constrained-havel-hakimi.md"}], "id": "af_c09e71cfef6fed1aaf3004da", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.star_constrained_havel_hakimi"}}]}

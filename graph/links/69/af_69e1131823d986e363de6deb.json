@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/finite-limits/pullback-fst.md"}], "id": "af_69e1131823d986e363de6deb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.pullbackFst"}}]}

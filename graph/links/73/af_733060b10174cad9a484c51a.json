@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-placement-games/impartial-tic-penult-iff-hole-counts.md"}], "id": "af_733060b10174cad9a484c51a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.impartialTic_penult_iff_hole_counts"}}]}

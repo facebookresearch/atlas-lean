@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/random-to-top-untouched-suffix/variation-formula.md"}], "id": "af_90977377293d41f7e0d47615", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomToTopUntouchedSuffix.variation_formula"}}]}

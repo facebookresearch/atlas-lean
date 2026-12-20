@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-singleton-orbit-edge-endpoint.md"}], "id": "af_628b98c58221359be256cb68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_singleton_orbitEdge_endpoint"}}]}

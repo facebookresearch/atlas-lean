@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/prerequisite-apis-for-the-frozen-cut-elimination/all-quest-zero.md"}], "id": "af_ebab7ea3df1b1e8f7963cdef", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.allQuest_zero"}}]}

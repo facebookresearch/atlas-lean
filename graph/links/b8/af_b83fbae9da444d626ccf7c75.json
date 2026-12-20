@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/eval-new-to-new.md"}], "id": "af_b83fbae9da444d626ccf7c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4OneDegreeFunctorPreflight.evalNewToNew"}}]}

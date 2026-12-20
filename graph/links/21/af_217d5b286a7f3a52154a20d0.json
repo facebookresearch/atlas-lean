@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/membership-iff-concat.md"}], "id": "af_217d5b286a7f3a52154a20d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.SubmonoidMembership.membership_iff_concat"}}]}

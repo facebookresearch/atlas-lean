@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/component-maximal.md"}], "id": "af_46145f4c731090bee0c11be4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.component_maximal"}}]}

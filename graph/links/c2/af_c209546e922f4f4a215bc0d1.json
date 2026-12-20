@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-prism-face-descent/augmentation-descend.md"}], "id": "af_c209546e922f4f4a215bc0d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.SplittingPrismFaceDescent.augmentation_descend"}}]}

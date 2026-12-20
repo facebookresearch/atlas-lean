@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/rotation-y.md"}], "id": "af_dcd2ba041a49fcb4a98608b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.SingleQubitEuler.rotationY"}}]}

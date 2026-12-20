@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/reference-transcript-abundance/weights-mem-fiber.md"}], "id": "af_44d85ee934274bddb97a7ee5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.ReferenceAbundanceFiber.weights_mem_fiber"}}]}

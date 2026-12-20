@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/stage-arc.md"}], "id": "af_5cceae1de6e9c5a16fa45f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DeterministicFiniteHorizon.ControlProblem.StageArc"}}]}

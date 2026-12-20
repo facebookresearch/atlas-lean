@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/mem-buchi-iff.md"}], "id": "af_7f2d21bf8d980092dfa22ed8", "object": [{"location": {"declaration": "Cslib.LTL.Tableau.mem_buchi_iff"}}]}

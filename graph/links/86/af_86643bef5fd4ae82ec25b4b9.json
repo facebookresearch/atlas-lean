@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/exists-causal-eigenvector.md"}], "id": "af_86643bef5fd4ae82ec25b4b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsPositiveLorentzMap.exists_causal_eigenvector"}}]}

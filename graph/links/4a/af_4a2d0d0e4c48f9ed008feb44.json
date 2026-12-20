@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-homology-opcycles/preserves-homology-of-iso.md"}], "id": "af_4a2d0d0e4c48f9ed008feb44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.preservesHomology_of_iso"}}]}
