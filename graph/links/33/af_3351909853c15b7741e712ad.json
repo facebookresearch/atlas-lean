@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/value-append.md"}], "id": "af_3351909853c15b7741e712ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.RationalControl.value_append"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-dimensions-amount-of-substance-and-cons/dim-scale-inv.md"}], "id": "af_43a6b8e66a99a51d960e928e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.QuantityDimensions.dimScale_inv"}}]}

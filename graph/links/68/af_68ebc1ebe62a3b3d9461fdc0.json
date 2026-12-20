@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/reaction-matrix.md"}], "id": "af_68ebc1ebe62a3b3d9461fdc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussEquilibrium.reactionMatrix"}}]}

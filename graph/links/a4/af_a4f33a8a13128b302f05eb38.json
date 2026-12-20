@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/deriv-deriv-saturating.md"}], "id": "af_a4f33a8a13128b302f05eb38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.deriv_deriv_saturating"}}]}

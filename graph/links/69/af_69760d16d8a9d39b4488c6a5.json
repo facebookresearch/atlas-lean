@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-is-colimit-of-evaluation.md"}], "id": "af_69760d16d8a9d39b4488c6a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.enrichedIsColimitOfEvaluation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/mul-one-add-asset-return.md"}], "id": "af_03cd626792bf8c44ad4a9e42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PercentAndLogChange.mul_one_add_assetReturn"}}]}

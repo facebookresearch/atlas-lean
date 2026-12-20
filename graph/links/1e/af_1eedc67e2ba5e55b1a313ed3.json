@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cartesian-monoidal/cartesian-monoidal-tensor-hom.md"}], "id": "af_1eedc67e2ba5e55b1a313ed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.cartesianMonoidal_tensorHom"}}]}

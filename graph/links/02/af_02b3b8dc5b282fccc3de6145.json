@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/accuracy-sq-of-ldscore.md"}], "id": "af_02b3b8dc5b282fccc3de6145", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GenomicPrediction.PRSModel.accuracySq_ofLDScore"}}]}

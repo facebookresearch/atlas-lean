@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/two-period-consumption-and-the-euler-equation/second-period-consumption.md"}], "id": "af_cd5d1a791bb34fde885db479", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.secondPeriodConsumption"}}]}

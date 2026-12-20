@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/euler-identities-for-finite-exact-module-chains/exact-pair-length-to-nat.md"}], "id": "af_533a7d6bb1f8ec129970c488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.exactPair_length_toNat"}}]}

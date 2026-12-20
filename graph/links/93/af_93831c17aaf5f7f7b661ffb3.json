@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/subtraction-game/periodic-is-p.md"}], "id": "af_93831c17aaf5f7f7b661ffb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.SubtractionGame.IsMaxSymmetric.periodic_isP"}}]}

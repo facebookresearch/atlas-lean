@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/adaptive-walk-invasion/invasion-step-nonneg.md"}], "id": "af_141b5d4dfe0566d007c23529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.AdaptiveWalkInvasion.invasionStep_nonneg"}}]}

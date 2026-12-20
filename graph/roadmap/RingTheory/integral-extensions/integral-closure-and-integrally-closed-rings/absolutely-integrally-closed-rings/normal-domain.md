@@ -7,7 +7,7 @@ Let $A$ be a normal integral domain, meaning a commutative integral domain integ
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
 - [Absolutely integrally closed ring](definition.md)
 
@@ -15,7 +15,7 @@ Let $A$ be a normal integral domain, meaning a commutative integral domain integ
 
 - [Localizations of absolutely integrally closed rings](localizations.md)
 - [Recovering absolute integral closedness from a localization](descent.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Expansion
 

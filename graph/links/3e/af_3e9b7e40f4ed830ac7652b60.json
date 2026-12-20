@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/inf-payoff-le-best-response-value.md"}], "id": "af_3e9b7e40f4ed830ac7652b60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.inf'_payoff_le_bestResponseValue"}}]}

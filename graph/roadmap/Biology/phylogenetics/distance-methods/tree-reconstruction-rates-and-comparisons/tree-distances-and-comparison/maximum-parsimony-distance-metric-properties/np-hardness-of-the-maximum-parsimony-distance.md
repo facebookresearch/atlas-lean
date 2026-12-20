@@ -16,6 +16,10 @@ So although $d_{MP}$ is a natural lower bound for the SPR distance, which is its
 
 Hardness for two-state characters is shown by a reduction from Cubic Max Cut: the trees are built from the graph so that the parsimony difference of a binary character measures the number of edges cut by the corresponding vertex bipartition, and the monochromatic-sibling lemma lets one restrict to characters that respect the gadgets. Hardness for unrestricted characters is shown separately, by a reduction from Cubic Maximum Independent Set, in which an optimal character colours the vertices of a maximum independent set with the root state; neither hardness result implies the other. When one tree is a star, its parsimony score is $n$ minus the size of the largest state class, which makes the maximization tractable.
 
+## Depends on
+
+- [The maximum parsimony distance is a metric bounded by the SPR distance](maximum-parsimony-distance-is-a-metric-bounded-by-spr.md), for the maximum parsimony distance $d_{MP}$, characters and the parsimony score $l_f$
+
 ## Sources
 
 - Mareike Fischer, Steven Kelk, "On the Maximum Parsimony distance between phylogenetic trees", arXiv (2014); Annals of Combinatorics (2016). Section 4 (Theorem 4.6, Corollary 4.7 and the supporting lemmas), Appendix. <https://doi.org/10.48550/arXiv.1402.1553>. Published version: Annals of Combinatorics 20(1) (2016), 87–113, <https://doi.org/10.1007/s00026-015-0298-1>; locators above refer to the arXiv version.

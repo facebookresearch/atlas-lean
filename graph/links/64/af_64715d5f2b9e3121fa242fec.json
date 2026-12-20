@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/to-sequential-accept.md"}], "id": "af_64715d5f2b9e3121fa242fec", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.toSequential_accept"}}]}

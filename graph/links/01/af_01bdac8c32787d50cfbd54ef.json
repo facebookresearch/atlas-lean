@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/kernel-principal-component-analysis/norm-sq-expansion.md"}], "id": "af_01bdac8c32787d50cfbd54ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KernelPCA.norm_sq_expansion"}}]}
