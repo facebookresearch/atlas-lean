@@ -11,7 +11,6 @@ The pages here define $H^s(\mathbb R^n)$ through the Fourier transform and the s
 - [L¹ ∩ L² agreement for the Fourier transform in arbitrary dimension](l1-cap-l2-agreement-in-arbitrary-dimension.md)
 - [Almost-everywhere inversion when a function and its transform are integrable](almost-everywhere-inversion-for-integrable-pairs.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
-- [Integrability of $(1+\|x\|^2)^{-r/2}$ for $r$ above the dimension](integrability-of-negative-bracket-powers.md)
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$](embedding-into-classical-functions-vanishing-at-infinity.md)
 - [Hölder estimate at Sobolev order $n/2+\gamma$](critical-holder-estimate.md)
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^{k,\gamma}(\mathbb R^n)$](holder-regularity-of-highest-derivatives.md)
