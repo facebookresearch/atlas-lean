@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/average-regret-le-of-urm.md"}], "id": "af_d7ee99416dda0c929dd8c19b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnconditionalRegretMatching.average_regret_le_of_urm"}}]}

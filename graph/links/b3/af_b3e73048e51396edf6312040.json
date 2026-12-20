@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/simultaneous-alignment-and-folding-of-rnas/inner-prob-nonneg.md"}], "id": "af_b3e73048e51396edf6312040", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseSankoff.Ensemble.innerProb_nonneg"}}]}

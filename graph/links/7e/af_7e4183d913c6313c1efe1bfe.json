@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/saturated-models/exists-forall-param-sentence-mem.md"}], "id": "af_7e4183d913c6313c1efe1bfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.CompleteType.exists_forall_paramSentence_mem"}}]}

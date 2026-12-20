@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/radiator-rate-nonpos-at-max.md"}], "id": "af_37ab90997e9759ea97dfb440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.radiatorRate_nonpos_at_max"}}]}

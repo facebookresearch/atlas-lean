@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate-eq-zero-iff.md"}], "id": "af_d89e4cb211427f053679dc71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BenArousGuionnetWanted.benArousGuionnetRate_eq_zero_iff"}}]}

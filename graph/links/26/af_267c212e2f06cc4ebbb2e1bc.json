@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/dense-span-completed-tmul.md"}], "id": "af_267c212e2f06cc4ebbb2e1bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.dense_span_completed_tmul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/payoff.md"}], "id": "af_ddeea859e6690fec1ae79f27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.HawkDoveHeterogeneity.payoff"}}]}

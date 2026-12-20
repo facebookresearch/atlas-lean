@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-approximation/edist-brownian-dyadic-limit-le.md"}], "id": "af_8e14a37c1f4fa3289a5269d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.edist_brownianDyadicLimit_le"}}]}

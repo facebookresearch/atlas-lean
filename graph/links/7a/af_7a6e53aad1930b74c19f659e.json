@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nested-nerode-orbit-bound.md"}], "id": "af_7a6e53aad1930b74c19f659e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.nestedNerodeOrbitBound"}}]}

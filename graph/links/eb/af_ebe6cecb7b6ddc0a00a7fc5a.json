@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-shifted-dgspectrum-models/dold-kan-tensor-source.md"}], "id": "af_ebe6cecb7b6ddc0a00a7fc5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeShiftedDGSpectrumModels.DoldKanTensorSource"}}]}

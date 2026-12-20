@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/swap-joint.md"}], "id": "af_f8bc131f4514b5cc26912705", "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.swapJoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/lift-monad-to-coalgebra-obj-a-2.md"}], "id": "af_60b7a36f0fea860814b186ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.liftMonadToCoalgebra_obj_a"}}]}

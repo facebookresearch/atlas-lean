@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/tail-family-linear-independent.md"}], "id": "af_c7698724158165d221562111", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.tailFamily_linearIndependent"}}]}

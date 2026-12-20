@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/card-is-matching-ncard-edge-set-zero.md"}], "id": "af_0782fb343aca0aff176dd9bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.card_isMatching_ncard_edgeSet_zero"}}]}

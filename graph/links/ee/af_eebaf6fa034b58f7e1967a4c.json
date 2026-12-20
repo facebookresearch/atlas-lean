@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/polynomial-graph-design/hits.md"}], "id": "af_eebaf6fa034b58f7e1967a4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.PolynomialGraphDesign.hits"}}]}

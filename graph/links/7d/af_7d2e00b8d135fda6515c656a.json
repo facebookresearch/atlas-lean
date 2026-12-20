@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/derandomization/is-design.md"}], "id": "af_7d2e00b8d135fda6515c656a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.NisanWigdersonDesign.IsDesign"}}]}

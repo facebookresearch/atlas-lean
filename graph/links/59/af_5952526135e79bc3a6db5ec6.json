@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/capacitated-arc-routing/endpoints.md"}], "id": "af_5952526135e79bc3a6db5ec6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CapacitatedArcRouting.endpoints"}}]}

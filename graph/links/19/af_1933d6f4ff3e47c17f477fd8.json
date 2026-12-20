@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/right/norm-right-inner-le-four-mul.md"}], "id": "af_1933d6f4ff3e47c17f477fd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.norm_rightInner_le_four_mul"}}]}

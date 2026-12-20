@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/to-list.md"}], "id": "af_1ca717d36c6fe20bc2aa2758", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.toList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/regularity-structures/regularity-structure.md"}], "id": "af_d4cb949aae126f3ef7af4b09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RegularityStructures.RegularityStructure"}}]}

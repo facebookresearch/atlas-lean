@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/lifting-kernels-from-the-essential-image-of-an-a/kernel-of-epi-mem-ess-image.md"}], "id": "af_278bcea6fc4979f19b463f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.kernelOfEpi_mem_essImage"}}]}

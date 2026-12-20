@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/constructible-universe/definable-power-set.md"}], "id": "af_2a00a1a35daf63a2e136da95", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Set.Definable", "relation": "variant"}]}}}

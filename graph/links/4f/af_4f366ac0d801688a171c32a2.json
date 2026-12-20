@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/is-theta-step-zero-iff.md"}], "id": "af_4f366ac0d801688a171c32a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ODE.isThetaStep_zero_iff"}}]}

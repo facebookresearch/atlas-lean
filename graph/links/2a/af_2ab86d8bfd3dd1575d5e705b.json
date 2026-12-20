@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/is-fredholm-prod-map-iff.md"}], "id": "af_2ab86d8bfd3dd1575d5e705b", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.DirectSumOperators.isFredholm_prodMap_iff"}}]}

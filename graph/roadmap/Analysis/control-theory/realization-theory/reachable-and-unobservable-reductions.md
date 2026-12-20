@@ -19,7 +19,7 @@ In coordinates adapted to these subspaces the reductions are Sontag's block deco
 
 ## Proof depends on
 
-- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): $A$-invariance of $\mathcal{R}$ and $\mathcal{N}$.
+- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): $A$-invariance of $\mathcal{R}$ and $\mathcal{N}$.
 
 ## Sources
 

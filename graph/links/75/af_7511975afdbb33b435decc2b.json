@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/protein-folding-energy-landscapes/energy-law.md"}], "id": "af_7511975afdbb33b435decc2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.RandomEnergyModel.energyLaw"}}]}

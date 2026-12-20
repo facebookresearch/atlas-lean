@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/off-walk-exterior-escape/oc-horiz-right-escape.md"}], "id": "af_7e9e4fc8f8c32cc6f66750cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.oc_horizRightEscape"}}]}

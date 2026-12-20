@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-degree-coherence/degree-decomposition-iso-homology-projec.md"}], "id": "af_4e5f8a08426a8d194e2f7246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.degreeDecompositionIso_homology_projector"}}]}
