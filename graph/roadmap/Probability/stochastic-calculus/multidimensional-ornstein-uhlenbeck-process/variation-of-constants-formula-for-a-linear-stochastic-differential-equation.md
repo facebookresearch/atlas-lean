@@ -25,7 +25,7 @@ a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic int
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
 - [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
 - [The flow of a bounded linear operator solves the linear equation](../../../Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/has-deriv-at-linear-flow.md)
-- [Derivative of a function into a product of normed spaces](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-function-into-a-product.md)
+- [Derivative of a function into a product of normed spaces](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/product-valued-derivatives/derivative-of-a-function-into-a-product.md)
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Wiener's integration by parts](../it-integral/ito-integral-deterministic-eq.md)
 - [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
