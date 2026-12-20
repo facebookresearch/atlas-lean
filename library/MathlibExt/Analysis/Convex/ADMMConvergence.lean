@@ -109,9 +109,11 @@ Statistical Learning via the Alternating Direction Method of Multipliers", *Foun
 Trends in Machine Learning* 3(1), 2011, §3.1 (eqs. (3.1)–(3.4)), §3.2 (Assumptions 1 and 2,
 residual and objective convergence) and Appendix A (proof);
 https://stanford.edu/~boyd/papers/pdf/admm_distr_stats.pdf.
-The proof assumes the saddle point and minimizing iterates directly without closedness or finite
-dimension; in finite dimension, real-valued convex `f`, `g` are automatically closed and proper
-(a special case of Assumption 1). -/
+Boyd et al. (2011, §3.1–3.2, Assumption 1) state the result for closed proper convex
+extended-real-valued functions on finite-dimensional Euclidean spaces `ℝⁿ` and `ℝᵐ`; the general
+case for real-valued convex functions on arbitrary real inner product spaces (without assuming
+finite dimension or closedness, taking the saddle point and minimizing iterates as hypotheses) is
+proved here. -/
 public theorem admm_residual_and_objective_convergence
     {E F P : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F]

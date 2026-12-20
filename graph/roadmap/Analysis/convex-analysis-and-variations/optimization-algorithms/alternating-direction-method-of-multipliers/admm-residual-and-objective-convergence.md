@@ -10,7 +10,7 @@ $$x^{k+1} \in \operatorname*{argmin}_x L_\rho(x, z^k, y^k), \quad z^{k+1} \in \o
 
 then the residual $Ax^k + Bz^k - c$ tends to $0$ and the objective $f(x^k) + g(z^k)$ tends to the optimal value $p^\star = f(x^\star) + g(z^\star)$.
 
-The source treats closed proper convex extended-real-valued $f$ and $g$ (Assumption 1); real-valued convex functions on finite-dimensional spaces are a special case. The iterates are taken as given minimizers, so nothing is claimed about the solvability of the subproblems. The proof in the source is the Lyapunov argument of Appendix A.
+Boyd et al. (2011, §3.1–3.2, Assumption 1) state the result for closed proper convex extended-real-valued $f$ and $g$ on finite-dimensional Euclidean spaces $\mathbb{R}^n$ and $\mathbb{R}^m$; the general case for real-valued convex functions on arbitrary real inner product spaces (without assuming finite dimension or closedness, taking the saddle point and minimizing iterates as hypotheses) is proved here. Nothing is claimed about the solvability of the subproblems. The proof follows the Lyapunov argument of Appendix A.
 
 ## Sources
 
