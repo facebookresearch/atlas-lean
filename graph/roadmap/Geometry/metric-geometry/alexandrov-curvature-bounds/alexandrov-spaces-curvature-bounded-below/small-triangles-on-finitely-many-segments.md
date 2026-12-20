@@ -7,14 +7,14 @@ Use the chosen subsegments from $p$ and any minimizing segment from $q$ to $r$. 
 ## Depends on
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
-- [Unit-speed geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
 - [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
-- [Comparison angle](../four-point-comparison/comparison-angle.md)
+- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 
 ## Proof depends on
 
-- [Globalization for Alexandrov spaces](toponogov-globalization-for-alexandrov-spaces.md)
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
 - [Existence of angles under a lower curvature bound](angles-in-curvature-bounded-below.md)
 
 ## Sources

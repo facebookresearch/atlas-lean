@@ -15,7 +15,7 @@ for every choice $x_i\in\{a_i,b_i\}$ and $x_j\in\{a_j,b_j\}$. For $m=0$ the fami
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
-- [Comparison angle](../four-point-comparison/comparison-angle.md)
+- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 
 ## Sources
 

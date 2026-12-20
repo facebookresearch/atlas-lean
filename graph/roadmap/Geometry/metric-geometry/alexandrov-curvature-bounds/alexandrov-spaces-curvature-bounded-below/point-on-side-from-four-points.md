@@ -8,11 +8,11 @@ $$
 
 ## Depends on
 
-- [Global four-point condition](../four-point-comparison/is-alex.md)
-- [Four-point comparison](../four-point-comparison/four-point-comparison.md)
-- [Unit-speed geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
+- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
-- [Comparison angle](../four-point-comparison/comparison-angle.md)
+- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 
 ## Sources
 

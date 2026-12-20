@@ -14,7 +14,7 @@ for all applicable indices satisfies $k<N$. When $m=0$ only the separation condi
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Comparison strainers at a point](comparison-strainers.md)
-- [Comparison angle](../four-point-comparison/comparison-angle.md)
+- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 - [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
 
 ## Proof depends on

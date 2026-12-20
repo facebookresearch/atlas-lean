@@ -11,12 +11,12 @@ where $A_\kappa$ is the comparison angle at $p$. It is nonincreasing in each par
 ## Depends on
 
 - [Length space](../../geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/is-length-space.md)
-- [Four-point comparison](../four-point-comparison/four-point-comparison.md)
-- [Global four-point condition](../four-point-comparison/is-alex.md)
-- [Unit-speed geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
+- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
 - [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
-- [Comparison angle](../four-point-comparison/comparison-angle.md)
+- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 
 ## Proof depends on
 

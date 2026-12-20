@@ -13,8 +13,8 @@ $$
 
 ## Proof depends on
 
-- [Metric Hopf–Rinow theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
-- [Globalization for Alexandrov spaces](toponogov-globalization-for-alexandrov-spaces.md)
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
 - [Existence of angles under a lower curvature bound](angles-in-curvature-bounded-below.md)
 - [Space of directions as a metric completion](completed-space-of-directions.md)
 - [Euclidean metric cone](euclidean-metric-cone.md)

@@ -19,11 +19,11 @@ in the pointed Gromov–Hausdorff sense, where $o$ is the vertex of the Euclidea
 ## Proof depends on
 
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
-- [Global comparison and monotonicity along a hinge](toponogov-globalization-for-alexandrov-spaces.md)
-- [Unit-speed geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
+- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
-- [Metric Hopf–Rinow theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
-- [Length stability for pointed limits](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
+- [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 - [Uniqueness of proper pointed length space limits](uniqueness-of-proper-pointed-limits.md)
 
 ## Expansion
@@ -31,6 +31,8 @@ in the pointed Gromov–Hausdorff sense, where $o$ is the vertex of the Euclidea
 Choose finite nets on bounded cone balls using geodesic directions. Control the rescaled distances on each net, the coverage of the rescaled balls and the base point. No common positive extension radius for all directions is assumed. For uniqueness, convert the open-ball approximations to pointed approximations on closed balls, including coverage of the boundary.
 
 ## Sources
+
+The uniqueness result for one-sided maps on open balls is derived here. Jansen proves uniqueness for closed balls, not the conversion from open balls.
 
 - Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §§7.7–7.8, especially Theorem 7.8.1 and its proof, pp. 25–26.
 - S. Alexander, V. Kapovitch and A. Petrunin, [*Alexandrov geometry: foundations*](https://arxiv.org/pdf/1903.08539v6), author version of 9 June 2023, §6E, pp. 67–68 (rescaled distances along geodesics).

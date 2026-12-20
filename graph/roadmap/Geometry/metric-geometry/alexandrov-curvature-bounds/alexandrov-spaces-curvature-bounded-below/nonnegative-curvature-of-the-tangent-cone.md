@@ -8,14 +8,14 @@ For an Alexandrov space $X$ of curvature at least $\kappa\in\mathbb R$ with fini
 - [Existence of angles under a lower curvature bound](angles-in-curvature-bounded-below.md)
 - [Metric tangent cone at a point](metric-tangent-cone.md)
 - [Length space](../../geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/is-length-space.md)
-- [Four-point comparison](../four-point-comparison/four-point-comparison.md)
-- [Global four-point condition](../four-point-comparison/is-alex.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
 
 ## Proof depends on
 
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Pointed blow-up to the metric tangent cone](tangent-cone-as-pointed-limit.md)
-- [Gromov’s pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
+- [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 
 ## Expansion
 

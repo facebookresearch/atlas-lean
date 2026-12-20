@@ -10,7 +10,7 @@ is the space $\Sigma'_pX$ of geodesic directions. Its metric completion $\Sigma_
 
 ## Depends on
 
-- [Unit-speed geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
 - [Triangle inequality for angles of geodesic hinges](angle-triangle-inequality.md)
 

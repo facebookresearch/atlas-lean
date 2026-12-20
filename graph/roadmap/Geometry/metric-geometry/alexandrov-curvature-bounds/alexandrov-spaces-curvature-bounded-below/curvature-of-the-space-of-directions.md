@@ -8,8 +8,8 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$ and fi
 - [Existence of angles under a lower curvature bound](angles-in-curvature-bounded-below.md)
 - [Space of directions as a metric completion](completed-space-of-directions.md)
 - [Length space](../../geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/is-length-space.md)
-- [Four-point comparison](../four-point-comparison/four-point-comparison.md)
-- [Global four-point condition](../four-point-comparison/is-alex.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
 
 ## Proof depends on
 
