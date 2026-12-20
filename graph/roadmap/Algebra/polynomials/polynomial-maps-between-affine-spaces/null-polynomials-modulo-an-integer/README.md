@@ -40,6 +40,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Factorial valuation deficits sum to the prime-power thresholds](prime-power-threshold-sum.md) — convert the exponent obtained from the bounded-degree count into a sum over all levels.
 - [Factorial degrees and multipliers modulo ninety](modulus-ninety-factorial-data.md) — Computes the four degree–multiplier pairs from the factorial gcds.
 - [Counting null polynomials of degree less than six modulo ninety](modulus-ninety-bounded-null-count.md) — Counts the remainders that induce the zero function.
+- [Every polynomial function has a representative below the factorial threshold](bounded-polynomial-representatives.md) — Division by a monic null polynomial gives a bounded representative without changing the induced function.
+- [Counting null polynomials below the factorial threshold](bounded-null-polynomial-count.md) — The bounded multipliers in the unique expansion give the size of the evaluation kernel.
 
 ## Related results
 
