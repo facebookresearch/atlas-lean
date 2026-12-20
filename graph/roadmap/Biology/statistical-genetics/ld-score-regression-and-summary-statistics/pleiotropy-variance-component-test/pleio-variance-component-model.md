@@ -10,7 +10,7 @@ Taking $\tau_i^2 = 1/K$ for each of $K$ equally contributing causal SNPs and $\t
 
 ## Depends on
 
-- [Bivariate LD-score model](../../genomic-prediction-from-summary-statistics/cross-trait-model.md)
+- [Bivariate LD-score model](../../polygenic-scores/genomic-prediction-from-summary-statistics/cross-trait-model.md)
 
 ## Expansion
 

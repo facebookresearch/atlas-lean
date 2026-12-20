@@ -23,3 +23,4 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md)
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md)
 - [Lie's theorem: a common eigenvector for a solvable Lie algebra](lie-theorem.md)
+- [Discrete modules over topological groups and their invariants functor](discrete-gmodules/README.md)

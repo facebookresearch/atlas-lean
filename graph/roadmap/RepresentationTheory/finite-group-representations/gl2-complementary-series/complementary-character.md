@@ -15,7 +15,7 @@ Let $G=\mathrm{GL}_2(F)$ for $F=\mathbb F_q$ of odd order. Take a complex multip
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
 - [Character of a representation](../characters-of-representations/representation-character.md)
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Proof depends on
