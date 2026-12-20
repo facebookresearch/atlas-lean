@@ -31,6 +31,7 @@ work over an algebraically closed field.
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
 - [Semiprimary rings and Jacobson radicals](semiprimary-rings-and-jacobson-radicals/README.md)
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
+- [Commutators from a matrix hyperplane](commutators-from-a-matrix-hyperplane/README.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 - [Square-zero rings from minimal subring covers](square-zero-rings-from-minimal-subring-covers/README.md)
