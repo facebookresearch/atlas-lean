@@ -7,14 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.Distributions.GaussianDensity
-public import Mathlib.Probability.HasLaw
-public import Mathlib.Probability.Independence.Basic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Order.Filter.Extr
+public import Domains.Biology.StatisticalGenetics.MultivariateMixedModelAssociation.Derivatives
+public import Domains.Biology.StatisticalGenetics.MultivariateMixedModelAssociation.Evaluation
+public import Domains.Biology.StatisticalGenetics.MultivariateMixedModelAssociation.Gaussian
+
+/-!
+# Double diagonalization of the multivariate linear mixed model
+
+The first part of `eigen_rotation_association` treats arbitrary orthogonal decompositions.
+The second applies it to the counted spectrum and relates the two fits to profile likelihoods.
+-/
 
 @[expose] public section
 
@@ -22,193 +24,6 @@ namespace WantedExt.Biology.MultivariateMixedModelAssociationWanted
 
 open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped MatrixOrder
-
-/-- Column-major vectorization: the trait coordinate precedes the individual coordinate. -/
-def vec {n d : ℕ} (Y : Matrix (Fin n) (Fin d) ℝ) : EuclideanSpace ℝ (Fin d × Fin n) :=
-  toLp 2 (fun p => Y p.2 p.1)
-
-def modelMean {n d c : ℕ} (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (A : Matrix (Fin c) (Fin d) ℝ) (β : Fin d → ℝ) : Matrix (Fin n) (Fin d) ℝ :=
-  W * A + Matrix.of (fun i k => x i * β k)
-
-def rowCov {d : ℕ} (lam : ℝ) (Vg Ve : Matrix (Fin d) (Fin d) ℝ) :
-    Matrix (Fin d) (Fin d) ℝ := lam • Vg + Ve
-
-noncomputable def logLikelihood {n d c : ℕ} (Y : Matrix (Fin n) (Fin d) ℝ)
-    (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ) (K : Matrix (Fin n) (Fin n) ℝ)
-    (A : Matrix (Fin c) (Fin d) ℝ) (β : Fin d → ℝ)
-    (Vg Ve : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  Real.log (MetaMathlibExt.multivariateGaussianPDFReal (vec (modelMean W x A β))
-    (Matrix.kronecker Vg K + Matrix.kronecker Ve (1 : Matrix (Fin n) (Fin n) ℝ)) (vec Y))
-
-noncomputable def blockLogLikelihood {n d : ℕ} (lam : Fin n → ℝ)
-    (r : Matrix (Fin n) (Fin d) ℝ) (Vg Ve : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  -(1 / 2 : ℝ) * ∑ i, ((d : ℝ) * Real.log (2 * Real.pi) +
-    Real.log (rowCov (lam i) Vg Ve).det + r i ⬝ᵥ (rowCov (lam i) Vg Ve)⁻¹ *ᵥ r i)
-
-noncomputable def covarianceScore {n d : ℕ} (lam : Fin n → ℝ)
-    (r : Matrix (Fin n) (Fin d) ℝ) (Vg Ve Hg He : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  (1 / 2 : ℝ) * ∑ i,
-    let B := (rowCov (lam i) Vg Ve)⁻¹
-    let H := rowCov (lam i) Hg He
-    let z := B *ᵥ r i
-    z ⬝ᵥ H *ᵥ z - (B * H).trace
-
-noncomputable def covarianceCurvature {n d : ℕ} (lam : Fin n → ℝ)
-    (r : Matrix (Fin n) (Fin d) ℝ)
-    (Vg Ve Hg He Jg Je : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  ∑ i,
-    let B := (rowCov (lam i) Vg Ve)⁻¹
-    let H := rowCov (lam i) Hg He
-    let J := rowCov (lam i) Jg Je
-    let z := B *ᵥ r i
-    (- (z ⬝ᵥ J *ᵥ (B *ᵥ (H *ᵥ z)))) + (1 / 2 : ℝ) * (B * J * (B * H)).trace
-
-/-- An exact arithmetic computation with its operation count. Scalar arithmetic, comparisons
-and logarithms cost one; dense matrix products use the classical count. Determinant, inverse
-and spectral primitives have cubic charge. This idealized real-arithmetic model does not count
-bit precision, and its spectral primitive does not assert a finite algebraic algorithm for
-exact eigenvalues. -/
-structure Counted (α : Type) where
-  value : α
-  operations : ℕ
-
-instance : Monad Counted where
-  pure a := ⟨a, 0⟩
-  bind a f := let b := f a.value; ⟨b.value, a.operations + b.operations⟩
-
-def charge {α : Type} (operations : ℕ) (value : α) : Counted α := ⟨value, operations⟩
-
-noncomputable def denseSpectrum {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) :
-    Counted (Matrix (Fin n) (Fin n) ℝ × (Fin n → ℝ)) := by
-  classical
-  exact charge (n ^ 3) (if h : K.IsHermitian then
-    ((h.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ), h.eigenvalues) else (0, 0))
-
-noncomputable def rotateSNP {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
-    Counted (Fin n → ℝ) := charge (2 * n ^ 2) (Uᵀ *ᵥ x)
-
-/-- A block evaluation uses only trait-sized inverses and shares its inverse between the
-likelihood, directional score and mixed second derivative. -/
-noncomputable def evaluateBlock {d : ℕ} (lam : ℝ) (r : Fin d → ℝ)
-    (Vg Ve Hg He Jg Je : Matrix (Fin d) (Fin d) ℝ) : Counted (ℝ × ℝ × ℝ) := do
-  let D ← charge (2 * d ^ 2) (rowCov lam Vg Ve)
-  let H ← charge (2 * d ^ 2) (rowCov lam Hg He)
-  let J ← charge (2 * d ^ 2) (rowCov lam Jg Je)
-  let B ← charge (d ^ 3) D⁻¹
-  let z ← charge (2 * d ^ 2) (B *ᵥ r)
-  let determinant ← charge (d ^ 3) D.det
-  let logDet ← charge 1 (Real.log determinant)
-  let normalization ← charge 3 ((d : ℝ) * Real.log (2 * Real.pi))
-  let quadratic ← charge (2 * d) (r ⬝ᵥ z)
-  let likelihood ← charge 3 (-(1 / 2 : ℝ) * (normalization + logDet + quadratic))
-  let BH ← charge (2 * d ^ 3) (B * H)
-  let traceBH ← charge d BH.trace
-  let Hz ← charge (2 * d ^ 2) (H *ᵥ z)
-  let scoreQuadratic ← charge (2 * d) (z ⬝ᵥ Hz)
-  let score ← charge 2 ((1 / 2 : ℝ) * (scoreQuadratic - traceBH))
-  let BHz ← charge (2 * d ^ 2) (B *ᵥ Hz)
-  let JBHz ← charge (2 * d ^ 2) (J *ᵥ BHz)
-  let secondQuadratic ← charge (2 * d) (z ⬝ᵥ JBHz)
-  let BJ ← charge (2 * d ^ 3) (B * J)
-  let BJBH ← charge (2 * d ^ 3) (BJ * BH)
-  let secondTrace ← charge d BJBH.trace
-  let curvature ← charge 3 (-secondQuadratic + (1 / 2 : ℝ) * secondTrace)
-  pure (likelihood, score, curvature)
-
-noncomputable def evaluateRows {n d : ℕ} (lam : Fin n → ℝ)
-    (r : Matrix (Fin n) (Fin d) ℝ)
-    (Vg Ve Hg He Jg Je : Matrix (Fin d) (Fin d) ℝ) : Counted (ℝ × ℝ × ℝ) :=
-  (List.finRange n).foldl (fun acc i => do
-    let a ← acc
-    let b ← evaluateBlock (lam i) (r i) Vg Ve Hg He Jg Je
-    charge 3 (a.1 + b.1, a.2.1 + b.2.1, a.2.2 + b.2.2)) (pure (0, 0, 0))
-
-noncomputable def prepareRows {n d c : ℕ} (y : Matrix (Fin n) (Fin d) ℝ)
-    (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (A : Matrix (Fin c) (Fin d) ℝ) (β : Fin d → ℝ) :
-    Counted (Matrix (Fin n) (Fin d) ℝ) := do
-  let fit ← charge (2 * n * c * d) (W * A)
-  let effect ← charge (n * d) (Matrix.of (fun i k => x i * β k))
-  let mean ← charge (n * d) (fit + effect)
-  charge (n * d) (y - mean)
-
-noncomputable def evaluateSNP {n d c : ℕ} (lam : Fin n → ℝ)
-    (y : Matrix (Fin n) (Fin d) ℝ) (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (A : Matrix (Fin c) (Fin d) ℝ) (β : Fin d → ℝ)
-    (Vg Ve Hg He Jg Je : Matrix (Fin d) (Fin d) ℝ) : Counted (ℝ × ℝ × ℝ) := do
-  let r ← prepareRows y W x A β
-  evaluateRows lam r Vg Ve Hg He Jg Je
-
-structure Parameters (c d : ℕ) where
-  fixed : Matrix (Fin c) (Fin d) ℝ
-  snp : Fin d → ℝ
-  genetic : Matrix (Fin d) (Fin d) ℝ
-  residual : Matrix (Fin d) (Fin d) ℝ
-
-def Parameters.Valid {c d : ℕ} (p : Parameters c d) (null : Bool) : Prop :=
-  p.genetic.PosSemidef ∧ p.residual.PosDef ∧ (null = true → p.snp = 0)
-
-noncomputable def evaluateParameters {n d c : ℕ} (lam : Fin n → ℝ)
-    (y : Matrix (Fin n) (Fin d) ℝ) (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (p : Parameters c d) : Counted ℝ := do
-  let result ← evaluateSNP lam y W x p.fixed p.snp p.genetic p.residual 0 0 0 0
-  pure result.1
-
-/-- Evaluate valid candidates and keep the best full parameter tuple and its likelihood.
-Candidate generation is a separately counted computation, including its parameter updates. -/
-noncomputable def fitStep {n d c : ℕ} (null : Bool) (lam : Fin n → ℝ)
-    (y : Matrix (Fin n) (Fin d) ℝ) (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (best : {p : Parameters c d // p.Valid null} × ℝ)
-    (candidates : List {p : Parameters c d // p.Valid null}) :
-    Counted ({p : Parameters c d // p.Valid null} × ℝ) := by
-  classical
-  exact candidates.foldl (fun acc p => do
-    let previous ← acc
-    let likelihood ← evaluateParameters lam y W x p.val
-    charge 1 (if previous.2 ≤ likelihood then (p, likelihood) else previous)) (pure best)
-
-noncomputable def fit {n d c : ℕ} (null : Bool) (lam : Fin n → ℝ)
-    (y : Matrix (Fin n) (Fin d) ℝ) (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (initial : {p : Parameters c d // p.Valid null})
-    (proposals : ℕ → {p : Parameters c d // p.Valid null} →
-      Counted (List {p : Parameters c d // p.Valid null})) :
-    ℕ → Counted ({p : Parameters c d // p.Valid null} × ℝ)
-  | 0 => do
-      let likelihood ← evaluateParameters lam y W x initial.val
-      pure (initial, likelihood)
-  | t + 1 => do
-      let previous ← fit null lam y W x initial proposals t
-      let candidates ← proposals t previous.1
-      fitStep null lam y W x previous candidates
-
-/-- Fit each hypothesis separately at this SNP and return both estimates and their likelihood
-ratio. The null fixes the SNP effect; both fits update fixed effects and both covariances. -/
-noncomputable def fitBoth {n d c : ℕ} (lam : Fin n → ℝ)
-    (y : Matrix (Fin n) (Fin d) ℝ) (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
-    (initial₀ : {p : Parameters c d // p.Valid true})
-    (initial₁ : {p : Parameters c d // p.Valid false})
-    (proposals₀ : ℕ → {p : Parameters c d // p.Valid true} →
-      Counted (List {p : Parameters c d // p.Valid true}))
-    (proposals₁ : ℕ → {p : Parameters c d // p.Valid false} →
-      Counted (List {p : Parameters c d // p.Valid false})) (t₀ t₁ : ℕ) :
-    Counted ({p : Parameters c d // p.Valid true} ×
-      {p : Parameters c d // p.Valid false} × ℝ) := do
-  let nullFit ← fit true lam y W x initial₀ proposals₀ t₀
-  let alternativeFit ← fit false lam y W x initial₁ proposals₁ t₁
-  let statistic ← charge 3 (2 * (alternativeFit.2 - nullFit.2))
-  pure (nullFit.1, alternativeFit.1, statistic)
-
-/-- The profile log-likelihood of a hypothesis: the supremum of `ℓ A β Vg Ve` over all
-fixed-effect matrices `A`, SNP effects `β`, positive semidefinite genetic covariances `Vg` and
-positive definite residual covariances `Ve`; the null (`null = true`) additionally fixes `β = 0`.
-When these values are bounded above this is a finite maximized log-likelihood (otherwise Lean's
-`sSup` gives `0`); no existence or convergence of an optimizer is asserted. -/
-noncomputable def profileLogLikelihood {c d : ℕ} (null : Bool)
-    (ℓ : Matrix (Fin c) (Fin d) ℝ → (Fin d → ℝ) →
-      Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ → ℝ) : ℝ :=
-  sSup {v | ∃ A β Vg Ve, Vg.PosSemidef ∧ Ve.PosDef ∧ (null = true → β = 0) ∧
-    v = ℓ A β Vg Ve}
 
 /-- Exact multivariate mixed-model association by individual eigen-rotation and simultaneous
 trait diagonalization. Row decoupling holds for every orthogonal decomposition of relatedness,
@@ -238,7 +53,7 @@ the returned statistic is the exact likelihood ratio, twice the difference of pr
 Source: X. Zhou and M. Stephens, "Efficient multivariate linear mixed model algorithms for
 genome-wide association studies", Nature Methods 11 (2014), 407–409, Table 1 and Supplementary
 Note, https://doi.org/10.1038/nmeth.2848. -/
-public theorem_wanted eigen_rotation_association
+public theorem eigen_rotation_association
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (n d c : ℕ) (hn : 0 < n) (hd : 0 < d)
     (W : Matrix (Fin n) (Fin c) ℝ) (x : Fin n → ℝ)
@@ -363,6 +178,77 @@ public theorem_wanted eigen_rotation_association
           (IsMaxOn ℓ {p | p.Valid true} result.value.1.val →
             IsMaxOn ℓ {p | p.Valid false} result.value.2.1.val →
             result.value.2.2 =
-              2 * (profileLogLikelihood false full - profileLogLikelihood true full)))))
+              2 * (profileLogLikelihood false full - profileLogLikelihood true full))))) := by
+  intro Y R
+  have hR : (R * Vg * Rᵀ).PosSemidef := by
+    rw [← conjTranspose_eq_transpose_of_trivial]
+    exact hVg.mul_mul_conjTranspose_same R
+  -- Use the universal rotation result a second time at the computed eigenbases.
+  refine (and_iff_left_of_imp ?_).mpr ?_
+  · intro hall decomposition U lam μ
+    obtain ⟨hU, hU', hdec⟩ := denseSpectrum_spec hK
+    obtain ⟨hl, hind, hrows, htraits⟩ := hall U lam hU hU' hdec
+    have hp := rowCov_pos hl hVg hVe
+    refine ⟨hU, hU', hdec, hl, hind, hrows, ?_, ?_, ?_, rfl, fun _ => ⟨rfl, rfl⟩, ?_⟩
+    · obtain ⟨hQ, hQ', hdiag⟩ := denseSpectrum_spec hR
+      obtain ⟨hδ, hw, hs⟩ := htraits _ _ hQ hQ' hdiag
+      exact ⟨_, _, hQ, hQ', hδ, hw, hdiag, hs⟩
+    · change Real.log (Matrix.kroneckerMap (· * ·) Vg K +
+        Matrix.kroneckerMap (· * ·) Ve (1 : Matrix (Fin n) (Fin n) ℝ)).det = _
+      rw [covariance_det hU hdec, Real.log_prod (fun i _ => (hp i).det_pos.ne')]
+    · intro y r
+      have heq := likelihood_blocks hU hdec y W x A β (fun i => (hp i).det_pos)
+      refine ⟨heq, ?_⟩
+      intro Hg He Jg Je hhg hhe hjg hje
+      have hdiff := likelihood_derivatives hU hdec y W x A β hp hhg hhe hjg hje
+      have hr := evaluateRows_spec hd lam r Vg Ve Hg He Jg Je
+      have hs := evaluateSNP_spec hd lam (Uᵀ * y) (Uᵀ * W) (Uᵀ *ᵥ x) A β Vg Ve Hg He Jg Je
+      refine ⟨hdiff.1, hdiff.2, ?_, hr.2, ?_, ?_⟩
+      · rw [heq]; exact hr.1
+      · unfold r
+        rw [Matrix.mul_sub, rotate_mean]
+        exact hs.1
+      · intro t
+        rw [Nat.mul_assoc]
+        exact Nat.mul_le_mul_left _ hs.2
+    · intro y x' full blocks ℓ
+      have hprof : ∀ null, profileLogLikelihood null full = profileLogLikelihood null blocks :=
+        profile_congr fun A' β' _ _ hg he => likelihood_blocks hU hdec y W x' A' β'
+          (fun i => (rowCov_pos hl hg he i).det_pos)
+      refine ⟨hprof, by rw [hprof, hprof], ?_⟩
+      intro p₀ p₁ f₀ f₁ q b hf₀ hf₁
+      have h₀ := fit_spec (ℓ := ℓ) p₀ f₀ hf₀ (evaluateParameters_spec hn hd hU hdec hl y W x')
+      have h₁ := fit_spec (ℓ := ℓ) p₁ f₁ hf₁ (evaluateParameters_spec hn hd hU hdec hl y W x')
+      refine ⟨fun t => ⟨(h₀ t).1, (h₁ t).1⟩, fun t => (h₀ t).2.2, fun t => (h₁ t).2.2, ?_⟩
+      intro t₀ t₁ result
+      have heq : result.value.2.2 = 2 * (ℓ result.value.2.1.val - ℓ result.value.1.val) :=
+        congrArg (fun v => 2 * v) (congrArg₂ (· - ·) (h₁ t₁).1 (h₀ t₀).1)
+      refine ⟨?_, heq, ?_⟩
+      · apply le_trans (Nat.add_le_add (h₀ t₀).2.1
+          (Nat.add_le_add_right (h₁ t₁).2.1 (3 + 0)))
+        exact le_of_eq (by ring)
+      · intro hm₀ hm₁
+        rw [heq, profile_max (full := full) result.value.2.1.property hm₁,
+          profile_max (full := full) result.value.1.property hm₀]
+  · -- Each square orthogonal matrix needs only its left inverse for the rotation.
+    intro U lam hU _ hdec μ
+    have hl := spectrum_nonneg hK hU hdec
+    have hp := rowCov_pos hl hVg hVe
+    obtain ⟨hD, hlaw⟩ := rotated_law hK hVg hVe hG hE hGE hGlaw hElaw hU hdec (modelMean W x A β)
+    rw [rotate_mean] at hlaw
+    have hr := rows_independent hD hlaw
+    refine ⟨hl, hr.1, fun i => ⟨hp i, hr.2 i⟩, ?_⟩
+    intro Q δ hQ _ hdiag S
+    have hδ := spectrum_nonneg hR hQ hdiag
+    have hv (i : Fin n) (k : Fin d) : 0 < lam i * δ k + 1 :=
+      add_pos_of_nonneg_of_pos (mul_nonneg (hl i) (hδ k)) one_pos
+    obtain ⟨hw, hs⟩ := trait_rotation (whiten hVe) hQ hdiag
+    have hentry := entries_independent hD hlaw (v := fun i k => lam i * δ k + 1)
+      (fun i => hs (lam i)) hv
+    refine ⟨hδ, whiten hVe, fun i => hs (lam i), hentry.1,
+      fun i k => ⟨hv i k, hentry.2 i k⟩, fun i => trait_logdet hVe hw (hv i) (hs (lam i)), ?_⟩
+    intro y r
+    rw [likelihood_blocks hU hdec y W x A β (fun i => (hp i).det_pos)]
+    exact scalar_likelihood r hVe hw hv (fun i => hs (lam i))
 
 end WantedExt.Biology.MultivariateMixedModelAssociationWanted
