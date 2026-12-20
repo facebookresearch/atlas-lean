@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Speed ties between individual closed trajectories
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along graph walks. The likelihood
-tie bound for a two-state speed sweep is local.
+Source: the likelihood tie bound for a two-state speed sweep is derived here.
 -/
 
 @[expose] public section
@@ -30,9 +28,7 @@ $0<r<1$ and $z>0$. A trace starting and ending at zero has $k$ complete excursio
 $a$ zero stays, and $b$ one stays. Omitting the common denominator $(1+z)^{2k+a+b}$
 leaves the displayed weight for this particular trace, not for its entire count class.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses products of transition weights for ordered walk
-observations. This fixed-bias speed family is defined here. -/
+Source: this fixed-bias speed family is defined here. -/
 noncomputable def weight (r : ℝ) (k a b : ℕ) (z : ℝ) := r^k*z^a*(z+1-r)^b
 
 /-- **Closed-trace likelihoods have at most two isolated speed ties, and two occur.**
@@ -44,9 +40,8 @@ each side of $z=1/4$, with their likelihood order reversed at the middle probe. 
 initial zero is included in both displayed paths; this is not a statement about pooled
 probabilities of all paths having a given inventory.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes observations along a walk. The sharp number of
-isolated speed ties at fixed stationary odds is local. -/
+Source: the main result, the sharp number of isolated speed ties at fixed stationary odds, is
+derived here. -/
 theorem threshold (r : ℝ) (rate : r ∈ Set.Ioo 0 1) (k a b h c d : ℕ)
     (lengths : 2 * k + a + b = 2 * h + c + d) :
     (∀ x y z : ℝ, 0<x → x<y → y<z → weight r k a b x=weight r h c d x →

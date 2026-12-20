@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Speed ties between individual closed trajectories
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along graph walks. The likelihood tie bound for a two-state speed sweep is local. -/
+Source: the likelihood tie bound for a two-state speed sweep is derived here. -/
 
 namespace ClosedTraceSpeedTiesTest
 open MathlibExt.Probability.ClosedTraceSpeedTies
