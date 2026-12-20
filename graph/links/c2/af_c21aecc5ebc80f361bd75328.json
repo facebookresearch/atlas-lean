@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/eval-log.md"}], "id": "af_c21aecc5ebc80f361bd75328", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.evalLog"}}]}

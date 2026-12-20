@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/map-quantile-price-restrict-ioc.md"}], "id": "af_39430ec62840cb1080eb1b21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.map_quantilePrice_restrict_Ioc"}}]}

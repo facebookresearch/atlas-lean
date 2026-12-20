@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/is-eulerian-iff.md"}], "id": "af_ae836bafe35b1152f90e8a10", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.IndexedWalk.isEulerian_iff"}}]}

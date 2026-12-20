@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-maximal-in-range-2.md"}], "id": "af_39b3ef35f4b31f863f56c2cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInRange.IsMaximalInMenu.isMaximalInRange"}}]}

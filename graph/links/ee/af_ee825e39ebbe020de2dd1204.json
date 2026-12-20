@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/complex-analytification/eval-map.md"}], "id": "af_ee825e39ebbe020de2dd1204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ComplexAnalytification.ComplexPoints.eval_map"}}]}

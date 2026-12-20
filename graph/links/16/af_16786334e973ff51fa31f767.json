@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/run-probabilistic-oracle-pure.md"}], "id": "af_16786334e973ff51fa31f767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle_pure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/finite-alphabet-rate-distortion-theory/distortion-mean.md"}], "id": "af_7ef9c0b49056dc2265f70d5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.distortionMean"}}]}

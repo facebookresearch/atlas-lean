@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/encoding-converters-for-the-cook-levin-reduction/is-fst.md"}], "id": "af_30e4bf75b91c591c6b8650c2", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToCanonical.isFst"}}]}

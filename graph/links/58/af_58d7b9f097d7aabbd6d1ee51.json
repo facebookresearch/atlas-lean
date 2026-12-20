@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/frobenius-geometry/prime-power-endomorphism.md"}], "id": "af_58d7b9f097d7aabbd6d1ee51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FrobeniusGeometry.primePowerEndomorphism"}}]}

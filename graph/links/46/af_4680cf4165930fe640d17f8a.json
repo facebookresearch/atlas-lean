@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-hstep-adj.md"}], "id": "af_4680cf4165930fe640d17f8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsi_hstep_adj"}}]}

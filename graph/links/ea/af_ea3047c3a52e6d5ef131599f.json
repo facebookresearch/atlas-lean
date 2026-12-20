@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/graph.md"}], "id": "af_ea3047c3a52e6d5ef131599f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CodeGenerationOnAOneRegisterMachine.Graph"}}]}

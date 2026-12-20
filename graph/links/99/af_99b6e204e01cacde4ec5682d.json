@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/is-terminal-test.md"}], "id": "af_99b6e204e01cacde4ec5682d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeakEntropyTumorWanted.IsTerminalTest"}}]}

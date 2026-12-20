@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/transform-nums.md"}], "id": "af_8c9231bc25144df8e0caedf1", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.DoubleStream.transform_nums"}}]}

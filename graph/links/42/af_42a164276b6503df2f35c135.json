@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/forall-low-equiv-update-iff-le.md"}], "id": "af_42a164276b6503df2f35c135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.forall_lowEquiv_update_iff_le"}}]}

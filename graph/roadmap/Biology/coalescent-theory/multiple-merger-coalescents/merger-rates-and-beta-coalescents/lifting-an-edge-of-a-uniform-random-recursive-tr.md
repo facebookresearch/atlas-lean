@@ -17,25 +17,21 @@ partition $\pi'$, the resulting tree is uniform among recursive trees
 on $\pi'$. If $b=1$, there is no edge to choose or lift, even when
 $n>1$.
 
+## Depends on
+
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
+- [Recursive trees on partition blocks](recursive-tree-on-a-partition.md)
+
+## Proof depends on
+
+- [Number of recursive trees on partition blocks](number-of-recursive-trees-on-a-partition.md)
+- [Counting recursive-tree reconstruction pairs](recursive-tree-reconstruction-count.md)
+
 ## Expansion
 
-Fix a set $S$ of $k\ge2$ old blocks to merge, and a particular output
-tree $t'$ on the coarsened partition. Write $i_1<i_2<\cdots<i_k$ for
-their indices. The old parent must be $B_{i_1}$, and the deleted subtree
-must be rooted at $B_{i_2}$ and contain exactly the other $k-1$ blocks.
-There are $(k-2)!$ recursive trees on that deleted label set.
-For each, restore the merged label in $t'$ to $B_{i_1}$ and attach the
-deleted tree's root to it. These are exactly the preimages, with exactly
-one chosen edge each. Therefore
-
-$$\mathbb P(\pi'=\pi_S,\ T'=t')
- =\frac{(k-2)!}{(b-1)!(b-1)}.$$
-
-There are $(b-k)!$ possible $t'$, so this joint probability is constant
-over them, proving conditional uniformity. It also gives
-$\mathbb P(\pi'=\pi_S)=(k-2)!(b-k)!/((b-1)!(b-1))$ for any specified
-$k$-subset of blocks. This is a statement about blocks, regardless of
-their sizes as subsets of $[n]$.
+- Prove that choosing, independently for $2\le j\le b$, the parent of $B_j$ uniformly among $B_1,\ldots,B_{j-1}$ gives the uniform law on recursive trees on $\pi$ (Berestycki, 2009, §6.1.1, paragraph after Definition 6.2).
+- Prove that, for a set $S$ of $k\ge2$ blocks of $\pi$ and a recursive tree $t'$ on the coarser partition $\pi_S$ that merges them, $\mathbb P(\pi'=\pi_S,\ T'=t')=(k-2)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, proof of Lemma 6.1, eq. (156)).
+- Prove that $\mathbb P(\pi'=\pi_S)=(k-2)!(b-k)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, eq. (157)).
 
 ## Sources
 

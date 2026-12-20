@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/inst-normed-add-comm-group.md"}], "id": "af_7a18580cd8dd0dd6c48e4bc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.instNormedAddCommGroup"}}]}

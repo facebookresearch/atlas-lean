@@ -1,5 +1,6 @@
 # Beams and columns
 
+- [Three-point bending of a simply supported beam](three-point-static-bending/README.md)
 - [End forces and energy of a Hermite beam element](end-forces-and-energy-of-a-hermite-beam-element.md)
 - [Infinite beam on a Winkler foundation under a point load](infinite-beam-on-a-winkler-foundation-under-a-point-load.md)
 - [Beam modes: simply supported mode and clamped-free mode in physical units](beam-modes-simply-supported-mode-and-clamped-fre/README.md)

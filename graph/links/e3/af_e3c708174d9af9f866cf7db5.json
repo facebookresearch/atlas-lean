@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/permutations-decomposed-by-an-endpoint-value/ordered-first-equiv-apply.md"}], "id": "af_e3c708174d9af9f866cf7db5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.orderedFirstEquiv_apply"}}]}

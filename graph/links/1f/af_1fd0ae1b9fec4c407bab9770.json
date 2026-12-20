@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/zeta-polynomial/zeta-polynomial.md"}], "id": "af_1fd0ae1b9fec4c407bab9770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.zetaPolynomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/peaks-in-set-partitions/card-partition-words.md"}], "id": "af_17f99d5fc364912301b63601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.symmetricPeaks_derivative_generatingFunction.card_partitionWords"}}]}

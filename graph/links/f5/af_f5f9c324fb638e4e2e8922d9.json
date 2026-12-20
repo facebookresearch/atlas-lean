@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/expected-duration/path-duration.md"}], "id": "af_f5f9c324fb638e4e2e8922d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExpectedDuration.pathDuration"}}]}

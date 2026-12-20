@@ -69,9 +69,9 @@ follows.
   the mutual information that $\partial E_0/\partial\rho$ equals at $\rho = 0$.
 - [Shannon entropy and Kullback–Leibler divergence](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/README.md):
   the entropies in which that mutual information is expanded.
-- [Low-density parity-check codes](../../error-correcting-codes/low-density-parity-check-codes/README.md):
+- [Low-density parity-check codes](../../error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/README.md):
   Gallager's other ensemble.
-- [List decoding](../../error-correcting-codes/list-decoding/README.md): list-decoding capacity is a
+- [List decoding](../../error-correcting-codes/list-decoding-bounds/list-decoding/README.md): list-decoding capacity is a
   random-coding argument for worst-case errors.
 - [Method of types](../../entropy-and-mutual-information/method-of-types/README.md): the
   counting approach to error exponents; Csiszár ("The method of types", 1998, Section IV) derives

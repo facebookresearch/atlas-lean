@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/divisibility-properties-of-lucas-sequences/lucas-u-two.md"}], "id": "af_7bdc940a025d03589f4de6bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasU_two"}}]}

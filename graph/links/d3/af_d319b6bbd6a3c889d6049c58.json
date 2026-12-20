@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/spectrum-shift-clm.md"}], "id": "af_d319b6bbd6a3c889d6049c58", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperatorSpectrum.spectrum_shiftCLM"}}]}

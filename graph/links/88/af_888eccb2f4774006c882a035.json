@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/rep-mem-contents-of-valid.md"}], "id": "af_888eccb2f4774006c882a035", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.YFastTrie.rep_mem_contents_of_valid"}}]}
