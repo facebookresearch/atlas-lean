@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/call-by-need-evaluation/subst.md"}], "id": "af_a84aa22f89731d496f6a354d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.CallByNeed.Expr.subst"}}]}

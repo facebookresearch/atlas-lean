@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/truthful-bayes-nash.md"}], "id": "af_46ace2b65aa659ced81bee3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianTruthSerum.TruthfulBayesNash"}}]}

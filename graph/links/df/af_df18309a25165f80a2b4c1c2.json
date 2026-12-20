@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/mem-faces-iff.md"}], "id": "af_df18309a25165f80a2b4c1c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.LineArrangement.mem_faces_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/valiant-s-bernoulli-trial-bound/measure-real-sum-lt-lt-inv.md"}], "id": "af_0c59b2cdcd6dc19cb47128f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.BernoulliTrials.measureReal_sum_lt_lt_inv"}}]}

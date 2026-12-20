@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/norm-sub-le-of-is-positive-of-le-add.md"}], "id": "af_cd69ece0e293c60be6680504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.norm_sub_le_of_isPositive_of_le_add"}}]}

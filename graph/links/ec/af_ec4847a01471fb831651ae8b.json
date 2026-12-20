@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/cauchy-seq-horizon-value.md"}], "id": "af_ec4847a01471fb831651ae8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PublicLotteryRepeatedGame.cauchySeq_horizonValue"}}]}

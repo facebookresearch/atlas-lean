@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/bisect-run-width.md"}], "id": "af_dbb6fb24e0a0796207a590df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.Certified.bisectRun_width"}}]}

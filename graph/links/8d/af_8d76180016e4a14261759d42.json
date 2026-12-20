@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/string-graph-representations-of-pangenomes/kmer-linked.md"}], "id": "af_8d76180016e4a14261759d42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PangenomeRepresentation.KmerLinked"}}]}

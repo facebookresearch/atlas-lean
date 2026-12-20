@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/sum-partial-pressure.md"}], "id": "af_0054504b726acee18e995ec6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.sum_partialPressure"}}]}

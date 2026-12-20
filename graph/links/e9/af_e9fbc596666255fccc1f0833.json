@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/ternary-rewrite/node-count-right-comb.md"}], "id": "af_e9fbc596666255fccc1f0833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WType.Ternary.nodeCount_rightComb"}}]}

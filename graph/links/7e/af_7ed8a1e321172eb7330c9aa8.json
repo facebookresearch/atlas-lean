@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/gear-trains-and-the-four-bar-linkage/is-closed.md"}], "id": "af_7ed8a1e321172eb7330c9aa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.MachineElements.FourBar.IsClosed"}}]}

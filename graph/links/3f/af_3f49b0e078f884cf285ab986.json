@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/iid-edge-law.md"}], "id": "af_3f49b0e078f884cf285ab986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.IidEdgeLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-simplicial-assembly/fin-rev-cast-succ.md"}], "id": "af_a33b6740a8b32f9aff5fb9e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.fin_rev_castSucc"}}]}

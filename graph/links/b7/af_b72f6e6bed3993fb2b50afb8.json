@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/exists-sublist-erase-idx-sum-eq-iff.md"}], "id": "af_b72f6e6bed3993fb2b50afb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.exists_sublist_eraseIdx_sum_eq_iff"}}]}

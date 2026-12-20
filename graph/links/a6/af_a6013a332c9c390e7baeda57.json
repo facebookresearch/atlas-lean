@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/valuative-fano-geometry/anticanonical-volume.md"}], "id": "af_a6013a332c9c390e7baeda57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuativeFanoGeometry.anticanonicalVolume"}}]}

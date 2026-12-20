@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/eq-zero-of-mul-eq-mul-of-disjoint.md"}], "id": "af_043a72aa414cc15941fdf8e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.eq_zero_of_mul_eq_mul_of_disjoint"}}]}

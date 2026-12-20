@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/fst-iterate-sub-pbar.md"}], "id": "af_0b6cda7abba6d057dec17efd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.XLinked.fst_iterate_sub_pbar"}}]}

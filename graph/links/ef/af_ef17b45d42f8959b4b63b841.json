@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/order-and-stability-algebra-for-reverse-mode/reverse.md"}], "id": "af_ef17b45d42f8959b4b63b841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ReverseStableOccurrencePermutation.reverse"}}]}

@@ -21,7 +21,7 @@ Let $|\Psi_{RBE}\rangle = (I_R \otimes V)|\psi_{RA}\rangle$ purify $\omega_{RB}$
 ## Depends on
 
 - [Quantum channel](../../quantum-operations/quantum-channel.md)
-- [Stinespring dilation theorem](../../../Analysis/operator-algebras/stinespring-dilation.md)
+- [Stinespring dilation theorem](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/stinespring-dilation.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
 
 ## Proof depends on

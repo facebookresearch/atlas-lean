@@ -14,11 +14,11 @@ The key drift bound is $\sum_x p(x)\beta(x) \le 1 - h^2(q_0,q_1)/25$ whenever $1
 
 ## Depends on
 
-- [Hellinger distance](../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Proof depends on
 
-- [Hellinger distance](../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Sources
 

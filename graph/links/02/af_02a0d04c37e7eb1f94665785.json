@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/suffix-of-value.md"}], "id": "af_02a0d04c37e7eb1f94665785", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Steps.suffix_of_value"}}]}

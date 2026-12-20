@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/make-root-2.md"}], "id": "af_0c26a786707a779b7495cb02", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.Valid.makeRoot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-prefix-classes/quantify-prefix.md"}], "id": "af_f849484b3a4a2dfc576fb737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.PrenexFormula.quantifyPrefix"}}]}

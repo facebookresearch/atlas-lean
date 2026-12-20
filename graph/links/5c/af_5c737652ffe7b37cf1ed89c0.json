@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/colouring-tournaments/local-to-global-colouring.md"}], "id": "af_5c737652ffe7b37cf1ed89c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted.localToGlobalColouring"}}]}

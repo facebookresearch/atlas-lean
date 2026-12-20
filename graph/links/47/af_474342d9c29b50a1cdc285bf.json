@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/has-at-most-orbits-config-nested-eq.md"}], "id": "af_474342d9c29b50a1cdc285bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.hasAtMostOrbits_config_nestedEq"}}]}
