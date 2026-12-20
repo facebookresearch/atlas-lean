@@ -45,9 +45,7 @@ zero on input $j$ and positive probability on at least one input from the family
 
 Source: T. Heinosaari and O. Kerppo, *Antidistinguishability of Pure Quantum States*,
 J. Phys. A: Math. Theor. 51 (2018), 365303, [DOI](https://doi.org/10.1088/1751-8121/aad1fc),
-read in [arXiv:1804.10457v2, Definition 1(b), p. 4](https://arxiv.org/pdf/1804.10457v2#page=4).
-The authors explicitly add the occurrence condition to the formulation in Leifer [4]
-(as attributed, not read). -/
+read in [arXiv:1804.10457v2, Definition 1(b), p. 4](https://arxiv.org/pdf/1804.10457v2#page=4). -/
 @[expose] public def Antidistinguishable (x : ι → Ket Qubit) : Prop :=
   ∃ M : POVM ι Qubit, ∀ j, M.measure (MState.pure (x j)) j = 0 ∧
     ∃ k, 0 < (M.measure (MState.pure (x k)) j : ℝ)
@@ -110,9 +108,7 @@ the identity. The weights need not be probabilities: their sum is two.
 
 Source: Heinosaari and Kerppo, J. Phys. A: Math. Theor. 51 (2018), 365303,
 [DOI](https://doi.org/10.1088/1751-8121/aad1fc), read in
-[arXiv:1804.10457v2, Prop. 6, (17)–(19), pp. 12–13](https://arxiv.org/pdf/1804.10457v2#page=12).
-The paper relates the Bloch-vector formulation (20) to Caves, Fuchs and Schack [9]
-(as attributed, not read). -/
+[arXiv:1804.10457v2, Prop. 6, (17)–(19), pp. 12–13](https://arxiv.org/pdf/1804.10457v2#page=12). -/
 public theorem iff_positive_resolution (x : ι → Ket Qubit) :
     Antidistinguishable x ↔ ∃ t : ι → ℝ, (∀ i, 0 < t i) ∧ ∑ i, t i • (MState.pure (x i)).M = 1 := by
   constructor
