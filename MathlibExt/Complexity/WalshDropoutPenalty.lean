@@ -25,8 +25,9 @@ ratio minus the correlation. The penalty is diagonal for every coefficient vecto
 when every off-diagonal coefficient vanishes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks whether one may reuse observations across
-coefficient estimates. The exact squared-loss regularizer when parity features share a random
+May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks the reader to show that a single batch of
+random examples can be used to estimate every low-degree Fourier coefficient in the Low-Degree
+Algorithm. The exact squared-loss regularizer when parity features share a random
 coordinate mask, with a criterion for all off-diagonal terms to vanish under a given input law,
 is proved here. -/
 theorem walsh_dropout_penalty {n : ℕ} {I : Type*} [Fintype I]
