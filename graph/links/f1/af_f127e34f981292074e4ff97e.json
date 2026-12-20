@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/walk-length.md"}], "id": "af_f127e34f981292074e4ff97e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PathConsistency.walkLength"}}]}

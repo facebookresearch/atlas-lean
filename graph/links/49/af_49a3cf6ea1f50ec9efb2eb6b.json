@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/dsic-marginals-iff.md"}], "id": "af_49a3cf6ea1f50ec9efb2eb6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.dsic_marginals_iff"}}]}

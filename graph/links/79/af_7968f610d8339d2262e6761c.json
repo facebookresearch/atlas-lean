@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/delete-min.md"}], "id": "af_7968f610d8339d2262e6761c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.deleteMin"}}]}

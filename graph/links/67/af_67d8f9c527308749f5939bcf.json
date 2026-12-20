@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/win.md"}], "id": "af_67d8f9c527308749f5939bcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.win"}}]}

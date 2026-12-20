@@ -1,0 +1,5 @@
+# Signed variation gives a unit-speed parameter
+
+Let $S\subseteq A$ for a linearly ordered set $A$, fix $a\in S$, and let $f:A\to E$. Here $E$ has a symmetric extended distance, zero on the diagonal, with the triangle inequality; distinct points may have distance zero. Its given topology is no finer than the extended-distance topology, and on each finite-distance component it induces the extended-distance topology. Assume variation is finite on $S\cap[b,c]$ for each $b\le c$ in $S$. Put $v(t)$ equal to the variation on $S$ from $a$ to $t$, with a minus sign when $t<a$. The natural parametrisation uses a chosen preimage under $v$ on $v(S)$ and then applies $f$. For $u\le w$ in $v(S)$ its total variation on $v(S)\cap[u,w]$ is $w-u$. No pointwise derivative or injectivity of $v$ is asserted.
+
+Source: Mathlib, [`has_unit_speed_naturalParameterization`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/ConstantSpeed.lean#L247 "has_unit_speed_naturalParameterization").

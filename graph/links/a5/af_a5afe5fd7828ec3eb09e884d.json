@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/estimating-admixture-proportions-from-f4-statist/proxy-weight.md"}], "id": "af_a5afe5fd7828ec3eb09e884d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.proxyWeight"}}]}

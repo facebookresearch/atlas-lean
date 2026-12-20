@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/collision-statistics-of-iid-samples/half-add-le-measure-real-le.md"}], "id": "af_25ccf8f2e85d1ff5a5ab30ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IndepFun.half_add_le_measureReal_le"}}]}

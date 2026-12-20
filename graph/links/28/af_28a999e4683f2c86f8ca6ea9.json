@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/eq-iff-exists-iso-fixing-labels.md"}], "id": "af_28a999e4683f2c86f8ca6ea9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.NodeLabeledTree.eq_iff_exists_iso_fixing_labels"}}]}

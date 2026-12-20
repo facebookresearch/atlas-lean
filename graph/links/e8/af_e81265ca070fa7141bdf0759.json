@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/modigliani-miller-theorems/modigliani-miller-of-no-arbitrage.md"}], "id": "af_e81265ca070fa7141bdf0759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.ModiglianiMiller.modiglianiMiller_of_no_arbitrage"}}]}

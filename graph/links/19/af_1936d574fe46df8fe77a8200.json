@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/is-valuation-reg-val.md"}], "id": "af_1936d574fe46df8fe77a8200", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.isValuation_regVal"}}]}

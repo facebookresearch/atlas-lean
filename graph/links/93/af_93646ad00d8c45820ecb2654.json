@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/linearized-field.md"}], "id": "af_93646ad00d8c45820ecb2654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.DiffusivelyCoupledOscillators.linearizedField"}}]}

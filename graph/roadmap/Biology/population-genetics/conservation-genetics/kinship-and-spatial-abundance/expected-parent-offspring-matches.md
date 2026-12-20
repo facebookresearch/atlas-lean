@@ -4,15 +4,15 @@ Consider a closed pool of $N_A\ge2$ adults, containing the two **distinct** pare
 
 $$\mathbb E[H\mid\text{juveniles and their parents}]=\frac{2n_A n_J}{N_A}.$$
 
-For a fixed juvenile the number of its parents in the adult sample is the number of [marked items in a uniform sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md) with two marked adults. Sum its expectation over juveniles. Siblings may share parents: linearity of expectation does not require the match counts to be independent. Matching the expectation to the observed count gives $2n_A n_J/H$ **only when $H>0$**. Unbiasedness of $H$ for its expected count does not imply unbiasedness of that inverse estimator for census size. No effective-population-size parameter appears in this argument.
+For a fixed juvenile the number of its parents in the adult sample is the number of [marked items in a uniform sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md) with two marked adults. Sum its expectation over juveniles. Siblings may share parents: linearity of expectation does not require the match counts to be independent. Matching the expectation to the observed count gives $2n_A n_J/H$ **only when $H>0$**. Unbiasedness of $H$ for its expected count does not imply unbiasedness of that inverse estimator for census size. No effective-population-size parameter appears in this argument.
 
 ## Depends on
 
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
 
 ## Proof depends on
 
-- [First moment of the hypergeometric distribution](../../../../Probability/distributions/discrete/hypergeometric-distribution/sum-mul-hypergeometric-real.md)
+- [First moment of the hypergeometric distribution](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-mul-hypergeometric-real.md)
 
 ## Sources
 

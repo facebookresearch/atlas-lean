@@ -27,13 +27,13 @@ The velocity coefficients need one fewer power of $n$ because their contribution
 
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): every finite partial sum solves the equation and vanishes at the endpoints.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): after taking at most two derivatives in space and time combined, each term is bounded by a constant depending only on $c$ times $n^2|a_n|+n|b_n|$. Thus the partial sums and the corresponding derivative sums converge uniformly.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): after taking at most two derivatives in space and time combined, each term is bounded by a constant depending only on $c$ times $n^2|a_n|+n|b_n|$. Thus the partial sums and the corresponding derivative sums converge uniformly.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): apply the derivative limit rule in each variable on compact intervals. The trigonometric modes are defined on both sides of each spatial endpoint, with the same bounds there.
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/eulerian-numbers/eulerian-polynomial-coefficients/descent-binomial-polynomial-coeff-degree.md"}], "id": "af_3f2ec7768c00e0f3cc164e6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBinomialPolynomial_coeff_degree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-probability-measure.md"}], "id": "af_e47eda3ec3dd3f94c6502751", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsFubiniExtension.isProbabilityMeasure"}}]}

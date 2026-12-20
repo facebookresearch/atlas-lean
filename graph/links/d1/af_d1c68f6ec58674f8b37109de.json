@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/ae-forall-mem-ioo-value-law.md"}], "id": "af_d1c68f6ec58674f8b37109de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ae_forall_mem_Ioo_valueLaw"}}]}

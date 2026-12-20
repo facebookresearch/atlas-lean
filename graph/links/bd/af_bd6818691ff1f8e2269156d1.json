@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/unicycle-no-lateral-velocity.md"}], "id": "af_bd6818691ff1f8e2269156d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.unicycle_no_lateral_velocity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/dvd-rank-of-division-ring-action.md"}], "id": "af_9b0b9e0714d0ff1523cf73a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dvd_rank_of_divisionRing_action"}}]}

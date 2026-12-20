@@ -5,7 +5,7 @@ Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jord
 ## Depends on
 
 - [Jordan curves in the plane](../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Open unit disc](unit-disk.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)

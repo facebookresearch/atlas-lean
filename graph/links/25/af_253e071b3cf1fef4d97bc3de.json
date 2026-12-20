@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/giant-components-in-percolation-on-expanders/is-expander.md"}], "id": "af_253e071b3cf1fef4d97bc3de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LongClusterGiantComponentAMR99Problem0044Wanted.IsExpander"}}]}

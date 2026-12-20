@@ -4,7 +4,7 @@ Let a Frey package have residual prime $p$. Suppose $N$ is an admissible Frey co
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 - [Trace matching and levels](../trace-modularity-and-lifting/trace-matching-modularity-and-levels.md)
 
 ## Expansion

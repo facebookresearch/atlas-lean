@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-algebra-shuffle/count-projection.md"}], "id": "af_e8a0931f84a5fc1021645995", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle.countProjection"}}]}

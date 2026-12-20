@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/pre-hilbert/radical-tensor-normed-space-core.md"}], "id": "af_9d8fd2f676e5e9cc30cd7844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalTensor_normedSpaceCore"}}]}

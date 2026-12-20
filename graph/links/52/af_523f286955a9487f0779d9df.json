@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/ray-class-characters/is-primitive-iff.md"}], "id": "af_523f286955a9487f0779d9df", "object": [{"location": {"declaration": "NumberField.Modulus.RayClassCharacter.isPrimitive_iff"}}]}

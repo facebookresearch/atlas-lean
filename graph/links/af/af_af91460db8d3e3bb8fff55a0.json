@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md"}], "id": "af_af91460db8d3e3bb8fff55a0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact"}}]}

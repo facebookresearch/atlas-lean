@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/exists-is-induced-by-iff.md"}], "id": "af_24c66c2b94d67638cbe3f891", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeLabeling.exists_isInducedBy_iff"}}]}
