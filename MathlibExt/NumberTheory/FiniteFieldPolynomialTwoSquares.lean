@@ -152,14 +152,14 @@ private lemma oddTest {P : F[X]} (irr : Irreducible P) (ho : Odd P.natDegree)
       obtain ⟨k,hk⟩ := ihg; exact ⟨k+1,by omega⟩
     · rw [multiplicity_eq_zero_of_not_dvd dv]; exact ⟨0,rfl⟩
 
-/-- **Two polynomial squares over a finite field are detected by odd-degree factor orders.**
+/-- **Sums of two polynomial squares over finite fields.**
 In characteristic two only squares occur. If the field size is one modulo four, every
 polynomial occurs. In the remaining odd case every odd-degree irreducible factor of a
 nonzero polynomial must occur with even multiplicity, and that condition suffices.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §17.2,
-Corollary 17.7 (Leahey), pp. 127–128. Its proof is posed as an exercise and is derived here.
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf>. -/
+Corollary 17.7 (Leahey), pp. 127–128 (not read; unverified). Its proof is posed as an exercise
+and is derived here. -/
 public theorem finite_field_polynomial_two_squares_iff_odd_degree_orders_even (f : F[X]) :
     (ringChar F = 2 → ((∃ a b : F[X], f = a ^ 2 + b ^ 2) ↔ IsSquare f)) ∧
     (Fintype.card F % 4 = 1 → ∃ a b : F[X], f = a ^ 2 + b ^ 2) ∧
