@@ -24,11 +24,7 @@ import MathlibExt.Computability.TuringMachine.Composition
 /-!
 # Symmetric Latin square completion belongs to NP
 
-The certificate is just the completed grid. The verifier tabulates indices from the number
-of row frames in the input, never from the value of the binary order field. At each pair
-of indices it checks symmetry of both grids, agreement at clues and occurrence of the
-corresponding symbol in the completed row. Symmetry transfers row permutations to columns;
-agreement transfers the bounds and uniqueness of nonblank entries to the partial square.
+The certificate is the completed grid.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion

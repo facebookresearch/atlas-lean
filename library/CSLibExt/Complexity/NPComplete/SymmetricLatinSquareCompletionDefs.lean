@@ -17,7 +17,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion
 open LatinSquareCompletion (LatinSquareCompletionInstance)
 
 /-!
-# Symmetric Latin square completion
+# Definitions for symmetric Latin square completion
 
 Both the partial grid and its completion must be symmetric. A zero in the partial grid
 marks a blank; the completion uses symbols one through the order of the grid.
