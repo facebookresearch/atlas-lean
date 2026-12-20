@@ -25,7 +25,9 @@ of the two expected costs, not an expectation over a prior for the outcome.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Proposition 18.1.3, p. 313, uses binary mistake
-loss to lower-bound prediction performance. Abstention and continuation costs are defined here. -/
+loss to lower-bound prediction performance, and §18.1, inequalities (18.1)–(18.2), p. 313,
+bound the expected mistakes by a one-step mistake cost plus a continuation term for each
+outcome. The abstention action does not appear in the source and is defined here. -/
 def risk (B g c x z : ℝ) := max (B + g + 1 - x - z + c * z) (B + x + c * z)
 
 /-- **Minimax value of prediction with an abstention option.** For real baseline $B$,
