@@ -18,7 +18,7 @@ and when $m$ is prime with $a \notin (F^\times)^m$, $(a, b)_\zeta$ is split over
 ## Proof depends on
 
 - [Galois symbol (norm-residue homomorphism) $K_n^M(F)/m \to H^n(G_F, \mu_m^{\otimes n})$](galois-symbol-and-norm-residue-homomorphism.md)
-- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
+- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
 
 ## Sources
 

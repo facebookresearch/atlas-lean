@@ -15,7 +15,7 @@ and $\varphi_{F(f),f} = \{(\{\sigma\}, f(\sigma)) : F_f(\sigma)\}$ is a small [c
 
 ## Proof depends on
 
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 - [Footprints are exactly the essential states of complete specifications](essentiality-of-footprints.md)
 - [Footprints of local functions](footprints-of-local-functions.md)
 - [Precise predicates distribute separating conjunction over intersections](../abstract-separation-logic/precise-predicates-distribute-over-meets.md)

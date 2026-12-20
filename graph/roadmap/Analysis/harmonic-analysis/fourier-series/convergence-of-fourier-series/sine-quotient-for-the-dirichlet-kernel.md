@@ -13,7 +13,7 @@ The second line gives the continuous value at each removable singularity of the 
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md): the kernel sums the same characters as the symmetric partial sum, with coefficient one at each frequency.
 
 ## Proof depends on
@@ -30,4 +30,4 @@ Attach the symmetric finite geometric sum and its conversion to a quotient of si
 
 ## Related topics
 
-- [The Dirichlet kernel has integral one](../fej-r-kernel-and-fej-r-s-theorem/integral-dirichlet-sum.md)
+- [The Dirichlet kernel has integral one](../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-dirichlet-sum.md)

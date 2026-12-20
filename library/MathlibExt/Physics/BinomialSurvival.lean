@@ -31,7 +31,8 @@ import MathlibExt.Probability.Distributions.ExponentialMemoryless
   mass formula, mean, variance, relative spread and half-life for `0 ≤ t`; conditional thinning,
   conditional expectation and the binomial law of changes for `0 ≤ s ≤ t` (thinning given a
   positive-probability event `S s = k`), for measurable independent exponential lifetimes on a
-  probability space with a positive rate and at least one atom.
+  measure space (their independence makes it a probability space) with a positive rate and at
+  least one atom.
 
 The private helpers `WantedExt.Physics.subsetLaw` and `WantedExt.Physics.countLaw` prove
 thinning on exact survivor subsets and combine their laws on a fixed-count event.
@@ -185,7 +186,8 @@ private theorem countLaw {Ω : Type*} [MeasurableSpace Ω]
     _ = binomial k q := by rw [← Finset.sum_smul, hw, one_smul]
 
 /-- Let `N₀ ≥ 1` atoms have measurable, mutually independent exponential lifetimes of rate
-`rate > 0` on a probability space, and let `S(t)` count those still unchanged at time `t`.
+`rate > 0` on a measure space (their independence makes it a probability space), and let `S(t)`
+count those still unchanged at time `t`.
 For nonnegative times:
 
 1. Each lifetime has survival probability `exp (-rate t)`, and `S(t)` has the binomial law
@@ -206,7 +208,7 @@ Sources: E. Rutherford and F. Soddy, "Radioactive change", *Philosophical Magazi
 "The cause and nature of radioactivity. Part I", Series 6, 4 (1902), 370–396, §IV,
 pp. 380–382, https://doi.org/10.1080/14786440209462856. -/
 public theorem binomial_survival {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (N₀ : ℕ) (hN₀ : 1 ≤ N₀)
+    (μ : Measure Ω) (N₀ : ℕ) (hN₀ : 1 ≤ N₀)
     (rate : ℝ) (hRate : 0 < rate) (T : Fin N₀ → Ω → ℝ)
     (hMeas : ∀ i, Measurable (T i)) (hIndep : iIndepFun T μ)
     (hLaw : ∀ i, HasLaw (T i) (expMeasure rate) μ) :
@@ -241,6 +243,8 @@ public theorem binomial_survival {Ω : Type*} [MeasurableSpace Ω]
  := by
   classical
   dsimp only
+  -- Mutual independence forces `μ` to be a probability measure.
+  have : IsProbabilityMeasure μ := hIndep.isProbabilityMeasure
   have hsurv (i : Fin N₀) (t : ℝ) (ht : 0 ≤ t) :
       μ.real {ω | t < T i ω} = Real.exp (-(rate * t)) := by
     have := isProbabilityMeasure_expMeasure hRate
