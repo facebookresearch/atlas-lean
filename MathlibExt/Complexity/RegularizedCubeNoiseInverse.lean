@@ -24,10 +24,12 @@ $a_S\widehat f(S)/(a_S^2+\lambda)$. The minimum sums $\lambda\widehat f(S)^2/(a_
 the excess sums the squared coefficient errors with weights $a_S^2+\lambda$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.47, p. 55, diagonalizes cube noise in the Walsh expansion.
-The unique regularized least-squares inverse, minimum objective and exact excess cost for
-strictly positive quadratic penalty are proved here for the real polynomial kernel, not a
-probabilistic interpretation outside the noise interval. -/
+May 2021 arXiv edition, Proposition 2.47, p. 55, diagonalizes cube noise in the Walsh expansion;
+here the noise kernel is used as a polynomial for every real $r$. The minimizer and its uniqueness
+are Tikhonov (ridge) regularization, credited to Tikhonov and Phillips and, in finite-dimensional
+form, to Hoerl and Kennard (1970) (not read; unverified), applied in this eigenbasis. The minimum
+value and the weighted excess identity follow by completing the square in each Walsh
+coefficient. -/
 theorem regularized_cube_noise_inverse {n : ℕ} (f : BoolCube n → ℝ) (r l : ℝ) (hl : 0 < l) :
     let a := fun S : Finset (Fin n) => r^S.card
     let c := boolFourierCoeff n f
