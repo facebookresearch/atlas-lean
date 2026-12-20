@@ -27,15 +27,9 @@ A certificate for an instance `(n, E, K)` is a triple `(q, C, V)`: the number `q
 colors `C` of the two endpoints of each edge, in the format of the sparse GRAPH COLORING verifier,
 and a table `V` of pairs `(v, s)` giving each vertex `v < n` a side `s < 2` in the complement.
 
-The GRAPH COLORING verifier checks the edge list and that `C` is a proper `q`-coloring. The keys
-of `V` are checked to be exactly `0, …, n - 1`; two distinct vertices on the same side must then
-be adjacent, so the complement is bipartite. As `K ≤ q ≤ n`, the keys below `q` also list the
-colors, and every two distinct ones must be the colors of the endpoints of some edge. With at
-least two colors this makes every color appear on a vertex; with one color, vertex `0` has it.
-
-A vertex outside the edge list is adjacent in the complement to every other such vertex, so at
-most two exist and `n ≤ 2 |E| + 2`: the table is short even though `n` is binary. The verifier
-iterates over the supplied lists only, never up to a binary bound.
+The proofs are in `sound` (an accepted certificate gives a yes-instance), `vertex_bound`
+(`n ≤ 2 |E| + 2` when the complement is bipartite) and `certificate_exists` (every yes-instance
+has an accepted certificate of polynomial length).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.AchromaticNumberCoBipartite
@@ -127,6 +121,7 @@ private theorem sound {n K q : ℕ} {es cs vs : List (ℕ × ℕ)}
     refine ⟨(r.1, r.2.1), ?_, h₁, h₂⟩
     rw [← map_recs es cs hl]
     exact List.mem_map_of_mem hmem
+  -- As `q ≤ n`, the keys below `q` list the colors, so every two distinct colors meet on an edge.
   have meet (a : ℕ) (ha : a < q) (b : ℕ) (hb : b < q) (hab : a ≠ b) :
       ∃ e ∈ es, (f e.1 = a ∧ f e.2 = b) ∨ (f e.1 = b ∧ f e.2 = a) := by
     obtain ⟨s, hs⟩ := key a (ha.trans_le hqn)
@@ -145,6 +140,8 @@ private theorem sound {n K q : ℕ} {es cs vs : List (ℕ × ℕ)}
     fun a ha b hb hab => ?_⟩
   · rw [hget v hv]
     exact colorOf_lt hr hq v
+  -- Every color is used: with one color vertex `0` has it, and otherwise the color meets another
+  -- one on an edge.
   · by_cases h1 : q = 1
     · refine ⟨0, by omega, ?_⟩
       have := colorOf_lt hr hq 0
@@ -170,10 +167,12 @@ private theorem sound {n K q : ℕ} {es cs vs : List (ℕ × ℕ)}
 
 /-! ## A short certificate -/
 
-/-- Outside the endpoints of the edges, the complement is complete, so its two-coloring is
-injective there. -/
+/-- If the complement of the graph of an edge list on `n` vertices is bipartite, then
+`n ≤ 2 |E| + 2`. -/
 private theorem vertex_bound {n : ℕ} {es : List (ℕ × ℕ)} (h : (edgeGraph n es)ᶜ.IsBipartite) :
     n ≤ 2 * es.length + 2 := by
+  -- Outside the endpoints of the edges the complement is complete, so its two-coloring is
+  -- injective there and at most two such vertices exist.
   obtain ⟨c⟩ := h
   let ends : Finset ℕ := (es.flatMap fun e => [e.1, e.2]).toFinset
   have hends : ends.card ≤ 2 * es.length :=
@@ -213,6 +212,7 @@ private theorem certificate_exists {x : List Bool} {n K : ℕ} {es : List (ℕ �
       obtain ⟨v, hv, hfv⟩ := hused c (Finset.mem_range.mp hc)
       exact Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, hfv⟩
     simpa using (Finset.card_le_card hsub).trans Finset.card_image_le
+  -- The side table has `n ≤ 2 |E| + 2` rows, so it is short although `n` is written in binary.
   have hnb : n ≤ 2 * es.length + 2 := vertex_bound hbip
   obtain ⟨side⟩ := hbip
   let g (e : ℕ × ℕ) : ℕ × ℕ := (f e.1, f e.2)
@@ -388,6 +388,8 @@ private theorem checkBits_eq {x w : List Bool} {i : AchromaticNumberInstance} {d
   rfl
 
 /-! ## Polynomial running time and membership -/
+
+-- The verifier iterates over the supplied lists only, never up to the binary number `n`.
 
 private theorem polyPairRowsRaw :
     IsPolyTime fun s => pairRowsRaw (firstFrame s) (afterFrame s) := by
