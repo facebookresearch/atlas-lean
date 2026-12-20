@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/ranked-at-least.md"}], "id": "af_d38eb5bac9a544baf3d87dcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.RankedAtLeast"}}]}

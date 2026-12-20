@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/affine.md"}], "id": "af_45d40d1e2554720449d14402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreGaps.Affine"}}]}

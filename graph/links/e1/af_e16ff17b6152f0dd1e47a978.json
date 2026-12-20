@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-graded-pairing/postcomp.md"}], "id": "af_e16ff17b6152f0dd1e47a978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ChainGradedPairing.postcomp"}}]}

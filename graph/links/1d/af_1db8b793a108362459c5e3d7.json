@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/x-pow-add-one-eq-cyclotomic.md"}], "id": "af_1db8b793a108362459c5e3d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NegacyclicRing.X_pow_add_one_eq_cyclotomic"}}]}

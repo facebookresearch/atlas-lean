@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/shifted-partial-derivative-lower-bounds/shifted-partials-dim-le-choose.md"}], "id": "af_6ea8c89219dcefd47b5469b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.shiftedPartialsDim_le_choose"}}]}

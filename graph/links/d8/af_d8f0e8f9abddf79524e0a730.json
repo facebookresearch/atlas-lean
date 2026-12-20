@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/unsafe-locking-policies/is-legal-2.md"}], "id": "af_d8f0e8f9abddf79524e0a730", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnsafeLockingPolicy.IsLegal"}}]}

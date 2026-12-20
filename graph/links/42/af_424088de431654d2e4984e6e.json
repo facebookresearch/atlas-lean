@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/quarantined-profile.md"}], "id": "af_424088de431654d2e4984e6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.AgeStructuredSEQIR.quarantinedProfile"}}]}

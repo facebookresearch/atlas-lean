@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/homology-and-degree-objects-of-zero-differential/rebuild-iso.md"}], "id": "af_58e3fd23a186d8e61d9a77a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ZeroDifferential.rebuildIso"}}]}

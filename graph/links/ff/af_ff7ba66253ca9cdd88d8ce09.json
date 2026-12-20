@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/derivatives-of-regular-expressions/aciequiv.md"}], "id": "af_ff7ba66253ca9cdd88d8ce09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RegularExpression.ACIEquiv"}}]}

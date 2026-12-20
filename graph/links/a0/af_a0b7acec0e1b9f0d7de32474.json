@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/two-word-support-pencil/plane-distance.md"}], "id": "af_a0b7acec0e1b9f0d7de32474", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.TwoWordSupportPencil.plane_distance"}}]}

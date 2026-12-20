@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/matrix-tensor-equiv.md"}], "id": "af_6473332bbf1efc4387c31cdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.matrixTensorEquiv"}}]}

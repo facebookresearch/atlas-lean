@@ -58,7 +58,7 @@ example : secondHighestBid (![2, 1] : Fin 2 → ℝ) = 1 := by
 
 -- Price `0` with a negative bid: nothing is paid, although `0 ≤ highestBid` holds by the clamp.
 example : anonymousReceipt 0 (![-1] : Fin 1 → ℝ) = 0 ∧ (0 : ℝ) ≤ highestBid (![-1] : Fin 1 → ℝ) :=
-  ⟨by simp [anonymousReceipt], highestBid_nonneg _⟩
+  ⟨by simp [anonymousReceipt], NNReal.coe_nonneg _⟩
 
 -- The layer-cake formula with an atom on the reserve: one bidder of value `1`, reserve `1`, earns
 -- `1`.

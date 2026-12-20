@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/word-problem-for-groups/is-sparse.md"}], "id": "af_479cc7b2c32df9a92ddf1913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24Wanted.IsSparse"}}]}

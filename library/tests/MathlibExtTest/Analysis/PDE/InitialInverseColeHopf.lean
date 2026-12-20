@@ -29,7 +29,7 @@ example (ν : ℝ) (u : ℝ → ℝ → ℝ) (a x : ℝ) :
   initialInverseProfile_zero ν u a x
 
 example (ν : ℝ) (u : ℝ → ℝ → ℝ) (a t x : ℝ) :
-    0 < initialInverseProfile ν u a t x := initialInverseProfile_pos ν u a t x
+    0 < initialInverseProfile ν u a t x := Real.exp_pos _
 
 example {u : ℝ → ℝ → ℝ}
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ)) (ν a : ℝ) :

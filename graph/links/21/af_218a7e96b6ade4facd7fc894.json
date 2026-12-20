@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/a-double-length-encoded-merkle-damg-rd-transform/blocks-fuel.md"}], "id": "af_218a7e96b6ade4facd7fc894", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardFull.blocksFuel"}}]}

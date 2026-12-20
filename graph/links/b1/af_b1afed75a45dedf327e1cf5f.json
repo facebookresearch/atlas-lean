@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/mem-preferred-access.md"}], "id": "af_b1afed75a45dedf327e1cf5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.mem_preferred_access"}}]}

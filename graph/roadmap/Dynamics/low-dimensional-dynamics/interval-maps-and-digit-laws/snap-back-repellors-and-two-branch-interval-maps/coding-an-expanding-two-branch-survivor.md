@@ -19,7 +19,7 @@ $$
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): in a fixed compact branch interval the nested nonempty closed itinerary intervals have nonempty intersection, by applying the finite-subcover property to their complements.
 
 ## Expansion

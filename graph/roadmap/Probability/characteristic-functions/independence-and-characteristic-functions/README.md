@@ -22,5 +22,5 @@ and variance $\sigma_1^2 + \sigma_2^2$.
 ## Background
 
 - [Characteristic function](../characteristic-functions-of-finite-measures/characteristic-function/README.md): characteristic functions
-- [Independence](../../foundations/independent-events-and-random-variables/independence/README.md): independent random variables
+- [Independence](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/README.md): independent random variables
 - [Inversion formula for characteristic functions](../characteristic-functions-of-finite-measures/inversion-formula/README.md): uniqueness, used in the example

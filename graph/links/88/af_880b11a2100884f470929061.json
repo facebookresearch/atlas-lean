@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-sequence-colimit/functor-category-short-complex-exact-iff.md"}], "id": "af_880b11a2100884f470929061", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.functorCategory_shortComplex_exact_iff"}}]}

@@ -21,7 +21,7 @@ Every constructible real number is algebraic over $\mathbb Q$. Hermite–Lindema
 ## Proof depends on
 
 - [Coordinates of constructible points](../straightedge-and-compass-constructions/coordinates-of-constructible-points.md).
-- [Algebraicity and degree of a constructible real number](../../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md), using its algebraicity conclusion.
+- [Algebraicity and degree of a constructible real number](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md), using its algebraicity conclusion.
 - [Hermite–Lindemann theorem](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/hermite-lindemann.md).
 
 ## Sources

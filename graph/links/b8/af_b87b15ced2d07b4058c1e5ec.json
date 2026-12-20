@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp.md"}], "id": "af_b87b15ced2d07b4058c1e5ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.lcp"}}]}
