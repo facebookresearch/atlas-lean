@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
   `∧`-path.
 -/
 
-@[expose] public section
+section
 
 open Domains.Biology.Phylogenetics.SemiDirectedNetworks
 open Domains.Biology.Phylogenetics.FewReticulationNetworkCounts (inDegree)
@@ -254,3 +254,5 @@ theorem wedge_isWedgePath : wedge.IsWedgePath 0 2 [0, 2] := by
   simp [MixedGraph.SemiAdj, wedge]
 
 end DomainsTest.Biology.Phylogenetics.SemiDirectedNetworks
+
+end
