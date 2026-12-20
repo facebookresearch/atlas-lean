@@ -24,31 +24,6 @@ namespace MetaMathlibExt
 
 open Real
 
-/-- **Beta-function evaluation of hyperharmonic Euler sums.** Let $k, p \ge 0$ be integers and
-let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$ and $\operatorname{Re}(a) > -k$,
-such that $r$ is not a positive integer and $a$ is not a nonpositive integer. Write
-$H_n^{[r]}(k)$ for the generalized hyperharmonic number and let
-$S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$. Then
-
-$$p! \, k! \, S(k, r; p + 1; a) = (-1)^p D_a^p D_r^k B(a, 1 - r),$$
-
-where $B(a, 1 - r) = \Gamma(a) \Gamma(1 - r) \cdot (1/\Gamma)(a + 1 - r)$, with $1/\Gamma$ the
-entire reciprocal of the Gamma function (zero at the poles of $\Gamma$), and $D_a^p D_r^k$ means
-the $k$-th complex derivative in $r$ followed by the $p$-th complex derivative in $a$.
-
-The source also states the identity at positive integers $r$, after removing the singularity of
-$\Gamma(1 - r)$, and at nonpositive integers $a$, and extends it by analytic continuation; those
-cases are not included here.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Theorem 1 (`integers-2026-A81-thm-1`). -/
-public theorem_wanted hyperharmonicEulerSum_eq_iteratedDeriv_beta (k p : ℕ) (r a : ℂ)
-    (hr : r.re < p + 1) (ha : -(k : ℝ) < a.re) (hr' : ∀ m : ℕ, r ≠ m + 1)
-    (ha' : ∀ m : ℕ, a ≠ -m) :
-    (p.factorial * k.factorial : ℂ) * hyperharmonicEulerSum k r (p + 1) a =
-      (-1) ^ p * iteratedDeriv p (fun b => iteratedDeriv k
-        (fun s => Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) r) a
-
 /-- **Hyperharmonic Euler sums with rational parameters.** Let $a$ and $r$ be rational numbers
 that are not integers, with $a - r \in \mathbb{Z}$, let $N \ge 1$ be an integer with
 $N a \in \mathbb{Z}$, and let $k \ge 0$ and $p > r$ be integers. Put $M = \mathrm{lcm}(2N, 4)$
