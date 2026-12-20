@@ -14,14 +14,14 @@ $$
 
 ## Depends on
 
-- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
-- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
+- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
+- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
 
 ## Proof depends on
 
-- [The twisted Edwards addition law preserves the curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/edwards-addition-law-preserves-the-curve.md)
-- [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law-is-complete.md)
-- [The Edwards addition law is the group law of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/edwards-addition-agrees-with-the-weierstrass-group-law.md)
+- [The twisted Edwards addition law preserves the curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/edwards-addition-law-preserves-the-curve.md)
+- [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law-is-complete.md)
+- [The Edwards addition law is the group law of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/edwards-addition-agrees-with-the-weierstrass-group-law.md)
 
 ## Sources
 

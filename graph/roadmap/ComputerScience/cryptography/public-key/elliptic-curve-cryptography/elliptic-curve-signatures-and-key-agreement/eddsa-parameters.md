@@ -10,8 +10,8 @@ The generic EdDSA parameters are a tuple $(p,b,e,H,c,n,d,a,B,L,\mathrm{PH})$ wit
 
 ## Depends on
 
-- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
-- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
+- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
+- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
 - [The twisted Edwards group law for EdDSA](eddsa-twisted-edwards-group.md)
 
 ## Proof depends on
