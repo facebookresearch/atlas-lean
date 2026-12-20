@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/action-index-comparison/right-order.md"}], "id": "af_dba090890ab5cf0675fe4d67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.CoefficientIndexBraiding.rightOrder"}}]}

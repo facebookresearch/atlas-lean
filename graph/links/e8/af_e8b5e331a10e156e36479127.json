@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/left-shift-one.md"}], "id": "af_e8b5e331a10e156e36479127", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.GroupSubshift.leftShift_one"}}]}

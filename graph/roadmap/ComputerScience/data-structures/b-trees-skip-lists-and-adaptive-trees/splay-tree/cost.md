@@ -2,9 +2,7 @@
 
 The cost of splaying $t$ at $x$ is $\max(1, \mathrm{rotations}(x, t))$: the number of
 rotations performed, or one if there are none. This is the measure of running time that Sleator
-and Tarjan use for splaying: since the number of rotations is the depth $d$ of the node splayed,
-the cost $\max(1, d)$ is within a factor two of $1 + d$, and hence proportional to the time of
-the search that precedes it.
+and Tarjan use for splaying.
 
 ## Background
 

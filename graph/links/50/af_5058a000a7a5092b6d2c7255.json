@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/is-mon-hom-of-mono.md"}], "id": "af_5058a000a7a5092b6d2c7255", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GrpObj.isMonHom_ofMono"}}]}

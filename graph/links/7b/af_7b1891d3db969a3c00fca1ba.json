@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/formal-maurer-cartan-solutions-in-dgbv-algebras/obstruction-congr.md"}], "id": "af_7b1891d3db969a3c00fca1ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.obstruction_congr"}}]}

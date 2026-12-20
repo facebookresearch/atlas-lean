@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/divisor-dynamics/is-nef-class.md"}], "id": "af_168dbacba207c63d5f1da0fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorDynamics.IsNefClass"}}]}

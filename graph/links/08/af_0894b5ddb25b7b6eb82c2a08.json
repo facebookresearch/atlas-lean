@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/tree-suffix-link.md"}], "id": "af_0894b5ddb25b7b6eb82c2a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.TreeSuffixLink"}}]}

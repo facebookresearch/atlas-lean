@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/mem-complete-adjacency.md"}], "id": "af_dcbae7097b260fdce8c9dcfa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.mem_completeAdjacency"}}]}

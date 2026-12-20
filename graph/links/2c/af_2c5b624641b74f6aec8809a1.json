@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/mellin-hermite-sum-nonvanishing/hermite-coeff.md"}], "id": "af_2c5b624641b74f6aec8809a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LanglandsTunnell.hermiteCoeff"}}]}

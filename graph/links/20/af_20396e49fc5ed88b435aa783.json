@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/erdos-problem543/is-subset-sum-complete.md"}], "id": "af_20396e49fc5ed88b435aa783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem543Wanted.IsSubsetSumComplete"}}]}

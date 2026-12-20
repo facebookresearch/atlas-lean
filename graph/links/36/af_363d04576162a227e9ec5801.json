@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/multiple-consensus-trees/consensus-weight.md"}], "id": "af_363d04576162a227e9ec5801", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.MultipleConsensusTrees.consensusWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/dyck-paths-lattice-walks/k-box-paths-and-skew-dyck-paths/augmented-kdyck-paths-zero.md"}], "id": "af_1b7df6b714cdd04afbcd41f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.augmentedKDyckPaths_zero"}}]}

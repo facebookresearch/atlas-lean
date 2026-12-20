@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-03/is-t-bit.md"}], "id": "af_ce7282b8e5af5b209f271c34", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.isT_bit"}}]}

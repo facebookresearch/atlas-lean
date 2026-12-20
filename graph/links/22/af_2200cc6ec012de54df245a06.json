@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/left-shift-mul.md"}], "id": "af_2200cc6ec012de54df245a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.GroupSubshift.leftShift_mul"}}]}

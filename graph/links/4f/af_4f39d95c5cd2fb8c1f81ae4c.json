@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/is-unit-det-comp.md"}], "id": "af_4f39d95c5cd2fb8c1f81ae4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.isUnit_det_compₛₗ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/partial-order-reduction-and-stutter-equivalence/ample-system.md"}], "id": "af_135d6e3dcc58e63af7eecc98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.AmpleSystem"}}]}

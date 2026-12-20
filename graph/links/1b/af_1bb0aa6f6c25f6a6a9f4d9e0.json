@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/segments-intersect.md"}], "id": "af_1bb0aa6f6c25f6a6a9f4d9e0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.segmentsIntersect"}}]}

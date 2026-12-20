@@ -169,9 +169,10 @@ def read_ledger(scripts: Path) -> tuple[Files, list[str]]:
     return [(FROZEN, frozen.read_bytes()), *fragments], problems
 
 
-def git(repo: Path, *arguments: str) -> bytes:
-    """What a git command run in ``repo`` prints; a subprocess.CalledProcessError when it fails."""
-    return subprocess.run(["git", "-C", str(repo), *arguments], check=True, capture_output=True).stdout
+def git(repo: Path, *arguments: str, data: bytes | None = None) -> bytes:
+    """What a git command run in ``repo`` prints, given ``data`` on its standard input; a
+    subprocess.CalledProcessError when it fails."""
+    return subprocess.run(["git", "-C", str(repo), *arguments], input=data, check=True, capture_output=True).stdout
 
 
 def tree(repo: Path, treeish: str, *paths: str) -> list[tuple[str, str, str, str]]:
@@ -227,16 +228,38 @@ def ledger_blobs(revision: str, repo: Path) -> tuple[dict[str, str], list[str]]:
     return blobs, problems
 
 
+def read_blobs(oids: list[str], repo: Path) -> dict[str, bytes]:
+    """The bytes of each blob ``oids`` names, by its id, read with one git process however many there are (a ledger
+    holds a fragment for each change); a subprocess.CalledProcessError for one Git cannot read here, as reading it
+    alone would give."""
+    wanted = list(dict.fromkeys(oids))
+    output = git(repo, "cat-file", "--batch", data="".join(f"{oid}\n" for oid in wanted).encode()) if wanted else b""
+    found, at = {}, 0
+    for oid in wanted:
+        end = output.index(b"\n", at)
+        header = output[at:end].split(b" ")
+        # `<oid> missing` for an object Git cannot read here, else `<oid> <type> <size>` and the object's bytes.
+        if len(header) != 3 or header[1] != b"blob":
+            raise subprocess.CalledProcessError(128, ["git", "cat-file", "blob", oid],
+                                                stderr=b"no blob Git can read here: " + output[at:end])
+        size = int(header[2])
+        found[oid] = output[end + 1:end + 1 + size]
+        at = end + 2 + size
+    return found
+
+
 def read_revision(revision: str, repo: Path) -> tuple[Files, list[str]]:
-    """The ledger's files as the commit ``revision`` has them, each read once from Git, in logical order, by path in
-    the repository, and what is wrong with them, as read_ledger reads a folder: a FileNotFoundError when the commit has
-    no frozen file, a commit made before the ledger was."""
+    """The ledger's files as the commit ``revision`` has them, each read once from Git (one git process for all of
+    them, read_blobs), in logical order, by path in the repository, and what is wrong with them, as read_ledger reads
+    a folder: a FileNotFoundError when the commit has no frozen file, a commit made before the ledger was."""
     blobs, problems = ledger_blobs(revision, repo)
     if FROZEN not in blobs:
         raise FileNotFoundError(f"{revision}: there is no {FROZEN}")
+    paths = [FROZEN, *sorted((path for path in blobs if path != FROZEN), key=os.fsencode)]
+    contents = read_blobs([blobs[path] for path in paths], repo)
     files: Files = []
-    for path in [FROZEN, *sorted((path for path in blobs if path != FROZEN), key=os.fsencode)]:
-        data = git(repo, "cat-file", "blob", blobs[path])
+    for path in paths:
+        data = contents[blobs[path]]
         problem = None if path == FROZEN else content_problem(data)
         if problem is None:
             files.append((path, data))
