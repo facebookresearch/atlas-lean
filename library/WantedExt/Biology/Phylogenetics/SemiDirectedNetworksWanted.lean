@@ -59,8 +59,8 @@ their number is not bounded below.
 
 Source: [N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones and V. Moulton, *Characterizing
 semi-directed phylogenetic networks and their multi-rootable variants* (Corollary 1 and Theorem 3,
-stated there for networks whose leaves are labelled by a set of at least two
-taxa)][holtgrefe2025characterizing] (not read; unverified). -/
+stated there for mixed graphs with a nonempty vertex set and for networks whose leaves are labelled
+by a set of at least two taxa)][holtgrefe2025characterizing] (not read; unverified). -/
 theorem_wanted isSemiDirected_iff_and_reticulationNumber_eq {V : Type u} [Finite V] [Nonempty V]
     (G : MixedGraph V) :
     (G.IsSemiDirected ↔
