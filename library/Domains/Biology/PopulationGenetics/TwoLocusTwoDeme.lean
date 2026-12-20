@@ -8,38 +8,54 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Linkage
+
+import Mathlib.Tactic.Ring
 
 /-!
 # Two-locus two-deme migration–selection dynamics
 
-Two diallelic loci `A` (alleles `A₁, A₂`) and `B` (alleles `B₁, B₂`) in a diploid
-population divided into two demes. Demes are indexed by `Bool`: `true` is deme 1
-and `false` is deme 2, so the other deme `k*` is `!k`. A gamete is
-`g : Bool × Bool` as in `MathlibExt.Biology.PopulationGenetics.Linkage`
-(`true` = `A₁` at the first locus, `true` = `B₁` at the second), and a diploid
-genotype is a pair of gametes.
-
-The gamete-frequency vector field is defined from the Malthusian fitness scheme:
-marginal and mean fitnesses, recombination at rate `ρ`, and migration. The main
-result says its `(p, q, D)` projection equals the right-hand sides of (2.7).
+Demes are indexed by `Bool`, with `true` representing deme 1 and `false` deme 2.
+The gamete field combines additive selection, recombination and migration.
+Its allele-frequency and linkage-disequilibrium projections are computed by
+expanding the four gametes and normalizing polynomial identities.
 
 ## Main declarations
 
-* `Params`: selection coefficients `α`, `β`, migration rates `m` and
-  recombination rate `ρ`, with `ρ ≥ 0`, `m ≥ 0` and the local-adaptation sign
-  pattern `α₁ > 0 > α₂`, `β₁ > 0 > β₂`.
-* `State`: per-deme frequencies `p` of `A₁`, `q` of `B₁`, and disequilibria `D`.
-* `fitness`: the additive Malthusian fitness scheme (2.1).
-* `gameteLaw`, `IsState`: the four gamete frequencies and the state space where
-  they are nonnegative.
-* `margFit`, `meanFit`, `gameteField`: marginal fitness, mean fitness, and the
-  gamete-frequency vector field (2.5).
-* `pDot`, `qDot`, `dDot`: time derivatives of `(p, q, D)` induced by the gamete
-  field.
-* `twoLocusTwoDeme_gamete_projection`: the induced derivatives equal (2.7) on
-  the state space.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.Params`:
+  selection coefficients, nonnegative migration and recombination rates,
+  and the local-adaptation signs.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.State`:
+  allele frequencies and linkage disequilibria.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.dosageFst`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.dosageSnd`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.fitness`:
+  allele dosages and the additive Malthusian fitness scheme.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.gameteLaw`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.IsState`:
+  gamete frequencies and the state space.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.GameteState`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.margFit`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.meanFit`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.gameteField`:
+  gamete vectors, marginal and mean fitness, and their vector field.
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.pDot`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.qDot`,
+  `WantedExt.Biology.TwoLocusTwoDemeWanted.dDot`:
+  the induced derivatives.
+
+## Main results
+
+* `WantedExt.Biology.TwoLocusTwoDemeWanted.twoLocusTwoDeme_gamete_projection`:
+  all three projections equal the migration–selection equations on `IsState`.
+
+## References
+
+A. Akerman and R. Bürger, "The consequences of gene flow for local
+adaptation and differentiation: a two-locus two-deme model", Journal of
+Mathematical Biology 68 (2014), Section 2, fitness scheme (2.1), assumption
+(2.3a), gamete equations (2.5) and dynamics (2.7),
+https://doi.org/10.1007/s00285-013-0660-z.
 -/
 
 @[expose] public section
@@ -181,7 +197,7 @@ adaptation and differentiation: a two-locus two-deme model", Journal of
 Mathematical Biology 68 (2014), Section 2, fitness scheme (2.1), assumption
 (2.3a), gamete equations (2.5) and dynamics (2.7),
 https://doi.org/10.1007/s00285-013-0660-z. -/
-public theorem_wanted twoLocusTwoDeme_gamete_projection (P : Params) (s : State)
+public theorem twoLocusTwoDeme_gamete_projection (P : Params) (s : State)
     (k : Bool) (hs : IsState s) :
     pDot P (fun j => gameteLaw s j) k =
       P.α k * s.p k * (1 - s.p k) + P.β k * s.D k +
@@ -192,5 +208,21 @@ public theorem_wanted twoLocusTwoDeme_gamete_projection (P : Params) (s : State)
     dDot P (fun j => gameteLaw s j) k =
       (P.α k * (1 - 2 * s.p k) + P.β k * (1 - 2 * s.q k) - P.ρ) * s.D k +
         P.m k * ((s.D (!k) - s.D k) + (s.p (!k) - s.p k) * (s.q (!k) - s.q k))
+    := by
+  have hm (g : Bool × Bool) :
+      margFit P (fun j => gameteLaw s j) k g =
+        P.α k * ((if g.1 then 1 else 0) + s.p k - 1) +
+          P.β k * ((if g.2 then 1 else 0) + s.q k - 1) := by
+    obtain ⟨a, b⟩ := g
+    cases a <;> cases b <;>
+      simp [margFit, sum_four, fitness, dosageFst, dosageSnd, gameteLaw] <;> ring
+  have hw : meanFit P (fun j => gameteLaw s j) k =
+      P.α k * (2 * s.p k - 1) + P.β k * (2 * s.q k - 1) := by
+    simp [meanFit, sum_four, hm, gameteLaw]
+    ring
+  have hd := hs.2 k
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [pDot, qDot, dDot, alleleFreqFst, alleleFreqSnd,
+      gameteField, hm, hw, hd, gameteLaw] <;> ring
 
 end WantedExt.Biology.TwoLocusTwoDemeWanted
