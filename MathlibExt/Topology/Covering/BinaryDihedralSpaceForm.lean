@@ -82,7 +82,6 @@ private lemma rot_flip (i : ZMod (2 * m)) : rot m i * flip = flip * rot m (-i) :
 $\zeta=e^{\pi i/m}$ in the complex subplane of the quaternions. The standard elements
 $a^i$ and $xa^i$ of the dicyclic group of order $4m$ act by left multiplication by
 $\zeta^i$ and $j\zeta^i$, respectively. This is a homomorphism into the unit three-sphere.
-For $m=1$ the domain is cyclic of order four; $m=2$ gives the ordinary quaternion group.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, p. 75 (binary dihedral generators and relations). -/
@@ -124,8 +123,7 @@ private lemma rot_ne_flip (i j : ZMod (2 * m)) : rot m i ≠ flip * rot m j := b
 
 /-- **Faithfulness of the binary dihedral sphere action.** For $m>0$ the two quaternionic
 families $\zeta^i$ and $j\zeta^i$, with $i$ modulo $2m$, give $4m$ distinct unit
-quaternions. In particular no nonidentity group element fixes any unit quaternion under
-left multiplication.
+quaternions.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, p. 75. -/
@@ -235,8 +233,6 @@ theorem label_change_mark {x : Space m} (v w : (project m) ⁻¹' {x}) (h : Quat
 
 /-- **The rotation subgroup of the binary dihedral group.** Inside the dicyclic group
 of order $4m$ with $m>0$, this is the cyclic subgroup consisting of the elements $a^i$.
-In the spherical representation these are the $2m$ complex roots of unity in the
-quaternionic three-sphere.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, p. 75. The cyclic-subgroup definition also makes sense
@@ -365,8 +361,7 @@ theorem rotation_fiber (v : Sphere) :
 /-- **Loops that close in the intermediate double cover.** Lift a loop in a binary
 dihedral space form to a path of unit quaternions starting at the marked $v$. Its
 projection to the rotation quotient is closed if and only if the loop's binary dihedral
-label is a rotation $a^i$. The other coset changes sheets; element order alone does not
-distinguish the sheets for every $m$.
+label is a rotation $a^i$. The other coset changes sheets.
 
 Source: Derived here from A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
