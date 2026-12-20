@@ -11,6 +11,10 @@ Zero-dimensional and one-dimensional diffusive Budyko–Sellers energy-balance m
 - [Cahalan–North slope-stability theorem for diffusive energy-balance models](cahalan-north-slope-stability-theorem.md)
 - [Lyapunov potential functional for the 1D diffusive energy-balance model](ebm-potential-functional-and-lyapunov-descent.md)
 - [Rate-induced tipping and cascading transitions in coupled climate subsystems](rate-induced-and-cascading-climate-tipping-frontier.md)
+- [Fixed-radius tracking of a moving equilibrium](fixed-radius-equilibrium-tracking.md)
+- [Pullback solution of the moving-equilibrium linear model](linear-pullback-solution.md)
+- [A sufficient tracking bound from past equilibrium drift](linear-tracking-drift-bound.md)
+- [Linearly coupled cubic climate tipping elements](linearly-coupled-cubic-tipping-model.md)
 
 ## Related topics
 
