@@ -26,6 +26,16 @@ Here $r_1,r_2$ are taken finite-valued and $R=\tfrac12 I$ where $h=0$. Then $0<h
 
 - [Integrating against a Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the space $L^2$ of $\mathbb C^2$-valued functions for a positive matrix density $R$ with respect to a scalar measure $\mu$;
+- a page for the a.e. uniqueness of densities with respect to a $\sigma$-finite measure;
+- a page showing that a Hermitian $2\times2$ matrix is determined by its quadratic form at $e_1$, $e_2$, $e_1+e_2$ and $e_1+ie_2$;
+- a page showing that $C^*DC$ has the rank of $D$ when $C$ is invertible;
+- the [Radon–Nikodym theorem](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/README.md), for the densities $r_1,r_2$ and $r_1+r_2=1$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=257), AMS Graduate Studies in Mathematics 157 (2014), §9.6, proof of Lemma 9.28, printed pp. 245–246, after (9.101), for the setting: the change-of-coordinates step of that proof, which forms $C^*\operatorname{diag}(r_1,r_2)C$ from a nonsingular matrix $C$. The main result is derived here.
