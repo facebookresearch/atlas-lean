@@ -77,15 +77,15 @@ coordinate calculation is provided here to verify the directory. -/
 
 /-- **Every sparse lookup after line editing agrees with its backwards-translated lookup.**
 Fold the edits over initial records in chronological order. For every queried coordinate,
-either there is no original address, or the first matching original value is exactly the
-post-edit answer. The list never grows. This is a tape storage invariant, not a complete
+if there is no original address the post-edit read is blank; otherwise it is the first
+matching original value. The list never grows. This is a tape storage invariant, not a complete
 Turing-machine construction or an estimate for its running time.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, Exercise 3(b), pp. 7–8,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
-for simulation. The finite record realization proves the line-edit part while explicitly
-keeping erased and previously blank cells distinct at translation time. -/
+for a simulation by a standard Turing machine; this theorem verifies only the record storage
+and lookup under the four line edits, not a simulation. -/
 theorem lookup {A : Type*} (es : List Edit) (l : List ((Int × Int) × A)) :
     let get := fun (t : List ((Int × Int) × A)) q => t.lookup q
     (∀ q, get (es.foldl (fun a e => update e a) l) q = (origin es.reverse q).bind (get l)) ∧
