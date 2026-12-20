@@ -26,7 +26,9 @@ Apply them to a residue-unit power and to the subgroup of residue-unit powers, r
 namespace MathlibExt.NumberTheory
 
 /-- **Characters detect signed powers and torsion in the residue-unit group.**
-Let $N\ge1$, $u\in(\mathbb Z/N\mathbb Z)^\times$ and $m\in\mathbb Z$. Then $u^m=1$ exactly when
+Let $N$ be any natural number (for $N=0$, $\mathbb Z/0\mathbb Z$ is $\mathbb Z$, whose unit
+group $\{\pm1\}$ is still finite), $u\in(\mathbb Z/N\mathbb Z)^\times$ and $m\in\mathbb Z$.
+Then $u^m=1$ exactly when
 $\chi^m(u)=1$ for every complex character $\chi$, and $u$ is an $m$-th power exactly when
 $\chi(u)=1$ for every character with $\chi^m=1$. Both tests include $m=0$ and negative $m$.
 
@@ -34,7 +36,7 @@ Source: Keith Conrad, *Characters of finite abelian groups*, Theorem 3.15(a,b), 
 <https://kconrad.math.uconn.edu/blurbs/grouptheory/charthy.pdf>.
 This is the specialization to $(\mathbb Z/N\mathbb Z)^\times$ of the printed theorem for finite
 abelian groups. -/
-public theorem unit_powers_and_torsion_detected_by_characters (N : ℕ) [NeZero N]
+public theorem unit_powers_and_torsion_detected_by_characters (N : ℕ)
     (u : (ZMod N)ˣ) (m : ℤ) :
     (u^m = 1 ↔ ∀ ψ : (ZMod N)ˣ →* ℂˣ, (ψ^m) u = 1) ∧
       ((∃ v : (ZMod N)ˣ, v^m = u) ↔ ∀ ψ : (ZMod N)ˣ →* ℂˣ, ψ^m = 1 → ψ u = 1) := by
