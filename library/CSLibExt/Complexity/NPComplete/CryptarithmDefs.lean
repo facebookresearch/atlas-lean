@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# CRYPTARITHM is NP-complete
+# CRYPTARITHM: definitions
 
 Source:
 D. Eppstein, "On the NP-completeness of cryptarithms", ACM SIGACT News 18(3) (1987), 38-40,
@@ -26,7 +26,7 @@ public import Mathlib.Data.Set.Operations
 namespace MetaMathlibExt.Complexity.NPComplete.Cryptarithm
 
 /-!
-# CRYPTARITHM is NP-complete
+# CRYPTARITHM: definitions
 
 INSTANCE: a base `b ≥ 2` and an addition puzzle `w₁ + w₂ = w₃`, where `w₁`, `w₂`, `w₃` are
 nonempty words over an alphabet of letters, with at most `b` different letters in the puzzle.
