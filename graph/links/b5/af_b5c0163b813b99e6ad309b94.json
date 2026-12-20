@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/reindex-apply-entry.md"}], "id": "af_b5c0163b813b99e6ad309b94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.reindexₗ_apply_entry"}}]}

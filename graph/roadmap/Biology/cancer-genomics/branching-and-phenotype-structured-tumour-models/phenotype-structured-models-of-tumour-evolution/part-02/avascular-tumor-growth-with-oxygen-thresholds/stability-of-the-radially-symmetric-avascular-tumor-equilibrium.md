@@ -29,7 +29,7 @@ The radial eigenvalue follows by implicitly differentiating the two algebraic th
 ## Proof depends on
 
 - [Implicit function theorem](../../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
-- [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
+- [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 
 ## Sources
 

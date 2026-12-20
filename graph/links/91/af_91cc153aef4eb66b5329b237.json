@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/quasi-pfister-successor-decomposition/pfister-weight-upper-index.md"}], "id": "af_91cc153aef4eb66b5329b237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticForm.pfisterWeight_upperIndex"}}]}

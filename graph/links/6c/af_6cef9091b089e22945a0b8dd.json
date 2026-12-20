@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/balanced-tensor-products-of-monadic-modules/balanced-tensor-desc-2.md"}], "id": "af_6cef9091b089e22945a0b8dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.balancedTensorDesc_π"}}]}

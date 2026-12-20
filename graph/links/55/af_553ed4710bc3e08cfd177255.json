@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/composition-of-binary-quadratic-forms/exists-aligned.md"}], "id": "af_553ed4710bc3e08cfd177255", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.exists_aligned"}}]}

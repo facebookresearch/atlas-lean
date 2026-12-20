@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-co-colonization-sis-model/total-eq-one.md"}], "id": "af_1f4b9b0af9c0404525313545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CoColonizationSIS.IsSolution.total_eq_one"}}]}

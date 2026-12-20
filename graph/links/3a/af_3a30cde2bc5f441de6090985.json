@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/mem-p-dirichlet-kernel.md"}], "id": "af_3a30cde2bc5f441de6090985", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.memℓp_dirichletKernel"}}]}

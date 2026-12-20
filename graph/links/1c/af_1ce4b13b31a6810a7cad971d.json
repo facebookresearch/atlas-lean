@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/cyclic-shift-2.md"}], "id": "af_1ce4b13b31a6810a7cad971d", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.cyclicShift"}}]}

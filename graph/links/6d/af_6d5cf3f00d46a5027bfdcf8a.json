@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/mergestate-and-pending-runs/temp-backing.md"}], "id": "af_6d5cf3f00d46a5027bfdcf8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempBacking"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-pretriangulated/rotate-mem-distinguished-triangles-iff.md"}], "id": "af_1e94615633ce5422f31f6e86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.rotate_mem_distinguishedTriangles_iff"}}]}

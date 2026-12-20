@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-rel-of-mem-of-not-mem.md"}], "id": "af_d69d7394e49ab29639634faf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Preconnected.exists_rel_of_mem_of_notMem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/siegel-walfisz-theorem/uniform-prime-counting-arithmetic-progre.md"}], "id": "af_d7c57fb7d0c270f648aa0b3a", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.UniformPrimeCountingWanted.uniform_prime_counting_arithmetic_progression"}}]}

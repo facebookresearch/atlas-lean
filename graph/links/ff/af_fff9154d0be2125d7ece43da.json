@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/degree-parity-removal/even-degree-nimber.md"}], "id": "af_fff9154d0be2125d7ece43da", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DegreeParityRemoval.even_degree_nimber"}}]}

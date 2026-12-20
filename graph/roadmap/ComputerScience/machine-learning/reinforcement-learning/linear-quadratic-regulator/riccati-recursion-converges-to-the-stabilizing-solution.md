@@ -44,7 +44,7 @@ Both matrix powers tend to zero, so $X=0$.
 - [The Riccati update preserves positive semidefiniteness](riccati-map-pos-semidef.md): the iterates stay in the domain where the inverses exist.
 - [Hautus test for stabilizability and detectability, discrete time](../../../../Analysis/control-theory/pole-placement/hautus-test-for-stabilizability-and-detectability-discrete-time.md): duality of the control and observation hypotheses and the stable-mode argument.
 
-- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): powers of the two stabilizing closed-loop matrices tend to zero; the same spectral criterion applies to the derivative operator.
+- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): powers of the two stabilizing closed-loop matrices tend to zero; the same spectral criterion applies to the derivative operator.
 
 ## Sources
 

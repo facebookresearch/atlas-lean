@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/gaussian-free-field/zero-extension.md"}], "id": "af_218e6a690f8a90d9000f72d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "WantedExt.Probability.DiscreteGaussianFreeField.zeroExtension"}}]}
