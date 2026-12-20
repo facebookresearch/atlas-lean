@@ -1,10 +1,14 @@
 # The number of polynomial functions is multiplicative in coprime moduli
 
-For integers $m,n\geq2$ with $\gcd(m,n)=1$, let $G(\mathbb Z/d\mathbb Z)$ denote the ring of univariate polynomial functions on the residues modulo $d$, and let $\Psi(d)$ be its cardinality. Then there is an isomorphism of rings
+For each integer $d\geq 2$, write $R_d=\mathbb Z/d\mathbb Z$ and let $G(R_d)$ be the [ring of polynomial functions](polynomial-functions.md): the functions $R_d\to R_d$ represented by polynomials in $R_d[X]$, with pointwise addition and multiplication. Write $\Psi(d)=|G(R_d)|$ and let $[a]_d$ denote the residue class of an integer $a$ modulo $d$.
 
-$$G(\mathbb Z/(mn)\mathbb Z)\simeq G(\mathbb Z/m\mathbb Z)\times G(\mathbb Z/n\mathbb Z),$$
+For integers $m,n\geq 2$ with $\gcd(m,n)=1$, there is a ring isomorphism
 
-and hence $\Psi(mn)=\Psi(m)\Psi(n)$. The coprimality assumption is on the two moduli.
+$$G(R_{mn})\simeq G(R_m)\times G(R_n).$$
+
+It sends each $f\in G(R_{mn})$ to the pair $(f_m,f_n)$ determined by the following rule: for any integers $a,b$ with $f([a]_{mn})=[b]_{mn}$, one has $f_m([a]_m)=[b]_m$ and $f_n([a]_n)=[b]_n$. Consequently,
+
+$$\Psi(mn)=\Psi(m)\Psi(n).$$
 
 ## Depends on
 
@@ -16,10 +20,8 @@ and hence $\Psi(mn)=\Psi(m)\Psi(n)$. The coprimality assumption is on the two mo
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
 - [Simultaneous integer congruences for coprime moduli](../../../../NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/exists-lift-mod-eq.md)
-
-## Expansion
-
-The proof uses the Chinese remainder isomorphism on the coefficient rings and coordinatewise evaluation of polynomials over their product.
+- [The Chinese remainder map transports polynomial functions](crt-transport-of-polynomial-functions.md)
+- [Polynomial functions on a product ring split by coordinates](product-ring-polynomial-functions.md)
 
 ## Sources
 

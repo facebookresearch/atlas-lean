@@ -23,6 +23,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [The number of polynomial functions is multiplicative in coprime moduli](coprime-moduli.md)
 - [Counting polynomial functions modulo a prime power](prime-power-count.md)
 - [Polynomial functions modulo ninety](modulus-ninety.md)
+- [Polynomial functions on a product ring split by coordinates](product-ring-polynomial-functions.md) — Each output coordinate is a polynomial function of the corresponding input coordinate alone.
+- [The Chinese remainder map transports polynomial functions](crt-transport-of-polynomial-functions.md) — Changing coordinates by the residue-ring isomorphism preserves polynomial representability in both directions.
 
 ## Related results
 
