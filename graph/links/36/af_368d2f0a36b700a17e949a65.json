@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/sperner-s-lemma/odd-card-bichromatic.md"}], "id": "af_368d2f0a36b700a17e949a65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sperner.odd_card_bichromatic"}}]}

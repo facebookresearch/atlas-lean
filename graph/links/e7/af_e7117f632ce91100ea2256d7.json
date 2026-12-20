@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homotopies-and-cones-of-chain-maps/lifting-null-homotopic-maps/comp-injective-extension.md"}], "id": "af_e7117f632ce91100ea2256d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Homotopy.comp_injectiveExtension"}}]}

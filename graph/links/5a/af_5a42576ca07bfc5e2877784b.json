@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/generalized-hofstadter-functions/iterate-append.md"}], "id": "af_5a42576ca07bfc5e2877784b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hofCount_one_succ_le.iterate_append"}}]}

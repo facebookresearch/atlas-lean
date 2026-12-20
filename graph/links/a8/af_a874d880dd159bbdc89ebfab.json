@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/gamma-spread-iff-coin-count.md"}], "id": "af_a874d880dd159bbdc89ebfab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.PKEWithCoins.gammaSpread_iff_coinCount"}}]}

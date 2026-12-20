@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/separable-multiple-sums/sum-separable.md"}], "id": "af_0344e40b071232cf99dcb6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_separable"}}]}

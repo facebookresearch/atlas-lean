@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/suffix-witness/suffix-witness.md"}], "id": "af_ff57da64dd43823c01b85683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.suffixWitness"}}]}

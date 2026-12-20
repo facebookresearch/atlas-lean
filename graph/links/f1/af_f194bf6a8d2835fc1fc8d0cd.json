@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-sequence/middle-kernel-cokernel-sequence-x-2.md"}], "id": "af_f194bf6a8d2835fc1fc8d0cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.middleKernelCokernelSequence_X₂"}}]}

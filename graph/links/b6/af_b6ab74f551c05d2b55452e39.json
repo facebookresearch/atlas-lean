@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/bayes-optimal-predictor/measurable-kernel-true-prob.md"}], "id": "af_b6ab74f551c05d2b55452e39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.measurable_kernelTrueProb"}}]}
