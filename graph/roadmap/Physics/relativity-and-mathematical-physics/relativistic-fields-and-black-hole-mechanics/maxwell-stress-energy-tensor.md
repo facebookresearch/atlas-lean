@@ -1,6 +1,6 @@
 # Maxwell stress–energy tensor and the dominant energy condition
 
-**Theorem (Hawking and Ellis, Chapter 3 and §4.3; Wald, Chapters 4 and 9 (not read; unverified)).** On a four-dimensional Lorentzian manifold, $T^{\mu\nu} = F^{\mu\alpha}F^{\nu}{}_{\alpha} - \tfrac14 g^{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}$ is symmetric, traceless, and obeys the dominant energy condition, with $\nabla_\mu T^{\mu\nu} = -F^{\nu\alpha}J_\alpha$ on solutions of Maxwell's equations.
+**Theorem (source claim).** Hawking and Ellis, Chapter 3 and §4.3 (not read; unverified), and Wald, Chapters 4 and 9 (not read; unverified), are credited with the following claim: on a four-dimensional Lorentzian manifold, $T^{\mu\nu} = F^{\mu\alpha}F^{\nu}{}_{\alpha} - \tfrac14 g^{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}$ is symmetric, traceless, and obeys the dominant energy condition, with $\nabla_\mu T^{\mu\nu} = -F^{\nu\alpha}J_\alpha$ on solutions of Maxwell's equations.
 
 Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $4$ and signature $(-, +, +, +)$ with Levi-Civita connection $\nabla$ ([Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)); units are Heaviside–Lorentz with $c = \varepsilon_0 = \mu_0 = 1$. $F$ is a smooth real two-form on $M$, indices are moved with $g$, and
 
@@ -25,17 +25,7 @@ $$
 
     the negative of the Lorentz force density on the charges; in particular $\nabla_\mu T^{\mu\nu} = 0$ wherever $J = 0$.
 
-In an inertial frame of Minkowski space with $F_{i0} = E_i$ and $F_{ij} = \epsilon_{ijk} B_k$ ($i, j, k \in \{1, 2, 3\}$, $\epsilon_{123} = 1$) the components are $T^{00} = \tfrac12(|\mathbf E|^2 + |\mathbf B|^2)$ and $T^{0i} = (\mathbf E \times \mathbf B)^i$, the energy density and the Poynting vector.
-
-## Depends on
-
-- [Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)
-- [Is Future Causal](../lorentzian-geometry-and-causal-structure/is-future-causal.md)
-
-## Proof depends on
-
-- [Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)
-- [Is Future Causal](../lorentzian-geometry-and-causal-structure/is-future-causal.md)
+All contractions may be evaluated in any choice of Lorentz-orthonormal basis at each point. The bases need not vary smoothly: the derivative acts on the contracted tensor, not on the individual basis vectors. In such a basis (in particular, an inertial frame of Minkowski space) with $F_{i0} = E_i$ and $F_{ij} = \epsilon_{ijk} B_k$ ($i, j, k \in \{1, 2, 3\}$, $\epsilon_{123} = 1$) the components are $T^{00} = \tfrac12(|\mathbf E|^2 + |\mathbf B|^2)$ and $T^{0i} = (\mathbf E \times \mathbf B)^i$, the energy density and the Poynting vector.
 
 ## Related topics
 
