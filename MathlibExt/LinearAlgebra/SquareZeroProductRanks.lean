@@ -308,9 +308,9 @@ square-zero endomorphisms if and only if the sum of its rank and the dimension o
 $\operatorname{im}T\cap\ker T$ is at most its nullity. No condition is placed on the factor
 ranks in this equivalence.
 
-Source: The criterion is proved here by specializing the prescribed-rank theorem and applying
-rank–nullity. See also J. D. Botha, *Square-zero factorization of matrices*, Linear Algebra Appl.
-488 (2016), 71–85; that paper was not read in full. -/
+Source: J. D. Botha, *Square-zero factorization of matrices*, Linear Algebra Appl. 488 (2016),
+71–85, Introduction, item (ii), p. 72, states this criterion for square matrices over any field;
+see also its Theorem 3 (not read; unverified). -/
 public theorem exists_mul_squareZero_iff_finrank (T : End K V) :
     (∃ B C : End K V, B ^ 2 = 0 ∧ C ^ 2 = 0 ∧ B * C = T) ↔
       finrank K (range T) + finrank K (range T ⊓ ker T : Submodule K V) ≤ finrank K (ker T) := by
