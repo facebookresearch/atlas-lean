@@ -66,13 +66,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumSufficientReasonDecisionTrees_mem_NP :
     minimumSufficientReasonDecisionTreesDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MINIMUM SUFFICIENT REASON for decision trees.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Barceló, Monet, Pérez and Subercaseaux (2020), Proposition
-6 (1) and Lemma 18. -/
-public theorem_wanted satDec_polyManyOneRed_minimumSufficientReasonDecisionTrees :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumSufficientReasonDecisionTreesDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinimumSufficientReasonDecisionTrees
