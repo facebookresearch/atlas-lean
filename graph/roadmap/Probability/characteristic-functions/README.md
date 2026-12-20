@@ -14,3 +14,4 @@ Characteristic functions, probability generating functions and positive-definite
 - [Continuity theorem for moment generating functions](moment-generating-function-continuity/README.md)
 - [Characteristic function of a weighted chi-square mixture](characteristic-function-of-a-weighted-chi-square/README.md)
 - [Testing weak convergence against a known characteristic function](testing-weak-convergence-against-a-known-charact/README.md)
+- [Integrating a characteristic function over a symmetric interval](integrating-a-characteristic-function-over-a-sym/README.md)
