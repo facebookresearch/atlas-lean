@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/state-separating-proofs/sessions-indexed-comp.md"}], "id": "af_298680db36facb6e31e43d5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.SSP.Package.sessionsIndexed_comp"}}]}

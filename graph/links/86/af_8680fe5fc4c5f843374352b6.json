@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/lower-shear-generator.md"}], "id": "af_8680fe5fc4c5f843374352b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.lowerShearGenerator"}}]}

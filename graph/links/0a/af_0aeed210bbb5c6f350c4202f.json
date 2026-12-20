@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/nonsymmetric-mahler-volume/conjecture-holds.md"}], "id": "af_0aeed210bbb5c6f350c4202f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.NonsymmetricMahlerVolumeWanted.conjecture_holds"}}]}

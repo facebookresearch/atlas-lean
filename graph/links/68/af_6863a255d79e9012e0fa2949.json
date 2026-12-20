@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/percolation-probability-and-critical-point/theta-on-unit.md"}], "id": "af_6863a255d79e9012e0fa2949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Percolation.ThetaContinuityWanted.thetaOnUnit"}}]}

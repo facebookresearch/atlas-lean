@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure-singleton.md"}], "id": "af_30d5218896336963ea3cdd14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.chiSquareMeasure_singleton"}}]}

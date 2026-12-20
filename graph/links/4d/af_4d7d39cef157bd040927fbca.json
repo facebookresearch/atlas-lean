@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/standardized-upper-event.md"}], "id": "af_4d7d39cef157bd040927fbca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.standardizedUpperEvent"}}]}

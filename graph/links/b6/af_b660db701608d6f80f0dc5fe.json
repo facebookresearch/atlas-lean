@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/is-dist-target-freq.md"}], "id": "af_b660db701608d6f80f0dc5fe", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.isDist_targetFreq"}}]}

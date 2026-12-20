@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/merge-memcpy-call-site-provenance/classification.md"}], "id": "af_4ec1e9b263ab749bee9e3bfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeBulkMoveCallsite.classification"}}]}

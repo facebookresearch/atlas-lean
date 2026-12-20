@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/mul-apply-eq-l-tensor.md"}], "id": "af_b0e587672fd4dfb640e1c980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ConvolutionDual.mul_apply_eq_lTensor"}}]}

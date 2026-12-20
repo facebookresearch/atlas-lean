@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a114137-every-odd-gap/every-odd-gap-occurs.md"}], "id": "af_6a264dac23cd78ad6f39c059", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA114137EveryOddGapWanted.everyOddGapOccurs"}}]}

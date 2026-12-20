@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/perfectly-msymmetric-permutations/pattern-count.md"}], "id": "af_5690b1d4967bccbe8d62ea24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PerfectlyMSymmetricPermutationsWanted.patternCount"}}]}

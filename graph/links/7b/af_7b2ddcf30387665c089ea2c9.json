@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtverdier-quotients/stable-verdier-quotient.md"}], "id": "af_7b2ddcf30387665c089ea2c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTVerdierQuotients.StableVerdierQuotient"}}]}
