@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/three-stage-gene-expression/normalized-tail.md"}], "id": "af_93cfcd045b77e17c38ffe087", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ThreeStageGeneExpression.normalizedTail"}}]}

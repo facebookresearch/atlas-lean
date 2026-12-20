@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/three-stage-gene-expression/mrna-count.md"}], "id": "af_55bb5fd94cfb69d20e566aa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ThreeStageGeneExpression.mrnaCount"}}]}
