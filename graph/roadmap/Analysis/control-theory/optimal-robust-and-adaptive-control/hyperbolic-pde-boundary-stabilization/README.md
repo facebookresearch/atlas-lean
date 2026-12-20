@@ -19,4 +19,5 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [Ring-road Optimal Velocity model and string-instability onset of stop-and-go waves](ring-road-optimal-velocity-stop-and-go-instability.md)
 - [Stabilization of ring-road stop-and-go traffic waves by a single Lagrangian autonomous vehicle](lagrangian-av-stabilization-of-ring-road-stop-and-go-waves.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
+- [Steering a string with bounded nonnegative endpoint force](steering-a-string-with-bounded-nonnegative-endpoint-force.md)
 - [Boundary stabilization of 1D nonlinear hyperbolic balance laws on networks](boundary-stabilization-of-hyperbolic-networks-frontier.md)
