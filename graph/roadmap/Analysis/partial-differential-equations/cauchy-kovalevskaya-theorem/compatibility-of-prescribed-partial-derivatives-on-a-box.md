@@ -21,6 +21,16 @@ In particular the second row leaves a free function of two variables, not just a
 - [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- [Zero derivative on an interval gives a constant](../../real-functions/differential-calculus/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md), applied on coordinate slices of the box.
+- [Partial derivative as the derivative of a coordinate slice](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md).
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the order of mixed derivatives of a $C^2$ function.
+- A page stating that a function on a box whose partial derivative in one variable vanishes does not depend on that variable (no page yet).
+- A page stating that the real $C^2$ solutions of $\varphi^{\prime\prime}=0$ on an open interval are the functions $ax+b$ (no page yet).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=36), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 1, Problem 6, printed p. 26, immediately before (1.2.16), for the five systems treated here. The main result is derived here.
