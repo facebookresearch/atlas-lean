@@ -6,6 +6,8 @@
 - [Cardinality of a finite tagged union](cardinality-of-a-tagged-union.md)
 - [A finite set has cardinality one if and only if it has a unique element](cardinality-one-and-unique-membership.md)
 - [Counting through a map that is injective on a finite set](card-le-card-of-inj-on.md)
+- [Natural cardinality under an injection](natural-cardinality-under-an-injection.md)
+- [When natural cardinality is positive](when-natural-cardinality-is-positive.md)
 - [Cardinality of a union of two finite sets](card-union-le.md)
 - [Cardinality after inserting a new element](card-insert-of-not-mem.md)
 
