@@ -17,8 +17,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan samples a plain mean. Here the numerator and denominator are estimated on the same binary
-sample, so an unbiased raw proportion does not generally give an unbiased ratio.
+Vadhan estimates a mean by the plain average of random samples (p. 24) and bounds the error of
+such averages through second moments (pp. 68–69); the book is cited as background only.
+The reweighted ratio, its exact bias identity, the equality case and the variance bound are
+derived here.
 -/
 
 @[expose] public section
@@ -32,8 +34,8 @@ on the entire unit interval.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan asks for an estimate of an oracle mean. This normalized score is a nonlinear
-transformation of its empirical success proportion. -/
+Vadhan asks for an estimate of an oracle mean; the book is cited as background only. This
+reweighted mean is defined here: the source does not define it. -/
 noncomputable def ratio (a b x : ℝ) := a*x/(b+(a-b)*x)
 
 /-- **Exact signed bias and its equality case.** Let a random empirical proportion
@@ -46,8 +48,8 @@ with the displayed normalization. No iid hypothesis is needed after specifying t
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan controls sample-average error by second moments. The random-denominator identity and its
-exact bias test here concern a different estimator. -/
+Vadhan controls sample-average error by second moments; the book is cited as background only.
+The exact bias identity, its equality case and the variance bound are derived here. -/
 theorem signedBias {I : Type*} [Fintype I] (q x : I → ℝ) (nn : ∀ i, 0 ≤ q i)
     (norm : ∑ i, q i = 1) (unit : ∀ i, x i ∈ Set.Icc (0 : ℝ) 1) (p a b : ℝ)
     (mean : ∑ i, q i * x i = p) (pa : 0 < a) (pb : 0 < b) :
