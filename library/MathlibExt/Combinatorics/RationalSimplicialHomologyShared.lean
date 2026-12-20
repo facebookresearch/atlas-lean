@@ -46,6 +46,20 @@ theorem isSimplicialComplex_iff {K : Finset (Finset ℕ)} :
     IsSimplicialComplex K ↔ ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K :=
   Iff.rfl
 
+/-- **Skeleton of a finite simplicial complex.** Let $K$ be a finite family of finite subsets
+of $\mathbb{N}$ closed under taking subsets. For $k \in \mathbb{N}$, its $k$-skeleton is the
+subcomplex $\{\sigma \in K \mid |\sigma| \le k+1\}$. Thus the empty face belongs to the
+skeleton exactly when it belongs to $K$.
+
+Source: [J. Matoušek, M. Tancer and U. Wagner, *Hardness of embedding simplicial complexes in
+$\mathbb{R}^d$* (arXiv:0807.0336v2, §2, p. 5) (not read; unverified)][matousek2011hardness]. -/
+def IsSimplicialComplex.skeleton {K : Finset (Finset ℕ)} (hK : IsSimplicialComplex K) (k : ℕ) :
+    {L : Finset (Finset ℕ) // IsSimplicialComplex L ∧ L ⊆ K} := by
+  refine ⟨K.filter (fun σ => σ.card ≤ k + 1), ?_, Finset.filter_subset _ _⟩
+  intro σ hσ τ hτσ
+  obtain ⟨hσK, hcard⟩ := Finset.mem_filter.mp hσ
+  exact Finset.mem_filter.mpr ⟨hK σ hσK τ hτσ, (Finset.card_le_card hτσ).trans hcard⟩
+
 /-- **Faces with a given number of vertices.** For a finite family $K$ of finite subsets of
 $\mathbb{N}$ and $k \in \mathbb{N}$, the faces of $K$ with $k$ vertices are the members
 $\sigma \in K$ with exactly $k$ elements (the faces of dimension $k - 1$). -/
