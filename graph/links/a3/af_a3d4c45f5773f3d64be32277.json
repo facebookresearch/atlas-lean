@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/mcdiarmid-s-inequality/mcdiarmid-one-sided-finite-iid.md"}], "id": "af_a3d4c45f5773f3d64be32277", "object": [{"location": {"declaration": "MathlibExt.Probability.McDiarmid.mcdiarmid_one_sided_finite_iid"}}]}

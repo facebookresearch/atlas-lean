@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/visits-at.md"}], "id": "af_8790e5226e65e321e1be855c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.CallTrace.visitsAt"}}]}

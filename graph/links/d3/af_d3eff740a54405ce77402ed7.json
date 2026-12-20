@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/range-le-iff-majorization.md"}], "id": "af_d3eff740a54405ce77402ed7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DouglasLemma.range_le_iff_majorization"}}]}

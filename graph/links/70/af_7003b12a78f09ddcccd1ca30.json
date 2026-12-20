@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/expected-log-ratio-lt.md"}], "id": "af_7003b12a78f09ddcccd1ca30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MarketScoringRule.expectedLogRatio_lt"}}]}

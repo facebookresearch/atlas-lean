@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/two-cochain-apply-diag.md"}], "id": "af_d1fc6b5cb603557a701782d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartCohomology.twoCochain_apply_diag"}}]}

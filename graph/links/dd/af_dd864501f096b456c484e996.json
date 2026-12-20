@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/valid-insert.md"}], "id": "af_dd864501f096b456c484e996", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.valid_insert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/ex-ante-revenue-le-alaei-rho-mul.md"}], "id": "af_70b64b5a3a4e92ced174d3c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exAnteRevenue_le_alaeiRho_mul"}}]}

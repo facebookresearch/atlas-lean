@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/machine-learning-attacks-on-lwe/loss.md"}], "id": "af_8fa782dbba0bb61f9e07eeb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CircularRegression.loss"}}]}

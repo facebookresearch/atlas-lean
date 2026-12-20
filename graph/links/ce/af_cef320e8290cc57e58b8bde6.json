@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-coefficient-functor/point-singular-homology-coefficient-func.md"}], "id": "af_cef320e8290cc57e58b8bde6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.pointSingularHomologyCoefficientFunctor"}}]}

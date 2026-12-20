@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-pow-eq-of-mem-principal-units.md"}], "id": "af_d51055792535303a88e62d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.exists_pow_eq_of_mem_principalUnits"}}]}

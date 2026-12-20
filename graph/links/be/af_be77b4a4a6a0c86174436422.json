@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/latent-factor-markov-networks-for-gene-networks/objective-eq.md"}], "id": "af_be77b4a4a6a0c86174436422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LatentFactorPoissonNetwork.objective_eq"}}]}

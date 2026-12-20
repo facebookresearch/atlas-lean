@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/values-of-the-weierstrass-function/meromorphic-order-at-add.md"}], "id": "af_3b04f92adf2bea334e17e75d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Function.Periodic.meromorphicOrderAt_add"}}]}

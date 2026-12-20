@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/cov-matrix-gauge-strain-vec-apply.md"}], "id": "af_a607a8f255fbcc4527509852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.covMatrix_gaugeStrainVec_apply"}}]}

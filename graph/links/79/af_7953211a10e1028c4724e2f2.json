@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/estimating-admixture-proportions-from-f4-statist/qp-adm-eq-of-proxy.md"}], "id": "af_7953211a10e1028c4724e2f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.qpAdm_eq_of_proxy"}}]}
