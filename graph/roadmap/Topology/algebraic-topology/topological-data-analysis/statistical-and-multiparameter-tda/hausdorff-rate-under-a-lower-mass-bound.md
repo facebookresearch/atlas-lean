@@ -13,14 +13,14 @@ $$\lim_{n\to\infty}\Pr\left\{d_H(M,S_n)\le C_2\left(\frac{\log n}n\right)^{1/b}\
 ## Depends on
 
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [The Hausdorff metric on nonempty compact sets](../../../metric-spaces/hausdorff-distance-between-sets/metric-on-nonempty-compacts.md)
 
 ## Proof depends on
 
 - [Covering a support with a lower mass bound](covering-a-support-with-a-lower-mass-bound.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Expansion
 

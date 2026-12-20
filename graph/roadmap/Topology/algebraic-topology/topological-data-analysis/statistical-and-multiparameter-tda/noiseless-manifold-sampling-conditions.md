@@ -17,7 +17,7 @@ The positive mass condition is $\rho>0$.
 
 - [Manifold without boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/interior-and-boundary-of-a-manifold/manifold-without-boundary.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Sources
 
