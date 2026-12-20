@@ -25,10 +25,12 @@ invertibility of the original chain.
 namespace MathlibExt.Probability.GeometricClockKernelIdentification
 variable {I : Type*} [DecidableEq I] [Fintype I]
 
-/-- **First-step equation at a geometric clock.** With probability $a$ observe the
-current state immediately. Otherwise take one transition and start the same clock again.
-The endpoint matrix maps the initial state to the observation; the time itself is not
-included in the observation. This is a condition on a supplied matrix, not an existence claim.
+/-- **First-step equation at a geometric clock.** For a real number $a$ and real square matrices
+$P$ and $R$ indexed by a finite type, `firstStep a P R` is the equation $R = aI + (1-a)PR$. It
+is a condition on the supplied matrix $R$, not an existence claim. When $0 \le a \le 1$ and $P$
+has nonnegative rows summing to one, it is the first-step law of the endpoint matrix of a walk
+that, at each tick, stops and is observed with probability $a$ and otherwise takes one
+transition of $P$ and starts the same clock again.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36. Vadhan describes finite matrix walk steps. The
@@ -45,13 +47,12 @@ private theorem inverse_eq (a : ℝ) (pos : a ≠ 0) (P R : Matrix I I ℝ) (h :
   exact ⟨IsUnit.of_mul_eq_one _ (mul_eq_one_comm.mp left),by rw [inv,smul_smul,mul_inv_cancel₀ pos,
     one_smul]⟩
 
-/-- **Identification and comparison of two observation clocks.** On a finite state set,
-a supplied geometric endpoint table at known stopping probability strictly between zero
-and one is invertible and determines the one-step table uniquely. At any second positive
-stopping probability the scaled inverse endpoint tables satisfy the displayed comparison.
-No inverse of the original walk is taken. Nonnegative stochastic rows and clock rates at
-most one are needed to interpret the algebra as probabilities; in particular stopping
-immediately always gives the identity endpoint table, independent of the walk.
+/-- **Identification and comparison of two observation clocks.** Let $P$ and $R$ be real square
+matrices indexed by a finite type and let $0 < a < 1$ with $R = aI + (1-a)PR$. Then $R$ is
+invertible and $P = (1-a)^{-1}(I - aR^{-1})$; in particular every matrix $Q$ with
+$R = aI + (1-a)QR$ equals $P$. Moreover, for every real $b > 0$ and every real matrix $S$ with
+$S = bI + (1-b)PS$ (the same $P$),
+$$(1-b)(I - aR^{-1}) = (1-a)(I - bS^{-1}).$$
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36. Vadhan gives the ordinary matrix transition rule.
