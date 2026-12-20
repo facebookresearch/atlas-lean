@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/security-judgments-and-confinement/aexp-secure.md"}], "id": "af_8efc33c8d6d20dc7f4f89ea2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.Noninterference.AExpSecure"}}]}

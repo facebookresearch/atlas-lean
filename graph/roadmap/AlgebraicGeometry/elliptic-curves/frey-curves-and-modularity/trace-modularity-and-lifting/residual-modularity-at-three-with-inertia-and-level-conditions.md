@@ -4,7 +4,7 @@ Let $W/\mathbb Z$ have nonzero discriminant, be semistable, and have irreducible
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/scalar-euler-two-step-sizes.md"}], "id": "af_ad5b371f74c44f9ab482bd32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.scalarEuler_twoStepSizes"}}]}

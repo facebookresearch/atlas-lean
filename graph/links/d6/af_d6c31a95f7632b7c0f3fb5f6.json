@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/jac-trace.md"}], "id": "af_d6c31a95f7632b7c0f3fb5f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.jacTrace"}}]}

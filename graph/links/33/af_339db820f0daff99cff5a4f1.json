@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/mix-prob.md"}], "id": "af_339db820f0daff99cff5a4f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.StochasticPolicy.mix_prob"}}]}

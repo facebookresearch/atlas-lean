@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/global-univalence/eq-of-le-of-apply-le-of-mem-icc.md"}], "id": "af_575b50d33de31a9f53707a56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eq_of_le_of_apply_le_of_mem_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/equiv-limit.md"}], "id": "af_e80a323611d2a2a2fdc1505a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.IsUnion.equivLimit"}}]}

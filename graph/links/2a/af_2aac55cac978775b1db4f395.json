@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/is-schedule-of-nil.md"}], "id": "af_2aac55cac978775b1db4f395", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.isScheduleOf_nil"}}]}

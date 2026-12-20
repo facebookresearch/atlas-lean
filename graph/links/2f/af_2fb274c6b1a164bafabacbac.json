@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/from-nerve.md"}], "id": "af_2fb274c6b1a164bafabacbac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialNerve.fromNerve"}}]}

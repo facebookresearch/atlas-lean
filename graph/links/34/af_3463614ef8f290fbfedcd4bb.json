@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/kuramoto-field-cont-diff.md"}], "id": "af_3463614ef8f290fbfedcd4bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.FiniteKuramotoModel.kuramotoField_contDiff"}}]}

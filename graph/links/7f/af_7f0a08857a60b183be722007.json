@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/r-tensor-tensor-component-assoc-symm.md"}], "id": "af_7f0a08857a60b183be722007", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.rTensor_tensorComponent_assoc_symm"}}]}

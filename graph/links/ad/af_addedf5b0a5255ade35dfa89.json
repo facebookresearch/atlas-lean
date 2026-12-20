@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/absolute-prismatic-basis/initial-lift.md"}], "id": "af_addedf5b0a5255ade35dfa89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbsolutePrismaticBasis.InitialLift"}}]}

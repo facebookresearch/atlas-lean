@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/exact-values-in-lean-s-binary32-model/to-rat.md"}], "id": "af_d9cfb010964a18ed574b142c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Float32.Model.toRat?"}}]}

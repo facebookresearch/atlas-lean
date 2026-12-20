@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/exists-unique-satisfies-to3-parsimonious.md"}], "id": "af_e6e0cdc508b42500cd2889d0", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.existsUnique_satisfies_to3Parsimonious"}}]}

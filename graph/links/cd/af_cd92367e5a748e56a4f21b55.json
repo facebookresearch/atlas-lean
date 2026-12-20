@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/count-clt/count-clt.md"}], "id": "af_cd92367e5a748e56a4f21b55", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.count_clt"}}]}

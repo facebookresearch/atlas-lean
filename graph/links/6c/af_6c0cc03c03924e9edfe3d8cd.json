@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/binomid-indices-and-generalized-binomial-coeffic/binomid-average-le-iff.md"}], "id": "af_6c0cc03c03924e9edfe3d8cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.binomidAverage_le_iff"}}]}

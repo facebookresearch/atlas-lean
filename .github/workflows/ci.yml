@@ -274,19 +274,83 @@ jobs:
           fi
           uv run --locked --project "$AUTOFORM" python scripts/graph/check_mathgraph_map.py "${base[@]}"
 
-      # The commit the two report-only checks below compare with: a merge group's base commit, the commit a push moved
-      # main from, or a manual run's first parent, fetched when the checkout lacks it. Without one, they are skipped.
+      # The commit the three checks below compare with: a merge group's base commit, the commit a push moved main
+      # from, or a manual run's first parent, fetched when the checkout lacks it. Only a manual run takes the first
+      # parent: a push that names no commit it moved main from (as when it made the branch), a merge group that names
+      # no base, and any other event have none. Without one, the graph data files' check stops the job, and the two
+      # report-only checks are skipped.
       - name: Find the base commit
         continue-on-error: true
         timeout-minutes: 5
         env:
-          GIVEN_BASE: ${{ github.event.merge_group.base_sha || github.event.before || '' }}
+          EVENT: ${{ github.event_name }}
+          GROUP_BASE: ${{ github.event.merge_group.base_sha || '' }}
+          BEFORE: ${{ github.event.before || '' }}
         run: |
           set -euo pipefail
-          base="${GIVEN_BASE:-$(git rev-parse --verify 'HEAD^1')}"
-          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "No base commit for this run" >&2; exit 1; }
+          case "$EVENT" in
+            merge_group) base="$GROUP_BASE" ;;
+            push) base="$BEFORE" ;;
+            workflow_dispatch) base="$(git rev-parse --verify 'HEAD^1')" ;;
+            *) base="" ;;
+          esac
+          if [[ ! "$base" =~ ^[0-9a-f]{40}$ || "$base" =~ ^0+$ ]]; then
+            echo "No base commit for this $EVENT run" >&2
+            exit 1
+          fi
           git cat-file -e "$base^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$base"
           echo "GRAPH_BASE=$base" >> "$GITHUB_ENV"
+
+      # Required: the graph's data files (scripts/graph/fragments.py, docs/graph/rules.md#the-data-files) at this
+      # commit, the rules of the change since the base commit found above, and each merge commit since that base on
+      # its own (docs/graph/rules.md#merges). A merge group is checked against its base commit, a push to main against
+      # the commit main moved from, and a manual run against its first parent; this job does not run on pull requests
+      # (see `preflight`). Without a base, the step stops rather than check the files alone. The check reads the
+      # commits from Git's objects alone and never fetches a missing object, and this job's checkout is partial: it
+      # holds only the blobs of the files it checks out, at HEAD. So the step first makes a clone of HEAD with its
+      # parents (two commits deep) and of the base (one deep), each fetched whole, with only scripts/, the roadmap's
+      # README and the links' defaults checked out, which `Check the pages the change touches` reads too and which
+      # must not be partial. The check runs in a second clone, a partial one that borrows the first one's objects: it
+      # fetches the rest of the history without the files' contents, to walk the merges since the base and find their
+      # merge bases, then the older files the check reads, as `check --missing` lists them, one request a round until it
+      # lists none: the legacy files of a branch made before the cutover and of its merge base, then the files of main's
+      # that the check of their merge reads, which only those tell (a value main holds in other bytes than convert
+      # writes). Two rounds are enough, and what the check still lacks then stops it, exit 2. Off GitHub (December
+      # 2026), the two whole fetches of a commit of main took 36 and 34 s, the history without contents 20 s (124,564
+      # commits, 348 MB), 33 older files by id 6 s, and the check 12 s for a change of one page, 17 s for the cutover's
+      # landing and 27 s with a merge that replays a branch made before the cutover, whose second `check --missing` took
+      # 14 s: about 2 minutes in all. It needs no package and writes nothing in the checkout.
+      - name: Check the graph data files
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          if [[ ! "${GRAPH_BASE:-}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "No base commit to check the graph's data files against" >&2
+            exit 1
+          fi
+          origin="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          pages="$RUNNER_TEMP/pages"
+          git init -q "$pages"
+          git -C "$pages" sparse-checkout set --no-cone /scripts/ "/$GRAPH_DIR/roadmap/README.md" \
+            "/$GRAPH_DIR/links/_defaults.json"
+          git -C "$pages" fetch -q --no-tags --depth=2 "$origin" "$GITHUB_SHA"
+          git -C "$pages" fetch -q --no-tags --depth=1 "$origin" "$GRAPH_BASE"
+          git -C "$pages" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
+          history="$RUNNER_TEMP/history"
+          git init -q "$history"
+          echo "$pages/.git/objects" > "$history/.git/objects/info/alternates"
+          git -C "$history" remote add origin "$origin"
+          git -C "$history" fetch -q --no-tags --filter=blob:none origin "$GITHUB_SHA" "$GRAPH_BASE"
+          git -C "$history" sparse-checkout set --no-cone /scripts/
+          git -C "$history" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
+          check=(python3 -I "$history/scripts/graph/fragments.py" check --rev "$GITHUB_SHA" --base "$GRAPH_BASE")
+          for _ in 1 2; do
+            missing="$("${check[@]}" --missing)"
+            [[ -n "$missing" ]] || break
+            git -C "$history" -c fetch.negotiationAlgorithm=noop fetch -q --no-tags --no-write-fetch-head \
+              --filter=blob:none --stdin origin <<< "$missing"
+          done
+          "${check[@]}"
 
       # Report-only, as the retired graph-sync.yml ran them: whether the graph is in step with the Lean (exit 1 when it
       # is not, mostly for pages the next graph-sync batch writes), and the pages, annotation rows and ledger fragments
@@ -316,8 +380,9 @@ jobs:
           exit "$status"
 
       # check_pages.py reads both commits from Git objects alone and refuses a partial clone, which this job's sparse
-      # checkout is: it runs from a clone of the two commits fetched whole, with only scripts/, the graph's roadmap
-      # README and its links' defaults checked out (the check compares the head's defaults with this checkout's).
+      # checkout is: it runs from the clone `Check the graph data files` made, of the two commits fetched whole, with
+      # only scripts/, the graph's roadmap README and its links' defaults checked out (the check compares the head's
+      # defaults with this clone's).
       - name: Check the pages the change touches
         if: env.GRAPH_BASE != ''
         continue-on-error: true
@@ -328,12 +393,6 @@ jobs:
           set -euo pipefail
           mkdir -p build
           pages="$RUNNER_TEMP/pages"
-          git init -q "$pages"
-          git -C "$pages" sparse-checkout set --no-cone /scripts/ "/$GRAPH_DIR/roadmap/README.md" \
-            "/$GRAPH_DIR/links/_defaults.json"
-          git -C "$pages" fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            "$GITHUB_SHA" "$GRAPH_BASE"
-          git -C "$pages" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
           status=0
           uv run --locked --project "$AUTOFORM" \
             python "$pages/scripts/graph/check_pages.py" --base "$GRAPH_BASE" --head HEAD \
@@ -372,11 +431,12 @@ jobs:
           scripts.graph.test_blueprint_taxonomy
           scripts.graph.test_check_pages
           scripts.graph.test_graph_workflows
+          scripts.graph.test_refresh_wiki
 
       # The slow ones, minutes each, run only when what they test or read changed since the base, the merge group's
-      # base commit or the commit a push moved main from: scripts/, website/, AutoformBot, this workflow or the
-      # graph's annotations (graph/links/), which some of them check as committed. A manual run, or a base that cannot
-      # be read, runs them.
+      # base commit or the commit a push moved main from: scripts/, website/, AutoformBot, this workflow, or the
+      # graph's annotations (graph/links/) or taxonomy (graph/taxonomy.json, graph/taxonomy/), which some of them check
+      # as committed. A manual run, or a base that cannot be read, runs them.
       - name: Decide whether to run the slow graph script tests
         id: slow
         timeout-minutes: 5
@@ -387,7 +447,8 @@ jobs:
           run=true
           if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] \
               && { git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BASE"; } \
-              && git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links; then
+              && git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links \
+                   graph/taxonomy.json graph/taxonomy; then
             run=false
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
@@ -831,7 +892,7 @@ jobs:
           skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
           # What the work lists read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
           # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
-          inputs=(graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl scripts/card-moves.d
+          inputs=(graph scripts/card-moves.jsonl scripts/mathgraph-map.jsonl scripts/card-moves.d
                   library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains library/WantedExt
                   lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph
                   scripts/checks/list_v2_modules.sh .github/workflows/ci.yml)
