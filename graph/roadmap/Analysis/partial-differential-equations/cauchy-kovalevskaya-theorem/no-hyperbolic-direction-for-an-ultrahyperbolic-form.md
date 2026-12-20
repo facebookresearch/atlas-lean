@@ -16,6 +16,15 @@ Here hyperbolicity in a candidate time covector $e$ would require $Q(e)\ne0$ and
 - [Sylvester's law of inertia](../../../LinearAlgebra/bilinear-and-quadratic-forms/sylvester-s-law-of-inertia/sylvester-law-of-inertia.md)
 - [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the fact that a real symmetric matrix with at least $k$ positive eigenvalues has a $k$-dimensional subspace on which its quadratic form is positive definite;
+- a page for the fact that a real quadratic form $Q$ with a hyperbolic direction $e$ such that $Q(e)>0$ has at most one positive eigenvalue;
+- a page for the change of the principal matrix $A$ into $LAL^{\mathsf T}$ under the linear change of variables $y=Lx$ in a constant-coefficient second-order equation;
+- [Diagonalization of quadratic forms](../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md), [Sylvester's law of inertia](../../../LinearAlgebra/bilinear-and-quadratic-forms/sylvester-s-law-of-inertia/sylvester-law-of-inertia.md) and the [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=33), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 1.B, §1.B.1, last paragraph on printed p. 23, for the setting and the name: a constant-coefficient second-order principal part whose coefficient matrix has at least two eigenvalues of each sign is called ultrahyperbolic. The main result is derived here.
