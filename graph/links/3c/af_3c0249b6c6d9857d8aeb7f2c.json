@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/le-rne-of-le.md"}], "id": "af_3c0249b6c6d9857d8aeb7f2c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.le_rne_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/structured-coalescent/edge-branch-mean.md"}], "id": "af_f836050b00a35615d186bb0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.edge_branch_mean"}}]}

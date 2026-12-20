@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/pair-ratio.md"}], "id": "af_a72df9a8baa2208ebcd463a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.pairRatio"}}]}

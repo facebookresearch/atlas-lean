@@ -18,7 +18,7 @@ The proof has two independent parts: [STRONG CONNECTIVITY AUGMENTATION with weig
 - [STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs belongs to NP](strong-connectivity-augmentation-weights-2-2.md)
 - [SAT reduces to STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs](sat-dec-poly-many-one-red-strong-connect-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

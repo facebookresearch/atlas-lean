@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/mixing/is-mixing-shift.md"}], "id": "af_2620250baa652e5b36993178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliShift.isMixing_shift"}}]}

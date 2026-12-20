@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/infected.md"}], "id": "af_7f94982ea81ea5bc7026cf7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SISIReinfectionVaccination.infected"}}]}

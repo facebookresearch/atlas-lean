@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/truncate.md"}], "id": "af_2fb70cead9442851e46ecad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PatternCount.truncate"}}]}

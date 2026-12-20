@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/directed-submodule-colimit/is-colimit.md"}], "id": "af_72900e99f8334ebb6f5a3634", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.DirectedSubmoduleColimit.isColimit"}}]}

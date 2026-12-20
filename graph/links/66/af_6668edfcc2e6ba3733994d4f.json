@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md"}], "id": "af_6668edfcc2e6ba3733994d4f", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Security.QuantitativeInformationFlow.uniformFintype_apply_toReal"]}}, "object": [{"location": {"declaration": "PMF.uniformFintype"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/well-founded-improving-move.md"}], "id": "af_9e9ac56918cc8a0c8b75ac5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.IsExactPotential.wellFounded_improvingMove"}}]}

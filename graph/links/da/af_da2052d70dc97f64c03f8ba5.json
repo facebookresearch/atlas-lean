@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/min-dist-from-spec.md"}], "id": "af_da2052d70dc97f64c03f8ba5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.minDistFrom_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/exists-unique-mem-ker-add-of-injective-c.md"}], "id": "af_6ae3034686440e4a760b0562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.existsUnique_mem_ker_add_of_injective_comp"}}]}

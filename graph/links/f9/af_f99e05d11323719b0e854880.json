@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/power-law-is-dimensionally-correct.md"}], "id": "af_f99e05d11323719b0e854880", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.powerLaw_isDimensionallyCorrect"}}]}

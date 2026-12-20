@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/determinantal-ideal-le-ideal-of-base-cha.md"}], "id": "af_b5c49f1c5ba68f9275ca3eb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.determinantalIdeal_le_ideal_of_baseChange_eq_zero"}}]}

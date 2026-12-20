@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/diffusion-is-reliable-broadcast.md"}], "id": "af_b7ec56415f7dc779a703fa0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ReliableBroadcast.diffusion_isReliableBroadcast"}}]}

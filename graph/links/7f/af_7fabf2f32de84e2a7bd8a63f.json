@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/s-inf-inter-of-upward-closed.md"}], "id": "af_7fabf2f32de84e2a7bd8a63f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.sInf_inter_of_upwardClosed"}}]}

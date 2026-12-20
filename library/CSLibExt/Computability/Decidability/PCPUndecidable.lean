@@ -820,9 +820,6 @@ the rewriting system simulating a single-tape machine is the number of letters o
 states or the halting symbol $H$. -/
 def ctlCount (w : List (TMSym Γ Λ)) : ℕ := w.countP isCtlB
 
-theorem ctlCount_append (u v : List (TMSym Γ Λ)) :
-    ctlCount (u ++ v) = ctlCount u + ctlCount v := List.countP_append ..
-
 theorem notCtl_of_ctlCount_eq_zero {w : List (TMSym Γ Λ)} (h : ctlCount w = 0) :
     ∀ y ∈ w, ¬IsCtl y := fun y hy hc ↦
   (List.countP_eq_zero.mp h) y hy (isCtlB_iff.mpr hc)
@@ -864,7 +861,8 @@ theorem ctlCount_eq_of_step {w w' : List (TMSym Γ Λ)} (h : Step (rules M) w w'
       ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
       ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
       ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩ <;> rfl
-  simp only [ctlCount_append, hlr]
+  simp only [ctlCount, List.countP_append] at hlr ⊢
+  rw [hlr]
 
 /-- **Local confluence on words with one control symbol.** Let $M$ be a single-tape machine with
 finite tape alphabet and finite set of states, and let $w$ be a word over the symbols of its
