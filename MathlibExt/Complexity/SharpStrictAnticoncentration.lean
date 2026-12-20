@@ -17,10 +17,12 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Finset
 
-/-- **The sharp strict-tail bound below the mean is attained with an atom at the threshold.**
+/-- **The sharp strict-tail bound below the mean is attained by a two-point law.**
 For a real score $Y$ on a finite probability space assume $E Y=1$ and
 $E Y^2\le B$, where $B\ge1$. For $0\le s<1$ the smallest possible mass strictly
-above $s$ is $(1-s)^2/(B-1+(1-s)^2)$. A nonnegative law on $s$ and $1+(B-1)/(1-s)$ attains it.
+above $s$ is $L=(1-s)^2/(B-1+(1-s)^2)$. It is attained by the law placing mass $L$ at
+$t=1+(B-1)/(1-s)>s$ and mass $1-L$ at $s$. This law has an atom at $s$ only when $B>1$; for
+$B=1$ it is the point mass at $t=1$.
 For the squared, normalized score this gives a strict anticoncentration inequality
 using the original score's second and fourth moments.
 
