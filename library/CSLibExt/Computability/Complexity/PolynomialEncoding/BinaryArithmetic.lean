@@ -74,7 +74,7 @@ private theorem flip_run (r t : Bits) (k : ℕ) (hk : r.length ≤ k) :
       rw [he, ih _ _ (by simpa using hk)]
       simp
 
-private theorem polyFlip : IsPolyTime (List.reverse : Bits → Bits) := by
+public theorem polyFlip : IsPolyTime (List.reverse : List Bool → List Bool) := by
   have hs : IsPolyTime flipStep :=
     polyIte (polyFirstFrame.comp polyIsEmpty) polySelf
       (polyPack (polyFirstFrame.comp polyTail)

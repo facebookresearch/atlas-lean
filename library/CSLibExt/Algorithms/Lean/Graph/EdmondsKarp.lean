@@ -452,7 +452,7 @@ private theorem localDelta_swap {V : Type*} [DecidableEq V]
     by_cases hvu : u = second ∧ v = first <;>
       simp [huv, hvu, and_comm]
 
-private theorem edgeDelta_swap {V : Type*} [DecidableEq V]
+theorem edgeDelta_swap {V : Type*} [DecidableEq V]
     (path : List V) (u v : V) :
     edgeDelta path v u = -edgeDelta path u v := by
   induction path with

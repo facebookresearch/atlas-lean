@@ -58,7 +58,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 private def trim (s : Bits) : Bits :=
   if (firstFrame s).isEmpty then s else delimit (firstFrame s).tail ++ (afterFrame s).tail
 
-private theorem polyDrop {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
+public theorem polyDrop {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => (b s).drop (a s).length := by
   have hp : IsPolyTime trim := polyIte (polyFirstFrame.comp polyIsEmpty) isPolyTime_id
     (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
