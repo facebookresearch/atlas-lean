@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/dirac-zero.md"}], "id": "af_47ea074299d980a9648efc09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CoagulationTransport.diracZero"}}]}

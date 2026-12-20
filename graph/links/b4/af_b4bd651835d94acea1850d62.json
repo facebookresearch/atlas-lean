@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/shift-homology-pointwise/shift-outgoing-iso-hom.md"}], "id": "af_b4bd651835d94acea1850d62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.shiftOutgoingIso_π_hom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/arc-count.md"}], "id": "af_b2d2ab145eefa4337ed2f06d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartialChordDiagram.arcCount"}}]}

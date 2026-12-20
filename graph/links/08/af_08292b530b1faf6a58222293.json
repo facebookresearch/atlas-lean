@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/infinitely-many-perfect-numbers/conjecture.md"}], "id": "af_08292b530b1faf6a58222293", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.InfinitelyManyPerfectNumbersWanted.conjecture"}}]}

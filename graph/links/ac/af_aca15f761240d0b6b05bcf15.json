@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/bounds-of-mem.md"}], "id": "af_aca15f761240d0b6b05bcf15", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.bounds_of_mem"}}]}

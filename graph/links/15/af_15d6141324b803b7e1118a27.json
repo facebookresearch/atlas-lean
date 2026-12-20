@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/smul-eq-fst-smul-of-mem-e-submodule.md"}], "id": "af_15d6141324b803b7e1118a27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProdIdempotent.smul_eq_fst_smul_of_mem_eSubmodule"}}]}

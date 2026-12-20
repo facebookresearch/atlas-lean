@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/restriction-homology/quasi-iso-at-restriction-map-iff.md"}], "id": "af_b4cb2ce781c4cc5e184f5cd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.quasiIsoAt_restrictionMap_iff"}}]}

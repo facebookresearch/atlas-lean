@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/enhanced-perf-kmodels/enhanced-perfect-input.md"}], "id": "af_14361316d88d62d02405ac41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EnhancedPerfKModels.EnhancedPerfectInput"}}]}

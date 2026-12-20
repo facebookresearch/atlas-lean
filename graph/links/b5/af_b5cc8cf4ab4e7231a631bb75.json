@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/geometric-adic-galois-operators/geometric-fibre.md"}], "id": "af_b5cc8cf4ab4e7231a631bb75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricAdicGaloisOperators.geometricFibre"}}]}

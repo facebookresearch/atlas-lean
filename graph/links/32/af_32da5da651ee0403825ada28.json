@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/polyhedral-selection-event-of-binary-segmentation.md"}], "id": "af_32da5da651ee0403825ada28", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BinarySegmentation.exists_polyhedral_selectionEvent"}}]}

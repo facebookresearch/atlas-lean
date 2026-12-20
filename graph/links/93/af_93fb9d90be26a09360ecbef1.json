@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/is-least-frob-sq-whitened.md"}], "id": "af_93fb9d90be26a09360ecbef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.EckartYoungFrobenius.isLeast_frobSq_whitened"}}]}

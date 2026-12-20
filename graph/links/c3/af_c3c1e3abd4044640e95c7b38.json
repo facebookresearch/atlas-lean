@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/query-language-expressiveness/witness-language-separation.md"}], "id": "af_c3c1e3abd4044640e95c7b38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.REWB.witness_language_separation"}}]}

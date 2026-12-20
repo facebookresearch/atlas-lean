@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/restore-run.md"}], "id": "af_0abd6bab0cf39b40197fd4dd", "object": [{"location": {"declaration": "Cslib.Complexity.Path.Machine.restore_run"}}]}

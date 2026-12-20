@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/tendsto-uniformly-on-of-le-of-le.md"}], "id": "af_1c1d30d21ede9a85f0ea0f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendstoUniformlyOn_of_le_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-seed-point-mass.md"}], "id": "af_e1d0b69712742c48edf73807", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsSeed_pointMass"}}]}

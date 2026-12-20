@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/report-aux-eq-filter-append.md"}], "id": "af_2da1c0fb2d4a402dbfaac71b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.reportAux_eq_filter_append"}}]}

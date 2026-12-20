@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/paths-carrying-a-flow/attainable-marked-weights.md"}], "id": "af_93ff6958bad52a0340665d2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.attainableMarkedWeights"}}]}

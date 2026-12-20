@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/model-checking-game-for-the-modal-calculus/fragment-wins-iff-winning-region.md"}], "id": "af_fd78a4c9aa400f7b09aa12c7", "object": [{"location": {"declaration": "Cslib.Modal.MuCalculus.Game.fragmentWins_iff_winningRegion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md"}], "id": "af_5810c9d56375a4db0cf8a4df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30000631.euclideanVolume"}}]}

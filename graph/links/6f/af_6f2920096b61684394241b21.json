@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/priority-compressed-mod-two.md"}], "id": "af_6f2920096b61684394241b21", "object": [{"location": {"declaration": "Cslib.Games.EncodedParityGame.priorityCompressed_mod_two"}}]}

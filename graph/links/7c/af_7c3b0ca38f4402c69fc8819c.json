@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-belief-revision-postulates-and/dalal-satisfies-km.md"}], "id": "af_7c3b0ca38f4402c69fc8819c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.dalal_satisfiesKM"}}]}

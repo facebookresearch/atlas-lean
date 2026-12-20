@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/cochran-armitage-trend-test/fm-weight-of-le.md"}], "id": "af_84b7e2514cf8af97344a79fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.CochranArmitageFixedMargin.fmWeight_of_le"}}]}

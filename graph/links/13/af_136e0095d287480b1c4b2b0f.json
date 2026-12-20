@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/test-bit-sum-ite-two-pow.md"}], "id": "af_136e0095d287480b1c4b2b0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.testBit_sum_ite_two_pow"}}]}

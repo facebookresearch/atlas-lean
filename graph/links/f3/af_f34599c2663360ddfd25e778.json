@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/norm-le-sum-norm-entries.md"}], "id": "af_f34599c2663360ddfd25e778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.norm_le_sum_norm_entries"}}]}

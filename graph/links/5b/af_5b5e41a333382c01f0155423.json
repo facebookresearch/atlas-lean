@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/dcl-split-orbit-bound.md"}], "id": "af_5b5e41a333382c01f0155423", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.dclSplitOrbitBound"}}]}

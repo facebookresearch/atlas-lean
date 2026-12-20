@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/not-forces-reach-of-not-mem-attractor.md"}], "id": "af_dcddd6f1b3ae08b9f0c94c65", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.not_forcesReach_of_notMem_attractor"}}]}
