@@ -12,7 +12,7 @@ Then $\operatorname{Cap}_p(E_\varepsilon)=0$, where $\operatorname{Cap}_p$ is th
 ## Depends on
 
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): defines the real powers appearing in the statement.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
@@ -32,7 +32,7 @@ Then $\operatorname{Cap}_p(E_\varepsilon)=0$, where $\operatorname{Cap}_p$ is th
 - [Lower integral on a countable disjoint union](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lower-integral-on-a-countable-disjoint-union.md)
 - [Integral of a nonnegative integrable function](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
 - [Lower integral on sets of small measure](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/small-set-integral.md)
-- [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md)
+- [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md)
 
 ## Sources
 
