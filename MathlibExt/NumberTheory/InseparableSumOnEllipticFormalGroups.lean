@@ -62,14 +62,21 @@ private lemma expSum (F : FormalGroup K) (p : ℕ) (hp : p ≠ 0) (a b : PowerSe
   rw [MvPowerSeries.expand_subst p hp (adm ha hb)]; congr 1; funext i; fin_cases i <;> rfl
 
 /-- **Adding a Frobenius-factored formal elliptic map preserves and reflects factorization.**
-Here the two maps are homomorphisms of the elliptic formal groups. The sum uses the target
-curve’s law. Expansion is substitution of $T^p$, not coefficientwise extraction of roots.
+Let $K$ be a field, $p$ a prime, $E$ and $G$ Weierstrass curves over $K$, and $\alpha$, $\beta$
+homomorphisms from the formal group of $E$ to the formal group of $G$ (not necessarily coming
+from isogenies). If the series $\alpha(T)$ lies in $K[[T^p]]$, the image of substituting $T^p$
+for $T$, then $F_G(\alpha(T), \beta(T))$, the sum under the formal group law $F_G$ of $G$, lies
+in $K[[T^p]]$ if and only if $\beta(T)$ does. The statement also carries the instances
+`CharP K p`, `E.IsElliptic` and `G.IsElliptic`, which fix the intended setting (prime
+characteristic $p$, elliptic curves); the proof uses only $p \ne 0$, the zero constant terms
+of $\alpha$ and $\beta$, and the formal group law of $G$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 8,
 Lemma 8.1, p. 1, <https://math.mit.edu/classes/18.783/2019/LectureNotes8.pdf>.
-This is the formal-at-the-origin specialization, not a comparison theorem for global isogenies. -/
-public theorem inseparable_sum_on_elliptic_formal_groups (p : ℕ) [hp : Fact p.Prime] [CharP K p]
-    (E G : WeierstrassCurve K) [E.IsElliptic] [G.IsElliptic]
+That lemma, about global isogenies, is the motivation; this formal analogue for formal group
+homomorphisms is derived here. -/
+public theorem inseparable_sum_on_elliptic_formal_groups (p : ℕ) [hp : Fact p.Prime]
+    [_charP : CharP K p] (E G : WeierstrassCurve K) [_e : E.IsElliptic] [_g : G.IsElliptic]
     (α β : FormalGroup.LawHom E.formalGroup G.formalGroup)
     (hα : α.series ∈ (PowerSeries.expand p hp.out.ne_zero).range) :
     MvPowerSeries.subst ![α.series,β.series] G.formalGroup.toPowerSeries ∈
