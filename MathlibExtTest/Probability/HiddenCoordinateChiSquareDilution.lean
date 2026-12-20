@@ -21,6 +21,10 @@ namespace HiddenCoordinateChiSquareDilutionTest
 -- uniformly among two independent fair bits halves the divergence.
 private noncomputable def q (_ : Bool) : ℝ := 1/2
 private def f (b : Bool) : ℝ := if b then 2 else 0
-example : (∑ i : Bool, (q i)^2)*(∑ b,q b*(f b-1)^2) = 1/2 := by
+example : (∑ x : Bool → Bool,
+    MathlibExt.Probability.FiniteStatisticalDistance.productMass (fun _ : Bool => q) x *
+      (ratio q f x - 1) ^ 2) = 1/2 := by
+  rw [dilution q f q (by norm_num [q, Fintype.sum_bool])
+    (by norm_num [q, f, Fintype.sum_bool]) (by norm_num [q, Fintype.sum_bool])]
   norm_num [q,f,Fintype.sum_bool]
 end HiddenCoordinateChiSquareDilutionTest

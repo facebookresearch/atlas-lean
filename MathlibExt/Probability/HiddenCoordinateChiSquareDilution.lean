@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Probability.FiniteStatisticalDistance
 import Mathlib.Tactic
 
 /-!
@@ -23,42 +24,36 @@ calculation is derived here, and does not assert a seeded extractor construction
 
 @[expose] public section
 namespace MathlibExt.Probability.HiddenCoordinateChiSquareDilution
-open Finset
+open Finset MathlibExt.Probability.FiniteStatisticalDistance
 variable {I A : Type*} [Fintype I] [Fintype A]
 
-/-- **Product background mass.** All coordinates are independently drawn from the same
-finite alphabet law. The theorem uses strictly positive background probabilities so that
-the planting law has a likelihood ratio everywhere.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169; §6.2.1, Theorem 6.18 and collision analysis, pp. 179–181. The
-book analyzes quadratic deviations of output probabilities. This product reference is local. -/
-noncomputable def base (q : A → ℝ) (x : I → A) := ∏ i,q (x i)
-
-/-- **Likelihood after hiding a changed coordinate.** Draw one coordinate according to the
-finite weights, change its symbol law by the displayed likelihood ratio, and do not reveal
-which coordinate was chosen. Averaging the separate ratios, not their squares, gives the
-mixture ratio. The actual mixture mass is this ratio times the background mass.
+/-- **Likelihood after hiding a changed coordinate.** For index weights `α` and a symbol
+likelihood `f`, the value at a tuple `x` is `∑ i, α i * f (x i)`. Read as a law: one coordinate
+is chosen according to `α`, its symbol law is multiplied by `f`, and the chosen index is not
+revealed; the mass of this mixture of product laws is the ratio times the product reference
+mass `productMass (fun _ => q) x`. Given the chosen index the coordinates are independent; the
+mixture itself need not be a product law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169; §6.2.1, Theorem 6.18 and collision analysis, pp. 179–181. Vadhan
 discloses a seed in strong extraction. This experiment instead conceals a planting index and
-compares two product-source laws. -/
+compares a product reference law with a mixture of product laws. -/
 noncomputable def ratio (α : I → ℝ) (f : A → ℝ) (x : I → A) := ∑ i,α i*f (x i)
 
 private theorem factor [DecidableEq I] (q : A → ℝ) (g : I → A → ℝ) :
-    (∑ x : I → A, base q x*(∏ i,g i (x i))) = ∏ i, ∑ a,q a*g i a := by
+    (∑ x : I → A, productMass (fun _ : I => q) x*(∏ i,g i (x i))) = ∏ i, ∑ a,q a*g i a := by
   classical
-  simp only [base,← prod_mul_distrib]
+  simp only [productMass,← prod_mul_distrib]
   exact (Fintype.prod_sum (κ := fun _ : I ↦ A) (fun i a ↦ q a*g i a)).symm
 
-/-- **Exact chi-square dilution.** For a finite product background with unit mass per
-coordinate and a mean-one symbol likelihood, the chi-square divergence after planting one
-hidden coordinate is the symbol chi-square divergence times the sum of squared index weights.
-A uniform hidden location among $n>0$ positions therefore divides the original divergence
-by $n$. The identities only require normalization algebraically; the law interpretation
-requires nonnegative background, index weights and likelihood values. For positive background
-and a desired symbol law $p$, take the likelihood $p/q$.
+/-- **Exact chi-square dilution.** Let `q` be real symbol weights with `∑ a, q a = 1`, let
+`f` be a real symbol likelihood with `∑ a, q a * f a = 1`, and let `α` be real index weights
+with `∑ i, α i = 1`. Then the sum over all tuples `x` of
+`productMass (fun _ => q) x * (ratio α f x - 1) ^ 2` equals
+`(∑ i, α i ^ 2) * (∑ a, q a * (f a - 1) ^ 2)`. No sign condition is needed. When `q`, `α` and
+`f` are nonnegative, the left side is the chi-square divergence of the hidden-index mixture
+from the product reference, and the right side is the symbol chi-square divergence times the
+sum of squared index weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169; §6.2.1, Theorem 6.18 and collision analysis, pp. 179–181. The
@@ -66,13 +61,14 @@ book relates quadratic distance to extraction. This exact factorization for a on
 change with an unobserved index is derived here. -/
 theorem dilution [DecidableEq I] (q f : A → ℝ) (α : I → ℝ) (unit : ∑ a, q a = 1)
     (mean : (∑ a, q a * f a) = 1) (index : ∑ i, α i = 1) :
-    (∑ x : I → A,base q x*(ratio α f x-1)^2) = (∑ i,α i^2)*(∑ a,q a*(f a-1)^2) := by
+    (∑ x : I → A,productMass (fun _ : I => q) x*(ratio α f x-1)^2) =
+      (∑ i,α i^2)*(∑ a,q a*(f a-1)^2) := by
   classical
   let t := fun a ↦ f a-1
   have zero : (∑ a,q a*t a)=0 := by simp only [t,mul_sub,mul_one,sum_sub_distrib,unit,mean,sub_self]
   have cent x : ratio α f x-1=∑ i,α i*t (x i) := by
     simp only [ratio,t,mul_sub,mul_one,sum_sub_distrib,index]
-  have cov (i j : I) : (∑ x : I → A,base q x*(t (x i)*t (x j))) =
+  have cov (i j : I) : (∑ x : I → A,productMass (fun _ : I => q) x*(t (x i)*t (x j))) =
       if i=j then ∑ a,q a*t a^2 else 0 := by
     let g := fun k a ↦ (if k=i then t a else 1)*(if k=j then t a else 1)
     have ex (x : I → A) : (∏ k,g k (x k))=t (x i)*t (x j) := by
@@ -85,8 +81,8 @@ theorem dilution [DecidableEq I] (q f : A → ℝ) (α : I → ℝ) (unit : ∑ 
       simp
     · rw [ite_eq_right e]; apply prod_eq_zero (mem_univ i); simpa [g,e] using zero
   simp_rw [cent,sq,sum_mul_sum]; have row (x : I → A) :
-      (∑ i, ∑ j,base q x*(α i*t (x i)*(α j*t (x j)))) =
-        ∑ i, ∑ j,(α i*α j)*(base q x*(t (x i)*t (x j))) := by
+      (∑ i, ∑ j,productMass (fun _ : I => q) x*(α i*t (x i)*(α j*t (x j)))) =
+        ∑ i, ∑ j,(α i*α j)*(productMass (fun _ : I => q) x*(t (x i)*t (x j))) := by
     apply sum_congr rfl; intro i _; apply sum_congr rfl; intro j _; ring
   simp_rw [mul_sum,row]; rw [sum_comm]; apply Eq.trans (sum_congr rfl fun i _ ↦ sum_comm ..)
   simp_rw [← mul_sum,cov,mul_ite,mul_zero]; simp [t,sq]
