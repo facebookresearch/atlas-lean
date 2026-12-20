@@ -2,7 +2,7 @@
 
 Kripke structures, world satisfaction, validity and logical consequence are defined for intuitionistic propositional logic with a primitive truth constant $\top$.
 
-Fix a set $L$ of propositional letters. A *Kripke structure* over $L$ is a triple $\mathcal{K} = (\mathcal{W}, \le, \alpha)$ consisting of a set $\mathcal{W}$ of worlds, a [partial order](../../../../Order/ordered-sets/partial-order.md) $\le$ on $\mathcal{W}$, and a monotone valuation $\alpha : \mathcal{W} \to \mathcal{P}(L)$, meaning that $\alpha(w) \subseteq \alpha(w')$ whenever $w \le w'$.
+Fix a set $L$ of propositional letters. A *Kripke structure* over $L$ is a triple $\mathcal{K} = (\mathcal{W}, \le, \alpha)$ consisting of a set $\mathcal{W}$ of worlds, a [partial order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md) $\le$ on $\mathcal{W}$, and a monotone valuation $\alpha : \mathcal{W} \to \mathcal{P}(L)$, meaning that $\alpha(w) \subseteq \alpha(w')$ whenever $w \le w'$.
 
 Given a Kripke structure $\mathcal{K} = (\mathcal{W}, \le, \alpha)$ and a world $w \in \mathcal{W}$, the *satisfaction relation* $\mathcal{K}, w \models \varphi$ for formulas $\varphi$ of [intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md) over $L$ is defined inductively on $\varphi$ by:
 
@@ -17,7 +17,7 @@ For a set $E$ of formulas over $L$, write $\mathcal{K}, w \models E$ when $\math
 
 ## Depends on
 
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 - [Natural deduction for intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md)
 
 ## Proof depends on
