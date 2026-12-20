@@ -1,6 +1,6 @@
 # The n-frame and the frame formula of a finite simple relation algebra
 
-Let $\mathfrak{A}$ be a finite simple [relation algebra](relation-algebras.md) and let $n \ge 3$. A triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$ is *consistent* if $t_2^\smile \le t_0 ; t_1$. Let $T_{\mathfrak{A}}$ be the set of consistent triples, and write $t$ for the triple $(t_0, t_1, t_2)$. The *$n$-frame of $\mathfrak{A}$* is
+Let $\mathfrak{A}$ be a finite simple [relation algebra](simple-relation-algebras.md) and let $n \ge 3$. A triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$ is *consistent* if $t_2^\smile \le t_0 ; t_1$. Let $T_{\mathfrak{A}}$ be the set of consistent triples, and write $t$ for the triple $(t_0, t_1, t_2)$. The *$n$-frame of $\mathfrak{A}$* is
 
 $$
 \mathcal{F}_{\mathfrak{A},n} = (T_{\mathfrak{A}}, R_0, R_1, \dots, R_{n-1}),
@@ -22,7 +22,7 @@ There (p. 3) each point $p$ of $\mathcal{F}$ gets its own propositional variable
 
 ## Depends on
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
 - [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 
 ## Proof depends on
