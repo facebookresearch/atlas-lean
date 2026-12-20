@@ -14,9 +14,10 @@ Local nilpotence means that for each $a\in A$ some positive iterate kills $a$; t
 ## Depends on
 
 - [Finitely generated cone](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polyhedra-and-cones-basic-definitions/fg-cone.md) describes nonnegative spans in real coordinates; the weight cone here uses rational coefficients and the test uses all its lattice points, not just the occurring weights (§2, p. 3).
-- A $k$-derivation is a $k$-linear map satisfying the product rule.
+- [A relative derivation with values in a semimodule](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md) gives the $k$-derivations $A\to A$, as the case of base $k$ and values in $A$.
+- [Local nilpotence of a derivation](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/locally-nilpotent-derivations-and-slices/local-nilpotence.md) gives the notion assumed of $D_1$ and $D_2$ and concluded for $D_1+D_2$.
 - [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md), [Domain](../../../rings-and-fields/domain.md) and [Normal domain](../../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md) give the hypotheses on $A$.
-- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives $\operatorname{Frac}(A)$, and [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) gives the invariant subfield $\operatorname{Frac}(A)^T$.
+- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives $\operatorname{Frac}(A)$, and [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) gives the invariant subfield $\operatorname{Frac}(A)^T$.
 
 ## Proof depends on
 
