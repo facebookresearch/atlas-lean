@@ -1,6 +1,6 @@
 # Ultraproduct of subfields with prime-divisible extension degrees is relatively algebraically closed
 
-Let $L$ be one of the [fields](../../../../Algebra/rings-and-fields/field.md) $\mathbb{C}$, $\widetilde{\mathbb{F}_p(t)}$ (the algebraic closure of $\mathbb{F}_p(t)$), $\mathbb{R}$, or $\mathbb{Q}_p$, let $P$ be the set of all prime numbers different from the characteristic of $L$, and for each $q \in P$ let $K_q \subseteq L$ be a [subfield](../../../../Algebra/rings-and-fields/subfield.md) such that every finite intermediate field $K_q \subseteq H \subseteq L$ satisfies $[H : K_q] = 1$ or $q \mid [H : K_q]$. Let $\mathcal{U}$ be a nonprincipal ultrafilter on $P$. Then the ultraproduct $\mathbb{K} = \prod_{q \in P} K_q / \mathcal{U}$ is relatively algebraically closed in the ultrapower $L^{\mathcal{U}}$: every element of $L^{\mathcal{U}}$ that is [algebraic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md) over $\mathbb{K}$ belongs to $\mathbb{K}$.
+Let $L$ be one of the [fields](../../../../Algebra/rings-and-fields/field.md) $\mathbb{C}$, $\widetilde{\mathbb{F}_p(t)}$ (the algebraic closure of $\mathbb{F}_p(t)$), $\mathbb{R}$, or $\mathbb{Q}_p$, let $P$ be the set of all prime numbers different from the characteristic of $L$, and for each $q \in P$ let $K_q \subseteq L$ be a [subfield](../../../../Algebra/rings-and-fields/subfield.md) such that every finite intermediate field $K_q \subseteq H \subseteq L$ satisfies $[H : K_q] = 1$ or $q \mid [H : K_q]$. Let $\mathcal{U}$ be a nonprincipal ultrafilter on $P$, let $\mathbb{K} = \prod_{q \in P} K_q / \mathcal{U}$ be the ultraproduct of the fields $K_q$, and let $L^{\mathcal{U}} = \prod_{q \in P} L / \mathcal{U}$ be the ultrapower of $L$. The canonical map $\iota : \mathbb{K} \to L^{\mathcal{U}}$ sends the class of a family $(a_q)_{q \in P}$ with $a_q \in K_q$ to the class of the same family in $L^{\mathcal{U}}$; it is an injective ring homomorphism, and the page identifies $\mathbb{K}$ with the subfield $\iota(\mathbb{K})$ of $L^{\mathcal{U}}$. Then $\mathbb{K}$ is relatively algebraically closed in $L^{\mathcal{U}}$: every element of $L^{\mathcal{U}}$ that is [algebraic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md) over $\iota(\mathbb{K})$ belongs to $\iota(\mathbb{K})$.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ Let $L$ be one of the [fields](../../../../Algebra/rings-and-fields/field.md) $\
 ## Proof depends on
 
 - [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md)
-- [Łoś's theorem for first-order sentences](los-theorem-for-sentences.md)
+- [Łoś's theorem for first-order formulas with parameters](los-theorem-for-formulas.md)
 
 ## Sources
 
