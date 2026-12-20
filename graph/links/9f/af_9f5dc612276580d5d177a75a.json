@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/value-law-real-iio-curve.md"}], "id": "af_9f5dc612276580d5d177a75a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.valueLaw_real_Iio_curve"}}]}

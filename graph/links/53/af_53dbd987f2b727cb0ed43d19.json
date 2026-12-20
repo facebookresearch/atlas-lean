@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pruned-tries/distinguishes.md"}], "id": "af_53dbd987f2b727cb0ed43d19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PrunedTrieSpaceMinimization.Distinguishes"}}]}

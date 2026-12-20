@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/lex-le-vanish.md"}], "id": "af_f961565e58641114d4b1582e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MvPolynomial.Elimination.lex_le_vanish"}}]}

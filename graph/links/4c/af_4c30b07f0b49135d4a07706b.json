@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/gordon-growth-model/dividend-gordon-of-has-sum-growing.md"}], "id": "af_4c30b07f0b49135d4a07706b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.DividendGordon.dividendGordon_of_hasSumGrowing"}}]}

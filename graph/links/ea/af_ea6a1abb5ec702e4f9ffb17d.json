@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/quantitative-temporal-logics/truth-value-false.md"}], "id": "af_ea6a1abb5ec702e4f9ffb17d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Discounted.truthValue_false"}}]}

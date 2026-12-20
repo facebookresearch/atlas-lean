@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/transpose-mul-lorentz-signature-mul-eq-i.md"}], "id": "af_6227823b054d4550bae36dc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.transpose_mul_lorentzSignature_mul_eq_iff"}}]}

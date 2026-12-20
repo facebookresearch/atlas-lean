@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/exists-det-sum-smul-ne-zero.md"}], "id": "af_1ac2e131fbae20c1ec74bcf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_det_sum_smul_ne_zero"}}]}

@@ -24,13 +24,13 @@ against any adversary making at most $Q$ queries to $H$ (avoiding the exponentia
 ## Depends on
 
 - [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
-- [Sigma protocols are round-by-round sound public-coin interactive proofs](../../sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-protocols-round-by-round-sound.md)
-- [Soundness and straight-line knowledge soundness of the BCS transform](../../zero-knowledge-and-arguments/interactive-oracle-proofs/bcs-soundness.md)
+- [Sigma protocols are round-by-round sound public-coin interactive proofs](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-protocols-round-by-round-sound.md)
+- [Soundness and straight-line knowledge soundness of the BCS transform](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-oracle-proofs/bcs-soundness.md)
 
 ## Proof depends on
 
 - [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
-- [Sigma protocols are round-by-round sound public-coin interactive proofs](../../sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-protocols-round-by-round-sound.md)
+- [Sigma protocols are round-by-round sound public-coin interactive proofs](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-protocols-round-by-round-sound.md)
 
 ## Sources
 

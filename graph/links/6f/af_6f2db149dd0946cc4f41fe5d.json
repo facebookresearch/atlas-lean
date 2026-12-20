@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/coherent-feed-forward-loop/ffl-on-eq.md"}], "id": "af_6f2db149dd0946cc4f41fe5d", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FeedForwardLoop.ffl_on_eq"}}]}

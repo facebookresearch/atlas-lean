@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/diagonal-sequences-of-integer-partitions/diagonal-sequence-succ-eq-card.md"}], "id": "af_66d3c8bfba8cf80cc8a5e4c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.diagonalSequence_succ_eq_card"}}]}

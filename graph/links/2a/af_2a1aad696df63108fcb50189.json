@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/tendsto-of-forall-mem-ico-pos.md"}], "id": "af_2a1aad696df63108fcb50189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.tendsto_of_forall_mem_Ico_pos"}}]}
