@@ -24,3 +24,4 @@ The pages here define function elements, direct continuation, continuation along
 - [Hartogs figure with one annular coordinate](hartogs-figure-one-annular-coordinate.md)
 - [Cauchy integral on the inner Hartogs polydisc](hartogs-cauchy-integral-fill.md)
 - [Gluing a Hartogs extension from agreement on the cap](hartogs-figure-polydisc-extension.md)
+- [A holomorphic function smooth up to the boundary without continuation at zero](a-holomorphic-function-smooth-up-to-the-boundary-without-continuation-at-zero.md)
