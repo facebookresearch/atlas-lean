@@ -20,6 +20,8 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [Pellet’s test after shifting and squaring the roots](graeffe-test.md)
 - [A successful Graeffe test counts roots in the original disk](graeffe-count.md)
 - [Fixed separation factors guarantee success after Graeffe iteration](constant-separation.md)
+- [Graeffe iteration reaches the unaccelerated Pellet separation radii](graeffe-pellet-separation-radii.md) — Turns the fixed isolation factors into the degree-dependent radii needed for the coefficient test.
+- [Power-of-two normalization preserves the Pellet test](pellet-normalization-invariance.md) — Normalizes the leading coefficient without changing the root multiset or the strict comparison.
 
 ## Related results
 
