@@ -23,6 +23,19 @@ The bracket is continued at $\xi=0$ before integration. The two terms inside it 
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 
+## Expansion
+
+A good expansion links:
+
+- Continuity and differentiation of integrals depending on a parameter under an integrable dominating function.
+- For a bounded solution, the mean $m(x)=\int_0^1u(x,y)\,dy$ satisfies $m''=f-g$; hence $\int_{\mathbb R}(f-g)=0$ is necessary.
+- For a solution tending to zero at both ends, the first moment $\int_{\mathbb R}x(f(x)-g(x))\,dx$ must also vanish.
+- Gluing across a line: a continuous function that is $C^1$ off a line and whose first partial derivatives extend continuously across it is $C^1$.
+- Even reflection across both edges of a solution with zero Neumann data gives a bounded harmonic function on the plane (uniqueness up to a constant).
+- Decay of the Fourier transform of a test function and of its derivatives.
+- The continued bracket of the Fourier representation: smoothness in $(\xi,y)$, its equation in $y$ with the edge data, and the bounds that make the integral converge.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=216), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §5.3, Problem 2(c), printed pp. 205–206 (Neumann problem on p. 206), for the setting: the Laplace equation in a strip with Neumann data on both edges. The main result is derived here.
