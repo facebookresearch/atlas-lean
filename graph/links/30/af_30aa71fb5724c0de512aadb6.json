@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/encode.md"}], "id": "af_30aa71fb5724c0de512aadb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.TwoWayParikh.Machine.encode"}}]}

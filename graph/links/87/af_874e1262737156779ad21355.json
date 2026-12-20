@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/string-graph-representations-of-pangenomes/merged-letter.md"}], "id": "af_874e1262737156779ad21355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PangenomeRepresentation.mergedLetter"}}]}

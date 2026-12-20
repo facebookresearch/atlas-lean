@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/length-le-of-mem-decode-aux.md"}], "id": "af_390752f46724eb6fbeca0023", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.length_le_of_mem_decodeAux"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/petersen-s-theorem/petersen-bridgeless-cubic-has-perfect-ma-2.md"}], "id": "af_613e312a9e19e1803197ac53", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PetersenMatchingWanted.petersen_bridgeless_cubic_has_perfect_matching"}}]}

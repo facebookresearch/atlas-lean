@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-decomposition-theorem/rectangular-polar-factor.md"}], "id": "af_3ba9f2045da4f5f5f2ba407b", "object": [{"location": {"declaration": "Matrix.polarFactor"}}]}

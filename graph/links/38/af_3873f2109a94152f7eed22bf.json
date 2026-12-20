@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-delete-ret.md"}], "id": "af_3873f2109a94152f7eed22bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listDelete_ret"}}]}

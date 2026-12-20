@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/knuth-bendix-terms/function-symbol.md"}], "id": "af_670533c7b51cc000a233882d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.KnuthBendixOrderingWanted.FunctionSymbol"}}]}

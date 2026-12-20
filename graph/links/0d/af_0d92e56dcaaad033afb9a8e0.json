@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/invariance-of-domain/invariance-of-dimension.md"}], "id": "af_0d92e56dcaaad033afb9a8e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Manifold.InvarianceOfDomainWanted.invarianceOfDimension"}}]}

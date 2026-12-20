@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/equivalence-deletion/equivalence-deletion-well-formed.md"}], "id": "af_3d20e2df89cd7b44f12d1c09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EquivalenceDeletion.WellFormed"}}]}

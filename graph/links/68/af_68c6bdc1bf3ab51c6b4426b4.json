@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-hecke-models/right-leg.md"}], "id": "af_68c6bdc1bf3ab51c6b4426b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicHeckeModels.rightLeg"}}]}

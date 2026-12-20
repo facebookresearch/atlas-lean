@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/is-complete.md"}], "id": "af_e59733dd0751f975dbfec16d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoasLayout.IsComplete"}}]}

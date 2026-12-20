@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/central-binomial-coefficients/log-central-binom.md"}], "id": "af_ba60c8f200be678ae5e033e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.log_centralBinom"}}]}

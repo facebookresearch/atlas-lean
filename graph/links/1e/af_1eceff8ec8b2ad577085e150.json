@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/not-tendsto-uniformly-on-geom-sum-ioo.md"}], "id": "af_1eceff8ec8b2ad577085e150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.not_tendstoUniformlyOn_geom_sum_Ioo"}}]}

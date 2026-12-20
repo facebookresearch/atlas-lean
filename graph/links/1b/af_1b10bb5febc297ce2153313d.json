@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-02/ham-check-of-decode-p.md"}], "id": "af_1b10bb5febc297ce2153313d", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.hamCheck_of_decodeP"}}]}

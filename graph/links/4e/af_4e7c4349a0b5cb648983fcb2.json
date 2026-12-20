@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/mem-run-iff.md"}], "id": "af_4e7c4349a0b5cb648983fcb2", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.mem_run_iff"}}]}

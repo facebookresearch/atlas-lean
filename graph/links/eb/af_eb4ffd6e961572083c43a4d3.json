@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/module-cat-exists-d-eq-of-eq.md"}], "id": "af_eb4ffd6e961572083c43a4d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.moduleCat_exists_d_eq_of_δ_eq"}}]}

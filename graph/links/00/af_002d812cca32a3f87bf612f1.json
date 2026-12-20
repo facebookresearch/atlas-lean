@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/regret-matching-tendsto-correlated-eq.md"}], "id": "af_002d812cca32a3f87bf612f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RegretMatchingWanted.regretMatching_tendsto_correlatedEq"}}]}

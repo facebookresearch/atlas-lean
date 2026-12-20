@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/rename-comp.md"}], "id": "af_a0805437e1be1e4b88cb5f1c", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.RawTm.rename_comp"}}]}

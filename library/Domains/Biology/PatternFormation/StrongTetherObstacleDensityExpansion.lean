@@ -2292,7 +2292,7 @@ private lemma heat_add_mul {f g : Space n → ℝ} (hf : BddSmooth f) (hg : BddS
   obtain ⟨Cg, hCg⟩ := (hg.const_mul a).bound
   rw [heat_add hf.continuous hCf (hg.const_mul a).continuous hCg]
   congr 1
-  have := heat_smul (V := Space n) a g s x
+  have : heat s (fun z => a • g z) x = a • heat s g x := integral_smul a _
   simpa only [smul_eq_mul] using this
 
 /-- The second-order coefficient of `sTerm`, before simplification. -/
@@ -2692,9 +2692,10 @@ private lemma integral_coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   rw [integral_coeff_one hr hcoeff hδ x t, maxwellian_convolution (by positivity)
     (hr.slice t).continuous]
   have : heat (2 * δ) (potV η r t) x = -(η⁻¹) * heat (2 * δ) (fun z => r z t) x := by
-    have := heat_smul (V := Space n) (-(η⁻¹)) (fun z => r z t) (2 * δ) x
-    simp only [smul_eq_mul] at this
-    exact this
+    have h1 : heat (2 * δ) (fun z => (-(η⁻¹)) • r z t) x =
+        (-(η⁻¹)) • heat (2 * δ) (fun z => r z t) x := integral_smul (-(η⁻¹)) _
+    simp only [smul_eq_mul] at h1
+    exact h1
   rw [this]
   unfold potV
   rw [one_div, mul_inv]

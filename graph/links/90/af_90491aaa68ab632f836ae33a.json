@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/triangular-integer-signs/triangular-sign.md"}], "id": "af_90491aaa68ab632f836ae33a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.triangularSign"}}]}
