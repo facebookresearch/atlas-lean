@@ -18,7 +18,7 @@ No boundary limit of the unscaled real part is assumed.
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): fix $x$ and use the finite measure $d\nu(t)=(1+t^2)^{-1}d\mu(t)$. With $z=x+iy$, the height-scaled integral is the integral against $\nu$ of $K_y(t)=y(1+tz)/(t-z)$. For $t\ne x$ this tends to zero. At $t=x$ the kernel equals $i(1+x^2)-xy$, so its real part tends to zero there too. To dominate it, write $K_y(t)=yz+y(1+z^2)/(t-z)$. For $0<y\le1$, $|t-z|\ge y$ and $|z|\le|x|+1$, giving a constant bound depending only on $x$. This constant is integrable against $\nu$, so dominated convergence applies to $\operatorname{Re}K_y$ on the whole line. Finally the affine term contributes $y(a+bx)\to0$.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): fix $x$ and use the finite measure $d\nu(t)=(1+t^2)^{-1}d\mu(t)$. With $z=x+iy$, the height-scaled integral is the integral against $\nu$ of $K_y(t)=y(1+tz)/(t-z)$. For $t\ne x$ this tends to zero. At $t=x$ the kernel equals $i(1+x^2)-xy$, so its real part tends to zero there too. To dominate it, write $K_y(t)=yz+y(1+z^2)/(t-z)$. For $0<y\le1$, $|t-z|\ge y$ and $|z|\le|x|+1$, giving a constant bound depending only on $x$. This constant is integrable against $\nu$, so dominated convergence applies to $\operatorname{Re}K_y$ on the whole line. Finally the affine term contributes $y(a+bx)\to0$.
 
 ## Sources
 
