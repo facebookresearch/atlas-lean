@@ -23,6 +23,12 @@ person. A search for the first node where either left value reaches one half suf
 that node with its predecessor. In particular the error depends on the *smaller* of the two
 players' masses of one grid cell, not on the total number of grid cells.
 
+On odd equal grids with both players valuing length, the least worst envy equals the mass
+$1/N$ of one cell (`uniform_odd`), so the cell-mass bound of `measure_grid` cannot be improved
+by a constant factor there. In `concentrated_middle` the valuation varies with $N$ (half the
+mass uniform over the cake, half uniform over the middle cell), so the mesh alone cannot give
+a vanishing bound independent of the valuations.
+
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §11.1, p. 194 and Definition 11.1.6, p. 195, give the
 normalized interval model and additive envy tolerance. Theorem 11.1.7, pp. 196–197, gives a
@@ -51,8 +57,9 @@ def envy (firstLeft : Bool) (u v : ℝ) : ℝ :=
 
 /-- **Best achievable envy at one cut.**
 For left-piece values $u,v$ and complementary right-piece values, use the larger left value
-for the left recipient and the smaller for the right recipient. The resulting nonnegative
-score is the least possible worst envy among the two assignments.
+for the left recipient and the smaller for the right recipient, and take the largest of zero,
+one minus twice the larger left value, and twice the smaller left value minus one. `at_cut`
+shows that this is the least worst envy over the two assignments.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Definition 11.1.6, p. 195, defines approximate envy.
@@ -172,10 +179,10 @@ theorem best_neighbors (f g : ℕ → ℝ) {N k : ℕ} (hk : k < N)
 /-- **Finding the sharp grid certificate by bisection.**
 For two normalized nondecreasing cumulative tables on nodes $0,\ldots,N$, both zero at the
 start and one at the end, bisect on whether either left value has reached one half. With
-$\lceil\log_2 N\rceil$ rounds the search returns a crossing cell. Comparing its two endpoints
-attains the global minimax envy, bounded by the smaller of their two cell masses. Values
-between grid nodes are not needed. This is a bound on threshold rounds, not a lower bound
-on arbitrary valuation queries.
+$\lceil\log_2 N\rceil$ rounds the search returns a cell index $k<N$. The smaller of the best
+achievable envies at the nodes $k$ and $k+1$ is the least worst envy over all nodes $j\le N$
+and both orientations, and it is at most the smaller of the two players' masses of that cell,
+$\min(f(k+1)-f(k),\,g(k+1)-g(k))$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Theorem 11.1.7, pp. 196–197, uses nearby favorite
@@ -243,8 +250,8 @@ private lemma mass_mono (V : RWValuation) : Monotone (V.eval 0) := by
 /-- **Envy from the values of the actual two pieces.**
 Cut the unit interval at $x\in[0,1]$ for two nonatomic probability valuations. The score
 computed from left values is exactly the largest of zero and the two differences between
-other-piece and own-piece values. Evaluate the left piece on $[0,x]$ and the right on $(x,1]$;
-the left endpoint has mass zero. Either orientation is allowed, including a cut at an endpoint.
+other-piece and own-piece values, with the left piece evaluated on $[0,x]$ and the right on
+$(x,1]$. Either orientation is allowed, including a cut at an endpoint.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §11.1, p. 194, uses cumulative probabilities for interval
@@ -262,10 +269,10 @@ theorem piece_envy (U V : RWValuation) {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) (
 
 /-- **Least envy on a physical grid for two probability valuations.**
 Let the grid be nondecreasing, starting at zero and ending at one after $N>0$ cells. Give each
-player a probability measure on the unit cake with no point masses. There is a crossing cell
-such that one of its endpoints, with an optimal orientation, minimizes worst envy over all
-grid cuts. The minimum is at most the smaller player's mass of this cell, with its left
-endpoint excluded and right endpoint included. Null endpoints do not change either value.
+player a probability measure on the unit cake with no point masses. There is a cell $k<N$
+such that the smaller of the best achievable envies at its two endpoints is the least worst
+envy over all grid cuts and both orientations. This minimum is at most the smaller player's
+mass of this cell, with its left endpoint excluded and right endpoint included.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §11.1, p. 194, models interval values by differences of
@@ -295,8 +302,7 @@ theorem measure_grid (U V : RWValuation) (cuts : ℕ → ℝ) {N : ℕ} (hn : 0 
 For normalized nonatomic cake valuations on a grid spanning the unit interval, let each cell
 have length at most $h$. Suppose the first player's value of an interval of length $s$ is at
 most $\omega(s)$, with $\omega$ nondecreasing. Some grid cut and orientation then have worst
-envy at most $\omega(h)$, without any modulus assumption on the other player. In particular
-a density bounded by $L$ gives the mass bound $Ls$ and hence the envy bound $Lh$.
+envy at most $\omega(h)$, without any modulus assumption on the other player.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Theorem 11.1.7, pp. 196–197, invokes uniform continuity
@@ -313,11 +319,10 @@ theorem modulus_bound (U V : RWValuation) (cuts : ℕ → ℝ) {N : ℕ} (hn : 0
     (h1 ▸ hm hk (show N ≤ N from le_rfl) hk)).trans (inc (mesh k hk))))
 
 open MeasureTheory Set in
-/-- **The cell-mass bound is attained on arbitrarily fine equal grids.**
+/-- **Least envy on odd equal grids for length.**
 Give both players ordinary length on the unit interval and allow cuts only at the $N+1$ evenly
-spaced nodes. For every odd $N=2m+1$ the minimum achievable worst envy is exactly $1/N$, the
-mass of one cell for either player. Thus the coefficient one cannot be reduced, even for
-identical valuations with strictly increasing continuous cumulative values on the unit cake.
+spaced nodes $j/N$. For every odd $N=2m+1$ the least worst envy over all these cuts and both
+orientations is exactly $1/N$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Theorem 11.1.7, pp. 196–197, gives a sufficient mesh size,
@@ -360,12 +365,10 @@ theorem uniform_odd (m : ℕ) : ∃ V : RWValuation, V.measure = volume.restrict
       Nat.cast_succ]; field_simp; linarith
   dsimp only at best; rw [left, right, min_self] at best; exact best
 
-/-- **No fine-grid guarantee uniform over all continuous strictly increasing values.**
+/-- **A strictly increasing value with envy above one half at every odd-grid cut.**
 For each odd number $N=2m+1$ of equal grid cells there is a continuous strictly increasing
 normalized cumulative value on the unit interval such that, if both players have that value,
-every grid cut in either orientation has worst envy greater than $1/2$. The valuation varies
-with $N$: half the mass is uniform over the cake and half is uniform over the middle cell.
-Thus geometric mesh alone cannot give a vanishing bound independent of the valuations.
+every grid cut in either orientation has worst envy greater than $1/2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Theorem 11.1.7 and its proof, pp. 196–197, choose a mesh
