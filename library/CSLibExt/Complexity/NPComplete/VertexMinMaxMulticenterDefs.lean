@@ -21,7 +21,7 @@ QUESTION: is there a set `P ⊆ V` of `K` vertices such that, if `d(v)` is the l
 shortest path from `v` to the closest vertex in `P`, then `max {d(v) · w(v) : v ∈ V} ≤ B`?
 
 This is the variant of [ND50] MIN-MAX MULTICENTER
-(`WantedExt.Complexity.NPComplete.MinMaxMulticenterWanted`) in which the centers must be
+(`CSLibExt.Complexity.NPComplete.MinMaxMulticenterDefs`) in which the centers must be
 vertices: the vertex-weighted vertex `p`-center problem, which Kariv and Hakimi prove NP-hard
 (for vertex-weighted and vertex-unweighted networks, even on planar graphs of maximum degree 3).
 The instance type, `Graph`, `walkLength` (the total length of a `SimpleGraph.Walk`), `weight`

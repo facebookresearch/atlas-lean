@@ -26,7 +26,7 @@ a point on an edge `e ∈ E`, with `e` regarded as a line segment of length `l(e
 `d(v)` is the length of the shortest path from `v` to the closest point in `P`, then
 `max {d(v) · w(v) : v ∈ V} ≤ B`?
 
-This is MIN-MAX MULTICENTER ([ND50], `MinMaxMulticenterWanted`) restricted to unit weights and
+This is MIN-MAX MULTICENTER ([ND50], `MinMaxMulticenterDefs`) restricted to unit weights and
 lengths, the restriction of the entry's comment, on planar graphs of maximum degree 3, the class
 for which Kariv and Hakimi show that the (absolute or vertex) `p`-center problem stays NP-hard.
 Kolen (Theorem 1) gives the reduction from DOMINATING SET that Garey and Johnson's comment
