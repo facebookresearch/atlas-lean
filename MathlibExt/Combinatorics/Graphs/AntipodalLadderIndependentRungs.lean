@@ -25,8 +25,9 @@ rail, so two occupied end columns must instead select the same rail. None leaves
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §1.3.2, Theorem 1.3.5, p. 10,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the
-independent-set test in the two-rail presentation of the example. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The graph is the one
+constructed in the proof of the theorem. The two-rail encoding and this test are derived
+here. -/
 def check (first prev : Option Bool) : List (Option Bool) → Bool
   | [] => decide (first=none ∨ prev=none ∨ first=prev)
   | x::s => decide (prev=none ∨ x=none ∨ x≠prev) && check first x s
@@ -38,8 +39,8 @@ excluded by the option representation itself: a column selects at most one of it
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §1.3.2, Theorem 1.3.5, p. 10,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This translates the
-adjacencies of the displayed cycle and chords into the local tests used by the packing bound. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The graph is the one
+constructed in the proof of the theorem. This reformulation of the test is derived here. -/
 theorem edges (first prev : Option Bool) (s : List (Option Bool)) : check first prev s=true ↔
     (prev::s).IsChain (fun a b => a=none ∨ b=none ∨ b≠a) ∧
     (first=none ∨ s.getLastD prev=none ∨ first=s.getLastD prev) := by
@@ -55,8 +56,9 @@ remove a seam constraint when the full alternating pattern does not close.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §1.3.2, Theorem 1.3.5, p. 10,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This builds candidate
-packings in the textbook cubic graph. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The graph is the one
+constructed in the proof of the theorem. These packings in the two-rail encoding are derived
+here. -/
 def zig : Nat → Bool → List (Option Bool)
   | 0,_ => [] | n+1,b => some b :: zig n (!b)
 
