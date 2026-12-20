@@ -25,8 +25,11 @@ coefficient off degree $k$ vanishes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 2.37, p. 51, gives the cube Laplacian’s sensitivity and
-Fourier formulas. The equivalence of constant sensitivity k with support on level k, the exact
-squared defect and the corresponding off-level energy bound are proved here for sign tables. -/
+Fourier formulas. Exercise 2.20, p. 62 (not read; unverified), states
+$\mathbb{E}[\mathrm{sens}_f(x)]=\mathbb{E}_{S\sim\mathscr{S}_f}[|S|]$ and asks to show
+$\mathbb{E}[\mathrm{sens}_f(x)^2]=\mathbb{E}_{S\sim\mathscr{S}_f}[|S|^2]$; expanding
+$(\mathrm{sens}_f(x)-k)^2$ with these two moments gives the identity for each $k$, and the
+off-level bound and the equivalence follow from it. -/
 theorem constant_sensitivity_walsh_level {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (k : ℕ) :
     let s := fun x => (univ.filter fun i => f (flipCoord x i)≠f x).card
