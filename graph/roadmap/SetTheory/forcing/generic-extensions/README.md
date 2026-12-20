@@ -13,7 +13,10 @@ these pages expand the
 [independence of the continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/independence-of-the-continuum-hypothesis.md).
 
 - [Forcing notions and generic filters](generic-filter.md)
-- [Names and the generic extension M[G]](generic-extension.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
+- [Canonical names in the ground model](canonical-names-in-the-ground-model.md)
+- [Evaluation of canonical names](evaluation-of-canonical-names.md)
+- [Recursive forcing names](recursive-forcing-names.md)
 - [The forcing theorem](forcing-theorem.md)
 - [The generic model theorem](generic-model-theorem.md)
 - [Forcing with a ccc partial order preserves cardinals](ccc-forcing-preserves-cardinals.md)
