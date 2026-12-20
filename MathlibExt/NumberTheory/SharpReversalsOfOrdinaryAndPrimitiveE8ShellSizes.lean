@@ -14,6 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib
 
 /-! # Sharp reversals of ordinary and primitive E8 shell sizes -/
@@ -1191,6 +1192,12 @@ private theorem sumGoing (a : ℕ → ℕ) (b : Bool)
           ∀ b : Bool, (∑ j ∈ range 513, rowC b j) = (if b then 1432 else 1518))
         b
 
+private theorem sigma_eq (n : ℕ) :
+    ArithmeticFunction.sigma 3 n = ∑ j ∈ range n, if j + 1 ∣ n then (j + 1) ^ 3 else 0 := by
+  rw [ArithmeticFunction.sigma_apply, Nat.divisors, Finset.sum_filter,
+    Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  exact Finset.sum_congr rfl (fun j _ ↦ by rw [add_comm])
+
 /-- **Sharp reversals of ordinary and primitive E8 shell sizes**
 
 For the $E_8$ lattice let a shell of index $n$ consist of the vectors of squared norm $2n$.
@@ -1209,7 +1216,7 @@ Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
 ordinary shell formula on p. 19. The finite inversion counts, equality
 cases, and primitive comparisons are derived here. -/
 public theorem sharp_reversals_of_ordinary_and_primitive_e8_shell_sizes :
-    let full (n : ℕ) : ℕ := 240 * ∑ j ∈ range n, if j + 1 ∣ n then (j + 1) ^ 3 else 0
+    let full (n : ℕ) : ℕ := 240 * ArithmeticFunction.sigma 3 n
     let older (p : ℕ → ℕ) (n : ℕ) : ℕ :=
       ∑ j ∈ range n.sqrt, if (j + 2) ^ 2 ∣ n then p (n / (j + 2) ^ 2) else 0
     let going (a : ℕ → ℕ) (j : ℕ) : ℕ := ((range j).filter (fun i ↦ 0 < i ∧ a j < a i)).card
@@ -1236,11 +1243,14 @@ public theorem sharp_reversals_of_ordinary_and_primitive_e8_shell_sizes :
                                         a j * (if b then 43690752 else 44297568) ↔
                                       i = 420 ∧ j = 421) := by
   intro full older going wide p hp b a
+  have hp' (n : ℕ) (hn : 0 < n) (h : n ≤ 512) :
+      p n + older p n = 240 * ∑ j ∈ range n, if j + 1 ∣ n then (j + 1) ^ 3 else 0 := by
+    rw [← sigma_eq]; exact hp n hn h
   have eqA (n : ℕ) (hn : 0 < n) (h : n ≤ 512) : a n = seq b n := by
-    cases b <;>
-      first
-      | exact (certified n h).1
-      | exact prim p hp n hn h
+    cases b
+    · change 240 * ArithmeticFunction.sigma 3 n = seq false n
+      rw [sigma_eq]; exact (certified n h).1
+    · exact prim p hp' n hn h
   refine ⟨sumGoing a b eqA, ?_, ?_, ?_, ?_⟩
   · rw [eqA 25 (by
     decide) (by decide), eqA 24 (by decide) (by decide)]
