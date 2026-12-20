@@ -20,10 +20,13 @@ open Finset Real
 open scoped BigOperators
 
 /-- **Independent jumps along prescribed cube directions have explicit exponential multipliers.**
-At time $t\ge0$, jump by each listed direction $z$ independently with probability
-$(1-e^{-2wt})/2$, where $w\ge0$ is its rate. The expectation operator preserves constants and
-positivity. At frequency $S$ its multiplier is $\exp(-t\sum w(1-\chi_S(z)))$. Consequently
-successive applications at two times equal one application at their sum.
+Take a finite list of cube directions $z$, each with a rate $w\ge0$. At time $t\ge0$, jump by
+each direction $z$ independently with probability $(1-e^{-2wt})/2$, and let $K_t$ be the
+resulting expectation operator; for $t\ge0$ it preserves nonnegativity. The same weighted formula
+defines $K_t$ for every real $t$. For all real $t,u$ it preserves constants, has Fourier
+multiplier $\exp(-t\sum w(1-\chi_S(z)))$ at frequency $S$, and satisfies $K_0 f=f$ and
+$K_t(K_u f)=K_{t+u}f$. The probabilistic interpretation and preservation of nonnegativity are
+for $t\ge0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 1.27, p. 30, identifies the Fourier coefficients of a cube
