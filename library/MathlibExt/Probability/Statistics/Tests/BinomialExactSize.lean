@@ -43,12 +43,13 @@ private lemma binomial_mass_sum (n : ℕ) (p : ↥unitInterval) :
   refine Finset.sum_congr rfl fun k _ => ?_
   ring
 
-/-- **Exact-size most powerful test for simple Bernoulli hypotheses.** For `Binomial(n,p₀)`
-vs `Binomial(n,p₁)` with `0 < p₀ < p₁ < 1` and any level `α ∈ (0,1)`, there are a threshold
-`k ≥ 0`, a tie value `γ ∈ [0,1]` and a `[0,1]`-valued test with the Neyman–Pearson shape,
-exact null size `α`, and power at least that of every test of null size at most `α`. -/
-theorem binomial_exact_size_most_powerful (n : ℕ) (hn : 1 ≤ n)
-    {p₀ p₁ : ↥unitInterval} (h₀ : 0 < p₀.val) (h₁ : p₀.val < p₁.val) (h₂ : p₁.val < 1)
+/-- **Exact-size most powerful test for simple Bernoulli hypotheses.** For any `n : ℕ`, any
+`p₀, p₁ ∈ [0, 1]`, and any level `α ∈ (0, 1)`, for `Binomial(n, p₀)` vs `Binomial(n, p₁)` there
+are a threshold `k ≥ 0`, a tie value `γ ∈ [0, 1]` and a `[0, 1]`-valued test with the
+Neyman–Pearson shape, exact null size `α`, and power at least that of every test of null size at
+most `α`. -/
+theorem binomial_exact_size_most_powerful (n : ℕ)
+    {p₀ p₁ : ↥unitInterval}
     (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ k : ℝ, 0 ≤ k ∧ ∃ γ : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 ∧
       ∃ φstar : Fin (n + 1) → Set.Icc (0 : ℝ) 1,
@@ -63,13 +64,11 @@ theorem binomial_exact_size_most_powerful (n : ℕ) (hn : 1 ≤ n)
           ∑ j, (φ j).val * (ProbabilityTheory.binomial n p₀).real {(j.val : ℕ)} ≤ α →
             ∑ j, (φ j).val * (ProbabilityTheory.binomial n p₁).real {(j.val : ℕ)} ≤
               ∑ j, (φstar j).val * (ProbabilityTheory.binomial n p₁).real {(j.val : ℕ)} := by
-  have _unused : 1 ≤ n ∧ 0 < p₀.val ∧ p₀.val < p₁.val ∧ p₁.val < 1 :=
-    ⟨hn, h₀, h₁, h₂⟩
   exact MathlibExt.Probability.Statistics.NeymanPearson.exists_exact_size_most_powerful_finite
     (fun j : Fin (n + 1) => (ProbabilityTheory.binomial n p₀).real {(j.val : ℕ)})
     (fun j : Fin (n + 1) => (ProbabilityTheory.binomial n p₁).real {(j.val : ℕ)})
     (binomial_mass_nonneg n p₀) (binomial_mass_nonneg n p₁)
-    (binomial_mass_sum n p₀) (binomial_mass_sum n p₁)
+    (binomial_mass_sum n p₀)
     α hα0 hα1
 
 end MathlibExt.Probability.Statistics.Tests

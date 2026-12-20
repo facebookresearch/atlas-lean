@@ -48,7 +48,7 @@ example :
     (∑ v : Fin 2 → Bool,
       correlationMatrix duplicate (fun i => decide (i = 0)) v *
         correlationMatrix nand v (fun _ => true)) = -1 := by
-  rw [← signedMaskCorrelationMatrix_comp 3 2 1 (by decide) (by decide) (by decide)
+  rw [← signedMaskCorrelationMatrix_comp 3 2 1
     duplicate nand (fun i => decide (i = 0)) (fun _ => true)]
   simp only [correlationMatrix, walshMatrix, Matrix.of_apply, Function.comp_apply,
     StatMech.Probability.bnt_sum_cons_split, Fintype.sum_bool, Fintype.sum_unique,
@@ -70,7 +70,7 @@ example :
       correlationMatrix duplicate (fun i => decide (i = 0)) v *
         correlationMatrix (fun y : Fin 2 → Bool => fun _ : Fin 1 => y 0 && y 1)
           v (fun _ => true)) = 1 := by
-  rw [← signedMaskCorrelationMatrix_comp 3 2 1 (by decide) (by decide) (by decide)
+  rw [← signedMaskCorrelationMatrix_comp 3 2 1
     duplicate (fun y : Fin 2 → Bool => fun _ : Fin 1 => y 0 && y 1)
     (fun i => decide (i = 0)) (fun _ => true)]
   simp only [correlationMatrix, walshMatrix, Matrix.of_apply, Function.comp_apply,
@@ -82,7 +82,7 @@ example :
     (∑ v : Fin 2 → Bool,
       correlationMatrix duplicate (fun _ => false) v *
         correlationMatrix nand v (fun _ => true)) = 0 := by
-  rw [← signedMaskCorrelationMatrix_comp 3 2 1 (by decide) (by decide) (by decide)
+  rw [← signedMaskCorrelationMatrix_comp 3 2 1
     duplicate nand (fun _ => false) (fun _ => true)]
   simp only [correlationMatrix, walshMatrix, Matrix.of_apply, Function.comp_apply,
     StatMech.Probability.bnt_sum_cons_split, Fintype.sum_bool, Fintype.sum_unique,
@@ -104,7 +104,7 @@ example :
     (∑ v : Fin 2 → Bool,
       correlationMatrix duplicate (fun i => decide (i = 0)) v *
         correlationMatrix nand v (fun _ => false)) = 0 := by
-  rw [← signedMaskCorrelationMatrix_comp 3 2 1 (by decide) (by decide) (by decide)
+  rw [← signedMaskCorrelationMatrix_comp 3 2 1
     duplicate nand (fun i => decide (i = 0)) (fun _ => false)]
   simp only [correlationMatrix, walshMatrix, Matrix.of_apply, Function.comp_apply,
     StatMech.Probability.bnt_sum_cons_split, Fintype.sum_bool, Fintype.sum_unique,
@@ -115,20 +115,20 @@ example :
     (∑ v : Fin 2 → Bool,
       correlationMatrix duplicate (fun _ => false) v *
         correlationMatrix nand v (fun _ => false)) = 1 := by
-  rw [← signedMaskCorrelationMatrix_comp 3 2 1 (by decide) (by decide) (by decide)
+  rw [← signedMaskCorrelationMatrix_comp 3 2 1
     duplicate nand (fun _ => false) (fun _ => false)]
   simp only [correlationMatrix, walshMatrix, Matrix.of_apply, Function.comp_apply,
     StatMech.Probability.bnt_sum_cons_split, Fintype.sum_bool, Fintype.sum_unique,
     duplicate, nand, parity, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
   norm_num
 
-example (n m ℓ : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
+example (n m ℓ : ℕ)
     (S : (Fin n → Bool) → (Fin m → Bool))
     (T : (Fin m → Bool) → (Fin ℓ → Bool)) :
     correlationMatrix (T ∘ S) = correlationMatrix S * correlationMatrix T := by
   classical
   ext u w
-  exact signedMaskCorrelationMatrix_comp n m ℓ hn hm hℓ S T u w
+  exact signedMaskCorrelationMatrix_comp n m ℓ S T u w
 
 end CSLibExtTest.ComputerScience.SignedMaskCorrelationMatrixComposition
 
