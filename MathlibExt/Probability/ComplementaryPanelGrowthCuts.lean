@@ -12,11 +12,9 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Tactic
 
 /-!
-# Cutoff threshold for identifying an unreported panel-size increase
+# Identifying an exponent and two gains from paired power relations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan treats independent repetitions. The calibration threshold for
-two opposite one-sided unanimity surveys is local.
+Source: derived here.
 -/
 
 @[expose] public section
@@ -62,17 +60,13 @@ private theorem excludes {m n : ℕ} (mn : n < m) (nn : 0 < n) (x y : Fin 3 → 
   have s2 := congrArg (fun a : ℝ ↦ a*(x 1-x 0)) (fit 2)
   linarith only [l,h,s0,s1,s2]
 
-/-- **Three cutoffs identify a hidden panel-size increase from opposite unanimity ratios.**
-Compare two iid panel sizes differing by an unknown positive integer. At a cutoff with
-single-draw mass $x$ below it, the all-below probability ratio is $x^m$ and the all-above
-ratio is $(1-x)^m$, where $m$ is the size increase. Each arm may have its own unknown
-positive gain, common across cutoffs. On three strictly increasing interior cutoffs the
-paired readings fix the size increase, both gains and the three single-draw masses.
-Neither absolute panel size is reported or asserted identifiable.
+/-- **Three points determine the exponent and both gains of paired power relations.**
+Let $m, n$ be positive natural numbers, let $x_0 < x_1 < x_2$ and $y_0 < y_1 < y_2$ be real
+numbers in the open interval $(0, 1)$, and let $a, b, A, B$ be positive reals. If
+$a x_i^m = A y_i^n$ and $b (1 - x_i)^m = B (1 - y_i)^n$ for $i = 0, 1, 2$, then $m = n$,
+$x_i = y_i$ for every $i$, $a = A$ and $b = B$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. Calibrating a hidden
-increase from two separately scaled unanimity arms is local. -/
+Source: derived here. -/
 theorem identify (m n : ℕ) (pm : 0 < m) (pn : 0 < n) (x y : Fin 3 → ℝ)
     (ix : StrictMono x) (iy : StrictMono y) (px : ∀ i, x i ∈ Ioo (0 : ℝ) 1) (py : ∀ i, y i ∈
         Ioo (0 : ℝ) 1)
@@ -102,15 +96,12 @@ theorem identify (m n : ℕ) (pm : 0 < m) (pn : 0 < n) (x y : Fin 3 → ℝ)
   exact ⟨rfl,rfl,mul_right_cancel₀ (pow_ne_zero m (px 0).1.ne') (low 0),
     mul_right_cancel₀ (pow_ne_zero m (sub_pos.mpr (px 0).2).ne') (high 0)⟩
 
-/-- **With just two cutoffs every positive size increase fits the same strict pair of readings.**
-Supply any positive lower-arm readings $l<L$ and positive upper-arm readings $h>H$.
-For each candidate increase $n>0$ there are strictly ordered interior cutoff masses
-and positive arm gains producing all four numbers. No special relation between the
-two arms is assumed: the ambiguity persists for every data set with those strict orders.
+/-- **Two points do not determine the exponent of paired power relations.**
+Let $l, L, h, H$ be reals with $0 < l < L$ and $0 < H < h$, and let $n$ be a positive natural
+number. Then there are reals $x, y, a, b$ with $0 < x < y < 1$, $a > 0$, $b > 0$, $a x^n = l$,
+$a y^n = L$, $b (1 - x)^n = h$ and $b (1 - y)^n = H$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The universal two-cutoff
-ambiguity is proved here. -/
+Source: derived here. -/
 theorem two (l L h H : ℝ) (pl : 0 < l) (ph : 0 < H) (inc : l < L) (dec : H < h) (n : ℕ) (pn : 0
     < n) :
     ∃ x y a b : ℝ,0<x ∧ x<y ∧ y<1 ∧ 0<a ∧ 0<b ∧

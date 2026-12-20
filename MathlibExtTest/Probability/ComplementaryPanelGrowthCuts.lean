@@ -11,9 +11,9 @@ module
 import MathlibExt.Probability.ComplementaryPanelGrowthCuts
 import Mathlib.Tactic
 
-/-! # Cutoff threshold for identifying an unreported panel-size increase
+/-! # Identifying an exponent and two gains from paired power relations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent repetitions. The calibration threshold for two opposite one-sided unanimity surveys is local. -/
+Source: derived here. -/
 
 namespace ComplementaryPanelGrowthCutsTest
 
