@@ -19,8 +19,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Vadhan uses the first satisfying clause and
-proves a polynomial-time promise-class result. The reciprocal estimator and variance formulas are
-proved here on the finite sample space; they do not establish a machine runtime.
+proves a polynomial-time promise-class result. The mean of the reciprocal estimator is a case of
+the unbiasedness remark of R. M. Karp, M. Luby and N. Madras, *Monte-Carlo approximation
+algorithms for enumeration problems*, J. Algorithms 10 (1989), 429–448, §5, p. 435, the paper
+that Vadhan's chapter notes (p. 48) credit for this algorithm. The variance formulas are proved
+here on the finite sample space; they do not establish a machine runtime.
 -/
 
 public section
@@ -92,8 +95,12 @@ score is $B$ if $i$ is the least satisfied index, zero otherwise. The reciprocal
 returns $B/m_x$. The Boolean parameter chooses the reciprocal score when true.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Algorithm 2.35, p. 30, uses the first-witness indicator times $B$; replacing it by the
-conditional mean $B/m_x$ is the refinement here. -/
+§2.3.3, Algorithm 2.35, p. 30, uses the first-witness indicator times $B$. The reciprocal score
+is the case $f(x,i)=1/m_x$ of R. M. Karp, M. Luby and N. Madras, *Monte-Carlo approximation
+algorithms for enumeration problems*, J. Algorithms 10 (1989), 429–448, §5, p. 435, who note
+that the estimate stays unbiased for any $f$ whose values over the tags of each satisfying
+assignment sum to 1, and who replace the first-witness indicator by a random variable with mean
+$1/m_x$; Vadhan's chapter notes (p. 48) credit that paper for this algorithm. -/
 noncomputable def score (reciprocal : Bool) (z : Tag n φ) : ℝ :=
   if reciprocal then Fintype.card (Tag n φ) / ((hits φ z.1.val).card : ℝ)
   else if z.2 = least z.1 then Fintype.card (Tag n φ) else 0
@@ -139,8 +146,9 @@ have expectation $N$. Their second moments are $BN$ for the first tag and $B\sum
 for the reciprocal score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Algorithm 2.35, p. 30, scales the first-witness fraction; the reciprocal estimator and
-exact second-moment formulas are proved here. -/
+§2.3.3, Algorithm 2.35, p. 30, scales the first-witness fraction. The mean of the reciprocal score
+is the case $f(x,i)=1/m_x$ of the unbiasedness remark of Karp, Luby and Madras, J. Algorithms 10
+(1989), §5, p. 435. The exact second-moment formulas are proved here. -/
 theorem moments [Nonempty (Tag n φ)] :
     let N : ℝ := (models n φ).card
     let B : ℝ := Fintype.card (Tag n φ)
