@@ -23,7 +23,7 @@ In particular, for sufficiently large $p$ (as $p = \omega(1)$), the failure prob
 - [Expected answer bound for deterministic one-round MPC algorithms](one-round-mpc-expected-answers-lower-bound.md)
 - [Expected answer count of a connected query on a random matching database](expected-answers-matching-database.md)
 - [Answer size of a connected query on a matching database](connected-query-answer-size-matching-database.md)
-- [Yao's principle, lower-bound form](../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/exists-le-expected-cost.md)
+- [Yao's principle, lower-bound form](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/exists-le-expected-cost.md)
 
 ## Remarks
 

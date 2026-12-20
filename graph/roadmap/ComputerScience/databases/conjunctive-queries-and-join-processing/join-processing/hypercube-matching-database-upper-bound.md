@@ -10,7 +10,7 @@ Let $q(x_1, \dots, x_k) = S_1(\bar{x}_1), \dots, S_\ell(\bar{x}_\ell)$ be a conn
     \eta \le \ell\, p\, \exp\!\left(-\frac{\delta^2}{2 + \delta} \cdot \frac{n}{p^{1-\varepsilon}}\right).
     $$
 
-In particular, choosing an optimal fractional vertex cover ($\tau = \tau^*(q)$) computes $q$ on matching databases in one round in $\mathrm{MPC}(\varepsilon)$ with space exponent $\varepsilon = 1 - 1/\tau^*(q)$ and failure probability at most $\ell\, p\, \exp\bigl(-\frac{\delta^2}{2 + \delta} \cdot \frac{n}{p^{1-\varepsilon}}\bigr)$ (which is $\exp(-\Omega(n / p^{1-\varepsilon}))$ when $n / p^{1-\varepsilon} = \omega(\log p)$). When every atom has arity $r_j \ge 2$ (no unary relations), this space exponent matches the [one-round randomized lower bound](one-round-mpc-randomized-lower-bound.md) for sound one-round input-server $\mathrm{MPC}(\varepsilon)$ algorithms ($A(I) \subseteq q(I)$) in the regime where $p = \omega(1)$ and the required failure probability is $o(n^{\chi(q)})$.
+In particular, choosing an optimal fractional vertex cover ($\tau = \tau^*(q)$) computes $q$ on matching databases in one round in $\mathrm{MPC}(\varepsilon)$ with space exponent $\varepsilon = 1 - 1/\tau^*(q)$ and failure probability at most $\ell\, p\, \exp\bigl(-\frac{\delta^2}{2 + \delta} \cdot \frac{n}{p^{1-\varepsilon}}\bigr)$ (which is $\exp(-\Omega(n / p^{1-\varepsilon}))$ when $n / p^{1-\varepsilon} = \omega(\log p)$). When every atom has arity $r_j \ge 2$ (no unary relations), this space exponent matches the [one-round randomized lower bound](one-round-mpc-randomized-lower-bound.md) for sound one-round input-server $\mathrm{MPC}(\varepsilon)$ algorithms ($A(I) \subseteq q(I)$) in the regime where $p = \omega(1)$, the required failure probability is $o(n^{\chi(q)})$, and $n$ and $p$ satisfy $\ell\, p\, \exp\bigl(-\frac{\delta^2}{2 + \delta} \cdot \frac{n}{p^{1-\varepsilon}}\bigr) = o(n^{\chi(q)})$ (for instance, $n / p^{1-\varepsilon} = \omega(\log p + |\chi(q)| \log n)$).
 
 ## Depends on
 
@@ -25,7 +25,7 @@ In particular, choosing an optimal fractional vertex cover ($\tau = \tau^*(q)$) 
 
 - [Matching condition on a relation](is-matching.md)
 - [Size of a matching relation](card-eq.md)
-- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 - [One-round MPC lower bound for randomized algorithms](one-round-mpc-randomized-lower-bound.md)
 
 ## Sources
