@@ -19,4 +19,4 @@ The proof has two independent parts: [k-ANONYMITY with entry suppression belongs
 - [k-ANONYMITY with entry suppression belongs to NP](k-anonymity-mem-np.md)
 - [SAT reduces to k-ANONYMITY with entry suppression](sat-dec-poly-many-one-red-k-anonymity.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

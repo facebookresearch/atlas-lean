@@ -7,19 +7,19 @@ Consider a diagram of commutative rings with identity over a nonempty small filt
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
 - [The ring of stage representatives in a filtered colimit](ring-of-stage-representatives.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
-- [An ideal is prime if and only if its quotient ring is an integral domain](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)
+- [An ideal is prime if and only if its quotient ring is an integral domain](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)
 - [Quotients by compatible ideals in a filtered diagram](quotients-by-compatible-ideals.md)
 - [A filtered colimit of integral domains is an integral domain](filtered-colimit-of-domains.md)
 - [A filtered colimit of fields is a field](filtered-colimit-of-fields.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Sources
 

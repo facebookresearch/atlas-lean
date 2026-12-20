@@ -18,11 +18,18 @@ For another white source the infinite-volume entry uses the displacement from th
 
 ## Proof depends on
 
+
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
+- [Horizontal potential-kernel difference for the real domino coupling function](kenyon-plane-real-coupling-dipole.md)
+- [Vertical potential-kernel difference for the imaginary domino coupling function](kenyon-plane-imaginary-coupling-dipole.md)
 
 ## Expansion
 
-State the whole-plane potential-kernel difference for $\operatorname{Re}C_0$ and its imaginary counterpart in the proof of Theorem 11. State the logarithmic potential-kernel estimate of Lemma 12, including its $O(|w|^{-2})$ remainder and the spacing-two lattice convention used for the first differences.
+The horizontal and vertical dipole identities give the spacing-two convention: divide each displacement from a source vertex by two before evaluating the unit-lattice Green profile. The remaining prerequisite is the logarithmic estimate for that profile, normalized by the positive graph Laplacian, as $|z|\to\infty$ on $\mathbb Z+i\mathbb Z$:
+
+$$ g(z)=-\frac{1}{2\pi}\log|z|+c_0+O(|z|^{-2}). $$
+
+Here $c_0$ is independent of $z$. The estimate also implies that the difference of any two fixed translates tends to zero. Kenyon states it in Lemma 12, equation (3), and cites Stöhr for its proof; the conversion must account for Stöhr’s Laplacian being $-1/4$ times Kenyon’s.
 
 ## Sources
 

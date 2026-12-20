@@ -76,10 +76,8 @@ Contribute to https://github.com/facebookresearch/atlas-lean, following its AGEN
 
 ## Lean and Mathlib bumps
 
-A maintainer moves Lean, Mathlib, CSLib and Physlib together to the next final
-release, never a release candidate, once every library ATLAS depends on has
-tagged it ([version bumps](docs/infra/version-bumps.md)). If a bump keeps your
-pull request from landing, update it on the new toolchain.
+Maintainers move the toolchain pins as [version bumps](docs/infra/version-bumps.md)
+says, which also says how to update your pull request after one.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need

@@ -6,7 +6,7 @@ On $\ell^2(\mathbb N;\mathbb C)$ let $B$ be the backward shift, $(Bx)_j=x_{j+1}$
 
 - [The sequence space $\ell^2(\mathbb{N}, \mathbb{K})$](../../../integral-and-multiplication/ces-ro-operator/cesaro-space.md): take complex scalars and label the first coordinate by $1$.
 - [Backward shift](../../../shift-toeplitz-hankel/unilateral-shift/backward-clm.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 

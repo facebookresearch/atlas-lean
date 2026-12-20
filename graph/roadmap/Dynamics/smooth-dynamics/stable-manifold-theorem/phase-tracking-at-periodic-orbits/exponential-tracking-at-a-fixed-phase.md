@@ -8,7 +8,7 @@ The corresponding whole-orbit set is $M^\sigma(\Gamma)=\bigcup_{0\le\theta<T}M^\
 
 ## Depends on
 
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Maximal MFlow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](../e.md)
 

@@ -7,14 +7,14 @@ $$X_n = X_0 (1 + \varepsilon)^{\sum_{i=1}^n R_i}, \qquad n \ge 1,$$
 where $\varepsilon > 0$, $X_0 \in (0, \infty)$, and the process $(R_n)_{n \ge 1}$ takes values in $\{-1, 0, +1\}$ and satisfies:
 
 1. $P(R_m = 0 \text{ for all } m \ge n \mid R_n = 0) = 1$ for $n \ge 1$;
-2. for all $n \ge 1$ and $x \in \{-1, 0, +1\}$, the conditional probability $P(R_n = x \mid \mathcal G_{n-1})$, a version of the [conditional expectation](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) of the indicator of $\{R_n = x\}$, is strictly positive almost surely on $\{R_{n-1} \ne 0\}$, with the convention $\{R_0 \ne 0\} = \Omega$;
+2. for all $n \ge 1$ and $x \in \{-1, 0, +1\}$, the conditional probability $P(R_n = x \mid \mathcal G_{n-1})$, a version of the [conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) of the indicator of $\{R_n = x\}$, is strictly positive almost surely on $\{R_{n-1} \ne 0\}$, with the convention $\{R_0 \ne 0\} = \Omega$;
 3. $P(R_n \ne 0 \text{ for all } n \ge 1) = 0$.
 
 
 ## Depends on
 
 - [Martingales, submartingales and supermartingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

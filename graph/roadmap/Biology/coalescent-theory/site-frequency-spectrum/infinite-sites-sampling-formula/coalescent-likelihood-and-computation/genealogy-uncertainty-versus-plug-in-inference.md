@@ -5,8 +5,8 @@ Inference that fixes one estimated genealogy and treats it as observed discards 
 ## Depends on
 
 - [Jensen's inequality](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
-- [Tower property of conditional expectation](../../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
-- [Total variance splits into true-score and error variance](../../../../../Probability/statistical-estimation/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
+- [Tower property of conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
+- [Total variance splits into true-score and error variance](../../../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
 
 ## Expansion
 

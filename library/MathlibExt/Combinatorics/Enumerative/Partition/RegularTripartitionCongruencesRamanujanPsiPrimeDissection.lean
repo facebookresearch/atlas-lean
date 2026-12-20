@@ -388,6 +388,50 @@ private theorem exp_combine {C A B E1 E2 T : ℕ} {R P P' Q1 Q2 S : ℤ}
     linarith
   exact Nat.cast_injective hEq
 
+/-- For odd `p`, `2 * k + 1 ≤ p`, an integer `m` and a natural `j` with
+`j * (j + 1) = (p * m + k) * (p * m + k + 1)`, the exponent
+`k (k + 1) / 2 + A * (m (m + 1) / 2) + B * (m (m - 1) / 2)`, where
+`A = (p ^ 2 + (2 k + 1) p) / 2` and `B = (p ^ 2 - (2 k + 1) p) / 2`, equals the
+triangular number `j (j + 1) / 2`. -/
+private theorem tri_exp_general (p k : ℕ) (m : ℤ) (j : ℕ) (hodd : Odd p)
+    (hk : 2 * k + 1 ≤ p)
+    (hJ : (j : ℤ) * ((j : ℤ) + 1) = ((p : ℤ) * m + k) * ((p : ℤ) * m + k + 1)) :
+    k * (k + 1) / 2
+        + ((p ^ 2 + (2 * k + 1) * p) / 2 * (m * (m + 1) / 2).toNat
+          + (p ^ 2 - (2 * k + 1) * p) / 2 * ((m * (m - 1) / 2).toNat))
+      = j * (j + 1) / 2 := by
+  have hle : (2 * k + 1) * p ≤ p ^ 2 := by
+    calc (2 * k + 1) * p ≤ p * p := by gcongr
+      _ = p ^ 2 := by ring
+  have hoddP2 : Odd (p ^ 2) := hodd.pow
+  have hoddX : Odd ((2 * k + 1) * p) := Odd.mul ⟨k, rfl⟩ hodd
+  have hc : (2 : ℤ) * ((k * (k + 1) / 2 : ℕ) : ℤ) = (k : ℤ) * ((k : ℤ) + 1) := by
+    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self k)
+  have hA : (2 : ℤ) * (((p ^ 2 + (2 * k + 1) * p) / 2 : ℕ) : ℤ)
+      = (p : ℤ) ^ 2 + (2 * (k : ℤ) + 1) * (p : ℤ) := by
+    exact_mod_cast Nat.two_mul_div_two_of_even (Odd.add_odd hoddP2 hoddX)
+  have hB : (2 : ℤ) * (((p ^ 2 - (2 * k + 1) * p) / 2 : ℕ) : ℤ)
+      = (p : ℤ) ^ 2 - (2 * (k : ℤ) + 1) * (p : ℤ) := by
+    have hcast := congrArg (Nat.cast : ℕ → ℤ)
+      (Nat.two_mul_div_two_of_even (Nat.Odd.sub_odd hoddP2 hoddX))
+    rw [Nat.cast_sub hle] at hcast
+    push_cast at hcast
+    exact hcast
+  have hT : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
+      = ((p : ℤ) * m + k) * ((p : ℤ) * m + k + 1) := by
+    rw [← hJ]
+    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self j)
+  have hE1 := two_mul_toNat_ediv_two (nn_mul_succ m)
+    (even_iff_two_dvd.mp (ev_mul_succ m))
+  have hE2 := two_mul_toNat_ediv_two (nn_mul_pred m)
+    (even_iff_two_dvd.mp (ev_mul_pred m))
+  have hpoly : 2 * ((k : ℤ) * ((k : ℤ) + 1))
+      + ((p : ℤ) ^ 2 + (2 * (k : ℤ) + 1) * (p : ℤ)) * (m * (m + 1))
+      + ((p : ℤ) ^ 2 - (2 * (k : ℤ) + 1) * (p : ℤ)) * (m * (m - 1))
+      - 2 * (((p : ℤ) * m + k) * ((p : ℤ) * m + k + 1)) = 0 := by
+    ring
+  exact exp_combine hc hA hB hE1 hE2 hT hpoly
+
 /-- Case `r < t`: the `(r, a)` exponent with `a ≥ 0` is triangular. -/
 private theorem caseA_exp (p t r a j : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
     (hr : r < t) (hj : p * a + r = j) :
@@ -395,65 +439,8 @@ private theorem caseA_exp (p t r a j : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
         + ((p ^ 2 + (2 * r + 1) * p) / 2 * ((a : ℤ) * ((a : ℤ) + 1) / 2).toNat
           + (p ^ 2 - (2 * r + 1) * p) / 2 * (((a : ℤ) * ((a : ℤ) - 1) / 2).toNat))
       = j * (j + 1) / 2 := by
-  have h2rp : 2 * r + 1 ≤ p := by omega
-  have hle : (2 * r + 1) * p ≤ p ^ 2 := by
-    calc (2 * r + 1) * p ≤ p * p := by gcongr
-      _ = p ^ 2 := by ring
-  have hoddP2 : Odd (p ^ 2) := hodd.pow
-  have hoddX : Odd ((2 * r + 1) * p) := Odd.mul ⟨r, rfl⟩ hodd
-  have hdvdA : 2 ∣ p ^ 2 + (2 * r + 1) * p :=
-    even_iff_two_dvd.mp (Odd.add_odd hoddP2 hoddX)
-  have hdvdC : 2 ∣ r * (r + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self r)
-  have hdvdT : 2 ∣ j * (j + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self j)
-  obtain ⟨a2, ha2⟩ := hoddP2
-  obtain ⟨b2, hb2⟩ := hoddX
-  have hdvdB : 2 ∣ p ^ 2 - (2 * r + 1) * p := ⟨a2 - b2, by omega⟩
-  have hmulC : 2 * (r * (r + 1) / 2) = r * (r + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdC
-  have hc : (2 : ℤ) * ((r * (r + 1) / 2 : ℕ) : ℤ)
-      = (r : ℤ) * ((r : ℤ) + 1) := by
-    exact_mod_cast hmulC
-  have hmulA : 2 * ((p ^ 2 + (2 * r + 1) * p) / 2) = p ^ 2 + (2 * r + 1) * p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdA
-  have hA : (2 : ℤ) * (((p ^ 2 + (2 * r + 1) * p) / 2 : ℕ) : ℤ)
-      = (p : ℤ) ^ 2 + (2 * (r : ℤ) + 1) * (p : ℤ) := by
-    exact_mod_cast hmulA
-  have hmulB : 2 * ((p ^ 2 - (2 * r + 1) * p) / 2) = p ^ 2 - (2 * r + 1) * p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdB
-  have hB : (2 : ℤ) * (((p ^ 2 - (2 * r + 1) * p) / 2 : ℕ) : ℤ)
-      = (p : ℤ) ^ 2 - (2 * (r : ℤ) + 1) * (p : ℤ) := by
-    have hcast := congrArg (Nat.cast : ℕ → ℤ) hmulB
-    rw [Nat.cast_sub hle] at hcast
-    push_cast at hcast
-    exact hcast
-  have hmulT : 2 * (j * (j + 1) / 2) = j * (j + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdT
-  have hT0 : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = (j : ℤ) * ((j : ℤ) + 1) := by
-    exact_mod_cast hmulT
-  have hjZ : ((j : ℕ) : ℤ) = (p : ℤ) * (a : ℤ) + (r : ℤ) := by
-    have h := congrArg (Nat.cast : ℕ → ℤ) hj.symm
-    push_cast at h
-    exact h
-  have hT : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = ((p : ℤ) * (a : ℤ) + (r : ℤ)) * (((p : ℤ) * (a : ℤ) + (r : ℤ)) + 1) := by
-    rw [hjZ] at hT0
-    exact hT0
-  have hE1 := two_mul_toNat_ediv_two (nn_mul_succ ((a : ℤ)))
-    (even_iff_two_dvd.mp (ev_mul_succ ((a : ℤ))))
-  have hE2 := two_mul_toNat_ediv_two (nn_mul_pred ((a : ℤ)))
-    (even_iff_two_dvd.mp (ev_mul_pred ((a : ℤ))))
-  have hpoly : 2 * ((r : ℤ) * ((r : ℤ) + 1))
-      + ((p : ℤ) ^ 2 + (2 * (r : ℤ) + 1) * (p : ℤ)) * ((a : ℤ) * (((a : ℤ)) + 1))
-      + ((p : ℤ) ^ 2 - (2 * (r : ℤ) + 1) * (p : ℤ)) * ((a : ℤ) * (((a : ℤ)) - 1))
-      - 2 * (((p : ℤ) * (a : ℤ) + (r : ℤ))
-        * (((p : ℤ) * (a : ℤ) + (r : ℤ)) + 1)) = 0 := by
-    ring
-  exact exp_combine hc hA hB hE1 hE2 hT hpoly
+  have hjZ : (j : ℤ) = (p : ℤ) * (a : ℤ) + (r : ℤ) := by exact_mod_cast hj.symm
+  exact tri_exp_general p r (a : ℤ) j hodd (by omega) (by rw [hjZ])
 
 /-- Case `r > t`: the complementary exponent with `m < 0` is triangular. -/
 private theorem caseB_exp (p t r a j k : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
@@ -464,70 +451,14 @@ private theorem caseB_exp (p t r a j k : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd 
           + (p ^ 2 - (2 * k + 1) * p) / 2
             * (((-1 - (a : ℤ)) * ((-1 - (a : ℤ)) - 1) / 2).toNat))
       = j * (j + 1) / 2 := by
-  have hkt : k < t := by omega
-  have h2kp : 2 * k + 1 ≤ p := by omega
-  have hle : (2 * k + 1) * p ≤ p ^ 2 := by
-    calc (2 * k + 1) * p ≤ p * p := by gcongr
-      _ = p ^ 2 := by ring
-  have hoddP2 : Odd (p ^ 2) := hodd.pow
-  have hoddX : Odd ((2 * k + 1) * p) := Odd.mul ⟨k, rfl⟩ hodd
-  have hdvdA : 2 ∣ p ^ 2 + (2 * k + 1) * p :=
-    even_iff_two_dvd.mp (Odd.add_odd hoddP2 hoddX)
-  have hdvdC : 2 ∣ k * (k + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self k)
-  have hdvdT : 2 ∣ j * (j + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self j)
-  obtain ⟨a2, ha2⟩ := hoddP2
-  obtain ⟨b2, hb2⟩ := hoddX
-  have hdvdB : 2 ∣ p ^ 2 - (2 * k + 1) * p := ⟨a2 - b2, by omega⟩
-  have hmulC : 2 * (k * (k + 1) / 2) = k * (k + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdC
-  have hc : (2 : ℤ) * ((k * (k + 1) / 2 : ℕ) : ℤ)
-      = (k : ℤ) * ((k : ℤ) + 1) := by
-    exact_mod_cast hmulC
-  have hmulA : 2 * ((p ^ 2 + (2 * k + 1) * p) / 2) = p ^ 2 + (2 * k + 1) * p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdA
-  have hA : (2 : ℤ) * (((p ^ 2 + (2 * k + 1) * p) / 2 : ℕ) : ℤ)
-      = (p : ℤ) ^ 2 + (2 * (k : ℤ) + 1) * (p : ℤ) := by
-    exact_mod_cast hmulA
-  have hmulB : 2 * ((p ^ 2 - (2 * k + 1) * p) / 2) = p ^ 2 - (2 * k + 1) * p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdB
-  have hB : (2 : ℤ) * (((p ^ 2 - (2 * k + 1) * p) / 2 : ℕ) : ℤ)
-      = (p : ℤ) ^ 2 - (2 * (k : ℤ) + 1) * (p : ℤ) := by
-    have hcast := congrArg (Nat.cast : ℕ → ℤ) hmulB
-    rw [Nat.cast_sub hle] at hcast
-    push_cast at hcast
-    exact hcast
-  have hmulT : 2 * (j * (j + 1) / 2) = j * (j + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdT
-  have hT0 : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = (j : ℤ) * ((j : ℤ) + 1) := by
-    exact_mod_cast hmulT
-  have hjZ : ((j : ℕ) : ℤ) = (p : ℤ) * (a : ℤ) + (r : ℤ) := by
-    have h := congrArg (Nat.cast : ℕ → ℤ) hj.symm
-    push_cast at h
-    exact h
-  have hT : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = ((p : ℤ) * (a : ℤ) + (r : ℤ)) * (((p : ℤ) * (a : ℤ) + (r : ℤ)) + 1) := by
-    rw [hjZ] at hT0
-    exact hT0
-  have hE1 := two_mul_toNat_ediv_two (nn_mul_succ (-1 - (a : ℤ)))
-    (even_iff_two_dvd.mp (ev_mul_succ (-1 - (a : ℤ))))
-  have hE2 := two_mul_toNat_ediv_two (nn_mul_pred (-1 - (a : ℤ)))
-    (even_iff_two_dvd.mp (ev_mul_pred (-1 - (a : ℤ))))
+  have hjZ : (j : ℤ) = (p : ℤ) * (a : ℤ) + (r : ℤ) := by exact_mod_cast hj.symm
   have hkEq : (k : ℤ) = (p : ℤ) - (r : ℤ) - 1 := by omega
-  have hpoly : 2 * ((k : ℤ) * ((k : ℤ) + 1))
-      + ((p : ℤ) ^ 2 + (2 * (k : ℤ) + 1) * (p : ℤ))
-        * ((-1 - (a : ℤ)) * ((-1 - (a : ℤ)) + 1))
-      + ((p : ℤ) ^ 2 - (2 * (k : ℤ) + 1) * (p : ℤ))
-        * ((-1 - (a : ℤ)) * ((-1 - (a : ℤ)) - 1))
-      - 2 * (((p : ℤ) * (a : ℤ) + (r : ℤ))
-        * (((p : ℤ) * (a : ℤ) + (r : ℤ)) + 1)) = 0 := by
-    rw [hkEq]
+  -- `p * (-1 - a) + k = -(j + 1)`, so both products equal `j * (j + 1)`.
+  have hJ : (j : ℤ) * ((j : ℤ) + 1)
+      = ((p : ℤ) * (-1 - (a : ℤ)) + k) * ((p : ℤ) * (-1 - (a : ℤ)) + k + 1) := by
+    rw [hkEq, hjZ]
     ring
-  exact exp_combine hc hA hB hE1 hE2 hT hpoly
+  exact tri_exp_general p k (-1 - (a : ℤ)) j hodd (by omega) hJ
 
 /-- Combine doubled middle-class equations into a triangular identity. -/
 private theorem inr_combine {C Ta Tj P2n : ℕ} {P8 P2 PTa Q : ℤ}
@@ -561,20 +492,12 @@ private theorem inrExpEq (p t a j : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
     rw [Nat.cast_sub hle1] at hcast
     push_cast at hcast
     exact hcast
-  have hdvdTa : 2 ∣ a * (a + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self a)
-  have hmulTa : 2 * (a * (a + 1) / 2) = a * (a + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdTa
   have hTa : (2 : ℤ) * ((a * (a + 1) / 2 : ℕ) : ℤ)
       = (a : ℤ) * ((a : ℤ) + 1) := by
-    exact_mod_cast hmulTa
-  have hdvdTj : 2 ∣ j * (j + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self j)
-  have hmulTj : 2 * (j * (j + 1) / 2) = j * (j + 1) := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdTj
+    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self a)
   have hTj : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
       = (j : ℤ) * ((j : ℤ) + 1) := by
-    exact_mod_cast hmulTj
+    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self j)
   have hjZ : ((j : ℕ) : ℤ) = (p : ℤ) * (a : ℤ) + (t : ℤ) := by
     have h := congrArg (Nat.cast : ℕ → ℤ) hj.symm
     push_cast at h
