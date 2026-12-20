@@ -26,10 +26,10 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 models an observer of the cyclic clock's output, not necessarily its full dial. -/
 def tick {D : Type*} (s : Nat → D) (i : Nat) := s (i+1)
 
-/-- **Measure the least positive return time of the whole display stream.**
-Use Mathlib's minimal period of the shift map. If a positive mechanical circumference
-returns every reading to its original value, the observable period is positive and divides
-that circumference; it can be smaller for a display that hides some phase information.
+/-- **The least positive shift fixing the whole display stream, or zero.**
+Mathlib's minimal period of the one-tick shift at the stream: the least positive $d$ such
+that shifting the stream by $d$ ticks leaves every reading unchanged, if such a $d$ exists,
+and zero otherwise.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.4, pp. 6–7, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
