@@ -23,6 +23,15 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 - [Is Clopen range](../../../../Topology/algebraic-topology/covering-spaces-and-quotient-coverings/is-clopen-range.md): this concerns the range of a covering projection in its base. The image considered here is instead that of a right inverse in the covering domain.
 
+## Expansion
+
+A good expansion links:
+
+- a page defining a holomorphic covering map of plane domains, with the convention of Lebl v1.10, Definition 10.2.7, p. 226;
+- a page for the continuity of a function at each point where it is complex differentiable;
+- [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md), applied to the inverse branch;
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md), for the clopen-subset argument.
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), v1.10 (November 5, 2026), §10.2, Definition 10.2.7, printed p. 226, for the covering-map convention. The main result is derived here.
