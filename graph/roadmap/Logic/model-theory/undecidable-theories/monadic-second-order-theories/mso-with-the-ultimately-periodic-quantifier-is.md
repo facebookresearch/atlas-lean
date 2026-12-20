@@ -13,11 +13,14 @@ Since the letter predicates of an $\omega$-word can be quantified existentially 
 
 ## Proof depends on
 
+
 - [The MSO+U theory of the natural numbers with order is undecidable](the-mso-u-theory-of-the-natural-numbers-with.md)
+- [The unbounding quantifier and the binary counting predicate are effectively equivalent](mso-u-and-u2-effective-equivalence.md)
+- [Unbounded consecutive gaps are definable in MSO+P](unbounded-gaps-definable-in-mso-p.md)
 
 ## Expansion
 
-The main theorem of the source shows that MSO+U and MSO+U$_1$ define the same languages of $\omega$-words, with effective translations both ways; since MSO+U has undecidable satisfiability, so does MSO+U$_1$. The predicate $\mathsf{U}_1$ is definable with $\mathsf{P}$: a set $X$ satisfies $\mathsf{U}_1(X)$ iff $X$ is infinite and, for every infinite ultimately periodic set $Y$, there are two positions of $Y$ not separated by a position of $X$; MSO can say that $X$ is infinite. Hence every MSO+U$_1$ sentence can be effectively rewritten into an MSO+P sentence true on the same $\omega$-words, and a decision procedure for MSO+P would decide MSO+U$_1$.
+The remaining part of the effective equivalence in Theorem 1.3 is Lemma 2.3, which translates between MSO with $\mathsf U_2$ and MSO with $\mathsf U_1$. In one direction, express $\mathsf U_1(X)$ as $\mathsf U_2(X,\mathbb N\setminus X)$. In the other, reduce the counting condition in $\mathsf U_2(R,I)$ to unbounded dimension of the encoded vector sequence and apply Lemma 2.4, whose proof is in Section 3. Combining Lemmas 2.2 and 2.3 gives the effective equivalence. The translation from MSO+U to MSO with $\mathsf U_1$ transfers undecidability from the MSO+U theory of the natural-number order, viewed as satisfiability over a one-letter alphabet. For the next reduction, replace each $\mathsf U_1$ atom by the linked MSO+P formula, using fresh bound variables. That formula tests infinitude of the input in ordinary MSO and requires every infinite ultimately periodic set to contain two positions with no input position strictly between them. The substitution is effective and preserves truth on every $\omega$-word, so a satisfiability algorithm for MSO+P would decide satisfiability for MSO with $\mathsf U_1$.
 
 ## Sources
 

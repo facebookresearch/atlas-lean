@@ -6,7 +6,7 @@ For this definition, fix a file system and configuration, a bounded disk size an
 
 ## Remarks
 
-The source's claims beyond the statement above. Pillai et al. (2014), §1: “does the file system ensure that rename() is atomic [32]?”; Table 1: “Append → Append (same file)”, “Single block overwrite”; §2: “Application-level crash consistency depends strongly upon these persistence properties”; §2.3: “persistence properties vary widely among file systems, and even among different configurations of the same file system”.
+The source's claims beyond the statement above. Pillai et al. (2014) ask, among such questions, whether the file system makes rename() atomic [32] (§1). Their Table 1 lists properties such as appends to the same file and single-block overwrites. They argue that crash consistency at the application level hinges on these persistence properties (§2), which differ widely between file systems and even between configurations of one file system (§2.3).
 
 ## Sources
 
