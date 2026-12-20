@@ -23,11 +23,6 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-private lemma cofiberShift_rel (i : ℤ) :
-    (ComplexShape.down ℤ).Rel i (i - 1) := by
-  simp only [ComplexShape.down_Rel]
-  omega
-
 /-- Negation is an involutive isomorphism of an object in an abelian category. -/
 noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
   hom := -𝟙 X
@@ -36,11 +31,6 @@ noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
     simp only [Preadditive.neg_comp, Preadditive.comp_neg, neg_neg, Category.id_comp]
   inv_hom_id := by
     simp only [Preadditive.neg_comp, Preadditive.comp_neg, neg_neg, Category.id_comp]
-
-private lemma cofiber_cast_d (F : ChainComplex C ℤ) {a b c : ℤ} (h : a = b) :
-    eqToHom (congrArg F.X h) ≫ F.d b c = F.d a c := by
-  subst b
-  simp
 
 /-- The negative-shift adjacent complex has its two signed endpoint charts.
 
@@ -87,12 +77,9 @@ noncomputable def cofiberShiftShortComplexIso (F : ChainComplex C ℤ) (i : ℤ)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₃)).symm
 
 lemma cofiberShiftShortComplexIso_middle (F : ChainComplex C ℤ) (i : ℤ) :
-    (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 (F.X (i - 1)) := by
-  dsimp only [cofiberShiftShortComplexIso, cofiberShift, HomologicalComplex.isoSc',
-    HomologicalComplex.natIsoSc', cofiberShiftExplicitShortComplexIso,
-    Iso.trans, Iso.symm, NatIso.ofComponents, ShortComplex.isoMk,
-    ShortComplex.homMk, Iso.refl]
-  simp only [Category.id_comp]
+    (cofiberShiftShortComplexIso F i).hom.τ₂ = 𝟙 _ := by
+  simp [cofiberShiftShortComplexIso, cofiberShiftExplicitShortComplexIso,
+    HomologicalComplex.isoSc']
 
 noncomputable def cofiberShiftHomologyIso (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homology i ≅ F.homology (i - 1) :=
@@ -107,8 +94,8 @@ noncomputable def cofiberShiftCycleMap (F : ChainComplex C ℤ) (i : ℤ) :
   have h := ShortComplex.cyclesMap_i (cofiberShiftShortComplexIso F i).hom
   change cofiberShiftCycleMap F i ≫ F.iCycles (i - 1) =
     (cofiberShift F).iCycles i ≫ (cofiberShiftShortComplexIso F i).hom.τ₂ at h
-  rw [cofiberShiftShortComplexIso_middle, Category.comp_id] at h
-  exact h
+  rw [cofiberShiftShortComplexIso_middle] at h
+  exact h.trans (Category.comp_id ((cofiberShift F).iCycles i))
 
 @[reassoc] lemma cofiberShiftHomologyIso_π (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).homologyπ i ≫ (cofiberShiftHomologyIso F i).hom =
