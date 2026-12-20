@@ -23,10 +23,9 @@ For any $n$, a sequence $w$ indexed by `ZMod n` and a key $(a, d)$, the listing 
 $w(a+i)$ when the direction $d$ is false and to $w(a-i)$ when $d$ is true. When $n>0$ the
 index space is cyclic, so the indices wrap around from the last entry to the first.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.3, Example 6.3.2 and the verification paragraph, pp. 204–205,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This reindexes the
-sequence certificate in the Hamilton-cycle example. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (§6.3,
+Example 6.3.2 and the verification paragraph, pp. 204–205)][maheshwari2024toc]. This
+reindexes the sequence certificate in the Hamilton-cycle example. -/
 def listing {V : Type*} {n : Nat} (w : ZMod n → V) (key : ZMod n × Bool) (i : ZMod n) :=
   w (if key.2 then key.1-i else key.1+i)
 
@@ -37,9 +36,8 @@ entries, including at wraparound. Comparing positions zero and one distinguishes
 choices. If the original listing covers the graph, all these are Hamilton certificates.
 This is a count for one given tour; the vertices alone do not determine its edge order.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.3, Example 6.3.2 and the verification paragraph, pp. 204–205,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text verifies
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (§6.3,
+Example 6.3.2 and the verification paragraph, pp. 204–205)][maheshwari2024toc]. The text verifies
 Hamilton cycles using vertex sequences. The number of their reindexings and the role of the
 size restriction are proved here. -/
 theorem census {V : Type*} [DecidableEq V] (k : Nat) (w : ZMod (k + 3) → V)
