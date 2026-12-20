@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization/latching-p.md"}], "id": "af_470f314808cb1767131dc66d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.latchingP"}}]}

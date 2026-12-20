@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/gowers-uniformity-norms/gowers-pow-succ-re-nonneg.md"}], "id": "af_1ec84d09772bb0e3b814d965", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.GowersNorm.gowersPow_succ_re_nonneg"}}]}

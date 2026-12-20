@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/integral-operators-with-continuous-kernels/continuous-kernel-integrand-uncurry.md"}], "id": "af_ccd742f9bdd00a7d3e4ece98", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.KernelOperator.continuous_kernelIntegrand_uncurry"}}]}

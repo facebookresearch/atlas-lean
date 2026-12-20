@@ -26,11 +26,11 @@ The binomial factor counts the ways to choose which $j-i$ of the remaining $d-i$
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "Each cell is represented by its genotype, which is a binary string of length $d = 100$ corresponding to the 100 potential driver genes. The population is initially homogeneous and composed of wild-type cells which are represented by the all-zeros string. In each generation, $N(t)$ genotypes are sampled with replacement from the previous generation. For large population sizes of … cells, it is not feasible to track the fate of each of the possible … mutants in computer simulations. However, we are interested in the first appearance of any $k$-fold mutant in the system ($k = 20$). Thus, it suffices to trace the $k + 1$ mutant error classes, i.e., the number of $j$-fold mutants $N_j(t)$ for each $j = 0, \dots, k$, in each generation." (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
+**The source's claims beyond the statement above.** Cells are represented by their genotypes, each a string of $d = 100$ binary entries, one for each potential driver gene; the population starts homogeneous, made of wild-type cells, represented by the string of all zeros; in each generation $N(t)$ genotypes are drawn, with replacement, out of the generation before; for large populations, following every possible mutant in simulation is infeasible, but since only the earliest appearance of any $k$-fold mutant matters ($k = 20$), it is enough to follow the $k + 1$ mutant error classes, that is, the number $N_j(t)$ of $j$-fold mutants for each $j = 0, \dots, k$, generation by generation. (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
 
-"The average growth rate determined in [45] implies that it takes ∼11 years for an adenoma to grow from … to … cells." (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
+By the mean growth rate found in [45], an adenoma needs about 11 years to grow across the range of cell counts that the source gives. (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
 
-"We assume a cell turnover of one per day [27]" (Beerenwinkel et al. 2007, Introduction)
+Cell turnover is assumed to be one per day [27]. (Beerenwinkel et al. 2007, Introduction)
 
 ## Sources
 

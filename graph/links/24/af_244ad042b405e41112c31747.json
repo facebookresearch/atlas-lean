@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/const-false-mem-code-time.md"}], "id": "af_244ad042b405e41112c31747", "object": [{"location": {"declaration": "Cslib.Turing.Universal.const_false_mem_codeTime"}}]}

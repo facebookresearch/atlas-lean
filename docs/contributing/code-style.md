@@ -1,5 +1,25 @@
 # Code style
 
+## Library roles
+
+Each added or changed module belongs in the library whose role fits its public
+model or theorem, not that of the application that motivated a generic result.
+Production libraries never import a test library, and no other library imports
+`WantedExt`.
+
+| Library | Contains | May import (only these project libraries) |
+| --- | --- | --- |
+| `MathlibExt` | Reusable, completed mathematics | None |
+| `CSLibExt` | Reusable, completed computer-science developments | `MathlibExt` |
+| `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
+| `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
+| `WantedExt` | Target statements: established results awaiting Lean proofs, and open problems | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each mirrors | That library and what it may import |
+
+`WantedExt` follows [its README](../../library/WantedExt/README.md), and
+`PhyslibExt` Physlib's conventions ([Coding style](#coding-style)).
+For retirement, check [Statement and proof tasks](working.md#statement-and-proof-tasks).
+
 ## Coding style
 
 Lean code follows the
@@ -11,7 +31,7 @@ chapter, a task id or a theorem number. `PhyslibExt` also follows
 Physlib's conventions: files are organized by physics, every definition has a
 docstring, module documentation uses Physlib's numbered headings, and
 `theorem` is reserved for results well known in the physics literature
-(`lemma` otherwise).
+(`lemma` otherwise). Citations follow [Sources and credits](sources.md).
 
 ## Copyright headers
 
@@ -47,22 +67,13 @@ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne
 -/
 ```
 
-A credit to a record of a dataset that `NOTICE` lists may leave out the
-dataset's authors, and its holder where the dataset names one, since `NOTICE`
-names them; it keeps the record, the dataset, its version and license, and any
-original source it names.
-
-CI checks every tracked Lean file outside `autoform/` with
+CI checks tracked Lean files outside `autoform/` via
 `scripts/check_copyright.py --all`; `scripts/check_copyright.py --fix FILE...`
-adds the Meta header.
-
-The Lean files under `autoform/` are AutoformBot's data, not library code:
-probe templates whose leading imports the engine reads back, and test fixture
-projects whose bytes its tests pin. A header would break both, so they carry
-none.
+prepends the Meta header. Lean files under `autoform/` are engine
+fixtures/templates and carry no header (`scripts/check_copyright.py`).
 
 ## Keep the repository clean
 
-Add or change Markdown only when the task needs it. Never commit memories,
-notes, plans, reports, logs or other agent working files. Documentation an
-agent wrote that nobody needs is removed.
+Edit Markdown only when needed. Never commit agent memories, notes, plans,
+reports, logs or other working files (unneeded agent docs are removed).
+Diagrams use their page's names and hold no timings or limits.

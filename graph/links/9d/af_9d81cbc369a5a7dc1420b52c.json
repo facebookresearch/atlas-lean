@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/exists-eval-bool-eq-false-at-iff.md"}], "id": "af_9d81cbc369a5a7dc1420b52c", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.exists_evalBool_eq_false_at_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/amr22-problem2070/max-modulus.md"}], "id": "af_ee01dad83b94b8f83fdbfd15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem2070Wanted.maxModulus"}}]}

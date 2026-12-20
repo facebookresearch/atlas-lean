@@ -18,8 +18,8 @@ None.
 
 - [Nagell–Lutz: y^2 divides 4A^3 + 27B^2](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md)
 - [Dirichlet density of primes in an arithmetic progression](../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md)
-- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md)
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md)
+- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/good-reduction-torsion-unramified.md)
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md)
 
 ## Sources
 

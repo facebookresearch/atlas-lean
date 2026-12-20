@@ -26,7 +26,7 @@ Smoothness of $\bar u$ on $\mathcal D_n$ follows from the implicit function theo
 
 ## Remarks
 
-The source's claims beyond the statement above. Proposition 3.7 (arXiv:1302.0552): "For any $\mathbf x \in \mathcal D_n$ and $y \in \mathcal X$ such that for some $i \in \{1,\ldots,n\}$, $(x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) \in \mathcal D_n$ (this holds for example if $y$ is close enough to $x_i$). Then $(\mathbf x,y) = (x_1,\ldots,x_n,y) \in \mathcal D_{n+1}$ if and only if $f(y;\mathbf x) > 0$ and $f(x_i;x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) > 0$." Part 1 above is the "only if" direction of this proposition; part 2 states, in place of its "if" direction, that $y$ and $x_i$ persist.
+The source's claims beyond the statement above. Proposition 3.7 (arXiv:1302.0552): take $\mathbf x \in \mathcal D_n$ and $y \in \mathcal X$ with $(x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) \in \mathcal D_n$ for some $i \in \{1,\ldots,n\}$ (true, for instance, when $y$ is near enough to $x_i$); then $(\mathbf x,y) = (x_1,\ldots,x_n,y) \in \mathcal D_{n+1}$ holds exactly when $f(y;\mathbf x) > 0$ and $f(x_i;x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) > 0$. Part 1 above is the "only if" direction of this proposition; part 2 states, in place of its "if" direction, that $y$ and $x_i$ persist.
 
 ## Sources
 

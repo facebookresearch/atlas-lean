@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-stage-subgroups/realize-fg-subgroup.md"}], "id": "af_32fe1d59220a9a469c3247ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AddCommGrpCat.FilteredColimits.realize_fg_subgroup"}}]}

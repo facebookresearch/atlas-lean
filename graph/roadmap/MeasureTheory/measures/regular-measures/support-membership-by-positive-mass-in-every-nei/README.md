@@ -1,0 +1,11 @@
+# Support membership by positive mass in every neighbourhood
+
+Let $X$ be a topological space with a measurable space structure, $\mu$ a measure on $X$ and $x\in X$. The point $x$ belongs to the support of $\mu$ if and only if every neighbourhood of $x$ has strictly positive $\mu$-mass. Openness or measurability of the neighbourhood itself is not required.
+
+## Idea
+
+A point can belong to the support even if its singleton has zero mass: no neighbourhood of that point can be removed as locally invisible to the measure.
+
+## Statements
+
+- [Positive mass in every neighbourhood](positive-mass-in-every-neighbourhood.md)

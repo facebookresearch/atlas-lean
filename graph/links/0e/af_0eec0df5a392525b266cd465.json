@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/untyped-lambda-calculus/lambda-decidable.md"}], "id": "af_0eec0df5a392525b266cd465", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculusEquivalenceWanted.LambdaDecidable"}}]}

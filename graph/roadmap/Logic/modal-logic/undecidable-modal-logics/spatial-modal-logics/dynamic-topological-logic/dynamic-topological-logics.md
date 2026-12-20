@@ -4,7 +4,7 @@ Let $\mathcal{K}$ be a class of [dynamic topological structures with a homeomorp
 
 ## Remarks
 
-The source states: "Given a class $\mathcal{K}$ of dynamic topological structures, we define *dynamic topo-logic* $\mathsf{Log}_\omega\mathcal{K}$ and *finite iteration dynamic topo-logic* $\mathsf{Log}_{\mathsf{fin}}\mathcal{K}$ *of* $\mathcal{K}$ as follows:", "$\mathsf{Log}_\omega\mathcal{K}$ is the set of all $\mathcal{DTL}$-formulas $\varphi$ such that $(\mathfrak{M}, w) \models_0 \varphi$ holds for every $\mathrm{DTM}_\omega$ $\mathfrak{M}$ based on a DTS from $\mathcal{K}$ and every point $w$ in $\mathfrak{M}$;", "$\mathsf{Log}_{\mathsf{fin}}\mathcal{K}$ is the set of all $\mathcal{DTL}$-formulas $\varphi$ such that $(\mathfrak{M}, w) \models_0 \varphi$ holds for every $\mathrm{DTM}_N$ $\mathfrak{M}$, $N < \omega$, based on a DTS from $\mathcal{K}$ and every point $w$ in $\mathfrak{M}$." (p. 4).
+The source (p. 4).
 
 ## Depends on
 

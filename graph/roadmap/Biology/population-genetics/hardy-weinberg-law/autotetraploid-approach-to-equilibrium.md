@@ -33,20 +33,19 @@ for $2m = 4$, $6$, $8$, $10$, $12$ and $16$, those for $2m = 4$ being the ones i
 the results for tetraploids and octoploids had been given by Muller (1914) and Lawrence (1929), and that the
 gametic output of homozygotes, which he omits from the table, is of one kind only, as an $A^{10}$ decaploid
 produces only $A^5$ gametes (p. 359). Compare
-[Hypergeometric distribution](../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+[Hypergeometric distribution](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 and
-[Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md).
+[Marked items in a uniform random sample](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md).
 
-Haldane writes, of random mating in a large population: "Under any system of mating the ratio of dominant to
-recessive allelomorphs remains constant. This ratio will be called $u$. It is legitimate to regard the gametes of
-all plants as pooled in each generation, as this will obviously not affect the numbers of pairings of each type of
-gamete." (p. 363). His calculation of the rate of approach begins: "Consider a tetraploid population in which the
-$n$th generation produces (pooled) gametes in the proportions $x_nAA : 2y_nAa : z_naa$, where
-$x_n + 2y_n + z_n = 1$." (p. 365). Haldane does not state that each zygote contributes gametes to the pool in
-proportion to its frequency; the page adds that hypothesis. He states the theorem: "When equilibrium is reached
-under random mating of a $2m$-ploid the gametes are produced in proportions given by the expansion of
-$(uA + 1a)^m$, the proportions of zygotic types being given by the expansion of $(uA + 1a)^{2m}$." (p. 363), and
-ends its proof with "Hence the population is in equilibrium." (p. 364). For a tetraploid these are the
+Haldane observes, of random mating in a large population, that whatever the mating system the ratio $u$ of the
+dominant allelomorph to the recessive one stays the same, and that all the plants' gametes may legitimately be
+treated as pooled generation by generation, since doing so plainly leaves unchanged how often each type of gamete is
+paired (p. 363). To compute how fast equilibrium is approached, he begins with a tetraploid population whose gametes,
+pooled in generation $n$, stand in the ratio $x_nAA : 2y_nAa : z_naa$, with $x_n + 2y_n + z_n = 1$ (p. 365). Haldane does
+not state that each zygote contributes gametes to the pool in proportion to its frequency; the page adds that
+hypothesis. His theorem: for a $2m$-ploid mating at random, at equilibrium the gametes occur in the proportions
+given by expanding $(uA + 1a)^m$ and the zygotic types in those given by expanding $(uA + 1a)^{2m}$ (p. 363); its
+proof concludes that the population is therefore in equilibrium (p. 364). For a tetraploid these are the
 gametes $u^2AA : 2uAa : 1aa$ and the zygotes $u^4A^4 : 4u^3A^3a : 6u^2A^2a^2 : 4uAa^3 : 1a^4$ (p. 363). A diploid
 population reaches equilibrium for an autosomal factor after one generation, but an autosomal factor in a
 polyploid does not (p. 364); compare [Hardy–Weinberg proportions](offspring-apply.md). From the formulas above

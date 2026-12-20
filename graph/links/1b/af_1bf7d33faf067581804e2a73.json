@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/green-hackenbush-tree-value/cuts.md"}], "id": "af_1bf7d33faf067581804e2a73", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreenHackenbush.Forest.cuts"}}]}

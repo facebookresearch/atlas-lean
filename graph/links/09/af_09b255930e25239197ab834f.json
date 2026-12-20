@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/subtree-at-2.md"}], "id": "af_09b255930e25239197ab834f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.Valid.subtreeAt"}}]}
