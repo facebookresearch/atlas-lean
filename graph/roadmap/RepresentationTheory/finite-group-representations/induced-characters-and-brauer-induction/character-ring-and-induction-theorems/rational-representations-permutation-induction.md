@@ -17,9 +17,16 @@ Here $\mathbf 1_{C_j}$ is the trivial character; its induction is the permutatio
 - [Induced class function](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)
 - [Complex permutation character on the cosets of a subgroup](../../../../GroupTheory/characters-of-finite-groups/permutation-characters/perm-char.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Proof inputs to attach: Boltje’s description of the integral span of the cyclic permutation characters and the group-order bound on its Artin exponent.
+- Define $R_{\mathbb Q}(G)$ as the character ring of the rational representations of $G$, the group of $\mathbb Z$-linear combinations of characters of finite-dimensional representations of $G$ over $\mathbb Q$ (Boltje, 1990, §3, p. 57).
+- Define the *Artin exponent* of $G$ as $A(G)=\min\{d\in\mathbb N : d\cdot R_{\mathbb Q}(G)\subseteq\sum_{H}\operatorname{Ind}_H^G R_{\mathbb Q}(H)\}$, the sum running over the cyclic subgroups $H$ of $G$ (Boltje, 1990, §3, before (3.15), p. 57).
+- Prove that for a finite cyclic group $H$ the group $R_{\mathbb Q}(H)$ is spanned over $\mathbb Z$ by the permutation characters $\operatorname{Ind}_K^H\mathbf 1_K$ for the subgroups $K\le H$ (used without proof in Boltje, 1990, §3, before (3.15), p. 57, citing C. W. Curtis and I. Reiner, *Methods of representation theory II*, Wiley, 1987, (76.6)).
+- Prove that the Artin exponent $A(G)$ divides $|G|$ (Boltje, 1990, (3.5) and Theorem (3.17)(a)).
 
 ## Sources
 

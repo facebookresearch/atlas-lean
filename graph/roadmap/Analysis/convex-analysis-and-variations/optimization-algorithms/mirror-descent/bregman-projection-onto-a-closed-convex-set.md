@@ -18,7 +18,7 @@ $$
 
 - [Legendre function](legendre-function.md)
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
-- [Optimality criterion for convex problems](../../first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Expansion

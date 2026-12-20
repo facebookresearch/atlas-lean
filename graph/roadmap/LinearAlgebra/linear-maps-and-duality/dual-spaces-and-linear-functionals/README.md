@@ -10,3 +10,8 @@ Dual spaces and dual bases of perfect pairings, finite families of linear functi
 - [Finite families of functionals and evaluation maps](evaluation-maps/README.md)
 - [Exactness of dual maps](exact-dual-map-of-exact.md)
 - [Sum Comp Family](exists-eq-sum-comp-iff.md)
+
+- [The coordinate pairing on basis vectors](the-coordinate-pairing-on-basis-vectors/README.md)
+- [Nonzero linear functionals are surjective](nonzero-linear-functionals-are-surjective/README.md)
+- [Perfect pairings](perfect-pairings/README.md)
+- [Evaluation by contraction](evaluation-by-contraction/README.md)

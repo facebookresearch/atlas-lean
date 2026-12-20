@@ -30,7 +30,7 @@ Missing: the small-frequency error bound for the smoothing integral and the unif
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../../../../Analysis/harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Has Deriv At std Normal cdf](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
+- [Has Deriv At std Normal cdf](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
 
 ## Sources
 

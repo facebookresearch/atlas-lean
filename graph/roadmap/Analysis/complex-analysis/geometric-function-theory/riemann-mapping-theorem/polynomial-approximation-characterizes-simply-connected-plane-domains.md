@@ -16,7 +16,7 @@ The last condition concerns the hull in the whole plane. It does not require $\w
 - [Runge domains](../../several-complex-variables/long-and-fatou-bieberbach-domains/is-runge.md): in one complex variable the approximation property uses polynomials, not rational functions with finite poles outside the compact set.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the test polynomials and approximants are one-variable polynomials with complex coefficients.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compact sets are taken inside the given open set; the empty compact set imposes no test.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): each polynomial is bounded on the compact set, and the hull tests its own supremum there.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): each polynomial is bounded on the compact set, and the hull tests its own supremum there.
 
 ## Proof depends on
 

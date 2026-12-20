@@ -11,7 +11,7 @@ $$
 - [Forward Ornstein–Uhlenbeck marginal](ou-marginal.md)
 - [Score of a density](log-density-score.md)
 - [DDPM sampler step](ddpm-step.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
