@@ -253,25 +253,25 @@ def schreierCoinducedCocycleTwo (A : Rep k G) (T : H.RightTransversal)
   intro g₁ g₂ g₃
   apply Subtype.ext
   funext x
-  change A.ρ ((T.2.equiv (x * g₁)).1 : G)
-      (f (T.schreierFactor (T.2.equiv (x * g₁)).2 g₂,
-        T.schreierFactor (T.schreierRep (T.2.equiv (x * g₁)).2 g₂) g₃)) -
-    A.ρ ((T.2.equiv x).1 : G)
+  change A.ρ ((T.2.equiv x).1 : G)
       (f (T.schreierFactor (T.2.equiv x).2 (g₁ * g₂),
         T.schreierFactor (T.schreierRep (T.2.equiv x).2 (g₁ * g₂)) g₃)) +
     A.ρ ((T.2.equiv x).1 : G)
       (f (T.schreierFactor (T.2.equiv x).2 g₁,
-        T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) (g₂ * g₃))) -
+        T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)) =
+    A.ρ ((T.2.equiv (x * g₁)).1 : G)
+      (f (T.schreierFactor (T.2.equiv (x * g₁)).2 g₂,
+        T.schreierFactor (T.schreierRep (T.2.equiv (x * g₁)).2 g₂) g₃)) +
     A.ρ ((T.2.equiv x).1 : G)
       (f (T.schreierFactor (T.2.equiv x).2 g₁,
-        T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)) = 0
+        T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) (g₂ * g₃)))
   rw [transversal_equiv_mul_right, T.schreierFactor_mul, T.schreierRep_mul,
     T.schreierFactor_mul]
   have hf := (mem_cocycles₂_iff _).1 f.2
     (T.schreierFactor (T.2.equiv x).2 g₁)
     (T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)
     (T.schreierFactor (T.schreierRep (T.schreierRep (T.2.equiv x).2 g₁) g₂) g₃)
-  simpa only [map_sub, map_add, map_zero, map_mul, mul_apply_eq_comp] using
+  simpa only [map_add, map_mul, mul_apply_eq_comp] using
     congrArg (A.ρ ((T.2.equiv x).1 : G)) hf
 
 /-- **A coinduced weighted value depends only on its right coset**
@@ -367,9 +367,16 @@ theorem cocycleTwo_inner_conjugation (B : Rep k H) (f : cocycles₂ B)
       (d₁₂ B).hom (fun h =>
         B.ρ a⁻¹ (f (a * h * a⁻¹, a) - f (a, h))) (h₁, h₂) := by
   have hf := (mem_cocycles₂_iff _).1 f.2
-  have h₁₂ := hf (a * h₁ * a⁻¹) (a * h₂ * a⁻¹) a
-  have h₁a := hf (a * h₁ * a⁻¹) a h₂
-  have hah := hf a h₁ h₂
+  have hf₀ (g h j : H) :
+      B.ρ g (f (h, j)) - f (g * h, j) + f (g, h * j) - f (g, h) = 0 := by
+    calc
+      B.ρ g (f (h, j)) - f (g * h, j) + f (g, h * j) - f (g, h) =
+          (B.ρ g (f (h, j)) + f (g, h * j)) -
+            (f (g * h, j) + f (g, h)) := by abel
+      _ = 0 := sub_eq_zero.mpr (hf g h j).symm
+  have h₁₂ := hf₀ (a * h₁ * a⁻¹) (a * h₂ * a⁻¹) a
+  have h₁a := hf₀ (a * h₁ * a⁻¹) a h₂
+  have hah := hf₀ a h₁ h₂
   have hprod : (a * h₁ * a⁻¹) * (a * h₂ * a⁻¹) =
       a * (h₁ * h₂) * a⁻¹ := by group
   have hright : (a * h₂ * a⁻¹) * a = a * h₂ := by group
@@ -537,6 +544,10 @@ theorem coindIso_schreierCocycleOne (A : Rep k G) (T : H.RightTransversal)
   have hs := congrArg Prod.fst (identity_transversal_step T h)
   change T.schreierFactor (T.2.equiv (1 : G)).2 h = a * h * a⁻¹ at hs
   rw [hs]
+  have haInv : a⁻¹ = (T.2.equiv (1 : G)).1 := by
+    dsimp only [a]
+    exact inv_inv _
+  rw [← haInv]
   change B.ρ h (f a⁻¹) - f a⁻¹ = B.ρ a⁻¹ (f (a * h * a⁻¹)) - f h
   rw [cocycleOne_inner_conjugation]
   abel
@@ -592,6 +603,10 @@ theorem coindIso_schreierCocycleTwo (A : Rep k G) (T : H.RightTransversal)
   have h₁s := identity_transversal_step T h₁
   have h₂s := identity_transversal_step T h₂
   rw [congrArg Prod.fst h₁s, congrArg Prod.snd h₁s, congrArg Prod.fst h₂s]
+  have haInv : a⁻¹ = (T.2.equiv (1 : G)).1 := by
+    dsimp only [a]
+    exact inv_inv _
+  rw [← haInv]
   change (d₁₂ B).hom
       (fun h => B.ρ a⁻¹ (f (a * h * a⁻¹, a) - f (a, h))) (h₁, h₂) =
     B.ρ a⁻¹ (f (a * h₁ * a⁻¹, a * h₂ * a⁻¹)) - f (h₁, h₂)
