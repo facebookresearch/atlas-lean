@@ -49,9 +49,10 @@ The source's claims beyond the statement above. In such a network each molecule,
 arriving later, evolves independently of the others until it exits, so independent Poisson initial counts remain
 independent Poisson counts at every time, with means $\mathbb{E}[X(t)]$. The source also treats the closed case,
 with conversions only: a multinomial initial law with $n$ trials and cell probabilities $p(0)$ remains
-multinomial with cell probabilities $p(t) = e^{tA} p(0)$, the multinomial law with the limit cell probabilities
-is stationary, and these limit probabilities are not unique unless every species can be converted into every
-other one (Anderson and Kurtz 2011, §3.4).
+multinomial with cell probabilities $p(t) = e^{tA} p(0)$, and the multinomial law with the limit cell
+probabilities is stationary (Anderson and Kurtz 2011, §3.4). The limit cell probabilities are unique when every
+species can be converted into every other one, and more generally when the conversion graph has a single
+terminal class; otherwise they need not be unique.
 
 Other pages state these related results. The
 [time-dependent product-form Poisson theorem](../../../Biology/systems-biology/stochastic-reaction-networks/product-form-stationary-distributions/time-dependent-product-form-poisson-distributions-and-dynamical-restricted-complex-balance.md)
