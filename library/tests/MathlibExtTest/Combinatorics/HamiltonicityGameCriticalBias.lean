@@ -38,3 +38,10 @@ example : MakerWinsBreakerFirst ({0} : Finset ℕ) 0 (fun s => 0 ∈ s) := by
 example : HamiltonianTarget 1 ∅ := by
   intro h
   exact (h (by simp)).elim
+
+-- Only the other endpoint of a non-loop edge belongs to the external neighbourhood.
+example {n : ℕ} {x y : Fin n} (h : x ≠ y) : outside {s(x, x), s(x, y)} {x} = {y} := by
+  classical
+  ext z
+  simp [outside, SimpleGraph.fromEdgeSet_adj, h]
+  grind
