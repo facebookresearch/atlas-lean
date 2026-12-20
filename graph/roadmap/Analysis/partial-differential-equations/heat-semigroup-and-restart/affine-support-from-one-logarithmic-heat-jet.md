@@ -34,6 +34,19 @@ More precisely, $m$ and $C$ are the mean and covariance of the probability measu
 
 - [Multivariate Tweedie formula for general priors](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md): the Gaussian denoising mean is another interpretation of the first derivative. The affine support here also uses the second derivative.
 
+## Expansion
+
+A good expansion links:
+
+- A page defining the support of a Borel measure on $\mathbb R^n$.
+- A page defining the affine hull of a subset of $\mathbb R^n$.
+- Regularity of the heat evolution of a finite measure: $u(\cdot,t)$ is positive and twice continuously differentiable, with first and second derivatives taken under the integral.
+- Log-derivatives as tilted moments: $m$ and $C$ are the mean and covariance of $K_t(x-y)\,d\mu(y)/u(x,t)$.
+- Kernel and range of a covariance matrix: $Cv=0$ exactly when $v\cdot(Y-m)=0$ almost surely, and $\operatorname{ran}C=(\ker C)^\perp$.
+- Mutually absolutely continuous measures have the same support.
+- The affine hull of the support of a measure on $\mathbb R^n$ is the smallest affine subspace whose complement is null.
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=121), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.4, (3.2.20)–(3.2.24), printed pp. 111–112, for the Euclidean Gaussian heat kernel $K_t$ with diffusivity $k$ and the convolution formula for the heat evolution of an initial function. The main result is derived here.
