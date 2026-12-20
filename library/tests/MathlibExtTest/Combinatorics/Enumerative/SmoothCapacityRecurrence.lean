@@ -14,6 +14,18 @@ import MathlibExt.Combinatorics.Enumerative.SmoothCapacityRecurrence
 
 open Finset MetaMathlibExt Polynomial LaurentPolynomial
 
+open smoothCapacityDist_recurrence
+
+-- A singleton needs no step, but two consecutive ones cannot satisfy a strict step relation.
+example : plateauWordsFor (· < ·) 1 1 = {![1]} ∧ plateauWordsFor (· < ·) 2 1 = ∅ := by
+  decide
+
+-- The suffix after the rightmost 2 has length one, not two.
+example : Fin.append ![2, 2] ![1] ∈ gapsIn {Fin.append ![2, 2] ![1]} 2 1 := by
+  classical
+  rw [gapsIn, mem_filter]
+  exact ⟨mem_singleton_self _, (isGap_append (p := 1) (m := 0) ![2, 2] ![1]).mpr (by decide)⟩
+
 -- No positive gap length fits when n = i + 1.
 example : toLaurent (smoothCapacityDist 3 2) =
     toLaurent (smoothCapacityDist 2 2) + toLaurent (smoothCapacityDist 2 3) +
