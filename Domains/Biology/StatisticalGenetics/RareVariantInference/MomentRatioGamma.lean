@@ -448,25 +448,22 @@ cumulants are positive. Its skewness is positive and its kurtosis exceeds three.
 
 For every `α > 0`, the law `Gamma(α, 1)` has finite moments, mean and variance `α`,
 skewness `2 / √α` and kurtosis `3 + 6 / α`. The unique positive gamma shape matching
-skewness divided by excess kurtosis is `α = 9 γ² / (κ - 3)²`. The positive affine fit
-matches the mean and variance of `Q` and retains the skewness and kurtosis of the gamma
-variable, not necessarily those of `Q`. Its survival function is the displayed gamma
-survival probability, used to approximate the right tail of `Q`. The minimized-error variant
-is characterized by its unique positive stationary root and global minimum.
+skewness divided by excess kurtosis is `α = 9 γ² / (κ - 3)²`. The positive affine fit then
+matches the mean and variance and preserves skewness and kurtosis, and its survival
+function is the displayed gamma survival probability, the MR approximation to the right
+tail of `Q`. The minimized-error variant is characterized by its unique positive
+stationary root and global minimum.
 
 Finite moments and existence of an MGF near zero are conclusions for this Gaussian
 model, not additional hypotheses. The central specialization reuses `weightedChiSq`;
 its standard-Gaussian prerequisite is
 `MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.stdGaussian_map_inner_eq_weightedChiSq`.
 
-Completing the square gives the log MGF on a neighborhood of zero. Its derivatives give the
-cumulants at every positive order. For the minimized-error fit, use the inverse square root
-of the shape as the variable: at the positive stationary root the quartic error has a
-strictly positive gap at every other point. The fitted tail is an approximation, not an
-identity for the original Gaussian quadratic form.
-
-The derivation is given here, from the Gaussian integral, the spectral theorem and the
-moments of the unit-rate gamma law. -/
+Source: Hong Zhang, Judong Shen and Zheyang Wu, "A Fast and Accurate Approximation to
+the Distributions of Quadratic Forms of Gaussian Variables", Journal of Computational
+and Graphical Statistics 31 (2022), 304–311, https://doi.org/10.1080/10618600.2021.2000423.
+Numbering follows https://arxiv.org/abs/2005.00905v2, Section 2, Lemma 2.1 and the
+moment-ratio and minimized-error methods. -/
 public theorem moment_ratio_gamma {n : Type*} [Fintype n] [DecidableEq n]
     (μ : EuclideanSpace ℝ n) (V A : Matrix n n ℝ)
     (hV : V.PosDef) (hA : A.PosSemidef) (hA0 : A ≠ 0) :
