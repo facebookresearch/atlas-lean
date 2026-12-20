@@ -24,9 +24,12 @@ global upper bound $1-H_2(1/2-ε)≤4ε^2$ is the case $p=1/2-ε$ of the lower b
 $4p(1-p)\ln 2≤H(p,1-p)$ (natural logarithms) in F. Topsøe, "Bounds for entropy and divergence
 for distributions over a two-element set", *J. Inequal. Pure Appl. Math.* 2(2) (2001),
 Art. 25, Theorem 1.2, p. 2 (not read; unverified); the same article of Wikipedia states it in
-its section "Bounds" (not read; unverified). The global lower constant $2/\ln 2$, the
-equality cases, the optimality and monotonicity statements and the quartic remainder interval
-are derived here in bits, with natural logarithms used only for conversion.
+its section "Bounds" (not read; unverified). The global lower bound
+$(2/\ln 2)ε^2≤1-H_2(1/2-ε)$ is the case $Q=(1/2,1/2)$, $V=2ε$ of Pinsker's inequality
+$D(P\|Q)≥V^2/2$, as stated in Topsøe (2001), (1.6), p. 2, using $D(P\|U_2)=\ln 2-H(P)$
+(p. 5) (not read; unverified). The equality cases, the optimality and monotonicity statements
+and the quartic remainder interval are derived here in bits, with natural logarithms used only
+for conversion.
 -/
 
 open Real Set Filter
@@ -159,8 +162,11 @@ Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~
 $1-H_2(1/2-ε)≤4ε^2$ is the case $p=1/2-ε$ of F. Topsøe, "Bounds for entropy and divergence
 for distributions over a two-element set", *J. Inequal. Pure Appl. Math.* 2(2) (2001),
 Art. 25, Theorem 1.2, p. 2 (not read; unverified), also in Wikipedia, *Binary entropy
-function*, section "Bounds" (not read; unverified). The lower constant $2/\ln 2$ and all
-equality cases on the full closed interval are proved here. -/
+function*, section "Bounds" (not read; unverified). The lower bound
+$(2/\ln 2)ε^2≤1-H_2(1/2-ε)$ is the case $Q=(1/2,1/2)$, $V=2ε$ of Pinsker's inequality
+$D(P\|Q)≥V^2/2$, as stated in Topsøe (2001), (1.6), p. 2, using $D(P\|U_2)=\ln 2-H(P)$
+(p. 5) (not read; unverified). All equality cases on the full closed interval are proved
+here. -/
 public theorem bounds {ε : ℝ} (hε : ε ∈ Icc 0 (1 / 2)) :
     2 / log 2 * ε ^ 2 ≤ deficit ε ∧ deficit ε ≤ 4 * ε ^ 2 ∧
       (deficit ε = 2 / log 2 * ε ^ 2 ↔ ε = 0) ∧
