@@ -1,8 +1,7 @@
 # Linear recycle networks
 
 Consider a steady, nonreactive finite network of process units, with the flows of one species in common units. For an edge
-$e = (j \to i)$, unit $j$ returns the fraction $r_e \ge 0$ of its throughput $x_j$ to unit $i$; the fractions leaving each unit
-add up to at most $1$, and the remainder of each unit's throughput leaves through its terminal product or purge port. Let
+$e = (j \to i)$, unit $j$ returns the fraction $r_e \ge 0$ of its throughput $x_j$ to unit $i$; no upper bound on the sum of outgoing return fractions at a unit is required, and $1 - \sum_{e \text{ from } j} r_e$ multiplies $x_j$ in the terminal flow sum. Let
 $f \in \mathbb{R}^n_{\ge 0}$ be the fresh feeds and $K_{ij} = \sum_{e = (j \to i)} r_e$. Then:
 
 1. the unit balances are equivalent to $x = f + Kx$;
