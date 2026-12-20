@@ -12,6 +12,8 @@ $$q_l(p) = \frac{R}{2}\bigl[l(l+1) - 2\bigr]\Bigl\{\frac{2k_c\bigl[l(l+1) - c_0 
 
 ## Depends on
 
+- [Helfrich free energy of a closed vesicle](helfrich-free-energy.md)
+- [Normal variations of a closed vesicle](vesicle-normal-variations.md)
 - [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [The sphere condition](helfrich-sphere-stability/shape-lhs-sphere-eq-zero-iff.md)
 - [Second Variation](helfrich-sphere-stability/second-variation.md)
@@ -21,15 +23,20 @@ $$q_l(p) = \frac{R}{2}\bigl[l(l+1) - 2\bigr]\Bigl\{\frac{2k_c\bigl[l(l+1) - c_0 
 - [Semidefinite stability criterion](helfrich-sphere-stability/second-variation-nonneg-iff.md)
 - [Strict stability criterion](helfrich-sphere-stability/second-variation-pos-iff.md)
 
+## Proof depends on
+
+- [Stationarity and the Ou-Yang–Helfrich shape equation](helfrich-stationarity.md)
+- [Spherical harmonics diagonalize the Helfrich second variation](helfrich-sphere-harmonic-variation.md)
+- [The degree-zero mode](helfrich-sphere-stability/mode-coeff-zero.md)
+- [Second variation of a single mode](helfrich-sphere-stability/second-variation-single-mode.md)
+- [Constant spherical harmonic](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spherical-harmonic00.md)
+
 ## Expansion
 
-1. The model: closed smooth surfaces, the free energy with pressure and tension terms, the curvature sign convention, the sign convention of the surface Laplace–Beltrami operator, and the class of admissible normal variations (with or without volume and area constraints).
-2. The first variation and the shape equation, as in the source.
-3. The second variation of $F$ at an equilibrium sphere in spherical harmonics: its identification with the diagonal form with coefficients $q_l$ for $l \ge 1$ and the radial coefficient $q_0$.
-4. The radial counterexample without volume or area constraints.
+The radial counterexample without volume or area constraints.
 
 ## Sources
 
-- Z.-C. Tu and Z.-C. Ou-Yang, Elastic theory of low-dimensional continua and its applications in bio- and nano-structures, J. Comput. Theor. Nanosci. 5 (2008), 422–448, Eqs. (77), (82) and the appendix on differential forms. <https://arxiv.org/abs/0706.0001>
+- Z. C. Tu and Z. C. Ou-Yang, [*Elastic theory of low-dimensional continua and its applications in bio- and nano-structures*](https://arxiv.org/abs/0706.0001v2), J. Comput. Theor. Nanosci. 5 (2008), §III.B, pp. 430–431, Eqs. (76)–(78), (82), the spherical mode sum immediately before Eq. (83), and Eq. (83); Appendix C, p. 444, Eq. (C14). The citation covers the mode formula, not the radial counterexample.
 - Original result: Z.-C. Ou-Yang and W. Helfrich, Instability and deformation of a spherical vesicle by pressure, Phys. Rev. Lett. 59 (1987), 2486–2488. <https://doi.org/10.1103/PhysRevLett.59.2486> The equations follow Tu and Ou-Yang (2008).
 - Original result: Z.-C. Ou-Yang and W. Helfrich, Bending energy of vesicle membranes: general expressions for the first, second, and third variation of the shape energy and applications to spheres and cylinders, Phys. Rev. A 39 (1989), 5280–5288. <https://doi.org/10.1103/PhysRevA.39.5280> The equations follow Tu and Ou-Yang (2008).
