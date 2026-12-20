@@ -18,7 +18,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
@@ -30,7 +30,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 ## Proof depends on
 
 - [Monotonicity of the integral almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): bounds both terms of the energy by integrals over the ball of twice the radius.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): for a subset of a ball the class of tests is larger, so its energy infimum is no greater than the ball’s.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): for a subset of a ball the class of tests is larger, so its energy infimum is no greater than the ball’s.
 
 ## Expansion
 

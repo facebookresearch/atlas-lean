@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-sequence-results/minrun-init-modulus-le-list-size.md"}], "id": "af_aa447cc34e97d75ff70c4718", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunInit_modulus_le_listSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/voltage-phasor.md"}], "id": "af_19ca558f1837ea66163dda67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LineWaveTermination.voltagePhasor"}}]}

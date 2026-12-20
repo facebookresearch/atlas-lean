@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/majorization-bounds-for-sums-of-convex-functions/fract-mul-one-sub-fract-nonneg.md"}], "id": "af_f45ede9503973b53535cefbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.fract_mul_one_sub_fract_nonneg"}}]}

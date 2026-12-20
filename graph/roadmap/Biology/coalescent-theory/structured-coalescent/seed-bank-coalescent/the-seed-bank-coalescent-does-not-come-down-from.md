@@ -15,13 +15,16 @@ come down from infinity. The condition $t > 0$ is needed for the dormant count, 
 
 - [Marked (active/dormant) seed-bank coalescent on N: projective extension](marked-active-dormant-seed-bank-coalescent-on-n.md)
 
-## Expansion
+## Proof depends on
 
-A sound expansion follows the source proof: a coupling with a coloured seed-bank coalescent that marks
-the lineages which have left the seed bank at least once; infinitely many lineages enter the seed bank
-before any positive time, each stays dormant for an exponential time of rate $cK$, so $M_t = \infty$ with
-probability one for each fixed $t > 0$, and monotonicity arguments upgrade this to all $t > 0$
-simultaneously. The source's theorem is displayed for every starting configuration $(n, m)$ with $n + m$
+- [Coloured seed-bank coalescent coupling](coloured-seed-bank-coalescent-coupling.md)
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
+- [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
+- [Independent dormant-block survival and all-time infinity of the seed bank](dormant-block-survival-and-all-time-infinity.md)
+
+## Remarks
+
+The source's theorem is displayed for every starting configuration $(n, m)$ with $n + m$
 infinite; its proof as written treats the start $(\infty, 0)$.
 
 ## Sources

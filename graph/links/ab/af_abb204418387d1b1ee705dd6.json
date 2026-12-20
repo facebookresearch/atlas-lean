@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/continuous-distributions-sampling-identities-and/student-tinterval.md"}], "id": "af_abb204418387d1b1ee705dd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDistributions.studentTInterval"}}]}

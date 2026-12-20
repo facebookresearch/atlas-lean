@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/gradient/has-deriv-within-at-dot-product.md"}], "id": "af_68d3d6060a0f8be85281d7ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasDerivWithinAt_dotProduct"}}]}

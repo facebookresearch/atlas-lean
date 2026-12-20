@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/additive-folded-multiplier/jet-mul.md"}], "id": "af_35f03435c6de7d44601ba1e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.AdditiveFoldedMultiplier.jet_mul"}}]}

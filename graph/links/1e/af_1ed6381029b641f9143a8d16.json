@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/entries-eq-of-mem-tuples-in.md"}], "id": "af_1ed6381029b641f9143a8d16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.entries_eq_of_mem_tuplesIn"}}]}

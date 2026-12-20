@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/exists-sum-mul-eq-prod-succ-le.md"}], "id": "af_16709d9c32f20d31f4dd8a1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.exists_sum_mul_eq_prod_succ_le"}}]}

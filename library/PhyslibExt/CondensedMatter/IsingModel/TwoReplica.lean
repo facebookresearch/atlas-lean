@@ -213,11 +213,6 @@ lemma sum_deg_comp_even (P : Finset (Sym2 V)) (hnd : ∀ e ∈ P, ¬ e.IsDiag) (
   rw [sum_deg_comp_eq]
   exact Finset.even_sum _ (fun e he => comp_edge_card_even P hnd u he)
 
-@[deprecated "Use `Finset.even_sum_iff_even_card_odd`." (since := "2026-11-12")]
-lemma even_sum_iff_even_count {α : Type*} (s : Finset α) (f : α → ℕ) :
-    Even (∑ x ∈ s, f x) ↔ Even (#(s.filter (fun x => Odd (f x)))) :=
-  Finset.even_sum_iff_even_card_odd f
-
 lemma path_exists (P : Finset (Sym2 V)) (hnd : ∀ e ∈ P, ¬ e.IsDiag) (u v : V)
     (hu_odd : Odd (degP P u))
     (hbdry : ∀ x, Odd (degP P x) → x = u ∨ x = v) (huv : u ≠ v) :

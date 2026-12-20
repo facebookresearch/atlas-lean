@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/block-kill-probability-eq-mass.md"}], "id": "af_9828e5e5b2f3ac12ca71aa22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.blockKillProbability_eq_mass"}}]}

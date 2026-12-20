@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/universal-approximation-and-barron-theory/ridge-function.md"}], "id": "af_d4a6230eeb9332f700d07c96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Cybenko.ridgeFunction"}}]}
