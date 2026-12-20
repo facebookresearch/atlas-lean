@@ -58,17 +58,27 @@ private lemma singleTest {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
   · exact (hP (inj (z.trans F.map_zero.symm))).elim
 
 /-- **One nonzero geometric torsion point determines the trace of arithmetic Frobenius.**
-The pairing input is an alternating nondegenerate bilinear form in exponent coordinates on
-geometric prime torsion: relative to a primitive root, multiplication of pairing values is
-addition and raising a value to the $q$-th power is multiplication of its exponent by $q$.
-Frobenius equivariance is required explicitly. The trace is the trace on torsion, not a newly
-proved identification with the point-count trace.
+Let $k$ be a finite field with $q$ elements, $W$ an elliptic curve over $k$, $\ell$ a prime
+not dividing $q$, $V$ the $\ell$-torsion of $W$ over an algebraic closure of $k$ (a
+$\mathbb Z/\ell$-module) and $F$ the action of the $q$-power Frobenius on $V$. Suppose given a
+basis $b$ of $V$ indexed by two elements and a bilinear form $e$ on $V$ with values in
+$\mathbb Z/\ell$ that is alternating ($e(v,v)=0$), nondegenerate (if $e(v,w)=0$ for all $w$
+then $v=0$) and satisfies $e(Fx,Fy)=q\,e(x,y)$. Then the matrix of $F$ in $b$ has determinant
+$q \bmod \ell$, and for any nonzero $P\in V$ and any integer $c$, if
+$F^2P-cFP+qP=0$ then $c \bmod \ell$ equals the trace of $F$ on $V$ (`galoisTrace` in the
+basis $b$).
+
+The form plays the role of the Weil pairing in exponent coordinates relative to a primitive
+root. The trace is the trace on torsion, not a newly proved identification with the
+point-count trace, and the statement does not say that $P$ alone, without the test, gives the
+integer trace. The hypotheses that $W$ is elliptic and that $\ell \nmid q$ are kept from the
+source; the supplied basis, pairing and injectivity of Frobenius suffice for the linear algebra.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 9,
 Lemma 9.2 and equation (1), p. 2, <https://math.mit.edu/classes/18.783/2019/LectureNotes9.pdf>.
 The determinant deduction from the stated pairing input is supplied here. -/
 public theorem schoof_trace_from_one_torsion_point (k : Type*) [Field k] [Fintype k]
-    (W : WeierstrassCurve.Affine k) [W.IsElliptic] (ℓ : ℕ) [Fact ℓ.Prime]
+    (W : WeierstrassCurve.Affine k) [_hW : W.IsElliptic] (ℓ : ℕ) [Fact ℓ.Prime]
     (_hℓ : ¬ ℓ ∣ Fintype.card k)
     [DecidableEq (AlgebraicClosure k)] :
     let V := Submodule.torsionBy ℤ (W⁄(AlgebraicClosure k)).Point ℓ
