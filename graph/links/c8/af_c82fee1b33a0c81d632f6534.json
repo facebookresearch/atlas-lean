@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/isometry-equiv-hyperboloid.md"}], "id": "af_c82fee1b33a0c81d632f6534", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.PoincareBall.isometryEquivHyperboloid"}}]}

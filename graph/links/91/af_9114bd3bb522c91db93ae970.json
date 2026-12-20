@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-s-graph-model/scott-continuous-app.md"}], "id": "af_9114bd3bb522c91db93ae970", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.ScottContinuity.GraphModel.scottContinuous_app"}}]}

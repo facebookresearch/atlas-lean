@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/pattern-avoidance-in-inversion-sequences/signed-inv-avoid-count-eq-card.md"}], "id": "af_d9906edb0e0941e157ed1cef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.signedInvAvoidCount_eq_card"}}]}

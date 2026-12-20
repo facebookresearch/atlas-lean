@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-operators-form-an-orthogonal-basis.md"}], "id": "af_ccde4913605dfd0c29bb69ca", "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliExpansion.trace_hermPauli_mul_hermPauli"}}]}

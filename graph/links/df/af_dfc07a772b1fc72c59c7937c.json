@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/ducci-sequences/ducci-coeff-reduce-mod.md"}], "id": "af_dfc07a772b1fc72c59c7937c", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DucciWanted.ducciCoeff_reduce_mod"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/is-spectrum-test.md"}], "id": "af_ce97a5e79e036a54e8a11f8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.NonEquilibriumSpectrum.IsSpectrumTest"}}]}

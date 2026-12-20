@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/neural-differential-cryptanalysis/differential-transition-probability.md"}], "id": "af_1f87dab6fe8487a31f818c45", "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.differentialTransition_characteristic"}}]}

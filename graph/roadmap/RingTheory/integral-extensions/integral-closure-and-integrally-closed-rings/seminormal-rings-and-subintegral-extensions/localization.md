@@ -12,7 +12,7 @@ $S^{-1}B$.
 ## Depends on
 
 - [Seminormalization inside an integral extension](relative.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/ctr-encrypt-ctr-shift-of-fresh.md"}], "id": "af_1a6f72e91ba0cf0b8f293612", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.ctrEncrypt_ctrShift_of_fresh"}}]}

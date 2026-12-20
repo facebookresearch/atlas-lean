@@ -21,7 +21,7 @@ Then $f$ is congruence preserving **if and only if** $[L_k]_m$ divides $a_k$ in 
 
 ## Depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md), for the residue rings and reduction modulo a divisor of $m$.
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), for the residue rings and reduction modulo a divisor of $m$.
 - [Binomial polynomial](../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md), with shift zero and degree $k$, evaluated at the nonnegative representative before reduction.
 - [Least common multiple of $1, \dots, n$](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-truncated-logarithmic-polynomia/truncated-log-lcm.md), including the empty least common multiple $L_0=1$.
 

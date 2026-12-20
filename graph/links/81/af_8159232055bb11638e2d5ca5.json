@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/finite-dimensional-normed-spaces/is-open-surjective.md"}], "id": "af_8159232055bb11638e2d5ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isOpen_surjective"}}]}

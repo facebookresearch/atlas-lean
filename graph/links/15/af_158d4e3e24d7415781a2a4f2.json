@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/exists-var.md"}], "id": "af_158d4e3e24d7415781a2a4f2", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.existsVar"}}]}
