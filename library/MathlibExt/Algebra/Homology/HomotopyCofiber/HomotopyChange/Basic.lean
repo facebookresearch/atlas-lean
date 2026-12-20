@@ -91,7 +91,7 @@ Source: derived here. -/
 @[reassoc] theorem inlX_homotopyChangeMap_sndX (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hji : c.Rel j i) :
     inlX φ i j hji ≫ (homotopyChangeMap h hc).f j ≫ sndX ψ j = h.hom i j := by
-  rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+  rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
     inrX_sndX, Category.comp_id, inlX_sndX, add_zero]
 
 /-- The shifted-source projection is also unchanged.
@@ -100,7 +100,7 @@ Source: derived here. -/
     (hc : ∀ j, ∃ i, c.Rel i j) (j i : ι) (hji : c.Rel j i) :
     (homotopyChangeMap h hc).f j ≫ fstX ψ j i hji = fstX φ j i hji := by
   apply ext_from_X φ i j hji
-  · rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+  · rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
       inrX_fstX, comp_zero, inlX_fstX, zero_add, inlX_fstX]
   · rw [← Category.assoc, inrX_homotopyChangeMap, inrX_fstX, inrX_fstX]
 
