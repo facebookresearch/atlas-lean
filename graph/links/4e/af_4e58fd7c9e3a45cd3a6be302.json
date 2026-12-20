@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/seller-profit-le-binding-transfers.md"}], "id": "af_4e58fd7c9e3a45cd3a6be302", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Screening.sellerProfit_le_bindingTransfers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/iid-random-environments/quenched-law-eq-markov-chain-measure.md"}], "id": "af_f3cc851e74da307fa1b59d70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NearestNeighborEnvironment.quenchedLaw_eq_markovChainMeasure"}}]}

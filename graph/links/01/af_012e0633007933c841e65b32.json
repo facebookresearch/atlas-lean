@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/kmeans-nearest.md"}], "id": "af_012e0633007933c841e65b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.CentroidPartition.kmeansNearest"}}]}

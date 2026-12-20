@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/right-step-counterexample/edc-ring.md"}], "id": "af_2cdb315e8a0ac831b746cb03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.edc_ring"}}]}

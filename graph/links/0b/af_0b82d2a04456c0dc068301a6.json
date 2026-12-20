@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/de-casteljau-right.md"}], "id": "af_0b82d2a04456c0dc068301a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "bernsteinPolynomial.deCasteljau_right"}}]}

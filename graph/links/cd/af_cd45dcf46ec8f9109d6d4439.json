@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/lookup-eq-of-code-cells-eq.md"}], "id": "af_cd45dcf46ec8f9109d6d4439", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.lookup_eq_of_codeCells_eq"}}]}

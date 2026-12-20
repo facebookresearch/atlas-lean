@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/exists-int-assignment-dual.md"}], "id": "af_b71eae0e9ad51f620d003278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.exists_int_assignment_dual"}}]}

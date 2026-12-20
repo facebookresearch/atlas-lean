@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stable-pairs/stable-pair-atiyah-kernels/cancel-shift.md"}], "id": "af_829dbf6bcdeba31a5757a12d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StablePairAtiyahKernels.cancelShift"}}]}

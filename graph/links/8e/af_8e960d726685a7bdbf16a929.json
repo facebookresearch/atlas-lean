@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/rate-graph.md"}], "id": "af_8e960d726685a7bdbf16a929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.PhylosymmetricAlgebra.rateGraph"}}]}

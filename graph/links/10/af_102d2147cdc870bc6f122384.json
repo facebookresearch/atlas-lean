@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/frey-curves/frey-is-semistable-model.md"}], "id": "af_102d2147cdc870bc6f122384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreyPackage.frey_isSemistableModel"}}]}

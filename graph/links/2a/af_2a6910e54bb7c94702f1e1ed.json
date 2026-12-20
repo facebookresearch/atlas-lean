@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/tendsto-pow-apply-of-absorbing.md"}], "id": "af_2a6910e54bb7c94702f1e1ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.tendsto_pow_apply_of_absorbing"}}]}

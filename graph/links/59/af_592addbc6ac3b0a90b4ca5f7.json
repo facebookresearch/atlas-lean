@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/has-deriv-at-free-energy.md"}], "id": "af_592addbc6ac3b0a90b4ca5f7", "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.hasDerivAt_freeEnergy"}}]}

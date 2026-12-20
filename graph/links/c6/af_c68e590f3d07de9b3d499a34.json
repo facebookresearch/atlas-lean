@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/heat-rate-pos-of-base-pos.md"}], "id": "af_c68e590f3d07de9b3d499a34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.IsFinSteadyState.heatRate_pos_of_base_pos"}}]}

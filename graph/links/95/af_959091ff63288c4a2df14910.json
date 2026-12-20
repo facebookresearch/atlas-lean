@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dijkstra-s-self-stabilizing-token-ring/privileged.md"}], "id": "af_959091ff63288c4a2df14910", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TokenRing.privileged"}}]}
