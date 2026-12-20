@@ -20,10 +20,10 @@ namespace PivotElim
 /-- **Evaluate the three groups of clauses after fixing the residual assignment and the pivot.**
 $U$ collects unaffected clauses. Entries of $P$ are the disjunctions remaining from clauses
 that contain the positive pivot; $N$ plays the same role for negative occurrences. Clauses
-containing both signs are tautologies and need not appear in these lists.
+that contain both the pivot and its negation are left out of $P$ and $N$.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.5.1, CNF semantics and Theorem 6.5.7, p. 217,
+§6.5.1, (6.6) and the definition of satisfiable, p. 217,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This groups the
 source's conjunctive literal tests by one chosen variable. -/
 def holds {X : Type*} (U : X → Bool) (P N : List (X → Bool)) (x : X) (z : Bool) :=
@@ -34,7 +34,7 @@ Every positive-pivot residual must be compatible with every negative-pivot resid
 The untouched part is retained. If either group is empty there are no pair constraints.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.5.1, CNF semantics and Theorem 6.5.7, p. 217,
+§6.5.1, (6.6) and the definition of satisfiable, p. 217,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This one-pivot
 projection is the Davis–Putnam resolution step: M. Davis and H. Putnam, *A computing procedure
 for quantification theory*, J. ACM 7(3), 1960, 201–215 (not read; unverified), stated here for
@@ -54,12 +54,13 @@ residual clauses already hold without help from the pivot. This includes repeate
 and the case where a polarity has no clauses.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.5.1, CNF semantics and Theorem 6.5.7, p. 217,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text defines CNF
-satisfaction. The first conjunct is the Davis–Putnam variable-elimination step: M. Davis and
-H. Putnam, *A computing procedure for quantification theory*, J. ACM 7(3), 1960, 201–215 (not
-read; unverified), stated here for abstract residual tests. The exact auxiliary multiplicity
-correction is derived here, not a claim about a parsimonious reduction. -/
+§6.5.1, (6.6) and the definition of satisfiable, p. 217,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text defines
+satisfiability for conjunctions of three-literal clauses, which these declarations generalize to
+arbitrary clause tests. The first conjunct is the Davis–Putnam variable-elimination step:
+M. Davis and H. Putnam, *A computing procedure for quantification theory*, J. ACM 7(3), 1960,
+201–215 (not read; unverified), stated here for abstract residual tests. The exact auxiliary
+multiplicity correction is derived here, not a claim about a parsimonious reduction. -/
 theorem count {X : Type*} [Fintype X] (U : X → Bool) (P N : List (X → Bool)) :
     (∀ x, projected U P N x=true ↔ ∃ z, holds U P N x z=true) ∧
     (Finset.univ.filter (fun p : X × Bool => holds U P N p.1 p.2)).card=
