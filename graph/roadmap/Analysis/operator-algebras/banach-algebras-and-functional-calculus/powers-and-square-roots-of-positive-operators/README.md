@@ -7,5 +7,6 @@
 - [Inversion reverses the order of positive invertible elements of a C⋆-algebra](inv-le-inv.md)
 - [When a vanishing point derivative is a core for a power of the free operator](critical-power-for-a-vanishing-point-derivative.md)
 - [Square root by the continuous functional calculus](sqrt.md)
+- [Strict positivity and the square root](strict-positivity-and-square-roots.md)
 - [An operator core is a core for the positive square root](an-operator-core-is-a-core-for-the-positive-square-root.md)
 - [Imaginary-axis resolvent remainders detect domains of powers](resolvent-remainders-test-domains-of-operator-powers.md)

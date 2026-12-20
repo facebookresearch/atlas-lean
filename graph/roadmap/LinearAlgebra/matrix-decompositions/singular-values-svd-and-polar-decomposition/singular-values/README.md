@@ -19,6 +19,7 @@ ones. The singular value decomposition writes $T$ in orthonormal bases as a diag
 ## Statements
 
 - [Singular values of a linear map](singular-values.md)
+- [When a singular value vanishes](singular-values-eq-zero-iff-le-finrank-range.md): the rank determines where the zero tail starts
 
 ## Background
 
