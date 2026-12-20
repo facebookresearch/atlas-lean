@@ -39,11 +39,9 @@ cospectral if, at every adjacency eigenvalue $\theta$, their coordinate vectors 
 opposite projections onto the whole $\theta$-eigenspace. The sign may depend on $\theta$.
 In an orthonormal eigenbasis the projector keeps all coordinates with that eigenvalue.
 
-Source: C. Godsil and J. Smith, *Strongly cospectral vertices*, Australas. J. Combin. 88
-(2024), part 1, 1–21, read in [arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1),
-pp. 1 and 4 (definition) and Corollary 8.4, p. 16. On p. 4 they cite Fan and Godsil [6]
-as a possible first explicit appearance of strongly cospectral vertices (as attributed,
-not read separately). -/
+Source: C. Godsil and J. Smith, *Strongly cospectral vertices*,
+[arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1) (2017), pp. 1 and 4 (definition)
+and Corollary 8.4, p. 16; published in Australas. J. Combin. 88 (2024), 1–21. -/
 @[expose] def StronglyCospectral (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) : Prop :=
   let h := Matrix.isHermitian_iff_isSymm.mpr (G.isSymm_adjMatrix (α := ℝ))
   let U : Matrix V V ℝ := h.eigenvectorUnitary
@@ -372,9 +370,10 @@ adjacency eigenspace if and only if the quotient of the two-vertex-deleted and o
 adjacency polynomials has squarefree reduced denominator. Zero projected vectors are allowed,
 and canceled factors are not poles.
 
-Source: C. Godsil and J. Smith, *Strongly cospectral vertices*, Australas. J. Combin. 88
-(2024), part 1, 1–21, read in [arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1),
-Lemma 8.3, p. 16, with Jacobi's determinant identity in Theorem 8.1, p. 15. -/
+Source: C. Godsil and J. Smith, *Strongly cospectral vertices*,
+[arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1) (2017), Lemma 8.3, p. 16, with
+Jacobi's determinant identity in Theorem 8.1, p. 15; published in Australas. J. Combin. 88
+(2024), 1–21. -/
 theorem parallel_iff_squarefree_denom (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V)
     (ne : u ≠ v) :
     let A := G.adjMatrix ℝ
@@ -404,9 +403,9 @@ deletions have equal adjacency characteristic polynomials and the quotient
 $\phi(G-\{u,v\})/\phi(G)$ has squarefree reduced denominator over the reals. No simplicity
 of the adjacency spectrum or connectedness of the graph is required.
 
-Source: C. Godsil and J. Smith, *Strongly cospectral vertices*, Australas. J. Combin. 88
-(2024), part 1, 1–21, read in [arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1),
-Corollary 8.4 and Lemma 8.3, p. 16; Theorem 8.1, p. 15. -/
+Source: C. Godsil and J. Smith, *Strongly cospectral vertices*,
+[arXiv:1709.07975v1](https://arxiv.org/pdf/1709.07975v1) (2017), Corollary 8.4 and Lemma 8.3,
+p. 16; Theorem 8.1, p. 15; published in Australas. J. Combin. 88 (2024), 1–21. -/
 theorem stronglyCospectral_iff_deletions (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V)
     (ne : u ≠ v) :
     let φ (s : Finset V) := ((G.induce {i : V | i ∉ s}).adjMatrix ℝ).charpoly
