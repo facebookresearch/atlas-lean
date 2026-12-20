@@ -20,8 +20,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines Hamming distance
-and asks about minimum weight for linear codes. The disjoint decomposition and arbitrary-cost
-optimality certificates are proved here.
+and asks about minimum weight for linear codes. The disjoint decomposition and the weight
+equivalences for minimal members are proved here.
 -/
 
 @[expose] public section
@@ -36,7 +36,9 @@ not by cardinality among unrelated words.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Problem 5.4(2) asks about
-minimum distance and weight. Inclusion-minimal moves are defined here. -/
+minimum distance and weight. M. Scotti, *Recent advances on minimal codes*, arXiv:2411.11882,
+Definition 2.2 (not read; unverified): minimal codewords, of which this is the support version;
+the extension to arbitrary families of finite sets is defined here. -/
 def Atom (C : Set (Finset I)) (S : Finset I) :=
   S ∈ C ∧ S.Nonempty ∧ ∀ T ∈ C, T ⊂ S → ¬T.Nonempty
 
@@ -86,16 +88,15 @@ theorem decompose (C : Set (Finset I)) (hc : ∀ S ∈ C, ∀ T ∈ C, S ∆ T �
           rw [List.foldr_append,eR,accum,eL]; ext x; simp; grind
     · exact ⟨[],by simp,by simp,by simpa using (not_nonempty_iff_eq_empty.mp ne).symm⟩
 
-/-- **A local certificate for optimal binary decoding.** For costs additive across flipped
-coordinates, let each signed weight be cost after flipping minus cost before flipping around
-a fixed codeword. Every feasible move has nonnegative total cost exactly when all elementary
-moves do. Strict positivity on elementary moves likewise certifies uniqueness. Negative
-individual weights are allowed, including costs from unreliable or erased coordinates.
+/-- **Nonnegative and positive weight on minimal members.** Let `C` be a family of finite sets
+closed under symmetric difference and let `w` be arbitrary real weights on the coordinates. Then
+(a) every member of `C` has nonnegative total weight if and only if every inclusion-minimal
+nonempty member does, and (b) every nonempty member of `C` has positive total weight if and only
+if every inclusion-minimal nonempty member does.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. The book defines Hamming
-decoding. Optimality for general signed coordinate costs using only elementary supports is
-derived here. -/
+distance; both weight equivalences are derived here. -/
 theorem optimal (C : Set (Finset I)) (hc : ∀ S ∈ C, ∀ T ∈ C, S ∆ T ∈ C) (w : I → ℝ) :
     ((∀ S ∈ C, 0 ≤ ∑ i ∈ S, w i) ↔ ∀ S, Atom C S → 0 ≤ ∑ i ∈ S, w i) ∧
     ((∀ S ∈ C, S.Nonempty → 0 < ∑ i ∈ S, w i) ↔ ∀ S, Atom C S → 0 < ∑ i ∈ S, w i) := by
@@ -124,7 +125,7 @@ theorem optimal (C : Set (Finset I)) (hc : ∀ S ∈ C, ∀ T ∈ C, S ∆ T ∈
 
 /-- **Binary linear codes satisfy support closure.** Over the two-element field on a finite
 coordinate set, the family of supports of words of a linear code is closed under symmetric
-difference. Thus the decomposition and both optimality tests apply to every such code.
+difference.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. The source defines linear

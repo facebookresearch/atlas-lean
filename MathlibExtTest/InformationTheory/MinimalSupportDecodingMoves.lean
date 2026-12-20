@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Minimal moves for binary decoding
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines Hamming distance and asks about minimum weight for linear codes. The disjoint decomposition and arbitrary-cost optimality certificates are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines Hamming distance and asks about minimum weight for linear codes. The disjoint decomposition and the weight equivalences for minimal members are proved here. -/
 
 open MathlibExt.InformationTheory.MinimalSupportDecodingMoves Finset
 open scoped symmDiff
