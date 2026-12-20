@@ -234,7 +234,7 @@ private theorem mem_contents_node {d : Nat} {least greatest y : Key (d + 1)}
       y = least ∨ y.modNat ∈ (clusters y.divNat).contents := by
   simp [mem_contents_iff_member, RecursiveVanEmdeBoas.member]
 
-private theorem contents_eq_empty_iff {d : Nat} {t : RecursiveVanEmdeBoas d} :
+theorem contents_eq_empty_iff {d : Nat} {t : RecursiveVanEmdeBoas d} :
     t.contents = ∅ ↔ t = .empty := by
   refine ⟨fun h => ?_, fun h => h ▸ contents_empty_eq⟩
   cases t with
@@ -260,7 +260,7 @@ private theorem valid_node_iff {d : Nat} {least greatest : Key (d + 1)}
   simp only [RecursiveVanEmdeBoas.Valid, VanEmdeBoas.Valid, mem_contents_iff_member,
     Finset.Nonempty]
 
-private theorem min?_eq_some_iff_contents {d : Nat} {t : RecursiveVanEmdeBoas d}
+theorem min?_eq_some_iff_contents {d : Nat} {t : RecursiveVanEmdeBoas d}
     (hv : t.Valid) {m : Key d} :
     t.min? = some m ↔ m ∈ t.contents ∧ ∀ y ∈ t.contents, m ≤ y := by
   cases t with
