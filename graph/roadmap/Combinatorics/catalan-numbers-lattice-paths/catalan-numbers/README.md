@@ -4,6 +4,7 @@ Catalan numbers and generalizations defined by formulas or recurrences: Fuss–C
 
 - [Catalan numbers by convolution](catalan-numbers-by-convolution/README.md)
 - [The Catalan generating series](the-catalan-generating-series/README.md)
+- [The large Schröder generating series](the-large-schr-der-generating-series/README.md)
 - [Arithmetic properties of Catalan numbers](arithmetic-properties-of-catalan-numbers/README.md)
 - [Catalan numbers](catalan-numbers/README.md)
 - [Fine numbers](fine-numbers/README.md)
