@@ -6,15 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Realtime alternating one-counter automata
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.TheoryOfComputation.EndMarkedInput
-public import Mathlib.Data.Finset.Defs
-public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Empty
+public import Mathlib.Data.Fintype.Defs
+
+/-!
+# Realtime alternating one-counter automata
+-/
 
 @[expose] public section
 
@@ -74,26 +74,31 @@ def counterTest (c : Int) : CounterTest :=
 /-- **Acceptance by a realtime A1CA.** `a1ca_accepts A w` holds when `A` accepts
 the input word `w`. The input is read once, left to right, as `⊢w⊣`
 (`extendInput`), and the counter starts at `0`. The automaton spends two steps on
-each symbol `σ` of `⊢w⊣` (source Section 2): each step, from state `s` with
+each symbol `σ` of `⊢w⊣`: each step, from state `s` with
 counter value `c`, branches over the pairs `(s', d)` in
 `A.trans s σ (counterTest c)`, moves to `s'` and adds `d.toInt` to the counter;
 the counter is tested again before the second step, and the head moves to the
 next symbol only after it. The computation on `w` is the tree of configurations
 (state, head position, counter value) rooted at the initial state `s₁` with the
 head on `⊢` and counter `0`. A leaf is true when the computation ends, after
-reading `⊣`, in the accepting state `A.accept`, and false otherwise; an
-existential node (`StateKind.ex`) is true when some child is true and a universal
-node (`StateKind.univ`) when all children are true. The automaton accepts `w`
-when the root is true.
+reading `⊣`, in the accepting state `A.accept`, and false otherwise. In particular,
+a branch that gets stuck early rejects, even in a universal state. An internal
+node is true if and only if some child is true for an existential state
+(`StateKind.ex`), or every child is true for a universal state (`StateKind.univ`).
+The automaton accepts `w` when the root is true.
 
-Source: H. G. Demirci, M. Hirvensalo, K. Reinhardt, A. C. C. Say and
-A. Yakaryılmaz, "Alternating, private alternating, and quantum alternating
-realtime automata", Logical Methods in Computer Science 15(3), 2019, paper 22,
-doi 10.23638/LMCS-15(3:22)2019 (arXiv:1407.0334v5), Section 2 (the
-definitions of realtime AFAs and A1CAs, with two steps on each symbol)
-and the conventions of Section 1 (end-markers `⊢`, `⊣` with
-`Σ̃ = Σ ∪ {⊢, ⊣}`). -/
-public def_wanted a1ca_accepts {Symbol S : Type*} [Fintype Symbol] [Fintype S]
-    (A : RealtimeA1CA Symbol S) (w : List Symbol) : Prop
+Source: [H. G. Demirci, M. Hirvensalo, K. Reinhardt, A. C. C. Say and A. Yakaryılmaz,
+*Alternating, private alternating, and quantum alternating realtime automata*
+(§§1–2) (not read; unverified)][demirci2019alternating]. -/
+def a1ca_accepts {Symbol S : Type*} [Fintype Symbol] [Fintype S]
+    (A : RealtimeA1CA Symbol S) (w : List Symbol) : Prop :=
+  let step (σ : ExtSym Symbol) (next : S → Int → Prop) (s : S) (c : Int) : Prop :=
+    let moves := A.trans s σ (counterTest c)
+    let wins (p : S × CounterIncr) := next p.1 (c + p.2.toInt)
+    match A.kind s with
+    | .ex => ∃ p ∈ moves, wins p
+    | .univ => moves.Nonempty ∧ ∀ p ∈ moves, wins p
+  (extendInput w).foldr (fun σ next => step σ (step σ next))
+    (fun s _ => s = A.accept) A.init 0
 
 end Cslib.RealtimeA1CAWanted
