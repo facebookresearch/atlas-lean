@@ -11,8 +11,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.PolygonalDrawing
 public import MathlibExt.Topology.Knot.RegularProjection
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Sum
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -24,8 +26,10 @@ parametrized smooth link. The signed local data also make sense on their own: sw
 and under exchanges the tangents, and changing a strand's orientation negates its tangent.
 Smooth diagrams use their projected crossing frames for the sign counts and writhe. For dart
 diagrams, a local reference frame represents the cyclic order at each crossing and gives the
-same invariants as the computable dart formulas. It does not give a planar realization.
-These operations concern crossing data, not ambient isotopy.
+same invariants as the computable dart formulas. We construct the oriented dart diagram of a
+regular projection by joining successive visits on each component, and prove that its signs,
+counts and writhe agree with the smooth ones. This does not realize arbitrary dart diagrams
+in the plane. These operations concern crossing data, not ambient isotopy.
 
 ## References
 
@@ -611,6 +615,214 @@ proof of Proposition 2.7)][kauffman1987statemodels]. -/
     funext O.frame_switch]
   exact CrossingFrame.writhe_switch O.frame
 
+/-- **Orientation along a strand cycle.** In an oriented dart diagram the outgoing marking
+is constant on each cycle of the strand traversal permutation.
+
+Source: derived here. -/
+theorem outgoing_eq_of_sameCycle (O : DartOrientation D) {d e : D.Dart}
+    (h : D.nextPerm.SameCycle d e) : O.outgoing d = O.outgoing e := by
+  obtain ⟨k, rfl⟩ := h.exists_nat_pow_eq
+  clear h
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [pow_succ', Equiv.Perm.mul_apply, DartDiagram.nextPerm_apply, DartDiagram.next,
+      O.oppositeAlongStrand, O.oppositeAlongEdge, Bool.not_not, ← ih]
+
 end DartOrientation
+
+namespace OrientedLinkDiagram
+
+variable {n : ℕ} (D : OrientedLinkDiagram n)
+
+/-- **Visit to a crossing.** In a regular oriented link diagram, a crossing together with a
+Boolean specifies its over preimage for `true` and its under preimage for `false`, even when
+both visits occur on the same component.
+
+Source: derived here. -/
+@[expose] noncomputable def visitPoint (x : D.link.Crossing × Bool) : ParamPoint n :=
+  if x.2 then D.link.overPoint D.regular x.1 else D.link.underPoint D.regular x.1
+
+private theorem visitPoint_injective : Function.Injective D.visitPoint := by
+  have proj (x : D.link.Crossing × Bool) : D.link.projPoint (D.visitPoint x) = x.1.val := by
+    unfold visitPoint
+    split
+    · exact D.link.projPoint_overPoint D.regular _
+    · exact D.link.projPoint_underPoint D.regular _
+  rintro ⟨v, b⟩ ⟨w, c⟩ h
+  have hvw : v = w := Subtype.ext <| (proj (v, b)).symm.trans
+    ((congrArg D.link.projPoint h).trans (proj (w, c)))
+  subst w
+  cases b <;> cases c
+  · rfl
+  · exact absurd h (D.link.underPoint_ne_overPoint D.regular v)
+  · exact absurd h (D.link.underPoint_ne_overPoint D.regular v).symm
+  · rfl
+
+@[instance_reducible] private noncomputable def visitOrder (i : Fin n) :
+    LinearOrder {x // (D.visitPoint x).comp = i} :=
+  LinearOrder.lift' (fun x => (D.visitPoint x.val).t) <| by
+    intro x y ht
+    exact Subtype.ext (D.visitPoint_injective (ParamPoint.ext (x.prop.trans y.prop.symm) ht))
+
+-- Sort each component's visits by parameter and rotate their ranks by one. Rotation also
+-- works on empty fibres and takes a lone visit back to itself.
+private noncomputable def nextVisit : Equiv.Perm (D.link.Crossing × Bool) := by
+  letI := D.regular.finiteDouble.fintype
+  let comp := fun x => (D.visitPoint x).comp
+  refine (Equiv.sigmaFiberEquiv comp).permCongr (Equiv.sigmaCongrRight fun i => ?_)
+  letI := D.visitOrder i
+  exact (Fintype.orderIsoFinOfCardEq {x // comp x = i} rfl).toEquiv.permCongr (finRotate _)
+
+private theorem no_point_between_rotate {α : Type} [LinearOrder α] {k : ℕ}
+    (e : Fin k ≃o α) (a c : α) :
+    let b := e.toEquiv.permCongr (finRotate k) a
+    ¬ (if a < b then a < c ∧ c < b else a < c ∨ c < b) := by
+  obtain ⟨a, rfl⟩ := e.surjective a
+  obtain ⟨c, rfl⟩ := e.surjective c
+  cases k with
+  | zero => exact Fin.elim0 a
+  | succ k =>
+    have he : e.toEquiv.symm (e a) = a := e.symm_apply_apply a
+    simp only [Equiv.permCongr_apply, he, OrderIso.coe_toEquiv, OrderIso.lt_iff_lt,
+      Fin.lt_def, coe_finRotate, Fin.ext_iff, Fin.val_last]
+    split_ifs <;> omega
+
+private theorem nextVisit_spec (x : D.link.Crossing × Bool) :
+    let a := D.visitPoint x
+    let b := D.visitPoint (D.nextVisit x)
+    a.comp = b.comp ∧ ∀ y, (D.visitPoint y).comp = a.comp → ¬ inOpenArc a b (D.visitPoint y) := by
+  let _ := D.regular.finiteDouble.fintype
+  let _ := D.visitOrder (D.visitPoint x).comp
+  let V := {y // (D.visitPoint y).comp = (D.visitPoint x).comp}
+  let e := Fintype.orderIsoFinOfCardEq V rfl
+  let u : V := ⟨x, rfl⟩
+  exact ⟨(e.toEquiv.permCongr (finRotate _) u).prop.symm,
+    fun y hy => no_point_between_rotate e u ⟨y, hy⟩⟩
+
+-- Local counterclockwise label ↔ (over, outgoing). Anchor label 0 on the outgoing over ray.
+private def localDart (positive : Bool) : Fin 4 ≃ Bool × Bool where
+  toFun := ![(true, true), (false, positive), (true, false), (false, !positive)]
+  invFun p := if p.1 then (if p.2 then 0 else 2) else (if p.2 = positive then 1 else 3)
+  left_inv := by intro i; cases positive <;> fin_cases i <;> rfl
+  right_inv := by rintro ⟨b, c⟩; cases positive <;> cases b <;> cases c <;> rfl
+
+private noncomputable def dartLabels :
+    D.link.Crossing × Fin 4 ≃ (D.link.Crossing × Bool) × Bool :=
+  (Equiv.prodCongrRight fun v => localDart (decide (D.crossingSign v = 1))).trans
+    (Equiv.prodAssoc _ _ _).symm
+
+/-- **Edge pairing from a regular projection.** Label the outgoing over ray 0 and count
+counterclockwise. From an outgoing dart follow the oriented component to the incoming dart
+of its next visit, and from an incoming dart follow the component backwards instead.
+
+Source: derived here. -/
+noncomputable def dartPair (d : D.link.Crossing × Fin 4) : D.link.Crossing × Fin 4 :=
+  let p := D.dartLabels d
+  D.dartLabels.symm ((if p.2 then D.nextVisit p.1 else D.nextVisit.symm p.1), !p.2)
+
+private theorem dartLabels_pair (d : D.link.Crossing × Fin 4) :
+    D.dartLabels (D.dartPair d) =
+      ((if (D.dartLabels d).2 then D.nextVisit (D.dartLabels d).1
+        else D.nextVisit.symm (D.dartLabels d).1), !(D.dartLabels d).2) :=
+  D.dartLabels.apply_symm_apply _
+
+/-- **Dart diagram of a regular oriented projection.** Use the double points as vertices.
+Label the outgoing over ray 0 and number the remaining rays counterclockwise, so the outgoing
+under ray is 1 at a positive crossing and 3 at a negative one. Pair each outgoing ray with the
+incoming ray at the next crossing visit in increasing cyclic parameter order on its component.
+Count components with no visits separately.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial*
+(§2, p. 399, Fig. 3) (not read; unverified)][kauffman1987statemodels] for the sign convention only.
+The dart construction is derived here. -/
+@[expose] noncomputable def dartDiagram : DartDiagram where
+  Vertex := D.link.Crossing
+  vertexFintype := D.regular.finiteDouble.fintype
+  vertexDecidableEq := Classical.decEq _
+  pair := D.dartPair
+  pair_involutive d := by
+    apply D.dartLabels.injective
+    rw [D.dartLabels_pair, D.dartLabels_pair]
+    rcases D.dartLabels d with ⟨x, b⟩
+    cases b <;> simp
+  pair_ne_self d := by
+    intro he
+    have h := congrArg Prod.snd (D.dartLabels_pair d)
+    rw [he] at h
+    exact (Bool.eq_not_self _).mp h
+  isolated := Nat.card {i : Fin n // ∀ x, (D.visitPoint x).comp ≠ i}
+
+/-- **Dart orientation induced by a regular projection.** At each crossing of an oriented
+link diagram mark the rays pointing along the two projected velocities as outgoing.
+
+Source: derived here. -/
+noncomputable def dartOrientation : DartOrientation D.dartDiagram where
+  outgoing d := (D.dartLabels d).2
+  oppositeAlongEdge d := congrArg Prod.snd (D.dartLabels_pair d)
+  oppositeAlongStrand := by
+    rintro ⟨v, i⟩
+    rw [DartDiagram.opposite_eq]
+    change (localDart (decide (D.crossingSign v = 1)) (i + 2)).2 =
+      !(localDart (decide (D.crossingSign v = 1)) i).2
+    cases decide (D.crossingSign v = 1) <;> fin_cases i <;> rfl
+
+/-- **An edge joins consecutive visits.** In the dart diagram of an oriented regular projection,
+let a dart be outgoing. Its visit and that of its paired dart are on the same component, and
+no crossing preimage on that component lies in the open forward parameter arc between them.
+For a single visit, this arc is the whole parameter circle except that visit.
+
+Source: derived here. -/
+theorem dartPair_consecutive (d : D.dartDiagram.Dart) (h : D.dartOrientation.outgoing d) :
+    let e := D.dartDiagram.pair d
+    let a := D.visitPoint (d.1, D.dartDiagram.isOver d)
+    let b := D.visitPoint (e.1, D.dartDiagram.isOver e)
+    a.comp = b.comp ∧ ∀ c, D.link.IsCrossingPreimage c → c.comp = a.comp → ¬ inOpenArc a b c := by
+  have decode (u : D.dartDiagram.Dart) :
+      ((u.1, D.dartDiagram.isOver u) : D.link.Crossing × Bool) = (D.dartLabels u).1 := by
+    rcases u with ⟨v, i⟩
+    fin_cases i <;> rfl
+  change (D.dartLabels d).2 = true at h
+  dsimp only
+  rw [decode, decode, show D.dartDiagram.pair d = D.dartPair d from rfl, D.dartLabels_pair d]
+  simp only [h, ↓reduceIte]
+  obtain ⟨hc, harc⟩ := D.nextVisit_spec (D.dartLabels d).1
+  refine ⟨hc, fun c hpre => ?_⟩
+  let v : D.link.Crossing := ⟨D.link.projPoint c, hpre⟩
+  rcases D.link.eq_overPoint_or_eq_underPoint_of_projPoint_eq D.regular v c rfl with ho | hu
+  · rw [ho]
+    exact harc (v, true)
+  · rw [hu]
+    exact harc (v, false)
+
+/-- **Agreement of the two crossing signs.** The sign computed from the induced dart
+orientation at each double point is the determinant sign of the projected tangents.
+
+Source: derived here. -/
+theorem dartOrientation_crossingSign (v : D.link.Crossing) :
+    D.dartOrientation.crossingSign v = D.crossingSign v := by
+  change (if true = decide (D.crossingSign v = 1) then (1 : ℤ) else -1) = _
+  rcases D.crossingSign_cases v with h | h <;> simp [h]
+
+/-- **Agreement of crossing counts and writhe.** For an oriented link diagram the induced
+dart orientation has the same positive count, negative count and writhe as its regular
+projection, including when there are no crossings.
+
+Source: derived here. -/
+theorem dartOrientation_counts_writhe :
+    D.dartOrientation.positiveCount = D.positiveCount ∧
+    D.dartOrientation.negativeCount = D.negativeCount ∧ D.dartOrientation.writhe = D.writhe := by
+  let _ := D.regular.finiteDouble.fintype
+  have counts (s : ℤ) : D.dartOrientation.countSign s = CrossingFrame.countSign D.frame s := by
+    have he : D.dartOrientation.crossingSign = D.crossingSign :=
+      funext D.dartOrientation_crossingSign
+    unfold DartOrientation.countSign CrossingFrame.countSign
+    rw [he]
+    rfl
+  have hp : D.dartOrientation.positiveCount = D.positiveCount := counts 1
+  have hn : D.dartOrientation.negativeCount = D.negativeCount := counts (-1)
+  exact ⟨hp, hn, by rw [D.dartOrientation.writhe_eq_counts, hp, hn, D.writhe_eq_counts]⟩
+
+end OrientedLinkDiagram
 
 end MathlibExt.Topology.Knot
