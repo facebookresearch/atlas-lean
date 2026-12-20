@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/flux-port-sign-bridge/is-terminal-wiring.md"}], "id": "af_f1b63afcbef164dd0542185b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.FluxPortSignBridge.IsTerminalWiring"}}]}

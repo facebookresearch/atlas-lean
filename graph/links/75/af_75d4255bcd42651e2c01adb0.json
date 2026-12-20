@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/exists-query-bounded-one-2.md"}], "id": "af_75d4255bcd42651e2c01adb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.SigForger.exists_queryBounded_one"}}]}

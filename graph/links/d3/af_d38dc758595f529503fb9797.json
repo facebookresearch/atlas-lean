@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/composition-operators-on/adjoint-comp-clm-apply.md"}], "id": "af_d38dc758595f529503fb9797", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompositionOperator.adjoint_compCLM_apply"}}]}

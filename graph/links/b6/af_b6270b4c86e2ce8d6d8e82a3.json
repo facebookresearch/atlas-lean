@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/discrete-order/discrete-order-zpow.md"}], "id": "af_b6270b4c86e2ce8d6d8e82a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.discreteOrder_zpow"}}]}

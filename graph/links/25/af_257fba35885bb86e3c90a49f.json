@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/bounded-symbolic-execution-for-imp/table-store.md"}], "id": "af_257fba35885bb86e3c90a49f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Symbolic.tableStore"}}]}

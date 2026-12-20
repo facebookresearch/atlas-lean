@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/exists-buchi-inf.md"}], "id": "af_fd4c0b10f8f850b49e4a9dad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.exists_buchi_inf"}}]}

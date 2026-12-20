@@ -5,7 +5,7 @@ This is the theorem of Cassels and Tate that the kernels of the
 the proof in Milne's *Arithmetic Duality Theorems*, Chapter I, §6.
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
-over $K$ and $A^\vee$ its [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md),
+over $K$ and $A^\vee$ its [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md),
 and let $\langle\,,\rangle \colon \text{Ш}(K, A) \times \text{Ш}(K, A^\vee) \to \mathbb{Q}/\mathbb{Z}$ be the Cassels–Tate
 pairing. Then:
 
@@ -39,6 +39,8 @@ two [agree up to sign](../construction-of-the-cassels-tate-pairing/weil-pairing-
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/kinetic-proofreading/error-fraction.md"}], "id": "af_42934522c9c7f757c13ee2e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.KineticProofreading.errorFraction"}}]}

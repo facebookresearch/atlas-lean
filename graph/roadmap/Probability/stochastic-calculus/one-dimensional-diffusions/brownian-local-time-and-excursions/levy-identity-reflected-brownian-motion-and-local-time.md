@@ -12,16 +12,16 @@ have the same distribution on $C([0, \infty), \mathbb{R}^2)$. The proof applies 
 
 ## Depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Tanaka's formula for Brownian motion at a fixed level](../../it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
-- [Reflection principle](../../strong-markov-property-and-reflection-principle/reflection-principle.md)
+- [Reflection principle](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Tanaka's formula for Brownian motion at a fixed level](../../it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
-- [Reflection principle](../../strong-markov-property-and-reflection-principle/reflection-principle.md)
-- [Lévy's characterization of multidimensional Brownian motion](../../construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
+- [Reflection principle](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md)
+- [Lévy's characterization of multidimensional Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 
 ## Sources
 

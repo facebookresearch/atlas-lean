@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/fixed-points-by-finite-dimensional-approximation/schauder-tychonoff.md"}], "id": "af_f023d251507944e79dc2b7b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.SchauderTychonoff.exists_fixedPoint"}}]}

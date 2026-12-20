@@ -239,7 +239,7 @@ lemma integral_animalLimit_eq_gamma [IsProbabilityMeasure ρ] (hρ : Integrable 
     filter_upwards [gStar_le_gStarLow_ae hcoc hnn] with ω h1
     have hle : gStarLow shiftEnv (fun n ω => animalValue ω n) ω
         = gStar shiftEnv (fun n ω => animalValue ω n) ω :=
-      le_antisymm (gStarLow_le_gStar (T := shiftEnv) ω) h1
+      le_antisymm Filter.liminf_le_limsup h1
     simp only [animalLimit, kingmanLimit, gLow, hle]
   linarith [hgamma_le, heq.le, heq.ge]
 

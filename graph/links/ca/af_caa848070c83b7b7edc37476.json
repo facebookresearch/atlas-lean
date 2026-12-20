@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-classifier/is-bayes-estimator.md"}], "id": "af_caa848070c83b7b7edc37476", "object": [{"location": {"declaration": "Cslib.MachineLearning.BayesClassifier.IsPosteriorArgmax.isBayesEstimator"}}]}

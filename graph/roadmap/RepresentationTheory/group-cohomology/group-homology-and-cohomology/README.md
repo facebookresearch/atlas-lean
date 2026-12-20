@@ -41,3 +41,4 @@
 - [Direct-sum isomorphism in group homology and the second projection](biprod-iso-hom-snd.md)
 - [Direct-sum isomorphism in group homology and the first inclusion](biprod-iso-inv-inl.md)
 - [Direct-sum isomorphism in group homology and the second inclusion](biprod-iso-inv-inr.md)
+- [The coinduction unit followed by the norm is multiplication by the index](unit-followed-by-norm-is-the-index.md)

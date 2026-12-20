@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/centering-and-variance-of-finite-sums/sum-variance.md"}], "id": "af_da29134623da91f404a005eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteFamily.sumVariance"}}]}

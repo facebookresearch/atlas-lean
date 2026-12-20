@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/nodup-ops-relabel.md"}], "id": "af_54cb15b33a8a7ff392dc81f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.nodup_ops_relabel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/to-sequential-init-out-2.md"}], "id": "af_a035be93ad0429909d716330", "object": [{"location": {"declaration": "Cslib.Automata.MooreMachine.toSequential_initOut"}}]}

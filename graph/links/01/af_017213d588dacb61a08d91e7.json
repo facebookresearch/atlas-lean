@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/sum-cost-le-sum-amortized-cost.md"}], "id": "af_017213d588dacb61a08d91e7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PotentialMethod.sum_cost_le_sum_amortizedCost"}}]}

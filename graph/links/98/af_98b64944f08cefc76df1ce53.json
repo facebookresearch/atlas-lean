@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-presheaf-sources/presheaf-simplicial-enrichment.md"}], "id": "af_98b64944f08cefc76df1ce53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotivePresheafSources.PresheafSimplicialEnrichment"}}]}
