@@ -38,7 +38,7 @@ private lemma makeMap {R : Type*} [CommRing R] {n p : ℕ} (e : Basis (Fin n) �
       conv_rhs => rw [← e.sum_repr x,← e.sum_repr y]
       simp only [map_sum,Finset.sum_mul,Finset.mul_sum,smul_mul_assoc,mul_smul_comm,map_smul,M] }
   exact ⟨f,e.constr_basis ℤ t⟩
-private lemma kernelLabels {R : Type*} [CommRing R] {p : ℕ} [NeZero p]
+private lemma kernelLabels {R : Type*} [CommRing R] {p : ℕ}
     (f g : R →+* ZMod p) (eq : RingHom.ker f = RingHom.ker g) (z : R) : f z=g z := by
   obtain ⟨c,H⟩ := ZMod.intCast_surjective (f z)
   have M : z-(c:R)∈RingHom.ker f := by change f _=0; rw [map_sub,map_intCast,H,sub_self]
@@ -71,7 +71,7 @@ private lemma split {K : Type*} [Field K] [NumberField K] {n p : ℕ} [Fact p.Pr
 
 private abbrev beta {R : Type*} [Ring R] (x y : R) := -(9+10*x+5*x^2+(1+7*x-x^2)*y)
 private abbrev barTheta {R : Type*} [Ring R] (x y : R) := -4-2*x-x^2-y
-private lemma mult {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
+private lemma mult {K : Type*} [Field K] (x y : 𝓞 K)
     (A : x ^ 3 = 5) (B : y ^ 2 + (4 + 2 * x + x ^ 2) * y + (12 + 7 * x + 4 * x ^ 2) = 0)
     (e : Basis (Fin 6) ℤ (𝓞 K)) (E : ⇑e = ![1, x, x ^ 2, y, x * y, x ^ 2 * y]) :
     let c : Fin 6 → Fin 6 → Fin 6 → ℤ := ![![![1,0,0,0,0,0],
@@ -128,7 +128,7 @@ private lemma mult {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
 private abbrev residues : Fin 6 → Fin 6 → ZMod 13 := fun i ↦
   let x : ZMod 13 := ![7,7,8,8,11,11] i; let y : ZMod 13 := ![10,1,4,3,7,2] i
   ![1,x,x^2,y,x*y,x^2*y]
-private lemma maps {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
+private lemma maps {K : Type*} [Field K] (x y : 𝓞 K)
     (A : x ^ 3 = 5) (B : y ^ 2 + (4 + 2 * x + x ^ 2) * y + (12 + 7 * x + 4 * x ^ 2) = 0)
     (e : Basis (Fin 6) ℤ (𝓞 K)) (E : ⇑e = ![1, x, x ^ 2, y, x * y, x ^ 2 * y]) :
     ∃ h : Fin 6 → (𝓞 K →+* ZMod 13), ∀ i, h i x = (![7,7,8,8,11,11]:Fin 6 → ZMod 13) i ∧
@@ -176,7 +176,7 @@ private lemma maps {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
   choose h H using aux; refine ⟨h,fun i ↦ ⟨?_,?_⟩⟩
   · simpa [E,residues] using H i 1
   · simpa [E,residues] using H i 3
-private lemma betaNorm {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
+private lemma betaNorm {K : Type*} [Field K] (x y : 𝓞 K)
     (A : x ^ 3 = 5) (B : y ^ 2 + (4 + 2 * x + x ^ 2) * y + (12 + 7 * x + 4 * x ^ 2) = 0)
     (e : Basis (Fin 6) ℤ (𝓞 K)) (E : ⇑e = ![1, x, x ^ 2, y, x * y, x ^ 2 * y]) :
     Algebra.norm ℤ (-(9+10*x+5*x^2+(1+7*x-x^2)*y))=13 := by
@@ -200,7 +200,7 @@ private lemma betaNorm {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
     ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul,V]; simp only [map_sum,map_smul,Basis.repr_self]
     simp [Finsupp.single_apply]
   change Algebra.norm ℤ g=_; rw [Algebra.norm_eq_matrix_det e,M]; decide +kernel
-private lemma barNorm {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K)
+private lemma barNorm {K : Type*} [Field K] (x y : 𝓞 K)
     (A : x ^ 3 = 5) (B : y ^ 2 + (4 + 2 * x + x ^ 2) * y + (12 + 7 * x + 4 * x ^ 2) = 0)
     (e : Basis (Fin 6) ℤ (𝓞 K)) (E : ⇑e = ![1, x, x ^ 2, y, x * y, x ^ 2 * y]) :
     Algebra.norm ℤ (-(9+10*x+5*x^2+(1+7*x-x^2)*(-4-2*x-x^2-y)))=13 := by
@@ -237,12 +237,15 @@ private lemma pairNorm {k K : Type*} [Field k] [Field K] [Algebra k K] (w : K)
     ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul,V]; fin_cases i <;> simp
   change Algebra.norm k z=_; rw [Algebra.norm_eq_matrix_det b,M,Matrix.det_fin_two]; dsimp [m]; ring
 
-/-- **A marked relative norm above thirteen in the normal closure of the pure cubic of five.**
-Let $t^3=5$, $\omega^2+\omega+1=0$, $\pi=2-t$, $\theta=(\omega-1)/\pi$ and
-$\beta=-(9+10t+5t^2+(1+7t-t^2)\theta)$. For the automorphism $\sigma$ with $\sigma(t)=\omega t$ and
-$\sigma(\omega)=\omega$, put $\delta=\pi/\sigma(\pi)$. Then $\gamma=\sigma^2(\beta)/\delta^2$ has
-norm $2+t$ to $\mathbb Q(t)$, where $13=(2+t)(-3+2t)(2+2t+t^2)$, and
-$3\gamma=37-7t-8t^2+(26-20t+5t^2)\omega$.
+/-- **A relative norm above thirteen in the normal closure of the pure cubic of five.**
+Let $K/k$ be an extension of number fields, let $t\in k$ with $t^3=5$, and let $\omega\in K$ with
+$\omega^2+\omega+1=0$ such that $1,\omega$ is a $k$-basis of $K$. Let $\sigma$ be an automorphism
+of $K$ over $\mathbb Q$ with $\sigma(t)=\omega t$ and $\sigma(\omega)=\omega$. Put $\pi=2-t$,
+$\theta=(\omega-1)/\pi$, $\beta=-(9+10t+5t^2+(1+7t-t^2)\theta)$, $\delta=\pi/\sigma(\pi)$ and
+$\gamma=\sigma^2(\beta)/\delta^2$. Then the norm from $K$ to $k$ of $\gamma$ is
+$N_{K/k}(\gamma)=2+t$, in $k$ one has $13=(2+t)(-3+2t)(2+2t+t^2)$, and
+$3\gamma=37-7t-8t^2+(26-20t+5t^2)\omega$. Taking $k=\mathbb Q(t)$ gives the case of the
+splitting field of $X^3-5$ over $\mathbb Q$.
 
 Source: K. Conrad, [*The splitting field of X³−5 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw5.pdf),
 pp. 5–6, 8, (9)–(11), for the marked elements and norm target. The oriented formula and
@@ -295,11 +298,20 @@ public theorem a_relative_norm_witness_over_thirteen_in_the_splitting_field_of_x
   · change 3*γ=_; simpa [a,c,x,map_ofNat] using Z
 
 
-/-- **The marked prime and its conjugate over thirteen contract to the same cubic prime.**
-In the power basis of the cubic field and the stated relative integral basis upstairs, the
-six primes above 13, each labeled by the residues of $t$ and $\omega$, contract in pairs.
-The prime $(\beta)$ is the one with $t\equiv7$ and $\omega\equiv9\pmod{13}$, and its image under
-$\omega\mapsto\omega^2$ lies over the same prime of $\mathbb Z[t]$.
+/-- **The six primes over thirteen in the cube root of five closure and their contractions.**
+Let $K/k$ be an extension of number fields and $j:\mathcal O_k\to\mathcal O_K$ the induced map.
+Let $t\in\mathcal O_k$ with $t^3=5$ such that $1,t,t^2$ is a $\mathbb Z$-basis of $\mathcal O_k$,
+and write $x=j(t)$. Let $\omega,\theta\in\mathcal O_K$ with $\omega^2+\omega+1=0$ and
+$(2-x)\theta=\omega-1$, such that $1,x,x^2,\theta,x\theta,x^2\theta$ is a $\mathbb Z$-basis of
+$\mathcal O_K$, and put $\beta=-(9+10x+5x^2+(1+7x-x^2)\theta)$. Then there are six ring maps
+$h_0,\dots,h_5:\mathcal O_K\to\mathbb Z/13$ with pairwise distinct kernels $P_0,\dots,P_5$, and
+three pairwise distinct ideals $q_0,q_1,q_2$ of $\mathcal O_k$, such that: each $P_i$ is maximal of
+absolute norm $13$; the labels $(h_i(x),h_i(\omega))$ are $(7,3),(7,9),(8,3),(8,9),(11,3),(11,9)$
+for $i=0,\dots,5$; $j^{-1}(P_i)$ is $q_0$, $q_1$ or $q_2$ according as the first label is $7$, $8$
+or $11$; each $q_l$ is maximal of absolute norm $13$; $P_0\cdots P_5=(13)$ in $\mathcal O_K$ and
+$q_0q_1q_2=(13)$ in $\mathcal O_k$; $(\beta)=P_1$, the prime with labels $(7,9)$; and for every
+ring automorphism $\tau$ of $\mathcal O_K$ with $\tau(x)=x$ and $\tau(\omega)=\omega^2$,
+$(\tau(\beta))=P_0$, the prime with labels $(7,3)$.
 
 Source: K. Conrad, [*The splitting field of X³−5 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw5.pdf),
 pp. 5–6 and 8. The residue labels, pairings and identification of the conjugate are derived here. -/
