@@ -11,7 +11,7 @@ Here $\delta_i$ sums over codimension-one subfaces modulo two, $Z^i(T)=\ker\delt
 ## Depends on
 
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
-- [Coset complexes from cyclic transvections](../cyclic-transvection-coset-complexes.md)
+- [Coset complexes from cyclic transvections](../coset-skeleta/cyclic-transvection-coset-complexes.md)
 - [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
 - [Cochains and the coboundary operator over F₂](cochains-coboundary.md)
 - [Coboundary expansion of a simplicial complex](coboundary-expansion.md)

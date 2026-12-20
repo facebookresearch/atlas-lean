@@ -13,7 +13,7 @@ $$
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

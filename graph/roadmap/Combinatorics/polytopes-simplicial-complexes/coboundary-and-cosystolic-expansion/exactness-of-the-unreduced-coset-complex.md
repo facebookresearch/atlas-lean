@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
-- [Coset complexes from cyclic transvections](../cyclic-transvection-coset-complexes.md)
+- [Coset complexes from cyclic transvections](../coset-skeleta/cyclic-transvection-coset-complexes.md)
 
 ## Proof depends on
 

@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Coset complexes from cyclic transvections](../cyclic-transvection-coset-complexes.md)
+- [Coset complexes from cyclic transvections](../coset-skeleta/cyclic-transvection-coset-complexes.md)
 - [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
 - [Cochains and the coboundary operator over F₂](cochains-coboundary.md)
 - [Coboundary expansion of a simplicial complex](coboundary-expansion.md)
@@ -30,7 +30,7 @@ $$
 ## Proof depends on
 
 - [Coboundary estimate on a skeleton](coboundary-estimate-on-a-skeleton.md)
-- [Growth and vertex incidence for coset skeleta](../growth-and-incidence-of-coset-skeleta.md)
+- [Growth and vertex incidence for coset skeleta](../coset-skeleta/growth-and-incidence-of-coset-skeleta.md)
 
 ## Expansion
 

@@ -8,13 +8,13 @@ For each prime $p$ and integer $d\ge3$, consider $X_m=X_{p,2d,d,m}$ from the cyc
 
 ## Depends on
 
-- [Prime number](../../NumberTheory/primes-primality/prime-number.md)
+- [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 - [Coset complexes from cyclic transvections](cyclic-transvection-coset-complexes.md)
-- [Pure weighted simplicial complexes and their face distributions](local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
 
 ## Proof depends on
 
-- [Purity of the coset complex](local-spectral-high-dimensional-expanders/exists-face-superset-card.md)
+- [Purity of the coset complex](../local-spectral-high-dimensional-expanders/exists-face-superset-card.md)
 
 ## Expansion
 

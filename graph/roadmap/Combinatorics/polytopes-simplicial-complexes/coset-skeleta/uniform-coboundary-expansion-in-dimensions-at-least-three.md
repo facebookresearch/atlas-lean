@@ -19,20 +19,20 @@ $$
 
 ## Depends on
 
-- [Finite abstract simplicial complex](rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
-- [Pure weighted simplicial complexes and their face distributions](local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
-- [Cochains and the coboundary operator over F₂](coboundary-and-cosystolic-expansion/cochains-coboundary.md)
-- [Coboundary expansion of a simplicial complex](coboundary-and-cosystolic-expansion/coboundary-expansion.md)
+- [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
+- [Cochains and the coboundary operator over F₂](../coboundary-and-cosystolic-expansion/cochains-coboundary.md)
+- [Coboundary expansion of a simplicial complex](../coboundary-and-cosystolic-expansion/coboundary-expansion.md)
 
 ## Proof depends on
 
 - [Growth and vertex incidence for coset skeleta](growth-and-incidence-of-coset-skeleta.md)
-- [Three sufficient conditions for expansion of the coset skeleta](coboundary-and-cosystolic-expansion/expansion-of-coset-skeleta-from-three-inputs.md)
-- [Uniform control of distance to cocycles on coset skeleta](coboundary-and-cosystolic-expansion/uniform-distance-to-cocycles-for-coset-skeleta.md)
-- [Exactness of the infinite coset complex in degree zero](coboundary-and-cosystolic-expansion/augmentation-exactness-of-the-unreduced-coset-complex.md)
-- [Exactness of the infinite coset complex in positive degrees](coboundary-and-cosystolic-expansion/exactness-of-the-unreduced-coset-complex.md)
-- [Uniform homology vanishing for polynomial congruence subgroups](coboundary-and-cosystolic-expansion/uniform-vanishing-for-polynomial-congruence-subgroups.md)
-- [Infinitely many primes](../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/bonse-s-inequality/bonse-primes-infinite.md)
+- [Three sufficient conditions for expansion of the coset skeleta](../coboundary-and-cosystolic-expansion/expansion-of-coset-skeleta-from-three-inputs.md)
+- [Uniform control of distance to cocycles on coset skeleta](../coboundary-and-cosystolic-expansion/uniform-distance-to-cocycles-for-coset-skeleta.md)
+- [Exactness of the infinite coset complex in degree zero](../coboundary-and-cosystolic-expansion/augmentation-exactness-of-the-unreduced-coset-complex.md)
+- [Exactness of the infinite coset complex in positive degrees](../coboundary-and-cosystolic-expansion/exactness-of-the-unreduced-coset-complex.md)
+- [Uniform homology vanishing for polynomial congruence subgroups](../coboundary-and-cosystolic-expansion/uniform-vanishing-for-polynomial-congruence-subgroups.md)
+- [Infinitely many primes](../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/bonse-s-inequality/bonse-primes-infinite.md)
 
 ## Sources
 
