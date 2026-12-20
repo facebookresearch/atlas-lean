@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-public import MathlibExt.Computability.BinaryNatEncoding
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.CookLevin
 import Mathlib.Tactic.FinCases
@@ -31,7 +29,7 @@ one bit per complete frame; both are given by their step functions, so that they
 
 namespace Cslib.Complexity.PolynomialEncoding.FrameMap
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 variable {Q : Type}
@@ -318,24 +316,5 @@ theorem frameMarks_frames (ps : List (List Bool)) :
   induction ps with
   | nil => rfl
   | cons p ps ih => simp [one, ih, List.replicate_succ]
-
-/-- **Closing bit of a canonical binary natural.** `canonCloseBit l` is `[true]` when
-`l = some false` and `[]` otherwise. Appended to a payload whose last bit is `l`, it gives the
-canonical code of the natural the payload decodes to, since `decodeNat` reads a missing most
-significant bit as `1` (`append_canonCloseBit`).
-
-Source: derived here. -/
-def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
-
-/-- **Appending the closing bit gives the canonical code.** For every bit string `p`,
-`p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p)`.
-
-Source: derived here. -/
-theorem append_canonCloseBit (p : List Bool) :
-    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
-  rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
-    Cslib.Complexity.FramedCNF.normalizeNat]
-  split_ifs <;> simp
 
 end Cslib.Complexity.PolynomialEncoding.FrameMap
