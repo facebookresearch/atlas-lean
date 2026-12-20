@@ -26,11 +26,13 @@ A statistic is unbiased at every bias exactly when its layer averages are $c_j$.
 that reports $c_j$ on count $j$ uniquely minimizes variance at each interior bias among all
 such estimators. The excess variance equals the mean squared deviation from this count score.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, asks about product-bit mixtures and uniform
-sampling within Hamming layers. The unique uniformly minimum-variance estimator for a target
-given in Bernstein form, its exact excess variance and its coefficient criterion for
-unbiasedness are proved here. -/
+Source: the Lehmann–Scheffé theorem for $n$ Bernoulli trials, whose head count is a complete
+sufficient statistic for an interior bias: E. L. Lehmann and H. Scheffé, *Completeness, similar
+regions, and unbiased estimation. Part I*, Sankhyā 10 (1950), 305–340 (not read; unverified);
+see E. L. Lehmann and G. Casella, *Theory of Point Estimation*, 2nd ed., Springer, 1998, p. 87
+(not read; unverified). The theorem gives the uniqueness and minimality of the unbiased
+statistic that depends only on the head count, and the coefficient criterion for unbiasedness is
+the completeness argument for that count. The Lean proof also gives the exact excess variance. -/
 theorem bernoulli_layer_optimal_estimator (n : ℕ) (c : Fin (n + 1) → ℝ) :
     let rank := fun S : Finset (Fin n) =>
       (⟨S.card,by simpa using Nat.lt_succ_of_le S.card_le_univ⟩ : Fin (n+1))
