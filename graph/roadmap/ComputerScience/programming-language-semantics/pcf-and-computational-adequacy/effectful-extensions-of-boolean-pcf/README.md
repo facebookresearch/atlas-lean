@@ -30,5 +30,5 @@ Finitary call-by-value PCF over Booleans and unit with exceptions, algebraic eff
 - [Encoding two counters by exception payloads](exception-machine-encoding.md)
 - [Machine halting corresponds to reaching the error command](exception-machine-halting.md)
 - [Reachability for Boolean PCF with exceptions is undecidable](undecidability-of-exception-reachability.md)
-- [Reachability for Boolean PCF with symbol generation is undecidable](reachability-with-symbol-generation-undecidable.md)
+- [Symbol generation in Boolean PCF](symbol-generation/README.md)
 - [Reachability for simply typed finitary PCF with effect handlers is undecidable](reachability-for-pcf-with-effect-handlers.md)
