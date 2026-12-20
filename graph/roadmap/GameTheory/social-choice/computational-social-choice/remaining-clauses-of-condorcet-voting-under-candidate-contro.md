@@ -4,15 +4,13 @@ Condorcet voting elects the Condorcet winner, the candidate who beats every othe
 majority comparison, if there is one, and otherwise has no winner. Its immunity to constructive control by adding
 candidates is a separate result and is not part of this node. This node collects the remaining clause.
 
+## Proof depends on
+
+- [Condorcet voting is vulnerable to constructive control by deleting candidates](condorcet-vulnerability-to-constructive-candidate-deletion.md)
+
 ## Expansion
 
-A sound expansion has a page for: **Condorcet voting is vulnerable to constructive control by deleting
-candidates**, in the model of the election-control definitions (at most $k$ deletions, $c$ never deleted, the goal
-that $c$ is the unique winner). It is susceptible: with candidates $c, d$ and a single voter preferring $d$ to $c$,
-deleting $d$ makes $c$ the unique winner. The polynomial-time decision procedure: let $B$ be the set of candidates
-other than $c$ that $c$ does not beat in a strict pairwise majority comparison; deleting candidates does not change
-pairwise comparisons, so $c$ becomes the Condorcet winner after a deletion exactly when every candidate of $B$ is
-deleted, and the instance is a yes-instance if and only if $\lvert B \rvert \le k$.
+The vulnerability theorem records the polynomial-time classification, and [Susceptibility to constructive control by deleting candidates](../voting-rules-and-majority-relations/control-by-adding-or-deleting-candidates/exists-control-by-deleting-candidates.md) supplies the existence of a successful deletion that changes the winner. The remaining proof component is the budget test: for the designated candidate $c$, show that every successful deletion must remove every opponent that $c$ does not beat by strict pairwise majority, and that removing just those opponents suffices.
 
 ## Depends on
 
