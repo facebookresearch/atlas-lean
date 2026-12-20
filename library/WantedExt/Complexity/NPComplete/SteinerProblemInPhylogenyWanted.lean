@@ -57,12 +57,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted steinerProblemInPhylogeny_mem_NP :
     steinerProblemInPhylogenyDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to STEINER PROBLEM IN PHYLOGENY.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Foulds and Graham (1982). -/
-public theorem_wanted satDec_polyManyOneRed_steinerProblemInPhylogeny :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerProblemInPhylogenyDec
-
 end MetaMathlibExt.Complexity.NPComplete.SteinerProblemInPhylogeny
