@@ -80,9 +80,9 @@ theorem path (P : I → I → ℝ) (μ : I → ℝ) (p : ∀ i j, 0 < P i j) (m 
       Real.log_mul (p i j).ne' (pos l j).1.ne',Real.log_mul (p j i).ne' (pos l j).2.ne',
       Real.log_mul (m j).ne' (pos l j).1.ne']; ring
 
-/-- **Expected path evidence given the start.** Average one edge score and the expected
-remaining evidence over the next state. For stochastic rows this unfolds the expectation
-over all paths of a specified length without constructing a path space.
+/-- **Recursive path evidence from a start.** At zero steps the value is zero. At each
+further step it is the $P$-weighted sum over successors $j$ of the edge score from $i$ to $j$
+plus the value at $j$ with one step fewer.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and transition matrices, pp. 35–36. The source uses matrix iteration.
@@ -91,15 +91,14 @@ noncomputable def expected [Fintype I] (P : I → I → ℝ) (μ : I → ℝ) : 
   | 0,_ => 0
   | n+1,i => ∑ j,P i j*(edge P μ i j+expected P μ n j)
 
-/-- **Stationary mean grows linearly with the horizon.** For finite states, if the row
-mass is invariant under the transition table, its expected accumulated reversal evidence
-is the number of steps times its single-step mean. For the likelihood interpretation take
-positive normalized probabilities as in the path identity. There is no independence claim
-about successive edge scores along the same trajectory.
+/-- **The stationary-weighted recursion grows linearly with the horizon.** For finite
+states, if the mass $\mu$ satisfies $\sum_i \mu_i P_{ij}=\mu_j$ for every $j$, then the
+$\mu$-weighted sum of `expected P μ n` equals $n$ times
+$\sum_i\sum_j \mu_i P_{ij}\,\mathrm{edge}(i,j)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan studies path distributions.
-This exact stationary expectation for time-reversal evidence is derived here. -/
+This stationary identity for the evidence recursion is derived here. -/
 theorem rate [Fintype I] (P : I → I → ℝ) (μ : I → ℝ) (stat : ∀ j, (∑ i, μ i * P i j) = μ j)
     (n : ℕ) : (∑ i,μ i*expected P μ n i) = n*(∑ i, ∑ j, μ i*P i j*edge P μ i j) := by
   induction n with
