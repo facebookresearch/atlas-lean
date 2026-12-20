@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/equal-capacity-heat.md"}], "id": "af_2f35bbdb37fc05f1cc8d988e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.IsCounterflowSolution.equalCapacity_heat"}}]}

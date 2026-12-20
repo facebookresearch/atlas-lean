@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/virtual-cdf-eq-one-of-gt.md"}], "id": "af_6e5726d47da58c12e825665a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.virtualCDF_eq_one_of_gt"}}]}

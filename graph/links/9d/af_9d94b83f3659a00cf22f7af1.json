@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/potential.md"}], "id": "af_9d94b83f3659a00cf22f7af1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.State.potential"}}]}

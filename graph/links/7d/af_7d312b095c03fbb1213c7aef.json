@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/minimal-elements-subset.md"}], "id": "af_7d312b095c03fbb1213c7aef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.minimalElements_subset"}}]}

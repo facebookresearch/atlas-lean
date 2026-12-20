@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-gene-trees-on-dated-species-trees/table-probability-correct.md"}], "id": "af_b2b57a362fd0c1befd33546e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.RankedGeneTree.tableProbability_correct"}}]}

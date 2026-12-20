@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/monotone-moments.md"}], "id": "af_a73010d4a2379b15d1dc2ed7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SparseMoment.monotoneMoments"}}]}

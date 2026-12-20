@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/p-systems-with-array-insertion/system.md"}], "id": "af_2fbcb395c55f3bbe72e05348", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.ArrayInsertionPSystem.System"}}]}

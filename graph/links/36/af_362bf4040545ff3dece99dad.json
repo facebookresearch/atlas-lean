@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/sum-target-freq-mul-pos.md"}], "id": "af_362bf4040545ff3dece99dad", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.sum_targetFreq_mul_pos"}}]}

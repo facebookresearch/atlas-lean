@@ -26,12 +26,12 @@ Always $\mu^{\inf}_{\overline{L}}(Y) \le \mu^{\mathrm{ess}}_{\overline{L}}(Y)$.
 
 ## Depends on
 
-- [Height of a cycle](../../../arakelov-geometry/height-of-a-cycle.md)
-- [Positivity of hermitian line bundles](../../../arakelov-geometry/positivity-of-hermitian-line-bundles.md)
+- [Height of a cycle](../../../arakelov-geometry/arithmetic-intersection-theory/height-of-a-cycle.md)
+- [Positivity of hermitian line bundles](../../../arakelov-geometry/arithmetic-positivity-and-volumes/positivity-of-hermitian-line-bundles.md)
 
 ## Proof depends on
 
-- [Height of a cycle](../../../arakelov-geometry/height-of-a-cycle.md)
+- [Height of a cycle](../../../arakelov-geometry/arithmetic-intersection-theory/height-of-a-cycle.md)
 
 ## Sources
 

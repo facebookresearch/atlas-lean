@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/differential-expression-and-abundance-testing/lower-bound.md"}], "id": "af_270a7ff81b91e1968f7d536d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.RankProduct.lowerBound"}}]}

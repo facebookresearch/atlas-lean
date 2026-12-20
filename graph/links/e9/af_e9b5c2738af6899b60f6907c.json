@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/iterated-tent-map-as-a-feedforward-relu-network/tent-net.md"}], "id": "af_e9b5c2738af6899b60f6907c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparation.tentNet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/structural-de-rham-period-sources/absolute-full.md"}], "id": "af_3b2c59bacea18292aeb7d9ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.StructuralDeRhamPeriodSources.WittScalarSource.absoluteFull"}}]}

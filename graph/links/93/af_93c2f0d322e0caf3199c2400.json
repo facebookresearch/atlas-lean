@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/regular-octahedra-inscribed-in-embedded-spheres/conjecture.md"}], "id": "af_93c2f0d322e0caf3199c2400", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.InscribedRegularOctahedronWanted.conjecture"}}]}

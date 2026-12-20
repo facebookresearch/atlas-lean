@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/rate-trajectory-not-closed-loop.md"}], "id": "af_5f4ef9ffcbffb3da435a3faa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.GuidanceTracking.rateTrajectory_not_closedLoop"}}]}

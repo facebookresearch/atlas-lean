@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/abs-mul-log-one-add-sub-le.md"}], "id": "af_3baf6baea3e87a122efc4973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.abs_mul_log_one_add_sub_le"}}]}

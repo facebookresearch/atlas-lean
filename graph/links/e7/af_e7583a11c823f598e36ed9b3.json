@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/offline-memory-checking-and-lasso/read-only-values.md"}], "id": "af_e7583a11c823f598e36ed9b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.OfflineMemoryChecking.readOnly_values"}}]}

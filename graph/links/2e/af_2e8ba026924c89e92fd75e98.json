@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/not-injective-weighted-shift-clm.md"}], "id": "af_2e8ba026924c89e92fd75e98", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.not_injective_weightedShiftCLM"}}]}

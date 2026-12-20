@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/is-poly-time-majority-verifier.md"}], "id": "af_3106f2770d1fa43363ef4df6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.Adleman.isPolyTime_majorityVerifier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/lmsr-price-eq-lmsr-price-iff.md"}], "id": "af_ef6351709d15c2455ed02169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.lmsrPrice_eq_lmsrPrice_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/harvest-traj.md"}], "id": "af_a459ef9d91d28e7308cc7fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LogisticHarvestingNonidentifiabilityWanted.harvestTraj"}}]}

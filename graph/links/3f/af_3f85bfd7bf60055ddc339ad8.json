@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/add-correction-comm.md"}], "id": "af_3f85bfd7bf60055ddc339ad8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DeltaRing.addCorrection_comm"}}]}

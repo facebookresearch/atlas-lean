@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/conv-eq-pwm-score.md"}], "id": "af_ece4d216c0c5c52c36fa4c91", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ConvolutionPWM.conv_eq_pwmScore"}}]}
