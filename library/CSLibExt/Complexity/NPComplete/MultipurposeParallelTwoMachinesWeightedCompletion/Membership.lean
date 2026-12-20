@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesWeightedCompletionDefs
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership
 import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Block
@@ -17,6 +19,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Host
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -61,6 +64,9 @@ open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength eligibl
   IsMPMJobShopSchedule MPMWellFormed)
 open Cslib.Complexity Cslib.Complexity.FramedCNF Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.Karp
+open FlowShopScheduling.Verification (dec_eq_nil dec_eq_cons undelimit_lt)
+open EnvyFreeAllocation (decode_pair_delimit)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### Section 1: Left-shift packing and certificate bounds -/
 
@@ -312,37 +318,13 @@ end Packing
 
 section Streams
 
-private theorem dec_eq_nil {α : Type} [BitstringEncoding α] {x : List Bool}
-    (h : bitDecode (α := List α) x = some []) : x = [] := by
-  by_contra hx
-  cases hu : undelimit x with
-  | none =>
-    rw [decode_list_none_of_undelimit_none hx hu] at h
-    cases h
-  | some pr =>
-    obtain ⟨p, r⟩ := pr
-    rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu, decode_list_delimit] at h
-    cases hp : bitDecode (α := α) p <;> cases hr : bitDecode (α := List α) r <;>
-      simp [hp, hr] at h
-
-private theorem dec_eq_cons {α : Type} [BitstringEncoding α] {x : List Bool} {a : α}
+-- `dec_eq_cons` with the split written as a framed block followed by the rest.
+private theorem dec_eq_cons_delimit {α : Type} [BitstringEncoding α] {x : List Bool} {a : α}
     {l : List α} (h : bitDecode (α := List α) x = some (a :: l)) :
     ∃ p r, x = delimit p ++ r ∧ bitDecode (α := α) p = some a ∧
       bitDecode (α := List α) r = some l := by
-  have hx : x ≠ [] := by rintro rfl; cases h
-  cases hu : undelimit x with
-  | none =>
-    rw [decode_list_none_of_undelimit_none hx hu] at h
-    cases h
-  | some pr =>
-    obtain ⟨p, r⟩ := pr
-    have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-    rw [he, decode_list_delimit] at h
-    cases hp : bitDecode (α := α) p <;> cases hr : bitDecode (α := List α) r <;>
-      simp only [hp, hr, Option.bind_some, Option.map_some, Option.bind_none,
-        Option.map_none, reduceCtorEq, Option.some.injEq, List.cons.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    exact ⟨p, r, he, hp, hr⟩
+  obtain ⟨p, r, hu, hp, hr⟩ := dec_eq_cons h
+  exact ⟨p, r, (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu, hp, hr⟩
 
 private theorem decodeNat_eq_one_iff (p : List Bool) :
     decodeNat p = 1 ↔ p = [true] := by
@@ -401,11 +383,9 @@ private theorem isTwoBits_eq (x : List Bool) :
 private theorem isTwo_iff (x : List Bool) : isTwo x = true ↔ decodeNat x = 2 := by
   simp [isTwo, isTwoBits_eq, decodeNat_eq_two_iff]
 
-private theorem polyHead : IsPolyTime (fun x : List Bool => x.headD false) :=
-  isPolyTime_dup.comp (isPolyTime_heads fun b _ => b)
-
 private theorem polyIsTwo : IsPolyTime isTwo :=
-  (polyScan isTwoStep (fun q => [decide (q = 1 ∨ q = 2)]) 0).comp polyHead
+  (polyScan isTwoStep (fun q => [decide (q = 1 ∨ q = 2)]) 0).comp
+    (FrameLoop.polyHead (f := id) ⟨Turing.idComputableInPolyTime _⟩)
 
 /-- Normalize every delimited binary natural payload in a list of blocks. -/
 private def normalizeList : List Bool → List Bool :=
@@ -611,7 +591,7 @@ private theorem muFold_spec (xs : List Bool) (h1 h2 h1' h2' : Bool) :
       rw [dec_eq_nil hdec]
       simp
     | cons M ms ih =>
-      obtain ⟨e, r, rfl, he, hr⟩ := dec_eq_cons hdec
+      obtain ⟨e, r, rfl, he, hr⟩ := dec_eq_cons_delimit hdec
       change some (decodeNat e) = some M at he
       have hM := Option.some.inj he
       rcases hm M (by simp) with rfl | rfl
@@ -730,19 +710,6 @@ private theorem opRun_undelimit_none (emitP : Bool) (xs : List Bool)
           | cons c xs => exact (h2' c xs rfl).elim
     rcases hxs with rfl | rfl <;> intro s h1 h2 <;> simp [opRun, opStep]
 
-private theorem decode_pair_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (p r : List Bool) :
-    bitDecode (α := α × β) (delimit p ++ r) =
-      match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p', r') => match bitDecode (α := α) p', bitDecode (α := β) r' with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-
 private theorem opRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
     (opRun emitP (.pMarker false) xs).1 = .mu .start h1 h2 ↔
       ∃ p ms, bitDecode (α := ℕ × List ℕ) xs = some (p, ms) ∧
@@ -772,9 +739,8 @@ private theorem opRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
         rfl
       obtain ⟨ms, hms, hmem, e1, e2⟩ := (muFold_spec r false false h1 h2).mp hm
       refine ⟨decodeNat p_raw, ms, ?_, hmem, by simpa using e1, by simpa using e2⟩
-      rw [decode_pair_delimit]
       have hp : bitDecode (α := ℕ) p_raw = some (decodeNat p_raw) := rfl
-      rw [hp, hms]
+      exact decode_pair_delimit hp hms
     · rintro ⟨p, ms, hd, hmem, rfl, rfl⟩
       obtain ⟨p', r', hpe, hp, hr⟩ := decoded_pair_parts hd
       have hpr : p' = p_raw ∧ r' = r := by
@@ -978,7 +944,7 @@ private theorem jobRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
               rfl
           | bit0 | afterT | afterF | bit1 | afterFT | dead => simp [ho] at h
   · rintro ⟨p, ms, hd, hne, hmem, rfl, rfl⟩
-    obtain ⟨op, rest, rfl, hop, hrest⟩ := dec_eq_cons hd
+    obtain ⟨op, rest, rfl, hop, hrest⟩ := dec_eq_cons_delimit hd
     rw [dec_eq_nil hrest, List.append_nil, jobRun_delimit]
     have ho := (opRun_spec emitP op (ms.any (· == 1)) (ms.any (· == 2))).mpr
       ⟨p, ms, hop, hmem, rfl, rfl⟩
@@ -992,7 +958,7 @@ private theorem jobRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
 private theorem jobRun_emitP_of_valid {xs : List Bool} {p : ℕ} {ms : List ℕ}
     (hd : bitDecode (α := List (ℕ × List ℕ)) xs = some [(p, ms)]) :
     (jobRun true .jStart xs).2 = delimit (encodeNat p) := by
-  obtain ⟨op, rest, rfl, hop, hrest⟩ := dec_eq_cons hd
+  obtain ⟨op, rest, rfl, hop, hrest⟩ := dec_eq_cons_delimit hd
   rw [dec_eq_nil hrest, List.append_nil, jobRun_delimit]
   obtain ⟨p_raw, r, rfl, hp, _⟩ := decoded_pair_parts hop
   change some (decodeNat p_raw) = some p at hp
@@ -1054,7 +1020,7 @@ private def extractP (x : List Bool) : List Bool := jScan .emitP x
 private def extractElig (x : List Bool) : List Bool := jScan .emitElig x
 
 private theorem polyCheckJobs : IsPolyTime checkJobs :=
-  (polyJScan .valid).comp polyHead
+  (polyJScan .valid).comp (FrameLoop.polyHead (f := id) ⟨Turing.idComputableInPolyTime _⟩)
 
 private theorem polyExtractP : IsPolyTime extractP := polyJScan .emitP
 private theorem polyExtractElig : IsPolyTime extractElig := polyJScan .emitElig
@@ -1183,7 +1149,7 @@ private theorem checkJobs_iff (x : List Bool) :
       induction jobs generalizing xs with
       | nil => rw [dec_eq_nil hdec]; rfl
       | cons job jobs ih =>
-        obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons hdec
+        obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
         have hlen := hlen1 job (by simp)
         rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
         · simp at hlen
@@ -1226,7 +1192,7 @@ private theorem extractP_of_valid {x : List Bool} {jobs : List (List (ℕ × Lis
   induction jobs generalizing x with
   | nil => rw [dec_eq_nil hdec]; rfl
   | cons job jobs ih =>
-    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons hdec
+    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
     have hlen := hlen1 job (by simp)
     rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
     · simp at hlen
@@ -1252,7 +1218,7 @@ private theorem extractElig_of_valid {x : List Bool} {jobs : List (List (ℕ × 
   induction jobs generalizing x with
   | nil => rw [dec_eq_nil hdec]; rfl
   | cons job jobs ih =>
-    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons hdec
+    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
     have hlen := hlen1 job (by simp)
     rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
     · simp at hlen
@@ -1860,12 +1826,6 @@ private theorem expandW_some_len (w curV w' : List Bool) (h : (expandW w curV).2
       simp only [expandConsumed, List.length_cons]
       omega
 
-private theorem undelimit_lt' {x p r : List Bool} (h : undelimit x = some (p, r)) :
-    r.length < x.length := by
-  rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h]
-  simp only [List.length_append, length_delimit]
-  omega
-
 private def expandJobs (W V : List Bool) : List Bool :=
   match W with
   | [] => []
@@ -1878,7 +1838,7 @@ private def expandJobs (W V : List Bool) : List Bool :=
       | none => r.1
       | some W' => r.1 ++ expandJobs W' V'
 termination_by V.length
-decreasing_by exact undelimit_lt' _h
+decreasing_by exact undelimit_lt _h
 
 private theorem expandJobs_nil (V : List Bool) : expandJobs [] V = [] := by
   rw [expandJobs]
@@ -2174,7 +2134,7 @@ private theorem expandJobs_run (M : ℕ) (W V outR : List Bool) (v : Bool)
       | some pr =>
         obtain ⟨v_raw, V'⟩ := pr
         have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-        have hlt : V'.length < V.length := undelimit_lt' hu
+        have hlt : V'.length < V.length := undelimit_lt hu
         rw [he] at hs hM
         obtain ⟨S₁, h1, h10, h13, h1k⟩ := Block.run_delimit (M := expProg) (a := (0 : Fin 6))
           (b := 3) (self := 3) (good := 4) (bad := 9) (d := some) (g := id) rfl (by decide) id
@@ -2428,14 +2388,6 @@ private theorem polySlackRawOf : IsPolyTime slackRawOf := polySSRawOf.comp (poly
 
 private theorem polyMarksTrue : IsPolyTime (marks [true]) := polyBlocks _ _ _
 
-private theorem polyConst (c : List Bool) : IsPolyTime (fun _ : List Bool => c) := by
-  have h : (fun _ : List Bool => c) = scan (fun (_ : Unit) _ => ((), [])) (fun _ => c) () := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons _ _ ih => simpa [scan] using ih
-  exact h ▸ polyScan (fun (_ : Unit) _ => ((), [])) (fun _ => c) ()
-
 private def fsInst (mach : Bool) (s : List Bool) : List Bool :=
   (delimit [true] ++
     delimit (maskRowsRaw mach (delimit (extractP (jRawOf s)) ++ aBitsOf s))) ++
@@ -2648,13 +2600,13 @@ private theorem verify_sound {x w : List Bool} (hv : verify (x, w) = true) :
   have hx_dec : bitDecode (α := MultipurposeParallelTwoMachinesWeightedCompletionInstance) x =
       some instVal := by
     have hjk_dec : bitDecode (α := List (List (ℕ × List ℕ)) × ℕ) JK_raw = some (jobs, K) := by
-      rw [hjk_eq, decode_pair_delimit, hjobs_dec]
-      rfl
+      rw [hjk_eq]
+      exact decode_pair_delimit hjobs_dec rfl
     have hm_dec : bitDecode (α := ℕ) M_raw = some 2 := by
       change some (decodeNat M_raw) = some 2; rw [hm2']
     have hi_dec : bitDecode (α := MPMJobShopInstance) inst = some (2, jobs, K) := by
-      rw [hinst_eq', decode_pair_delimit, hm_dec, hjk_dec]
-    rw [hx_eq, decode_pair_delimit, hi_dec, hweights_dec]
+      rw [hinst_eq']; exact decode_pair_delimit hm_dec hjk_dec
+    rw [hx_eq]; exact decode_pair_delimit hi_dec hweights_dec
   -- Unpack w
   rw [wOf_pair] at hw_u
   obtain ⟨⟨A_bits, SS_raw⟩, hwu⟩ := Option.isSome_iff_exists.mp hw_u
