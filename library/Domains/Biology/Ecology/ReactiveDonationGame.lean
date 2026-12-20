@@ -79,15 +79,16 @@ Put `ρᵢ = pᵢ - qᵢ` and assume `|ρ₁ρ₂| < 1`. The players move simult
 conditional on the preceding outcome. From any initial law `v₀` on `CC, CD, DC, DD` (including
 point masses), the outcome law at step `t` is the row vector `v₀ ᵥ* M^t`. Player 1's and player 2's
 cooperation probabilities converge to `C₁ = (q₁ + ρ₁ q₂)/(1 - ρ₁ρ₂)` and
-`C₂ = (q₂ + ρ₂ q₁)/(1 - ρ₁ρ₂)`, respectively. With cost `c > 0` and benefit `b > c`,
+`C₂ = (q₂ + ρ₂ q₁)/(1 - ρ₁ρ₂)`, respectively. For any real cost `c` and benefit `b`,
 player 1's expected stage payoff, with values `b-c, -c, b, 0` in outcome order, converges to
 `b C₂ - c C₁`. For identical strategies `(p, q)`, both limits are `q/(1 - (p - q))` under the
 same contraction hypothesis.
 
-Source for the formulas: Tkadlec, Hilbe, and Nowak (2023), SI Appendix, Note 2, Lemma 1. -/
+Tkadlec, Hilbe, and Nowak (2023), SI Appendix, Note 2, Lemma 1, assume $0 < c < b$; the
+statement for arbitrary real $b, c$ is proved here. -/
 theorem tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
     (p₁ q₁ p₂ q₂ : Set.Icc (0 : ℝ) 1)
-    {b c : ℝ} (_hc : 0 < c) (_hcb : c < b) (h : |(p₁.val - q₁.val) * (p₂.val - q₂.val)| < 1) :
+    {b c : ℝ} (h : |(p₁.val - q₁.val) * (p₂.val - q₂.val)| < 1) :
     let ρ₁ := p₁.val - q₁.val
     let ρ₂ := p₂.val - q₂.val
     let M := markovMatrix ![p₁.val, q₁.val, p₁.val, q₁.val] ![p₂.val, q₂.val, p₂.val, q₂.val]

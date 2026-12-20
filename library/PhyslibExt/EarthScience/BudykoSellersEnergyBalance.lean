@@ -131,15 +131,14 @@ def IsEquilibrium (t : ℝ) : Prop := m.netFlux t = 0
 
 /-! ## B. Radiative feedback slope -/
 
-/-- **Feedback slope at an equilibrium.** In the zero-dimensional Budyko–Sellers model with net flux
-$F(T) = Q(1 - \alpha(T)) - (A + BT)$, let $T^*$ be an equilibrium, $F(T^*) = 0$, at which the albedo
-$\alpha$ is differentiable. Then $F'(T^*) = -Q\,\alpha'(T^*) - B$, where the albedo contribution
-$-Q\,\alpha'(T^*)$ is nonnegative and the longwave contribution $-B$ is negative. The sign of
-$F'(T^*)$ itself is not asserted, and the computation holds at every point where $\alpha$ is
-differentiable.
+/-- **Radiative feedback slope.** In the zero-dimensional Budyko–Sellers model with net flux
+$F(T) = Q(1 - \alpha(T)) - (A + BT)$, let $T^* \in \mathbb{R}$ be any temperature at which the
+albedo $\alpha$ is differentiable (no equilibrium condition $F(T^*) = 0$ is required). Then
+$F'(T^*) = -Q\,\alpha'(T^*) - B$, where the albedo contribution $-Q\,\alpha'(T^*)$ is nonnegative
+and the longwave contribution $-B$ is negative. The sign of $F'(T^*)$ itself is not asserted.
 
 Source: derived here, from the flux formula and the nonincreasing albedo. -/
-lemma equilibrium_feedback {Tstar : ℝ} (_heq : m.IsEquilibrium Tstar)
+lemma equilibrium_feedback {Tstar : ℝ}
     (hα : DifferentiableAt ℝ m.albedo Tstar) :
     HasDerivAt m.netFlux (-m.meanSolarInput * deriv m.albedo Tstar - m.outgoingSlope) Tstar ∧
       0 ≤ -m.meanSolarInput * deriv m.albedo Tstar ∧ -m.outgoingSlope < 0 := by
