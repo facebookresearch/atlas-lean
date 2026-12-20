@@ -15,6 +15,7 @@ public import MathlibExt.AlgebraicGeometry.ManifoldRationalChernModels
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionMultiplication
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionGluing
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionCalculus
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicSmoothInclusion
 
 /-!
 # Wanted normalized compact Kähler Higgs correspondence
@@ -24,6 +25,8 @@ Source: Simpson, alg-geom/9604005v1, section 2 and Theorem2.3, pp7--11.
 Arbitrary dimensions and ranks, all actual coherent theta-invariant
 subsheaves, and all positive rational Chern classes are retained.
 
+`native_holomorphic_smooth_inclusion` supplies the scalar map by viewing
+holomorphic functions as smooth functions without changing their values.
 Every geometric realization uses the native smooth scalar extension of
 the same holomorphic module, actual tensor coordinates and actual theta.
 The forward object is the exact bar kernel. Metric independence produces
@@ -61,9 +64,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   [CotangentSectionCalculus (n := n) (M := M)] [CotangentSheafCondition (n := n) (M := M)]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-
-/-- Native smooth-function inclusion preserves every actual holomorphic function value. -/
-def_wanted native_holomorphic_smooth_inclusion : HolomorphicSmoothInclusionSource (n := n) (M := M)
 
 /-- Native tensor association preserves every actual triple pure tensor. -/
 def_wanted native_holomorphic_tensor_associator : TensorAssociatorSource (n := n) (M := M)
