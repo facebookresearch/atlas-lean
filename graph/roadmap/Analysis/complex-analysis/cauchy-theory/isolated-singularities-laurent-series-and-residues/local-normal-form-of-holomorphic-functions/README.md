@@ -10,6 +10,7 @@
 - [The open partition by local vanishing](open-partition-by-local-vanishing.md)
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
 - [Identity theorem for agreement on a sequence](identity-theorem-for-agreement-on-a-sequence.md)
+- [Derivative of a difference](derivative-of-a-difference.md)
 - [Weak and strong relative extrema on a plane region](relative-extrema-on-a-plane-region.md)
 - [Strong relative extrema of the modulus of a zero-free function](strong-relative-extrema-of-a-zero-free-modulus.md)
 - [Maximum principle for the real part of a holomorphic function on a disc](maximum-real-part-on-a-disc.md)
