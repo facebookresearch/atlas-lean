@@ -24,7 +24,6 @@ Likelihood inference of a selection coefficient and of the allele-frequency traj
 - [One event lands in a branch set with probability proportional to its length](measure-real-preimage.md)
 - [The events of landing in a branch set are independent](i-indep-set-preimage.md)
 - [Mass function of the resistant hit count](measure-real-hit-count-eq.md)
-- [The resistant hit count is binomial](has-law-hit-count.md)
 - [The PhyC p-value is the null probability of at least `x` resistant events](measure-real-le-hit-count.md)
 - [The source's event has the same probability](measure-real-le-hit-count-and-hit-count.md)
 - [The PhyC p-value is valid](is-valid-pvalue-phyc-pvalue.md)

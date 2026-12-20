@@ -1,14 +1,16 @@
 # PhyC branch-length null for phenotype-associated convergent mutations
 
-Let a rooted phylogeny with branch set $\mathcal B$ and branch lengths $\ell_b > 0$ be reconstructed for clonal isolates, with an ancestral reconstruction that labels each branch as leading to a phenotype-positive (for example drug-resistant) or phenotype-negative isolate set, $\mathcal B = \mathcal B_R \sqcup \mathcal B_S$. For a target (a nucleotide site, a gene or an intergenic region) the ancestral reconstruction places independent mutation events on branches; suppose $x$ of them fall on resistant branches and $y$ on sensitive branches. The **phylogenetic convergence (PhyC) test** compares $x$ with its distribution under the null model in which the $n = x + y$ events are redistributed over the tree independently, each landing on branch $b$ with probability $\ell_b / L$, $L = \sum_b \ell_b$. Under this null the number $X$ of events on resistant branches is
+Let the branches of a reconstructed phylogeny form a finite set $\mathcal B$ with branch lengths $\ell_b \ge 0$ and tree length $L = \sum_b \ell_b$, and let $\mathcal B_R \subseteq \mathcal B$ be any set of branches, such as those an ancestral reconstruction labels as leading to phenotype-positive (for example drug-resistant) isolates, with $L_R = \sum_{b \in \mathcal B_R} \ell_b$. In the null model of the **phylogenetic convergence (PhyC) test**, $n$ mutation events at a target (a nucleotide site, a gene or an intergenic region) are placed on branches $Y_1, \dots, Y_n$, measurable maps on a measurable space with a measure $\mathbb P$, mutually independent, each landing on branch $b$ with probability $\mathbb P(Y_i = b) = \ell_b / L$ ([the PhyC branch-length null](../is-branch-length-null.md)). Then the number $X = \#\{i : Y_i \in \mathcal B_R\}$ of events on resistant branches has the law
 
-$$X \sim \mathrm{Binomial}\!\left(n,\; \frac{L_R}{L}\right), \qquad L_R = \sum_{b \in \mathcal B_R} \ell_b,$$
+$$X \sim \mathrm{Binomial}\!\left(n,\; \frac{L_R}{L}\right),$$
 
-and the one-sided p-value is $\mathbb P(X \ge x)$. Targets with small p-values are inferred to be under positive selection associated with the phenotype.
+where $L_R / L$ is read as $0$ when $L = 0$. Only the branch lengths and the set $\mathcal B_R$ enter; the topology of the tree does not.
 
-## Expansion
+## Remarks
 
-Conditioning on the observed number $n$ of independent events at the target controls for the target's local mutation rate, and redistributing in proportion to branch length controls for the tree topology and for how the phenotype is distributed over the tree; only the excess of events on phenotype-positive branches carries evidence of selection. Farhat et al. evaluate the null by Monte Carlo (10,000 redistributions) rather than through the binomial closed form, which is exact when each event is placed independently. To limit spurious homoplasy from reconstruction error they keep only high-confidence ancestral calls, require bootstrap support, and count changes between closely related isolates once. Applied to 123 *Mycobacterium tuberculosis* genomes, the test recovered all of a set of known resistance determinants (where $d_N/d_S$ recovered five of eleven) and identified 39 further genomic regions associated with resistance.
+The one-sided p-value of $x$ observed events on resistant branches is $\mathbb P(X \ge x)$, the binomial upper tail ([the PhyC p-value](../measure-real-le-hit-count.md)), which is also the probability that at least $x$ events land on resistant branches and at most $y$ on the others when $n = x + y$ ([the source's event](../measure-real-le-hit-count-and-hit-count.md)).
+
+The source's claims beyond the statement above. "Briefly, for each TIM with mutations in x resistant branches and y sensitive branches, we redistributed the x + y hits onto the phylogeny, with branches receiving hits at random, in proportion to their length. We repeated this permutation 10,000 times to obtain an empirical P-value assessing the significance of the association of each TIM with resistance. This procedure controls for the tree topology, including the distribution of resistance phenotypes across the tree, and for local mutation rate within each TIM." (Farhat et al. 2013, description of the PhyC test.)
 
 ## Sources
 
