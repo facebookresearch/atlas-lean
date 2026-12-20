@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/matrix-swap-eq-permute.md"}], "id": "af_27b0d8a33f5b50a6a7774cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.UnitaryCircuit.matrix_swap_eq_permute"}}]}

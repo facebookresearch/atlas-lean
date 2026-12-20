@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/integral-radius-density.md"}], "id": "af_f08747398cf313e6788748f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SpatialMutationModel.integral_radiusDensity"}}]}

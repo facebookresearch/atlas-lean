@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/linearized-line-bundles/descend.md"}], "id": "af_beb33ae39fc10d367c8bc8af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LinearizedLineBundles.CategoricalQuotient.descend"}}]}

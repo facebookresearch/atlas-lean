@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi/from-choi-matrix-choi-matrix.md"}], "id": "af_ac0eb932e86b4e749d85d69d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.fromChoiMatrix_choiMatrix"}}]}

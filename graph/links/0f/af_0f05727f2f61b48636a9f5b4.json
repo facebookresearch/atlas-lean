@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/current-limited-ac-optimal-power-flow-and-its-vo/sdp-feasible.md"}], "id": "af_0f05727f2f61b48636a9f5b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.CurrentLimitedACLift.sdpFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/reynolds-covering-for-grammars/well-formed.md"}], "id": "af_8565ffcb2efce98c1326d2cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ReynoldsCoveringRegularGrammars.WellFormed"}}]}

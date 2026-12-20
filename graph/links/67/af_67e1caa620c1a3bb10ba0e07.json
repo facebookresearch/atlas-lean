@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/is-edt0-lsubset-2.md"}], "id": "af_67e1caa620c1a3bb10ba0e07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.IsInvolutiveEDT0LSubset.isEDT0LSubset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/flux-port-sign-bridge/electrical-incidence-mul-vec-box-eq-sum.md"}], "id": "af_f84b69a81d6e678b5d1c2a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.FluxPortSignBridge.electricalIncidence_mulVec_box_eq_sum"}}]}

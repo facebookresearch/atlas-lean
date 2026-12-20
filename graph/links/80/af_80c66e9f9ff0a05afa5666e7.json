@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/difference.md"}], "id": "af_80c66e9f9ff0a05afa5666e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricChow.FlatFamily.difference"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/kernel-causal-bayesian-networks/std-simplex-measure.md"}], "id": "af_7323b5a7eeed7e2086fe39f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.stdSimplexMeasure"}}]}

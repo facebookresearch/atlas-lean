@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/lieb-thirring-kinetic.md"}], "id": "af_708e35dfd19309c4a147d885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionSpaces.LiebThirringWanted.lieb_thirring_kinetic"}}]}

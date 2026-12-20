@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/enthalpy-residual-of-constant-cp.md"}], "id": "af_160785619e4594506886cfbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.enthalpyResidual_of_constant_cp"}}]}

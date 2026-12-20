@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/closure-properties-of-negligible-functions/negligible-adv-rat-cast-iff.md"}], "id": "af_0658fce7fa6b9e641050d66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.negligibleAdv_ratCast_iff"}}]}

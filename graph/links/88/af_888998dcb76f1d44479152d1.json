@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/cox-graded-sheaves/graded-module.md"}], "id": "af_888998dcb76f1d44479152d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoxGradedSheaves.GradedModule"}}]}

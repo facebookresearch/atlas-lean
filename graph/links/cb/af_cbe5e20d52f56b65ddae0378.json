@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-list-blank-injective-2.md"}], "id": "af_cbe5e20d52f56b65ddae0378", "object": [{"location": {"declaration": "Cslib.Turing.StackTape.toListBlank_injective"}}]}

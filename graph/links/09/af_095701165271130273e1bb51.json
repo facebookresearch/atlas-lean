@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/variance-horvitz-thompson-total-fixed.md"}], "id": "af_095701165271130273e1bb51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.variance_horvitzThompsonTotal_fixed"}}]}

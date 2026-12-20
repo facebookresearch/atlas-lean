@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/traced-top-level-list-sort-impl/list-sort-scan-traced.md"}], "id": "af_c9337389412251f45d745b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortScanTraced?"}}]}

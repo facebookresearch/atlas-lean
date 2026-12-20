@@ -17,3 +17,4 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 
 - [Automorphic forms on adelic GL₂](automorphic-forms-on-adelic-gl/README.md)
 - [Component groups and periods of modular curves](component-groups-and-periods-of-modular-curves/README.md)
+- [Ramanujan’s derivative identity for the weight-two series](ramanujan-s-derivative-identity-for-the-weight-t/README.md)

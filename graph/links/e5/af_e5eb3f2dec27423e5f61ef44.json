@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-the-hoeffding-regret-bound/draw-prob.md"}], "id": "af_e5eb3f2dec27423e5f61ef44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hedge.drawProb"}}]}

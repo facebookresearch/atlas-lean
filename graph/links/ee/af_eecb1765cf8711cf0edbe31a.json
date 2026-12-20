@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/eq-of-coins-eq-of-answers-eq.md"}], "id": "af_eecb1765cf8711cf0edbe31a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PCP.FGLSSView.eq_of_coins_eq_of_answers_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/shortest-path-sound.md"}], "id": "af_40bdd97c68edb92c2774ca5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.shortestPath_sound"}}]}

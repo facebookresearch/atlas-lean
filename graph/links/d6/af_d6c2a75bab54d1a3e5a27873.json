@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/mem-numerical-range-bwd-shift-of-norm-lt.md"}], "id": "af_d6c2a75bab54d1a3e5a27873", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftNumericalRange.mem_numericalRange_bwdShift_of_norm_lt_one"}}]}

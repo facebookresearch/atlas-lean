@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/is-ancestor.md"}], "id": "af_7094bbf9bcaeef2ce7b54935", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.KDolloCompletion.RootedTree.IsAncestor"}}]}
