@@ -6,6 +6,8 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
+- [The first page of the Serre filtration over characteristic disks](serre-first-page-over-characteristic-disks.md) splits the first page into one copy of the fibre homology per cell.
+- [The first differential of the Serre spectral sequence is the cellular boundary](serre-first-differential-is-cellular-boundary.md) identifies the first differential with the cellular boundary.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.
 - [Multiplicative Serre spectral sequence](multiplicative-serre-spectral-sequence.md) uses products to constrain differentials and recover ring structure.
 - [Worked example: the Hopf fibration](worked-hopf-fibration.md) determines a transgression from a four-entry integral page.
