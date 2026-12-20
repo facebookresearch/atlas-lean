@@ -18,14 +18,16 @@ For each $\mathfrak{s} \in \mathfrak{B}(G)$, let $\mathcal{M}(G)_{\mathfrak{s}}$
 
 ## Expansion
 
-1. Define the complex algebraic torus $\Psi(M)$ of unramified characters of a Levi subgroup $M$ and construct the affine variety $\Omega_{\mathfrak{s}}$ of cuspidal supports in an inertial class.
-2. Construct the compactly induced Levi input to the Bernstein progenerator $\Pi_{\mathfrak{s}}$ and prove its finite generation. The linked induction lemma transfers finite generation to $\Pi_{\mathfrak{s}}$ under second adjointness. Prove that the induced object belongs to $\mathcal{M}(G)_{\mathfrak{s}}$ and is a projective generator there.
+1. Identify the points of the [cuspidal support variety](cuspidal-support-variety.md) constructed from the [unramified character torus](unramified-character-torus.md) with the $G$-conjugacy classes of cuspidal pairs in $\mathfrak{s}$.
+2. Prove that the [compactly induced Levi input](compactly-induced-levi-input.md) $\mathcal P_\sigma$, also described by its [tensor model](levi-input-tensor-model.md), is finitely generated as an $M$-representation. The linked induction lemma transfers finite generation to the Bernstein progenerator $\Pi_{\mathfrak{s}}$ under second adjointness. Prove that the induced object belongs to $\mathcal{M}(G)_{\mathfrak{s}}$ and is a projective generator there.
 3. Prove Bernstein’s second adjointness in the full setting of the theorem: normalized parabolic induction along $P$ is left adjoint to the normalized Jacquet functor for the opposite parabolic with the same Levi factor.
 4. Prove orthogonality of distinct inertial blocks and the canonical splitting of every smooth representation, yielding the product decomposition into indecomposable blocks.
 5. Use essentially invariant distributions on $G$ to identify the center $\mathfrak{Z}(G)_{\mathfrak{s}}$ of each block with $\mathbb C[\Omega_{\mathfrak{s}}]$.
 
 ## Depends on
 
+- [Unramified character torus of a Levi subgroup](unramified-character-torus.md), for $\Psi(M)$
+- [Cuspidal support variety of an inertial class](cuspidal-support-variety.md), for $\Theta_{\mathfrak{s}}$, $W_{\mathfrak{s}}$ and $\Omega_{\mathfrak{s}}$
 - [Smooth and admissible representations of p-adic groups](../representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for the abelian category $\mathcal{M}(G)$ of smooth representations
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for supercuspidal representations
 - [Uniqueness of cuspidal support](../representations-of-p-adic-reductive-groups/uniqueness-of-cuspidal-support.md), for uniqueness of cuspidal support
@@ -33,7 +35,8 @@ For each $\mathfrak{s} \in \mathfrak{B}(G)$, let $\mathcal{M}(G)_{\mathfrak{s}}$
 
 ## Proof depends on
 
-
+- [Compactly induced Levi input for a Bernstein block](compactly-induced-levi-input.md)
+- [Tensor model of the compactly induced Levi representation](levi-input-tensor-model.md)
 - [Uniqueness of cuspidal support](../representations-of-p-adic-reductive-groups/uniqueness-of-cuspidal-support.md), for the cuspidal support partition of irreducible objects
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for projective/injective properties of compactly supported matrix coefficients of supercuspidals
 - [Parabolic induction and Jacquet functors](../representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for adjointness between parabolic induction and Jacquet functors
