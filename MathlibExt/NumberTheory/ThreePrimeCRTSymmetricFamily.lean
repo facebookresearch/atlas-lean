@@ -284,12 +284,14 @@ private lemma reductions (a b c h : ℤ[X]) :
       show (24 : ZMod 5) = -1 by decide, show (30 : ZMod 5) = 0 by decide]; simp [modp]
 
 /-- **Three prescribed prime reductions give a monic family with full symmetric Galois group.**
-Start with monic polynomials of the same degree: an irreducible one modulo 2, a linear
-factor times an irreducible modulo 3, and one irreducible quadratic times odd-degree
-irreducibles modulo 5. The latter two reductions must be squarefree. Writing $f_2,f_3,f_5$ for these
-polynomials, $f=15f_2+10f_3-24f_5$ is monic and reduces to $f_p$ modulo $p$ for $p=2,3,5$; every
-$f+30g$ with $\deg g<\deg f$ keeps these reductions, and every permutation of its roots is induced
-by a splitting-field automorphism.
+Let $f_2\in\mathbb F_2[X]$, $f_3\in\mathbb F_3[X]$ and $f_5\in\mathbb F_5[X]$ be monic of the same
+degree $n$, with $f_2$ irreducible, $f_3$ squarefree and equal to a linear factor $X-r$ times an
+irreducible polynomial, and $f_5$ squarefree and equal to a monic irreducible quadratic times a
+(possibly empty) product of monic irreducible polynomials of odd degree. Then there exist monic
+lifts $a,b,c\in\mathbb Z[X]$ reducing to $f_2$, $f_3$, $f_5$ respectively, such that for every
+$h\in\mathbb Z[X]$ of degree below $n$, the polynomial $F=15a+10b-24c+30h$ is monic of degree $n$,
+reduces to $f_p$ modulo $p$ for $p=2,3,5$, is irreducible over $\mathbb Q$, and every
+permutation of its roots comes from an automorphism of its splitting field over $\mathbb Q$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Lemma 8.26 and Example 8.27, p. 146. The monic weights 15, 10, −24 and the family of
