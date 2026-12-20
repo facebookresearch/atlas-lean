@@ -262,9 +262,12 @@ $\dim_K V\le r\max(m,n)$. There is no restriction on the size or characteristic 
 
 Source: C. de Seguins Pazzis, *The Flanders theorem over division rings*, Linear Algebra Appl.
 493 (2016), 313–322 ([DOI](https://doi.org/10.1016/j.laa.2015.11.022)), read in
-[arXiv:1504.01986v1, Theorem 1, p. 2](https://arxiv.org/pdf/1504.01986v1#page=2), for the
-dimension bound. The discussion on pp. 2–3 credits Flanders for the classical theorem and
-Meshulam for its extension to all fields. The zero-size and trivial rank cases are included here.
+[arXiv:1504.01986v1](https://arxiv.org/pdf/1504.01986v1#page=3): Theorem 2, p. 3, for the
+dimension bound, specialised to linear subspaces over the field $K$ itself (division ring
+$K$, $d=1$) (not read; unverified); Theorem 1, p. 2, and its remark on transposition, for the
+case $m<n$. The discussion on pp. 2–3 credits Flanders for the classical theorem and Meshulam
+for its extension to all fields. The source's theorems assume $r\le\min(m,n)$; this statement
+has no such restriction.
 -/
 public theorem Matrix.finrank_le_of_forall_rank_le {K : Type*} [Field K] {m n r : ℕ}
     (V : Submodule K (Matrix (Fin m) (Fin n) K)) (hV : ∀ A ∈ V, A.rank ≤ r) :
