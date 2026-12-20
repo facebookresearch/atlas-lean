@@ -1356,9 +1356,6 @@ lemma one_le_p : (1 : ℝ) ≤ p := by exact_mod_cast hp.out.one_lt.le
 
 lemma p_pos : (0 : ℝ) < p := by exact_mod_cast hp.out.pos
 
-lemma E_nonneg (n : ℕ) : 0 ≤ E p n :=
-  Finset.sum_nonneg fun i _ => pow_nonneg (inv_nonneg.mpr (p_pos p).le) i
-
 lemma E_mono {m n : ℕ} (h : m ≤ n) : E p m ≤ E p n := by
   unfold E
   refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.log_mono_right h)) ?_
@@ -1377,9 +1374,9 @@ lemma E_pow_succ (L : ℕ) : E p (p ^ (L + 1)) = E p (p ^ L) + ((p : ℝ)⁻¹) 
   unfold E
   rw [Nat.log_pow hp.out.one_lt, Nat.log_pow hp.out.one_lt, Finset.sum_range_succ]
 
-lemma one_le_B (n : ℕ) : 1 ≤ B p n := Real.one_le_rpow (one_le_p p) (E_nonneg p n)
-
-lemma B_pos (n : ℕ) : 0 < B p n := lt_of_lt_of_le one_pos (one_le_B p n)
+lemma one_le_B (n : ℕ) : 1 ≤ B p n :=
+  Real.one_le_rpow (one_le_p p)
+    (Finset.sum_nonneg fun i _ => pow_nonneg (inv_nonneg.mpr (p_pos p).le) i)
 
 lemma B_mono {m n : ℕ} (h : m ≤ n) : B p m ≤ B p n :=
   Real.rpow_le_rpow_of_exponent_le (one_le_p p) (E_mono p h)
@@ -1413,7 +1410,7 @@ theorem main (n : ℕ) : ∀ (K : IntermediateField ℚ_[p] Ω) (α : Ω) (δ : 
       refine ⟨(a : Ω), a.2, ?_⟩
       have : (a : Ω) = α := ha
       rw [this, sub_self, norm_zero]
-      exact mul_nonneg (B_pos p n).le hδ
+      exact mul_nonneg (zero_le_one.trans (one_le_B p n)) hδ
     have hn₀2 : 2 ≤ n₀ := by omega
 
     set L := Nat.log p n₀ with hL
