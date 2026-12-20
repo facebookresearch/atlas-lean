@@ -89,7 +89,8 @@ theorem best {X : Type*} (S : Finset X) (f g : X → ℝ) :
 indexed by a finite set. Refine each success pattern by one more independent draw from the
 same complementary coin experiment. With rates $0≤q≤p$ summing to one, the total gain in
 optimal correct mass is zero after an odd number of previous draws. After $2k$ draws it is
-$\binom{2k}{k}(p-q)(pq)^k$. The corresponding success-probability gain uses half this mass.
+$\binom{2k}{k}(p-q)(pq)^k$. With equal prior probabilities for the two hypotheses, the
+corresponding gain in success probability is half this mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §7.3.1, Proposition 7.14, pp. 225–226. The
