@@ -8,3 +8,4 @@ Partial, strict and total orders, dense linear orders, monotone maps and sequenc
 - [Preorders, partial orders and bounds](preorders-partial-orders-and-bounds/README.md)
 - [Chains, directed sets and maximality](chains-directed-sets-and-maximality/README.md)
 - [Order homomorphisms and categories of orders](order-categories/README.md)
+- [Semiconjugating two actions by taking a supremum](semiconjugating-two-actions-by-taking-a-supremum/README.md)
