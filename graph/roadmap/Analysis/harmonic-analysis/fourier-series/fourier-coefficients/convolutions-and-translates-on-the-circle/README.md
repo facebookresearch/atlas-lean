@@ -1,5 +1,6 @@
 # Convolutions and translates on the circle
 
+- [Sharp circle heat contrast at fixed relative entropy](sharp-circle-heat-contrast-at-fixed-relative-entropy.md)
 - [Exact oscillation contraction of heat flow on the circle](exact-oscillation-contraction-of-circle-heat-flow.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
 - [Finite sums of translates for interval Schrödinger flow at rational times](rational-time-translates-for-interval-schrodinger-flow.md)
