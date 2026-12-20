@@ -10,6 +10,7 @@ module
 public import MathlibExt.GameTheory.LeastCore
 public import MathlibExt.GameTheory.WeightedVoting
 public import MathlibExt.GameTheory.ApproximateCore
+public import MathlibExt.GameTheory.CoreWorthCertificate
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
 
@@ -96,6 +97,8 @@ theorem quota_core (q : ℕ) (hq : 0 < q) :
     simp only [ite_eq_right h, iff0]
     exact ⟨fun _ => trivial, ⟨fun _ => by omega, fun _ => ⟨0, rfl⟩⟩⟩
 
+private theorem grand6 : v.charFun Set.univ = 1 := by rw [grand]; norm_num
+
 private abbrev C24 : Finset P := {1, 3}
 private abbrev C134 : Finset P := {0, 2, 3}
 private abbrev C123 : Finset P := {0, 1, 2}
@@ -125,12 +128,14 @@ theorem balanced_obstruction :
     · simp only [w, ite_eq_right h, zero_mul]
   have h0 : (∅ : Finset P) ∉ cert := by decide
   have hsize : (univ.filter (fun S : Finset P => S ∈ cert)).card = 3 := by decide
-  refine ⟨⟨by exact ite_eq_right h0, fun S => by dsimp [w]; split <;> norm_num, ?_⟩, ?_, ?_⟩
-  · intro i; dsimp [w]; rw [← sum_filter, sum_const, cov]; norm_num
-  · simp_rw [worth]; dsimp [w]; rw [← sum_filter, sum_const, hsize]; norm_num
-  · exact fun he => (by decide : ¬ 7 ≤ 6) ((quota_core 6 (by decide)).2.mp he)
+  have hw : IsBalancedWeights w := ⟨by exact ite_eq_right h0,
+    fun S => by dsimp [w]; split <;> norm_num,
+    fun i => by dsimp [w]; rw [← sum_filter, sum_const, cov]; norm_num⟩
+  have hsum : (∑ S, w S * v.charFun ↑S) = 3 / 2 := by
+    simp_rw [worth]; dsimp [w]; rw [← sum_filter, sum_const, hsize]; norm_num
+  refine ⟨hw, hsum, fun ⟨x, hx⟩ => not_isCoreAllocation_of_balancedGap hw ?_ x hx⟩
+  rw [grand6, hsum]; norm_num
 
-private theorem grand6 : v.charFun Set.univ = 1 := by rw [grand]; norm_num
 private noncomputable abbrev opt : P → ℝ := ![0, 1 / 3, 1 / 3, 1 / 3]
 private abbrev four : 2 ≤ Fintype.card P := by decide
 
@@ -185,15 +190,19 @@ theorem least_core :
   have low (x : P → ℝ) (hx : x ∈ preimputations v) :=
     (small_slack ((eq x _).mpr ⟨hx, le_rfl⟩)).1
   have ho := (eq opt _).mp opt_feasible
-  constructor
-  · intro t; exact ⟨fun ⟨x, h⟩ => (small_slack h).1,
-      fun ht => ⟨opt, (eq opt t).mpr ⟨ho.1, ho.2.trans ht⟩⟩⟩
-  · constructor
-    · ext x; exact ⟨fun h => (small_slack h).2 le_rfl, fun h => h ▸ opt_feasible⟩
-    · ext x; rw [(leastCore v four).2]; change _ ↔ x = opt
-      constructor
-      · rintro ⟨hx, hm⟩; exact (small_slack ((eq x _).mpr ⟨hx, (hm opt ho.1).trans ho.2⟩)).2 le_rfl
-      · rintro rfl; exact ⟨ho.1, fun y hy => ho.2.trans (low y hy)⟩
+  -- The attained minimum one third feeds the least-core linear program.
+  have hε : IsLeast (largestExcess v four '' preimputations v) (1 / 3) :=
+    ⟨⟨opt, ho.1, le_antisymm ho.2 (low opt ho.1)⟩, by rintro _ ⟨y, hy, rfl⟩; exact low y hy⟩
+  obtain ⟨-, hlc, hnon, -⟩ := leastCore_linearProgram v four hε
+  refine ⟨hnon, ?_, ?_⟩
+  · ext x; exact ⟨fun h => (small_slack h).2 le_rfl, fun h => h ▸ opt_feasible⟩
+  · ext x; rw [← hlc x]; change _ ↔ x = opt
+    constructor
+    · rintro ⟨he, hs⟩
+      exact (small_slack ⟨he, fun S hS => by rw [excess]; linarith [hs S hS]⟩).2 le_rfl
+    · rintro rfl
+      obtain ⟨he, hs⟩ := opt_feasible
+      exact ⟨he, fun S hS => by have h := hs S hS; rw [excess] at h; linarith⟩
 
 /-- **Worst shortfall of the Shapley power allocation in Four Stockholders.**
 With quota six and shares $1,2,3,4$, the Shapley allocation in this order is
