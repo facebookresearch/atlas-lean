@@ -18,7 +18,8 @@ namespace BooleanCube
 open Finset Fintype
 open scoped BigOperators
 
-/-- **Two-input acceptance of a random monotone DNF depends just on the support overlap.**
+/-- **For fixed $n,w,s$, two-input acceptance of a random monotone DNF depends only on both support
+sizes and the size of their intersection.**
 Sample $s$ width-$w$ terms, drawing each position uniformly with replacement. A term hits
 support $A$ with probability $a=(|A|/n)^w$; write $b$ for the analogous value on $B$ and
 $c$ for their intersection. Joint DNF acceptance is $1-(1-a)^s-(1-b)^s+(1-a-b+c)^s$.
