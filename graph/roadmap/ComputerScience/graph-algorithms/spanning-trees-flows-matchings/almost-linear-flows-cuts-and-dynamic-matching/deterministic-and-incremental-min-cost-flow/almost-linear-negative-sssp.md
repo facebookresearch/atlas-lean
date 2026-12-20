@@ -13,7 +13,7 @@ For shortest paths, first restrict to the vertices reachable from $s$ (the other
 ## Proof depends on
 
 - [Deterministic minimum-cost flow in almost-linear time](deterministic-almost-linear-min-cost-flow.md)
-- [Optimality conditions for minimum-cost flows](../../../linear-programming-and-flows/optimality-conditions-for-minimum-cost-flows.md)
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../../../GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md)
 - [Link-cut trees take logarithmic amortized time](../../../../data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/link-cut-trees-take-logarithmic-amortized-time.md)
 
 ## Sources
