@@ -44,8 +44,7 @@ For finite nonnegative forward and reverse kernels with stochastic rows, assume 
 edge masses match after reversing the order, under a common positive stationary law.
 The absolute-sum discrepancy on one edge is the total absolute stationary current. On
 longer traces it never decreases when another state is revealed, but each increase is
-bounded by that one-edge current sum. For normalized starting mass, dividing by two
-gives total variation. The recursion also applies to unnormalized positive masses.
+bounded by that one-edge current sum. The recursion also applies to unnormalized positive masses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite graph walks and transitions, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
