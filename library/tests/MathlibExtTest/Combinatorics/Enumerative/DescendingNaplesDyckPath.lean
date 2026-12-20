@@ -27,7 +27,7 @@ example : IsKDyckPath 3 2 ![false, false, true, true, true, false] ∧
 example : ¬ IsKDyckPath 2 2 ![true, false, false, true] := by decide
 
 example : (Finset.univ.filter (IsKDyckPath 3 1)).card = 9 := by
-  rw [← descendingNaplesCount_eq_card_kDyckPath (by decide) (by decide)]
+  rw [← descendingNaplesCount_eq_card_kDyckPath (by decide)]
   decide
 
 -- The only preference of length one is already 0-Naples.
