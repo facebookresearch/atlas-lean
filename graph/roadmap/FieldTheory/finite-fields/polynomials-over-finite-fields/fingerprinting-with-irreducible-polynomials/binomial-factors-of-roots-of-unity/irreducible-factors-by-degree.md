@@ -26,13 +26,13 @@ where $\varphi$ is Euler's totient and $\nu_p(m)$ is the exponent of $p$ in $m$.
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the finite field, and [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md) gives the generator used to write the coefficients.
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomial ring over $\mathbb F_q$; [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) supplies the class of monic irreducible polynomials over $\mathbb F_q$ whose members dividing $X^n-1$ the statement lists and counts.
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) counts the residue classes coprime to $t$ in the degree formula.
+- [The Galois field with pⁿ elements](../../../finite-field-existence.md) supplies the finite field, and [A finite subgroup of the units of an integral domain is cyclic](../../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md) gives the generator used to write the coefficients.
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomial ring over $\mathbb F_q$; [Monic irreducible polynomials](../../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) supplies the class of monic irreducible polynomials over $\mathbb F_q$ whose members dividing $X^n-1$ the statement lists and counts.
+- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) counts the residue classes coprime to $t$ in the degree formula.
 
 ## Proof depends on
 
-- Lemma 2.1 (v2, p. 2), the Lidl–Niederreiter criterion recalled by the authors, says that for $t\ge2$ and $a\in\mathbb F_q^\times$ whose multiplicative order is $r$ (as in [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)), the binomial $X^t-a$ is irreducible exactly when $\operatorname{rad}(t)\mid r$, $\gcd(t,(q-1)/r)=1$, and $4\mid t$ implies $q\equiv1\pmod 4$.
+- Lemma 2.1 (v2, p. 2), the Lidl–Niederreiter criterion recalled by the authors, says that for $t\ge2$ and $a\in\mathbb F_q^\times$ whose multiplicative order is $r$ (as in [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)), the binomial $X^t-a$ is irreducible exactly when $\operatorname{rad}(t)\mid r$, $\gcd(t,(q-1)/r)=1$, and $4\mid t$ implies $q\equiv1\pmod 4$.
 - Lemma 2.3 (v2, p. 2) gives the divisibility test for $t\ge1$ and $a\in\mathbb F_q^\times$: $X^t-a$ divides $X^n-1$ exactly when $t\mid n$ and the order of $a$ divides $\gcd(q-1,n/t)$.
 
 ## Expansion
