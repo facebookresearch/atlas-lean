@@ -125,9 +125,8 @@ squared covering radius equals $(D+1)^2/(16D)$. The points farthest from the lat
 the translates of the two opposite circumcenters. The proof applies to any real D at least
 three, hence in particular to the half-integral bases of imaginary quadratic integer rings.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 13 §2.3,
-Example 13.22, pp. 172–173,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=172>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 13 §2.3,
+Example 13.22, pp. 172–173 (not read; unverified).
 The integral basis is the printed example. The sharp radius and equality cases are derived. -/
 public theorem half_integral_quadratic_lattice_covering_radius_and_deep_holes (D : ℝ) (hd : 3 ≤ D) :
     let q := (D+1)^2/(16*D); let h := (D-1)/(4*Real.sqrt D)
