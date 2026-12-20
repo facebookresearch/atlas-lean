@@ -67,4 +67,11 @@ example : endpoint emptyRel (fun _ => 0) Fin.val false (.inl 0) = 0 ∧
 example : checkRange (fun _ : Fin 3 => 0) (fun y => y ≠ 1) = true ∧
     checkRange Fin.val (fun y : Fin 3 => y ≠ 1) = false := by decide +kernel
 
+-- `rank` counts the labels with a smaller value.
+example : rank (fun i : Fin 3 => (2 - i.val : ℕ)) 0 = 2 := by decide +kernel
+
+-- `rowOrder` sorts the ladder's rows by their first and then last neighbor.
+example : rowOrder ladder Fin.val Fin.val 0 = 0 ∧ rowOrder ladder Fin.val Fin.val 1 = 1 ∧
+    rowOrder ladder Fin.val Fin.val 2 = 2 := by decide +kernel
+
 end BipartitePermutationTest
