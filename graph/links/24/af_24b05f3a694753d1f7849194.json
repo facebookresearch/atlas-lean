@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/forget.md"}], "id": "af_24b05f3a694753d1f7849194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.forget"}}]}

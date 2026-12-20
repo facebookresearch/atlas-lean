@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/path-from-append-singleton-le.md"}], "id": "af_eb601a986018836d44ee0d59", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.pathFrom_append_singleton_le"}}]}

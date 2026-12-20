@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/central-binomial-harmonic-sums/sum-range-succ-sq-mul-choose.md"}], "id": "af_a62266e2fece679382e2c1b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_range_succ_sq_mul_choose"}}]}

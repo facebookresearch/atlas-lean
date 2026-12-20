@@ -17,7 +17,7 @@ Here $G_x^{[1]}$ is the first-coordinate quasi-derivative on either side of $y=x
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md): in spectral coordinates the resolvent acts by the scalar reciprocal on both entries, not by matrix inversion of the density.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): in spectral coordinates the resolvent acts by the scalar reciprocal on both entries, not by matrix inversion of the density.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): compactly supported spectral test vectors can be paired against the rows in the matrix-weighted Hilbert space. Equality of the pairings identifies an element of the quotient rather than a particular vector representative.
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/poisson-integral-sub-const.md"}], "id": "af_b60c54512cfe732bcc1fae27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.poissonIntegral_sub_const"}}]}

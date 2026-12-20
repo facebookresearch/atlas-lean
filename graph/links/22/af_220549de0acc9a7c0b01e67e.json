@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/mem-support-iff.md"}], "id": "af_220549de0acc9a7c0b01e67e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.FiniteMassDist.mem_support_iff"}}]}

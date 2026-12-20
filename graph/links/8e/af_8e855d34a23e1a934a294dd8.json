@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/power2-round-decompose-spec.md"}], "id": "af_8e855d34a23e1a934a294dd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MLDSA.power2Round_decompose_spec"}}]}

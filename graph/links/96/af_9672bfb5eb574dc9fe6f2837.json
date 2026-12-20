@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/is-complete-sequence.md"}], "id": "af_9672bfb5eb574dc9fe6f2837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.IsCompleteSequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/eval-snoc-line-cast-succ.md"}], "id": "af_13a8a19d19f31126b5e3963f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.eval_snocLine_castSucc"}}]}

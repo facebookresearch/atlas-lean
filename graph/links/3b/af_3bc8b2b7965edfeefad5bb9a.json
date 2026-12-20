@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-out-cons-3.md"}], "id": "af_3bc8b2b7965edfeefad5bb9a", "object": [{"location": {"declaration": "Cslib.Automata.MooreMachine.runOut_cons"}}]}

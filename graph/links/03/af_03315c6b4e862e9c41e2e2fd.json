@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knots-links-and-ambient-isotopy/total-contour-length.md"}], "id": "af_03315c6b4e862e9c41e2e2fd", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.totalContourLength"}}]}

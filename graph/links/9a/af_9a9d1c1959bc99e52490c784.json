@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/small-generator/has-small-object-argument-of-is-small.md"}], "id": "af_9a9d1c1959bc99e52490c784", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.hasSmallObjectArgument_of_isSmall"}}]}

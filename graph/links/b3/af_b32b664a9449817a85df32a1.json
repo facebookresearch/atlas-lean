@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/marking-coverage/marking-surjective-selected.md"}], "id": "af_b32b664a9449817a85df32a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.markingSurjective_selected"}}]}

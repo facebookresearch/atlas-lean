@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/betweenness-centrality.md"}], "id": "af_27e2cf25ff02208bb844ceee", "object": [{"location": {"declaration": "SimpleGraph.betweennessCentrality"}}]}

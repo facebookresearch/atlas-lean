@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/infinite-of-mem-of-le.md"}], "id": "af_376c2ddd165af4948ad38ccc", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.infinite_of_mem_of_le"}}]}
