@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/mod-prime-collision-mul-le.md"}], "id": "af_dc479f81ddcd9eeb7fdacc81", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.modPrime_collision_mul_le"}}]}

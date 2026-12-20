@@ -6,7 +6,7 @@ For metrical task systems on a tree, $K$ is a convex body whose first coordinate
 
 ## Depends on
 
-- [Bregman divergence (prox-function) of a distance-generating function](../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 
 ## Sources
 

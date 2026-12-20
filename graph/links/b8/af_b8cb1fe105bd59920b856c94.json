@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectra-simplicial-source/spectrum-ordinary-to-coherent.md"}], "id": "af_b8cb1fe105bd59920b856c94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectraSimplicialSource.spectrumOrdinaryToCoherent"}}]}

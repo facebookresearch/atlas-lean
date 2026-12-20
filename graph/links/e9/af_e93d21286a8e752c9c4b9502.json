@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/lindelof-hypothesis/convexity-upper-bound.md"}], "id": "af_e93d21286a8e752c9c4b9502", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LindelofHypothesisWanted.convexityUpperBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/not-yet-classified/polygon-complement-components/connected-components-union-le-two.md"}], "id": "af_bb0f6d7a8820aadba6fe9811", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.connectedComponents_union_le_two"}}]}

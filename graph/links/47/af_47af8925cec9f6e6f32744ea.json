@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/first-page-and-spectral-object-of-partial-totals/signed-rows-in-natural-total-degree/signed-row.md"}], "id": "af_47af8925cec9f6e6f32744ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.signedRow"}}]}

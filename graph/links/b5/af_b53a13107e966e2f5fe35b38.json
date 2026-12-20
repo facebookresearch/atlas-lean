@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-subtype-fullness/map-full.md"}], "id": "af_b53a13107e966e2f5fe35b38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaSubtype.mapFull"}}]}

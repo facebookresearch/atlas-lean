@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/cont-diff.md"}], "id": "af_474cd1e0cfab4a01debb8823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingPeriodicSolution.contDiff"}}]}

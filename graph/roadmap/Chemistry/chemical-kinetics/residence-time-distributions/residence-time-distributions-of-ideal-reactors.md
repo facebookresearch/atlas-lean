@@ -18,7 +18,7 @@ change these distributions: a stirred tank of total volume $5$ whose swept volum
 $Q_f = 1$, has mean residence time $2$, not $5$.
 
 The stirred-tank distribution is the [tracer step response](step-response-of-a-stirred-tank-is-the-exponential-distribution.md); its mean is the
-[mean of the exponential distribution](../../../Probability/distributions/continuous/exponential-distribution/integral-id-exp-measure.md) at rate $1/\tau$. The plug-flow
+[mean of the exponential distribution](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md) at rate $1/\tau$. The plug-flow
 distribution follows from the tracer front, which moves at the flow speed and reaches the outlet at
 time $V_R/Q_f$.
 
@@ -27,7 +27,7 @@ time $V_R/Q_f$.
 Proof prerequisites:
 
 - [The step response of a stirred tank is the exponential distribution](step-response-of-a-stirred-tank-is-the-exponential-distribution.md), for the stirred-tank law
-- [Mean of the exponential distribution](../../../Probability/distributions/continuous/exponential-distribution/integral-id-exp-measure.md), at rate $1/\tau$
+- [Mean of the exponential distribution](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md), at rate $1/\tau$
 
 ## Sources
 

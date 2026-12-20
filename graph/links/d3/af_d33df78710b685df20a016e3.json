@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/real-exchange-rate/real-exchange-rate-mul-price.md"}], "id": "af_d33df78710b685df20a016e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.RealExchangeRate.realExchangeRate_mul_price"}}]}

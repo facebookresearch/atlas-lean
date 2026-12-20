@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/is-pushout-actual-square.md"}], "id": "af_d6acdb2f1b28011a66c79c36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.SConstruction.isPushout_actualSquare"}}]}

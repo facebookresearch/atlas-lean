@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/sum-mass-mul-log-le-2.md"}], "id": "af_a9164712d88ca4b2319eec3c", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixtureFullCov.sum_mass_mul_log_le"}}]}

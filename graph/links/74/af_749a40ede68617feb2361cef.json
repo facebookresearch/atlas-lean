@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/is-float-sub.md"}], "id": "af_749a40ede68617feb2361cef", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.isFloat_sub"}}]}

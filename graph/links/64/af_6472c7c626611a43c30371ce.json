@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/exists-feasible-cost-le-iff.md"}], "id": "af_6472c7c626611a43c30371ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairConnection.Game.exists_feasible_cost_le_iff"}}]}

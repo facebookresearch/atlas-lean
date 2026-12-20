@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavior-driven-mosquito-control/mosquito-equilibrium.md"}], "id": "af_c7fd15b01084f4d24a76daba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BreedingSiteControlGame.mosquitoEquilibrium"}}]}

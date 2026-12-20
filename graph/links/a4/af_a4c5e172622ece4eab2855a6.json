@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/mediation-formula/cond-mean-outcome.md"}], "id": "af_a4c5e172622ece4eab2855a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.Statistics.MediationFormulaWanted.condMeanOutcome"}}]}

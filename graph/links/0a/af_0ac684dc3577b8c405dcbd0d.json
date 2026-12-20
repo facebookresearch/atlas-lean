@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/total-functions-defined-by-system-t-terms/numeral-unique.md"}], "id": "af_0ac684dc3577b8c405dcbd0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.numeral_unique"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/almost-sure-law-of-large-numbers-for-one-dimensi/shift-env.md"}], "id": "af_b1b8e4844f06c8a482586533", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.shiftEnv"}}]}

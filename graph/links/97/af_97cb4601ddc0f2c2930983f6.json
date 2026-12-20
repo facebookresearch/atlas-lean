@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/gram-profile-vectors-for-dna-storage/gram.md"}], "id": "af_97cb4601ddc0f2c2930983f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijn.gram"}}]}

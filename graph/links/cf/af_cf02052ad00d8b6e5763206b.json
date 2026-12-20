@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-closed-form-spaces/first-projection.md"}], "id": "af_cf02052ad00d8b6e5763206b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedClosedFormSpaces.firstProjection"}}]}

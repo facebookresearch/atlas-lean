@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/ld-score-regression-and-summary-statistics/testing-ld-consistency-of-association-statistics/dentist-variance-eq-one-iff.md"}], "id": "af_9a92756ebedfc87c17c458a4", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.LDOutlierTest.dentistVariance_eq_one_iff"}}]}

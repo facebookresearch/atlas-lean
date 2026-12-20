@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-03/invoke-inv.md"}], "id": "af_93580d9a3472f562da9c5335", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.invoke_inv"}}]}

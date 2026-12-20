@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/i-indep-fun-virtual-prize-icc.md"}], "id": "af_2ece66eec3ca1e4119f329ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.iIndepFun_virtualPrizeIcc"}}]}
