@@ -27,12 +27,18 @@ open scoped IntermediateField
 namespace IntermediateField
 
 /-- **Cyclotomic polynomials remain irreducible over a non-Galois prime-degree field.**
-Let $E$ be a number field of prime degree that is not Galois over $\mathbb Q$, and let $n\ge1$. The
-$n$-th cyclotomic polynomial is irreducible over $E$, the extension $E(\zeta_n)/E$ has degree
-$\varphi(n)$, and the Galois action on a primitive $n$-th root of unity $\zeta_n$ realizes every
-unit modulo $n$. No coprimality between $[E:\mathbb Q]$ and $\varphi(n)$ is assumed.
+Let $L$ be a field of characteristic zero and $E\subseteq L$ a subfield whose degree over
+$\mathbb Q$ is prime and which is not Galois over $\mathbb Q$. Let $n\ge1$ and suppose $L$ is
+the $n$-th cyclotomic extension of $E$; let $\zeta_n$ be Mathlib's chosen primitive $n$-th root of
+unity `zeta n E L` in $L$. Then the $n$-th cyclotomic polynomial is irreducible over $E$, the
+degree of $L/E$ is $\varphi(n)$, and there is a multiplicative isomorphism $\sigma\mapsto a_\sigma$
+from the group of $E$-automorphisms of $L$ onto $(\mathbb Z/n\mathbb Z)^\times$ with
+$\sigma(\zeta_n)=\zeta_n^{a_\sigma}$, where the exponent is the natural-number representative of
+$a_\sigma$. No coprimality between $[E:\mathbb Q]$ and $\varphi(n)$ is assumed.
 
-Source: Keith Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf), Theorem 4.4 and Example 4.5, pp. 8–9. Irreducibility is the equivalent minimal-polynomial statement. -/
+Source: Keith Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf),
+Theorem 4.4 and Example 4.5, pp. 8–9, for the degree, the group isomorphism and the power
+action. Irreducibility over $E$ is derived here from the degree and the minimal polynomial. -/
 public theorem cyclotomic_irreducible_over_nongalois_prime_degree {L : Type*} [Field L]
     [CharZero L] (E : IntermediateField ℚ L) (hp : (finrank ℚ E).Prime) (hn : ¬IsGalois ℚ E)
     (n : ℕ) [NeZero n] [IsCyclotomicExtension {n} E L] :
