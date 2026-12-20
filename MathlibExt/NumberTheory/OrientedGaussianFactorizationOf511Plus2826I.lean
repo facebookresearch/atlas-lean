@@ -31,14 +31,17 @@ private lemma marked (a b : ℕ) (ord : a ≤ b) (H : a ^ 2 + b ^ 2 = 8247397) :
   simpa only [x,B] using C x (by change (8247397-a^2).sqrt^2=8247397-a^2; rw [B,S])
 
 set_option maxRecDepth 32768 in
-/-- **The norm representations of 511 plus 2826i come from three split primes.**
-It factors into primes as $511+2826i=(1+4i)(2-5i)(40+123i)$, of norms $17$, $29$ and $16729$, and no
-conjugate of these three factors divides it. Its norm $8247397$ is a sum of two squares in exactly
-four ways up to order and signs: $511^2+2826^2=879^2+2734^2=1249^2+2586^2=1694^2+2319^2$.
+/-- **A prime factorization of 511 + 2826i and the sums of two squares equal to its norm.**
+It factors into primes as $511+2826i=(1+4i)(2-5i)(40+123i)$, of norms $17$, $29$ and $16729$, with
+$695+46i=(2-5i)(40+123i)$, and none of the conjugates $1-4i$, $2+5i$, $40-123i$ divides it. Its
+norm $8247397$ is a sum of two squares of naturals $a\le b$ in exactly four ways:
+$511^2+2826^2=879^2+2734^2=1249^2+2586^2=1694^2+2319^2$.
 
 Source: K. Conrad, [*The Gaussian integers*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf),
-Example 6.8, p. 15. The exclusion of all three conjugate factors and the exhaustive norm
-list are derived here. -/
+Example 6.8, p. 15. The source prints the last factor as $40-123i$, a sign misprint: the
+declaration shows that $40-123i$ does not divide $511+2826i$. The source checks that $2+5i$ does
+not divide $695+46i$. The exclusion of $1-4i$ and $40-123i$ and the exhaustive list of
+representations are derived here. -/
 public theorem oriented_gaussian_factorization_of_511_plus_2826_i :
     let z : GaussianInt := ⟨511,2826⟩; let p : GaussianInt := ⟨1,4⟩
     let q : GaussianInt := ⟨2,-5⟩; let t : GaussianInt := ⟨40,123⟩
