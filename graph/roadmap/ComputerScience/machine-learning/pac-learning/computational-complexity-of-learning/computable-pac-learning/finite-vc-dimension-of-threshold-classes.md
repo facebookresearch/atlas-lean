@@ -7,7 +7,7 @@ Each $\mathcal T_j$ has finite VC dimension: the cardinalities of finite subsets
 ## Depends on
 
 - [Threshold classes indexed by computably enumerable sets](thresholds-from-enumerable-sets.md)
-- [Realizing every trace is shattering](../../sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
+- [Realizing every trace is shattering](../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
 
 ## Proof depends on
 

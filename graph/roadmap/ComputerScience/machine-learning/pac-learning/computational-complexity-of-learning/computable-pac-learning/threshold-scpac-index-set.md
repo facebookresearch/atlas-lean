@@ -16,6 +16,7 @@ $$
 ## Proof depends on
 
 - [Recognizable languages are enumerable](../../../../../TheoryOfComputation/computability/enumerators/exists-enumerator.md)
+- [Parametrized s-m-n theorem](../../../../../TheoryOfComputation/computability/exists-computable-code.md)
 - [Characterization of proper SCPAC learnability](scpac-characterization.md)
 - [Computable ERM is equivalent to decidable sample realizability](computable-erm-iff-decidable-realizability.md)
 - [The indexed threshold classes have finite VC dimension](finite-vc-dimension-of-threshold-classes.md)
