@@ -18,8 +18,9 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, Construction 3.23 and Proposition 3.24, pp. 64–65. Vadhan proves the
-affine construction over a finite field. The ring-valued fiber classification and restricted-key
-criterion are proved here.
+affine construction over a finite field. The ring-valued fiber classification (attainable
+output pairs, fiber sizes through the annihilator of the key difference, and the unit criterion
+for one seed per output pair at two fixed keys) is proved here.
 -/
 
 @[expose] public section
@@ -47,14 +48,12 @@ def fiber [Fintype R] (x y u v : R) := univ.filter fun s : R × R ↦ value s x 
 
 /-- **Which output pairs are attainable?** Over a finite commutative ring the
 key difference times the slope must equal the output difference. If this equation has no
-solution, no seed realizes the pair. Conversely, each solving slope extends to a seed by solving
-for its intercept.
+solution, no seed realizes the pair; otherwise some seed realizes it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, Construction 3.23 and Proposition 3.24, pp. 64–65. Vadhan proves
-uniqueness over a field. The kernel-size formula in the presence of zero divisors is derived
-here. -/
-theorem count [Fintype R] (x y u v : R) :
+uniqueness over a field. The ring version of this criterion is derived here. -/
+theorem fiber_nonempty_iff [Fintype R] (x y u v : R) :
     (fiber x y u v).Nonempty ↔ (∃ t, t*(y-x) = v-u) := by
   constructor
   · rintro ⟨⟨t,b⟩,h⟩; obtain ⟨h1,h2⟩ := (mem_filter.mp h).2
@@ -88,9 +87,7 @@ theorem multiplicity [Fintype R] (x y u v t : R) (ht : t * (y - x) = v - u) :
 
 /-- **Precisely the unit differences give ideal two-key hashing.** Over a finite commutative
 ring the uniform affine family has exactly one seed for every pair of output values at two
-fixed input keys if and only if their difference is a unit. Thus a restricted set of keys
-has the ideal law on every distinct pair exactly when all its nonzero pair differences are
-units. In particular a field is sufficient but is not required for a small restricted domain.
+fixed input keys if and only if their difference is a unit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, Construction 3.23 and Proposition 3.24, pp. 64–65. Proposition 3.24
@@ -98,7 +95,7 @@ proves the field case. The necessary and sufficient ring criterion is derived he
 theorem ideal [Fintype R] (x y : R) :
     (∀ u v, #(fiber x y u v) = 1) ↔ IsUnit (y-x) := by
   constructor
-  · intro h; obtain ⟨t,ht⟩ := (count x y 0 1).mp (card_pos.mp (by rw [h]; decide))
+  · intro h; obtain ⟨t,ht⟩ := (fiber_nonempty_iff x y 0 1).mp (card_pos.mp (by rw [h]; decide))
     exact isUnit_iff_exists_inv.mpr ⟨t,by simpa [mul_comm] using ht⟩
   · rintro ⟨d,hd⟩ u v
     have ht : ((v-u)*↑d⁻¹)*(y-x) = v-u := by rw [← hd]; simp [mul_assoc]

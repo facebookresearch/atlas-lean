@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Affine hashing over rings
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, Construction 3.23 and Proposition 3.24, pp. 64–65. Vadhan proves the affine construction over a finite field. The ring-valued fiber classification and restricted-key criterion are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, Construction 3.23 and Proposition 3.24, pp. 64–65. Vadhan proves the affine construction over a finite field. The ring-valued fiber classification is proved here. -/
 
 open MathlibExt.Probability.AffineRingHashFibers Finset
 namespace AffineRingHashFibersTest
