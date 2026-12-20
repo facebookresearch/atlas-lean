@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/fermat-quotients/nat-cast-mul-fermat-quotient.md"}], "id": "af_e11c806aac1dc9a12198b8e0", "object": [{"location": {"declaration": "Int.natCast_mul_fermatQuotient"}}]}

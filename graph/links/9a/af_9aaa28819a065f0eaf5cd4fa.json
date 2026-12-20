@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/concave-social-welfare-and-equalization/sum-equalize.md"}], "id": "af_9aaa28819a065f0eaf5cd4fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.SocialWelfare.sum_equalize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/transcript-first-hit.md"}], "id": "af_81687cd7cd8b1ce82236d75c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.AboveThreshold.transcript_first_hit"}}]}

@@ -14,7 +14,7 @@ In the model of the page [free trade equilibrium with sequential production](fre
 ## Proof depends on
 
 - [Vertical specialization in global supply chains](vertical-specialization.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/column-choose-lcm-eq-interval-lcm-div.md"}], "id": "af_ae46a80dac3188c59961f690", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.columnChooseLCM_eq_intervalLCM_div"}}]}

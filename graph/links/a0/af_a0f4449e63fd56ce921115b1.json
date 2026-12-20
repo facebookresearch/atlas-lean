@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/forward-dataflow-equations-and-path-values/forward-map-entry.md"}], "id": "af_a0f4449e63fd56ce921115b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.forwardMap_entry"}}]}

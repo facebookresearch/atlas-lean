@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/fermat-congruence-criteria-for-twin-and-sophie-g/is-sophie-germain-prime-iff-forall-ferma.md"}], "id": "af_42a6d910c8c8362e2a20b0a0", "object": [{"location": {"declaration": "MetaMathlibExt.isSophieGermainPrime_iff_forall_fermat_congruence"}}]}

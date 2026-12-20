@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/elgamal-variants-and-properties/one-way-recovery-game.md"}], "id": "af_d0e0310785d5e076b4b08ee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.oneWayRecoveryGame"}}]}

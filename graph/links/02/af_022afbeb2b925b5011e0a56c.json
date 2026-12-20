@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/homotopy-equiv-homology-inv.md"}], "id": "af_022afbeb2b925b5011e0a56c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homotopyEquivHomology_inv"}}]}

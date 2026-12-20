@@ -17,7 +17,7 @@ Equivalently, $\mathrm{diam}(S_n) \le \exp\bigl((1 + o(1))\sqrt{n \ln n}\bigr)$ 
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
-- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/alternating-group-simple.md)
+- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/simplicity-of-alternating-groups/alternating-group-simple.md)
 
 ## Expansion
 

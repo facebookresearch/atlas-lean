@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/induced-ordinary/opposite-hom-equiv-function.md"}], "id": "af_2cd0152cd4f40aaad6881349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedOrdinaryCategory.opposite_homEquiv_function"}}]}
