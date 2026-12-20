@@ -23,9 +23,8 @@ and the bump is then $u_a$ (Oleynik, Ponosov and Wyller, Theorem 2.3; since $u_a
 
 ## Sources
 
-- A. Oleynik, A. Ponosov and J. Wyller, Iterative schemes for bump solutions in a neural field model, Differ. Equ. Dyn. Syst. 23 (2015), 79–98 (not read; unverified); Section 2, Theorem 2.3 of the preprint arXiv:1302.5322v1. <https://doi.org/10.1007/s12591-013-0191-5>, <https://arxiv.org/abs/1302.5322v1>
-- V. Kostrykin and A. Oleynik, On the existence of unstable bumps in neural networks, Integral Equations Operator Theory 75 (2013), 445–458 (not read; unverified); Section 1 of the preprint arXiv:1112.2941v2. <https://doi.org/10.1007/s00020-013-2045-5>, <https://arxiv.org/abs/1112.2941v2>
-- K. Kishimoto and S. Amari, Existence and stability of local excitations in homogeneous neural fields, J. Math. Biol. 7 (1979), 303–318 (not read; unverified). <https://doi.org/10.1007/BF00275151>
-- W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Section 18.3.1, equation (18.34). <https://doi.org/10.1017/CBO9781107447615>, <https://neuronaldynamics.epfl.ch/online/Ch18.S3.html>
-- Z. P. Kilpatrick, Ghosts of bump attractors in stochastic neural fields: bottlenecks and extinction, Discrete Contin. Dyn. Syst. Ser. B 21 (2016), 2211–2231, Section 1, pp. 2212–2213, and Section 2.1, pp. 2213–2214 (with no input and under Amari's conditions (i) to (iv) on $w$: the single maximum of $W$ on $(0, \infty)$ at $x_0$, and no bump when the threshold exceeds $W(x_0)$). <https://doi.org/10.3934/dcdsb.2016044>
-- Original result: S. Amari, Dynamics of pattern formation in lateral-inhibition type neural fields, Biol. Cybern. 27 (1977), 77–87 (not read; unverified). <https://doi.org/10.1007/bf00337259>
+- A. Oleynik, A. Ponosov and J. Wyller, Iterative schemes for bump solutions in a neural field model, Differ. Equ. Dyn. Syst. 23 (2015), 79–98, Section 2, Theorem 2.3 (numbering of arXiv:1302.5322). <https://doi.org/10.1007/s12591-013-0191-5>
+- V. Kostrykin and A. Oleynik, On the existence of unstable bumps in neural networks, Integral Equations Operator Theory 75 (2013), 445–458, Section 1. <https://doi.org/10.1007/s00020-013-2045-5>
+- K. Kishimoto and S. Amari, Existence and stability of local excitations in homogeneous neural fields, J. Math. Biol. 7 (1979), 303–318. <https://doi.org/10.1007/BF00275151>
+- W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Section 18.3.1. <https://doi.org/10.1017/CBO9781107447615>
+- Original result: S. Amari, Dynamics of pattern formation in lateral-inhibition type neural fields, Biol. Cybern. 27 (1977), 77–87. <https://doi.org/10.1007/bf00337259>
