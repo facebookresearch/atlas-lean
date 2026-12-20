@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/brauer-s-splitting-field-theorem/coset-fiber-equiv.md"}], "id": "af_886ea75fa291ef30c5f4dfcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.InducedCharacter.cosetFiberEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/card-satisfying-fin.md"}], "id": "af_bf3f4b72f93ce9d1e426b0c2", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.card_satisfying_fin"}}]}

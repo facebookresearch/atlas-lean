@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/factorials-that-are-fibonacci-integers/fib-entry-point-three.md"}], "id": "af_b42ea930af3ae21e4b84697d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fibEntryPoint_three"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/basic/affine-group-scheme-cat.md"}], "id": "af_6ae5ee3d80d9211e7cb4e6a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineGroupSchemeCat"}}]}

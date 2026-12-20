@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-standardization/mass-eq-cond.md"}], "id": "af_f5c95ab7a1ebfed3c60e35af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.FiniteRiskModel.mass_eq_cond"}}]}

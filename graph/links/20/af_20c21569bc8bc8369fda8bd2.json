@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/free-var-finset-instantiate-subset.md"}], "id": "af_20c21569bc8bc8369fda8bd2", "object": [{"location": {"declaration": "Cslib.Logic.FOL.freeVarFinset_instantiate_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/chromatic-index.md"}], "id": "af_0c5f60fe912ec724eef2edcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ChromaticIndexWanted.chromaticIndex"}}]}

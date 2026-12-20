@@ -4,7 +4,7 @@ Let $G$ be a finite connected simple graph with edge weights $w : E(G) \to \math
 
 ## Depends on
 
-- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 - [Kruskal's algorithm gives a minimum spanning forest](../kruskal-s-algorithm/kruskal-minimal.md)
 
 ## Sources

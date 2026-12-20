@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/exists-maximal-path.md"}], "id": "af_5f42a7e25855260bb709c005", "object": [{"location": {"declaration": "Cslib.CTL.exists_maximalPath"}}]}

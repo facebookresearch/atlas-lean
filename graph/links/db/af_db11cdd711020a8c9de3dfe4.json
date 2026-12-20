@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/finrank-ker-backward-clm-pow.md"}], "id": "af_db11cdd711020a8c9de3dfe4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.finrank_ker_backwardCLM_pow"}}]}

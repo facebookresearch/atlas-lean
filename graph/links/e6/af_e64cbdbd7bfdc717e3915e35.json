@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/gibbs-sampling-for-bayesian-network-posteriors/extend-evidence.md"}], "id": "af_e64cbdbd7bfdc717e3915e35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.extendEvidence"}}]}

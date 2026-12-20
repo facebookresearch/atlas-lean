@@ -16,9 +16,9 @@ where $0 < r \le 1$ is the asymptomatic fraction, $\varphi_s$ the hospitalizatio
 
     $$R_a = \frac{\beta_a r}{\gamma_a}\frac{S^\ast}{N^\ast}, \qquad R_s = \frac{\beta_s (1-r)}{\varphi_s + \gamma_s + \delta_s}\frac{S^\ast}{N^\ast}, \qquad R_h = \frac{\beta_h (1-r)\varphi_s}{(\varphi_s + \gamma_s + \delta_s)(\gamma_h + \delta_h)}\frac{S^\ast}{N^\ast}.$$
 
-2. *(Global stability.)* If $R_0 \le 1$ (computed with $S^\ast/N^\ast = 1$), every solution in the invariant region $\{S + E + I_a + I_s + I_h + R \le N(0)\}$ converges to a disease-free equilibrium of the continuum.
+2. *(Global stability.)* If $R_0 \le 1$ (computed with $S^\ast/N^\ast = 1$), every solution with nonnegative compartments and $S(0) > 0$ in the invariant region $\{S + E + I_a + I_s + I_h + R \le N(0)\}$ converges to a disease-free equilibrium of the continuum.
 
-3. *(Final size.)* With $S(\infty) = \lim_{t\to\infty} S(t)$ and $R_0$ computed with $S^\ast/N^\ast = 1$,
+3. *(Final size.)* For every solution with nonnegative compartments and $S(0) > 0$, with $S(\infty) = \lim_{t\to\infty} S(t)$ and $R_0$ computed with $S^\ast/N^\ast = 1$,
 
     $$\ln\frac{S(0)}{S(\infty)} \ \ge\ \frac{R_0}{N(0)}\big(S(0) - S(\infty) + E(0)\big) + \frac{1}{N(0)}\left[\frac{\beta_a}{\gamma_a} I_a(0) + \Big(\beta_s + \frac{\varphi_s\beta_h}{\gamma_h + \delta_h}\Big)\frac{I_s(0)}{\varphi_s + \gamma_s + \delta_s} + \frac{\beta_h}{\gamma_h + \delta_h} I_h(0)\right],$$
 
@@ -37,5 +37,5 @@ New infections enter only $E$, so $FV^{-1}$ has rank one and $R_0$ is the expect
 
 ## Sources
 
-- A. B. Gumel, E. A. Iboi, C. N. Ngonghala and E. H. Elbasha, "A primer on using mathematics to understand COVID-19 dynamics: Modeling, analysis and simulations", Infectious Disease Modelling 6 (2021), 148–168, Section 2 (model (1), Eqs. (2)–(4), Theorems 2.2 and 2.3), <https://doi.org/10.1016/j.idm.2020.11.005>, PMCID: PMC7786036.
-- J. Arino, F. Brauer, P. van den Driessche, J. Watmough and J. Wu, "A final size relation for epidemic models", Mathematical Biosciences and Engineering 4 (2007), 159–175, Theorems 2.1 and 5.1, <https://doi.org/10.3934/mbe.2007.4.159>.
+- A. B. Gumel, E. A. Iboi, C. N. Ngonghala and E. H. Elbasha, "A primer on using mathematics to understand COVID-19 dynamics: Modeling, analysis and simulations", Infectious Disease Modelling 6 (2021), 148–168, Section 2 (model (1), Eqs. (2)–(4), Theorem 2.2; compare the printed Theorem 2.3 for part 3), <https://doi.org/10.1016/j.idm.2020.11.005>, PMCID: PMC7786036.
+- J. Arino, F. Brauer, P. van den Driessche, J. Watmough and J. Wu, "A final size relation for epidemic models", Mathematical Biosciences and Engineering 4 (2007), 159–175, Theorem 2.1 and §5, Theorem 5.1 and the nonconstant-contact-rate inequality immediately after it (p. 167; part 3), <https://doi.org/10.3934/mbe.2007.4.159>.

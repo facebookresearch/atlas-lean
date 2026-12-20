@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-derived-minus-naturality/left-derived-functor-minus.md"}], "id": "af_318ac38c3b240b3595dc3ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.leftDerivedFunctorMinus"}}]}

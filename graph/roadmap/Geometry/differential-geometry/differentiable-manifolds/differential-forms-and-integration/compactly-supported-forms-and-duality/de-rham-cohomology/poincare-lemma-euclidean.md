@@ -18,7 +18,7 @@ $$H^k_{\mathrm{dR}}(U) \cong \begin{cases} \mathbb{R} & \text{if } k = 0, \\ 0 &
 
 ## Proof depends on
 
-- [Radial homotopy on a star-shaped open set](../../../../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
+- [Radial homotopy on a star-shaped open set](../../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/radial-homotopy-on-a-star-shaped-open.md)
 - [Local primitives of closed forms](../../../differential-forms-and-integration/local-primitives-of-closed-forms.md)
 - [Integration along a line and the local compact class](../line-integration-and-local-classes.md)
 

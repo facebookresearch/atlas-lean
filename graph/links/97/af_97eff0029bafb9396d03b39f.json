@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-s-algorithm/cut-size-contract.md"}], "id": "af_97eff0029bafb9396d03b39f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.cutSize_contract"}}]}

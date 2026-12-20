@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/exists-galois-rep-charpoly-frob.md"}], "id": "af_f019d6c5d792cde533d65a1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CuspForm.exists_galoisRep_charpoly_frob"}}]}
