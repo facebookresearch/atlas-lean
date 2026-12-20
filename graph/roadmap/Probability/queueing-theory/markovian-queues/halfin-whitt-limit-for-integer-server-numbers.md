@@ -10,7 +10,7 @@ Proof. Let $0 < \varepsilon < \beta$. For large $a$, $a + (\beta - \varepsilon)\
 
 ## Proof depends on
 
-- [The Erlang C formula for a real number of servers](erlang-c-for-real-server-numbers.md): agreement with Erlang C at integers, monotonicity in the number of servers, and the real-server limit.
+- [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md): agreement with Erlang C at integers, monotonicity in the number of servers, and the real-server limit.
 
 ## Sources
 
