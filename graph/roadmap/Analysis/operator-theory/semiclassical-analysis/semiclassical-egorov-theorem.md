@@ -24,7 +24,7 @@ holds uniformly for $|t| \le \frac{\delta}{\Lambda} \log(1/h)$.
 
 - [Semiclassical Weyl quantization and $h$-pseudodifferential operators](semiclassical-weyl-quantization.md)
 - [Egorov's theorem](../fourier-integral-operators/egorov-theorem.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
