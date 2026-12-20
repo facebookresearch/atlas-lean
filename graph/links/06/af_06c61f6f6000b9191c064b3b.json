@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/k-fold-adaptive-composition-and-group-privacy/is-approx-dp-kfold-zero.md"}], "id": "af_06c61f6f6000b9191c064b3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.isApproxDP_kfold_zero"}}]}

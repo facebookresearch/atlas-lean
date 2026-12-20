@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/continuous-character-fourier-integrals/fourier-integral-apply.md"}], "id": "af_b4c945ff9b82669cc19bb700", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PontryaginDual.fourierIntegral_apply"}}]}

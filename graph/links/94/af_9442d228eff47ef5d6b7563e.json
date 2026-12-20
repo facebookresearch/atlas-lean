@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/gowers-uniformity-norms/gowers-inner-two.md"}], "id": "af_9442d228eff47ef5d6b7563e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.GowersNorm.gowersInnerTwo"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/compact-null-cover/exists-ball-cover-sum-measure-lt.md"}], "id": "af_ccf6276e0d74bf1d5b91d3d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CompactNullCover.exists_ball_cover_sum_measure_lt"}}]}

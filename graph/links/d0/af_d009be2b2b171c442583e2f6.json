@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cutwidth-and-impedance-of-vertex-orderings/impedance.md"}], "id": "af_d009be2b2b171c442583e2f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.Impedance.impedance"}}]}

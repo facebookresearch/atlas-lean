@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/quotients-of-context-free-languages/unmark.md"}], "id": "af_435cd655bd792ba2cbb991b8", "object": [{"location": {"declaration": "Cslib.Language.RightQuotientLang.unmark"}}]}

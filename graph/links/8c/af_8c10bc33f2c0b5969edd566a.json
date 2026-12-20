@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/dist-to-diagonal.md"}], "id": "af_8c10bc33f2c0b5969edd566a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PersistenceBar.distToDiagonal"}}]}

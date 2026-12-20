@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-spaces/open-and-closed-sets/dense-subset.md"}], "id": "af_252c539b752a5a3908e43b03", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Dense", "module": "Mathlib.Topology.Defs.Basic"}}]}

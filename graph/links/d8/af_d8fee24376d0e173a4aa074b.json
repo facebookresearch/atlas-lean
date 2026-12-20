@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/dense-periodic-points-iff.md"}], "id": "af_d8fee24376d0e173a4aa074b", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.dense_periodicPoints_iff"}}]}

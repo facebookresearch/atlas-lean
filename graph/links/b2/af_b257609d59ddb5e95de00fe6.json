@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-hom/factory-for-map-map-tmul.md"}], "id": "af_b257609d59ddb5e95de00fe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.factoryForMap_map_tmul"}}]}

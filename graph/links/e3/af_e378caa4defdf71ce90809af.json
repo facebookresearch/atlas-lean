@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/is-integrally-closed-iff-forall-is-regul.md"}], "id": "af_e378caa4defdf71ce90809af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isIntegrallyClosed_iff_forall_isRegularLocalRing_and_min_two_le_depth"}}]}

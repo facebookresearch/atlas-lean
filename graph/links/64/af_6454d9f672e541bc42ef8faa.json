@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/acute-triangulations-of-the-cube/is-acute-tetrahedron.md"}], "id": "af_6454d9f672e541bc42ef8faa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.AMR37Problem2Wanted.IsAcuteTetrahedron"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/generalized-collatz-problem/increment.md"}], "id": "af_2627130985fac7881950f8d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneralizedCollatz.Table.increment"}}]}

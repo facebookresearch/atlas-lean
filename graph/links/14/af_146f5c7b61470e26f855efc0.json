@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/the-two-point-hypercontractive-inequality-for-2/hclib-forward-core.md"}], "id": "af_146f5c7b61470e26f855efc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.hclib_forward_core"}}]}

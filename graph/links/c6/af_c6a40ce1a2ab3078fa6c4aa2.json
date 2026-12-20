@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/arrows-squares-and-graded-objects/opposites-of-composable-arrows/op-map.md"}], "id": "af_c6a40ce1a2ab3078fa6c4aa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.op_map"}}]}

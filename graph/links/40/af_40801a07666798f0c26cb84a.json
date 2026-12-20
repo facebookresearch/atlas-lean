@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/bridge.md"}], "id": "af_40801a07666798f0c26cb84a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.bridge"}}]}

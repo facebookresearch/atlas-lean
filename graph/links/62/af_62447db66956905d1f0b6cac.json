@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/nash-equilibria-with-constraints/well-formed-4.md"}], "id": "af_62447db66956905d1f0b6cac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NashEquilibriumStrategyInSupport.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/morphic-sturmian-words/morphic-words/morph-iterate-zero.md"}], "id": "af_a35cbe8bf398cc65fd71d8a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.morphIterate_zero"}}]}

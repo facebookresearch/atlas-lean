@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/le-path-cost.md"}], "id": "af_78a2beae2842bb16b1e3d31d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanWeightTree.MergeTrace.le_pathCost"}}]}

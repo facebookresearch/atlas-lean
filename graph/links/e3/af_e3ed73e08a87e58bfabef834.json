@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/domino-problem-on-groups/not-occurs-at-of-conflict.md"}], "id": "af_e3ed73e08a87e58bfabef834", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupDominoProblem.not_occursAt_of_conflict"}}]}

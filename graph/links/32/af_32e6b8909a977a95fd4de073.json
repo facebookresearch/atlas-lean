@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/deadweight-loss-of-a-tax/deadweight-loss-linear.md"}], "id": "af_32e6b8909a977a95fd4de073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DeadweightLoss.deadweightLoss_linear"}}]}

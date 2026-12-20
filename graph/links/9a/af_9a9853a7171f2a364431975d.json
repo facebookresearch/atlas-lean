@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/multiprocessor-task-scheduling/well-formed-4.md"}], "id": "af_9a9853a7171f2a364431975d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeInTreeCompletion.WellFormed"}}]}

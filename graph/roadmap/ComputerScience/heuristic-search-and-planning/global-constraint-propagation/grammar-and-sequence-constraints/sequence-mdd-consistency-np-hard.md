@@ -18,7 +18,7 @@ Instances are encoded as bitstrings in a format whose well-formedness is decidab
 
 ## Proof depends on
 
-- [3SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
+- [3SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
 
 ## Expansion
 
