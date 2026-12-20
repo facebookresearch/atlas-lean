@@ -31,4 +31,4 @@ The source's claims beyond the statement above. The source remarks that much rem
 ## Sources
 
 - K. Zdanowski, "One Henkin quantifier in the empty vocabulary suffices for undecidability", *Fundamenta Informaticae* 164(4), 2019, pp. 375–386, doi:10.3233/FI-2019-1774; read as [arXiv:1612.07154v1](https://arxiv.org/abs/1612.07154v1), the only version on arXiv, whose page numbers are used here (the published version could not be read): Section 2, pp. 2–4 (Henkin quantifiers, $L(\mathcal{Q})$, $\mathsf{H}_n$ and $\mathsf{E}_n$), Section 3, pp. 5–7 (the proof of Theorem 6, which the proof of Theorem 8 follows), Section 4, pp. 7–9 (Theorem 8 and its proof), and Section 5, p. 10.
-- M. Krynicki and A. H. Lachlan, "On the semantics of the Henkin quantifier", *Journal of Symbolic Logic* 44 (1979), pp. 184–200: the source's reference [8] (not read).
+- M. Krynicki and A. H. Lachlan, "On the semantics of the Henkin quantifier", *Journal of Symbolic Logic* 44 (1979), pp. 184–200 (not read; unverified): the source's reference [8].
