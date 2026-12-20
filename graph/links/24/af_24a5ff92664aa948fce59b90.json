@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/glr-statistic.md"}], "id": "af_24a5ff92664aa948fce59b90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCTADBoundaryScan.glrStatistic"}}]}

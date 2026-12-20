@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/vector-coloring-sdpfeasible.md"}], "id": "af_0ce046d715bfefb4830751fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.VectorColoringSDPFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/read-factor-term.md"}], "id": "af_c8c28cfb754b628e1bba5dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.readFactorTerm"}}]}

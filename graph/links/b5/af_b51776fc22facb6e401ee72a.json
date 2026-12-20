@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/topological-classifying-and-universal-bars/ebar-split-epi.md"}], "id": "af_b51776fc22facb6e401ee72a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EBarSplitEpi"}}]}

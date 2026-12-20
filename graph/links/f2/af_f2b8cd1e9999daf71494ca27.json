@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/one-step-estimation-in-ode-models/score.md"}], "id": "af_f2b8cd1e9999daf71494ca27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OneStepODEEfficiencyWanted.score"}}]}

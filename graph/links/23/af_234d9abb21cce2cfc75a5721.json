@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/swap-and-internal-regret/internal-regret-eq-sup.md"}], "id": "af_234d9abb21cce2cfc75a5721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.internalRegret_eq_sup'"}}]}

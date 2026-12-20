@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/topological-classifying-and-universal-bars/top-tuple-insert-snoc.md"}], "id": "af_85e72ea7a03b455a36962c40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.topTupleInsert_snoc"}}]}

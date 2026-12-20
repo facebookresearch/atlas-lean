@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/pure-expected-payoff-eq-belief-payoff.md"}], "id": "af_52a53c59f491b4665d15947b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.pureExpectedPayoff_eq_beliefPayoff"}}]}

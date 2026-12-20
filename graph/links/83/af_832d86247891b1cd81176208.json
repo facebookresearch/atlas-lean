@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/partition-refinement-for-strong-bisimilarity/refine-iter-stabilizes.md"}], "id": "af_832d86247891b1cd81176208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.refineIter_stabilizes"}}]}

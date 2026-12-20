@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-energy-nonneg.md"}], "id": "af_2f39f4309de7077ed610d755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCMotorEnergyBridge.motorEnergy_nonneg"}}]}

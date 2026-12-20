@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/conditional-fraction-law-eq-beta.md"}], "id": "af_af4bf5249945f92b12b37364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PassengerMutationFraction.conditionalFractionLaw_eq_beta"}}]}

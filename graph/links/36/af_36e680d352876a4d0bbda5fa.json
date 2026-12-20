@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/binary-tensor-power/binary-tensor-power-obj-zero.md"}], "id": "af_36e680d352876a4d0bbda5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.binaryTensorPower_obj_zero"}}]}

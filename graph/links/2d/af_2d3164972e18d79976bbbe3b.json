@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/gross-substitutes-and-price-adjustment/sub-const.md"}], "id": "af_2d3164972e18d79976bbbe3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IsWeakGrossSubstitutes.sub_const"}}]}

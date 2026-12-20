@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/central-binomial-harmonic-sums/series-of-reciprocal-central-binomial-coefficien/zurita-mcoeff-recurrence.md"}], "id": "af_cc4cdecb98eafd34d64d81a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zuritaMCoeff_recurrence"}}]}

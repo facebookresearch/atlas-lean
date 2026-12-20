@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/sum-expand-support.md"}], "id": "af_e1e867fff41a2f4f800cad2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_expandSupport"}}]}

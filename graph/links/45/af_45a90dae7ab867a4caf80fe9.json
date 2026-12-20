@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/monoidal-tensor-word-models/append-iso.md"}], "id": "af_45a90dae7ab867a4caf80fe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.MonoidalTensorWordModels.appendIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/exists-rotate-eq-self-iff-eq-flatten-rep.md"}], "id": "af_60dcac6d46914cdc69203ce7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.exists_rotate_eq_self_iff_eq_flatten_replicate"}}]}
