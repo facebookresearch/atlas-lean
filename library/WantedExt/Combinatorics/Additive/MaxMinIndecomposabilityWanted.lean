@@ -123,24 +123,6 @@ public theorem lunarLevelCount_example :
       lunarLevelCount 2 (![1, 0, 2] : Fin 3 → Fin 3) = 1 := by
   decide
 
-/-- **Decomposable lunar numbers.** For natural numbers $b$ and $n$, let $\mathcal{L}_b^n$ be the
-set of lunar numbers of base $b$ and degree at most $n$, that is, polynomials
-$c_0 \oplus c_1 x \oplus \dots \oplus c_n x^n$ with digits $c_k \in \{0, \dots, b - 1\}$. The set
-$\Sigma_b^n$ of decomposable lunar numbers consists of the $h \in \mathcal{L}_b^n$ that factor as
-$h = f \otimes g$ under the max-min product, with $f, g \in \mathcal{L}_b^n$ each having at least
-two nonzero digits.
-
-A monomial is $t x^m$ with $t \in \{0, \dots, b - 1\}$, so the factors are exactly the
-non-monomials. Every factor of a nonzero lunar number of degree at most $n$ lies in
-$\mathcal{L}_b^n$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Section 2, before Proposition 21. -/
-public def lunarDecomposableSet (b n : ℕ) : Set (Fin (n + 1) → Fin b) :=
-  {h | ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
-    maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
-
 public theorem digitSeq_one_one_zero_mul :
     maxMinMul (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) =
       digitSeq (![1, 1, 1] : Fin 3 → Fin 2) := by
@@ -227,31 +209,6 @@ public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
           (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
           v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
           (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
-
-/-- **Decomposable lunar numbers with a low-degree factor.** Let $b \ge 2$ and $n$ be natural
-numbers and let $d > 0$ and $v > 0$ be reals. Count the lunar numbers $h$ of base $b$ and degree at
-most $n$ that lie in $\Sigma_b^n \setminus \mathcal{H}_b^n(d)$ (decomposable but not $d$-Hoeffding
-extremal) and can be written as $h = f \otimes g$, with $\otimes$ the max-min product, where $f$
-and $g$ are lunar numbers of base $b$ and degree at most $n$, each with at least two nonzero
-digits, and every digit $f_k$ with $k > v$ is zero. Their number is at most
-$v \, n^{2d+3} \, 2^v \, (b - 1)^{(b-1)n/b + d/2}$.
-
-The factorization is required to be nontrivial, as in the source's proof; if trivial
-factorizations $h = (b - 1) \otimes h$ counted, the claim would fail at $b = 2$, $n = 2$, $d = 5$,
-$v = 10^{-4}$: the lunar number with digit string $(1, 1, 1)$, that is $1 \oplus x \oplus x^2$
-with $\oplus$ the lunar sum (digitwise maximum), lies in $\Sigma_2^2 \setminus \mathcal{H}_2^2(5)$,
-but the bound is $8192 \cdot 10^{-4} \cdot 2^{10^{-4}} < 1$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Lemma 27 (`jis-2025-25.2.7-lem-27`). -/
-public theorem_wanted lunar_low_degree_factor_ncard_le {b : ℕ} (hb : 2 ≤ b) (n : ℕ) {d v : ℝ}
-    (hd : 0 < d) (hv : 0 < v) :
-    ({h | h ∈ lunarDecomposableSet b n \ lunarHoeffdingExtremalSet b n d ∧
-        ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
-          (∀ k : Fin (n + 1), v < (k : ℝ) → (f k : ℕ) = 0) ∧
-          maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}.ncard : ℝ) ≤
-      v * (n : ℝ) ^ (2 * d + 3) * (2 : ℝ) ^ v * ((b : ℝ) - 1) ^ (((b : ℝ) - 1) * n / b + d / 2)
 
 /-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
 $b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,

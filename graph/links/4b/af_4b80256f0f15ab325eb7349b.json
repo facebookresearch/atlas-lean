@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/kernel-cokernel-map/map-ker.md"}], "id": "af_4b80256f0f15ab325eb7349b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.mapKer"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/decrypt.md"}], "id": "af_c12a72cf49c90f9053f18cf4", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.decrypt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/balanced-minimum-evolution/well-formed.md"}], "id": "af_b42203a9639e0532f437d9c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BalancedMinimumEvolution.WellFormed"}}]}

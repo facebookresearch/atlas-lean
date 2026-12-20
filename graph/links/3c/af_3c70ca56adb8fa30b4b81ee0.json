@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/stable-envelope-borel-models/signed-euler-cup.md"}], "id": "af_3c70ca56adb8fa30b4b81ee0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableEnvelopeBorelModels.signedEulerCup"}}]}

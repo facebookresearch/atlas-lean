@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-prepend-ret.md"}], "id": "af_21e3cd54a8187bb74017b4b4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listPrepend_ret"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/compiling-imp-to-a-stack-machine/seg-step.md"}], "id": "af_e2a3bc0bdadd0f0f12b180ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.StackMachine.SegStep"}}]}

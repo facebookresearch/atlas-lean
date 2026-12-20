@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/cslib-nondeterministic-automata-and-mathlib-nfas/of-nfa.md"}], "id": "af_685178c3d83ea4606a0f219c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.FinAcc.ofNFA"}}]}

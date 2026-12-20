@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/gaussian-entropy/gauss-entropy.md"}], "id": "af_cb86de55b988a0e65a9fe1dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.gaussEntropy"}}]}

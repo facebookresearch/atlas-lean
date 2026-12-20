@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/actuator-box-bounds.md"}], "id": "af_41f8d3d160dbf3312982cceb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.actuatorBox_bounds"}}]}

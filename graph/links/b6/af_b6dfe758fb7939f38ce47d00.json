@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/transpose-2.md"}], "id": "af_b6dfe758fb7939f38ce47d00", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.SemanticallyEquivalent.transpose"}}]}

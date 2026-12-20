@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/streaming-and-memory-hierarchy-models/block-mean.md"}], "id": "af_1015960c9de63576002430d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MorrisCounter.blockMean"}}]}

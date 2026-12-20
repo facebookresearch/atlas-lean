@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/bin-search-contains-eq-is-some.md"}], "id": "af_b528ed6afd4afbaf07491c0e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.binSearchContains_eq_isSome"}}]}

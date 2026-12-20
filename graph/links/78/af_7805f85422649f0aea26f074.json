@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/soft-score-quantization/scale-bounds.md"}], "id": "af_7805f85422649f0aea26f074", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SoftScoreQuantization.scale_bounds"}}]}

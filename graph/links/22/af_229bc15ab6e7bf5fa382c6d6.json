@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/remembered-length/remembered-length-feasible.md"}], "id": "af_229bc15ab6e7bf5fa382c6d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RememberedLength.RememberedLengthFeasible"}}]}

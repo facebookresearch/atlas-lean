@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/superprocesses/generator-laplace-test.md"}], "id": "af_165bbdc40ae870c0630f250a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeFellerDiffusion.generator_laplaceTest"}}]}

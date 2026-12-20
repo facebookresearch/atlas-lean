@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/exists-subgradient-of-is-min-on-sub.md"}], "id": "af_491ea2ce1b78eadfc2c32bb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConvexOn.exists_subgradient_of_isMinOn_sub"}}]}

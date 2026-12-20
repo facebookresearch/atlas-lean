@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/matrix-jacobi-equations/transpose-mul-inv-eq-of-wronskian.md"}], "id": "af_61681c997cb93b5e282b13c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.transpose_mul_inv_eq_of_wronskian"}}]}

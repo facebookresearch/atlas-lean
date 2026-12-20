@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/active-influences-at-q-1/max-active-influence-half.md"}], "id": "af_b3de565aa9fd145a2cf0fdb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.maxActiveInfluence_half"}}]}

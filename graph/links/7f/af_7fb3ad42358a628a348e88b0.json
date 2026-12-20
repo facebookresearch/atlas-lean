@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comonad-comparison/comonad-comparison-comultiplication.md"}], "id": "af_7fb3ad42358a628a348e88b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.comonadComparison_comultiplication"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/apply-comm.md"}], "id": "af_e24a2b72bb31c03a88b30bb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.IsAdmissiblePairing.apply_comm"}}]}

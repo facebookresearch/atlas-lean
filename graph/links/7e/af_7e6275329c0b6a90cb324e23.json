@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/entropy-alphabet-monotonicity/unique-peak.md"}], "id": "af_7e6275329c0b6a90cb324e23", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EntropyAlphabet.unique_peak"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/largest-proper-divisor/max-proper-divisors-eq-div-min-fac.md"}], "id": "af_e42a80ef0e49f14616e4a97f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.max_properDivisors_eq_div_minFac"}}]}

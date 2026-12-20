@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/node-score-neg-iff.md"}], "id": "af_cccf525f6ff37f91dacc5eab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.InteractionModuleScore.GeneTests.nodeScore_neg_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/instantiate-term-var-succ.md"}], "id": "af_f5953d1bc59091a5eaeaf06f", "object": [{"location": {"declaration": "Cslib.Logic.FOL.instantiateTerm_var_succ"}}]}

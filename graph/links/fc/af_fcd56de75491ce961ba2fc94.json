@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/ac-3-algorithm/arc-consistent-ac3.md"}], "id": "af_fcd56de75491ce961ba2fc94", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.arcConsistent_ac3"}}]}

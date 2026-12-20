@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/natural-number-indexed-sbi-diagrams/comp.md"}], "id": "af_32fe2eff82b022bae125d9ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatSBIDiagram.Hom.comp"}}]}
