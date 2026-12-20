@@ -104,22 +104,22 @@ def moduleComparison : (moduleRow.map (𝟭 C)) ≅ (moduleRow.map (𝟭 C)) :=
   (Functor.mapShortComplexNatIso coefficientTwoIso).app moduleRow
 
 /-- The first functor-comparison projection sends the actual unit to two. -/
-theorem moduleComparison_first : moduleComparison.hom.τ₁ (1 : R) = 2 := by
+theorem moduleComparison_first : moduleComparison.hom.τ₁ (1 : R) = (2 : R) := by
   change (2 : R) • (1 : R) = 2
   norm_num
 
 /-- The middle functor-comparison projection retains the same coefficient operator. -/
-theorem moduleComparison_middle : moduleComparison.hom.τ₂ (1 : R) = 2 := by
+theorem moduleComparison_middle : moduleComparison.hom.τ₂ (1 : R) = (2 : R) := by
   change (2 : R) • (1 : R) = 2
   norm_num
 
 /-- The final functor-comparison projection retains the same coefficient operator. -/
-theorem moduleComparison_last : moduleComparison.hom.τ₃ (1 : R) = 2 := by
+theorem moduleComparison_last : moduleComparison.hom.τ₃ (1 : R) = (2 : R) := by
   change (2 : R) • (1 : R) = 2
   norm_num
 
 /-- The inverse coefficient comparison sends the actual unit to six. -/
-theorem moduleComparison_inverse : moduleComparison.inv.τ₂ (1 : R) = 6 := by
+theorem moduleComparison_inverse : moduleComparison.inv.τ₂ (1 : R) = (6 : R) := by
   change (6 : R) • (1 : R) = 6
   norm_num
 
@@ -131,7 +131,9 @@ def moduleCompositionComparison :
 
 /-- The composition comparison retains the actual middle unit. -/
 theorem moduleCompositionComparison_unit :
-    moduleCompositionComparison.hom.τ₂ (1 : R) = 1 := rfl
+    moduleCompositionComparison.hom.τ₂ (1 : R) = (1 : R) := by
+  change (1 : R) = (1 : R)
+  rfl
 
 /-- The first term's chain isomorphism is multiplication by two, with inverse six. -/
 def termTwoIso : K ≅ K :=
@@ -218,29 +220,92 @@ theorem lastComparison_term :
 /-- The first actual comparison reads the original unit as two. -/
 theorem firstComparison_unit : homologyChart.hom (firstComparison.hom.app point
   coefficientUnit) = 2 := by
-  change (coefficientHomologyChart.hom ≫ firstComparison.hom.app point ≫ homologyChart.hom)
-    unitClass = 2
-  rw [← Category.assoc, firstComparison_term]
-  simp only [termTwoIso, Functor.mapIso_hom, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (coefficientHomologyChart.hom ≫ firstComparison.hom.app point) ≫
+          homologyChart.hom =
+        homologyMap termTwoIso.hom 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) firstComparison_term
+  have hn :
+      homologyMap termTwoIso.hom 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 2 M := by
+    simp only [termTwoIso, Functor.mapIso_hom, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (firstComparison.hom.app point coefficientUnit) =
+    scalarHom 2 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (firstComparison.hom.app point coefficientUnit) =
+        scalarHom 2 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 2 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 2 M y) hu
+    _ = 2 := by
+      rw [scalarHom_apply]
+      change (2 : R) • (1 : R) = (2 : R)
+      norm_num
 
 /-- The middle actual comparison reads the original unit as three. -/
 theorem middleComparison_unit : homologyChart.hom (middleComparison.hom.app point
   coefficientUnit) = 3 := by
-  change (coefficientHomologyChart.hom ≫ middleComparison.hom.app point ≫ homologyChart.hom)
-    unitClass = 3
-  rw [← Category.assoc, middleComparison_term]
-  simp only [termThreeIso, Functor.mapIso_hom, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (coefficientHomologyChart.hom ≫ middleComparison.hom.app point) ≫
+          homologyChart.hom =
+        homologyMap termThreeIso.hom 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) middleComparison_term
+  have hn :
+      homologyMap termThreeIso.hom 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 3 M := by
+    simp only [termThreeIso, Functor.mapIso_hom, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (middleComparison.hom.app point coefficientUnit) =
+    scalarHom 3 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (middleComparison.hom.app point coefficientUnit) =
+        scalarHom 3 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 3 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 3 M y) hu
+    _ = 3 := by
+      rw [scalarHom_apply]
+      change (3 : R) • (1 : R) = (3 : R)
+      norm_num
 
 /-- The final actual comparison reads the original unit as five. -/
 theorem lastComparison_unit : homologyChart.hom (lastComparison.hom.app point coefficientUnit)
   = 5 := by
-  change (coefficientHomologyChart.hom ≫ lastComparison.hom.app point ≫ homologyChart.hom)
-    unitClass = 5
-  rw [← Category.assoc, lastComparison_term]
-  simp only [termFiveIso, Functor.mapIso_hom, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (coefficientHomologyChart.hom ≫ lastComparison.hom.app point) ≫
+          homologyChart.hom =
+        homologyMap termFiveIso.hom 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) lastComparison_term
+  have hn :
+      homologyMap termFiveIso.hom 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 5 M := by
+    simp only [termFiveIso, Functor.mapIso_hom, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (lastComparison.hom.app point coefficientUnit) =
+    scalarHom 5 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (lastComparison.hom.app point coefficientUnit) =
+        scalarHom 5 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 5 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 5 M y) hu
+    _ = 5 := by
+      rw [scalarHom_apply]
+      change (5 : R) • (1 : R) = (5 : R)
+      norm_num
 
 /-- The first inverse comparison has the actual inverse first homology map. -/
 theorem firstComparison_inverse_term :
@@ -270,31 +335,100 @@ theorem lastComparison_inverse_term :
 theorem firstComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (firstComparison.inv.app point unitClass))
       = 6 := by
-  change (firstComparison.inv.app point ≫ coefficientHomologyChart.inv ≫ homologyChart.hom)
-    unitClass = 6
-  rw [← Category.assoc, firstComparison_inverse_term]
-  simp only [termTwoIso, Functor.mapIso_inv, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (firstComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
+          homologyChart.hom =
+        homologyMap termTwoIso.inv 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) firstComparison_inverse_term
+  have hn :
+      homologyMap termTwoIso.inv 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 6 M := by
+    simp only [termTwoIso, Functor.mapIso_inv, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (coefficientHomologyChart.inv
+      (firstComparison.inv.app point unitClass)) =
+    scalarHom 6 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (coefficientHomologyChart.inv
+        (firstComparison.inv.app point unitClass)) =
+        scalarHom 6 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 6 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 6 M y) hu
+    _ = 6 := by
+      rw [scalarHom_apply]
+      change (6 : R) • (1 : R) = (6 : R)
+      norm_num
 
 /-- The inverse middle comparison reads the actual inverse scalar four. -/
 theorem middleComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (middleComparison.inv.app point unitClass))
       = 4 := by
-  change (middleComparison.inv.app point ≫ coefficientHomologyChart.inv ≫ homologyChart.hom)
-    unitClass = 4
-  rw [← Category.assoc, middleComparison_inverse_term]
-  simp only [termThreeIso, Functor.mapIso_inv, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (middleComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
+          homologyChart.hom =
+        homologyMap termThreeIso.inv 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) middleComparison_inverse_term
+  have hn :
+      homologyMap termThreeIso.inv 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 4 M := by
+    simp only [termThreeIso, Functor.mapIso_inv, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (coefficientHomologyChart.inv
+      (middleComparison.inv.app point unitClass)) =
+    scalarHom 4 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (coefficientHomologyChart.inv
+        (middleComparison.inv.app point unitClass)) =
+        scalarHom 4 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 4 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 4 M y) hu
+    _ = 4 := by
+      rw [scalarHom_apply]
+      change (4 : R) • (1 : R) = (4 : R)
+      norm_num
 
 /-- The inverse final comparison reads the actual inverse scalar nine. -/
 theorem lastComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (lastComparison.inv.app point unitClass)) =
       9 := by
-  change (lastComparison.inv.app point ≫ coefficientHomologyChart.inv ≫ homologyChart.hom)
-    unitClass = 9
-  rw [← Category.assoc, lastComparison_inverse_term]
-  simp only [termFiveIso, Functor.mapIso_inv, singleObjHomologySelfIso_hom_naturality]
-  norm_num [unitClass, homologyChart, scalarIso, scalarHom]
+  have hm :
+      (lastComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
+          homologyChart.hom =
+        homologyMap termFiveIso.inv 0 ≫ homologyChart.hom :=
+    congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
+      u ≫ homologyChart.hom) lastComparison_inverse_term
+  have hn :
+      homologyMap termFiveIso.inv 0 ≫ homologyChart.hom =
+        homologyChart.hom ≫ scalarHom 9 M := by
+    simp only [termFiveIso, Functor.mapIso_inv, homologyChart, scalarIso,
+      singleObjHomologySelfIso_hom_naturality]
+  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
+  change homologyChart.hom (coefficientHomologyChart.inv
+      (lastComparison.inv.app point unitClass)) =
+    scalarHom 9 M (homologyChart.hom unitClass) at hv
+  have hu : homologyChart.hom unitClass = (1 : R) := by
+    have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
+    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+  calc
+    homologyChart.hom (coefficientHomologyChart.inv
+        (lastComparison.inv.app point unitClass)) =
+        scalarHom 9 M (homologyChart.hom unitClass) := hv
+    _ = scalarHom 9 M (1 : R) :=
+      congrArg (fun y : M => scalarHom 9 M y) hu
+    _ = 9 := by
+      rw [scalarHom_apply]
+      change (9 : R) • (1 : R) = (9 : R)
+      norm_num
 
 /-- The three forward component values are genuinely different. -/
 theorem forward_scalars_distinguished : (2 : R) ≠ 3 ∧ (3 : R) ≠ 5 ∧ (2 : R) ≠ 5 := by decide
