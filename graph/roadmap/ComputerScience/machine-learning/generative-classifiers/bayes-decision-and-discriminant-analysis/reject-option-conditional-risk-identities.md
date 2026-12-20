@@ -24,13 +24,13 @@ The second identity is in $[0,\infty]$ and does not require integrability.
 - [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Regular conditional distribution (kernel form)](../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
 - [Change of variables formula for expected values](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md) for nonnegative losses.
-- [The conditional distribution kernel is a regular conditional distribution](../../../../Probability/foundations/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md). The finite discrete label space is standard Borel; the feature space need only be measurable.
+- [The conditional distribution kernel is a regular conditional distribution](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md). The finite discrete label space is standard Borel; the feature space need only be measurable.
 - Disintegration of the joint law and iterated integration of nonnegative measurable functions against the conditional kernel (`ProbabilityTheory.compProd_map_condDistrib` and `MeasureTheory.Measure.lintegral_compProd`).
 - [Additivity and positive homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md)
 

@@ -36,7 +36,7 @@ Then $L_{d,1/2}(f_n)\to L_d^*$ in $\mathbb R$.
 
 ## Proof depends on
 
-- [Existence of regular conditional distributions (kernel form)](../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [A Bayes score for both rejection and generalized hinge loss](generalized-hinge-bayes-score.md)
 - [Conditional excess risk for each reject-option action](reject-option-conditional-comparison.md)
 - [Conditional risk identities for classification with rejection](reject-option-conditional-risk-identities.md)
