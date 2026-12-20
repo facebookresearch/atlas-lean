@@ -649,15 +649,14 @@ private lemma abs_neg_coeff_mul_le {C D E0 omega e p q : ℝ} (hC : 0 ≤ C) (hC
     _ = C * |E0| / omega * e := mul_one _
     _ ≤ D * |E0| / omega * e := by gcongr
 
-/-- **Exponential bound on the half-guide.** For a guide of positive width, `ω > 0` and a rate
-`κ ≥ 0`, on `z ≥ 0` every electric component is bounded by `|E0| exp (-κ z)` and every magnetic
-component by `((κ + kc) |E0| / ω) exp (-κ z)`. -/
+/-- **Exponential bound on the guide.** For a guide of positive width, `ω > 0` and a rate
+`κ ≥ 0`, at every real `(t, x, y, z)` every electric component is bounded by `|E0| exp (-κ z)`
+and every magnetic component by `((κ + kc) |E0| / ω) exp (-κ z)`. -/
 theorem evanescentFields_abs_le (a E0 omega kappa : ℝ) (ha : 0 < a) (homega : 0 < omega)
-    (hkappa : 0 ≤ kappa) (t x y z : ℝ) (hz : 0 ≤ z) (i : Fin 3) :
+    (hkappa : 0 ≤ kappa) (t x y z : ℝ) (i : Fin 3) :
     |evanescentElectricField a E0 omega kappa t x y z i| ≤ |E0| * Real.exp (-kappa * z) ∧
       |evanescentMagneticField a E0 omega kappa t x y z i| ≤
         (kappa + cutoffWavenumber a) * |E0| / omega * Real.exp (-kappa * z) := by
-  have _ := hz
   have homega' : omega ≠ 0 := homega.ne'
   have hkc : 0 ≤ cutoffWavenumber a :=
     div_nonneg (le_of_lt Real.pi_pos) (le_of_lt ha)
@@ -834,8 +833,8 @@ theorem te10Evanescent_correct (c : SpeedOfLight) (a b E0 omega : ℝ) (ha : 0 <
   · intro t
     exact evanescent_rectangularGuidePECTraces a b E0 omega (decayRate c a omega) ha hb t
   · exact evanescentElectricField_ne_zero a E0 omega (decayRate c a omega) ha hE0 homega
-  · intro t x y z hz i
+  · intro t x y z _ i
     exact evanescentFields_abs_le a E0 omega (decayRate c a omega) ha homega (le_of_lt hκpos)
-      t x y z hz i
+      t x y z i
 
 end PhyslibExt.Electromagnetism.VacuumTE10Evanescent

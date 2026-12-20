@@ -106,7 +106,7 @@ example (t x y z : ℝ) : evanescentElectricField Real.pi 1 (3 / 5) (4 / 5) t x 
 example (t x y : ℝ) (i : Fin 3) :
     |evanescentElectricField Real.pi 1 (3 / 5) (4 / 5) t x y 5 i| ≤ Real.exp (-4) := by
   have h := (evanescentFields_abs_le Real.pi 1 (3 / 5) (4 / 5) Real.pi_pos (by norm_num)
-    (by norm_num) t x y 5 (by norm_num) i).1
+    (by norm_num) t x y 5 i).1
   rw [abs_one, one_mul, show -(4 / 5 : ℝ) * 5 = -4 by norm_num] at h
   exact h
 

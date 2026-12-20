@@ -148,8 +148,8 @@ form on `Set.uIcc 0 L` (`0 ≤ L`), satisfying
 + ∫₀ᴸ u * src dx`. The boundary terms are retained, not discarded.
 All hypotheses are scoped to the single time `t` and the interval
 `[0, L]`. The hypothesis `hE` is the differentiation under the
-integral, as a `HasDerivAt` for the energy itself; `ut` is
-required to be the actual time derivative (`hut`). No joint
+integral, as a `HasDerivAt` for the energy itself, with any function
+`ut` satisfying the PDE identity `hPDE`. No joint
 regularity hypothesis is declared: the assumptions are exactly
 the pointwise derivative and continuity data at this `t`. The integration by parts is proved
 from the stated derivative and continuity data. The first term is
@@ -157,7 +157,6 @@ the diffusion contribution; it is a dissipation only when
 `0 ≤ D` (see `diffusion_contribution_nonpos`). -/
 theorem heatEnergy_hasDerivAt {D L : ℝ} (hL : 0 ≤ L)
     {u ut ux uxx src : ℝ → ℝ → ℝ} {t : ℝ}
-    (hut : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun τ : ℝ => u τ x) (ut t x) t)
     (hux : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => u t y) (ux t x) x)
     (huxx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => ux t y) (uxx t x) x)
     (hPDE : ∀ x ∈ Set.uIcc 0 L, ut t x = D * uxx t x + src t x)
@@ -172,7 +171,6 @@ theorem heatEnergy_hasDerivAt {D L : ℝ} (hL : 0 ≤ L)
       (-D * (∫ x in (0 : ℝ)..L, ux t x ^ 2) +
         D * (u t L * ux t L - u t 0 * ux t 0) +
           ∫ x in (0 : ℝ)..L, u t x * src t x) t := by
-  have _ := hut
   have hux_int : IntervalIntegrable (fun x : ℝ => ux t x) MeasureTheory.volume 0 L :=
     hcont_ux.intervalIntegrable_of_Icc hL
   have huxx_int : IntervalIntegrable (fun x : ℝ => uxx t x) MeasureTheory.volume 0 L :=
@@ -236,7 +234,6 @@ theorem heatEnergy_hasDerivAt {D L : ℝ} (hL : 0 ≤ L)
 energy derivative is the diffusion-plus-source form. -/
 theorem heatEnergy_hasDerivAt_zeroDirichlet {D L : ℝ} (hL : 0 ≤ L)
     {u ut ux uxx src : ℝ → ℝ → ℝ} {t : ℝ}
-    (hut : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun τ : ℝ => u τ x) (ut t x) t)
     (hux : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => u t y) (ux t x) x)
     (huxx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => ux t y) (uxx t x) x)
     (hPDE : ∀ x ∈ Set.uIcc 0 L, ut t x = D * uxx t x + src t x)
@@ -251,7 +248,7 @@ theorem heatEnergy_hasDerivAt_zeroDirichlet {D L : ℝ} (hL : 0 ≤ L)
     HasDerivAt (fun τ : ℝ => ∫ x in (0 : ℝ)..L, u τ x ^ 2 / 2)
       (-D * (∫ x in (0 : ℝ)..L, ux t x ^ 2) +
           ∫ x in (0 : ℝ)..L, u t x * src t x) t := by
-  have h := heatEnergy_hasDerivAt hL hut hux huxx hPDE hcont_u hcont_ux hcont_uxx hE hint
+  have h := heatEnergy_hasDerivAt hL hux huxx hPDE hcont_u hcont_ux hcont_uxx hE hint
   have hval : -D * (∫ x in (0 : ℝ)..L, ux t x ^ 2) +
       D * (u t L * ux t L - u t 0 * ux t 0) +
         ∫ x in (0 : ℝ)..L, u t x * src t x
