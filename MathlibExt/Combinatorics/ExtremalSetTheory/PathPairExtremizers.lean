@@ -23,8 +23,8 @@ Add one to the selected labels to recover the exercise's interval starting at on
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.7, p. 19,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This parametrization
-supplies the equality cases for the exercise. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Exercise 1.7 there
+states only the upper bound; it does not define these sets. -/
 def pattern (n c : Nat) := (Finset.range n).image fun i => if i<c then 2*i else 2*i+1
 
 private theorem mem_pattern (n c x : Nat) : x ∈ pattern n c ↔
@@ -34,14 +34,14 @@ private theorem mem_pattern (n c x : Nat) : x ∈ pattern n c ↔
   · rintro ⟨h,e⟩; refine ⟨x/2,h,?_⟩; split_ifs at * <;> omega
 
 /-- **Every cut gives a maximum-size candidate without neighbors.**
-For a cut between zero and $n$, its pattern on the first $2n$ positions contains exactly
+For a cut between zero and $n$, its pattern on positions $0$ through $2n-1$ contains exactly
 $n$ entries, all inside the interval, with no two consecutive. Different allowed cuts
 give different subsets, including the two endpoint cuts.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.7, p. 19,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This verifies the
-sharp constructions, including the empty interval. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Exercise 1.7 there
+states only the upper bound; it does not give these sets or say that the bound is attained. -/
 theorem sharp (n c : Nat) (hc : c ≤ n) : (pattern n c).card = n ∧
     (∀ x ∈ pattern n c, x < 2*n ∧ x+1 ∉ pattern n c) ∧
     ∀ d ≤ n, pattern n c = pattern n d → c=d := by
@@ -60,9 +60,8 @@ theorem sharp (n c : Nat) (hc : c ≤ n) : (pattern n c).card = n ∧
     · have := (obs d (by omega)).1 h; omega
 
 /-- **Pigeonhole bound with all equality cases.**
-For a subset $S$ of the first $2n$ positions having no consecutive entries, the size is
-at most $n$. Equality holds precisely for the cut patterns. The upper choice in one pair
-forces the upper choice in the next pair whenever every pair is represented.
+For a subset $S$ of positions $0$ through $2n-1$ having no consecutive entries, the size is
+at most $n$. Equality holds precisely for the cut patterns `pattern n c` with $c\le n$.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.7, p. 19,
