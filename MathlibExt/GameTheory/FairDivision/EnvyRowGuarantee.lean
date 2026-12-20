@@ -60,11 +60,13 @@ theorem minimum {I : Type*} [Fintype I] (e : I → ℝ) (he : ∀ i, 0 ≤ e i) 
     have h := sum_le_sum (s := univ) (fun i _ => (hx i).2)
     rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at h; dsimp [E, N]; linarith
 
-/-- **Rigidity of the lower-share bound.** When allowances total at most one, every feasible
-normalized row satisfies an identity: the sum of unused allowances equals the number of all
-pieces times the excess of the own value over the sharp minimum. Consequently the minimum
-is attained if and only if all comparison allowances are saturated, including the case of
-zero total slack. The criterion works for an empty family of other pieces as well.
+/-- **Rigidity of the lower-share bound.** Let the real allowances $e_i$ (not required to be
+nonnegative) total $E\le 1$, let $m$ be the number of other pieces, and let
+$L=\max(0,(1-E)/(m+1))$. Every feasible normalized row satisfies an identity: the sum of
+unused allowances equals $m+1$ times $a-L$. So $L$ is a lower bound for the own value $a$, with
+equality if and only if every comparison is tight, $x_i=a+e_i$ for all $i$; this includes an
+empty family of other pieces. When every allowance is nonnegative, `minimum` shows that $L$ is
+the least own value, so then the minimum is attained exactly when every comparison is tight.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.6, p. 195, gives the comparison
