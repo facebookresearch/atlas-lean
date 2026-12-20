@@ -67,8 +67,9 @@ theorem expand (F : Finset I → ℝ) :
 /-- **Exact nonadaptive query budget.** On a finite Boolean population, a target is a sum
 of table lookups, each inspecting at most $k$ positions chosen without seeing the input,
 iff every interaction on more than $k$ positions vanishes. A finite random choice is
-represented by absorbing its probability into each table; conversely choose a term uniformly
-and scale its signed output by the number of terms. This is an unbiasedness result only,
+represented by absorbing its probability into each table; conversely, if the sum has no
+terms, return zero without querying, and otherwise choose a term uniformly and scale its
+signed output by the number of terms. This is an unbiasedness result only,
 with no bound on the variance or pointwise error of the returned value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
