@@ -12,6 +12,7 @@ variables.
 - [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
+- [Mixed walks and reduced Gröbner bases of graph toric ideals](mixed-walks-in-graph-toric-ideals.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
