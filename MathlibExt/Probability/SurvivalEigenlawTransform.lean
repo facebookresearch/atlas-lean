@@ -39,9 +39,11 @@ noncomputable def live (P : I → I → ℝ) (a : I → ℝ) : ℕ → I → ℝ
   | 0 => a
   | n+1 => fun j ↦ ∑ i,live P a n i*P i j
 
-/-- **Survival transform.** Multiply each transition weight by the ratio of the destination
-and source eigenfunction values, then divide by the eigenvalue. The positive-eigenfunction
-hypotheses below make the transformed row mass exactly one.
+/-- **Survival transform.** For a real kernel `P`, a real function `h` and a real `r`, the
+entry from `i` to `j` is `P i j * h j / (r * h i)`. The definition is unrestricted: by Lean's
+division convention the entry is zero when `r * h i = 0`. When `P` has nonnegative entries,
+`h` is strictly positive, `r` is positive and `P h = r h`, every transformed row is a
+probability law (`law`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and row evolution, pp. 35–36; §4.2, staying in a vertex set, pp. 93–94.
@@ -49,13 +51,15 @@ The book restricts a walk to a vertex set. This time-homogeneous change of kerne
 using a right eigenfunction. -/
 noncomputable def tilt (P : I → I → ℝ) (h : I → ℝ) (r : ℝ) (i j : I) := P i j*h j/(r*h i)
 
-/-- **Geometric surviving mass and an invariant transformed law.** For a finite nonnegative
-kernel with positive right eigenfunction and positive eigenvalue, the transformed rows are
-probability laws. Multiplying any row mass by that eigenfunction gives a stationary mass
-for the transform iff the original row mass is a left eigenvector at the same eigenvalue.
-For a unit-mass left eigenlaw the surviving total after $n$ applications is $r^n$ and its
-normalized profile is unchanged. Survival probabilities additionally require nonnegative
-initial mass and substochastic original rows; the identities themselves are algebraic.
+/-- **Geometric surviving mass and an invariant transformed law.** Let `P` be a real kernel
+on a finite type with nonnegative entries, `h` a strictly positive function and `r` a
+positive real with `P h = r h`. Then the transformed kernel `tilt P h r` has nonnegative
+entries and every row sums to one. For any real row `a`, including zero, the row with
+entries `a i * h i` is stationary for the transform iff `a P = r a`. If moreover `a P = r a`
+and the entries of `a` sum to one, then for every `n` the total of `live P a n` is `r ^ n`
+and each entry of `live P a n` divided by `r ^ n` equals the corresponding entry of `a`.
+Survival probabilities additionally require nonnegative initial mass and substochastic
+original rows; the identities themselves are algebraic.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and row evolution, pp. 35–36; §4.2, staying in a vertex set, pp. 93–94.
