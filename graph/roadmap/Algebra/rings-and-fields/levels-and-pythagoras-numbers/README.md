@@ -15,6 +15,8 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [The Pythagoras number under quotient and localization](quotients-and-localizations.md)
 - [The level of a Henselian local ring and its residue field](henselian-residue.md)
 - [Levels and Pythagoras numbers of a valuation ring](valuation-rings.md)
+- [Representation by regular quadratic forms over valuation rings](regular-quadratic-form-descent.md) — A regular quadratic form representing a ring element over the fraction field already represents it over the ring.
+- [Sums of a fixed number of squares descend to a valuation ring](fixed-length-sums-of-squares-descent.md) — An element of the valuation ring needs no extra squares when its representation is brought back from the fraction field.
 
 ## One variable
 
