@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/gain-max-iff.md"}], "id": "af_88e95114b0076aac86eb41de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.gain_max_iff"}}]}

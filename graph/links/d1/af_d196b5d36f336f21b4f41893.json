@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/fomite-mediated-transmission-with-vaccination/vector-field.md"}], "id": "af_d196b5d36f336f21b4f41893", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SVEIRFomite.vectorField"}}]}

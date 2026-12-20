@@ -3,7 +3,7 @@
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) and
-defines a principal [polarization](../../polarization.md). For every embedding
+defines a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md). For every embedding
 $\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a [period matrix](../period-matrices.md) of
 $(A_\sigma, L_\sigma)$ in Siegel's fundamental domain $\mathfrak{F}_g$, and let $h_\Theta(A, L)$ be
 the [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
@@ -43,7 +43,7 @@ height, and does not by itself bound the period term by the theta height.
 - [Theta height](../theta-height.md), for $h_\Theta(A, L)$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c.md), for $C(g)$
 

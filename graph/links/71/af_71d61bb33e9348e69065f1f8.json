@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/get-d-append-of-lt.md"}], "id": "af_71d61bb33e9348e69065f1f8", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.getD_append_of_lt"}}]}

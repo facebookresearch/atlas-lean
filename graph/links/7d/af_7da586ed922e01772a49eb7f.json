@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/absolute-prismatic-basis/initial-map.md"}], "id": "af_7da586ed922e01772a49eb7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbsolutePrismaticBasis.initialMap"}}]}

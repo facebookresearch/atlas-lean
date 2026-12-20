@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/kernel-bias/kernel-density-estimation/variance-kde-le.md"}], "id": "af_6a8d0177e2dea39c9ca92e56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_kde_le"}}]}

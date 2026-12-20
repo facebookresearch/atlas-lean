@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/testable-zero.md"}], "id": "af_807004a9559b51adb65964a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DenseChoice.Guard.Basic.testable_zero"}}]}

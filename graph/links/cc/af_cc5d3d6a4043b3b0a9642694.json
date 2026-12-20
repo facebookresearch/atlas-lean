@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/dyadic-truncation-of-finite-distributions/exists-nat-le-eq-dyadic-trunc.md"}], "id": "af_cc5d3d6a4043b3b0a9642694", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicTruncation.exists_nat_le_eq_dyadicTrunc"}}]}

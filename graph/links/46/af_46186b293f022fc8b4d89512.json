@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/summable-bergman-eval-terms.md"}], "id": "af_46186b293f022fc8b4d89512", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.summable_bergmanEval_terms"}}]}

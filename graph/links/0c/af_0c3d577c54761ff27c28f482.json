@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/bottleneck-path-linear.md"}], "id": "af_0c3d577c54761ff27c28f482", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BottleneckSearch.bottleneckPathLinear"}}]}

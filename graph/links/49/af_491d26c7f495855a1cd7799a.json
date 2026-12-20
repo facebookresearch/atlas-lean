@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/follows-before.md"}], "id": "af_491d26c7f495855a1cd7799a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.FollowsBefore"}}]}

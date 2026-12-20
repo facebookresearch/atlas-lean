@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-backward.md"}], "id": "af_32e4b1071d1655653b7ae3e4", "object": [{"location": {"declaration": "ProbabilityTheory.IsRateMatrix.ctmcHittingTime_backward"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-one-matching/is-weak-pref.md"}], "id": "af_87b0f4699f5e2b3a06f4d48c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RefugeeMatchingWanted.IsWeakPref"}}]}

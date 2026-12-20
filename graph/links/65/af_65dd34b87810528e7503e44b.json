@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/liveness-and-dead-assignment-elimination-for-imp/occurs.md"}], "id": "af_65dd34b87810528e7503e44b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.AExp.Occurs"}}]}

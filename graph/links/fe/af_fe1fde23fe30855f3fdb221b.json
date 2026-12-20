@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/energy-minimum-at-balanced-fibers.md"}], "id": "af_fe1fde23fe30855f3fdb221b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Finset.energy_minimum_at_balanced_fibers"}}]}

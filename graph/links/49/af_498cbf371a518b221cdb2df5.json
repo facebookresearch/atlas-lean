@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/substrate-equivalent.md"}], "id": "af_498cbf371a518b221cdb2df5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.Chemostat.substrateEquivalent"}}]}

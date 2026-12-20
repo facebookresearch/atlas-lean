@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/is-fibrant-iff-matching-maps.md"}], "id": "af_cf44368a1256d25c004aa5a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyModelCategory.isFibrant_iff_matchingMaps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/prefix-midpoint.md"}], "id": "af_2b3d46074ae0609c613a11d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.prefixMidpoint"}}]}

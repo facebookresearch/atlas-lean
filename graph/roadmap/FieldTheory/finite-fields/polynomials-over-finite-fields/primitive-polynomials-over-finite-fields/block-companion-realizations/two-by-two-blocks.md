@@ -23,8 +23,8 @@ Here $\varphi$ is Euler’s totient function and $\mu$ is the arithmetic Möbius
 - [Realizing a prescribed irreducible or primitive characteristic polynomial](characteristic-map.md)
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
 - [Primitive polynomial over a finite field](../is-primitive-polynomial.md)
-- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 
