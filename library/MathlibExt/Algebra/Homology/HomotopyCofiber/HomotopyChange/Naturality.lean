@@ -1,0 +1,110 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Algebra.Homology.HomotopyCofiber.HomotopyChange.Isomorphism
+
+/-!
+# Naturality for compatible homotopies and arrow squares
+
+Two strict arrow squares with the same endpoint maps intertwine the
+cofiber change maps when those endpoint maps intertwine the homotopy
+components. The endpoint maps may be noninvertible. The proof compares
+the actual shifted-source and target inclusions, preserving the order
+of all four maps in the square.
+Source: derived here.
+-/
+
+@[expose] public noncomputable section
+
+set_option autoImplicit false
+
+universe u v w
+
+namespace HomologicalComplex.homotopyCofiber
+
+open CategoryTheory CategoryTheory.Limits
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
+variable {F G F' G' : HomologicalComplex C c}
+variable {φ ψ : F ⟶ G} {φ' ψ' : F' ⟶ G'}
+variable [HasHomotopyCofiber φ] [HasHomotopyCofiber ψ]
+variable [HasHomotopyCofiber φ'] [HasHomotopyCofiber ψ']
+
+/-- The native arrow map sends the shifted-source inclusion through the
+left component of its arrow square. Source: derived here. -/
+@[reassoc] theorem inlX_mapArrowHom (a : Arrow.mk φ ⟶ Arrow.mk φ')
+    (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hji : c.Rel j i) :
+    inlX φ i j hji ≫ (mapArrowHom φ φ' hc a).f j = a.left.f i ≫ inlX φ' i j hji := by
+  rw [mapArrowHom, inlX_desc_f]
+  change 0 + (a.left.f i ≫ (inrCompHomotopy φ' hc).hom i j + 0) = _
+  rw [add_zero, zero_add, inrCompHomotopy_hom]
+
+/-- The native arrow map sends the target inclusion through the right
+component of its square. Source: derived here. -/
+@[reassoc] theorem inrX_mapArrowHom (a : Arrow.mk φ ⟶ Arrow.mk φ')
+    (hc : ∀ j, ∃ i, c.Rel i j) (j : ι) :
+    inrX φ j ≫ (mapArrowHom φ φ' hc a).f j = a.right.f j ≫ inrX φ' j := by
+  rw [mapArrowHom, inrX_desc_f]
+  rfl
+
+/-- Compatible homotopy data give the commutative cofiber square.
+The equal endpoint components are the only gluing conditions.
+Source: derived here. -/
+theorem homotopyChangeMap_naturality (h : Homotopy φ ψ) (h' : Homotopy φ' ψ')
+    (hc : ∀ j, ∃ i, c.Rel i j)
+    (a : Arrow.mk φ ⟶ Arrow.mk φ') (b : Arrow.mk ψ ⟶ Arrow.mk ψ')
+    (hl : a.left = b.left) (hr : a.right = b.right)
+    (hh : ∀ i j, c.Rel j i → h.hom i j ≫ b.right.f j = a.left.f i ≫ h'.hom i j) :
+    mapArrowHom φ φ' hc a ≫ homotopyChangeMap h' hc =
+      homotopyChangeMap h hc ≫ mapArrowHom ψ ψ' hc b := by
+  ext j
+  by_cases hj : c.Rel j (c.next j)
+  · apply ext_from_X φ (c.next j) j hj
+    · have l : inlX φ (c.next j) j hj ≫
+          ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) =
+          (a.left.f (c.next j) ≫ h'.hom (c.next j) j) ≫ inrX ψ' j +
+            a.left.f (c.next j) ≫ inlX ψ' (c.next j) j hj := by
+        rw [← Category.assoc, inlX_mapArrowHom, Category.assoc,
+          inlX_homotopyChangeMap, comp_add, ← Category.assoc]
+      have r : inlX φ (c.next j) j hj ≫
+          ((homotopyChangeMap h hc).f j ≫ (mapArrowHom ψ ψ' hc b).f j) =
+          (h.hom (c.next j) j ≫ b.right.f j) ≫ inrX ψ' j +
+            b.left.f (c.next j) ≫ inlX ψ' (c.next j) j hj := by
+        rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+          inrX_mapArrowHom, inlX_mapArrowHom, ← Category.assoc]
+      change inlX φ (c.next j) j hj ≫
+        ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+      rw [l, r, hh (c.next j) j hj, hl]
+    · change inrX φ j ≫
+        ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+      rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
+        ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
+  · apply ext_from_X' φ j hj
+    change inrX φ j ≫
+      ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+    rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
+      ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
+
+/-- A strict arrow square intertwines the target restrictions before and
+after changing the defining map. Source: derived here. -/
+theorem inr_homotopyChangeMap_naturality (h : Homotopy φ ψ) (h' : Homotopy φ' ψ')
+    (hc : ∀ j, ∃ i, c.Rel i j)
+    (a : Arrow.mk φ ⟶ Arrow.mk φ') (b : Arrow.mk ψ ⟶ Arrow.mk ψ')
+    (hr : a.right = b.right) :
+    inr φ ≫ mapArrowHom φ φ' hc a ≫ homotopyChangeMap h' hc =
+      inr φ ≫ homotopyChangeMap h hc ≫ mapArrowHom ψ ψ' hc b := by
+  ext j
+  change inrX φ j ≫
+    ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+  rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
+    ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
+
+end HomologicalComplex.homotopyCofiber
