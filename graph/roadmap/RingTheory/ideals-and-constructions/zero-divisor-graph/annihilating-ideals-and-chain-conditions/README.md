@@ -8,6 +8,8 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [Chain conditions on ideal vertices](inclusion-chains.md)
 - [Ascending chains of ideal vertices detect Noetherianity](ascending-chains.md)
 - [Descending chains of ideal vertices detect Artinianness](descending-chains.md)
+- [Nonzero subideals of a principal ideal and its annihilator are vertices](subideals-of-principal-and-annihilator.md) — A nonzero zero divisor supplies a common annihilator for every nonzero ideal in either of two inclusion intervals.
+- [Artinianness from a principal ideal and its annihilator](artinian-from-multiplication.md) — The descending chain conditions on the kernel and image of multiplication give the chain condition on the whole ring.
 
 ## Finiteness and prime ideals
 
