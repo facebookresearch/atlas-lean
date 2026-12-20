@@ -47,13 +47,13 @@ theorem homotopyChangeMap_trans (h : Homotopy φ ψ) (k : Homotopy ψ χ)
   · apply ext_from_X φ (c.next j) j hj
     · change inlX φ (c.next j) j hj ≫
         ((homotopyChangeMap h hc).f j ≫ (homotopyChangeMap k hc).f j) = _
-      rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+      rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
         inrX_homotopyChangeMap, inlX_homotopyChangeMap, inlX_homotopyChangeMap]
       change h.hom (c.next j) j ≫ inrX χ j +
           (k.hom (c.next j) j ≫ inrX χ j + inlX χ (c.next j) j hj) =
         (h.hom (c.next j) j + k.hom (c.next j) j) ≫ inrX χ j +
           inlX χ (c.next j) j hj
-      rw [add_comp]
+      rw [Preadditive.add_comp]
       abel
     · change inrX φ j ≫
         ((homotopyChangeMap h hc).f j ≫ (homotopyChangeMap k hc).f j) = _
@@ -76,11 +76,19 @@ Source: derived here. -/
       change (0 : F.X (c.next j) ⟶ G.X j) ≫ inrX φ j +
         inlX φ (c.next j) j hj = inlX φ (c.next j) j hj ≫ 𝟙 _
       simp only [zero_comp, zero_add, Category.comp_id]
-    · simpa only [id_f, Category.comp_id] using inrX_homotopyChangeMap
-        (Homotopy.refl φ) hc j
+    · have hinr : inrX φ j ≫
+          (homotopyChangeMap (Homotopy.refl φ) hc).f j = inrX φ j :=
+        inrX_homotopyChangeMap (Homotopy.refl φ) hc j
+      change inrX φ j ≫ (homotopyChangeMap (Homotopy.refl φ) hc).f j =
+        inrX φ j ≫ 𝟙 ((homotopyCofiber φ).X j)
+      exact hinr.trans (Category.comp_id (inrX φ j)).symm
   · apply ext_from_X' φ j hj
-    simpa only [id_f, Category.comp_id] using inrX_homotopyChangeMap
-      (Homotopy.refl φ) hc j
+    have hinr : inrX φ j ≫
+        (homotopyChangeMap (Homotopy.refl φ) hc).f j = inrX φ j :=
+      inrX_homotopyChangeMap (Homotopy.refl φ) hc j
+    change inrX φ j ≫ (homotopyChangeMap (Homotopy.refl φ) hc).f j =
+      inrX φ j ≫ 𝟙 ((homotopyCofiber φ).X j)
+    exact hinr.trans (Category.comp_id (inrX φ j)).symm
 
 /-- Reversing a homotopy gives the right inverse cofiber map.
 Source: derived here. -/
