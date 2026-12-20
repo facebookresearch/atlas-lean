@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/pomset-automata/seq-empty.md"}], "id": "af_2c6e8122a2e26c1b5c0fbf17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Pomset.seq_empty"}}]}

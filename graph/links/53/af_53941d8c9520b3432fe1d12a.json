@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/one-exchange-bit-protocols/emulates-iff-dummy.md"}], "id": "af_53941d8c9520b3432fe1d12a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.OneExchange.emulates_iff_dummy"}}]}

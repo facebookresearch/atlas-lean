@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-machines-and-equivalence/decode-2.md"}], "id": "af_0db29bee47573fb5d04a7f78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Krivine.Env.decode"}}]}

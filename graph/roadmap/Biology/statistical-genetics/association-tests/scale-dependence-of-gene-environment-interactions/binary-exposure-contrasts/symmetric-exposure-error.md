@@ -20,14 +20,14 @@ Both recorded arms have probability $1/2$ within the stratum. Bayes' rule gives 
 
 Statement prerequisites:
 
-- [Conditional mean on an event](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
+- [Conditional mean on an event](../../../../../Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
 - [Positive predictive value](../../../../epidemiology/sensitivity-specificity-and-predictive-values/ppv.md); reverse both binary labels to obtain the negative predictive value.
 - [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md), taking the event $E^*=1$ and conditioning on $E$.
 
 Proof prerequisites:
 
-- [Conditional mean on an event](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
-- [Partition an integral over the fibres of a finite variable](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-eq-sum-preimage.md)
+- [Conditional mean on an event](../../../../../Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
+- [Partition an integral over the fibres of a finite variable](../../../../../Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/standardization-identification-under-conditional/integral-eq-sum-preimage.md)
 - [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md)
 
 ## Exercise: remove balance

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/varieties-and-equations/finite-basis-problem-for-varieties-of-algebras/is-ring-identity.md"}], "id": "af_f4e1a6533340f0b75812323d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.VarietyIdentitiesShared.IsRingIdentity"}}]}

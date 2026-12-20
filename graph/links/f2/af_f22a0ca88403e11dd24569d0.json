@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/right-coordinate-module-is-scalar-tower.md"}], "id": "af_f22a0ca88403e11dd24569d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.rightCoordinateModule_isScalarTower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/alg-hom-equiv-of-quotient-natural.md"}], "id": "af_efb87b16eb8cbb7ebd79d5f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.algHomEquivOfQuotient_natural"}}]}

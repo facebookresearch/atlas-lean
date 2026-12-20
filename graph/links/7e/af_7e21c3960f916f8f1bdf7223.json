@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/proved-type-beta-conversion-for-pure-f/sound.md"}], "id": "af_7e21c3960f916f8f1bdf7223", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.Conv.sound"}}]}

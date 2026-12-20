@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/toggle-lts.md"}], "id": "af_e844b14f145e5a9d336e83f9", "object": [{"location": {"declaration": "Cslib.CTLStar.toggleLTS"}}]}

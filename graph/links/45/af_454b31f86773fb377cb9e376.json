@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/littlewood-l1-conjecture/conjecture-holds.md"}], "id": "af_454b31f86773fb377cb9e376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LittlewoodL1ConjectureWanted.conjecture_holds"}}]}

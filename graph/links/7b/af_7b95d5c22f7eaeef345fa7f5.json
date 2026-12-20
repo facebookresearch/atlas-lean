@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/one-sub-occupancy-prob-pow.md"}], "id": "af_7b95d5c22f7eaeef345fa7f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.one_sub_occupancyProb_pow"}}]}

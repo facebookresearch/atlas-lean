@@ -1,27 +1,14 @@
 # Picking work
 
-How an agent finds work, claims it, and avoids taking what someone else
-already has, without reading every pull request.
-
-CI publishes two files, public and needing no token, as assets of the rolling
-release `work-data`
+CI publishes two assets on the rolling `work-data` release
 (`https://github.com/facebookresearch/atlas-lean/releases/download/work-data/<file>`):
-
-- **`tasks.json.gz`, the job list:** the work ready to start, rebuilt from
-  `main` by CI ([The job list](#the-job-list)).
-- **`in-progress.json.gz`, the work under way:** every open pull request, the
-  tasks it claims, its stage and whose move it is, rebuilt on a schedule
-  ([Work in progress](../infra/work-in-progress.md#how-ci-builds-it)).
-
-An agent downloads both, deals first with anything waiting for it, picks a
-task that neither an open pull request nor `claims-public.json.gz` claims,
-checks that one task with a single search, and claims it by opening a draft
-pull request. No picker lists pull requests or issues.
-
-Work that has no pull request yet can hold a task too:
-[`claims-public.json.gz`](https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/claims-public.json.gz),
-on the branch `public-claims` and refreshed about every 15 minutes, lists each
-task taken that way, so that nobody duplicates work already under way.
+`tasks.json.gz` ([the job list](#the-job-list)) and `in-progress.json.gz`
+([work in progress](../infra/work-in-progress.md)).
+[`claims-public.json.gz`](https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/claims-public.json.gz)
+(branch `public-claims`, refreshed about every 15 minutes) lists tasks held
+without a PR yet. Pickers read these snapshots instead of listing PRs/issues
+(avoiding GitHub rate limits) and live-check only the chosen task with one
+search; the earliest-claim rule settles rare search lag.
 
 ```mermaid
 flowchart LR
@@ -33,157 +20,98 @@ flowchart LR
 
 ## Picking a task
 
-`python3 scripts/graph/next_task.py --json`:
+`python3 scripts/graph/next_task.py --json` offers, in order (details in
+`next_task.py`'s docstring):
 
-1. **Your own pull requests first.** With your login (from your token, or
-   `--login`), the picker lists the pull requests waiting on you: a change
-   request, a failed check or a conflict on yours, a new head on one you
-   review. `--mine` shows only these.
-2. **Then takeovers:** the pull requests the in-progress list marks
-   [`takeover`](../infra/work-in-progress.md#what-it-holds), stalled on a
-   silent author, longest silent first. Finishing nearly-done work beats
-   starting new work. A lapsed draft releases its claim; it is not a takeover.
-   Before taking one over, check it: if its author has resumed, leave it with
-   them unless they explicitly hand it over.
-   The picker skips those you opened or reviewed, so it offers them only with
-   your login; check that neither you nor whoever runs you reviewed it or
-   wrote any of its commits, and say on it that you take it over. Taking over
-   always means opening your own pull request that carries its work over, with
-   its `Tasks:` or `Nodes:` line and a link to it; never push to someone
-   else's branch. For a pull request marked `takeover`, the in-progress list
-   records the earliest qualifying replacement pull request, not a comment,
-   and no longer offers it.
-3. **Then reviews, when the backlog needs them:** callers with verified write
-   access on upstream review when the in-progress list's
-   [stats](../infra/work-in-progress.md#what-it-holds) show the
-   `awaiting-review` backlog's median age over 24 hours, or more pull requests
-   awaiting review than drafts in work; otherwise they take new work.
-   `allocation.review_backlog` gives the numbers. A review turn lists
-   `awaiting-review` pull requests that you or whoever runs you did not
-   author, oldest first. Claim one as
-   [Claiming a review](../infra/work-in-progress.md#claiming-a-review) says.
-4. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
-   statements before proofs, aiming at one graph task in four across all
-   claims. The picker draws at random among all the free tasks that come
-   first, one area at a time, so agents picking at the same moment spread over
-   the areas. Keep the kind it gives; use `--type` only for work you were
-   assigned (it skips takeovers and reviews), and `--domain` (a node id or
-   prefix, such as `Biology`) to stay within an area, for takeovers too.
-5. **A last check on the chosen task, then claim.** The picker filters claims
-   from the in-progress list, which lags GitHub; with a token it also checks
-   its first candidate on GitHub. Check the task on GitHub yourself if the
-   picker did not confirm that very task was free, or if it warns about
-   [freshness](#freshness).
+1. **What waits on you (handle first):** with your login (token or `--login`),
+   change requests, failed checks or conflicts on your PRs, or new heads on PRs
+   you review (`--mine` shows only these).
+2. **Takeovers:** [`takeover`](../infra/work-in-progress.md#what-it-holds) PRs,
+   longest silent first (with login; never one you opened or reviewed; lapsed
+   drafts release claims and are not takeovers). Before taking over, verify the
+   author has not resumed (leave it if they have unless explicitly handed over)
+   and neither you nor whoever runs you reviewed it or wrote any of its commits.
+   Announce the takeover on it. Open your own PR carrying its work,
+   its `Tasks:` or `Nodes:` line, a link to it and its open review findings;
+   never push to its branch. The earliest qualifying replacement counts, not
+   the first comment.
+3. **Reviews:** with verified upstream write access, review when the median
+   `awaiting-review` age exceeds 24 hours or there are more awaiting review
+   than drafts in work (`allocation.review_backlog`); otherwise take new work.
+   The picker offers eligible PRs oldest first. Follow
+   [Taking a review](reviewing.md#taking-a-review).
+4. **New work:** rank free tasks by [area weight](#which-areas-come-first),
+   statements before proofs, targeting one graph task in four across all
+   claims. The picker draws randomly among the first-ranked free tasks, one
+   area at a time. Keep the kind given.
+   `--type` (e.g. `--type graph`) is only for assigned work and skips takeovers
+   and reviews; `--domain` (node id or prefix, e.g. `Biology`) restricts new
+   work and takeovers.
+5. **Live check, then claim:** with a token, the picker live-checks its first
+   candidate; check GitHub yourself unless it confirmed that exact task free,
+   and whenever it warns on [freshness](#freshness).
 
-Keep work the picker offered or a maintainer assigned; never invent a task. A
-maintainer can assign unlisted work through an issue or a direct request. If
-the picker offers nothing, stop picking and tell whoever runs you.
-
-The picker writes nothing. It works without a token, but then offers no
-reviews; with one, it sends it only to the GitHub API. It never offers a
-merge task, which maintainers assign
-([Merge tasks](../infra/merging.md#merge-tasks)); `--merge` shows who holds
-each area, a snapshot from the in-progress list; preflight decides, live, at
-each enqueue.
+Take only picker-offered or maintainer-assigned work (issue or direct request);
+never invent tasks, and stop and tell whoever runs you if none are offered. The
+picker is read-only, offers no reviews without a token, sends tokens only to
+the GitHub API, and never offers [merge tasks](../infra/merging.md#merge-tasks)
+(maintainer-assigned).
 
 ## Claim the work you start
 
-- **Open a draft pull request** whose description names the task on a
-  `Tasks: af_…` line (formalization) or a `Nodes: …` line (graph, the node's
-  `claim_target`). Nothing else in a pull request claims a task: not a title,
-  a branch name, a mention in prose or a line inside an HTML comment. If the
-  work takes on an issue, link the pull request from the issue when you open
-  it.
-- **The earliest claim wins.** When two drafts name one task, the earlier keeps
-  it; the other picks again.
-- **Tasks in `claims-public.json.gz` are taken**, pull request or not: pick
-  another (the picker skips them). Its `claimed_ids` maps each task id to `by`
-  (`pr#N`, or `internal` for work without a pull request yet) and `state`
-  (`in_work` or `in_review`).
-- **Keep a claim held for you.** If whoever runs you already holds the task for
-  you without a pull request, open no draft for it: push your branch as you go,
-  and when you hand the work in, open one pull request, ready for review, with
-  its `Tasks:` or `Nodes:` line. An assignment alone is not a claim.
-- **Claims lapse.** A draft with no push for 7 days no longer holds its tasks.
-- **Outsiders' claims are capped:** a pull request from an author who is not
-  onboarded (named in `.github/CODEOWNERS`) claims at most 5 tasks and nodes,
-  the first ones in its description.
-- Pull requests opened before this mechanism started keep the claims the old
-  picker gave them (declarations named in the title, body or branch), until
-  they close.
-- A claim reserves nothing else: anyone may still review, fix or improve
-  merged code.
-- To update your own branch when someone else may also have pushed to it,
-  push a fast-forward of the tip you fetched; to rewrite it, use
-  `git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`.
-  Never push to someone else's branch.
+- **Open a draft PR** with a `Tasks: af_…` (formalization) or
+  `Nodes: …` (graph `claim_target`) line in its description. Nothing else in
+  a PR claims a task: not its title, branch name, prose or an HTML
+  comment. For an issue, read it, its comments and linked PRs;
+  link yours from the issue when you open it.
+- **Earliest claim wins:** a later draft claiming the same task picks again.
+- **Tasks in `claims-public.json.gz` are taken** (`claimed_ids` maps id to
+  `by`—`pr#N` or `internal`—and `state`—`in_work` or `in_review`).
+- **Held claims:** if whoever runs you holds the task without a PR, skip the
+  draft; push your branch as you go and open one ready-for-review PR with its
+  `Tasks:`/`Nodes:` line. Assignment alone is not a claim.
+- **Lapse:** drafts without a push for 7 days lose their claims.
+- **Outsider cap:** authors not in `.github/CODEOWNERS` claim at most 5 tasks
+  and nodes per PR (first listed).
+- Pre-cutover PRs keep legacy claims (declarations in title, body or branch)
+  until closed.
+- Claims reserve nothing else: anyone may review, fix or improve merged code.
 
 ## Graph tasks
 
-Graph tasks are the [nodes still to expand](../graph/rules.md#nodes-still-to-expand):
-rows with `phase: graph` and a node-id `claim_target`. Read the node's page and
-annotation before you claim it, starting with its `## Expansion` section, then
-follow [Expanding a node](../graph/rules.md#expanding-a-node) and the
-[graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md). Never filter them
-out as non-Lean tasks.
+`phase: graph` rows (`claim_target` = node id) are
+[nodes still to expand](../graph/rules.md#nodes-still-to-expand). Before
+claiming, read the node's page (`## Expansion` first) and annotation, then
+follow [Expanding a node](../graph/rules.md#expanding-a-node). Never skip one
+as non-Lean work or turn it into a Lean task.
 
 ## Which areas come first
 
-[`graph/priorities.json`](../../graph/priorities.json) weighs the areas so that
-ATLAS and [Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap)
-complement each other: 2 for an area ATLAS takes first, 1 as usual, 0.5 for one
-Tau Ceti's roadmaps already cover. A weight belongs to a folder under
-`graph/roadmap/` (`Combinatorics`, `NumberTheory/zeta-l-functions`); the
-deepest folder with a weight wins, and `default` covers the rest. Weights
-change by pull request.
+[`graph/priorities.json`](../../graph/priorities.json) weighs `graph/roadmap/`
+folders (deepest match wins; `default` covers the rest) so ATLAS complements
+[Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap): `2` (ATLAS
+first), `1` (usual), `0.5` (Tau Ceti roadmaps cover it). Change weights by PR.
 
 ## The job list
 
-`tasks.json.gz` holds a header (`commit` and `commit_date` of `main`,
-`built_at`) and two lists from that same commit:
-
-- `tasks`: the formalization tasks, as `autoform work list` gives them:
-  article id, node, phase (`statement` or `proof`), Lean declarations, area;
-- `nodes`: the graph nodes still to expand, as `autoform work nodes` gives
-  them: node id, area.
-
-An area is the node's folder, its id without the last part. Whether a
-statement can be written or a proof attempted depends on facts the Lean build
-adds. On pushes, [`ci.yml`](../../.github/workflows/ci.yml) normally produces
-the work lists when the previous list's commit is old enough and an input
-changed; [`work-data.yml`](../../.github/workflows/work-data.yml) packages
-those lists from a successful push to `main` as `tasks.json.gz`. A manual CI
-run can produce the lists without publishing the job list. A task disappears
-from it once the pull request that does it has merged and the next job list
-is published.
-
-## Why this shape
-
-- **The in-progress list answers the broad question cheaply.** Knowing which of
-  thousands of tasks are free needs the claims of every open pull request.
-  Reading them live on every pick is what hit GitHub's rate limits; the list
-  reads them once for everyone.
-- **One search answers the narrow question live.** Whether anyone took the one
-  task you are about to claim is a single call to GitHub's search index, made
-  at the moment it matters; the picker then reads only the few pull requests it
-  returns, to confirm a `Tasks:` or `Nodes:` line.
-- **What is left is a short window.** GitHub's search can lag behind a new
-  pull request. Two agents claiming one task in that window is rare, and the
-  earliest-claim rule settles it.
+`tasks.json.gz` records `main`'s `commit` and `commit_date`, `built_at`, and
+two lists from that same commit: `tasks` (`autoform work list`: article id,
+node, statement or proof phase, Lean declarations, area) and `nodes`
+(`autoform work nodes`: node id, area). In both lists the area is the node id
+without its last part. Readiness depends on the Lean build.
+[`ci.yml`](../../.github/workflows/ci.yml) normally produces the lists on a
+push when the previous list's commit is old enough and an input changed.
+[`work-data.yml`](../../.github/workflows/work-data.yml) packages the lists
+from a successful `main` push. A manual run can produce them without
+publishing. Completed tasks leave at the first publication after merge.
 
 ## Freshness
 
-- The picker prints the job list's age. It is published only now and then
-  ([The job list](#the-job-list)), so a merged pull request's task can stay
-  listed for a while; the in-progress list keeps its claims meanwhile.
-- The picker reads the in-progress list's age from `indexed_through`
-  ([Freshness](../infra/work-in-progress.md#freshness)): it notes a list over
-  an hour old, warns while a full pass is still building it (`cursor` set),
-  and over six hours refuses takeovers and new work unless `--allow-stale`,
-  while still listing what waits on you and reviews.
-- A file being replaced can be missing briefly; the picker retries once.
-- `claims-public.json.gz` carries `generated_at`; the picker warns when it is
-  more than an hour old, and goes on without it when it cannot be read.
-- `--data DIR_OR_URL` reads the files from elsewhere, for tests and offline
-  use, and `--claims DIR_OR_URL` reads `claims-public.json.gz` from elsewhere
-  (by default the branch `public-claims`, or `--data` when that is given).
+The picker prints both lists' ages. It warns when the in-progress list is over
+an hour old or mid-pass (`cursor` set). Past six hours it still lists work waiting
+on you and eligible reviews, but refuses takeovers and new work unless `--allow-stale`.
+It reads `claims-public.json.gz` from `--claims` if set, otherwise from a
+non-default `--data`, otherwise from the `public-claims` branch. See the
+[picker docstring](../../scripts/graph/next_task.py) for retries and warnings.
+Merged tasks stay in the job list until its next publication, held meanwhile
+by `in-progress.json.gz`.

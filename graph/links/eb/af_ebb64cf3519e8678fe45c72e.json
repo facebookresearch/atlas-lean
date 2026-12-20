@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/nearest-gap-nonneg.md"}], "id": "af_ebb64cf3519e8678fe45c72e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.StatisticalTreatment.nearestGap_nonneg"}}]}

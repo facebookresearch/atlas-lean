@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/integer-values-of-recurrence-generating-function/mem-fibonacci-pair-orbit-iff.md"}], "id": "af_632ff8b1e958dbe923e5d6a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_fibonacciPairOrbit_iff"}}]}

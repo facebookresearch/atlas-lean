@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/bounded-mgf/mgf-sum-le-exp-of-nonneg-of-le.md"}], "id": "af_0079c1b881d845ae41deb2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.iIndepFun.mgf_sum_le_exp_of_nonneg_of_le"}}]}

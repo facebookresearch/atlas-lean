@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/hamidoune-atom/card-le-two-mul-card-add-sub-card.md"}], "id": "af_4c91efa373dc4d4d36345a53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_le_two_mul_card_add_sub_card"}}]}

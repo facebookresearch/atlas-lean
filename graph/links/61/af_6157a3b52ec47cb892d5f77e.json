@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/cont-mdiff-on-mk-sum-repr-smul.md"}], "id": "af_6157a3b52ec47cb892d5f77e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalFrameOn.contMDiffOn_mk_sum_repr_smul"}}]}
