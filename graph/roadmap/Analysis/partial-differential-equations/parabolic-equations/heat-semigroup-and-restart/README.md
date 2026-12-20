@@ -1,6 +1,7 @@
 # Heat semigroup and restart
 
 - [Recovering point-source ages from a circle heat snapshot](recovering-point-source-ages-from-a-circle-heat-snapshot.md)
+- [Heat age of a circle source from finitely many modes](heat-age-of-a-circle-source-from-finitely-many-modes.md)
 - [Heat Solution semigroup of exp growth](heat-solution-semigroup-of-exp-growth.md)
 - [Interval drift and diffusivity from two cooling moments](interval-drift-and-diffusivity-from-two-cooling-moments.md)
 - [How far a Gaussian heat profile can be continued back to a finite measure](earliest-measure-trace-of-a-gaussian-heat-profile.md)
