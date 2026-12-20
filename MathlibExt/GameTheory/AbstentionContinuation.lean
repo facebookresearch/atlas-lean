@@ -69,21 +69,49 @@ theorem value (B g c : ℝ) (hg : 0 ≤ g) (hc : 0 ≤ c) :
       nlinarith only [mul_le_mul_of_nonneg_left a (show 0 ≤ 1 - t by linarith),
         mul_le_mul_of_nonneg_left b tn, m1, m2]
 
-/-- **Exact value of offering abstention.** Compare the optimal values with abstention fee
-$c≥0$ and fee $1/2$, at which a fair random guess duplicates abstention's loss for either
-outcome. The saving is $(1/2-c)_+(1-g)_+$, with $g$ the nonnegative continuation gap.
-It is strictly positive exactly when the fee is below one half and the gap below one.
+/-- **Exact value of offering abstention.** For real baseline $B$, continuation gap $g≥0$ and
+nonnegative abstention cost $c$, the least worst cost without abstention (weight $z=0$) is
+$B+g+\frac12\max(0,1-g)$, and with abstention it is $B+g+\min(c,1/2)\max(0,1-g)$. The first
+exceeds the second by $\max(0,1/2-c)\max(0,1-g)$, which is strictly positive exactly when
+$c<1/2$ and $g<1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Proposition 18.1.3, p. 313, exploits a fair binary
 outcome. The two-parameter value of adding abstention and its strictness test are proved here. -/
-theorem option_gain (g c : ℝ) : let r := max 0 (1 - g)
-    (1 / 2 : ℝ) * r - min c (1 / 2) * r = max 0 (1 / 2 - c) * r ∧
-      (0 < max 0 (1 / 2 - c) * r ↔ c < 1 / 2 ∧ g < 1) := by
-  intro r; constructor
-  · rcases le_total c (1 / 2 : ℝ) with h | h
+theorem option_gain (B g c : ℝ) (hg : 0 ≤ g) (hc : 0 ≤ c) :
+    let r := max 0 (1 - g)
+    let V₀ := B + g + (1 / 2 : ℝ) * r
+    let V := B + g + min c (1 / 2 : ℝ) * r
+    IsLeast {v : ℝ | ∃ x, 0 ≤ x ∧ x ≤ 1 ∧ risk B g c x 0 = v} V₀ ∧
+      IsLeast {v : ℝ | ∃ x z, 0 ≤ x ∧ 0 ≤ z ∧ x + z ≤ 1 ∧ risk B g c x z = v} V ∧
+      V₀ - V = max 0 (1 / 2 - c) * r ∧ (0 < V₀ - V ↔ c < 1 / 2 ∧ g < 1) := by
+  intro r V₀ V
+  have gap : V₀ - V = max 0 (1 / 2 - c) * r := by
+    dsimp only [V₀, V]
+    rcases le_total c (1 / 2 : ℝ) with h | h
     · rw [min_eq_left h, max_eq_right (sub_nonneg.mpr h)]; ring
     · rw [min_eq_right h, max_eq_left (sub_nonpos.mpr h)]; ring
-  · dsimp [r]; rw [mul_pos_iff]; simp [lt_max_iff, max_lt_iff]
+  refine ⟨⟨?_, ?_⟩, value B g c hg hc, gap, ?_⟩
+  · by_cases large : 1 ≤ g
+    · refine ⟨1, by norm_num, le_rfl, ?_⟩
+      dsimp only [risk, V₀, r]
+      rw [max_eq_left (show (1 : ℝ) - g ≤ 0 by linarith),
+        max_eq_left (show B + 1 + c * 0 ≤ B + g + 1 - 1 - 0 + c * 0 by linarith)]
+      ring
+    · refine ⟨(1 + g) / 2, by linarith, by linarith, ?_⟩
+      dsimp only [risk, V₀, r]
+      rw [max_eq_right (show (0 : ℝ) ≤ 1 - g by linarith),
+        max_eq_left (show B + (1 + g) / 2 + c * 0 ≤ B + g + 1 - (1 + g) / 2 - 0 + c * 0 by
+          linarith)]
+      ring
+  · rintro _ ⟨x, xn, x1, rfl⟩
+    have a := le_max_left (B + g + 1 - x - 0 + c * 0) (B + x + c * 0)
+    have b := le_max_right (B + g + 1 - x - 0 + c * 0) (B + x + c * 0)
+    change _ ≤ risk B g c x 0 at a b
+    dsimp only [V₀, r]
+    rcases le_total g 1 with h | h
+    · rw [max_eq_right (by linarith)]; linarith
+    · rw [max_eq_left (by linarith)]; linarith
+  · rw [gap, mul_pos_iff]; dsimp only [r]; simp [lt_max_iff, max_lt_iff]
 
 end MathlibExt.GameTheory.AbstentionContinuation
