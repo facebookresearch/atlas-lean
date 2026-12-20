@@ -9,19 +9,19 @@ $$
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Prime ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [The common zero locus after extension to an integral algebra](common-zero-locus-after-extension.md)
 - [Idempotent element for a multiplication](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
 
 ## Proof depends on
 
 - [The common zero locus after extension to an integral algebra](common-zero-locus-after-extension.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md), for the surjective projections and their kernels.
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md), for the surjective projections and their kernels.
 - [A surjective ring map induces a closed embedding of prime spectra](../../commutative-rings/prime-spectrum-and-the-zariski-topology/closed-embedding-from-a-surjection.md)
 - [Primes obtained by contraction along a surjective ring map](../../commutative-rings/prime-spectrum-and-the-zariski-topology/image-of-the-spectrum-of-a-surjection.md)
 - [Idempotents and clopen subsets of the prime spectrum](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md)

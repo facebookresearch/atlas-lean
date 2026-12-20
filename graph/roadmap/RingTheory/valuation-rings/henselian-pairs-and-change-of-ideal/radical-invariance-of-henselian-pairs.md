@@ -6,9 +6,9 @@ Let $I$ and $J$ be ideals in a commutative ring $A$ with identity. If $\sqrt I=\
 
 - [A ring Henselian at an ideal](henselian-at-an-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 - [Two ideals have the same zero locus exactly when their radicals agree](../../commutative-rings/prime-spectrum-and-the-zariski-topology/same-zero-locus.md)
 - [Reduction of idempotents over the same closed set](idempotent-tests-on-the-same-closed-set.md)
 
@@ -17,7 +17,7 @@ Let $I$ and $J$ be ideals in a commutative ring $A$ with identity. If $\sqrt I=\
 - [Two ideals have the same zero locus exactly when their radicals agree](../../commutative-rings/prime-spectrum-and-the-zariski-topology/same-zero-locus.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Expansion
 
