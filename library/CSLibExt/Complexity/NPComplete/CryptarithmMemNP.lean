@@ -22,19 +22,19 @@ import Mathlib.Tactic.Linarith
 
 /-!
 # CRYPTARITHM belongs to NP
-
-The certificate gives a table of letter-digit pairs, the digits and leading zero padding of
-each word, and the columns of the padded addition, most significant first. Each column records
-its three digits, carry out, sum of the addends and sum including the incoming carry. A lockstep
-scan of the columns against a shifted copy checks all the additions, with a dummy zero column
-at each boundary. Thus the arithmetic uses only binary addition and comparisons. The verifier
-never computes powers of the input base and never allocates a table indexed by that base.
-
-`Reads` and `Checks` compose polynomial-time operations on raw frames with their specifications
-on decoded values. The frame payloads need not be canonical. `checksValid` builds the check this
-way, `sound` recovers the assignment and sum, and `complete` constructs a certificate of at most
-`150 (|x| + 1)²` bits.
 -/
+
+-- The certificate gives a table of letter-digit pairs, the digits and leading zero padding of
+-- each word, and the columns of the padded addition, most significant first. Each column records
+-- its three digits, carry out, sum of the addends and sum including the incoming carry. A lockstep
+-- scan of the columns against a shifted copy checks all the additions, with a dummy zero column
+-- at each boundary. Thus the arithmetic uses only binary addition and comparisons. The verifier
+-- never computes powers of the input base and never allocates a table indexed by that base.
+--
+-- `Reads` and `Checks` compose polynomial-time operations on raw frames with their specifications
+-- on decoded values. The frame payloads need not be canonical. `checksValid` builds the check this
+-- way, `sound` recovers the assignment and sum, and `complete` constructs a certificate of at most
+-- `150 (|x| + 1)²` bits.
 
 namespace MetaMathlibExt.Complexity.NPComplete.Cryptarithm
 
