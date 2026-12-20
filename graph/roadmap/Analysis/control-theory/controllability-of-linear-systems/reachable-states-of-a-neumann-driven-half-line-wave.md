@@ -19,6 +19,15 @@ where $U'$ is the weak derivative of $U$. Every reachable pair has exactly one c
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that, for $q$ smooth with compact support in $(0,T)$, the half-line problem has the unique classical solution $u(x,t)=-c\int_0^{t-x/c}q(s)\,ds$.
+- A page stating that, for a classical solution with zero initial data and $u_x(0,t)=0$, the energy $\tfrac12\int_0^{X-ct}(u_t^2+c^2u_x^2)\,dx$ is nonincreasing in $t$.
+- A page stating that a function in $W^{1,2}$ of an interval has an absolutely continuous representative whose increments are the integrals of its weak derivative.
+- A page stating that a bounded linear map defined on a dense subspace of a normed space, with values in a Banach space, has exactly one continuous extension.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=79), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.2(a), (2.6.13)–(2.6.16), printed p. 69, for the setting: the wave equation $u_{tt}=c^2u_{xx}$ on $x>0$ with zero initial displacement and velocity and the boundary condition $u_x(0,t)=q(t)$. The main result is derived here.
