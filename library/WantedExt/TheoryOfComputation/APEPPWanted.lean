@@ -19,7 +19,7 @@ A total version of Avoid for explicit gate lists, the definition of APEPP and th
 statement placing this version of Avoid in `TFSigma2P`.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.RangeAvoidanceWanted
 
