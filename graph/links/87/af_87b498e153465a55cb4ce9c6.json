@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-threshold-bound/btb-bdd-above-ratio-of-linear.md"}], "id": "af_87b498e153465a55cb4ce9c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaThresholdBound.btb_bddAbove_ratio_of_linear"}}]}

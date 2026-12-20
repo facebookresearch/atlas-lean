@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/is-finite-measure-gamma-lethal-dfe.md"}], "id": "af_631abfadb88106082a3305e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.isFiniteMeasure_gammaLethalDFE"}}]}

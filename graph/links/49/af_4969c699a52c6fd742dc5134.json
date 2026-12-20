@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/rsa-eav-advantage.md"}], "id": "af_4969c699a52c6fd742dc5134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.rsa_eavAdvantage"}}]}

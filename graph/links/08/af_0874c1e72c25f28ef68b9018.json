@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-vanishing-filtrations/divisor-point.md"}], "id": "af_0874c1e72c25f28ef68b9018", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoVanishingFiltrations.divisorPoint"}}]}

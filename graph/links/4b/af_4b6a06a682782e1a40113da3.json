@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-rank/choi-rank-kraus-eq-finrank-span-vec.md"}], "id": "af_4b6a06a682782e1a40113da3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.choiRank_kraus_eq_finrank_span_vec"}}]}

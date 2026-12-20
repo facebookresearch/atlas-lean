@@ -2,7 +2,7 @@
 
 The arithmetic codeword of a block of probability $q > 0$ has at least $\log_2(1/q)$ and at most $\lceil \log_2(1/q) \rceil + 1$ bits.
 
-Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Then for every block $x^n \in \mathcal{X}^n$ with $Q_{X^n}(x^n) > 0$, the length $\ell(f(x^n))$ of its [arithmetic codeword](arithmetic-code.md) $f(x^n)$ satisfies
+Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Then for every block $x^n \in \mathcal{X}^n$ with $Q_{X^n}(x^n) > 0$, the length $\ell(f(x^n))$ of its [arithmetic codeword](arithmetic-code.md) $f(x^n)$ satisfies
 
 $$
 \log_2 \frac{1}{Q_{X^n}(x^n)} \le \ell(f(x^n)) \le \left\lceil \log_2 \frac{1}{Q_{X^n}(x^n)} \right\rceil + 1.
@@ -15,7 +15,7 @@ The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering
 - [Arithmetic code](arithmetic-code.md)
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

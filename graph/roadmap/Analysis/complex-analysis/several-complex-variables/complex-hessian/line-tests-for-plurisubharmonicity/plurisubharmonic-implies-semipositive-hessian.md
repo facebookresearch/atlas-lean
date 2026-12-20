@@ -11,7 +11,7 @@ is positive semidefinite.
 - [Plurisubharmonicity on an open set by restriction to complex lines](plurisubharmonic-on-an-open-set.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Complex Hessian](../complex-hessian.md): Lebl orders the rows by the barred index and the columns by the unbarred index.
-- [Is Semipositive Hessian](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-semipositive-hessian.md): nonnegative Hermitian quadratic form at every point.
+- [Is Semipositive Hessian](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-semipositive-hessian.md): nonnegative Hermitian quadratic form at every point.
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/doob-s-maximal-inequalities/lintegral-i-sup-rpow-le.md"}], "id": "af_2269b13c6b53374360cb5b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDoobWanted.Submartingale.lintegral_iSup_rpow_le"}}]}

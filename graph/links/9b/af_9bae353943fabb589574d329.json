@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/unitary/of-linear-isometry-equiv.md"}], "id": "af_9bae353943fabb589574d329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.UnitaryEquiv.ofLinearIsometryEquiv"}}]}

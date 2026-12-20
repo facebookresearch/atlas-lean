@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/num-at-risk.md"}], "id": "af_bf77f6a41bbd0b18a1307a72", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.numAtRisk"}}]}

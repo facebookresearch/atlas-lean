@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/commuting-words-are-powers-of-a-common-word.md"}], "id": "af_0491685403e665b15d00383a", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.append_comm_iff_exists_flatten_replicate"}}]}

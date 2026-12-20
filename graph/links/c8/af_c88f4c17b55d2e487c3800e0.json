@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/star.md"}], "id": "af_c88f4c17b55d2e487c3800e0", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.star"}}]}

@@ -19,6 +19,8 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Units of the quadratic compositum have 2N-th powers in the real quadratic compositum](unit-powers-in-quadratic-compositum-are-real.md)
 - [A first-order definable subset between the natural numbers and the real quadratic integers](definable-set-between-naturals-and-real-integers.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](robinson-q-interpretable-in-quadratic-compositum.md)
+- [Definable integers or polynomial rings make the theory of a field hereditarily undecidable](definable-integers-give-hereditary-undecidability.md)
+- [Ziegler's subfields of a separably closed field of finite imperfection degree](ziegler-fields-in-a-separably-closed-field.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
 - [Every finite field admits a curve with no base-field points but with points over every finite extension of degree at least four](pointless-curves-over-finite-fields.md)
 - [Effective finite-field point tests by extension degree](effective-finite-field-point-tests.md)
