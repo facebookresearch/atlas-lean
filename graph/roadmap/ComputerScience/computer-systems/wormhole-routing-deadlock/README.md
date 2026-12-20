@@ -9,8 +9,7 @@ order. The physical ring remains, but the dependency cycle disappears.
 - [Channel dependency graph of a routing function](channel-dependency-graph-of-a-routing-function.md)
 - [Deadlocked configurations of wormhole networks](deadlocked-configurations-of-wormhole-networks.md)
 - [A decreasing channel order prevents deadlock](decreasing-channel-order-prevents-deadlock.md)
-- [A channel dependency cycle admits a deadlocked configuration](channel-dependency-cycle-admits-deadlock.md)
-- [Dally–Seitz criterion for deadlock freedom](deadlock-freedom-iff-acyclic-channel-dependencies.md)
+- [Dally–Seitz deadlock-freedom theorem](dally-seitz-deadlock-freedom-theorem.md)
 - [West-first routing is deadlock free](west-first-routing-is-deadlock-free.md)
 
 ## Sources

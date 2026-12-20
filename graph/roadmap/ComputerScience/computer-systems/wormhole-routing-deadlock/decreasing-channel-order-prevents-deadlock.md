@@ -15,7 +15,7 @@ Then $R$ is deadlock free: no such configuration is deadlocked.
 
 - [Channel dependency graph of a routing function](channel-dependency-graph-of-a-routing-function.md)
 - [Deadlocked configurations of wormhole networks](deadlocked-configurations-of-wormhole-networks.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 
