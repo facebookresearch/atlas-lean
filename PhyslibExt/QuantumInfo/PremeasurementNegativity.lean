@@ -16,17 +16,33 @@ public import QuantumInfo.States.Mixed.TraceDistance
 /-!
 # Negativity created by coherently measuring one qubit
 
-## i. The apparatus cut
+## i. Overview
 
 The measurement copies Alice's basis label into a qubit pointer without discarding Bob.
 The partial transpose is taken on the pointer alone. In measurement coordinates its
-trace norm is the sum of the trace norms of the four Bob blocks.
+trace norm is the sum of the trace norms of the four Bob blocks. The single off-diagonal
+block controls both the created negativity and the disturbance. Reflecting the phase of the
+second outcome bounds the disturbance by the distance to any state diagonal in this basis.
+Compactness then gives a common minimizer.
 
-## ii. The three distances
+## ii. Key results
 
-The single off-diagonal block controls both the created negativity and the disturbance.
-Reflecting the phase of the second outcome bounds the disturbance by the distance to any
-state diagonal in this basis. Compactness then gives a common minimizer.
+- `premeasurement`, `apparatusNegativity`, `dephased`: the coherent measurement of Alice's
+  qubit, the negativity it creates across the cut $AB:M$, and the dephased state.
+- `basis_identity`: in every basis, the created negativity equals the trace distance from the
+  input to its dephasing, and both equal the trace norm of the off-diagonal Bob block.
+- `common_minimum`: some basis minimizes both at once, and the common value is the least
+  trace distance from the input to a state classical on Alice.
+
+## iii. Table of contents
+
+- A. The apparatus cut
+- B. The three distances
+
+## iv. References
+
+- T. Nakano, M. Piani and G. Adesso, *Negativity of quantumness and its interpretations*,
+  Phys. Rev. A 88 (2013), 012117, read in arXiv:1211.4022v2.
 -/
 
 noncomputable section
@@ -35,6 +51,9 @@ open scoped Matrix ComplexOrder MatrixOrder Kronecker
 namespace PhyslibExt.QuantumInfo.PremeasurementNegativity
 
 variable {B : Type} [Fintype B] [DecidableEq B]
+
+/-! ## A. The apparatus cut -/
+
 /-- Square complex matrices on a finite register. -/
 private abbrev Mat (a : Type) := Matrix a a ℂ
 /-- Joint input register, with Alice first. -/
@@ -283,6 +302,8 @@ public theorem basis_identity (ρ : MState (Qubit × B)) (u : unitaryGroup Qubit
   nth_rw 1 [unrotate ρ u]
   rw [← Matrix.sub_mul, ← Matrix.mul_sub, norm_conj, cross_norm]
   ring
+
+/-! ## B. The three distances -/
 
 /-- Set a minus sign on Alice's second basis vector. -/
 private def flipU : unitaryGroup (AB B) ℂ :=
