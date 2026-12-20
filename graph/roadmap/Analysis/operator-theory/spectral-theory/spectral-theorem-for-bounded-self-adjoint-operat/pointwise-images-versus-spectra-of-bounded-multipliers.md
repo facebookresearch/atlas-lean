@@ -7,6 +7,18 @@ Let $A$ be multiplication by $x$ on complex $L^2(\mathbb R,dx)$, with $D(A)=\{u:
 
 In the first example taking the closure of the pointwise image is not enough. In the second it is exactly what is needed.
 
+## Expansion
+
+A good expansion links:
+
+- A page for the position operator: multiplication by $x$ on $L^2(\mathbb R,dx)$ with domain $\{u:xu\in L^2\}$ is self-adjoint and has spectrum $\mathbb R$.
+- A page for the Borel functional calculus of the position operator: $h(A)$ is multiplication by $h$ for every bounded Borel $h$.
+- A page for the essential range of a continuous function on $\mathbb R$ with respect to Lebesgue measure: it is the closure of the function's image.
+- [Projection-valued measures](../projection-valued-measures.md), for the projection-valued measure $E\mapsto M_{1_E}$ of the position operator.
+- [Spectrum of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm-of-measurable.md), for $\sigma(M_h)$ as the essential range of $h$.
+- [The essential range is invariant under almost-everywhere equality](../../integral-and-multiplication/multiplication-operators-on-l/essential-range-congr-ae.md) and [Essential range of a constant function](../../integral-and-multiplication/multiplication-operators-on-l/essential-range-const.md), for the first example.
+- [Points outside the essential range](../../integral-and-multiplication/multiplication-operators-on-l/not-mem-essential-range-iff.md), for the second example.
+
 ## Depends on
 
 - [Essential range](../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md)
