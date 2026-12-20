@@ -12,6 +12,6 @@ public import MathlibExt.Complexity.AffineFourCliqueScreen
 public meta import MathlibExt.Complexity.AffineFourCliqueScreen
 
 open CliqueScreen
-private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+private instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 #guard edge (p:=5) (2,1) ⟨(0,3),by decide⟩ == ((0,1),(3,2))
 example := screen (p:=5) (by decide)

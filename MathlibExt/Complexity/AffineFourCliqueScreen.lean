@@ -66,10 +66,13 @@ theorem disjoint_edges {p : Nat} [Fact p.Prime] (hp : 5 ≤ p) :
   have e : a=c := sub_eq_zero.mp ac; subst c; have e : b=d := add_left_cancel s; subst d; rfl
 
 /-- **Obstruction to three-coloring and exact number of failed test masks.**
-If a graph contains all six edges of one affine candidate, no map to three colors is proper
-on all those edges. For fair independent tested bits, every tested mask is equally likely:
-there are $64^{p^2}$ masks and $63^{p^2}$ masks without a detected clique. Untested edges
-are unrestricted and cannot invalidate a detected clique. A negative screen is inconclusive.
+For prime $p\ge5$, the $p^2$ affine candidates (one per line $(a,b)$ over $\mathbb Z/p$, with
+vertex $(i,ai+b)$ in part $i$ for $i=0,1,2,3$) each test six edges, all distinct across the
+entire family: the line and the part pair are determined by the edge. For every candidate and
+every map from the vertices $\{0,1,2,3\}\times\mathbb Z/p$ to three colors, one of the
+candidate's six edges has both endpoints of the same color. Assigning one of the $64$ true/false
+masks on six edges to each candidate gives $64^{p^2}$ assignments, and exactly $63^{p^2}$ of them
+use no all-true mask.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 15 exercises, Exercise 1, p. 279, and chapter opening, p. 269,
