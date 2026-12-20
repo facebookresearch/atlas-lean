@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/not-pos-left.md"}], "id": "af_894f982cbf4c6634085263dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.AsymmetricESS.IsRoleESS.not_pos_left"}}]}

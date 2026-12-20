@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/shannon-perfect-secrecy/substitution-cipher.md"}], "id": "af_a6445509fe51365c98fc5fc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.substitutionCipher"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/alt-cov.md"}], "id": "af_0084827e16de56ad207a0ef5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.altCov"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/poisson-posterior-mean.md"}], "id": "af_46adabb149f15c1502e4e6ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.poissonPosteriorMean"}}]}

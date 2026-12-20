@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-spaces/is-closed-i-union-and-preimage-i-union-e.md"}], "id": "af_dfa89a09a03f319d511aced9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopologicalSpace.IsOpenCover.isClosed_iUnion_and_preimage_iUnion_eq_of_surjective"}}]}

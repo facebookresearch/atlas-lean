@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/stieltjes-product-integrals/prev-eq-of.md"}], "id": "af_175f76da977fca6417a43639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.StieltjesProductIntegral.prev_eq_of"}}]}

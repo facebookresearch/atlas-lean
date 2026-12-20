@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/has-deriv-at-new-infections-closed-dfe.md"}], "id": "af_806105dcb249880d4c66f1a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.hasDerivAt_newInfections_closed_dfe"}}]}

@@ -19,8 +19,8 @@ Part 3 is the pole-shifting theorem applied to the pair $(A^\top, C^\top)$, whic
 ## Proof depends on
 
 - [Pole-shifting theorem](../pole-placement/exists-charpoly-add-comp-eq.md): applied to $(A^\top, C^\top)$ for part 3
-- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): decay of the error for a Hurwitz $A + LC$
-- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): decay of the error for a convergent $A + LC$
+- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): decay of the error for a Hurwitz $A + LC$
+- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): decay of the error for a convergent $A + LC$
 
 ## Sources
 

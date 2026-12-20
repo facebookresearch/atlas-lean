@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/compound-poisson-law.md"}], "id": "af_171158dcdbfc2cc7e91816d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RandomFitnessGenerations.compoundPoissonLaw"}}]}

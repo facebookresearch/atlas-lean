@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/nonlinear-expectation/fexpectation.md"}], "id": "af_5a38b9e2cb318705fc97354a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FExpectation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/functor-categories-and-multivariable-functors/right-op.md"}], "id": "af_68fd884ef60bf29fd618e6f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatIso.rightOp"}}]}

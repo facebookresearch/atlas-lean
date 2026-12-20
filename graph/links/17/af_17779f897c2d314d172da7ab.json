@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/pullback-fibre-base-change/fibre-map.md"}], "id": "af_17779f897c2d314d172da7ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.SharpFibreMapWeak.fibreMap"}}]}

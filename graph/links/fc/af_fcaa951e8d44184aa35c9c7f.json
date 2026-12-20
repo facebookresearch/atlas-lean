@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-05/bit-inv.md"}], "id": "af_fcaa951e8d44184aa35c9c7f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.bit_inv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayesian-inverse-problems/is-probability-measure-posterior.md"}], "id": "af_f6c20d5f35332a22c92d7ba4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.isProbabilityMeasure_posterior"}}]}

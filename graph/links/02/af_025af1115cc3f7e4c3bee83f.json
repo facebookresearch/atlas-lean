@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/unordered-rooted-tree-alignment/feasible-local-nonempty.md"}], "id": "af_025af1115cc3f7e4c3bee83f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnorderedTreeAlignment.feasible_local_nonempty"}}]}

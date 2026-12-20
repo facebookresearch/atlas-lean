@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/einstein-mean-energy.md"}], "id": "af_25547c9a5703bafaee5ffa0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.EinsteinHeatCapacity.einsteinMeanEnergy"}}]}

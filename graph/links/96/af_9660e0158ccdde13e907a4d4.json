@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/empirical-risk-minimization/is-erm-iff-is-min-on.md"}], "id": "af_9660e0158ccdde13e907a4d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.isERM_iff_isMinOn"}}]}
