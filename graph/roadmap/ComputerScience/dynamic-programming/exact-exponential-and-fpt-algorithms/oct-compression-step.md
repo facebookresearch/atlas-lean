@@ -9,7 +9,7 @@ A proper $2$-colouring of $G - Z - X$ that agrees with $B_1$ and $B_2$ extends t
 ## Depends on
 
 - [Iterative compression](iterative-compression.md)
-- [Vertex cuts separating two vertices](../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
+- [Vertex cuts separating two vertices](../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
 - [Feasible odd cycle transversal instances](../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/odd-cycle-transversal/odd-cycle-transversal-feasible.md)
 
 ## Sources

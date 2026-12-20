@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/is-controllable-on.md"}], "id": "af_08824a44d55788a84e773726", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.IsControllableOn"}}]}

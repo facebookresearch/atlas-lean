@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-kspectra/kassembly.md"}], "id": "af_2bf3c94e77a4d122b026ce5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityKSpectra.KAssembly"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md"}], "id": "af_3b725afc475c0363fc1f545f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.control_barrier_forward_invariant_and_filter"}}]}

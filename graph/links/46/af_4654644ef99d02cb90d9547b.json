@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/surj-monotone-count.md"}], "id": "af_4654644ef99d02cb90d9547b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.surjMonotoneCount"}}]}

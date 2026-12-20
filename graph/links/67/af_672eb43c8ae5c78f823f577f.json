@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/measure-real-lambda-min-le-le.md"}], "id": "af_672eb43c8ae5c78f823f577f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixLaplaceTransform.measureReal_lambdaMin_le_le"}}]}

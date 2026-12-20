@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/to-std-simplex-weights.md"}], "id": "af_d35e9151433dcd04ad818bd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.IsSimplex.toStdSimplex_weights"}}]}

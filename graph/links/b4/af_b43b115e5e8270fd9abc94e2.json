@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/subset-closure-set-of-ne-zero.md"}], "id": "af_b43b115e5e8270fd9abc94e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.subset_closure_setOf_ne_zero"}}]}

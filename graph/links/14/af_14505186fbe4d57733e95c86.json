@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/explicit-euler-for-an-index-one-linear-descriptor-system.md"}], "id": "af_14505186fbe4d57733e95c86", "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.indexOneEuler_error"}}]}

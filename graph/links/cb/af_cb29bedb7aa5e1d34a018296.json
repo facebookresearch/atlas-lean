@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/moisture-content-on-wet-and-dry-bases/wet-basis.md"}], "id": "af_cb29bedb7aa5e1d34a018296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Drying.wetBasis"}}]}

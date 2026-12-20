@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtcontravariant-presheaves/is-right-fibration.md"}], "id": "af_2eaa5a63803a387e70be5b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTContravariantPresheaves.IsRightFibration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-random-phylogenies/ford-s-alpha-model/pitchfork-count.md"}], "id": "af_c31d59a3e886b5d1b5c4716f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FordAlphaModel.pitchforkCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-canonical-line-models/square-section.md"}], "id": "af_cb005eea3e66d1458e0aa026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalCanonicalLineModels.squareSection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/card-le-exp.md"}], "id": "af_3d5e245c40697920ea8a49f1", "object": [{"location": {"declaration": "Nat.Partition.card_le_exp"}}]}

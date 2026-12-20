@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/fixed-label-path-maps/map-path-injective.md"}], "id": "af_79f39ab479ae134e2cb09e93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FixedLabelPathMaps.mapPath_injective"}}]}

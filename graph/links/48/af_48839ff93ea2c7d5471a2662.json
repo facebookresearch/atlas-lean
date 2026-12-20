@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/gaussian-skheat-bath-coupling-apply.md"}], "id": "af_48839ff93ea2c7d5471a2662", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.gaussianSKHeatBath_coupling_apply"}}]}

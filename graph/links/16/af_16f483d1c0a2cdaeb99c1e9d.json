@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/sum-cell-mass.md"}], "id": "af_16f483d1c0a2cdaeb99c1e9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SFSCompositeLikelihood.sum_cellMass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic/while-iff.md"}], "id": "af_72586ceb59319e07f76ecb4f", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.IMP.wp.whileStep_wp"]}}, "object": [{"location": {"declaration": "Cslib.IMP.wp.while_iff"}}]}

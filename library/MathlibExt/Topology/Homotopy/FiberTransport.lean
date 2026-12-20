@@ -183,9 +183,6 @@ theorem endpoint_trans (γ : Path a b) (δ : Path b c) :
 
 abbrev mapClass {U V : TopCat.{u}} (f : C(U, V)) : toHo.obj U ⟶ toHo.obj V :=
   toHo.map (TopCat.ofHom f)
-theorem mapClass_eq_of_homotopic {U V : TopCat.{u}} {f g : C(U, V)} (h : f.Homotopic g) :
-    mapClass f = mapClass g :=
-  CategoryTheory.Quotient.sound homotopyRel h
 
 /-- **Transport of fibers is a functor on the fundamental groupoid.** A fibration $p:E\to B$
 assigns to $b$ the actual fiber $p^{-1}(b)$ and to a path class from $a$ to $b$ the homotopy
@@ -206,9 +203,11 @@ transport along paths. -/
   obj b := toHo.obj (TopCat.of Fib(p, b.as))
   map {a b} γ := _root_.Quotient.lift (fun g : Path a.as b.as ↦
     mapClass (U := TopCat.of Fib(p, a.as)) (V := TopCat.of Fib(p, b.as)) (endpoint p hp g))
-    (fun _ _ h ↦ mapClass_eq_of_homotopic (endpoint_congr p hp h)) γ
-  map_id b := mapClass_eq_of_homotopic (endpoint_id p hp b.as)
-  map_comp := by rintro _ _ _ ⟨γ⟩ ⟨δ⟩; exact mapClass_eq_of_homotopic (endpoint_trans p hp γ δ)
+    (fun _ _ h ↦ CategoryTheory.Quotient.sound homotopyRel (endpoint_congr p hp h)) γ
+  map_id b := CategoryTheory.Quotient.sound homotopyRel (endpoint_id p hp b.as)
+  map_comp := by
+    rintro _ _ _ ⟨γ⟩ ⟨δ⟩
+    exact CategoryTheory.Quotient.sound homotopyRel (endpoint_trans p hp γ δ)
 
 -- Any continuous lift of the whole starting fiber represents the indicated morphism.
 theorem functor_map_eq_of_lift (γ : Path a b) (g : C(Fib(p, a), Fib(p, b)))
@@ -216,7 +215,8 @@ theorem functor_map_eq_of_lift (γ : Path a b) (g : C(Fib(p, a), Fib(p, b)))
     (h₁ : ∀ w, L (1, w) = (g w).val) (h : ∀ t w, p (L (t, w)) = γ t) :
     (functor p hp).map (X := .mk a) (Y := .mk b) (.mk γ : Path.Homotopic.Quotient a b) =
       toHo.map (TopCat.ofHom g) :=
-  mapClass_eq_of_homotopic (endpoint_comp_homotopic p hp γ (.id _) g L h₀ h₁ h)
+  CategoryTheory.Quotient.sound homotopyRel
+    (endpoint_comp_homotopic p hp γ (.id _) g L h₀ h₁ h)
 
 /-- **Monodromy acts by homotopy classes of fiber self-equivalences.** At a point $b$ of
 the base of a fibration, transporting around loops defines a group homomorphism from
@@ -262,7 +262,7 @@ def naturality (g : D ⟶ E) (f : A ⟶ B) (w : g ≫ p = q ≫ f) :
   app a := toHo.map (TopCat.ofHom (restrictMap p q g f w a.as))
   naturality := by
     rintro a b ⟨γ⟩
-    apply mapClass_eq_of_homotopic; apply Homotopic.symm
+    apply CategoryTheory.Quotient.sound homotopyRel; apply Homotopic.symm
     apply endpoint_comp_homotopic p hp (γ.map f.hom.continuous)
       (restrictMap p q g f w a.as) ((restrictMap p q g f w b.as).comp (endpoint q hq γ))
       (g.hom.comp (liftingPath q hq γ)) (fun z ↦ congrArg g (lift_zero q hq γ z)) (fun _ ↦ rfl)

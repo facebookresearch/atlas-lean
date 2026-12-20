@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/analytic-adic-spaces-and-their-torsors/affine-adic-spectra/basic-open.md"}], "id": "af_40b7e5014b773abe5c8cd0d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineAdicSpectra.basicOpen"}}]}

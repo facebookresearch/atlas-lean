@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/forger.md"}], "id": "af_859e5bc2426b08cb38b71961", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.Forger"}}]}

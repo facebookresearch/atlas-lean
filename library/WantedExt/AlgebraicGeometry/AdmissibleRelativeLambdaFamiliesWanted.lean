@@ -150,9 +150,6 @@ theorem_wanted affine_limit_descent
     LimitDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP PC
 
 
-/-- Native GL1 units and scalar action, fixed by actual matrix coordinates. -/
-def_wanted scalingParameterTheory [FrameTheory 1] : ScalingParameterTheory
-
 /-- Change of frame and scaling preserve admissibility. Let $X$ be an integral, Noetherian, proper
 and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an ample line
 bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$ relative

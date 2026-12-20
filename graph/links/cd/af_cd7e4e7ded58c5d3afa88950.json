@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/lower-tail-pvalue.md"}], "id": "af_cd7e4e7ded58c5d3afa88950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.lowerTailPValue"}}]}
