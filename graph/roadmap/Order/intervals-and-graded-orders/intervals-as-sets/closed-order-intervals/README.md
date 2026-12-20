@@ -1,6 +1,6 @@
 # Closed order intervals
 
-For elements $a,b$ of a preorder $P$, the closed interval $[a,b]$ is the subset of all $x\in P$ satisfying both $a\le x$ and $x\le b$. No comparability assumption on the endpoints is imposed.
+For elements $a,b$ of a preorder $P$, the closed interval $[a,b]$ is the subset of all $x\in P$ satisfying both $a\le x$ and $x\le b$. No comparability assumption on the endpoints is imposed. It is empty when $a\not\le b$ and contains $a$ when $a\le b$.
 
 ## Idea
 
