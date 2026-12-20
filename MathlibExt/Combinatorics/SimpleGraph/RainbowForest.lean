@@ -28,7 +28,7 @@ variable {V C : Type*} {G : SimpleGraph V}
 /-- **Spanning subgraph selected by edge labels.** Keep all ambient vertices, even those
 incident to no selected edge. The labels themselves are actual edges of the input graph.
 
-Source: K. Suzuki, [*A generalization of heterochromatic graphs*, p. 2](https://arxiv.org/pdf/1102.4802v1#page=2), spanning edge deletion. -/
+Source: K. Suzuki, [*A generalization of heterochromatic graphs*, arXiv:1102.4802v1 (2011), p. 2](https://arxiv.org/pdf/1102.4802v1#page=2), spanning edge deletion. -/
 @[expose] public def spanning (X : Set G.edgeSet) : SimpleGraph V := fromEdgeSet (Subtype.val '' X)
 
 /-- **Number of spanning components.** When the component type is finite, count the
@@ -304,8 +304,8 @@ public theorem forest_iff_partition [Finite V] (c : G.edgeSet → C) (b : ℕ) :
 
 /-- **Akbari–Alipour rainbow spanning tree criterion.** A finite graph on a nonempty
 vertex set has a rainbow spanning tree if and only if every partition into `k` nonempty
-blocks has at least `k−1` distinct crossing colors. Counting crossing edges alone does
-not suffice. The nonempty hypothesis is needed for a tree, not for the forest criterion.
+blocks has at least `k−1` distinct crossing colors. The nonempty hypothesis is needed for
+a tree, not for the forest criterion.
 
 Source: Suzuki, [Theorem 1.6, p. 3](https://arxiv.org/pdf/1102.4802v1#page=3), attributed there to Akbari and Alipour. -/
 public theorem tree_iff_partition [Finite V] [Nonempty V] (c : G.edgeSet → C) : (∃ F :

@@ -25,6 +25,9 @@ private abbrev forest : Finset K.edgeSet := {x, y}
 example : count ({x} : Finset K.edgeSet) = 3 ∧ count forest = 2 := by decide +kernel
 example : maxDefect color = 2 := by decide +kernel
 private theorem tight : checkPair color forest {false} = true := by decide +kernel
+-- The exhaustive solver returns this tight pair.
+example : (forest, {false}) ∈ certificates color := by
+  rw [mem_certificates_iff]; exact tight
 example : checkPair color forest ∅ = false ∧ checkPair color {x, y, z} {false} = false := by
   decide +kernel
 example : ¬ ∃ F : Finset K.edgeSet, (spanning (F : Set K.edgeSet)).IsTree ∧
