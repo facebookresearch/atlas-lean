@@ -101,6 +101,7 @@ theorem originalInclusion_ι (p : ℤ) (m : ℕ) (n : ℤ)
         (augmentedBicomplex P A ε hε).ιTotal (ComplexShape.down ℤ) p
           ((m + 1 : ℕ) : ℤ) n (by change p + ((m + 1 : ℕ) : ℤ) = n; omega) := by
   simp only [originalInclusion, HomologicalComplex₂.ι_totalDesc]
+  rfl
 
 /-- The zeroth augmented component maps to the second cofiber summand. -/
 @[reassoc]
@@ -109,8 +110,11 @@ theorem toCofiber_ι_zero (n : ℤ) :
         toCofiber P A ε hε n =
       (augmentedZeroIso P A ε hε n).hom ≫
         HomologicalComplex.homotopyCofiber.inrX (totalAugmentation P A ε hε) n := by
-  simp only [toCofiber, HomologicalComplex₂.ι_totalDesc,
-    eqToHom_refl, Category.id_comp, Category.comp_id]
+  simp only [toCofiber, HomologicalComplex₂.ι_totalDesc]
+  change (augmentedZeroIso P A ε hε n).hom ≫
+    eqToHom (rfl : A.X n = A.X n) ≫
+      HomologicalComplex.homotopyCofiber.inrX (totalAugmentation P A ε hε) n = _
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
 /-- A positive augmented component maps to the first cofiber summand with its signed scalar. -/
 @[reassoc]
@@ -125,6 +129,7 @@ theorem toCofiber_ι_succ (p : ℤ) (m : ℕ) (n : ℤ)
             HomologicalComplex.homotopyCofiber.inlX (totalAugmentation P A ε hε)
               (n - 1) n (by change (n - 1) + 1 = n; omega)) := by
   simp only [toCofiber, HomologicalComplex₂.ι_totalDesc]
+  rfl
 
 /-- The first cofiber summand reads the inverse-signed unaugmented inclusion. -/
 @[reassoc]
