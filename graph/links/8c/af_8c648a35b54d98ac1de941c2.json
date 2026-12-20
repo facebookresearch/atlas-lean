@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/modulus-amplification-of-formula-model-counts/shift-cfg.md"}], "id": "af_8c648a35b54d98ac1de941c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ParityModulusAmplification.Runtime.shiftCfg"}}]}

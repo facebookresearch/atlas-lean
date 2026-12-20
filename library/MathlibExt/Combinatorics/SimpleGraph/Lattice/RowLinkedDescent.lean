@@ -307,10 +307,9 @@ theorem rlc_descend_via_segmentDown {a : Site 2} (Vc : (hypercubicLattice 2).Wal
     ∃ z' ∈ jil_offSupportInterior Vc,
       rlc_lexMeasure M z' < rlc_lexMeasure M (![x, y] : Site 2) ∧
       ∃ p : (hypercubicLattice 2).Walk (![x, y] : Site 2) z', ∀ w ∈ p.support, w ∉ Vc.support := by
-  have hxoff : (![x, y] : Site 2) ∉ Vc.support := (jil_mem_offSupportInterior Vc _ |>.mp hz).1
   obtain ⟨preach, hpreach⟩ :=
     jil_hsegment_reachable_offSupport {p | p ∈ Vc.support} (lo := x) (hi := cx) (y := y)
-      (x₁ := x) (x₂ := cx) (by simpa using hxoff) le_rfl hxcx hxcx le_rfl
+      (x₁ := x) (x₂ := cx) le_rfl hxcx hxcx le_rfl
       (by intro t ht ht'; simpa using hrun t ht ht')
   have hxL : (![x, y] : Site 2) ∈ jec_leftRegion Vc := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
   have hcL : (![cx, y] : Site 2) ∈ jec_leftRegion Vc :=

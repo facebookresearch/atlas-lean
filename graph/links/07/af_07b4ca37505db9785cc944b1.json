@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exists-ne-tmul-add-tmul.md"}], "id": "af_07b4ca37505db9785cc944b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TensorProduct.exists_ne_tmul_add_tmul"}}]}

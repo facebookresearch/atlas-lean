@@ -33,7 +33,7 @@ $$
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md): mutual information $I(X; Y)$ of a joint probability measure
-- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): minimum mean-square error attained by the conditional expectation $\mathbb{E}[X \mid Y_\gamma]$
+- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): minimum mean-square error attained by the conditional expectation $\mathbb{E}[X \mid Y_\gamma]$
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): Nishimori identity relating $\operatorname{MMSE}$ to posterior overlap
 
 ## Proof depends on

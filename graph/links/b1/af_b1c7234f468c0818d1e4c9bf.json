@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/the-einstein-podolsky-rosen-argument/conditional-prediction.md"}], "id": "af_b1c7234f468c0818d1e4c9bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.EPR.conditional_prediction"}}]}

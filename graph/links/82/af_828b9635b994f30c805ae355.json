@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/bent-binary-degree.md"}], "id": "af_828b9635b994f30c805ae355", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.bent_binary_degree"}}]}

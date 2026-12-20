@@ -4,7 +4,7 @@ Let $G$ be a $d$-regular constraint graph over $\Sigma$, with $d$ edges leaving 
 
 ## Depends on
 
-- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Sources
 

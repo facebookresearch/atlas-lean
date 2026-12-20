@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/randomized-quicksort-expected-comparisons/qs-pair.md"}], "id": "af_de4e066b2edd21a1f1472e13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.qsPair"}}]}

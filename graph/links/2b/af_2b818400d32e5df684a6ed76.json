@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/increasing-triple-sequences/conjecture-holds.md"}], "id": "af_2b818400d32e5df684a6ed76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IncreasingTripleSequencesWanted.conjecture_holds"}}]}

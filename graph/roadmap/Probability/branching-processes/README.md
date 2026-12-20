@@ -8,6 +8,8 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Random series-parallel graphs](random-series-parallel-graphs/README.md)
 - [Binary offspring instance of Galton--Watson theory](binary-offspring-instance-of-galton-watson-theor/README.md)
 - [Genealogy of the Feller diffusion](genealogy-of-the-feller-diffusion/README.md)
+- [Random trees, coalescents, and superprocess limits](random-trees-coalescents-and-superprocess-limits/README.md)
+- [Supercritical growth and branching random walks](supercritical-growth-and-branching-random-walks/README.md)
 
 ## Related topics
 
@@ -26,3 +28,9 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Reduced splitting trees](reduced-splitting-trees/README.md)
 
 - [Generation intensities of branching processes](generation-intensities-of-branching-processes/README.md)
+
+- [Yaglom's limit and Kolmogorov's estimate for critical branching](critical-yaglom/README.md)
+
+- [The cyclic ballot theorem and first-passage words](cyclic-ballot/README.md)
+
+- [Closed forms for transition probabilities of linear birth–death processes](linear-birth-death-transition-forms/README.md)

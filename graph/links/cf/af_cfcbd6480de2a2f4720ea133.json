@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/zero-inflated-poisson-factor-analysis/log-odds-zero-prob.md"}], "id": "af_cfcbd6480de2a2f4720ea133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ZIPFA.Parameters.log_odds_zeroProb"}}]}

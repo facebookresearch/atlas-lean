@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/to-cnf.md"}], "id": "af_d585ba0bdc47936a530af1b9", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.toCNF"}}]}

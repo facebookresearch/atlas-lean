@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/ret-timed-smaller-child.md"}], "id": "af_3e203f244d6c0a71e9682ad5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.ret_timedSmallerChild"}}]}

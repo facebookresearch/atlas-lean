@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/parallel-plate-power-ne-zero.md"}], "id": "af_5ba54736f7dcdff95c12d5ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.parallelPlatePower_ne_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/erdos-problem1051/rapid-growth-case-holds.md"}], "id": "af_d5b459fdcae1aa7e9c9c8f3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1051Wanted.rapidGrowthCase_holds"}}]}

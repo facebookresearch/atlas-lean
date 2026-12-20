@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/mechanical-systems-and-passivity/homogeneous-matrix.md"}], "id": "af_2b1d4ce189b709cbeef7106d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.homogeneousMatrix"}}]}

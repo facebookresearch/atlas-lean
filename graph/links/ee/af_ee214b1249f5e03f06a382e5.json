@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/weighted-bhatia-davis.md"}], "id": "af_ee214b1249f5e03f06a382e5", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.weighted_bhatia_davis"}}]}

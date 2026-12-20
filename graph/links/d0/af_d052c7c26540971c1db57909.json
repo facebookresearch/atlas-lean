@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/semidefinite-classification-of-parameter-regions/is-steady.md"}], "id": "af_d052c7c26540971c1db57909", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SteadyStateDataConsistencyWanted.IsSteady"}}]}

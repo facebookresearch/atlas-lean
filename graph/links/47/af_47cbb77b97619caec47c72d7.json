@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/successor-geometry/arrow-retract.md"}], "id": "af_47cbb77b97619caec47c72d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.ArrowRetractRootNormalization.arrowRetract"}}]}

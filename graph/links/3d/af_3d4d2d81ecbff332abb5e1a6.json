@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/diophantine-tuples-egyptian/short-egyptian-fractions/exact-expansion-denominators.md"}], "id": "af_3d4d2d81ecbff332abb5e1a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EgyptianFraction.exactExpansionDenominators"}}]}

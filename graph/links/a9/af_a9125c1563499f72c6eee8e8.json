@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/tm2-decidable-matches-eq-zero.md"}], "id": "af_a9125c1563499f72c6eee8e8", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.tm2Decidable_matches_eq_zero"}}]}

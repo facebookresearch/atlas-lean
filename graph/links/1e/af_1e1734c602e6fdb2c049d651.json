@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/network-cost-eq-subnetwork-cost.md"}], "id": "af_1e1734c602e6fdb2c049d651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairConnection.Game.networkCost_eq_subnetworkCost"}}]}

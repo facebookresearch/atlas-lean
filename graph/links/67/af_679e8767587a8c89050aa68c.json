@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/window-colors-differ.md"}], "id": "af_679e8767587a8c89050aa68c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.WindowIndistinguishability.window_colors_differ"}}]}

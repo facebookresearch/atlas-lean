@@ -16,7 +16,7 @@ The proof has two independent parts: [DISJOINT CONNECTING PATHS for planar graph
 - [DISJOINT CONNECTING PATHS for planar graphs belongs to NP](disjoint-connecting-paths-planar-mem-np.md)
 - [SAT reduces to DISJOINT CONNECTING PATHS for planar graphs](sat-dec-poly-many-one-red-disjoint-conne.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
