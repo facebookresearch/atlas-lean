@@ -13,7 +13,7 @@ Then $X^{(n)} \xrightarrow{d} X$ in the Skorokhod $J_1$-topology on $D([0, 1], \
 ## Depends on
 
 - [Domain of attraction](../stable-distributions-and-domains-of-attraction/in-domain-of-attraction.md)
-- [Skorokhod space D\[0,T\] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
+- [The $J_1$ metric on real càdlàg paths](../../convergence-of-measures/skorokhod-space/j1-metric-on-real-cadlag-paths.md)
 - [$\alpha$-stable Lévy processes and self-similarity](alpha-stable-levy-processes-and-scaling.md)
 
 ## Proof depends on
