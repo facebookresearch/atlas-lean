@@ -73,7 +73,7 @@ public theorem momentum_flux_bulk_centered
     := by
   intro n Γ u P T
   have hs := (MathlibExt.Physics.velocity_moments (S := Unit)
-    (fun _ => m) (fun _ => 0) (fun _ => f) (fun _ => hm) (fun _ => hf)
+    (fun _ => m) (fun _ => 0) (fun _ => f) (fun _ => hf)
     (fun _ => hf_nonneg) (fun _ => hf_integrable) (fun _ => hf_second)).2.2 ()
   obtain ⟨_, hfirst, _, U, Q, p, hU, hcenter, _⟩ := hs
   have hcentered (i j : Fin 3) :

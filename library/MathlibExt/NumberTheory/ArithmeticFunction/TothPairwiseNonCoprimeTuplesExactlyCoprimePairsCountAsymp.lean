@@ -945,7 +945,7 @@ public theorem exactly_coprime_pairs_count_asymp {k : ℕ} (hk : 2 ≤ k) (r : �
         ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
           (coprimalityIndicator E n : ℝ) := by
     intro n
-    have h := congrArg (Int.cast : ℤ → ℝ) (exactly_coprime_pairs_inclusion_exclusion hk r n)
+    have h := congrArg (Int.cast : ℤ → ℝ) (exactly_coprime_pairs_inclusion_exclusion r n)
     push_cast at h
     exact h
   have hcount : (((Fintype.piFinset (fun _ : Fin k => Icc 1 N)).filter
