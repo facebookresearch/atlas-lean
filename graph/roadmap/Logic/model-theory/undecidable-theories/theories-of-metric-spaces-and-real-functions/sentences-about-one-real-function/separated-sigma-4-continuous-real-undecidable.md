@@ -14,7 +14,7 @@ No algorithm decides which separated prenex $\Sigma_4$ sentences hold for every 
 
 - [Validity of Σ₂ sentences of finite graph theory is undecidable](sigma-2-validity-finite-graphs-undecidable.md)
 - [Reduction from Σ₂ finite graph validity to separated Σ₄ sentences over continuous real functions](reduction-finite-graphs-to-continuous-sigma-4.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
