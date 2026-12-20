@@ -25,16 +25,15 @@ All blocks are with respect to the direct sum $X\oplus Y$.
 - [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Unitary evolution and elementary gates](../quantum-foundations/unitary-evolution-and-elementary-gates.md)
 - [Linear map](../../Algebra/modules/linear-map.md)
+- [Orthogonal sum](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/orthogonal-sum.md): the space $X\oplus Y$.
+- [Positive operator on a real or complex inner product space](../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md): positive semidefiniteness of $P$ and $Q$.
 
 ## Proof depends on
 
-- [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
-
-## Expansion
-
-- Prove that every operator $Z$ on a complex Euclidean space can be written $Z=PW$ with $P$ positive semidefinite and $W$ unitary, by applying the [polar decomposition](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md) to $Z^*$ (stated without proof in Watrous, 2019, Chapter 1, equation (1.158), p. 30).
-- Prove that $P,Q,U,V$ as in the statement exist, by writing each of the two block operators in the form $Z=PW$ of the previous step (Watrous, 2019, proof of Lemma 3.21, equation (3.141), p. 151).
-- Prove that $P^2$, $Q^2$ and $U^*PQV$ are given by the displayed block matrices (stated without proof in Watrous, 2019, proof of Lemma 3.21, equations (3.142)–(3.143), p. 151).
+- [Left polar decomposition on a complex Euclidean space](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-decomposition-theorem/left-polar-decomposition.md): the two block factorizations $PU$ and $QV$.
+- [Adjoint of a composition of bounded operators](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/adjoint-comp.md): adjoints of the factorizations and of the off-diagonal blocks.
+- [Adjoint of the inclusion of $Y$](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/adjoint-inr.md): the $AA^*$ and $BB^*$ blocks of $P^2$ and $Q^2$.
+- [Adjoint of the inclusion of $X$](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/adjoint-inl.md): the $A^*B$ block of $U^*PQV$.
 
 ## Sources
 
