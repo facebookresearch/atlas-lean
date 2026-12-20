@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.List.Chain
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Logic.Relation
 
@@ -135,22 +135,68 @@ structure Representation (Info : Type u) (informationFields pointerFields entrie
     ∃ r', update r (latest r) finish r'
 
 /-- **Partially persistent linked structures.** For fixed numbers of information fields,
-pointer fields, and named entry pointers, provide a representation of the linked-structure
-model above. Access follows entries or pointers of nodes already accessed in that operation.
+pointer fields, and named entry pointers, store the snapshots after version zero in order.
+Access follows entries or pointers of nodes already accessed in that operation.
 Primitive updates allocate a fresh node with explicitly supplied information and null pointers,
 change one field of an accessed node, or change an entry; pointer writes target null or an
 already accessed node. Version zero is empty. Update operation `i + 1` produces version `i + 1`
 from version `i`. Every existing version admits access without modification, updates apply only
 to the newest version, and publishing preserves older entry pointers and node fields exactly.
-Full persistence also permits updates to older versions; that contrast explains the restriction
-in `update_spec`. No time or space bound is asserted.
+No time or space bound is asserted.
 
-Source: J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan,
-*Making Data Structures Persistent*, Journal of Computer and System Sciences 38(1):86–124
-(1989), §1, pp. 87–89,
-https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf. -/
-def_wanted partiallyPersistentRepresentation (Info : Type u)
+Source: [J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan, *Making Data Structures
+Persistent* (§1, pp. 87–89) (not read; unverified)][driscoll1989persistent]. -/
+def partiallyPersistentRepresentation (Info : Type u)
     (informationFields pointerFields entries : Nat) :
-    Representation Info informationFields pointerFields entries
+    Representation Info informationFields pointerFields entries :=
+  let start := emptySnapshot Info informationFields pointerFields entries
+  let op := Operation Info informationFields pointerFields entries
+  { State := { xs : List (Snapshot Info informationFields pointerFields entries) //
+        (start :: xs).IsChain fun x y => ∃ finish, op true x finish ∧ finish.snapshot = y }
+    initial := ⟨[], .singleton _⟩
+    latest := fun r => r.val.length
+    view := fun r v => (start :: r.val)[v]?
+    access := fun r v finish r' => r' = r ∧ ∃ h, (start :: r.val)[v]? = some h ∧ op false h finish
+    update := fun r v finish r' =>
+      v = r.val.length ∧ (∃ h, (start :: r.val)[v]? = some h ∧ op true h finish) ∧
+        r'.val = r.val ++ [finish.snapshot]
+    initial_latest := rfl
+    version_zero := fun _ => rfl
+    existing_versions := by
+      intro r v
+      simp [List.getElem?_eq_some_iff, Nat.lt_succ_iff]
+    linear_history := by
+      intro r i h h' hi hi'
+      obtain ⟨_, rfl⟩ := List.getElem?_eq_some_iff.mp hi
+      obtain ⟨bound, rfl⟩ := List.getElem?_eq_some_iff.mp hi'
+      exact r.property.getElem i bound
+    access_spec := by intros; rfl
+    update_spec := by
+      intro r v finish r'
+      constructor
+      · rintro ⟨hv, hop, heq⟩
+        refine ⟨hv, hop, by simp [heq], ?_, ?_⟩
+        · rw [List.getElem?_cons_succ, heq, List.getElem?_concat_length]
+        · intro j hj
+          rw [heq, ← List.cons_append, List.getElem?_append_left (Nat.lt_succ_of_le hj)]
+      · rintro ⟨hv, hop, hlen, hnew, hold⟩
+        refine ⟨hv, hop, List.ext_getElem? fun i => ?_⟩
+        rcases Nat.lt_trichotomy i r.val.length with hi | rfl | hi
+        · rw [List.getElem?_append_left hi]
+          exact hold (i + 1) hi
+        · rw [List.getElem?_concat_length]
+          exact hnew
+        · rw [List.getElem?_eq_none (by omega),
+            List.getElem?_eq_none (by simpa using Nat.succ_le_of_lt hi)]
+    update_available := by
+      intro r h finish hv hop
+      refine ⟨⟨r.val ++ [finish.snapshot], ?_⟩, rfl, ⟨h, hv, hop⟩, rfl⟩
+      rw [← List.cons_append]
+      apply r.property.append (.singleton _)
+      have hlast : (start :: r.val).getLast? = some h := by
+        rw [List.getLast?_eq_getElem?]
+        exact hv
+      simp only [hlast, Option.mem_def, List.head?_cons, Option.some.injEq, forall_eq']
+      exact ⟨finish, hop, rfl⟩ }
 
 end Cslib.Algorithms.Lean.PartiallyPersistentLinkedStructures
