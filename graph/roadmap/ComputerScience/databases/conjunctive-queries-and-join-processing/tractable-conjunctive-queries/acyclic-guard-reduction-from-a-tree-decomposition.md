@@ -1,6 +1,6 @@
 # Acyclic guard reduction from a tree decomposition
 
-Fix an integer $k \ge 1$. Let $q = \mathrm{Answer} \mathrel{:-} R_1(\bar u_1), \dots, R_n(\bar u_n)$ (with $n \ge 1$) be a Boolean conjunctive query, let $D$ be a database with active domain $\mathrm{Dom}(D)$, and let $(T, \chi)$ with $T = (V_T, E_T)$ be a [tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md) of the [Gaifman graph $G_q$](treewidth-of-a-conjunctive-query.md) of [width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-width-at-most.md).
+Fix an integer $k \ge 1$. Let $q = \mathrm{Answer} \mathrel{:-} R_1(\bar u_1), \dots, R_n(\bar u_n)$ (with $n \ge 1$) be a Boolean conjunctive query, let $D$ be a database with active domain $\mathrm{Dom}(D)$, and let $(T, \chi)$ with $T = (V_T, E_T)$ be a [tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md) of the [Gaifman graph $G_q$](treewidth-of-a-conjunctive-query.md) of [width at most $k$](../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-width-at-most.md).
 
 For each node $s \in V_T$, let $R_s$ be a fresh relation symbol of arity $|\chi(s)|$ (not in the schema of $D$ and distinct for distinct $s$), and let $\bar x_s$ be a tuple listing each variable of $\chi(s)$ once in a fixed order. Define the expanded Boolean conjunctive query
 
@@ -17,13 +17,13 @@ and the expanded database $\widehat{D}$ that agrees with $D$ on every relation s
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [Width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-width-at-most.md)
+- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Width at most $k$](../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-width-at-most.md)
 - [Join tree](../join-processing/has-join-tree.md)
 
 ## Proof depends on
 
-- [Every clique lies in a bag](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-bag-superset.md)
+- [Every clique lies in a bag](../../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-bag-superset.md)
 
 ## Sources
 
