@@ -35,6 +35,19 @@ For $n=2$ nodes with distinct unimodular values $w_1,w_2$, let $\delta\in(0,\pi]
 - [Blaschke factors](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md)
 - [Schwarz–Pick lemma](../schwarz-pick-lemma/schwarz-pick.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the Nevanlinna–Pick interpolation theorem on the disc: solvability exactly when the Pick matrix is positive semidefinite, and a unique solution, a finite Blaschke product of degree equal to the rank, when that matrix is singular;
+- a page showing that $\zeta\mapsto\tan\zeta$ maps the strip $|\operatorname{Re}\zeta|<\pi/4$ bijectively onto the disc, using the [complex tangent](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-tangent.md);
+- a page for holomorphic logarithms of zero-free holomorphic functions on the [disc](d.md), normalized at one node;
+- a page bounding the displacement of a holomorphic map from the disc into a strip by the hyperbolic distance, from the [Schwarz–Pick lemma in derivative form](../schwarz-pick-lemma/norm-deriv-div-one-sub-sq-le-of-maps-to.md) and [Blaschke factors](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md), which makes the list of lifts finite;
+- a page for the reduction of the width-$T$ problem for one lift to a Pick problem with values $b_j=\tan(\pi h_j/(4T))$;
+- a page for the interpolation bound $T_0$ and the existence of the least width $T_*>A$ for nonconstant data;
+- a page for the minimizers at $T_*$: one for each feasible lift, the strip map composed with a [Blaschke product](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md) of degree at most $n-1$;
+- a page for the two-node formula $T_*=\pi\delta/(4\operatorname{artanh}\rho)$ with its count of minimizers.
+
 ## Sources
 
 - The main result is derived here.
