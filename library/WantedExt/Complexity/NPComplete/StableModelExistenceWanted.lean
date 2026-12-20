@@ -21,6 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StableModelExistenceDefs
+public import CSLibExt.Complexity.NPComplete.StableModelExistenceMemNP
 public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
@@ -48,15 +49,11 @@ is a program, so there is no well-formedness condition.
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `stableModelExistence_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.StableModelExistenceMemNP`.
 -/
-
-/-- **STABLE MODEL EXISTENCE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted stableModelExistence_mem_NP :
-    stableModelExistenceDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to STABLE MODEL EXISTENCE.** The reduction is polynomial-time and preserves the
 decision on every bit string.
