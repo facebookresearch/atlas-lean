@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/matrix-jacobi-equations/wronskian-eq-of-mem.md"}], "id": "af_4870a5fbe154264dcf3e0ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScreenJacobi.wronskian_eq_of_mem"}}]}

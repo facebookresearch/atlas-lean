@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/extended-hypergeometric/ext-hypergeom.md"}], "id": "af_a5d31aca3222f14b66f4d9cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.extHypergeom"}}]}

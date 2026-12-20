@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/cycle-col.md"}], "id": "af_e3ac756caacee972616a9e31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.cycleCol"}}]}

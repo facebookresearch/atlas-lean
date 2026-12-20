@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/ferrers-boundary/ferrers-boundary-modified-prod.md"}], "id": "af_7ec38f632d59045d1341dcb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrersBoundary_modified_prod"}}]}

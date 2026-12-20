@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/col-vec-eq-sum.md"}], "id": "af_3413ce3ef8d6c3b5f7eb0140", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.colVec_eq_sum"}}]}

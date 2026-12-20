@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/banded-from-diag-align.md"}], "id": "af_df5f505a497b53d39a0a56b2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bandedFrom_diagAlign"}}]}

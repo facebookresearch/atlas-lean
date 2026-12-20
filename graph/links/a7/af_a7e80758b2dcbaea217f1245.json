@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/hodge-tate-comparison/completion-galois-mul-apply.md"}], "id": "af_a7e80758b2dcbaea217f1245", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeTateComparison.completionGalois_mul_apply"}}]}

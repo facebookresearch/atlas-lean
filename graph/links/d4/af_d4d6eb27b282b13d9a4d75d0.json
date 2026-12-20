@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/revealed-pke.md"}], "id": "af_d4d6eb27b282b13d9a4d75d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.NestedEncryption.revealedPKE"}}]}

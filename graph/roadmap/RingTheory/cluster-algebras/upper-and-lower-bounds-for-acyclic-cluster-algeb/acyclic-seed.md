@@ -5,7 +5,7 @@ Let $\Sigma$ be a BFZ seed with sign-skew-symmetric exchange matrix $B=(b_{ij})$
 ## Depends on
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
-- [Acyclic digraph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
+- [Acyclic digraph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
 
 ## Proof depends on
 

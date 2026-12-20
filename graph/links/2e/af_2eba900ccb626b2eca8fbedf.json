@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration-subcritical-assembly/isc-subcritical-decay.md"}], "id": "af_2eba900ccb626b2eca8fbedf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.IntegrationSubcritical.isc_subcritical_decay"}}]}

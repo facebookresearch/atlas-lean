@@ -20,8 +20,8 @@ The gap $a - b$ is only required to be inverse-polynomial, and the thresholds ar
 
 ## Proof depends on
 
-- [MA is contained in AM](../../arthur-merlin-and-merlin-arthur-classes/ma-subset-am.md)
-- [The 2-local Hamiltonian problem is QMA-complete](../../local-hamiltonian-problem/local-hamiltonian-qma-complete.md)
+- [MA is contained in AM](../../interactive-proofs-and-arthur-merlin-protocols/arthur-merlin-and-merlin-arthur-classes/ma-subset-am.md)
+- [The 2-local Hamiltonian problem is QMA-complete](../../quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/local-hamiltonian-qma-complete.md)
 
 ## What would settle it
 

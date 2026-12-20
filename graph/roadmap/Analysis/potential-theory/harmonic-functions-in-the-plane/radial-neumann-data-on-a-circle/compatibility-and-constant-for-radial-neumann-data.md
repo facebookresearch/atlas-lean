@@ -10,7 +10,7 @@ The datum determines $u$ only up to addition of a constant. The normalization $\
 
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Increasing-radius derivative on a circle](increasing-radius-derivative-on-a-circle.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

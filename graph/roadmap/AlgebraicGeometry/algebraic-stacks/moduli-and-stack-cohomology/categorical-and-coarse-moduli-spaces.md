@@ -16,7 +16,7 @@ By Yoneda's lemma, a categorical (hence coarse) moduli space $f \colon \mathcal{
 
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
 - [Algebraic stacks with trivial inertia are algebraic spaces](../artin-and-deligne-mumford-stacks/algebraic-stacks-with-trivial-inertia-are-algebraic-spaces.md)
-- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 

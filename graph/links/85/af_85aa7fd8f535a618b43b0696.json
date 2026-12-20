@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/automaton-semigroups/decode-table.md"}], "id": "af_85aa7fd8f535a618b43b0696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AutomatonSemigroupWanted.decodeTable"}}]}

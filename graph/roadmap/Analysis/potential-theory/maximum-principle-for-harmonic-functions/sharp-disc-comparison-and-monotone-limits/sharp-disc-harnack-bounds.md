@@ -8,7 +8,7 @@ The constants are optimal. In the unit disc centered at zero, the positive harmo
 
 ## Depends on
 
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Open unit disc](../../../complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md): a general open disc is $p+R\mathbb D$.
 
 ## Proof depends on

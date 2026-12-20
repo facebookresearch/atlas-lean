@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/equivalence-of-buyer-and-seller-taxes/is-buyer-tax-equilibrium.md"}], "id": "af_fcceb7875f7372fa4d00cb1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.IsBuyerTaxEquilibrium"}}]}
