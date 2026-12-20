@@ -47,22 +47,23 @@ private theorem zero_iff (x y : ℕ) : x ^^^ y = 0 ↔ x=y := by
     simpa [← Nat.xor_assoc] using k.symm
   · rintro rfl; exact Nat.xor_self _
 
-/-- **Legal replacement sizes for an odd step.** Pair each odd stair of a finite staircase
-with the even stair just above it (use stock zero for a missing top stair). If those stocks
-are $x,e$, a single downward transfer changes the odd stair to any $y$ from zero to $x+e$
-except $x$. Smaller $y$ is reached uniquely by removing $x-y$ coins; larger $y$ is reached
-uniquely by depositing $y-x$ coins from above. The bottom transfer removes coins from play.
+/-- **Replacement sizes for an odd step.** `replacements x e` is the set of sizes $y$ with
+$0\le y\le x+e$ and $y\ne x$. In the intended staircase reading, which this module does not
+formalize, $x$ is the stock of an odd stair and $e$ the stock of the even stair just above it
+(zero for a missing top stair); smaller $y$ then corresponds to removing coins from the odd
+stair and larger $y$ to depositing coins from above.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 1.a, p. 20, gives the staircase move.
 The finite replacement-size encoding, distinguishing the two directions, is defined here. -/
 def replacements (x e : ℕ) := (range (x + e + 1)).erase x
 
-/-- **Exactly one possible zeroing target at each odd step.** Let $o$ list all odd-step
-stocks from bottom to top and pick a valid index $i$. Write $X$ for the XOR of the entire
-list. Replacing its $i$th entry by $y$ gives zero XOR exactly when $y=X\mathbin{\rm xor}o_i$.
-For upper even stock $e$, that target gives a legal transfer precisely when $X≠0$ and the
-target is at most $o_i+e$. This includes winning moves that increase the odd-step stock.
+/-- **Exactly one zeroing replacement at each index.** Let $o$ be a list of natural numbers,
+$i$ a valid index and $X$ the XOR of the entire list. Replacing its $i$th entry by $y$ gives
+zero XOR exactly when $y=X\mathbin{\rm xor}o_i$. For a natural number $e$, that target lies in
+`replacements` $o_i$ $e$ precisely when $X≠0$ and the target is at most $o_i+e$; it may exceed
+$o_i$. In the staircase reading (not formalized here), $o$ lists the odd-step stocks and $e$ is
+the even stock above step $i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 1.a, p. 20, asks for the losing-position
@@ -83,12 +84,14 @@ theorem target (o : List ℕ) (i : Fin o.length) (e y : ℕ) :
   · change total (o.set i.val y)=0 ↔ y=z; rw [t, zero_iff, eq_comm]
   · simp [replacements, not_congr same]
 
-/-- **Number and existence of winning staircase transfers.** In a finite staircase encoded
-by its odd stocks $o$ and the even stock immediately above each one, count legal moves by
-odd index and replacement size. The count of moves to zero odd XOR is exactly the number
-of indices whose forced replacement differs from the old size and is affordable. A nonzero
-odd XOR always admits a shrinking move, independently of the even stocks. A zero odd XOR
-admits no return to zero. Thus the test also covers a board with no legal move.
+/-- **Number and existence of zeroing replacements.** Let $o$ be a list of natural numbers
+with XOR $X$, and $e_i$ a natural number for each index $i$. Count the pairs of an index $i$
+and a $y$ in `replacements` $o_i$ $e_i$ for which replacing $o_i$ by $y$ gives zero XOR. This
+count is the number of indices with $X≠0$ and $X\mathbin{\rm xor}o_i\le o_i+e_i$. If $X≠0$,
+some index has such a replacement below $o_i$, whatever the $e_i$; if $X=0$, there is none.
+Read as staircase Nim, which this module does not formalize, these are the moves to zero odd
+nim-sum; the source's Exercise 1.a characterizes the P-positions by zero odd nim-sum, and this
+module does not prove that characterization.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 1.a, p. 20, asks about zero odd XOR.
