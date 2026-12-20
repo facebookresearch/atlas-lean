@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-attachment-neighborhood/exists-deformation.md"}], "id": "af_8755447ba1c4cbdd84f13562", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DiskAttachment.exists_deformation"}}]}

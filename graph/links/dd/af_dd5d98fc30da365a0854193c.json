@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/monotone-on-ici-of-has-deriv-at.md"}], "id": "af_dd5d98fc30da365a0854193c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.monotoneOn_Ici_of_hasDerivAt"}}]}

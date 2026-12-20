@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/weighted-edmonds-matrix-ne-zero-iff.md"}], "id": "af_31920ec22e6febc7c0a541d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.weightedEdmondsMatrix_ne_zero_iff"}}]}

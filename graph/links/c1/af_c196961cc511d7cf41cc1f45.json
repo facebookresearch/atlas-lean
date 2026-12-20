@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-expressions-and-their-languages/exists-top-plus.md"}], "id": "af_c196961cc511d7cf41cc1f45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RegularExpression.exists_topPlus"}}]}

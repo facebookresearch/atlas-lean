@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/semantic-ll-1-predictive-parsing/follow-set.md"}], "id": "af_1c9d525b6d49f9dbe5833d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LL1ParsingWanted.followSet"}}]}

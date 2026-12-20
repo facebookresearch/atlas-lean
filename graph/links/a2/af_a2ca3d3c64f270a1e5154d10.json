@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-03/continuous-on-edge-integral-cauchy-kerne.md"}], "id": "af_a2ca3d3c64f270a1e5154d10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.continuousOn_edgeIntegral_cauchyKernel"}}]}

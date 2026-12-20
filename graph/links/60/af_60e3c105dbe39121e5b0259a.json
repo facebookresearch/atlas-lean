@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/infinity-hom-apply-pair.md"}], "id": "af_60e3c105dbe39121e5b0259a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.infinityHom_apply_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/coase-theorem/total-value-eq-of-pareto-efficient.md"}], "id": "af_a873f496f056e1ea86c0e685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Coase.totalValue_eq_of_paretoEfficient"}}]}

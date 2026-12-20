@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/monte-carlo-computation-at-a-fixed-input.md"}], "id": "af_dde54a7c04503f667af2089d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RandomizedConversion.MonteCarloOn"}}]}

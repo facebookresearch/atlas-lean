@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/nash-reversion-profile.md"}], "id": "af_ebb93b5d46baa52084d1b46a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FriedmanFolkTheorem.nashReversionProfile"}}]}

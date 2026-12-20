@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/ordered-insert.md"}], "id": "af_68570229c5d56779b6a469eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.ordered_insert"}}]}
