@@ -401,9 +401,10 @@ end MathlibExt.AlgebraicGeometry.JetArcFunctors
 
 namespace WantedExt.AlgebraicGeometry.JetArcRepresentability
 
+set_option linter.unusedVariables false in
 /-- Affineness of the fixed, quotient-normalized truncation morphism. -/
 public theorem jetTruncationAffine (k : Type u) [Field k]
-    (X : OverBase k) (_finite : IsFiniteTypeOverBase k X) (m n : ℕ) (h : m ≤ n)
+    (X : OverBase k) (finite : IsFiniteTypeOverBase k X) (m n : ℕ) (h : m ≤ n)
     (N : JetModel k n X) (M : JetModel k m X) :
     IsAffineHom (representedTruncation k h N M).left :=
   truncation_affine h N M
