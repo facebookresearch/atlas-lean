@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/tendsto-variance-age-posterior.md"}], "id": "af_21828d3bcb7d116ef3303b06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.tendsto_variance_agePosterior"}}]}

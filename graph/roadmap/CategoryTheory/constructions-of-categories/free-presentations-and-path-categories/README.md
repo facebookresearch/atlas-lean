@@ -9,3 +9,4 @@ Free presentations of categories extended by relative arrows and their new gener
 - [Free presentations of categories extended by relative arrow attachments](relative-free-presentation/README.md)
 - [New generators of a relative category extension](relative-generators/README.md)
 - [Naturality of attaching-domain reduction of relative words](relative-generators-naturality/README.md)
+- [Path categories](path-categories/README.md)

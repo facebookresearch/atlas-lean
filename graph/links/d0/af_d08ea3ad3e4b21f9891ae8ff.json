@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/enriched-adjunction-full/of-right-eq-hom-equiv.md"}], "id": "af_d08ea3ad3e4b21f9891ae8ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.ofRightEq_homEquiv"}}]}

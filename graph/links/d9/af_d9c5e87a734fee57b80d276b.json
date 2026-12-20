@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/hamiltonian-diff-op.md"}], "id": "af_d9c5e87a734fee57b80d276b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.FiniteStateGraphonGame.Model.hamiltonian_diffOp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/even-of-abs-fl-sub-eq.md"}], "id": "af_59ec0ddf4af162684622a1d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.even_of_abs_fl_sub_eq"}}]}

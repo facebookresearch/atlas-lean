@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/plurigenus-families/fiber-canonical.md"}], "id": "af_3afa6b44ea7e3fb406ce03b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PlurigenusFamilies.fiberCanonical"}}]}

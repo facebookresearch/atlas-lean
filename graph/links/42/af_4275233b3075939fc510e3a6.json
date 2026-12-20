@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-monoidal-coherence-models/swap-pair.md"}], "id": "af_4275233b3075939fc510e3a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedMonoidalCoherenceModels.swapPair"}}]}

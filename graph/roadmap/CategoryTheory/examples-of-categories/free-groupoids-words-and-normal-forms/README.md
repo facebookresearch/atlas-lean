@@ -15,3 +15,4 @@ Free groupoids on quivers, signed paths and their free-group label words, endpoi
 - [Recovering signed quiver paths from their label lists](free-groupoid-signed-path-recovery/README.md)
 - [Value of a signed quiver path in the free groupoid](free-groupoid-signed-path-value/README.md)
 - [Free Groupoid Normal Word Edges](normal-word-comp-generator.md)
+- [The free groupoid of a category](the-free-groupoid-of-a-category/README.md)

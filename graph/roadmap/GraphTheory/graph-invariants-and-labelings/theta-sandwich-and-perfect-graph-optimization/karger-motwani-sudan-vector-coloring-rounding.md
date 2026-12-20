@@ -18,7 +18,7 @@ Solve the semidefinite program for a vector $(k + \varepsilon)$-coloring. Pick a
 
 ## Proof depends on
 
-- [A random hyperplane separates two unit vectors with probability angle over π](../../../Probability/distributions/continuous/multivariate-normal-distribution/sheppard-formula/std-gaussian-sign-ne.md)
+- [A random hyperplane separates two unit vectors with probability angle over π](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/sheppard-formula/std-gaussian-sign-ne.md)
 
 ## Sources
 

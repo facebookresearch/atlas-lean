@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/deletion-potential/entry-order-iff.md"}], "id": "af_725fcb0c3f3feebc1c0bb16b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DeletionPotential.entry_order_iff"}}]}

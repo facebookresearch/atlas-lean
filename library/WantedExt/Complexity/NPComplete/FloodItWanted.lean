@@ -58,11 +58,6 @@ to `floodItDec c` from SAT (`Cslib.CookLevin.satDec`), which is already proved N
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **FLOOD-IT belongs to NP for every fixed number of colors `c ≥ 3`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted floodIt_mem_NP (c : ℕ) (_hc : 3 ≤ c) :
-    floodItDec c ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to FLOOD-IT for every fixed number of colors `c ≥ 3`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

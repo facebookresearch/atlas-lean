@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/exists-nat-cast-mem-span-singleton.md"}], "id": "af_87e2fadb4d84b7bacf03c0fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.exists_natCast_mem_span_singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/factorization-domains/euclidean-domain-has-universal-side-divisor.md"}], "id": "af_e20387bad146c3f46fd8b874", "object": [{"location": {"declaration": "MathlibExt.RingTheory.exists_universal_side_divisor_of_euclidean_function"}}]}

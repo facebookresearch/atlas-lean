@@ -22,7 +22,7 @@ Apply the Halmos–Savage countable domination lemma to obtain a probability mea
 ## Proof depends on
 
 - [Halmos–Savage countable domination lemma](dominated-experiment-countable-domination.md)
-- [Existence of regular conditional distributions (kernel form)](../../../../foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
 ## Sources
 

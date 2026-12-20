@@ -10,6 +10,7 @@ import contextlib
 import copy
 import datetime as dt
 import http.client
+import importlib.util
 import io
 import itertools
 import json
@@ -35,8 +36,9 @@ import preflight  # noqa: E402
 FIXTURES = HERE / "fixtures" / "preflight"
 REPO = preflight.REPO
 NOW = dt.datetime(2026, 11, 23, 18, 0, tzinfo=dt.timezone.utc)
+# The checks main's rules required when #6650 was read (its fixture's rules); source-diagnostics has since been retired.
 REQUIRED = ("repository integrity", "build", "source-diagnostics", "guard")
-# The workflow file behind each check, as on main; the fake repository's main defines the same jobs.
+# The workflow file behind each check, as on main then; the fake repository's main defines the same jobs.
 WORKFLOW_OF = {"repository integrity": ".github/workflows/ci.yml", "check the graph": ".github/workflows/ci.yml",
                "build": ".github/workflows/ci.yml", "guard": ".github/workflows/bump-guard.yml",
                "source-diagnostics": ".github/workflows/source-diagnostics.yml",
@@ -87,7 +89,13 @@ class FakeGitHub:
                             "search" if "search(" in query else "closures" if "CLOSED_EVENT" in query else "queue")
         if "CLOSED_EVENT" in query:  # "closures" maps a number to its closings and reopenings, None for no answer
             count = self.responses.get("closures", {}).get(variables["number"], 0)
-            items = {} if count is None else {"totalCount": count}
+            if isinstance(count, dict):  # an explicit filtered timeline answer, malformed ones included
+                items = copy.deepcopy(count)
+            elif type(count) is int:
+                items = {"totalCount": count, "nodes": [{"__typename": "ClosedEvent"}] if count > 0 else [],
+                         "pageInfo": {"hasNextPage": False}}
+            else:
+                items = {}
             return {"data": {"repository": {"pullRequest": {"timelineItems": items}}}}
         if "search(" in query:  # one search per author: "merge search" maps a login to its numbers, or to
             found = self.responses.get("merge search", {})  # {"count": n, "numbers": [...]} for a saturated one
@@ -804,42 +812,82 @@ class CheckCodeTests(unittest.TestCase):
         for mode in ("120000", "160000", "100755"):  # a link, a submodule, an executable: no regular file
             self.assertTrue(preflight.is_check_code("blueprint/links/x.jsonl", mode), mode)
         self.assertFalse(preflight.is_check_code("blueprint/links/x.jsonl", "100644"))  # a regular record
-        # The wiki's folder after its move, graph/, holds the same records and settings.
-        self.assertFalse(preflight.is_check_code("graph/links/x.jsonl", "100644"))
+        # The wiki's folder after its move, graph/, holds the same records and settings, a file a row since the graph
+        # data cutover, which retired the combined links files: one brought back is code.
+        self.assertFalse(preflight.is_check_code("graph/links/ab/af_abababababababababababab.json", "100644"))
+        self.assertTrue(preflight.is_check_code("graph/links/x.jsonl", "100644"))
+        # Below the graph's folders of data files, a file is data only in its entity's shape (DATA_SHAPES): a row's in
+        # the folder of its id's first two digits, a placement's named by a module, an entry's by a citation key.
+        row = "af_ab0123456789abcdef012345"
+        for path in (f"graph/links/ab/{row}.json", "graph/taxonomy/MathlibExt/Algebra/Foo.json",
+                     "graph/taxonomy/PhyslibExt/A_1/b.json", "graph/references/Example.bib",
+                     "graph/references/smith-2001_b.bib", "graph/taxonomy.json"):
+            self.assertFalse(preflight.is_check_code(path, "100644"), path)
+            for mode in ("100755", "120000", "160000"):  # no regular file: code, whatever its name
+                self.assertTrue(preflight.is_check_code(path, mode), (path, mode))
+        for path in ("graph/links/ab/unrelated.json", f"graph/links/cd/{row}.json",
+                     f"graph/links/ab/{row.upper()}.json", f"graph/links/ab/{row[:-1]}.json",
+                     f"graph/links/ab/{row}.json.orig", f"graph/links/ab/x/{row}.json", f"graph/links/{row}.json",
+                     "graph/links/ab/notes.md", "graph/links/ab/X.lean",
+                     "graph/taxonomy/Foo.json", "graph/taxonomy/MathlibExt/Foo-bar.json",
+                     "graph/taxonomy/MathlibExt/Foo.md", "graph/taxonomy/MathlibExt/Foo.jsonl",
+                     "graph/taxonomy/MathlibExt/.json", "graph/references/1x.bib", "graph/references/Example.txt",
+                     "graph/references/sub/Example.bib", "graph/references/Ex ample.bib", "graph/references/README.md"):
+            self.assertTrue(preflight.is_check_code(path, "100644"), path)
         for path in ("graph/links/schema.json", "graph/links/_defaults.json", "graph/atlas.json", "graph/roadmap/run.sh"):
             self.assertTrue(preflight.is_check_code(path), path)
-        for path in ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl",
+        for path in ("graph/taxonomy.json", "graph/taxonomy/MathlibExt/Algebra/Foo.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
                      "README.md", "docs/infra/version-bumps.md", "library/MathlibExt/X.lean", "docs/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
-        self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
+        self.assertFalse(preflight.is_code_change("graph/taxonomy.json", {"100644", "000000"}))
+        self.assertTrue(preflight.is_check_code("scripts/taxonomy.json", "100644"))  # retired at the cutover
         self.assertTrue(preflight.is_code_change("Makefile", {"000000", "000000"}))  # gone on both sides: by name
 
     def test_what_the_data_guard_catches(self):
-        d = "graph/links"
+        d = "graph/links/ab"
+        sel, p, limits = (f"{d}/af_ab{digit * 22}.json" for digit in "123")  # rows' own files, which are data
         blobs = {"one": '{"run": "x"}\r{"run": "y\u2028z\u0085w"}\r\n{"run": "v"}\n', "list": '{"limit": "normal.cfg"}', "plain": '["a.md"]',
                  "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "graph/sync.py"}',
                  "link": '{"use": "graph/policy"}'}
-        records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "scripts/taxonomy.json": ["100644", "blob", "plain"],
-                   f"{d}/sel.jsonl": ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
-                   f"{d}/p.jsonl": ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
+        records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "graph/taxonomy.json": ["100644", "blob", "plain"],
+                   sel: ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
+                   p: ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
                    "a.md": ["100644", "blob", "m"], f"{d}/package.json": ["100644", "blob", "package"],
-                   "graph/sync.py": ["100644", "blob", "s"], f"{d}/limits.jsonl": ["100644", "blob", "link"],
+                   "graph/sync.py": ["100644", "blob", "s"], limits: ["100644", "blob", "link"],
                    "graph/policy": ["120000", "blob", "p"]}
         read = []
         reader = lambda oid: read.append(oid) or blobs[oid]  # noqa: E731
         self.assertEqual(data_naming_other_files(records, reader),
-                         {f"{d}/sel.jsonl": [f"{d}/normal.cfg"],  # beside the file that names it
-                          f"{d}/limits.jsonl": ["graph/policy"],  # a link under data is no data
-                          f"{d}/p.jsonl": ["scripts/check.py"]})  # however it is spelled; a manifest is code
+                         {sel: [f"{d}/normal.cfg"],  # beside the file that names it
+                          limits: ["graph/policy"],  # a link under data is no data
+                          p: ["scripts/check.py"]})  # however it is spelled; a manifest is code
         self.assertIn("one", read)  # the JSONL file, read as JSONL
-        records["scripts/taxonomy.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
+        records["graph/taxonomy.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
         read.clear()
         with self.assertRaises(ValueError):  # read again as what that file is: two documents are no JSON
             data_naming_other_files(records, reader)
         self.assertEqual(read.count("one"), 2)
+
+    def test_the_graph_s_data_shapes_are_fragments_names(self):
+        # DATA_SHAPES mirrors the names scripts/graph/fragments.py gives the files of a row, a placement and a
+        # bibliography entry: a path below those folders is data exactly when fragments.py reads it as one.
+        spec = importlib.util.spec_from_file_location("graph_fragments", HERE.parent / "graph" / "fragments.py")
+        fragments = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+        self.addCleanup(sys.modules.pop, spec.name, None)
+        spec.loader.exec_module(fragments)
+        row = "af_ab0123456789abcdef012345"
+        names = [f"{row}.json", f"{row[:-1]}.json", f"{row.upper()}.json", f"{row}.json.orig", "unrelated.json",
+                 "Example.bib", "x-1_y.bib", "_x.bib", "1x.bib", "A.json", "A_1.json", "a-b.json", ".json", "x.md"]
+        folders = ["graph/links", "graph/links/ab", "graph/links/cd", "graph/links/ab/c", "graph/taxonomy",
+                   "graph/taxonomy/MathlibExt", "graph/taxonomy/MathlibExt/Algebra", "graph/taxonomy/a-b",
+                   "graph/references", "graph/references/x"]
+        for path in (f"{folder}/{name}" for folder in folders for name in names):
+            with self.subTest(path=path):
+                read = (fragments.link_id(path) or fragments.placement_module(path) or fragments.reference_key(path))
+                self.assertEqual(preflight.is_data(path), read is not None)
 
     def test_nothing_in_the_engine_is_data(self):
         # AutoformBot's engine is code, its Markdown prompts and its Lean probes included.
@@ -863,11 +911,11 @@ class CheckCodeTests(unittest.TestCase):
         # The wiki's links, in its folder at HEAD: graph/ once it has moved there, blueprint/ before.
         links = "graph/links/" if any(path.startswith("graph/roadmap/") for path in records) else "blueprint/links/"
         churning = [entry for entry in preflight.DATA if entry.startswith(  # the records that churn, as DATA lists them
-            ("scripts/taxonomy.json", links))]
+            ("graph/taxonomy/", links))]
         hot = [path for path, mode in modes.items() if mode == "100644" and not preflight.is_code_kind(path, mode)
                and any(preflight._layout(path.split("/"), entry.split("/")) for entry in churning)]  # (a shard
         # named package.json is a manifest by its name: code, which a change to it shows by needing a hand check)
-        for layout in ("scripts/taxonomy.json", links):
+        for layout in ("graph/taxonomy/", links):
             self.assertTrue([path for path in hot if path.startswith(layout)], layout)  # the repository keeps them so
         self.assertEqual([path for path in hot if preflight.is_check_code(path, modes[path])], [])
         reader = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE,
@@ -880,7 +928,7 @@ class CheckCodeTests(unittest.TestCase):
             text = reader.stdout.read(size).decode()
             reader.stdout.read(1)
             return text
-        self.assertIn("scripts/taxonomy.json", [path for path in modes if preflight.is_data(path)])
+        self.assertIn("graph/taxonomy.json", [path for path in modes if preflight.is_data(path)])
         try:
             self.assertEqual(data_naming_other_files(records, read), {})  # data names no file but data (see DATA)
         finally:
@@ -1404,25 +1452,25 @@ class GitHubReadTests(unittest.TestCase):
 
     def test_every_required_check_counts_by_its_latest_run(self):
         """A pull request's checks as GitHub shows them, after the in-progress list's blocked rows: every check main's
-        rules require counts by its latest run at the head. A skipped run passes, as the four that CI skips on pull
+        rules require counts by its latest run at the head. A skipped run passes, as the three that CI skips on pull
         requests show; a failed, timed-out, cancelled or stale one does not, nor does none at all."""
         actions = {"id": preflight.ACTIONS_APP_ID}
         required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID}
-                    for name in ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")]
+                    for name in ("repository integrity", "build", "check the graph", "guard")]
 
         def runs(conclusions: dict | None = None) -> list[dict]:
-            """The runs at the head: the four skipped and guard passed, but for each check `conclusions` names, whose
+            """The runs at the head: the three skipped and guard passed, but for each check `conclusions` names, whose
             runs end as it gives, oldest first."""
-            listed = {c["context"]: ("skipped",) for c in required[:4]} | {"guard": ("success",)} | (conclusions or {})
+            listed = {c["context"]: ("skipped",) for c in required[:3]} | {"guard": ("success",)} | (conclusions or {})
             return [{"id": 10 * n + i, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
                      "details_url": f"https://github.com/{REPO}/actions/runs/{10 * n + i}/job/{10 * n + i}"}
                     for n, (name, ends) in enumerate(listed.items(), 1) for i, conclusion in enumerate(ends)]
         for conclusions, verdict, said in (
-                ({}, "READY", "guard passed; repository integrity, build, check the graph, source-diagnostics skipped"),
+                ({}, "READY", "guard passed; repository integrity, build, check the graph skipped"),
                 ({"build": ("cancelled",)}, "NOT READY", "failed on 1111111111: build (cancelled)"),
                 ({"build": ("timed_out",)}, "NOT READY", "failed on 1111111111: build (timed_out)"),
                 ({"check the graph": ("failure",)}, "NOT READY", "failed on 1111111111: check the graph (failure)"),
-                ({"source-diagnostics": ("stale",)}, "NOT READY", "failed on 1111111111: source-diagnostics (stale)"),
+                ({"repository integrity": ("stale",)}, "NOT READY", "failed on 1111111111: repository integrity (stale)"),
                 ({"repository integrity": ("startup_failure",)}, "NOT READY", "repository integrity (startup_failure)"),
                 ({"guard": ("cancelled",)}, "NOT READY", "failed on 1111111111: guard (cancelled)"),
                 ({"build": ("neutral",)}, "READY", "build, guard passed"),  # as GitHub counts it
@@ -1455,10 +1503,10 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("guard (not reported)", failed["required checks"]["detail"])
         # A missing rule is no missing run: rules without guard vouch for nothing. And a success must come from a
         # workflow run of this pull request, not a commit status.
-        unruled = preflight.summarize_checks(runs(), required[:4])
+        unruled = preflight.summarize_checks(runs(), required[:3])
         status = preflight.summarize_checks(runs({"guard": ()}), [{"context": "guard", "integration_id": None}],
                                             [{"context": "guard", "state": "success"}])  # a commit status: no run
-        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[4:])
+        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[3:])
         for checks, said in ((unruled, "main's rules require no `guard` check"), (status, "guard (not reported)"),
                              (unnamed, "guard's success on 1111111111 names no workflow run of this pull request")):
             with self.subTest(said=said):
@@ -2106,14 +2154,14 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_a_merge_of_a_file_larger_than_preflight_reads(self):
         """Git merges a graph data file that both sides change, however much larger than the files that
-        preflight parses it is (a 9 MB links file): only MAX_MERGE_BLOB_BYTES bounds its download. A
+        preflight parses it is (a combined links file was 9 MB): only MAX_MERGE_BLOB_BYTES bounds its download. A
         .gitattributes stays within MAX_BLOB_BYTES, even when both sides change it."""
         r = self.remote
         lines = [f'{{"n": {i}}}' for i in range(40)]
-        r.write({"graph/links/Combinatorics.jsonl": "\n".join(lines) + "\n"})
+        r.write({"scripts/mathgraph-map.jsonl": "\n".join(lines) + "\n"})
         base = r.commit("Merge pull request #384 from x")
-        left = r.pull(385, {"graph/links/Combinatorics.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
-        right = r.pull(386, {"graph/links/Combinatorics.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
+        left = r.pull(385, {"scripts/mathgraph-map.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
+        right = r.pull(386, {"scripts/mathgraph-map.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
         self.fetch(385, 386)
         sizes = lambda oids: {o: int(git(r.path, "cat-file", "-s", o)) for o in oids}  # noqa: E731  as GitHub reports
         self.git.size_oracle = sizes
@@ -2121,7 +2169,7 @@ class GitTests(unittest.TestCase):
             merged = self.git.merge_tree(left, right)
             self.assertTrue(merged["clean"], merged)  # but git merges it
             with self.assertRaisesRegex(preflight.Failure, "more than"):  # and preflight still does not read it
-                self.git.blobs({self.git.out("rev-parse", f"{left}:graph/links/Combinatorics.jsonl")})
+                self.git.blobs({self.git.out("rev-parse", f"{left}:scripts/mathgraph-map.jsonl")})
         fresh = preflight.Git(Path(self.tmp.name) / "fresh" / "repo.git", self.git.url)  # nothing downloaded yet
         fresh.ensure()
         fresh.fetch(["+refs/pull/385/head:refs/preflight/pr/385", "+refs/pull/386/head:refs/preflight/pr/386"])
@@ -2144,10 +2192,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ci = ".github/workflows/ci.yml"
         r.write({ci: WORKFLOWS[ci] + "    steps:\n      - run: python3 scripts/graph_check.py\n",
-                 "scripts/graph_check.py": "open('scripts/taxonomy.json')\n", "scripts/taxonomy.json": "{}\n"})
+                 "scripts/graph_check.py": "open('graph/taxonomy.json')\n", "graph/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #289 from x")
-        proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "library/MathlibExt/P.lean": "def p := 1\n",
-                             "graph/links/P.jsonl": "{}\n",
+        proof = r.pull(290, {"graph/taxonomy/MathlibExt/P.json": "{\"key\": 1}\n", "library/MathlibExt/P.lean": "def p := 1\n",
+                             "graph/links/ab/af_abababababababababababab.json": "{}\n",
                              "graph/roadmap/P/README.md": "p\n"}, base=base)
         checker = r.pull(291, {"scripts/graph_check.py": "pass\n"}, base=base)
         self.git.ensure()
@@ -2164,7 +2212,7 @@ class GitTests(unittest.TestCase):
         r.write({ci: WORKFLOWS[ci] + "    steps:\n      - uses: ./.github/actions/outer\n",
                  ".github/actions/outer/action.yml": "runs:\n  using: composite\n", "Makefile": "check:\n",
                  "scripts/landing/fixtures/x.json": "{}\n", "config/checks.list": "validation/verify.py\n",
-                 "requirements.txt": "PyYAML==6.0.2\n", "scripts/taxonomy.json": "{}\n"})
+                 "requirements.txt": "PyYAML==6.0.2\n", "graph/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #297 from x")
         cases = [(298, {"scripts/landing/fixtures/x.json": "{\"y\": 1}\n"}, ["scripts/landing/fixtures/x.json"]),
                  (299, {"Makefile": "check:\n\ttrue\n"}, ["Makefile"]),
@@ -2172,16 +2220,16 @@ class GitTests(unittest.TestCase):
                   [".github/actions/nested/action.yml"]),
                  (301, {"config/checks.list": "validation/other.py\n"}, ["config/checks.list"]),
                  (302, {"requirements.txt": "PyYAML==6.0.3\n"}, ["requirements.txt"]),
-                 (303, {"scripts/taxonomy.json": "{\"a\": 1}\n", "docs/z.md": "z\n"}, [])]
+                 (303, {"graph/taxonomy.json": "{\"a\": 1}\n", "docs/z.md": "z\n"}, [])]
         heads = {number: r.pull(number, files, base=base) for number, files, _ in cases}
         git(r.path, "checkout", "-q", "--detach", base)
-        git(r.path, "update-index", "--chmod=+x", "scripts/taxonomy.json")
+        git(r.path, "update-index", "--chmod=+x", "graph/taxonomy.json")
         heads[304] = r.commit("pull 304")  # data made executable
         git(r.path, "update-ref", "refs/pull/304/head", heads[304])
         git(r.path, "checkout", "-q", "main")
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
-        for number, _, changed in cases + [(304, None, ["scripts/taxonomy.json"])]:
+        for number, _, changed in cases + [(304, None, ["graph/taxonomy.json"])]:
             facts = {"base": "main", "ci": None, "queue": {"entries": []}, "check_workflows": [ci]}
             preflight.compute(self.git, facts, number, heads[number], base)
             self.assertEqual(facts["changed_dependencies"], changed, number)
@@ -4321,7 +4369,7 @@ def ready_facts(**changes) -> dict:
                                                           "login": "reviewer"}],
                     "covered": 1, "owners_of_all": ["reviewer"], "code_owners": {"library/MathlibExt/X.lean": ["reviewer"]},
                     "permissions": {"reviewer": "write"}, "codeowner_logins": ["author", "reviewer"]},
-        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's four.
+        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's three.
         "checks": {"required": [{"name": "guard", "status": "completed", "conclusion": "success", "url": None,
                                  "run": 1}], "advisory_failed": []},
         "main": "4" * 40, "files": ["library/MathlibExt/X.lean"],
@@ -4365,6 +4413,59 @@ def task_github(found: dict | None = None, **pull) -> dict:
                                                "created_at": "2026-11-23T17:00:00Z",
                                                "head": {"ref": "merge/lean+graph/adam"}}, **pull),
             "/user": {"login": "author"}, "merge search": found or {"author": [7100]}, **permissions}
+
+
+class MergeTaskTimelineTests(unittest.TestCase):
+    """Only actual filtered closing/reopening nodes end a merge task; unavailable answers fail closed."""
+
+    @staticmethod
+    def task(items):
+        responses = task_github()
+        responses["closures"] = {7100: items}
+        return preflight.merge_task(FakeGitHub(responses), 7100, "4" * 40, NOW,
+                                    {"author", "other", "reviewer", "outsider"})
+
+    def test_unfiltered_label_count_does_not_close_an_open_task(self):
+        # Actual GitHub answer: two unrelated timeline entries in totalCount, no filtered closure events.
+        task = self.task({"totalCount": 2, "nodes": [], "pageInfo": {"hasNextPage": False}})
+        self.assertFalse(task["reopened"])
+        self.assertIsNone(preflight.task_problem(task, NOW))
+
+    def test_complete_empty_timeline_needs_no_total_count(self):
+        self.assertFalse(self.task({"nodes": [], "pageInfo": {"hasNextPage": False}})["reopened"])
+
+    def test_genuine_closed_or_reopened_event_ends_the_task(self):
+        for typename in ("ClosedEvent", "ReopenedEvent"):
+            for more in (False, True):
+                with self.subTest(typename=typename, more=more):
+                    task = self.task({"nodes": [{"__typename": typename}], "pageInfo": {"hasNextPage": more}})
+                    self.assertTrue(task["reopened"])
+                    self.assertIn("was closed once", preflight.task_problem(task, NOW)[0])
+
+    def test_empty_incomplete_timeline_fails_closed(self):
+        with self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+            self.task({"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": True}})
+
+    def test_malformed_filtered_timeline_fails_closed(self):
+        for items in ({}, {"totalCount": 0}, {"nodes": [], "pageInfo": {}},
+                      {"nodes": [], "pageInfo": {"hasNextPage": 0}},
+                      {"nodes": None, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": {}, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [None], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "LabeledEvent"}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "ClosedEvent"}], "pageInfo": None},
+                      {"nodes": [{"__typename": "ClosedEvent"}] * 2, "pageInfo": {"hasNextPage": False}}):
+            with self.subTest(items=items), self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                self.task(items)
+
+    def test_unavailable_repository_or_pull_request_fails_closed(self):
+        for data in ({"repository": None}, {"repository": {}}, {"repository": {"pullRequest": None}},
+                     {"repository": {"pullRequest": []}}, {"repository": {"pullRequest": {"timelineItems": []}}}):
+            gh = FakeGitHub(task_github())
+            with self.subTest(data=data), mock.patch.object(gh, "graphql", return_value={"data": data}), \
+                    self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                preflight.merge_task(gh, 7100, "4" * 40, NOW, {"author", "other", "reviewer", "outsider"})
 
 
 class EvaluateTests(unittest.TestCase):

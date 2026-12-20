@@ -10,9 +10,9 @@ For some $A\ge1$ depending on the fixed modulus and character, $N_\chi(t,t+1)\le
 
 ## Depends on
 
-- [Zeros in a window](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/window-zeros.md)
-- [The open critical strip](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
-- [Count with multiplicity](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Zeros in a window](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/window-zeros.md)
+- [The open critical strip](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
+- [Count with multiplicity](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
 
 ## Proof depends on
 

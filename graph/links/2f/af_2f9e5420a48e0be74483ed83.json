@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/exists-query-bounded-zero.md"}], "id": "af_2f9e5420a48e0be74483ed83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.CPAAdversary.exists_queryBounded_zero"}}]}

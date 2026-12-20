@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-cat/hom-ext-of-out-eq.md"}], "id": "af_3d9bf10fa1d2c4e50d895d9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.hom_ext_of_out_eq"}}]}

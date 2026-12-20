@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/sat-and-bounded-string-constraints-reduction-cor/cnf-sat-iff-string-sat.md"}], "id": "af_138bc555a026f3d0b0030747", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.cnfSat_iff_stringSat"}}]}

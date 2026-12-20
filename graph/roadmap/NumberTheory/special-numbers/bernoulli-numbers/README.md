@@ -15,3 +15,5 @@ Bernoulli numbers and polynomials, identities, denominators, Kummer congruences,
 - [The numerator of the thirty-second Bernoulli number is the unique one divisible by 37](bernoulli-thirty-seven-unique-even-index.md)
 - [Symmetric Pascal identity for even power sums](symmetric-pascal-even-power-sum.md)
 - [Odd power sums are multiples of the triangular number](triangular-dvd-odd-power-sum.md)
+
+- [Differentiation lowers the Bernoulli polynomial index](differentiation-lowers-the-bernoulli-polynomial/README.md)
