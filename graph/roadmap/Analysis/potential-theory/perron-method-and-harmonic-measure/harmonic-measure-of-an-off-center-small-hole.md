@@ -33,6 +33,18 @@ The bounds and the supremum include points arbitrarily close to either boundary.
 - [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 - [Weak maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
 
+## Expansion
+
+A good expansion links:
+
+- Existence and uniqueness of the harmonic measure $H_\epsilon$ of the inner circle of $\Omega_\epsilon$, via explicit logarithmic barriers at every point of both boundary circles (no page yet).
+- The identity $|1-\bar az|^2-|z-a|^2=(1-|a|^2)(1-|z|^2)$, so that $G$ is positive and harmonic on $\Omega_\epsilon$ and vanishes on the unit circle (no page yet).
+- The range $[g_-,g_+]$ of $G$ on the inner circle $|z-a|=\epsilon$ (no page yet).
+- [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
+- [Boundary values of the Perron envelope at barrier points](boundary-values-of-the-perron-envelope.md)
+- [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
+- [Weak maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), printed p. 251, for the planar logarithm $-\ln|x-y|$, whose normalization $G$ follows at its pole $a$. The main result is derived here.
