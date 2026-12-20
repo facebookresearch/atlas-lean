@@ -41,9 +41,10 @@ private theorem rect (t : Bool → Bool → Bool) :
     (∃ a b : Bool → Bool, ∀ x y, (a x ^^ b y) = t x y) ↔ defect t = false := by decide +revert
 
 /-- **Odd parity costs precisely the weight of a lightest question.**
-Fix a least-weight cell and nonnegative weights. For even parity local answers can win
-on every cell. For odd parity some cell must lose, and a strategy can lose only the chosen
-cell. Randomly mixing deterministic strategies cannot lower the sharp deterministic cost.
+Let the weights be nonnegative, let $(i,j)$ be a cell of least weight, and let $c$ be
+$w(i,j)$ when `defect t` holds and $0$ otherwise. Some deterministic strategy has loss exactly
+$c$, and for every finite family of deterministic strategies with nonnegative rational
+probabilities summing to one, the expected loss is at least $c$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §20.1.2, Theorem 20.2, p. 404, <https://theory.cs.princeton.edu/complexity/book.pdf>.
