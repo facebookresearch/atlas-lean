@@ -30,6 +30,25 @@ The exponent $1/2$ for the frequency operator $\sqrt A$ cannot be improved on a 
 - [Rectangle uniqueness for measures on $\mathbb{R}^d$](../../../../../MeasureTheory/measures/uniqueness-of-measures-on-euclidean-space/eq-of-forall-ioc-eq.md)
 - [Inverse function theorem](../../../../calculus-in-normed-spaces/inverse-function-theorem.md)
 
+## Expansion
+
+A good expansion links:
+
+- For $v\in D(A)$, $h\mapsto C_h(A)v$ is the unique solution of $u''+Au=0$ with $u(0)=v$ and $u'(0)=0$.
+- Scalar injectivity: for $s/t$ irrational, $\lambda\mapsto(\cos(s\sqrt\lambda),\cos(t\sqrt\lambda),\cos((s+t)\sqrt\lambda))$ is injective on $[0,\infty)$.
+- Operators with the same three cosine samples have the same spectral measure, hence are equal with equal domains.
+- Two positive times $s,t$ give equal samples for the distinct scalar stiffnesses $\pi^2(1/s+1/t)^2$ and $\pi^2(1/s-1/t)^2$.
+- A smooth compactly supported $G$ on $\mathbb R^3$ with $G(\cos(s\sqrt\lambda),\cos(t\sqrt\lambda),\cos((s+t)\sqrt\lambda))=\lambda$ for $0\le\lambda\le L$.
+- Absolute summability of $\sum_k|k|\,|a_k|$ for the Fourier coefficients $a_k$ of a smooth periodic function on $\mathbb R^3$.
+- The estimate $\|e^{iaX}-e^{iaY}\|\le|a|\,\|X-Y\|$ for bounded self-adjoint $X,Y$ and real $a$.
+- The square-root estimate $\|\sqrt A-\sqrt B\|\le\|A-B\|^{1/2}$ for bounded positive operators.
+- The scalar examples showing that the exponent $1/2$ is optimal on a band containing zero and that no estimate holds without a band.
+- The Stone–Weierstrass theorem for polynomials on a cube and for trigonometric polynomials on a torus.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Rectangle uniqueness for measures on $\mathbb{R}^d$](../../../../../MeasureTheory/measures/uniqueness-of-measures-on-euclidean-space/eq-of-forall-ioc-eq.md)
+- [Inverse function theorem](../../../../calculus-in-normed-spaces/inverse-function-theorem.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=160), §5.1, Problem 5.3, (5.8)–(5.10), printed pp. 148–149, for the abstract wave equation and its propagator; the page uses only the cosine term, acting on the initial displacement with zero initial velocity, as the definition of $C_h(A)$. The main result is derived here.
