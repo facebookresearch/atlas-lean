@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/concave-on-flat-after.md"}], "id": "af_9f131eec42aed384ceb6e405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.concaveOn_flatAfter"}}]}

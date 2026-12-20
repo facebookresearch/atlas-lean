@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/exists-stable-iterate.md"}], "id": "af_9ed1e23b310b69c1dfac34cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.PD0L.exists_stable_iterate"}}]}

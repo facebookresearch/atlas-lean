@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/is-transitive-class-zf-set-iff.md"}], "id": "af_905b63ad439ee92989c37718", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.isTransitiveClass_zfSet_iff"}}]}

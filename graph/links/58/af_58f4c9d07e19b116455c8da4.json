@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/erd-s-minimum-overlap-problem/admissible.md"}], "id": "af_58f4c9d07e19b116455c8da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted.HauglandFifteenStep.admissible"}}]}

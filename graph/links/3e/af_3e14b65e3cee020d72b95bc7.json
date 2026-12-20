@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-boundaries-of-replacement-frame-endpoints/right-free-matching-is-limit.md"}], "id": "af_3e14b65e3cee020d72b95bc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.rightFreeMatchingIsLimit"}}]}

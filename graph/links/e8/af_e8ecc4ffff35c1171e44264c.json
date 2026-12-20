@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md"}], "id": "af_e8ecc4ffff35c1171e44264c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.isUnit_one_sub_of_rowSum_lt_one"}}]}

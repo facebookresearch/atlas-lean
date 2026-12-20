@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/context-free-hypergrammars/enc-symbol.md"}], "id": "af_622e018b2e0d2c05e1690f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.ContextFreeHypergrammar.EncSymbol"}}]}

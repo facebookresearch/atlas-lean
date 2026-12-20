@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-until-deadlock.md"}], "id": "af_e9cf0741d5cabbefb4c4a06f", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallUntil_deadlock"}}]}

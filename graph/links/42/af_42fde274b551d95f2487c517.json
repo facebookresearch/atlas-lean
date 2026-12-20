@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/exists-used-edges-subset.md"}], "id": "af_42fde274b551d95f2487c517", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairConnection.Game.IsFeasible.exists_usedEdges_subset"}}]}

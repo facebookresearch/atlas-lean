@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/dyadic-ramification-cancellation.md"}], "id": "af_7d2187f2b655d31f83e55fff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.dyadic_ramification_cancellation"}}]}

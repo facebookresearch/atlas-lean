@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/mem-pow-span-x-of-coeff-eq-zero.md"}], "id": "af_f8ff363f462f79be5561dcaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.mem_pow_span_X_of_coeff_eq_zero"}}]}

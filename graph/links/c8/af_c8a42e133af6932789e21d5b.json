@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nash-bargaining/is-max-on-product-iff.md"}], "id": "af_c8a42e133af6932789e21d5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NashBargaining.isMaxOn_product_iff"}}]}

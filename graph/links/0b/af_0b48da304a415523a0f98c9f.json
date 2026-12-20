@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/eval-bool-of-mem-ipl.md"}], "id": "af_0b48da304a415523a0f98c9f", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.evalBool_of_mem_ipl"}}]}

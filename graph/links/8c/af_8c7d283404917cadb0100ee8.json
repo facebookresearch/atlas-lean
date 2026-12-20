@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/marked-simplicial-sets/comap-hom.md"}], "id": "af_8c7d283404917cadb0100ee8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.comapHom"}}]}

@@ -11,7 +11,7 @@ These tests compare values at every element of $R$, not coefficients of the form
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Basis Along](../basis-along.md), for the ordinary and infinitesimal coordinates.
 

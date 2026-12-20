@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/kneser-graphs/kneser-graph-adj-iff.md"}], "id": "af_996e8e101fc9f16a9e6496d8", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted.kneserGraph_adj_iff"}}]}

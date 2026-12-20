@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/sokhotski-plemelj-formula/exists-tempered-distribution-tendsto-inv.md"}], "id": "af_2d24852d39ea7395866e9584", "object": [{"location": {"declaration": "MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistributionWanted.exists_temperedDistribution_tendsto_inv_add_mul_I"}}]}

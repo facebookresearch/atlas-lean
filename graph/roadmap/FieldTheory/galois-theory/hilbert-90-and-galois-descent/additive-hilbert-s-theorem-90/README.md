@@ -14,5 +14,6 @@
 - [The Galois group of an Artin–Schreier polynomial acts by translations](galois-action-by-translations.md)
 - [An Artin–Schreier polynomial splits or is irreducible](irreducibility-or-complete-splitting.md)
 - [A translation generator for a cyclic extension of degree $p$](generator-for-a-cyclic-extension-of-degree-p.md)
+- [Multiplicative orders in Albert’s Artin–Schreier tower](multiplicative-orders-in-alberts-tower/README.md)
 - [When two Artin–Schreier parameters give the same extension](when-two-artin-schreier-parameters-agree.md)
 - [Artin–Schreier extensions from low-degree rational function parameters](artin-schreier-extensions-of-a-rational-function-field.md)

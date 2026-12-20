@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-along-associative-ring-homomorphisms/tensor-one-smul.md"}], "id": "af_40be71db3e32527d7ad57ecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.tensor_one_smul"}}]}
