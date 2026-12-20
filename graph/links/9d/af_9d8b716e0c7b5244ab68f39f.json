@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/codiagonal-commutativity/comm-group-to-group.md"}], "id": "af_9d8b716e0c7b5244ab68f39f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.CodiagonalCommutativity.commGroup_toGroup"}}]}

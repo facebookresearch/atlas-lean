@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/reserve-price-eq-left.md"}], "id": "af_6cf9ffc2748e3a3fe521fcb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.RegularValues.reservePrice_eq_left"}}]}

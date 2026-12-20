@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/free-energy.md"}], "id": "af_e345bec5212c35c85f0c9411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.freeEnergy"}}]}

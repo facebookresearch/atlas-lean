@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/read-once-stuck-fault-normalization/leaves.md"}], "id": "af_9e2d6b20e921d2a195716862", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StuckNorm.leaves"}}]}

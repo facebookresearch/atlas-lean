@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/advanced-type-systems/is-stmt.md"}], "id": "af_95f428b20b6c5dc7341400e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Fsub.Deterministic.IsStmt"}}]}

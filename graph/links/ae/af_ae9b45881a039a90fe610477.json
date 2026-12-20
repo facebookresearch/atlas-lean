@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-simplicial-assembly/two-sided-bar-map.md"}], "id": "af_ae9b45881a039a90fe610477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.twoSidedBar_map"}}]}

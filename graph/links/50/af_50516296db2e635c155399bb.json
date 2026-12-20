@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/harmonic-on-nhd-poisson-extension.md"}], "id": "af_50516296db2e635c155399bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.harmonicOnNhd_poissonExtension"}}]}

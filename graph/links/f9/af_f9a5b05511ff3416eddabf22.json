@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/repeats-and-reconstruction-from-reads/not-is-identifiable-of-swap.md"}], "id": "af_f9a5b05511ff3416eddabf22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShotgunReads.not_isIdentifiable_of_swap"}}]}

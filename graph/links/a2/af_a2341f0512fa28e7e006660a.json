@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/tmul-mul-tmul-of-mem.md"}], "id": "af_a2341f0512fa28e7e006660a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.tmul_mul_tmul_of_mem"}}]}

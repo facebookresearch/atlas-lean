@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/ucb/measurable-ucb-arm.md"}], "id": "af_67f282de769c2210bc9b8e78", "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB.measurable_ucbArm"}}]}

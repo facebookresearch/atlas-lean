@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/symplectic-product-of-pauli-operators.md"}], "id": "af_2ed60081fe450be106ca4333", "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.symplecticForm"}}]}

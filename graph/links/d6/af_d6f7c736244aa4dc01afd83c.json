@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/systems-of-equations/free-submonoids-and-stability.md"}], "id": "af_d6f7c736244aa4dc01afd83c", "object": [{"location": {"declaration": "FreeMonoid.isFreeSubmonoid_iff_isStableSubmonoid"}}]}
