@@ -3,7 +3,7 @@
 This node holds the remaining open part of the bag-semantics relational algebra identity
 expansion: the failure of right-distributivity of
 [bag difference](bag-difference-and-duplicate-elimination.md) over
-[bag union](bag-relations-and-bag-relational-algebra.md), namely that on any finite schema $U$
+[bag union](../bag-relations-and-bag-relational-algebra.md), namely that on any finite schema $U$
 with $\operatorname{Tup}(U)$ nonempty, there exist bag relations $R, S, T$ on $U$ such that
 $(R \cup S) - T \ne (R - T) \cup (S - T)$.
 
@@ -16,7 +16,7 @@ state the non-distributivity theorem with its exact nonemptiness condition, reco
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 - [Bag difference and duplicate elimination](bag-difference-and-duplicate-elimination.md)
 
 ## Sources
