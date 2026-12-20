@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/functor-family/conjugate-obj-iso-inv.md"}], "id": "af_79a27020b8c10215f7a8238b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.conjugateObjIso_inv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/valid-initial.md"}], "id": "af_06cbdd8b5a7e9c95d2d34121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.AscendingAuction.valid_initial"}}]}

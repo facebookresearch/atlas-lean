@@ -1,6 +1,6 @@
 # Counting lemma for the counter operation formulas
 
-Let $\mathfrak F_0 = \langle W_0, R_0\rangle$ be a [strict linear order](../../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), $\mathfrak F_1 = \langle W_1, \neq\rangle$ a [difference frame](../products-of-linear-orders-and-difference-frames.md), and $\mathfrak M$ a model based on the product $\mathfrak F_0 \times \mathfrak F_1$. Fix $n < \omega$, and suppose that the conjunction $\mathsf{grid}^{fw} \wedge \mathsf{counter}$ of the [forward grid formula](forward-grid-formula.md) and the [counter formulas](counter-formulas.md) for $n$ counters is true in $\mathfrak M$ at a point $\langle r_0, r_1\rangle$. Let $\langle a_k : k < \omega\rangle$ and $\langle b_k : k < \omega\rangle$ be sequences satisfying conditions (i)–(iv) of [the staircase lemma](forward-grid-staircase.md), which exist by that lemma. For $x \in W_0$ and $i < n$ let
+Let $\mathfrak F_0 = \langle W_0, R_0\rangle$ be a [strict linear order](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), $\mathfrak F_1 = \langle W_1, \neq\rangle$ a [difference frame](../products-of-linear-orders-and-difference-frames.md), and $\mathfrak M$ a model based on the product $\mathfrak F_0 \times \mathfrak F_1$. Fix $n < \omega$, and suppose that the conjunction $\mathsf{grid}^{fw} \wedge \mathsf{counter}$ of the [forward grid formula](forward-grid-formula.md) and the [counter formulas](counter-formulas.md) for $n$ counters is true in $\mathfrak M$ at a point $\langle r_0, r_1\rangle$. Let $\langle a_k : k < \omega\rangle$ and $\langle b_k : k < \omega\rangle$ be sequences satisfying conditions (i)–(iv) of [the staircase lemma](forward-grid-staircase.md), which exist by that lemma. For $x \in W_0$ and $i < n$ let
 
 $$
 \Sigma_i(x) := \{y \in W_1 : p_i \wedge \neg q_i \text{ is true at } \langle x, y\rangle\}.
@@ -18,7 +18,7 @@ The thesis states this as its Lemma 8.11 (Section 8.3.1, pp. 119–120), for the
 
 ## Depends on
 
-- [Strict total order](../../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Products of linear orders and difference frames](../products-of-linear-orders-and-difference-frames.md)
 - [The forward grid formula](forward-grid-formula.md)
 - [The counter formulas](counter-formulas.md)

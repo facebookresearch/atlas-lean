@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/size-bounds-for-the-canonical-framed-codecs/decoded-snd-list-length-le.md"}], "id": "af_92e72211aae684546a87a6f8", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le"}}]}

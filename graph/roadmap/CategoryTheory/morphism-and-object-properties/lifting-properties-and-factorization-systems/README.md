@@ -11,3 +11,5 @@ Lifting properties of morphisms and their behaviour under adjunctions, slices an
 - [Orthogonality of pushout-products and images along left adjoints](pushout-product/README.md)
 - [Isofibration Essential Surjectivity](surjective-obj-of-is-isofibration.md)
 - [Lifting properties in under categories](under/README.md)
+- [The lifting property for two arrows](the-lifting-property-for-two-arrows/README.md)
+- [Lifting against a pushout product](lifting-against-a-pushout-product/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/boolean-instance.md"}], "id": "af_eeced0e5f19d22931330d59b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.BooleanGapTwoCSP.boolean_instance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/integral-eq-integral-interim.md"}], "id": "af_3b5a41fccd5a5bf30fafcafa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.integral_eq_integral_interim"}}]}

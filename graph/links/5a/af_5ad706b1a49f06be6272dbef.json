@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/ramanujan1103-one-term-error.md"}], "id": "af_5ad706b1a49f06be6272dbef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ramanujan1103_one_term_error"}}]}

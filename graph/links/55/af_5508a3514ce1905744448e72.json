@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/is-unit-integral-at-primes-subring-iff.md"}], "id": "af_5508a3514ce1905744448e72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.isUnit_integralAtPrimesSubring_iff"}}]}

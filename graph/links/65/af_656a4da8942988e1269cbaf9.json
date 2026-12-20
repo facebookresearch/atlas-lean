@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/markov-dilation/convex-order-ge-iff-and-integral-eq.md"}], "id": "af_656a4da8942988e1269cbaf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovDilation.convexOrderGE_iff_and_integral_eq"}}]}

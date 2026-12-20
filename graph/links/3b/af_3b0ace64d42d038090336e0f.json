@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/quadratic-residuosity-and-modulus-generation/is-blum.md"}], "id": "af_3b0ace64d42d038090336e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeJacobi.IsBlum"}}]}

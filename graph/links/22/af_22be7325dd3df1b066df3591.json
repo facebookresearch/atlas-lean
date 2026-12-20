@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/functor-homology/quasi-iso-normalized-map-of-quasi-iso-of.md"}], "id": "af_22be7325dd3df1b066df3591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DoldKan.quasiIso_normalizedMap_of_quasiIso_of_preservesHomology"}}]}

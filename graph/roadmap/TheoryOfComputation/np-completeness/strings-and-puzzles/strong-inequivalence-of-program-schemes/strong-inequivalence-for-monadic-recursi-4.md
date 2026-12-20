@@ -18,7 +18,7 @@ The proof has two independent parts: [STRONG INEQUIVALENCE FOR MONADIC RECURSION
 - [STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES belongs to NP](strong-inequivalence-for-monadic-recursi-4-2.md)
 - [SAT reduces to STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES](sat-dec-poly-many-one-red-strong-inequiv.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

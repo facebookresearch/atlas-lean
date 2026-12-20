@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/is-time-constant-iff.md"}], "id": "af_d3d9505a765fb2ede26d178b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.isTimeConstant_iff"}}]}

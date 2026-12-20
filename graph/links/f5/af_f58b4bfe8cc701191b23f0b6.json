@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/erfc-profile-xxderiv-value.md"}], "id": "af_f58b4bfe8cc701191b23f0b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.erfcProfile_xxderiv_value"}}]}

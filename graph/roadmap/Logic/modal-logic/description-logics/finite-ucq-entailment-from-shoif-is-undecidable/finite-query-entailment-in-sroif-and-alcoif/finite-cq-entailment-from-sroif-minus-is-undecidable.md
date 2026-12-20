@@ -19,8 +19,8 @@ The page states Corollary 13 of the source (p. 253), which follows Theorem 12 wi
 - [The Post correspondence problem over two letters with nonempty words is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-with-nonempty-words-over-two-letters-is-undecidable.md)
 - [A Post correspondence instance has a solution if and only if its SROIF⁻ knowledge base does not finitely entail a one-atom query](pcp-reduces-to-finite-cq-non-entailment-sroif-minus.md)
 - [The knowledge base of a Post correspondence instance with the badcycle axioms is a SROIF⁻ knowledge base](pcp-knowledge-base-is-sroif-minus.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

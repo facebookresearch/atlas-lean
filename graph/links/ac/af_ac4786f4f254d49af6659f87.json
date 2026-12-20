@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-pushout-product-part-of-the-monoidal-model-a/is-cofibrant-tensor-pow-obj.md"}], "id": "af_ac4786f4f254d49af6659f87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalPushoutProductAxiom.isCofibrant_tensorPowObj"}}]}

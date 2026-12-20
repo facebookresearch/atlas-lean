@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/nondeterministic-logical-matrices/exists-valuation.md"}], "id": "af_ec125c6df41a4aae405b46ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.NMatrix.exists_valuation"}}]}

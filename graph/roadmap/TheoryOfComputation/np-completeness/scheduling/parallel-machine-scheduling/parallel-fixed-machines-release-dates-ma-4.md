@@ -16,7 +16,7 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING WITH RELEASE DAT
 - [MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/parallel-fixed-machines-release-dates-ma-4-2.md)
 - [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/sat-dec-poly-many-one-red-parallel-fixed.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/randomized-rounding-for-max-sat/three-quarters-mul-le-average.md"}], "id": "af_b55ed06e13c682c41a45ec59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.MaxSat.three_quarters_mul_le_average"}}]}

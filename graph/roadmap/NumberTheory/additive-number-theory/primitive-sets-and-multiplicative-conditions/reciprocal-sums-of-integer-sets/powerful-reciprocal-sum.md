@@ -15,7 +15,7 @@ integers greater than $1$ is the displayed constant minus $1$.
 
 ## Depends on
 
-- [$k$-full numbers](../../../arithmetic-functions/special-integer-classes/powerful-and-k-full-numbers/is-kfull.md), with $k=2$.
+- [$k$-full numbers](../../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/powerful-and-k-full-numbers/is-kfull.md), with $k=2$.
 
 ## Proof depends on
 

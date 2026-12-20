@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/geometric-view-of-bst-access/touched-set.md"}], "id": "af_ca813e1eda1142902d534daa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.touchedSet"}}]}

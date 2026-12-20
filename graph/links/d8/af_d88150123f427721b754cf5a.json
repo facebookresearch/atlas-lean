@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/carpenter-s-ruler-folding/joint-pos.md"}], "id": "af_d88150123f427721b754cf5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CarpentersRulerFolding.jointPos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/value-of-information-for-finite-decisions/informed-value.md"}], "id": "af_fe5c576f020ae511e272c96f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.ValueOfInformation.informedValue"}}]}

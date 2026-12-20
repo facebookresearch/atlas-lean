@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/undecidable-outcome-problems/is-p.md"}], "id": "af_e41251fb54dc5d9cd94483d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.RewriteGame.IsP"}}]}

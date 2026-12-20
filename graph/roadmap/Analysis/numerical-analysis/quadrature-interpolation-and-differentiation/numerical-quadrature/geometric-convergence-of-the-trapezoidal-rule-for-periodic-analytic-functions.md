@@ -23,7 +23,7 @@ The source derives the bound from a contour integral of $F(z)$ times $\tfrac{1}{
 
 ## Related topics
 
-- [Euler–Maclaurin formula](../../../asymptotic-analysis/euler-maclaurin-formula.md): the expansion of the trapezoidal error for nonperiodic integrands, whose terms vanish for periodic ones.
+- [Euler–Maclaurin formula](../../../asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md): the expansion of the trapezoidal error for nonperiodic integrands, whose terms vanish for periodic ones.
 - [Convergence of Gaussian quadrature](../numerical-quadrature/convergence-of-gaussian-quadrature.md)
 
 ## Sources

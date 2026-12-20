@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/continuous-on-poisson-kernel.md"}], "id": "af_da154652b80e7f396c87f096", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "continuousOn_poissonKernel"}}]}

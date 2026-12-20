@@ -15,14 +15,14 @@ The inclusion $X_{\mathrm{et}} \hookrightarrow (\mathrm{Spaces}/X)_{\mathrm{et}}
 ## Depends on
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
-- [The small étale site is subcanonical](../../grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
+- [The small étale site is subcanonical](../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
 - [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 
 ## Proof depends on
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Étale equivalence relation presentation of an algebraic space](etale-equivalence-relation-presentation-of-an-algebraic-space.md)
-- [The small étale site is subcanonical](../../grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
+- [The small étale site is subcanonical](../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
 
 ## Sources
 

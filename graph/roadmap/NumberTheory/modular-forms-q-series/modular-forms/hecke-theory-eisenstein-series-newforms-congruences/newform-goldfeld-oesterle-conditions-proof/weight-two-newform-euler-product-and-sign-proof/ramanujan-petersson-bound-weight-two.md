@@ -1,12 +1,12 @@
 # Ramanujan–Petersson bound for weight-two newforms
 
 Let $f = \sum_{n \ge 1} a_n q^n$ be a [normalized newform](../../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
-weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../../hecke-operators/hecke-operator.md) $T_p$ for $p \nmid N$, with $a_1 = 1$. Then $|a_p| \le 2\sqrt p$ for every prime $p \nmid N$.
+weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../../hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md) $T_p$ for $p \nmid N$, with $a_1 = 1$. Then $|a_p| \le 2\sqrt p$ for every prime $p \nmid N$.
 
 ## Depends on
 
 - [Is Gamma0 Newform](../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [Hecke operator](../../hecke-operators/hecke-operator.md), for the eigenform condition
+- [Hecke operator](../../hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md), for the eigenform condition
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ A normalized newform $f$ has $a_1 = 1$, so $f \ne 0$, and $T_p f = a_p f$ for ev
 For an eigenform whose Fourier coefficients $a_p$ at the good primes are the Frobenius traces of a Weierstrass model over
 $\mathbb{Z}$ whose bad primes divide $N$, as for the newform of an elliptic curve over $\mathbb{Q}$, the bound is Hasse's inequality
 $|p + 1 - \#E(\mathbb{F}_p)| \le 2\sqrt p$ (Darmon, §1.3, p. 6), the
-[Hasse bound](../../../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md).
+[Hasse bound](../../../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/hasse-bound.md).
 
 ## Sources
 

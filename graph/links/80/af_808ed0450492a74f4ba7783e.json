@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescent-limits-of-genotype-imputation/mass.md"}], "id": "af_808ed0450492a74f4ba7783e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.ClosestReferenceHaplotypes.mass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/created-limit-functor/lift-unique.md"}], "id": "af_83e3c1eb9066a7222602e1a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CreatedLimitFunctor.lift_unique"}}]}

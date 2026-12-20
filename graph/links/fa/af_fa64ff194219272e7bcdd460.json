@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/timestamp-lt-of-proc.md"}], "id": "af_fa64ff194219272e7bcdd460", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.timestamp_lt_of_proc"}}]}

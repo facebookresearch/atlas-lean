@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/subsingleton-neighbor-set-tree-of-blobs.md"}], "id": "af_a8561d23b3661a50f475dd93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Graph.subsingleton_neighborSet_treeOfBlobs"}}]}

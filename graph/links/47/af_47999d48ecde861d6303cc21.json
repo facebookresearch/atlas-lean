@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/top-level-listsort-termination-and-safety/list-sort-trace-safety.md"}], "id": "af_47999d48ecde861d6303cc21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ListSortTraceSafety"}}]}

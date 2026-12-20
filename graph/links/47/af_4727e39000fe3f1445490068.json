@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/cyk-cell-from.md"}], "id": "af_4727e39000fe3f1445490068", "object": [{"location": {"declaration": "Cslib.Language.cykCellFrom"}}]}

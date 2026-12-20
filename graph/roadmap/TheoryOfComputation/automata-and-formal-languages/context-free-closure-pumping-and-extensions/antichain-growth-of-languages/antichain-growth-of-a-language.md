@@ -10,7 +10,7 @@ Antichain growth measures the information that can leak from a deterministic sys
 
 ## Depends on
 
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 

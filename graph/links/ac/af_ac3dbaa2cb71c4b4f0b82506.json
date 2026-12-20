@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/han/mean-subset-entropy-zero.md"}], "id": "af_ac3dbaa2cb71c4b4f0b82506", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.meanSubsetEntropy_zero"}}]}

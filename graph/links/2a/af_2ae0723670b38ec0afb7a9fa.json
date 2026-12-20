@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-language-reductions.md"}], "id": "af_2ae0723670b38ec0afb7a9fa", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.reduceLanguage_security"}}]}

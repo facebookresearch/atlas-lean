@@ -25,7 +25,7 @@ This node states a precise result. A good expansion adds a page for each pending
 
 ## Related topics
 
-- [The fundamental theorem of PAC learning](../../pac-learning/is-paclearnable-realizable-family-iff-ha.md)
+- [The fundamental theorem of PAC learning](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 
 ## Sources
 

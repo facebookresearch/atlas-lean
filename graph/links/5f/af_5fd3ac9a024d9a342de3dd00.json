@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/residue-class-hom-apply.md"}], "id": "af_5fd3ac9a024d9a342de3dd00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.residueClassHom_apply"}}]}

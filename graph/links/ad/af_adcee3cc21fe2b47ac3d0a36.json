@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/adjoint-gradient-eq.md"}], "id": "af_adcee3cc21fe2b47ac3d0a36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.adjoint_gradient_eq"}}]}

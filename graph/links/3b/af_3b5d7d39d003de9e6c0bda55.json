@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/mem-lp-process-succ-sub.md"}], "id": "af_3b5d7d39d003de9e6c0bda55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.memLp_process_succ_sub"}}]}

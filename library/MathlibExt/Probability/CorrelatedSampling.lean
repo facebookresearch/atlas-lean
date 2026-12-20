@@ -732,4 +732,56 @@ theorem finiteSeed_disagreement_le (c d : α → ℕ) (hL : 0 < L)
 
 end Finite
 
+/-- **Shared-seed correlated sampling.** Let $p,q$ be probability vectors on a finite
+nonempty discrete set with decidable equality, and let $δ$ be their total variation distance.
+On a shared stream of independent uniform pairs $(x,u)$ of a label and a height in $[0,1]$,
+take the first label with $u < p(x)$ or, for the other party, $u < q(x)$. Each party uses
+`d` only on a null event. The outputs have laws $p,q$ and disagree with probability at most
+$2δ/(1+δ) ≤ 2δ$.
+
+If $p=c/L$ and $q=e/L$ for natural counts and a positive integer $L$, each party owns $L$
+cells: those with integer height below its count. Taking the first such label in a shared
+uniform ordering of all label-height pairs with heights $0, …, L-1$ also gives laws $p,q$,
+with disagreement probability at most $2δ$. Both seed laws are independent of the vectors.
+
+Derived here from the marginal and disagreement theorems for the two samplers. -/
+theorem sharedSeed {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+    [DiscreteMeasurableSpace α] [DecidableEq α] (d : α) (p q : α → I)
+    (hp : ∑ a, (p a : ℝ) = 1) (hq : ∑ a, (q a : ℝ) = 1) :
+    let δ := MarkovMixing.tvDist (fun a ↦ (p a : ℝ)) (fun a ↦ (q a : ℝ))
+    continuousSeed α {z | firstHit (below p) z = none} = 0 ∧
+    continuousSeed α {z | firstHit (below q) z = none} = 0 ∧
+    (∀ a, ((continuousSeed α).map (continuousSample d p) {a}).toReal = (p a : ℝ)) ∧
+    (∀ a, ((continuousSeed α).map (continuousSample d q) {a}).toReal = (q a : ℝ)) ∧
+    (continuousSeed α {z | continuousSample d p z ≠ continuousSample d q z}).toReal ≤
+      2 * δ / (1 + δ) ∧
+    2 * δ / (1 + δ) ≤ 2 * δ ∧
+    ∀ (L : ℕ) (hL : 0 < L) (c e : α → ℕ),
+      (∀ a, (c a : ℝ) / L = (p a : ℝ)) → (∀ a, (e a : ℝ) / L = (q a : ℝ)) →
+      ∃ (hc : ∑ a, c a = L) (he : ∑ a, e a = L),
+        Nat.card (cells (L := L) c) = L ∧ Nat.card (cells (L := L) e) = L ∧
+        (∀ a, ((rankingSeed (α × Fin L)).map (finiteSample c hL hc) a).toReal = (p a : ℝ)) ∧
+        (∀ a, ((rankingSeed (α × Fin L)).map (finiteSample e hL he) a).toReal = (q a : ℝ)) ∧
+        ((rankingSeed (α × Fin L)).toOuterMeasure {r |
+          finiteSample c hL hc r ≠ finiteSample e hL he r}).toReal ≤ 2 * δ := by
+  refine ⟨continuousSeed_noHit p hp, continuousSeed_noHit q hq,
+    continuousSeed_marginal d p hp, continuousSeed_marginal d q hq,
+    continuousSeed_disagreement_le d p q hp hq, tvBound_le_twice_tv _ _, ?_⟩
+  intro L hL c e hcp heq
+  have total (v : α → ℕ) (w : α → I) (hw : ∑ a, (w a : ℝ) = 1)
+      (hv : ∀ a, (v a : ℝ) / L = (w a : ℝ)) : ∑ a, v a = L := by
+    simp_rw [← hv] at hw
+    rw [← Finset.sum_div, div_eq_iff (by positivity : (L : ℝ) ≠ 0), one_mul] at hw
+    exact_mod_cast hw
+  have hc := total c p hp hcp
+  have he := total e q hq heq
+  refine ⟨hc, he, ?_, ?_, fun a ↦ (finiteSeed_marginal c hL hc a).trans (hcp a),
+    fun a ↦ (finiteSeed_marginal e hL he a).trans (heq a), ?_⟩
+  · classical
+    rw [Nat.card_eq_fintype_card, cells_card c (count_le_total hc), hc]
+  · classical
+    rw [Nat.card_eq_fintype_card, cells_card e (count_le_total he), he]
+  · have h := (finiteSeed_disagreement_le c e hL hc he).trans (tvBound_le_twice_tv _ _)
+    simpa only [hcp, heq] using h
+
 end MathlibExt.Probability.CorrelatedSampling

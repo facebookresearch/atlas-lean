@@ -18,3 +18,5 @@ Sylvester's coin theorem, Frobenius numbers, pseudo-Frobenius sets and numerical
 - [Maximal Frobenius numbers of k-element sets (Erdős Problem 433)](erdos-problem433/README.md)
 - [Most non-representable integers for k-element sets (Erdős Problem 434)](erdos-problem434/README.md)
 - [Pseudo-Frobenius numbers and almost symmetric semigroups](pseudo-frobenius/README.md)
+
+- [Frobenius numbers of generating sets](frobenius-numbers-of-generating-sets/README.md)
