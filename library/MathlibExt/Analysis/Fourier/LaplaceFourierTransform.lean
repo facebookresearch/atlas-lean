@@ -59,7 +59,7 @@ $\int_{\mathbb R}e^{iux}e^{-|x|}\,dx=\dfrac{2}{1+u^2}$, with the complex Bochner
 against Lebesgue measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-24.4(1), p. 366, and (16.1), p. 161. -/
+24.4(1), p. 366, and (16.1), p. 161 (not read; unverified). -/
 theorem integral_exp_mul_exp_neg_abs (u : ℝ) :
     ∫ x : ℝ, Complex.exp (u * x * I) * Real.exp (-|x|) = 2 / (1 + u ^ 2) := by
   rw [← intervalIntegral.integral_Iic_add_Ioi (integrableOn_Iic u) (integrableOn_Ioi u)]
@@ -91,7 +91,7 @@ $P(x,y)=\dfrac1\pi\dfrac{y}{x^2+y^2}$. For every real $u$, its complex Bochner i
 Lebesgue measure satisfies $\int_{\mathbb R}e^{iux}P(x,y)\,dx=e^{-|u|y}$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-24.4(2), p. 366, (24.4), p. 354, and (16.1), p. 161. -/
+24.4(2), p. 366, (24.4), p. 354, and (16.1), p. 161 (not read; unverified). -/
 theorem integral_exp_mul_poissonKernel {y : ℝ} (hy : 0 < y) (u : ℝ) :
     ∫ x : ℝ, Complex.exp (u * x * I) * ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ) =
       Real.exp (-|u| * y) := by
