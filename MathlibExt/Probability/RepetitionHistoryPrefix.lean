@@ -17,6 +17,7 @@ import Mathlib.Tactic
 # Nested outer histories of repeated independent trials
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetition in decision-error reduction.
 The compatibility theorem for unidentified inner mechanisms is local.
 -/
@@ -33,6 +34,7 @@ success out of $2v+3$ independent runs. The empty list returns the supplied inne
 success polynomial itself. Runs at different children of a common stage are independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions for decision error. This
 mixed-stage reliability model is defined here. -/
 noncomputable def response (u v : ℕ) : List Bool → ℝ[X] → ℝ[X]
@@ -98,6 +100,7 @@ inner stages, but cannot conceal a first disagreement in outer stage type, even 
 arities coincide. There is no bound on the degrees of the two inner polynomials.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses repeated independent experiments. The compatibility test
 for two outer histories with unspecified polynomial cores is proved here. -/
 theorem nested (u v : ℕ) (s t : List Bool) :
