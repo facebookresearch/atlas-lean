@@ -1,6 +1,6 @@
 # Blocking of atomic commitment protocols
 
-Consider protocols satisfying the [atomic commitment specification](atomic-commitment-specification.md) (AC-1 to AC-5).
+Consider protocols satisfying the [Atomic commitment specification](atomic-commitment-specification.md) (AC-1 to AC-5).
 
 **Proposition 1.** If communication failures or total failures are possible, then every atomic commitment protocol may cause processes to become blocked.
 
