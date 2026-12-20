@@ -46,15 +46,18 @@ private lemma two_terms {K : Type*} [Field K] (v : AbsoluteValue K ℝ)
   have eq := (s.sum_erase_add f hi).trans zero
   have hh := congrArg v (eq_neg_of_add_eq_zero_left eq)
   rw [v.map_neg] at hh; exact (bound _ (by rfl)).ne hh
-private lemma log_power {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [Algebra ℚ K]
+private lemma log_power {p : ℕ} {K : Type*} [Field K] [Algebra ℚ K]
     (v : AbsoluteValue K ℝ) (extend : ∀ q : ℚ, v (algebraMap ℚ K q)=(padicNorm p q:ℝ))
     (q : ℚ) (hq : q≠0) : Real.log (v (algebraMap ℚ K q)) =
       -(padicValRat p q:ℝ)*Real.log (p:ℝ) := by
   rw [extend,padicNorm.eq_zpow_of_ne_zero hq]; push_cast; rw [Real.log_zpow]; push_cast; ring
 
 /-- **A p-adic absolute value on the algebraic closure of the rationals has value group p^ℚ.**
-The nontrivial values obtained from roots of p approach one, so the positive value group is
-not discrete in its usual real topology.
+Let $p$ be a prime and $v$ a nonarchimedean absolute value on the algebraic closure of
+$\mathbb{Q}$ that extends the normalised $p$-adic absolute value on $\mathbb{Q}$ (so
+$v(p) = 1/p$). Then the values of $v$ on nonzero elements are exactly the powers $p^r$ with
+$r \in \mathbb{Q}$, and there are nonzero elements $a_n$ ($n \ge 0$) with
+$v(a_n) = p^{-1/(n+1)}$; these values are distinct from $1$ and tend to $1$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Remark 7.7, p. 107. -/
