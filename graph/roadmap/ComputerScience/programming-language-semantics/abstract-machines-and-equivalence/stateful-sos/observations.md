@@ -19,7 +19,7 @@ For a constant this just compares the constant with itself.
 ## Depends on
 
 - [Stateful SOS specifications and their transitions](specifications.md)
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Proof depends on
 
