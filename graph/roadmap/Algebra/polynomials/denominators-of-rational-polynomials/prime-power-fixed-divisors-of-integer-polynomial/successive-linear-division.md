@@ -1,6 +1,18 @@
 # Divisibility of the coefficients from successive linear divisions
 
-Let $p$ be prime, $n\geq1$ and $0\ne f\in Q_{n,0}$ have degree $d$. Start with $u_0=f$. For $0\leq k<d$, divide $u_k$ by $X-kp$ to write $u_k=(X-kp)u_{k+1}+c_k$, with $c_k=u_k(kp)$; put $c_d=u_d$. These integer coefficients give $f=\sum_{k=0}^d c_kG_k$. For any $0\leq k\leq d$ with $e(k)=v_p((pk)!)<n$,
+Let $p$ be prime, $n\geq1$ an integer and $0\ne f\in Q_{n,0}$ have degree $d$. Here $Q_{n,0}$ consists of the polynomials in $\mathbb Z[X]$ whose values on all multiples of $p$ are divisible by $p^n$. For each integer $k\geq0$ put
+
+$$G_k(X)=\prod_{h=0}^{k-1}(X-hp),\qquad G_0(X)=1.$$
+
+Start with $u_0=f$. For $0\leq k<d$, divide $u_k$ by $X-kp$ in $\mathbb Z[X]$ to write
+
+$$u_k=(X-kp)u_{k+1}+c_k,\qquad c_k=u_k(kp).$$
+
+Put $c_d=u_d$, identifying the final constant polynomial with its integer value. These integer coefficients give
+
+$$f=\sum_{k=0}^d c_kG_k.$$
+
+Write $v_p(m)$ for the exponent of $p$ in a positive integer $m$. For any $0\leq k\leq d$ with $e(k)=v_p((pk)!)<n$,
 
 $$p^{n-e(k)}\mid c_k.$$
 
@@ -17,11 +29,9 @@ The constant term of this expansion is retained: $c_0=f(0)$.
 
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md)
 - [First-order Taylor expansion of a polynomial](../../../zeros-of-polynomials/taylor-expansion-and-double-roots/exists-unique-taylor-remainder.md), for divisibility of $f(X)-f(a)$ by $X-a$ over the integers.
-- [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
-
-## Expansion
-
-Track the remainder after each monic division, beginning with $f(0)$. Evaluate the identity at $kp$. The earlier terms vanish modulo $p^n$ on this class, and $G_k(kp)=p^k k!$ gives the required power in the next coefficient.
+- [The divisibility of a spaced falling product on multiples of p](spaced-products.md), for the common power of $p$ dividing the values of $G_k$ and its exact exponent at $kp$.
+- [Remainder at a linear divisor](../../univariate-polynomial-arithmetic/linear-divisor-remainder.md), for the evaluation formula for $c_k$.
+- [Uniqueness of quotient and remainder for a monic divisor](../../univariate-polynomial-arithmetic/monic-division-uniqueness.md), for the successive quotients.
 
 ## Sources
 
