@@ -13,3 +13,7 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Spanier–Whitehead duality for finite spectra](spanier-whitehead-duality.md)
 - [Framed bordism ring](framed-bordism-ring.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
+- [Additivity of the homotopy category of spectra](additivity-homotopy-category-spectra.md) — finite biproducts and the canonical group law on maps.
+- [Distinguished triangles of spectra](distinguished-triangles-of-spectra.md) — the cofiber diagram and its connecting map.
+- [Rotation of distinguished triangles of spectra](rotation-of-distinguished-triangles.md) — swapping the suspension pushout legs accounts for the rotation sign.
+- [Octahedral cofiber triangle for spectra](octahedral-cofiber-triangle.md) — pushout pasting relates the cofibers of two maps and their composite.
