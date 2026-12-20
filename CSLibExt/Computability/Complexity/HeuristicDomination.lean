@@ -100,9 +100,8 @@ real coefficients. Weighted error sums mass times the length weight at each misc
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, proof of Theorem 15.11, p. 277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The bound is the chain of inequalities in that proof, with general polynomial majorants $b,d$
-in place of the source's power bound on lengths and polynomial domination factor, stated for an
-arbitrary decision rule $A$; that generalization is derived here. -/
+The bound is the chain of inequalities in that proof; there the length majorant is
+$c\,n^{1/\epsilon}$ and the weight $d$ is the polynomial witnessing domination. -/
 theorem weightedError_comp_le {μ ν : PMF (List Bool)} {f : List Bool → List Bool}
     {L K : List Bool → Bool} (hcorrect : ∀ x, L x = K (f x)) {b d : Polynomial ℝ≥0}
     (hlen : ∀ x, (x.length : ℝ≥0) ≤ b.eval ((f x).length : ℝ≥0))
@@ -137,10 +136,10 @@ has such an algorithm under $\mu$. A weight is evaluated at word length, and the
 reads the first output bit as the answer (false for empty output).
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Theorem 15.11, p. 277,
+8 January 2007 web draft, Theorem 15.11, p. 277 (proof on pp. 277–278),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The proof is adapted from the source's proof; the concrete machine model and the general
-polynomial majorants, including length zero, are derived here. -/
+As in the source's proof, the algorithm runs the target algorithm on $f(x)$, and the
+weighted-error bound is applied with weight $d\cdot(p\circ b)$. -/
 theorem IsDominatedReduction.heuristicPolyTime {f : List Bool → List Bool}
     {L K : List Bool → Bool} {μ ν : PMF (List Bool)} (hr : IsDominatedReduction f L K μ ν)
     (ht : HeuristicPolyTime K ν) : HeuristicPolyTime L μ := by
