@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-repeat-law-complete.md"}], "id": "af_b0c26e3ff5341be83df1213c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsRepeatLaw_complete"}}]}

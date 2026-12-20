@@ -22,3 +22,5 @@
 - [Consistent answers to single-atom queries](consistent-answers-to-single-atom-queries.md)
 - [Existence of least-squares fixes under aggregation constraints is undecidable](existence-of-least-squares-fixes-is-undecidable.md)
 - [Least-squares fixes of databases with numerical attributes](least-squares-fixes-of-numerical-databases.md)
+- [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
+- [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)

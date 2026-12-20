@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/orthogonal-polynomials/kassel-reutenauer-polynomials/coeff-kassel-reutenauer-poly.md"}], "id": "af_954707e6d0917c9e4b94fea1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coeff_kasselReutenauerPoly"}}]}

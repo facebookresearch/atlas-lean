@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/desc-set-eq-singleton-of-two.md"}], "id": "af_09bbfe9148328a1d7d4e49f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultiStatePerfectPhylogeny.CompleteTree.descSet_eq_singleton_of_two"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/composition-revenue-append.md"}], "id": "af_7ee2d51fa6f73c4515280586", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.compositionRevenue_append"}}]}

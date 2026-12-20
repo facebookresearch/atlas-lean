@@ -107,9 +107,6 @@ variable {S : Type u} [CommRing S] {A : Scheme.{u}}
 /-- The negation morphism of a relative group law. -/
 def negMor : A ⟶ A := (G.inv f (𝟙 (Over.mk f))).left
 
-/-- Negation is a morphism over the base. -/
-theorem negMor_over : negMor G ≫ f = f := Over.w _
-
 /-- The addition morphism of a relative group law. -/
 def addMor : pullback f f ⟶ A :=
   (G.mul (pullback.fst f f ≫ f)

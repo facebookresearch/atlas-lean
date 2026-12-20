@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/moving-knife/with-safe-call.md"}], "id": "af_8d2a8f70a81bfffc3046c21e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.MovingKnife.withSafeCall"}}]}

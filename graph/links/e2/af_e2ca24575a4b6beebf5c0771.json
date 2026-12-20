@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/re-pred-accepts.md"}], "id": "af_e2ca24575a4b6beebf5c0771", "object": [{"location": {"declaration": "Cslib.Computability.Turing.SingleTape.SingleTapeNTM.rePred_accepts"}}]}

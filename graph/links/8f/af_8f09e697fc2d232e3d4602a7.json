@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/zone-covering/spherical-zone-neg-normal.md"}], "id": "af_8f09e697fc2d232e3d4602a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.sphericalZone_neg_normal"}}]}

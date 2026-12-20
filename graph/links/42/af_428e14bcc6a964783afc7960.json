@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/mem-one-sided-roc-iff.md"}], "id": "af_428e14bcc6a964783afc7960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.mem_oneSidedRoc_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/liquidity-pool/run.md"}], "id": "af_f162c28c1c83b892957253ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiquidityPool.run"}}]}

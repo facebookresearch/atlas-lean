@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pfo-uptake-unique-within.md"}], "id": "af_93a8b37c89e3a091325b9aef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoFirstOrderSorption.pfoUptake_uniqueWithin"}}]}

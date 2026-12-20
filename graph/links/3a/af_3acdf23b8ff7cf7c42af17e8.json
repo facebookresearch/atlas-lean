@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-splice/mgs-spliced-is-path.md"}], "id": "af_3acdf23b8ff7cf7c42af17e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Combinatorics.mgs_spliced_isPath"}}]}

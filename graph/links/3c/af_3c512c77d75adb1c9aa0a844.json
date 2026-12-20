@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/ls-scalar.md"}], "id": "af_3c512c77d75adb1c9aa0a844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranchesPDE.lsScalar"}}]}

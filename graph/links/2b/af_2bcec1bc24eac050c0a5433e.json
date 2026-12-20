@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/first-projection-mul-first-inclusion.md"}], "id": "af_2bcec1bc24eac050c0a5433e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.firstProjection_mul_firstInclusion"}}]}

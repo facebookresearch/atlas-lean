@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/gauss-markov-sum-sq-le.md"}], "id": "af_e047c4bef126989399bad0ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.gauss_markov_sum_sq_le"}}]}

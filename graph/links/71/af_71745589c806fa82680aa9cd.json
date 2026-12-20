@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/count-p-edges-eq-degree.md"}], "id": "af_71745589c806fa82680aa9cd", "object": [{"location": {"declaration": "SimpleGraph.Walk.IsEulerian.countP_edges_eq_degree"}}]}

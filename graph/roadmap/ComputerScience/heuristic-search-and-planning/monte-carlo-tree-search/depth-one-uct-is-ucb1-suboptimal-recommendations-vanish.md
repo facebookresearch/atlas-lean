@@ -20,11 +20,11 @@ The corollary is an elementary consequence, not a statement of the cited sources
 
 ## Proof depends on
 
-- [Pull-count bound for UCB1](../../machine-learning/reinforcement-learning/multi-armed-bandits/pull-count-bound-for-ucb1.md)
+- [Pull-count bound for UCB1](../../machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/pull-count-bound-for-ucb1.md)
 
 ## Related topics
 
-- [Anytime regret bound for UCB1](../../machine-learning/reinforcement-learning/multi-armed-bandits/anytime-regret-bound-for-ucb1.md)
+- [Anytime regret bound for UCB1](../../machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/anytime-regret-bound-for-ucb1.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/random-embeddings-orders-and-samplers/mixing-of-random-permutations-on-injections/composed-law.md"}], "id": "af_6cf69c42834c892b6c7f5ce6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PermutationTupleKernel.composedLaw"}}]}

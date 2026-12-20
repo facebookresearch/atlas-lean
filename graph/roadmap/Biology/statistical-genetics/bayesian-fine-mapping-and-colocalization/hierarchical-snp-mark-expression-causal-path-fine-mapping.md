@@ -29,7 +29,7 @@ from which credible sets of SNPs, of marks, and of whole SNP→mark→gene paths
 
 ## Proof depends on
 
-- [The marginal of a linear-Gaussian model](../../../Probability/distributions/continuous/gaussian-conditioning/map-linear-add-of-indep-fun.md): integrating out the mark effect
+- [The marginal of a linear-Gaussian model](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-linear-add-of-indep-fun.md): integrating out the mark effect
 
 ## Expansion
 

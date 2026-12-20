@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/gurvich-pore-volume-from-density.md"}], "id": "af_6e31731eba19e9929c58f7f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.GurvichRule.gurvichPoreVolume_from_density"}}]}

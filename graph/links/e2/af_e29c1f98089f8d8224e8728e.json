@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bit-error-rate-le-block-error-rate.md"}], "id": "af_e29c1f98089f8d8224e8728e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.bitErrorRate_le_blockErrorRate"}}]}

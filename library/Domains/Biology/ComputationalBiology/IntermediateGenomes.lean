@@ -749,10 +749,6 @@ theorem iterate_rho_ne_A (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     rw [hA] at h2
     exact h2
 
-theorem halfLen_pos [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
-    0 < halfLen A B v :=
-  Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts v)
-
 theorem walk_add_period (k : ℕ) : walk A B v (k + 2 * halfLen A B v) = walk A B v k := by
   have h1 : (k + 2 * halfLen A B v) % 2 = k % 2 := by omega
   have h2 : (k + 2 * halfLen A B v) / 2 = k / 2 + halfLen A B v := by omega
@@ -790,7 +786,8 @@ theorem walk_partners (hA : Function.Involutive A) (hB : Function.Involutive B) 
 
 theorem B_walk_zero [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
     B (walk A B v 0) = walk A B v (2 * halfLen A B v - 1) := by
-  have hm := halfLen_pos (v := v) hA hB
+  have hm : 0 < halfLen A B v :=
+    Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts v)
   have h := walk_succ_of_odd (A := A) (B := B) (v := v) (k := 2 * halfLen A B v - 1) (by omega)
   rw [show 2 * halfLen A B v - 1 + 1 = 0 + 2 * halfLen A B v by omega, walk_add_period] at h
   rw [h, hB]
@@ -811,7 +808,8 @@ theorem reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : �
 theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
     (hB : Function.Involutive B) {u : V} (h : (breakpointGraph A B).Reachable v u) :
     ∃ k < 2 * halfLen A B v, walk A B v k = u := by
-  have hm := halfLen_pos (v := v) hA hB
+  have hm : 0 < halfLen A B v :=
+    Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts v)
   refine mem_of_reachable_of_closed (S := fun u => ∃ k < 2 * halfLen A B v, walk A B v k = u)
     ?_ h ⟨0, by omega, walk_zero⟩
   rintro a b hab ⟨k, hk, rfl⟩
@@ -917,7 +915,8 @@ theorem reachable_delGraph_pair [Finite V] (hA : Function.Involutive A) (hAf : �
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {p : V} (hp : A p ≠ B p) :
     (delGraph A B fun x => x = p ∨ x = A p).Reachable (B p) (B (A p)) := by
   set s := B (A p) with hs
-  have hm := halfLen_pos (v := s) hA hB
+  have hm : 0 < halfLen A B s :=
+    Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts s)
   set L := 2 * halfLen A B s with hL
   have e1 : walk A B s (L - 1) = A p := by
     rw [hL, ← B_walk_zero hA hB, walk_zero, hs, hB]
@@ -2029,10 +2028,6 @@ variable [DecidableEq V]
 
 variable {X Y : V → V}
 
-theorem dcjDist_le_of_chain {l : List (V → V)} (hc : (X :: l).IsChain IsDCJ)
-    (hl : (X :: l).getLast? = some Y) : dcjDist X Y ≤ l.length :=
-  Nat.sInf_le ⟨l, hc, hl, rfl⟩
-
 theorem exists_chain_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
@@ -2054,13 +2049,13 @@ theorem mem_optimal_iff {A B M : V → V} [Finite V] (hA : Function.Involutive A
   obtain ⟨l₂, hc₂, hl₂, hlen₂⟩ := exists_chain_dcjDist hM hMf hB hBf
   obtain ⟨hc, hl⟩ := chain_join l₂ hc₂ l₁ A hc₁ hl₁
   have htri : dcjDist A B ≤ dcjDist A M + dcjDist M B := by
-    have := dcjDist_le_of_chain hc (hl.trans hl₂)
+    have : dcjDist A B ≤ (l₁ ++ l₂).length := Nat.sInf_le ⟨l₁ ++ l₂, hc, hl.trans hl₂, rfl⟩
     rwa [List.length_append, hlen₁, hlen₂] at this
   constructor
   · rintro ⟨l, hc', hl', hlen, hMl⟩
     obtain ⟨m₁, m₂, h1, h2, h3, h4, h5⟩ := chain_split l A hc' hl' hMl
-    have := dcjDist_le_of_chain h1 h2
-    have := dcjDist_le_of_chain h3 h4
+    have : dcjDist A M ≤ m₁.length := Nat.sInf_le ⟨m₁, h1, h2, rfl⟩
+    have : dcjDist M B ≤ m₂.length := Nat.sInf_le ⟨m₂, h3, h4, rfl⟩
     omega
   · intro h
     refine ⟨l₁ ++ l₂, hc, hl.trans hl₂, by rw [List.length_append, hlen₁, hlen₂, h], ?_⟩

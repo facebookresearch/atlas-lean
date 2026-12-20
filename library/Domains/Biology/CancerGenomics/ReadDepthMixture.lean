@@ -192,11 +192,6 @@ private theorem interval_singleton (hT : 0 < P.total μ) (j : Fin (m + 1)) :
   rfl
 
 /-- For a finite nonempty copy table with positive weights, nonnegative unit-sum cell fractions
-and positive mixed read mass, every interval probability is nonnegative. -/
-theorem intervalProb_nonneg (hT : 0 < P.total μ) (j : Fin (m + 1)) :
-    0 ≤ P.intervalProb μ hT j := ENNReal.toReal_nonneg
-
-/-- For a finite nonempty copy table with positive weights, nonnegative unit-sum cell fractions
 and positive mixed read mass, the interval probabilities sum to one, including zero-mass cells. -/
 theorem sum_intervalProb (hT : 0 < P.total μ) : ∑ j, P.intervalProb μ hT j = 1 := by
   simp_rw [← P.interval_singleton μ hT]
@@ -217,7 +212,8 @@ fractions summing to one, and positive mixed copy total, the histogram of `N` in
 physical reads has the multinomial law of the projected probabilities, including `N = 0` and
 intervals absent from every occupied genome. -/
 theorem countLaw_eq_multinomial (hT : 0 < P.total μ) (N : ℕ) :
-    P.countLaw μ hT N = (multinomial N (P.intervalProb μ hT) (P.intervalProb_nonneg μ hT)
+    P.countLaw μ hT N = (multinomial N (P.intervalProb μ hT)
+      (show ∀ j, 0 ≤ P.intervalProb μ hT j from fun _ => ENNReal.toReal_nonneg)
       (P.sum_intervalProb μ hT)).toMeasure := by
   let f : P.Atom → Fin (m + 1) := fun a => a.2.1
   let ν := (P.atomLaw μ hT).toMeasure
@@ -254,9 +250,10 @@ nonnegative unit-sum cell fractions and positive mixed total, each count vector 
 multinomial mass, zero if its total differs from `N` or a positive count has zero probability. -/
 theorem countLaw_real_singleton (hT : 0 < P.total μ) (N : ℕ) (x : Fin (m + 1) → ℕ) :
     (P.countLaw μ hT N).real {x} = multinomialReal N (P.intervalProb μ hT) x := by
+  have hp₀ : ∀ j, 0 ≤ P.intervalProb μ hT j := fun _ => ENNReal.toReal_nonneg
   rw [countLaw_eq_multinomial, measureReal_def, PMF.toMeasure_apply_singleton _ _
     (measurableSet_singleton _), multinomial_apply,
-    ENNReal.toReal_ofReal (multinomialReal_nonneg (P.intervalProb_nonneg μ hT) x)]
+    ENNReal.toReal_ofReal (multinomialReal_nonneg hp₀ x)]
 
 /-- With finite nonempty interval and genome sets, positive weights, nonnegative unit-sum cell
 fractions and positive mixed total, the histogram of zero physical reads is deterministically
@@ -275,7 +272,7 @@ theorem sum_mul_countLaw_real (hT : 0 < P.total μ) (N : ℕ) (i : Fin (m + 1)) 
     ∑ x ∈ piAntidiag univ N, (x i : ℝ) * (P.countLaw μ hT N).real {x} =
       N * P.intervalProb μ hT i := by
   simp_rw [countLaw_real_singleton]
-  exact sum_mul_multinomialReal (P.sum_intervalProb μ hT) (P.intervalProb_nonneg μ hT) i
+  exact sum_mul_multinomialReal (P.sum_intervalProb μ hT) (fun _ => ENNReal.toReal_nonneg) i
 
 /-- For `N` independent reads from finite nonempty genome and interval sets, with positive
 weights, nonnegative unit-sum cell fractions and positive mixed total, the covariance of two
@@ -286,7 +283,8 @@ theorem sum_covariance_countLaw_real_of_ne (hT : 0 < P.total μ) (N : ℕ)
       ((x j : ℝ) - N * P.intervalProb μ hT j) * (P.countLaw μ hT N).real {x} =
       -(N : ℝ) * P.intervalProb μ hT i * P.intervalProb μ hT j := by
   simp_rw [countLaw_real_singleton]
-  rw [sum_covariance_multinomialReal (P.sum_intervalProb μ hT) (P.intervalProb_nonneg μ hT)]
+  have hp₀ : ∀ j, 0 ≤ P.intervalProb μ hT j := fun _ => ENNReal.toReal_nonneg
+  rw [sum_covariance_multinomialReal (P.sum_intervalProb μ hT) hp₀]
   simp [hij, mul_assoc]
 
 /-- In a finite nonempty integer copy table with positive interval weights, normalize only a
