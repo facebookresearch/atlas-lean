@@ -37,8 +37,8 @@ The source's claims beyond the statement above. For local networks with eventual
 - [The simpler Hilbert's tenth problem SHTP is undecidable](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [Modal formulas with local and global Presburger counts](modal-presburger-counts.md)
 - [Truncated-ReLU GNNs express modal formulas with global Presburger counts](modal-presburger-formulas-in-truncated-relu-gnns.md)
-- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
