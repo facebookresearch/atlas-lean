@@ -18,7 +18,9 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [The Fermat polynomial takes integer values](fermat-polynomial.md)
 - [The prime exponent in a factorial from the digit sum](factorial-digit-sum.md)
 - [Prime congruences imply factorial divisibility](factorial-divisibility-from-prime-congruences.md)
-- [Identity Frobenius modulo every prime characterizes classical binomial rings](frobenius-criterion-for-binomial-rings.md)
+- [A falling factorial is a shifted rising factorial](falling-as-shifted-rising.md)
+- [The falling factorial as a multiple of the binomial coefficient](falling-factorial-and-binomial-coefficient.md)
+- [Identity Frobenius modulo every prime characterizes classical binomial rings](identity-frobenius-on-prime-quotients.md)
 
 ## Integer-valued polynomials
 
