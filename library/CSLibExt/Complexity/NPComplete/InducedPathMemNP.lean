@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Complexity.NPComplete.InducedPathDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.SatVerifierSpec
@@ -59,8 +59,10 @@ open Cslib.Complexity.SatVerifier (encodeNat_decodeNat_eq_iff)
 
 /-! ### The check on decoded data -/
 
--- The edge `e` joins the vertices `a` and `b`, in one of its two orientations.
-private def joins (e : ℕ × ℕ) (a b : ℕ) : Bool :=
+/-- The edge `e` joins the vertices `a` and `b`, in one of its two orientations.
+
+Source: derived here. -/
+def joins (e : ℕ × ℕ) (a b : ℕ) : Bool :=
   (decide (e.1 = a) && decide (e.2 = b)) || (decide (e.1 = b) && decide (e.2 = a))
 
 -- The check of a vertex list `P` against an instance `(n, E, K)`, distinctness of the vertices
@@ -157,7 +159,7 @@ private theorem main_sound {n K : ℕ} {E : List (ℕ × ℕ)} {P : List ℕ} (h
 
 -- With each edge colored by its own endpoints, GRAPH COLORING's check of `(n, E, n)` passes on a
 -- well-formed edge list.
-private theorem ok_self {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K)) :
+theorem ok_self {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K)) :
     ok n n E E = true := by
   obtain ⟨hnd, hE⟩ := hw
   have hr : GraphColoring.Verification.recs E E = E.map fun e => (e.1, e.2, e.1, e.2) :=
@@ -266,9 +268,11 @@ glue and compares edges with pairs of vertices in the same way. -/
 private def reduce (x : List Bool) : List Bool :=
   delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)
 
--- Adapted from the private `joinedRaw` of `MaximumWeightConnectedSubgraphMemNP.lean`: on
--- `delimit a ++ b`, the raw edge `e` joins the raw vertices `a` and `b`.
-private def joinsRaw (ab e : List Bool) : Bool :=
+/-- On `delimit a ++ b`, the raw edge `e` joins the raw vertices `a` and `b`. Adapted from the
+private `joinedRaw` of `MaximumWeightConnectedSubgraphMemNP.lean`.
+
+Source: derived here. -/
+def joinsRaw (ab e : List Bool) : Bool :=
   (decide (decodeNat (firstFrame e) = decodeNat (firstFrame ab)) &&
       decide (decodeNat (afterFrame e) = decodeNat (afterFrame ab))) ||
     (decide (decodeNat (firstFrame e) = decodeNat (afterFrame ab)) &&
@@ -276,8 +280,10 @@ private def joinsRaw (ab e : List Bool) : Bool :=
 
 /-! ### The check on raw bit strings -/
 
--- Some raw edge of the list `E` joins the raw vertices `a` and `b`.
-private def stepRaw (E a b : List Bool) : Bool := anyF joinsRaw (delimit a ++ b) E
+/-- Some raw edge of the list `E` joins the raw vertices `a` and `b`.
+
+Source: derived here. -/
+def stepRaw (E a b : List Bool) : Bool := anyF joinsRaw (delimit a ++ b) E
 
 -- The raw edge `e` does not join the raw vertices `a` and `b`.
 private def offRaw (e a b : List Bool) : Bool := !joinsRaw (delimit a ++ b) e
@@ -350,7 +356,7 @@ private theorem joinsRaw_eq (a b e : List Bool) {p : ℕ × ℕ} (he : bitDecode
   simp only [joinsRaw, joins, firstFrame_delimit, afterFrame_delimit, Option.some.inj h₁,
     Option.some.inj h₂]
 
-private theorem stepRaw_eq {Ew : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Ew = some E)
+theorem stepRaw_eq {Ew : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Ew = some E)
     (a b : List Bool) :
     stepRaw Ew a b = E.any fun e => joins e (decodeNat a) (decodeNat b) :=
   anyF_decode hE fun e _ he => joinsRaw_eq a b e he
@@ -455,7 +461,7 @@ private theorem pathRaw_bitEncode (D : List ℕ) (l : ℕ) :
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyJoinsRaw {X Y : List Bool → List Bool} (hX : IsPolyTime X)
+theorem polyJoinsRaw {X Y : List Bool → List Bool} (hX : IsPolyTime X)
     (hY : IsPolyTime Y) : IsPolyTime fun s => joinsRaw (X s) (Y s) :=
   combine Bool.or
     (combine Bool.and (polyNatEq (hY.comp polyFirstFrame) (hX.comp polyFirstFrame))
