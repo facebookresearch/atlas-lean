@@ -25,10 +25,10 @@ not independent freshly sampled addresses.
 namespace MathlibExt.Combinatorics.ModularResizeRetentionCount
 open Finset
 
-/-- **Common-period ticket for a specified pair of residues.** A modular table reuses
-one nonnegative integer hash value across a resize. One common period contains all tickets
-from zero through one less than the least common multiple. Not every old–new address pair
-is possible: reducing both coordinates modulo the gcd must give the same answer.
+/-- **Common-period ticket for a specified pair of residues.** For natural numbers
+$m,n,a,b$, `cell m n a b` is the set of natural tickets $t<\operatorname{lcm}(m,n)$ with
+$t\bmod m=a$ and $t\bmod n=b$; it is empty when $m=0$ or $n=0$. It models a modular table
+that reuses one integer hash value across a resize from $m$ to $n$ buckets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. Vadhan studies a
@@ -36,10 +36,11 @@ static hash address. The correlated old and new tables here are determined by on
 positive moduli. -/
 def cell (m n a b : ℕ) := (range (m.lcm n)).filter (fun t ↦ t%m=a ∧ t%n=b)
 
-/-- **Each compatible address pair occurs exactly once.** For positive table sizes and
-valid addresses, the two modular requirements have one common-period solution if the old
-and new labels agree modulo the gcd, and none otherwise. Thus their joint distribution is
-uniform on compatible pairs rather than necessarily on the Cartesian product.
+/-- **Each compatible address pair occurs exactly once.** For positive $m,n$ and residues
+$a<m$, $b<n$, `cell m n a b` has exactly one element if $a\equiv b\pmod{\gcd(m,n)}$ and none
+otherwise. So when $\gcd(m,n)>1$ some pairs never occur, while for coprime sizes every pair
+occurs once. For a ticket drawn uniformly from $\{0,\dots,\operatorname{lcm}(m,n)-1\}$, the
+pair of residues is therefore uniform on the compatible pairs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. The source defines
@@ -68,12 +69,13 @@ theorem pair (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (a : Fin m) (b : Fin n) :
     have v : t ≡ b.val [MOD n] := by simpa only [Nat.ModEq,Nat.mod_eq_of_lt b.isLt] using eq.2
     exact (u.of_dvd (Nat.gcd_dvd_left ..)).symm.trans (v.of_dvd (Nat.gcd_dvd_right ..))
 
-/-- **Best retention when growing the table.** Rename each old bucket by a distinct new
-one. A common-period ticket stays in place when its new residue is the name of its old
-residue. At most one ticket stays per old bucket. Ordinary label inclusion attains this
-bound, and a renaming attains it iff every name agrees with its old residue modulo the gcd.
-Divide the count by the least common multiple for a uniform ticket. No distributional
-assumption about actual workload keys is needed for the count itself.
+/-- **Best retention when growing the table.** Let $0<m\le n$ and let $f$ be an injection
+from old buckets $\{0,\dots,m-1\}$ into new buckets $\{0,\dots,n-1\}$. Call a ticket
+$t<\operatorname{lcm}(m,n)$ retained when $f(t\bmod m)=t\bmod n$. Then the number of retained
+tickets equals the number of old labels $i$ with $i\equiv f(i)\pmod{\gcd(m,n)}$, hence is at
+most $m$; the inclusion $i\mapsto i$ retains exactly $m$ tickets; and $f$ retains $m$ tickets
+iff $i\equiv f(i)\pmod{\gcd(m,n)}$ for every $i$. For a uniform ticket over that period the
+retained fraction is this count divided by $\operatorname{lcm}(m,n)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. Vadhan's
