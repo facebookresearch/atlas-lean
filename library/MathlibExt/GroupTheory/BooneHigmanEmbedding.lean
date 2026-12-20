@@ -16,7 +16,7 @@ Author (benchmark submitter): Kim Morrison.
 The source manifest is `manifests/problems/boone_higman_embedding.toml`, rev 1 (archived).
 lean-eval ships no `NOTICE` file. ATLAS proves the adapted statement in its existing namespace.
 Mathematical statements are unchanged except that the source's extra finite-normal-generation
-hypothesis on `ker φ` is dropped, matching the cited Boone–Higman theorem.
+hypothesis on `ker φ` and the unused surjectivity hypothesis on `φ` are dropped.
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at

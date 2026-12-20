@@ -211,15 +211,18 @@ theorem trollopeDelangeIntegral_isBigO_one (q : ℕ) (hq : 2 ≤ q) :
 /-- **Bound for a weighted sum of the fluctuation.** Let $q \ge 2$ be an integer, let $s_q(n)$
 denote the sum of the base-$q$ digits of $n$, let $F$ be the Trollope–Delange fluctuation in base
 $q$, and let $F_M = \sup_{t \in \mathbb{R}} |F(t)|$ (taken to be $0$ if $|F|$ is unbounded). For
-all real numbers $x$ and $y$ (the source takes $x > 0$; under Mathlib's total real logarithm, the
-termwise bound holds for all $x \in \mathbb{R}$),
+all real numbers $x > 0$ and $y$,
 $$\sum_{n=1}^{\lfloor y \rfloor} \frac{s_q(n)}{n} \, F\left(\frac{\log(x/n)}{\log q}\right) \le
 F_M \sum_{n=1}^{\lfloor y \rfloor} \frac{s_q(n)}{n}.$$
+The domain hypothesis `_hx : 0 < x` is retained with a leading underscore: Mathlib's total real
+logarithm (`log 0 = 0`, `log (-t) = log t` for `t > 0`) makes the bound hold formally for `x ≤ 0`
+as well, so the proof does not need `_hx`.
 
 Source: Ka Lun Wong and Erdenebileg Erdenebat, *Asymptotics of Partial Sums of Dirichlet
 Convolutions of Digital Sum Functions in Arbitrary Bases*, INTEGERS 26 (2026), Article A43,
 Lemma 4 (`integers-2026-A43-lem-4`). -/
-theorem digitSum_reciprocal_fluctuation_sum_le (q : ℕ) (hq : 2 ≤ q) (x y : ℝ) :
+theorem digitSum_reciprocal_fluctuation_sum_le (q : ℕ) (hq : 2 ≤ q) (x y : ℝ)
+    (_hx : 0 < x) :
     ∑ n ∈ Finset.Icc 1 ⌊y⌋₊,
         ((Nat.digits q n).sum : ℝ) / n * trollopeDelangeFluctuation q (log (x / n) / log q) ≤
       (⨆ t : ℝ, |trollopeDelangeFluctuation q t|) *

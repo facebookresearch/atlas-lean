@@ -35,8 +35,8 @@ is the classical exception, see `MathlibExt.Probability.LinearGaussianBackwardMo
 
 The statement is written for the logarithms of the densities: `ν`, `ξ`, `ν̃ = log p̃_N`
 and `η = log p_Y`, with the reversibility hypothesis
-`ν(y - f(x)) + ξ(x) = ν̃(x - g(y)) + η(y)`. All six functions are assumed three times
-continuously differentiable.
+`ν(y - f(x)) + ξ(x) = ν̃(x - g(y)) + η(y)`. The five functions `f`, `g`, `ν`, `ξ`, and `ν̃`
+are assumed three times continuously differentiable (`η` is arbitrary).
 
 ## Main result
 
@@ -60,12 +60,12 @@ its cross-multiplied form is the one they use in Appendix A.7.
 
 ## Implementation notes
 
-The theorem keeps the full name and the docstring it had in the former wanted module
+The theorem keeps the full name it had in the former wanted module
 `WantedExt.ComputerScience.AdditiveNoiseModelIdentifiabilityWanted`, so its namespace still reads
-`AdditiveNoiseModelIdentifiabilityWanted`. Its hypothesis that `η` is three times continuously
-differentiable is part of that statement but is not used: `η(y)` does not depend on `x` and drops
-out of `∂π/∂x`, the first step of the proof. The `unusedVariables` linter is turned off for this
-theorem only. Of the other regularity hypotheses, the proof uses that `f`, `ν` and `ξ` are three
+`AdditiveNoiseModelIdentifiabilityWanted`. The former hypothesis that `η` is three times
+continuously differentiable has been dropped: `η(y)` does not depend on `x` and drops out of
+`∂π/∂x`, the first step of the proof.
+Of the other regularity hypotheses, the proof uses that `f`, `ν` and `ξ` are three
 times differentiable, `ν̃` twice and `g` once.
 
 The docstring numbers the condition and the theorem of Peters et al. 19 and 20; the arXiv version

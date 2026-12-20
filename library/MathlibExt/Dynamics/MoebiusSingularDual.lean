@@ -47,7 +47,7 @@ relation. For the second, multiply `α (1 + δ) (2 + ξ) = 1 + γ` by `2α + 1 +
 ## Implementation notes
 
 The proof of the central equations uses `β < 1` only through `2 - β ≠ 0` and `γ > -1` only through
-`1 + γ ≠ 0`. Its unused hypotheses `hα` and `hδ` retain their names for named arguments.
+`1 + γ ≠ 0`; `hα` and `hδ` are omitted there, and `hα` is omitted in `moebius_naturalDual_singular`.
 -/
 
 @[expose] public section
