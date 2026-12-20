@@ -40,7 +40,7 @@
 - [Adaptive proportion from a full distribution of fitness effects](adaptive-proportion-from-a-full-dfe.md)
 - [Full-DFE model of polymorphism and divergence counts](full-dfe-model-of-polymorphism-and-divergence-counts.md)
 - [Gamma-DFE power law for the nonsynonymous-to-synonymous diversity ratio](gamma-dfe-power-law-for-the-nonsynonymous-diversity-ratio.md)
-- [Gamma-plus-lethal DFE and the among-species ratio of N_e](gamma-plus-lethal-dfe-and-the-among-species-ratio-of-ne.md)
+- [Gamma-plus-lethal DFE](gamma-plus-lethal-dfe-and-the-among-species-ratio-of-ne.md)
 - [Derived-allele accumulation ratio](derived-allele-accumulation-ratio/README.md)
 
 ## The derived-allele accumulation ratio `R_{X/Y}`
@@ -55,7 +55,6 @@
 - [Variance of the gamma DFE with mean strength](variance-id-gamma-dfeof-mean.md)
 - [The gamma DFE determines its shape and rate](eq-of-gamma-dfe-eq.md)
 - [The gamma DFE with mean strength determines its shape and mean](gamma-dfeof-mean-inj.md)
-- [Gamma-plus-lethal DFE](gamma-lethal-dfe.md)
 - [Pure gamma model](gamma-lethal-dfe-zero.md)
 - [Mass of the non-lethal mutations](gamma-lethal-dfe-univ.md)
 - [The gamma-plus-lethal DFE is finite](is-finite-measure-gamma-lethal-dfe.md)
