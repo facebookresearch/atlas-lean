@@ -67,15 +67,15 @@ $s = k$ as its only pole (Démonstration 5.2).
 - [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Fundamental sets for subgroups of the modular group](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md), for $D$
 - [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
-- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
-- [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
+- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
+- [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
 - [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), for $\varphi(N)$ in the residue
 
 ## Proof depends on
 
 - [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md), for the integral of $f \overline{g} y^k E_N(z, s)$ on $\operatorname{Re}(s) > 1$
 - [Continuation of the Eisenstein series of Γ₀(N) at the cusp ∞](continuation-of-the-eisenstein-series-of-gamma0.md), for $2\pi^{-s}\Gamma(s)\zeta_N(2s)E_N(z, s)$ in terms of the $\Lambda(Nz/d, s)$
-- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the poles of $\Lambda(w, s)$ at $s = 1$ and $s = 0$, of residues $1$ and $-1$
+- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for the poles of $\Lambda(w, s)$ at $s = 1$ and $s = 0$, of residues $1$ and $-1$
 
 ## Sources
 

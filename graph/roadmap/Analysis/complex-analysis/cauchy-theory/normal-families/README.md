@@ -6,3 +6,11 @@
 - [Montel's theorem](montel.md)
 - [Montel compactness for uniformly bounded holomorphic functions in several variables](montel-compactness-for-uniformly-bounded-holomorphic-functions-in-several-variables.md)
 - [Vitali's convergence theorem](vitali.md)
+- [Hurwitz’s theorem on zeros in a disc](hurwitz-zero-count.md)
+- [Limits of injective holomorphic functions](limit-of-injective-holomorphic-functions.md)
+- [A double zero approached by nonreal roots](a-double-zero-approached-by-nonreal-roots.md)
+
+## Local boundedness and equicontinuity
+
+- [Local boundedness of a family of functions](locally-bounded-family.md)
+- [Equicontinuity of locally bounded holomorphic families](equicontinuity-of-locally-bounded-holomorphic-families.md)
