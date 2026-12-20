@@ -8,8 +8,8 @@ weighted by word products, we have `E[O_n²] - (E[O_n])² = n c_1 + c_2` with
 
 When `q ≥ 0`, `q` is a probability law and the identity gives the exact variance of `O_n(H)` in a
 Bernoulli text (Régnier and Szpankowski 1998, Theorem 2.2 (i), equations (14)–(16) with
-`E_1 = E_2 = 0`; the source's positivity and asymptotic `n P(H) → ∞` assumptions are not needed
-for this exact finite-`n` identity).
+`E_1 = E_2 = 0`, which assumes a probability law `q ≥ 0` and `n P(H) → ∞`); the general finite-`n`
+identity for arbitrary real weights `q` summing to `1` is proved here.
 
 ## Sources
 
