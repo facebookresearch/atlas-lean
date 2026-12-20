@@ -18,7 +18,7 @@ equivalence stay undecidable on arbitrary languages and become decidable for let
 ## Depends on
 
 - [Multi-head finite automata](multi-head-finite-automata.md)
-- [Context-free languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Context-free languages](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
