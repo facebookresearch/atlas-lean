@@ -106,8 +106,8 @@ exactly $n-1$ unordered pairs fixing that answer, and every valid mask has at le
 pairs. The lower bound also applies to mixed certificates that inspect nonedges as well as edges.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 11.9, p. 213,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source states this minimum and sketches
-only the spanning-tree upper bound; the lower-bound proof is derived here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives this minimum as $n-1$, the
+number of edges in a spanning tree. -/
 theorem connected_minimum [Fintype V] {G : SimpleGraph V} (hc : G.Connected) :
     IsLeast {z | ∃ Q, Certifies G Q ∧ Nat.card Q.edgeSet = z} (Fintype.card V - 1) := by
   obtain ⟨T, hle, ht⟩ := hc.exists_isTree_le
