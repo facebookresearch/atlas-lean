@@ -9,15 +9,15 @@ The empty sum gives $E_0(w)=1-w$. For an infinite list, the product converges un
 ## Depends on
 
 - [Entire functions](../growth-of-entire-functions-along-continua/entire.md): both the given function and the exponent are holomorphic on the whole plane.
-- [Multiplicity of a root of $f = w$](../tur-n-s-three-value-problem/root-mult.md): take the target value to be zero; the order at $0$ is accounted for separately by $z^m$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the elementary factor uses the complex exponential of a polynomial.
+- [Multiplicity of a root of $f = w$](../value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): take the target value to be zero; the order at $0$ is accounted for separately by $z^m$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the elementary factor uses the complex exponential of a polynomial.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): convergence is required on each compact subset, not uniformly on the whole plane.
 - [Elementary factors for products with prescribed zeros](../../weierstrass-products-on-open-sets/elementary-factor.md): the factors $E_{\ell_j}$ of the product are these elementary factors.
 - [Compact-uniform absolute convergence of a product of holomorphic functions](../../weierstrass-products-on-open-sets/holomorphic-product-and-zeros.md): gives the meaning of uniform absolute convergence on compact subsets used for an infinite list.
 
 ## Proof depends on
 
-- [Factorization at a zero of a holomorphic function](../../cauchy-theory/local-normal-form-of-holomorphic-functions/factorization-at-a-holomorphic-zero.md): at each listed zero the numerator and the canonical product including the origin factor have equal vanishing orders $k$. Factor both as $(z-a)^k$ times a holomorphic function that does not vanish at $a$; cancelling $(z-a)^k$ leaves a quotient of these two factors, which is holomorphic near $a$ with nonzero value there.
+- [Factorization at a zero of a holomorphic function](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/factorization-at-a-holomorphic-zero.md): at each listed zero the numerator and the canonical product including the origin factor have equal vanishing orders $k$. Factor both as $(z-a)^k$ times a holomorphic function that does not vanish at $a$; cancelling $(z-a)^k$ leaves a quotient of these two factors, which is holomorphic near $a$ with nonzero value there.
 - [Primitive of a function on a plane region](../../cauchy-theory/contour-integrals-and-antiderivatives/primitive-on-a-plane-region.md): the entire function $h^{\prime}/h$ below has a primitive on the whole plane.
 - [A function with zero derivative on a region is constant](../../cauchy-theory/cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): for the resulting zero-free entire quotient $h$, take an entire primitive $G$ of $h^{\prime}/h$. Then $he^{-G}$ has zero derivative and is a nonzero constant. Adding a logarithm of that constant to $G$ gives an entire logarithm of $h$.
 

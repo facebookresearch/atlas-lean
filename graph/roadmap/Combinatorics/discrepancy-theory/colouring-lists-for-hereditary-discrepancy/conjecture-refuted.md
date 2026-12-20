@@ -13,9 +13,7 @@ Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `prop
 
 ## Remarks
 
-**The source's claims beyond the statement above.** The AIM problem list (AimPL, Hereditary discrepancy and factorization norms, Problem 1.85) records: "This was
-answered in the negative. Counterexample is a simple set system comprising of $\sqrt{n}$ disjoint rows of
-size $\sqrt{n}$ each."
+**The source's claims beyond the statement above.** The AIM problem list (AimPL, Hereditary discrepancy and factorization norms, Problem 1.85) records a negative answer, with a counterexample given by a simple set system: $\sqrt{n}$ disjoint rows, each of size $\sqrt{n}$.
 
 ## Sources
 
