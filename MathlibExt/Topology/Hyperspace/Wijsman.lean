@@ -37,8 +37,9 @@ functions $F\mapsto d(x,F)$, one for each $x$. Give the empty set distance $+\in
 point. On nonempty closed sets these are just the usual finite distances.
 
 Source: J. Cao and H. J. K. Junnila, [*Hereditarily normal Wijsman hyperspaces are
-metrizable*](https://arxiv.org/pdf/1211.0043v1), §1, p. 1, define the classical topology
-on **nonempty** closed sets. The empty-set convention here uses Mathlib's `infEDist`. -/
+metrizable*](https://arxiv.org/pdf/1211.0043v1), arXiv:1211.0043v1 (2012), §1, p. 1, define
+the classical topology on **nonempty** closed sets. The empty-set convention here uses Mathlib's
+`infEDist`. -/
 @[expose, instance_reducible]
 def topology (X : Type*) [MetricSpace X] : TopologicalSpace (Closeds X) :=
   .induced (fun (F : Closeds X) (x : X) ↦ infEDist x (F : Set X)) inferInstance
@@ -138,8 +139,8 @@ functions implies the Fell hit-open and miss-compact convergence tests, includin
 empty set. The assertion holds for arbitrary filters.
 
 Source: J. Cao and H. J. K. Junnila, [*Hereditarily normal Wijsman hyperspaces are
-metrizable*](https://arxiv.org/pdf/1211.0043v1), §2, p. 2, state the comparison for nonempty
-closed sets. The formulation including the empty set is derived here. -/
+metrizable*](https://arxiv.org/pdf/1211.0043v1), arXiv:1211.0043v1 (2012), §2, p. 2, state the
+comparison for nonempty closed sets. The formulation including the empty set is derived here. -/
 theorem finer : topology X ≤ Fell(X) := by
   apply le_of_nhds_le_nhds; intro A
   simpa only [comap_id] using (to_fell (s := id) (F := A) tendsto_id).le_comap
@@ -153,7 +154,8 @@ sequences $u_n$ eventually outside each compact set.
 
 Source: Derived here for the distance functionals described by J. Cao and H. J. K. Junnila,
 [*Hereditarily normal Wijsman hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1),
-§1, p. 1. The pointwise compact-ball and insertion tests are not attributed to that paper. -/
+arXiv:1211.0043v1 (2012), §1, p. 1. The pointwise compact-ball and insertion tests are not
+attributed to that paper. -/
 theorem coordinate_test (F : Closeds X) (x : X) :
     let C := ∀ r : ℝ≥0, (r : ℝ≥0∞) < infEDist x (F : Set X) → IsCompact (closedBall x (r : ℝ))
     (Tendsto (fun A : Closeds X ↦ infEDist x (A : Set X)) (@nhds _ Fell(X) F)
@@ -180,7 +182,8 @@ Fell topology. No countability assumption on the hyperspace is needed.
 
 Source: Derived here from the local tests for the distance coordinates. For the classical
 comparison on nonempty sets see J. Cao and H. J. K. Junnila, [*Hereditarily normal Wijsman
-hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1), §2, p. 2. -/
+hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1), arXiv:1211.0043v1 (2012), §2,
+p. 2. -/
 theorem local_test (F : Closeds X) :
     let E := @nhds _ Fell(X) F = @nhds _ (topology X) F
     (E ↔ ∀ (x : X) (r : ℝ≥0), (r : ℝ≥0∞) < infEDist x (F : Set X) →
@@ -210,7 +213,8 @@ to properness: every finite closed ball is compact. Empty phase spaces are inclu
 
 Source: Derived here with the convention $d(x,\varnothing)=+\infty$. The nonempty-set convention
 in J. Cao and H. J. K. Junnila, [*Hereditarily normal Wijsman hyperspaces are
-metrizable*](https://arxiv.org/pdf/1211.0043v1), §1, p. 1, does not include this test. -/
+metrizable*](https://arxiv.org/pdf/1211.0043v1), arXiv:1211.0043v1 (2012), §1, p. 1, does not
+include this test. -/
 theorem proper_iff : (Fell(X) = topology X ↔ ProperSpace X) ∧
     (@nhds _ Fell(X) (⊥ : Closeds X) = @nhds _ (topology X) ⊥ ↔ ProperSpace X) := by
   have p : @nhds _ Fell(X) (⊥ : Closeds X) = @nhds _ (topology X) ⊥ → ProperSpace X := by
@@ -240,8 +244,8 @@ subspace does not demand properness of the ambient metric.
 
 Source: Classical nice-closed-balls criterion, formalized here. J. Cao and H. J. K. Junnila,
 [*Hereditarily normal Wijsman hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1),
-§1, p. 1 and §2, p. 2, give the nonempty-set convention and the general topology comparison;
-these passages are not cited as a proof of the equality criterion. -/
+arXiv:1211.0043v1 (2012), §1, p. 1 and §2, p. 2, give the nonempty-set convention and the general
+topology comparison; these passages are not cited as a proof of the equality criterion. -/
 theorem nice_balls_iff :
     induced (Subtype.val : NonemptyPart(X) → Closeds X) Fell(X) = induced Subtype.val (topology X) ↔
       ∀ (x : X) (r : ℝ), closedBall x r ≠ univ → IsCompact (closedBall x r) := by
@@ -282,7 +286,7 @@ extended Wijsman topology.
 
 Source: Example derived here to distinguish the nonempty convention of J. Cao and H. J. K.
 Junnila, [*Hereditarily normal Wijsman hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1),
-§1, p. 1, from the extended-distance convention. -/
+arXiv:1211.0043v1 (2012), §1, p. 1, from the extended-distance convention. -/
 theorem equidistant [Infinite X] (h : ∀ x y : X, x ≠ y → dist x y = 1) :
     (∀ F : Closeds X, (@nhds _ Fell(X) F = @nhds _ (topology X) F) ↔ (F : Set X).Nonempty) ∧
     ∃ u : ℕ → X, Tendsto (fun n ↦ ({u n} : Closeds X)) atTop (@nhds _ Fell(X) ⊥) ∧
