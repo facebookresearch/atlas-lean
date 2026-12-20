@@ -24,7 +24,7 @@ where $0 \leq j, k < m$ and $\mathrm{Reg}$ is one of the five registers. A *conf
 2. for each of these seven symbols $X$, a binary relation symbol $f_X$ and a unary relation symbol $\mathrm{Zero}_X$;
 3. a $7$-ary relation symbol $R$.
 
-Variable conventions: $t$ and $s$ range over elements satisfying $\mathrm{Time}$, while $c$ and $d$ abbreviate $6$-tuples $(x_1, \dots, x_6)$ of variables constrained by $\mathrm{State}(x_1) \wedge \mathrm{Input}(x_2) \wedge \mathrm{Output}(x_3) \wedge \mathrm{Reg}0(x_4) \wedge \mathrm{Reg}1(x_5) \wedge \mathrm{Reg}2(x_6)$. For such a tuple $c$, write $\mathrm{State}(c), \dots, \mathrm{Reg}2(c)$ for its components, $c = d$ for componentwise equality, and $\mathrm{Zero}(X(c))$ for $\mathrm{Zero}_X(X(c))$.
+Variable conventions: $t$ ranges over elements satisfying $\mathrm{Time}$ (the variables $s$ and $s_0, \dots, s_{m-1}$ are not restricted), while $c$ and $d$ abbreviate $6$-tuples $(x_1, \dots, x_6)$ of variables constrained by $\mathrm{State}(x_1) \wedge \mathrm{Input}(x_2) \wedge \mathrm{Output}(x_3) \wedge \mathrm{Reg}0(x_4) \wedge \mathrm{Reg}1(x_5) \wedge \mathrm{Reg}2(x_6)$. For such a tuple $c$, write $\mathrm{State}(c), \dots, \mathrm{Reg}2(c)$ for its components, $c = d$ for componentwise equality, and $\mathrm{Zero}(X(c))$ for $\mathrm{Zero}_X(X(c))$.
 
 **Coding sentences.** Fix a 3-register machine $M$ with $m \geq 2$ states and an input $k \in \mathbb{N}$. Let $\gamma_k$ be the conjunction of the following sentences of $L$, each in $\Pi_2$ (with $\Sigma_1$ and $\Pi_1$ conjuncts brought into $\Pi_2$ form):
 
