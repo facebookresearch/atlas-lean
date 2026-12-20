@@ -15,18 +15,26 @@ with $(s, h) \models \mathtt{emp}$ iff $h$ is empty; $x = y$ iff $s(x) = s(y)$; 
 The paper also notes that the set of satisfiable formulas is not recursively enumerable either, and derives undecidability for $\mathrm{SL}(\ast, -\!\!\ast)$ extended with atoms expressing $\mathtt{reach}(x, y) = 2$ and $\mathtt{reach}(x, y) = 3$. In contrast, it shows that $\mathrm{SL}(\ast, \mathtt{reach}^+)$ and variants are PSPACE-complete.
 
 ## Depends on
+
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Separating implication](../../safe-backward-rules-for-heap-imp/separating-implication-and-safe-backward-precond/wand.md)
 
 ## Proof depends on
 
-None.
+
+- [Heap predecessor predicate](heap-location-has-predecessor.md)
+- [Equality of heap successors](heap-successor-equality.md)
+- [Points-to between heap successors](heap-successor-points-to.md)
+- [Encoding a store by reserved heap cells](store-encoding-by-heap-cells.md)
 
 ## Expansion
 
-The proof translates first-order separation logic with the magic wand and one record field, $\mathrm{SL}(\forall, -\!\!\ast)$, into $\mathrm{SL}(\ast, -\!\!\ast, \mathtt{ls})$ so that satisfiability and validity are preserved; $\mathrm{SL}(\forall, -\!\!\ast)$ has an undecidable satisfiability problem and a non-r.e. set of valid formulas (Brochenin, Demri and Lozes; Demri and Deters). The key is that $\mathtt{ls}$ together with $\ast$ and $-\!\!\ast$ can express, for program variables $x, y$, properties of the locations reached in one step (such as $n(x) = n(y)$, $n(x) \hookrightarrow n(y)$ and "some cell points to $x$"), which lets quantified variables be simulated by heap cells.
+The store encoding represents variable values by the contents of reserved heap cells. The three auxiliary predicates specify the heap tests for predecessor existence, equality of successors, and points-to between successors.
 
-A good expansion links the undecidability of satisfiability and the non-recursive-enumerability of validity for $\mathrm{SL}(\forall, -\!\!\ast)$ (Brochenin, Demri and Lozes).
+The proof requires the effective translations from first-order one-field separation logic with magic wand into quantifier-free separation logic with list segments and magic wand, and the correctness equivalences for satisfiability and validity. In particular, it requires the clauses that implement quantification by adding a single reserved cell and that use auxiliary copies of variables to carry store values across the disjoint heaps of a magic wand (Demri, Lozes and Mansutti, Section 3.3). It also requires the formulas and equivalence proofs expressing all three auxiliary predicates using list segments and the separating connectives, with the hypotheses under which those equivalences apply in the translation (Section 3.4). The semantic definitions of the predicates do not establish those equivalences.
+
+The two source-logic prerequisites are the undecidability of satisfiability and the non-recursive-enumerability of validity for closed formulas of first-order separation logic with one record field and magic wand. Proposition 3.1 of Demri, Lozes and Mansutti attributes these results to earlier work by Brochenin, Demri and Lozes and by Demri and Deters; both prerequisites require links to results backed by their primary proofs.
 
 ## Sources
 
