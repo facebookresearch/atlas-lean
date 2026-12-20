@@ -20,10 +20,10 @@ The body of $f_i$ is determined by the instruction at $i$. Write $c[j:=u]$ for t
 
 ## Depends on
 
-- [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
+- [Two-register Minsky programs and finite-run reachability](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Boolean PCF with symbol generation](boolean-pcf-with-symbol-generation.md)
-- [Expressions of Boolean PCF](expr.md)
-- [Unit](unit.md)
+- [Expressions of Boolean PCF](../expr.md)
+- [Unit](../unit.md)
 
 ## Proof depends on
 
@@ -31,4 +31,4 @@ None.
 
 ## Sources
 
-- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/abs/2411.06086v2), §2.1, p. 3 (derived bindings and recursion), §2.2, Definition 2.2, p. 4 (instruction set), and §3.3, p. 9 (the translation and representation of numbers). Journal edition: [Proc. ACM Program. Lang. 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified).
+- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/abs/2411.06086v2), §2.1, p. 3 (derived bindings and recursion), §2.2, Definition 2.2, p. 4 (instruction set), and §3.3, p. 9 (the translation and representation of numbers). The arXiv listing (read 20 December 2026) states the paper was published as [Proc. ACM Program. Lang. 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified), and the [POPL 2025 list of accepted papers](https://popl25.sigplan.org/track/POPL-2025-popl-research-papers#event-overview) (read 20 December 2026) confirms acceptance of the paper, not the text of this revision. All locators refer to v2.

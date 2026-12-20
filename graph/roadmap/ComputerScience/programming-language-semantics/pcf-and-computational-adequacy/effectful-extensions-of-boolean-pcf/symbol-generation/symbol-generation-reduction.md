@@ -17,11 +17,11 @@ Freshness concerns the entire current context, not a history of labels previousl
 ## Depends on
 
 - [Boolean PCF with symbol generation](boolean-pcf-with-symbol-generation.md)
-- [Parallel substitution](subst.md)
-- [Evaluation contexts](ectx.md)
-- [Fill](fill.md)
-- [Head reductions of Boolean PCF](head-step.md)
-- [Call-by-value reduction of Boolean PCF](step.md)
+- [Parallel substitution](../subst.md)
+- [Evaluation contexts](../ectx.md)
+- [Fill](../fill.md)
+- [Head reductions of Boolean PCF](../head-step.md)
+- [Call-by-value reduction of Boolean PCF](../step.md)
 
 ## Proof depends on
 
@@ -29,4 +29,4 @@ None.
 
 ## Sources
 
-- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/abs/2411.06086v2), §2.1, Figure 2, p. 3 (inherited rules), and §3.3, p. 9 (equality contexts, generation and comparison). The substitution clauses for the added forms spell out the convention here. Journal edition: [Proc. ACM Program. Lang. 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified).
+- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/abs/2411.06086v2), §2.1, Figure 2, p. 3 (inherited rules), and §3.3, p. 9 (equality contexts, generation and comparison). The substitution clauses for the added forms spell out the convention here. The arXiv listing (read 20 December 2026) states the paper was published as [Proc. ACM Program. Lang. 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified), and the [POPL 2025 list of accepted papers](https://popl25.sigplan.org/track/POPL-2025-popl-research-papers#event-overview) (read 20 December 2026) confirms acceptance of the paper, not the text of this revision. All locators refer to v2.
