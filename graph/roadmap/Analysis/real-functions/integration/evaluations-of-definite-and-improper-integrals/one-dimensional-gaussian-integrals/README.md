@@ -1,6 +1,6 @@
 # One-dimensional Gaussian integrals
 
-For each real $b$, the Lebesgue integral of $x↦e^{-b x^2}$ over the whole real line equals $\sqrt{π/b}$. For $b>0$ this is an ordinary convergent integral. For $b≤0$ the integrand is not integrable and Mathlib’s Bochner integral is zero; the right side is also zero because real division by zero is zero and the real square root of a negative number is zero.
+For every real $b$, Mathlib’s totalised Bochner integral of $x↦e^{-b x^2}$ over the real line with Lebesgue measure equals $\sqrt{π/b}$. For $b>0$ the integrand is integrable. For $b≤0$ it is not integrable, so the totalised Bochner integral is zero. In particular, at $b=0$ the integrand is the constant $1$, whose ordinary extended Lebesgue integral is infinite, not zero. The formula gives zero at $b=0$ by total real division, and at $b<0$ because the real square root of a negative number is zero.
 
 ## Idea
 
