@@ -4,6 +4,7 @@
 - [Interval drift and diffusivity from two cooling moments](interval-drift-and-diffusivity-from-two-cooling-moments.md)
 - [How far a Gaussian heat profile can be continued back to a finite measure](earliest-measure-trace-of-a-gaussian-heat-profile.md)
 - [Heat Solution interval Integral of exp growth](heat-solution-interval-integral-of-exp-g.md)
+- [The Dirichlet heat semigroup on an ordered interval chamber has a strictly positive determinant kernel](positive-ordered-minors-of-the-interval-heat-kernel.md)
 - [Interval length counts from Dirichlet heat content](interval-length-counts-from-dirichlet-heat-content.md)
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)
 - [The affine hull of the initial heat measure from derivatives at one point](affine-support-from-one-logarithmic-heat-jet.md)
