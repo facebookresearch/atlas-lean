@@ -29,6 +29,17 @@ No classical boundary trace at the top is asserted for arbitrary $L^2$ data.
 - [Eckart–Young theorem in operator norm](../../eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md)
 - [Weak maximum principle for subharmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-laplaci.md)
 
+## Expansion
+
+A good expansion links:
+
+- The double-sine basis: the normalised products $\frac{2}{\sqrt{ab}}\sin(\pi mx/a)\sin(\pi ny/b)$, $m,n\ge1$, form an orthonormal basis of $L^2((0,a)\times(0,b))$.
+- Separated harmonic functions in the box: a double-sine mode times $\sinh(k_{mn}z)/\sinh(k_{mn}c)$ is harmonic, vanishes on five faces and equals the mode at $z=c$ (Ivrii, §6.6.2, (6.6.12)–(6.6.19), pp. 237–238).
+- Uniqueness for the Dirichlet problem for the Laplacian on a bounded open set, for solutions continuous on the closure.
+- Diagonal operators: an operator diagonal in an orthonormal basis with positive weights tending to $0$ is positive and compact, and its singular values are the weights in decreasing order.
+- Lattice points in a quarter disc: $\#\{(m,n): m,n\ge1,\ k_{mn}\le K\}=\frac{ab}{4\pi}K^2+O(K)$.
+- [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=247), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.6.2, (6.6.12)–(6.6.19), printed pp. 237–238, for the setting: separation of variables for the Laplace equation in a box with data on two opposite faces, with double-sine modes and wavenumbers $\pi(m^2/a^2+n^2/b^2)^{1/2}$. The main result is derived here.
