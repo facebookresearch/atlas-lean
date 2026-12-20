@@ -17,3 +17,7 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
 - [Wasserstein contraction for reflected Langevin diffusions](langevin-diffusion-reflection-contraction.md)
 - [Wasserstein contraction for reflection-coupled Langevin Euler steps](langevin-euler-reflection-contraction.md)
+- [Free-flight comparison for exact Hamiltonian trajectories](hmc-exact-flow-free-flight-bounds.md) — bounds the position and momentum errors relative to constant-velocity motion.
+- [Squared-distance contraction under synchronous exact HMC](hmc-synchronous-squared-distance-contraction.md) — contracts well-separated starts for every common initial velocity.
+- [Branchwise distance bounds for shifted momentum coupling](hmc-shifted-momentum-branch-bounds.md) — controls the exact-flow displacement on the shift and reflection branches.
+- [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md) — defines the metric with a decreasing slope at short distances and a constant positive slope thereafter.
