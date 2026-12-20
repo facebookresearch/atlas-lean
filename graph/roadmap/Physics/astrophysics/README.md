@@ -7,6 +7,7 @@ For an observing sequence, start with a [parallax distance](stellar-observables/
 - [Stellar observables](stellar-observables/README.md)
 - [Stellar structure](stellar-structure/README.md)
 - [Stellar energy transport](stellar-energy-transport/README.md)
+- [Stellar oscillations and stability](stellar-oscillations-and-stability/README.md)
 - [Compact stars](compact-stars/README.md)
 - [Differential and integral Lane–Emden equations](differential-and-integral-lane-emden-equations/README.md)
 - [Radiation and observation](radiation-and-observation/README.md)
