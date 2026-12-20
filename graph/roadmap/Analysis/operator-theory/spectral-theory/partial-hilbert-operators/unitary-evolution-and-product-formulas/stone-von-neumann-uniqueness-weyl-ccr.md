@@ -29,7 +29,7 @@ In particular, every irreducible representation of the Weyl relations on a nonze
 
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Strongly Continuous Unitary Representation](../../../../not-yet-classified/covariant-representation/strongly-continuous-unitary-representati.md)
+- [Strongly Continuous Unitary Representation](../../../../operator-algebras/c-star-dynamical-systems/covariant-representation/strongly-continuous-unitary-representati.md)
 
 ## Proof depends on
 

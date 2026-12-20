@@ -15,19 +15,19 @@ In particular, no logarithm branch exists on any connected open $U\subseteq\math
 ## Depends on
 
 - [Holomorphic function](../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Path in a topological space](../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [The fundamental groupoid](../../../Topology/algebraic-topology/homotopy-theory/fundamental-groupoid.md): $\pi_1(\mathbb{C}^\times,1)$ is the group of arrows from $1$ to itself.
-- [Branch of the complex logarithm](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/branch-of-the-complex-logarithm.md)
+- [Branch of the complex logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/branch-of-the-complex-logarithm.md)
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Fundamental Group Mul Equiv Deck](../../../Topology/algebraic-topology/deck-transformation-groups/fundamental-group-mul-equiv-deck.md)
 - [Analytic continuation along homotopic curves](../analytic-function-spaces/analytic-continuation-and-monodromy/continuation-along-homotopic-curves.md)
-- [Branch of the complex logarithm](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/branch-of-the-complex-logarithm.md)
+- [Branch of the complex logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/branch-of-the-complex-logarithm.md)
 
 ## Related topics
 
