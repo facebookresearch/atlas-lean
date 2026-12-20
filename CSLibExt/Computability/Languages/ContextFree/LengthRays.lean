@@ -40,10 +40,10 @@ theorem ray {A : Type*} {L : Language A} (h : L.IsContextFree) :
   · intro k; refine ⟨all (k+1),?_⟩; rw [ew]; simp; ring
 
 /-- **Every later window of bounded width contains an accepted length.**
-There is a positive width $p$ depending only on the language. Above any accepted length
-$m≥p$, for each lower endpoint $t≥m$ there is an accepted length strictly greater than $t$
-and at most $t+p$. Taking $t=m$ gives the one-step conclusion, including when the language
-has no sufficiently long words.
+For every context-free language $L$ there is a positive integer $p$, depending only on $L$,
+such that for every word $w\in L$ with $|w|\ge p$ and every $t\in\mathbb N$ with $t\ge|w|$,
+some word $v\in L$ satisfies $t<|v|\le t+p$. Taking $t=|w|$ gives the one-step conclusion,
+including when the language has no sufficiently long words.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 3, Exercise 3.12, p. 136, and §3.8.1, pp. 125–128 (proof of the pumping lemma),
