@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 import Mathlib.Tactic
 
 /-!
@@ -24,6 +25,7 @@ sharp constant, is derived here.
 @[expose] public section
 namespace MathlibExt.Combinatorics.CutQueryRectangleCalibration
 open Finset
+open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (cutCapacity)
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- **Rectangle traffic.** Add the weights of ordered entries with first endpoint in one
@@ -35,15 +37,6 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 between sets. This finite real-valued notation also allows signed discrepancies. -/
 noncomputable def rect (w : V → V → ℝ) (S T : Finset V) := ∑ i ∈ S, ∑ j ∈ T, w i j
 
-/-- **Cut query.** Return the total weight from the specified vertex set to its complement.
-Self-loops never cross a cut. A signed table can be the difference between two nonnegative
-weighted graphs, so the query may represent an additive approximation error.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37, pp. 31–32; §4.1.3, Lemma 4.15, pp. 89–90. Definition 2.37 gives the
-unweighted objective. The signed query is used to compare graph weights here. -/
-noncomputable def cut (w : V → V → ℝ) (S : Finset V) := rect w S Sᶜ
-
 /-- **Recover a disjoint rectangle from three cuts.** For any finite symmetric table and
 disjoint vertex sets, twice the connecting weight is the sum of their individual cut queries
 minus the query on their union. No degree or positivity constraint is imposed.
@@ -52,7 +45,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.3.4, Definition 2.37, pp. 31–32; §4.1.3, Lemma 4.15, pp. 89–90. Lemma 4.15 gives a spectral
 bound for incidences. This exact polarization for disjoint sets is a separate derivation. -/
 theorem recover (w : V → V → ℝ) (sym : ∀ i j, w i j = w j i) (A B : Finset V) (ab : Disjoint A B) :
-    2*rect w A B = cut w A + cut w B - cut w (A ∪ B) := by
+    2*rect w A B = cutCapacity w A + cutCapacity w B - cutCapacity w (A ∪ B) := by
   let C := (A ∪ B)ᶜ
   have ac : Disjoint A C := disjoint_left.mpr fun x a c ↦ (mem_compl.mp c) (mem_union_left _ a)
   have bc : Disjoint B C := disjoint_left.mpr fun x b c ↦ (mem_compl.mp c) (mem_union_right _ b)
@@ -66,7 +59,7 @@ theorem recover (w : V → V → ℝ) (sym : ∀ i j, w i j = w j i) (A B : Fins
   have left (S T U : Finset V) (d : Disjoint S T) : rect w (S ∪ T) U = rect w S U + rect w T U :=
     sum_union d
   have rev : rect w A B = rect w B A := by unfold rect; rw [sum_comm]; simp_rw [sym]
-  unfold cut; change 2*rect w A B = rect w A Aᶜ + rect w B Bᶜ - rect w (A ∪ B) C
+  unfold cutCapacity; change 2*rect w A B = rect w A Aᶜ + rect w B Bᶜ - rect w (A ∪ B) C
   rw [a,b,right _ _ _ bc,right _ _ _ ac,left _ _ _ ab,← rev]; ring
 
 /-- **Sharp cut-to-rectangle transfer and equality.** If all cut-query discrepancies of a
@@ -79,10 +72,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 using spectral expansion. This three-query error certificate instead assumes uniform additive cut
 control. -/
 theorem transfer (w : V → V → ℝ) (sym : ∀ i j, w i j = w j i) (d : ℝ)
-    (bounds : ∀ S, |cut w S| ≤ d) (A B : Finset V) (ab : Disjoint A B) :
+    (bounds : ∀ S, |cutCapacity w S| ≤ d) (A B : Finset V) (ab : Disjoint A B) :
     |rect w A B| ≤ 3*d/2 ∧ (|rect w A B| = 3*d/2 ↔
-      (cut w A=d ∧ cut w B=d ∧ cut w (A ∪ B)= -d) ∨
-      (cut w A= -d ∧ cut w B= -d ∧ cut w (A ∪ B)=d)) := by
+      (cutCapacity w A=d ∧ cutCapacity w B=d ∧ cutCapacity w (A ∪ B)= -d) ∨
+      (cutCapacity w A= -d ∧ cutCapacity w B= -d ∧ cutCapacity w (A ∪ B)=d)) := by
   have hd : 0 ≤ d := (abs_nonneg _).trans (bounds ∅)
   have e := recover w sym A B ab
   have a := abs_le.mp (bounds A); have b := abs_le.mp (bounds B)
