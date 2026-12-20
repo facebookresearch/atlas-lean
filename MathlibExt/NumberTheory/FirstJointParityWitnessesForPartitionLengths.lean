@@ -26,7 +26,7 @@ most `b`, each written as a nonincreasing list. It is computed by recursion on `
 for parts at most `b - 1`, followed, when `b ≤ n`, by the lists for `n - b` with parts at most
 `b`, each with `b` put in front. The first clause of the main theorem proves that `parts b n`
 has no duplicates and contains exactly the lists `w` with sum `n` and `legal b w`. -/
-public def parts : ℕ → ℕ → List (List ℕ)
+@[expose] public def parts : ℕ → ℕ → List (List ℕ)
   | 0,n => if n=0 then [[]] else []
   | b+1,n => parts b n ++ if b+1≤n then (parts (b+1) (n-(b+1))).map (List.cons (b+1)) else []
 termination_by b n => b+n
@@ -924,7 +924,7 @@ private lemma countParity (b n : ℕ) (r : R) (hb : b ≤ 580) (hn : n ≤ 580) 
 the sum of $\binom l2$ over them. No part of a partition of $n$ exceeds $n\le\max(n,580)$, so by
 the first clause of the main theorem this list holds each partition of $n$ once: $P$ is the
 number of partitions of $n$, $S$ the sum of their lengths and $B$ the sum of $\binom l2$. -/
-public def statistics (n : ℕ) : ℕ × ℕ × ℕ := let L:=parts (max n 580) n
+@[expose] public def statistics (n : ℕ) : ℕ × ℕ × ℕ := let L:=parts (max n 580) n
   (L.length,(L.map List.length).sum,(L.map (fun w => w.length.choose 2)).sum)
 /-- **Parity flags.** A triple of Booleans, used for the parities of $(P,S,B)$; `true` means
 odd. -/
