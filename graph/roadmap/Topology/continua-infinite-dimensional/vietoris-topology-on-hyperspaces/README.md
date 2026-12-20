@@ -4,7 +4,7 @@ For a topological space $X$, the Vietoris topology on the set of all subsets of 
 
 ## Idea
 
-Two sets are close when each lies near the other. On compact subsets of a metric space this topology agrees with the one given by the Hausdorff distance, and it is the natural topology on hyperspaces of continua.
+Two sets are close when each lies near the other. On the nonempty compact subsets of a metric space this topology agrees with the one given by the Hausdorff distance, and it is the natural topology on hyperspaces of continua.
 
 ## Statements
 
