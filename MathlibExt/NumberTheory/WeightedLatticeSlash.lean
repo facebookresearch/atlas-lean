@@ -107,7 +107,8 @@ private lemma changeBasis (x y : ℍ) (u v : ℂˣ) :
       apply mem_lattice_ofTau.mpr; refine ⟨m*d+n*b,m*c+n*a,?_⟩
       change (den γ x:ℂ)*_= _; push_cast; linear_combination (n:ℂ)*E+(m:ℂ)*F
 
-/-- **Homogeneous functions of full lattices, of weight minus $w$.**
+/-- **Functions of weight $w$ on full lattices**: $F(u\Lambda)=u^{-w}F(\Lambda)$, i.e. homogeneous
+of degree $-w$.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, v1.31, §4, Lemma 4.6,
 pp. 49–50 (notation for the oriented lattice and transformation law). -/
