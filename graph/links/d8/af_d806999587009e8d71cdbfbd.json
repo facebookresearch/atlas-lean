@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/supply-demand-and-partial-equilibrium/excess-demand.md"}], "id": "af_d806999587009e8d71cdbfbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.excessDemand"}}]}

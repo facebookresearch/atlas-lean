@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-hilbert-growth/hilbert-function.md"}], "id": "af_7a40045637d4dbb98291627f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.hilbertFunction"}}]}

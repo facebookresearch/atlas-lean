@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangle/exists-cone-triangle-hom.md"}], "id": "af_8ec2c40cc8f48432faf837fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.exists_coneTriangle_hom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/generator.md"}], "id": "af_173821dfa65f1d9b21bde1bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EpistasisPropagationWanted.generator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/sheaf-canonical-cover.md"}], "id": "af_b7c6169cb6c0b741e0217c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.sheaf_ι_canonicalCover"}}]}

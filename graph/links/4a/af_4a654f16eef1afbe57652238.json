@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/pow-finrank-mul-sum-le-of-lt-min-dist.md"}], "id": "af_4a654f16eef1afbe57652238", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.pow_finrank_mul_sum_le_of_lt_minDist"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/universe/tensor-hom-tmul.md"}], "id": "af_fafaa33eb8b9361d7bfbf275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.UniverseTensor.tensorHom_tmul"}}]}

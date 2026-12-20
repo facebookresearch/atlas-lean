@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a105210/five-orbits-disjoint.md"}], "id": "af_e7c0665695272df71fda4f08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA105210Wanted.fiveOrbitsDisjoint"}}]}

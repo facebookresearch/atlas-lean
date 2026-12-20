@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/is-injectively-fibrant.md"}], "id": "af_51c1da58034271621728eafe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits.IsInjectivelyFibrant"}}]}

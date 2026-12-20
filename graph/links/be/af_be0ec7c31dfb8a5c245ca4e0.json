@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-cable-sum-space.md"}], "id": "af_be0ec7c31dfb8a5c245ca4e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.hasDerivAt_cableSum_space"}}]}

@@ -12,13 +12,13 @@ Let $f \colon \mathcal{X} \to \mathcal{S}$ and $g \colon \mathcal{Y} \to \mathca
 ## Depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
-- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
+- [Stack In Groupoids](../fppf-stacks-atlases-and-small-sites/fppf-stacks/stack-in-groupoids.md)
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 
 ## Proof depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
+- [Stack In Groupoids](../fppf-stacks-atlases-and-small-sites/fppf-stacks/stack-in-groupoids.md)
 - [Descent of objects and morphisms in stacks in groupoids](descent-of-objects-and-morphisms-in-stacks-in-groupoids.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/first-order-decay-kinetics/consumption-in-a-first-order-batch-reaction/consumed-of-c0-eq-zero.md"}], "id": "af_a2d37a315c2d78dceb0e01e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.BatchReactor.consumed_of_c0_eq_zero"}}]}

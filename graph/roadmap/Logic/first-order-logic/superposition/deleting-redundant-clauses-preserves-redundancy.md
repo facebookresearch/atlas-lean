@@ -9,7 +9,7 @@ Let $N$ and $D$ be clause sets. If every member of $D$ is redundant with respect
 ## Proof depends on
 
 - [The Dershowitz–Manna multiset ordering is well-founded](../term-rewriting/termination/the-multiset-extension-preserves-well-foundedness.md)
-- [Well-founded induction](../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Sources
 

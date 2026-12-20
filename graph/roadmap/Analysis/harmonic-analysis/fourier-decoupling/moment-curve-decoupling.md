@@ -14,16 +14,30 @@ where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\
 
 ## Depends on
 
+- [The moment curve](../../../Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/moment-curve.md)
+- [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
 ## Proof depends on
 
+- [Subinterval rescaling for moment-curve decoupling](moment-curve-subinterval-rescaling.md)
+- [Orthogonality decoupling for moment-curve intervals](moment-curve-l2-orthogonality.md)
+- [Lower-dimensional decoupling for moment-curve arcs](moment-curve-lower-dimensional-decoupling.md)
+- [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md)
+- [Averaged decoupling quantity for the moment curve](moment-curve-averaged-decoupling-quantity.md)
+- [Multiscale iteration for moment-curve decoupling](moment-curve-multiscale-iteration.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
+- [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](../oscillatory-integrals-and-restriction/bennett-carbery-tao-multilinear-restriction.md)
+- [Transversal hypersurfaces and the multilinear extension operator](../oscillatory-integrals-and-restriction/transversal-multilinear-restriction-setup.md)
 
 ## Expansion
 
 Decompose the Bourgain–Demeter–Guth proof into: (1) affine rescaling invariance of $\gamma_k$ on subintervals of $[0, 1]$, (2) multilinear Kakeya and Brascamp–Lieb inequalities for transversal $k$-tuples of arcs of $\gamma_k$, (3) induction on dimension $k$ handling narrow tuples via lower-degree moment curves, and (4) multiscale ball inflation closing at $p = k(k+1)$.
+
+- Define the multilinear decoupling constant $V_{p,n}(\delta,K)$ for non-adjacent intervals $I_1,\ldots,I_{M_n}$ of length $1/K$ (BDG, Section 7, before Theorem 7.4).
+- Prove that for each $K$ there are $\epsilon_p(K)$ with $\lim_{K\to\infty}\epsilon_p(K)=0$ and $C_{K,p}$ such that $V_{p,n}(\delta)\le C_{K,p}\delta^{-\epsilon_p(K)}\sup_{\delta\lesssim\delta'<1}V_{p,n}(\delta',K)$ for $0<\delta\le1$ (BDG, Section 7, Theorem 7.4).
 
 ## Sources
 
