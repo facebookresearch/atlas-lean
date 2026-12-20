@@ -1,5 +1,6 @@
 # Fibers of infinite Blaschke products
 
+- [Stability of Blaschke zeros from boundary angular-speed moments](stability-of-blaschke-zeros-from-boundary-speed-moments.md)
 - [Blaschke factors](blaschke-factor.md)
 - [Fourier modes of transfer by a finite Blaschke product](fourier-modes-of-transfer-by-a-finite-blaschke-product.md)
 - [Blaschke products](blaschke-product.md)
