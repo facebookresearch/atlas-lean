@@ -107,7 +107,7 @@ The second bidder keeps competing for the first item up to its value unless it h
 won the second. On the second it stays only below a chosen exit price and never above value.
 Its first-item answer reads the preceding board, not the other bidder's simultaneous answer.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297, asks to show that truthful bidding is not a dominant strategy but supplies no contingent strategy. This strategy is constructed here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297, has the reader prove that, for these values, bidding up to one's own item values is not dominant, but supplies no contingent strategy. This strategy is constructed here. -/
 noncomputable def reactive (v : Bool → ℝ) (exit : ℝ) : Plan := fun _ s p j =>
   if j then decide (p < exit ∧ p ≤ v true) else
     match s true with
@@ -207,7 +207,7 @@ A plan for the first bidder is weakly dominant if, for every fixed plan of the s
 its utility starting from both auctions open is at least that from any replacement plan.
 Values are fixed throughout both executions; neither the rival's plan nor the prices change.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (asks to show that truthful bidding is not a dominant strategy). The complete-information, public-history notion of dominance is specified here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (has the reader prove that, for these values, bidding up to one's own item values is not dominant). The complete-information, public-history notion of dominance is specified here. -/
 def Dominant (v : Bool → ℝ) (ps : List ℝ) (A : Plan) : Prop := ∀ B D : Plan,
   utility false v (run D B [] (fun _ => .live) ps) ≤
     utility false v (run A B [] (fun _ => .live) ps)
