@@ -1,6 +1,6 @@
 # Lossy channel games
 
-Games on lossy channel systems, unbounded FIFO channels that may lose messages, with two players or several concurrent stochastic players; reachability and safety are decidable for two-player games, while weak parity, parity, Büchi and co-Büchi objectives, and verification of the core under almost-sure LTL objectives, are undecidable.
+Two-player games on lossy FIFO channels distinguish visible safety and reachability objectives, which are decidable under incomplete information, from visible weak parity, which is not. Concurrent stochastic lossy channel games raise a different question: whether strategy profiles in the core satisfy an almost-sure LTL objective.
 
 - [Core verification in stochastic lossy channel games is undecidable](core-verification-in-lossy-channel-games-is-und.md)
-- [Weak parity games on lossy channel systems are undecidable](weak-parity-lossy-channel-games-are-undecidable.md)
+- [Weak parity games on lossy channels](weak-parity/README.md)
