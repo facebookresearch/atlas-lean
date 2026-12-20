@@ -8,7 +8,7 @@ For full $\mathrm{CTL}_{\mathcal{ALC}}$ with rigid roles, concept satisfiability
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [TBox semantics and root satisfiability](ctl-dl-tbox.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Deterministic time classes on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Deterministic time classes on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/exists-eq-of-best-packing-eq-coe.md"}], "id": "af_eb947b9bb58a519b47e2aa33", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.exists_eq_of_bestPacking_eq_coe"}}]}

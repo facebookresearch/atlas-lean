@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/lobachevsky-arg-conj.md"}], "id": "af_6c6f277ce47d736bf770cf24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.lobachevsky_arg_conj"}}]}

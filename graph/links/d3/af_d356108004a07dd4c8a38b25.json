@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/terminal-point-data-for-cartesian-classifying-ba/augmentation.md"}], "id": "af_d356108004a07dd4c8a38b25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.ClassifyingBar.augmentation"}}]}

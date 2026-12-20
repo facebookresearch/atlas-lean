@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/donsker-varadhan-variational-formula/clamp-log-gain-nonneg.md"}], "id": "af_686daa8e762cb3145f8406bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DonskerVaradhan.clampLog_gain_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/averaging-recursions-with-divergent-gains/frequently-pos-of-tendsto-sum.md"}], "id": "af_7cc41250531caf6da33643a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.frequently_pos_of_tendsto_sum"}}]}

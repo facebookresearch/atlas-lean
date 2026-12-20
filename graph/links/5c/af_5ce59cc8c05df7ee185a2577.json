@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-problem278/conjecture-holds.md"}], "id": "af_5ce59cc8c05df7ee185a2577", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem278Wanted.conjecture_holds"}}]}

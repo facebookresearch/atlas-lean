@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/hodge-riemann.md"}], "id": "af_58ba1ef3ce9dd0c6537e423e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatroidHodgeTheoryWanted.hodgeRiemann"}}]}

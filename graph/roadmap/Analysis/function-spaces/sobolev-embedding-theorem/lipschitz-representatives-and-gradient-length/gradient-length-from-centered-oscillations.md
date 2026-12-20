@@ -14,7 +14,7 @@ The gradient here is the vector representing the derivative of $u$ at a differen
 - [Euclidean space $\mathbb{R}^n$](../e.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): for positive $r$ the set of scaled increments is nonempty and bounded by $L$.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): for positive $r$ the set of scaled increments is nonempty and bounded by $L$.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): at a differentiability point the linear part of the increment $y-x$ is $\nabla u(x)\cdot(y-x)$.
 
 ## Proof depends on

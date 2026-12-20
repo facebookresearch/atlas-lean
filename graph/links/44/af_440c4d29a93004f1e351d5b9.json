@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/recursive-sessions-through-replicated-services/sender-worker.md"}], "id": "af_440c4d29a93004f1e351d5b9", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.senderWorker"}}]}

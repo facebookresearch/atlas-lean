@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-sub-galerkin-le-mesh.md"}], "id": "af_1407554abf110952a37fb774", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.energy_sub_galerkin_le_mesh"}}]}

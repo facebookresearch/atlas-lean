@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/lintegral-log-normal-pdf-eq-one.md"}], "id": "af_a97e4399fe53808a30b4dff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_logNormalPDF_eq_one"}}]}

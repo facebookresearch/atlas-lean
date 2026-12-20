@@ -19,7 +19,7 @@ Depth $d = 2$ (DNF and CNF formulas) is included, the integer accuracy parameter
 
 ## Proof depends on
 
-- [Håstad's switching lemma](../../circuit-complexity/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
+- [Håstad's switching lemma](../../circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
 - [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
 
 ## What would settle it

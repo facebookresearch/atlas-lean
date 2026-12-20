@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/exists-is-open-empirical-mean-measure-ve.md"}], "id": "af_b20c6b1b46ad6ea518e1eef6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.exists_isOpen_empiricalMeanMeasureVec_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/perfectoid-spaces-and-diamonds/perfectoid-slice-sites/affine-functor.md"}], "id": "af_bc8e7c486fd83083335c2f92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PerfectoidSliceSites.affineFunctor"}}]}

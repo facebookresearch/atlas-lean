@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/barycentric-weights-for-equispaced-points.md"}], "id": "af_13288120abdbac08f36f03fd", "object": [{"location": {"declaration": "Lagrange.equispaced_barycentric_weights"}}]}

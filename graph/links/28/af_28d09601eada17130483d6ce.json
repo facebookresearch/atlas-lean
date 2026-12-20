@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/adaptive-control/scalar-mracenergy-has-deriv-at.md"}], "id": "af_28d09601eada17130483d6ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.scalarMRACEnergy_hasDerivAt"}}]}

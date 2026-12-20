@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/free-tate-module.md"}], "id": "af_1d50a6cb4e5150ef8edd593d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.free_tateModule"}}]}
