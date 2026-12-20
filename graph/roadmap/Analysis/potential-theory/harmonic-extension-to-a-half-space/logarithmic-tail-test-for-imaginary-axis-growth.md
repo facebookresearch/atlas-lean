@@ -20,7 +20,7 @@ The measure need not have finite total mass.
 
 ## Proof depends on
 
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): taking imaginary parts leaves the Poisson integral $\operatorname{Im}F(iy)=\int y/(t^2+y^2)\,d\mu(t)$. The weighted mass hypothesis implies $\mu([-R,R])<\infty$ for every $R$, hence sigma finiteness. Tonelli interchanges the nonnegative integrals, even if infinite: the left integral equals $\int h(t)\,d\mu(t)$ with $h(t)=\int_1^\infty [y(t^2+y^2)]^{-1}\,dy$.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): taking imaginary parts leaves the Poisson integral $\operatorname{Im}F(iy)=\int y/(t^2+y^2)\,d\mu(t)$. The weighted mass hypothesis implies $\mu([-R,R])<\infty$ for every $R$, hence sigma finiteness. Tonelli interchanges the nonnegative integrals, even if infinite: the left integral equals $\int h(t)\,d\mu(t)$ with $h(t)=\int_1^\infty [y(t^2+y^2)]^{-1}\,dy$.
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for $t\ne0$ an antiderivative in $y$ is $-\log(1+t^2/y^2)/(2t^2)$, giving $h(t)=\log(1+t^2)/(2t^2)$. At $t=0$, direct integration gives $h(0)=1/2$. On $|t|\le1$ both weights are bounded and the measure is finite. On $|t|\ge1$ the ratio of $h(t)$ to $\log(1+t^2)/(1+t^2)$ is $(1+t^2)/(2t^2)$, between $1/2$ and $1$. Thus finiteness is equivalent, without identifying the two weights at an atom at zero.
 
 ## Sources
