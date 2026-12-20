@@ -43,7 +43,7 @@ example : (Finset.univ.filter (fun p : {w : DyckWord // w.semilength = 4} ↦ ba
     (Finset.univ.filter (fun p : {w : DyckWord // w.semilength = 4} ↦
       base p.val ∧ recovers p.val)).card = 8 := by
   constructor
-  · have e := descendingNaplesCount_eq_card_dyckPath (n := 3) (k := 1) (by decide) (by decide)
+  · have e := descendingNaplesCount_eq_card_dyckPath (n := 3) (k := 1) (by decide)
     simpa [base] using e.symm.trans (by decide : descendingNaplesCount 3 1 = 9)
   · have eqn := ascendingNaplesCount_eq_card_dyckPath (n := 3) (k := 1) (by decide)
     convert (eqn.symm.trans (by decide : ascendingNaplesCount 3 1 = 8)) using 2
