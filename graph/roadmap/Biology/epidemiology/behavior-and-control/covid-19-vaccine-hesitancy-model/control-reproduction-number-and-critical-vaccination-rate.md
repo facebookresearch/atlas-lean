@@ -12,11 +12,11 @@ $$R_0=\frac{\rho\beta\Lambda\bigl(\varepsilon_a(\nu_s+\delta+\mu)+\varepsilon_s\
 
 where $p=\bar V/(\bar S+\bar V)=\varphi_0/(\mu+\varphi_0)$ is the vaccinated fraction at the disease-free equilibrium. Thus $R_V\le R_0$, with equality only if $\varphi_0=0$ or $\sigma=1$.
 
-**Proposition 5 (critical vaccination).** Let $\varphi_0^c=\mu(R_0-1)/(1-\sigma R_0)$.
+**Proposition 5 (critical vaccination).** For $\sigma\ne1/R_0$, let $\varphi_0^c=\mu(R_0-1)/(1-\sigma R_0)$.
 
 - If $0\le\sigma<1/R_0$ and $\varphi_0>\varphi_0^c$, then $R_V<1$.
 - If $\sigma\ge1/R_0$, then $R_0>1$ and $R_V>1$ for every constant vaccination rate $\varphi_0>0$.
-- If $0<\varphi_0<\varphi_0^c$, then $R_V>1$.
+- If $\sigma\ne1/R_0$ and $0<\varphi_0<\varphi_0^c$, then $R_V>1$.
 
 For $\sigma<1/R_0$, $R_V<1 \iff \varphi_0>\varphi_0^c \iff p>p_c=\dfrac{1}{1-\sigma}\Bigl(1-\dfrac{1}{R_0}\Bigr)$. The dynamical consequences (elimination when $R_V<1$, instability of the disease-free equilibrium when $R_V>1$) are stated on the threshold dynamics page of this folder, which uses this page's $R_V$. The information-dependent term $\varphi_1$ does not enter $R_V$ because $M=0$ at the disease-free equilibrium.
 
