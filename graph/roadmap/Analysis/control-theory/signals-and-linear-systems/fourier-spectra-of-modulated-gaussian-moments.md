@@ -17,16 +17,22 @@ $$
 \end{aligned}
 $$
 
-## Depends on
-
-- [Angular and hertz Fourier transforms agree](fourier-angular-eq.md): the angular variable $k$ corresponds to the hertz frequency $k/(2\pi)$; our forward transform has the additional factor $1/(2\pi)$.
-
 ## Proof depends on
 
-- [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md): apply the Gaussian formula in dimension one with quadratic coefficient $\alpha/2$, substitute the hertz frequency $k/(2\pi)$, and divide by $2\pi$. This gives $\widehat g=G$.
-- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): the first two frequency derivatives can be taken under the integral since $|x|g(x)$ and $x^2g(x)$ are integrable. Thus $\widehat{xg}=iG^\prime$ and $\widehat{x^2g}=-G^{\prime\prime}$; differentiating the explicit Gaussian yields $L$ and $M$.
-- [Modulation rule for the Fourier transform](fourier-modulation.md): multiplication by $e^{i\beta x}$ shifts $k$ to $k-\beta$, and multiplication by $e^{-i\beta x}$ shifts it to $k+\beta$. The common normalization does not change this identity. Taking the half-sum or the difference divided by $2i$, first for $g$ and then for $xg$, gives the four modulated spectra.
+- [Angular and hertz Fourier transforms agree](fourier-angular-eq.md)
+- [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Modulation rule for the Fourier transform](fourier-modulation.md)
+
+## Expansion
+
+A good expansion links:
+
+- [Integrability of Gaussian moments of bounded data](../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md), for the integrability of $xg$ and $x^2g$.
+- A page for the Gaussian transform in this normalization, $\widehat g=G$ (Ivrii, Example 5.2.3, printed pp. 187–188 (not read; unverified)).
+- A page for the rule $\widehat{xf}=i(\widehat f)'$ in this normalization, for integrable $f$ with $xf$ integrable (Ivrii, Theorem 5.2.3(iv), printed p. 185 (not read; unverified)).
+- A page for the modulation rule in this normalization, $\widehat{e^{i\beta x}f}(k)=\widehat f(k-\beta)$ for integrable $f$ and real $\beta$ (Ivrii, Theorem 5.2.3(ii), printed p. 185 (not read; unverified)).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=206), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §§5.1–5.2. Computing the transforms of the six weighted or modulated Gaussians is posed as an exercise in Problem 4(a)–(f), printed p. 196. Definition 5.1.1(a), (5.1.9), printed p. 177, fixes the forward-transform normalization.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=206), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §§5.1–5.2, for the setting and conventions used here: computing the transforms of the six weighted or modulated Gaussians is posed as an exercise in Problem 4(a)–(f), printed p. 196, and Definition 5.1.1(a), (5.1.9), printed p. 177, fixes the forward-transform normalization. The main result is derived here.
