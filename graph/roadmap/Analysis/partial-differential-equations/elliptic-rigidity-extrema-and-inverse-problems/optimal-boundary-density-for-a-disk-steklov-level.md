@@ -29,6 +29,17 @@ For such a density put $F_a(z)=(z-a)/(1-\bar a z)$. The entire real first eigens
 - [Sobolev trace theorem on bounded C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): boundary traces of finite Dirichlet energy.
 - [Harmonic functions composed with holomorphic maps are harmonic](../../potential-theory/comp-analytic-at.md): the conformal change of variables for the maximizing densities.
 
+## Expansion
+
+A good expansion links:
+
+- The Dirichlet energy of a harmonic extension in Fourier coefficients, $\mathcal E(f)=2\pi\sum_k|k|\,|c_k|^2$ for $f=\sum_kc_ke^{ik\theta}$; no page yet. Related: [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md) and [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md).
+- Traces with bounded energy and bounded $L^2$ norm form a relatively compact set in $L^2(\partial D)$, so the infimum defining $\sigma_1(\rho)$ is attained; no page yet.
+- A balancing centre: some $a\in D$ makes $\int_{\partial D}\rho F_a\,d\theta=0$; no page yet. Related: [No Retraction closed Ball onto sphere](../../../Topology/not-yet-classified/brouwer/no-retraction-closed-ball-onto-sphere.md).
+- The circle substitution $\int_0^{2\pi}g(F_a(e^{i\theta}))\,\frac{1-|a|^2}{|e^{i\theta}-a|^2}\,d\theta=\int_0^{2\pi}g(e^{i\phi})\,d\phi$; no page yet.
+- Conformal invariance of the Dirichlet energy and of harmonic extensions under disk automorphisms; no page yet. Related: [Harmonic functions composed with holomorphic maps are harmonic](../../potential-theory/comp-analytic-at.md).
+- The first-variation equation $\zeta F_a'(\zeta)=\sigma_1\rho(\zeta)F_a(\zeta)$ on the circle for traces attaining $\sigma_1$; no page yet.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.10), printed p. 227, for the regular disk modes; §6.5.1, (6.5.1)–(6.5.3), printed p. 230, for the disk Neumann problem and the radial derivative of those modes. The main result is derived here.
