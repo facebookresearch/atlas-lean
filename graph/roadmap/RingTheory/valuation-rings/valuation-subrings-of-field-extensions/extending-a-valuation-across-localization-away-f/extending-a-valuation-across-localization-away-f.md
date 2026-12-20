@@ -5,3 +5,4 @@ Let $R$ be a commutative ring and $v$ a multiplicative valuation on $R$ with val
 ## Sources
 
 - Mathlib, [`Valuation.extendToLocalization`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Valuation/ExtendToLocalization.lean#L28 "Valuation.extendToLocalization").
+- Mathlib, [`Valuation.extendToLocalization_mk'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Valuation/ExtendToLocalization.lean#L52 "Valuation.extendToLocalization_mk'") (value on a fraction).
