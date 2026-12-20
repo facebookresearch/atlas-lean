@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/is-resolution.md"}], "id": "af_70898e4924e26c365ccb2a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BanachGModule.IsResolution"}}]}
