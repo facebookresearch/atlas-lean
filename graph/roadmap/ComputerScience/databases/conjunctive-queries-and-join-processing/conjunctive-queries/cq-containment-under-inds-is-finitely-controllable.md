@@ -6,19 +6,19 @@ $$
 q \subseteq_\Sigma q' \iff q \subseteq^\infty_\Sigma q'.
 $$
 
-Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$), as in the cited definition. The [linked syntax](../dependencies-and-the-chase/ind.md) also allows arity zero, where $R[\,] \subseteq S[\,]$ says that $S$ is nonempty whenever $R$ is; such dependencies are excluded.
+Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$), as in the cited definition. The [linked syntax](../../dependencies-and-the-chase/ind.md) also allows arity zero, where $R[\,] \subseteq S[\,]$ says that $S$ is nonempty whenever $R$ is; such dependencies are excluded.
 
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Satisfaction of an inclusion dependency](../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
-- [Syntax of an inclusion dependency](../dependencies-and-the-chase/ind.md)
+- [Satisfaction of an inclusion dependency](../../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
+- [Syntax of an inclusion dependency](../../dependencies-and-the-chase/ind.md)
 
 ## Proof depends on
 
 - [Unrestricted conjunctive-query containment under inclusion dependencies via the chase](unrestricted-cq-containment-under-inds-via-the-chase.md)
 - [Finite controllability of open-world conjunctive-query answering under inclusion dependencies](finite-controllability-of-owa-cq-answering-under-inds.md)
-- [The result of the chase for inclusion dependencies satisfies them](../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-result-of-the-ind-chase-satisfies-the-dependencies.md)
+- [The result of the chase for inclusion dependencies satisfies them](../../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-result-of-the-ind-chase-satisfies-the-dependencies.md)
 
 ## Sources
 

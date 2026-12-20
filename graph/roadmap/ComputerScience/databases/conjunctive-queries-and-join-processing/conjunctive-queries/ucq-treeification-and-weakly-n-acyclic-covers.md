@@ -20,7 +20,7 @@ Let $\tau$ be a finite relational signature consisting of $r$ relation symbols o
 
 ## Depends on
 
-- [Guarded fragment of first-order logic](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
+- [Guarded fragment of first-order logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
 - [Guarded bisimulation invariants and weakly N-acyclic covers](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md)
 - [Treeification of a Boolean union of conjunctive queries](treeification-of-a-boolean-ucq.md)
 

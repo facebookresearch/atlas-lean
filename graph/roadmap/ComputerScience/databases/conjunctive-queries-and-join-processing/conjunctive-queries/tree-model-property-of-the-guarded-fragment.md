@@ -1,10 +1,10 @@
 # Tree model property of the guarded fragment
 
-For every finite relational signature $\tau$, every satisfiable sentence $\phi$ of the [guarded fragment](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md) $\mathrm{GF}[\tau]$ has a [guarded tree-decomposable](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md) model $\mathfrak T \models \phi$. Every satisfiable $\mathrm{GF}[\tau]$ sentence of width $k$ also has a countable model of tree width at most $k - 1$.
+For every finite relational signature $\tau$, every satisfiable sentence $\phi$ of the [guarded fragment](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md) $\mathrm{GF}[\tau]$ has a [guarded tree-decomposable](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md) model $\mathfrak T \models \phi$. Every satisfiable $\mathrm{GF}[\tau]$ sentence of width $k$ also has a countable model of tree width at most $k - 1$.
 
 ## Depends on
 
-- [Guarded fragment of first-order logic](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
+- [Guarded fragment of first-order logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
 - [Guarded bisimulation invariants and weakly N-acyclic covers](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md)
 
 ## Sources

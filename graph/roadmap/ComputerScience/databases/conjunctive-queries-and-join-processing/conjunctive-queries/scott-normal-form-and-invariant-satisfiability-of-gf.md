@@ -1,6 +1,6 @@
 # Scott normal form and guarded-bisimulation-invariant satisfiability for the guarded fragment
 
-Let $\tau$ be a finite relational signature and let $\phi \in \mathrm{GF}[\tau]$ be a sentence of the [guarded fragment](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md).
+Let $\tau$ be a finite relational signature and let $\phi \in \mathrm{GF}[\tau]$ be a sentence of the [guarded fragment](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md).
 
 1. There exist a finite set $\sigma$ of fresh relation symbols with $|\sigma| \le |\phi|$ and a sentence $\psi \in \mathrm{GF}[\tau \cup \sigma]$ with $\mathrm{width}(\psi) = \mathrm{width}(\phi)$ in *Scott normal form*,
 
@@ -17,7 +17,7 @@ Let $\tau$ be a finite relational signature and let $\phi \in \mathrm{GF}[\tau]$
 
 ## Depends on
 
-- [Guarded fragment of first-order logic](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
+- [Guarded fragment of first-order logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
 - [Guarded bisimulation invariants and weakly N-acyclic covers](guarded-bisimulation-invariants-and-weakly-n-acyclic-covers.md)
 
 ## Sources

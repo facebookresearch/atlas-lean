@@ -9,7 +9,7 @@ Fix a finite relational signature $\tau$ (without individual constants) and let 
 
 ## Depends on
 
-- [Guarded fragment of first-order logic](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
+- [Guarded fragment of first-order logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
 
 ## Sources
 

@@ -6,20 +6,20 @@ $$
 q \subseteq^\infty_\Sigma q' \iff (A_{q'}, \bar x') \to (\mathrm{Chase}(q, \Sigma), \bar x).
 $$
 
-Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$), as in the cited definition. The [linked syntax](../dependencies-and-the-chase/ind.md) also allows arity zero, where $R[\,] \subseteq S[\,]$ states that $S$ is nonempty whenever $R$ is; such dependencies are excluded.
+Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$), as in the cited definition. The [linked syntax](../../dependencies-and-the-chase/ind.md) also allows arity zero, where $R[\,] \subseteq S[\,]$ states that $S$ is nonempty whenever $R$ is; such dependencies are excluded.
 
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 - [Containment, equivalence and homomorphisms of conjunctive queries](cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
-- [Satisfaction of an inclusion dependency](../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
-- [Syntax of an inclusion dependency](../dependencies-and-the-chase/ind.md)
-- [The chase for inclusion dependencies](../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-chase-for-inclusion-dependencies.md)
+- [Satisfaction of an inclusion dependency](../../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
+- [Syntax of an inclusion dependency](../../dependencies-and-the-chase/ind.md)
+- [The chase for inclusion dependencies](../../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-chase-for-inclusion-dependencies.md)
 
 ## Proof depends on
 
-- [The result of the chase for inclusion dependencies satisfies them](../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-result-of-the-ind-chase-satisfies-the-dependencies.md)
-- [Universality of the chase for inclusion dependencies](../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/universality-of-the-ind-chase.md)
+- [The result of the chase for inclusion dependencies satisfies them](../../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-result-of-the-ind-chase-satisfies-the-dependencies.md)
+- [Universality of the chase for inclusion dependencies](../../dependency-reasoning/chase-for-functional-and-inclusion-dependencies/universality-of-the-ind-chase.md)
 
 ## Sources
 

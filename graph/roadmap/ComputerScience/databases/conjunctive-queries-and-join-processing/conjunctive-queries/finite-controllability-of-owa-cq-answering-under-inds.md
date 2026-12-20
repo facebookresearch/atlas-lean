@@ -1,12 +1,12 @@
 # Finite controllability of open-world conjunctive-query answering under inclusion dependencies
 
-Fix a countably infinite value domain. Let $S$ be a finite relational schema, let $D$ be a finite database over $S$, let $\Sigma$ be a set of [inclusion dependencies](../dependencies-and-the-chase/ind.md) over $S$ with nonempty attribute sequences ($k \ge 1$), and let $q(\bar x)$ be a conjunctive query over $S$ (possibly with constants, as in [answers of a conjunctive query](answers-of-a-conjunctive-query.md)). For every tuple $\bar a$ of domain values of the same length as $\bar x$, $\bar a \in q(B)$ for every finite database $B \supseteq D$ satisfying $\Sigma$ if and only if $\bar a \in q(B)$ for every possibly infinite database $B \supseteq D$ satisfying $\Sigma$ (with answers on infinite databases defined by assignments as for finite ones). In particular, for a Boolean conjunctive query $q$, $q$ holds in every finite database $B \supseteq D$ satisfying $\Sigma$ if and only if $q$ holds in every possibly infinite database $B \supseteq D$ satisfying $\Sigma$. Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$); arity-zero inclusion dependencies ($R[\,] \subseteq S[\,]$) are excluded.
+Fix a countably infinite value domain. Let $S$ be a finite relational schema, let $D$ be a finite database over $S$, let $\Sigma$ be a set of [inclusion dependencies](../../dependencies-and-the-chase/ind.md) over $S$ with nonempty attribute sequences ($k \ge 1$), and let $q(\bar x)$ be a conjunctive query over $S$ (possibly with constants, as in [answers of a conjunctive query](answers-of-a-conjunctive-query.md)). For every tuple $\bar a$ of domain values of the same length as $\bar x$, $\bar a \in q(B)$ for every finite database $B \supseteq D$ satisfying $\Sigma$ if and only if $\bar a \in q(B)$ for every possibly infinite database $B \supseteq D$ satisfying $\Sigma$ (with answers on infinite databases defined by assignments as for finite ones). In particular, for a Boolean conjunctive query $q$, $q$ holds in every finite database $B \supseteq D$ satisfying $\Sigma$ if and only if $q$ holds in every possibly infinite database $B \supseteq D$ satisfying $\Sigma$. Every inclusion dependency here has nonempty attribute sequences ($k \ge 1$); arity-zero inclusion dependencies ($R[\,] \subseteq S[\,]$) are excluded.
 
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Satisfaction of an inclusion dependency](../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
-- [Syntax of an inclusion dependency](../dependencies-and-the-chase/ind.md)
+- [Satisfaction of an inclusion dependency](../../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
+- [Syntax of an inclusion dependency](../../dependencies-and-the-chase/ind.md)
 
 ## Proof depends on
 

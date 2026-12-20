@@ -1,6 +1,6 @@
 # Finite controllability of UCQ entailment for the guarded fragment
 
-Let $\tau$ be a finite relational signature of width $w$, let $\phi \in \mathrm{GF}[\tau]$ be a sentence of the [guarded fragment](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md), and let $q$ be a Boolean [union of conjunctive queries](treeification-of-a-boolean-ucq.md) over $\tau$ of height $h$. Write $\phi \models q$ when $q$ holds in every $\tau$-structure satisfying $\phi$, and $\phi \models_{\mathrm{fin}} q$ when $q$ holds in every finite $\tau$-structure satisfying $\phi$. Then
+Let $\tau$ be a finite relational signature of width $w$, let $\phi \in \mathrm{GF}[\tau]$ be a sentence of the [guarded fragment](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md), and let $q$ be a Boolean [union of conjunctive queries](treeification-of-a-boolean-ucq.md) over $\tau$ of height $h$. Write $\phi \models q$ when $q$ holds in every $\tau$-structure satisfying $\phi$, and $\phi \models_{\mathrm{fin}} q$ when $q$ holds in every finite $\tau$-structure satisfying $\phi$. Then
 
 $$
 \phi \models q \iff \phi \models_{\mathrm{fin}} q.
@@ -10,7 +10,7 @@ More specifically, if $\phi \wedge \neg q$ is satisfiable, then it has a finite 
 
 ## Depends on
 
-- [Guarded fragment of first-order logic](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
+- [Guarded fragment of first-order logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/guarded-and-fluted-fragments/guarded-fragment.md)
 - [Treeification of a Boolean union of conjunctive queries](treeification-of-a-boolean-ucq.md)
 
 ## Proof depends on
