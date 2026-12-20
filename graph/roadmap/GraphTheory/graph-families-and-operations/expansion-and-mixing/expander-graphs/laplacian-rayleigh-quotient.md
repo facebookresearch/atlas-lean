@@ -8,7 +8,7 @@ where $L = D - A$ is the Laplacian of $G$. Equivalently, for $N \ge 2$, the seco
 
 ## Background
 
-- [Graph Laplacian as a multigraph Laplacian](../../../algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-dart-eq-lap-matrix.md): identifies
+- [Graph Laplacian as a multigraph Laplacian](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian-dart-eq-lap-matrix.md): identifies
   the Laplacian $D - A$ of a simple graph with the weighted Laplacian of its dart multigraph, so
   this bound feeds the Laplacian results of the Cheeger topic.
 - [Spectral expander](is-spectral-expander.md): the spectral bound $\lVert A x\rVert \le d\lambda \lVert x\rVert$ used in the proof.
