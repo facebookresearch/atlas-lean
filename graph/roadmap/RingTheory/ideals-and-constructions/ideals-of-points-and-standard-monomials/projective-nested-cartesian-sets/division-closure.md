@@ -17,6 +17,10 @@ Thus it is division by the earlier coordinate that preserves the later coordinat
 - [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md), iterated to form tuples with one entry from each coordinate set.
 - [Cardinality of a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md), for the ordering of the sizes of the coordinate sets.
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Specify membership by the existence of a representative in the Cartesian product. A rescaling gives the same projective point, but the rescaled coordinates need not lie in the prescribed sets.
