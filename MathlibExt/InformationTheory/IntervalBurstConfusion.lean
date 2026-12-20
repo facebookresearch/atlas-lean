@@ -27,8 +27,8 @@ open Finset
 variable {A M : Type*}
 
 /-- **Allowed burst positions.** A nonwrapping burst of integer length $b$ starting at
-position $a$ can affect the half-open interval from $a$ through $a+b-1$. A zero-length
-burst affects no position. Coordinates of a finite word outside the interval stay unchanged.
+position $a$ can affect the positions $a, \dots, a+b-1$: `Window a b i` holds exactly when
+$a \le i < a+b$. A zero-length burst affects no position.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The source counts individual
@@ -37,7 +37,7 @@ def Window (a b i : ℕ) := a ≤ i ∧ i < a+b
 
 /-- **Compatibility with one burst.** A received word over any alphabet agrees with its
 parent outside one window of the given length. Multiple substitutions inside it are allowed;
-no cyclic wrap is used. The predicate can also be applied to words indexed by all naturals.
+no cyclic wrap is used. Words are sequences indexed by all natural numbers.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The book's ordinary error balls
@@ -97,9 +97,9 @@ window then do so once more. Try both orders of the two budgets. One order succe
 when a cover exists, even with empty disagreements, gaps, or a zero budget.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. This constructive burst test
-strengthens the local two-window criterion; it is not part of the source's ordinary
-minimum-distance bound. -/
+§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. This greedy test is
+equivalent to the two-window cover condition; it is not part of the source's minimum-distance
+criterion. -/
 theorem greedy (D : Finset ℕ) (s t : ℕ) :
     (∃ a b, ∀ i ∈ D, Window a s i ∨ Window b t i) ↔
       rest (rest D s) t = ∅ ∨ rest (rest D t) s = ∅ := by
