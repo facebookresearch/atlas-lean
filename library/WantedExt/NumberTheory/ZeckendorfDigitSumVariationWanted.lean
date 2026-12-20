@@ -100,21 +100,6 @@ public theorem_wanted zeckendorf_variation_density_fib_eq_one {ℓ : ℕ} (hℓ 
         {n : ℕ | ((Nat.zeckendorf (n + Nat.fib ℓ)).length : ℤ) - (Nat.zeckendorf n).length = d}
         (μ d)
 
-/-- **Distribution of the Zeckendorf digit-sum variation for shift one.** For $n \in \mathbb{N}$
-let $s(n)$ be the number of terms in the Zeckendorf representation of $n$, and let $\varphi$ be the
-golden ratio. For every $d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + 1) - s(n) = d\}$
-has natural density $0$ if $d \ge 2$, $1/\varphi^2$ if $d = 1$, and $1/\varphi^{2 - 2d}$ if
-$d \le 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 39 (`jis-2024-24.3.2-prop-39`). -/
-public theorem_wanted zeckendorf_variation_density_one (d : ℤ) :
-    Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + 1)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (if 2 ≤ d then 0 else if d = 1 then 1 / Real.goldenRatio ^ 2
-          else 1 / Real.goldenRatio ^ (2 - 2 * d))
-
 /-- **Zeckendorf variation densities exist, with finite moments and mean zero.** For
 $n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$. For
 every $r \in \mathbb{N}$ there is a function $\mu : \mathbb{Z} \to \mathbb{R}$ such that for every
