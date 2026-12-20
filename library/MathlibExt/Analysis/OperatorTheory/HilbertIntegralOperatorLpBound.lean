@@ -146,12 +146,12 @@ private lemma weighted_bound {p : ℝ} (hp : 1 < p) {f : ℝ → ℝ} (hf : Meas
       rw [hpow]
       ac_rfl
 
-set_option linter.unusedVariables false in
 /-- **An $L^p$ bound for Hilbert's integral operator.** Let $p$ be a real number with
 $p > 1$ and let $T$ be the operator on functions $g : \mathbb{R} \to \mathbb{R}$ given by
 $$Tg(x) = \int_0^\infty \frac{g(y)}{x+y}\,dy \qquad (x \in \mathbb{R}).$$
-Let $f : \mathbb{R} \to \mathbb{R}$ be continuous on $[0,\infty)$, compactly supported and zero
-outside $[0,\infty)$, and put
+Let $f : \mathbb{R} \to \mathbb{R}$ be continuous on $[0,\infty)$ and zero outside $[0,\infty)$
+(the source also assumes compact support, which is not needed here since both $L^p$ norms take
+values in $[0, \infty]$), and put
 $$C_p = \int_0^\infty \frac{dx}{x^{1/p}(1+x)}.$$
 Then
 $$\|Tf\|_{L^p([0,\infty))} \le C_p \, \|f\|_{L^p([0,\infty))},$$
@@ -165,7 +165,6 @@ public theorem eLpNorm_hilbertIntegralOperator_le
     (p : ℝ) (hp : 1 < p) (T : (ℝ → ℝ) → (ℝ → ℝ))
   (hT : ∀ g : ℝ → ℝ, ∀ x : ℝ, T g x = ∫ y in Set.Ici (0 : ℝ), g y / (x + y))
   (f : ℝ → ℝ) (hf_cont : ContinuousOn f (Set.Ici (0 : ℝ)))
-  (hf_cpt : HasCompactSupport f)
   (hf_support : Function.support f ⊆ Set.Ici (0 : ℝ))
   (Cp : ℝ) (hCp : Cp = ∫ x in Set.Ici (0 : ℝ), 1 / (x ^ (1 / p) * (1 + x))) :
   eLpNorm (T f) (ENNReal.ofReal p) (volume.restrict (Set.Ici (0 : ℝ))) ≤
