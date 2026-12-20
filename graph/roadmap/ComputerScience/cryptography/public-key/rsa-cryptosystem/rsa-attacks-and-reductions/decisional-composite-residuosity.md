@@ -1,13 +1,23 @@
 # Decisional composite residuosity (DCR) assumption
 
-Let $N = pq$ be a product of distinct odd primes of the same bit length. An element of $\mathbb{Z}_{N^2}^*$ is an *$N$-th residue* if it equals $r^{N}$ for some unit $r$. The *DCR assumption* relative to a modulus distribution states that every efficient distinguisher, given $N$, has negligible advantage in distinguishing a uniform $N$-th residue modulo $N^2$ from a uniform unit modulo $N^2$.
+Let $\mathrm{gen} = (\mathrm{gen}_n)_{n \in \mathbb{N}}$ be a family of probability distributions on the positive integers, indexed by the security parameter $n$, and let $\mathcal{A}$ be a class of families $D = (D_n)_{n \in \mathbb{N}}$ of randomized Boolean distinguishers: $D_n$ maps a positive integer $N$ and a unit $z \in \mathbb{Z}_{N^2}^*$ to a probability distribution on $\{0, 1\}$. For a positive integer $N$, an *$N$-th residue* modulo $N^2$ is a unit of the form $r^N$ with $r \in \mathbb{Z}_{N^2}^*$. At parameter $n$, both worlds draw $N$ from $\mathrm{gen}_n$ and a uniform unit $r \in \mathbb{Z}_{N^2}^*$. The *residue world* runs $D_n$ on $(N, r^N)$, and the *uniform-unit world* runs $D_n$ on $(N, r)$. The distinguisher receives only $N$ and the challenge, not the factors of $N$ or the world. Its advantage at $n$ is
 
-## Depends on
+$$\left|\Pr[D_n \text{ outputs } 1 \text{ in the residue world}] - \Pr[D_n \text{ outputs } 1 \text{ in the uniform-unit world}]\right|.$$
 
-- [The residuosity experiment](../../goldwasser-micali-encryption/qr-exp.md)
-- [Factoring experiment](../../hardness-assumptions/factor-game.md)
+The *DCR assumption* for $\mathrm{gen}$ relative to $\mathcal{A}$ holds when both of the following hold:
+
+1. for every $n$, every $N$ that $\mathrm{gen}_n$ outputs with positive probability is $N = pq$ for distinct odd primes $p$ and $q$ with the same number of binary digits;
+2. for every family $D$ in $\mathcal{A}$, the advantage of $D$ is negligible: it is bounded at every $n$ by $e(n)$ for some $e : \mathbb{N} \to \mathbb{Q}$ such that for every natural number $c$ there is $n_0$ with $e(n) \le 1/n^c$ for all $n \ge n_0$.
+
+The intended class $\mathcal{A}$ consists of probabilistic polynomial-time families, but $\mathcal{A}$ is a parameter: no running-time model, prime-sampling algorithm or growth rate of the modulus is imposed, and the modulus condition is required throughout the support of each $\mathrm{gen}_n$ rather than with a prescribed factor length. If $\mathcal{A}$ is empty, only condition 1 remains.
+
+## Remarks
+
+Other pages state these related results. The residue-world challenge is the image of the uniform law on $\mathbb{Z}_{N^2}^*$ under $r \mapsto r^N$ ([Sampling a DCR residue challenge](../decisional-composite-residuosity/dcr-challenge-true-eq-map-pow.md)); its support is exactly the set of $N$-th residues ([Residue challenge support](../decisional-composite-residuosity/mem-support-dcr-challenge-true-iff.md)), and any two $N$-th residues have the same probability ([Equal masses of residues](../decisional-composite-residuosity/dcr-challenge-true-apply-pow-eq.md)), so it is a uniform $N$-th residue. In the other world each unit has probability $1/|\mathbb{Z}_{N^2}^*|$ ([Mass in the uniform-unit world](../decisional-composite-residuosity/dcr-challenge-false-apply.md)). The two experiments, for a general and for a fixed modulus, are unfolded in [DCR experiment with a modulus distribution](../decisional-composite-residuosity/dcr-exp-eq-bind.md) and [DCR experiment at a fixed modulus](../decisional-composite-residuosity/dcr-exp-pure.md). The two conditions introduce and are recovered from the assumption in [Introducing the DCR assumption](../decisional-composite-residuosity/of-asymptotically-secure.md), [Moduli under the DCR assumption](../decisional-composite-residuosity/modulus-factors.md) and [Asymptotic security under DCR](../decisional-composite-residuosity/asymptotically-secure.md).
+
+The source's claims beyond the statement above. Paillier (Section 2, p. 225) takes $n = pq$ for two large primes and calls $z$ an $n$-th residue modulo $n^2$ when $z = y^n \bmod n^2$ for some $y \in \mathbb{Z}_{n^2}^*$ (Definition 1). The paper notes that these residues form a subgroup of $\mathbb{Z}_{n^2}^*$ of order $\varphi(n)$, and it writes $\mathrm{CR}[n]$ for the problem of telling $n$-th residues apart from units that are not $n$-th residues. Its Conjecture 2 is that no polynomial-time algorithm distinguishes $n$-th residues modulo $n^2$, which the paper names the Decisional Composite Residuosity Assumption. Since $\mathrm{CR}[n]$ is random self-reducible, the paper observes that whether the assumption holds depends only on the choice of $n$. Paillier's problem compares residues with non-residues, whereas the statement above compares uniform residues with uniform units, relative to a distribution of moduli.
 
 ## Sources
 
-- P. Paillier, "Public-Key Cryptosystems Based on Composite Degree Residuosity Classes", Advances in Cryptology (EUROCRYPT 1999), LNCS 1592, 1999.
-- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020.
+- P. Paillier, "Public-Key Cryptosystems Based on Composite Degree Residuosity Classes", Advances in Cryptology (EUROCRYPT 1999), LNCS 1592, 1999, pp. 223-238, Section 2, Definition 1 and Conjecture 2, p. 225.
+- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020, Section 15.2, Proposition 15.6, for the conditions on the modulus, and Section 15.2.2, Definition 15.10, for the relative form of the assumption with uniform residues against uniform units (not read; unverified).
