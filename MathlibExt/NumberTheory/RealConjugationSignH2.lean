@@ -133,14 +133,20 @@ private lemma onto : Function.Surjective char := by
 
 open scoped Classical in
 /-- **The sign at conjugation identifies real degree-two cohomology and the Hamilton factor set.**
-A normalized cocycle for complex units has real nonzero value at the pair of conjugations.
-Its sign classifies it. The factor set equal to $-1$ at the pair of conjugations and $1$ elsewhere
-has negative sign; it gives the multiplication $j^2=-1$, $jz=\bar zj$ on $\mathbb C\oplus\mathbb
-Cj$, Hamilton's quaternions.
+Let $\operatorname{Gal}(\mathbb C/\mathbb R)$ act on $\mathbb C^\times$. There is an isomorphism
+from degree-two cohomology to $\{\pm1\}$ such that every normalized cocycle (value $1$ at the
+pair of identities) has real nonzero value at the pair of conjugations, and its sign determines
+its cohomology class: the class maps to $-1$ exactly when that value is negative. The factor set
+equal to $-1$ at the pair of conjugations and $1$ elsewhere is a cocycle whose class maps to
+$-1$. Separately, the multiplication $(z_1,z_2)(w_1,w_2)=(z_1w_1-z_2\bar w_2,
+z_1w_2+z_2\bar w_1)$ on $\mathbb C\times\mathbb C$, which is the law $j^2=-1$, $jz=\bar zj$ on
+$\mathbb C\oplus\mathbb Cj$, is carried to quaternion multiplication by an $\mathbb R$-linear
+bijection $\mathbb C\times\mathbb C\to\mathbb H$.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-v4.03, IV, §4, p. 139 and Example 2.14(b), p. 130. The cochain normalization and explicit
-coordinates for the stated quaternion identification are derived here. -/
+v4.03, II, Remark 1.19, p. 66 (normalized cocycles); IV, §4, p. 139 (the computation of
+$H^2(\mathbb C/\mathbb R)$, the representing cocycle and the map sending $e_\iota$ to $j$); and
+IV, Example 2.14(b), p. 130. -/
 public theorem real_conjugation_h2_sign_and_hamilton_factor_set :
     ∃ r : Representation ℤ (ℂ ≃ₐ[ℝ] ℂ) (Additive ℂˣ),
       (∀ g z, (r g z).toMul=Units.map g.toMonoidHom z.toMul) ∧
