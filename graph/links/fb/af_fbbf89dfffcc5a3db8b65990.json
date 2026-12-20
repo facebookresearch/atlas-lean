@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/shape-and-similarity/exists-triangle-with-angles.md"}], "id": "af_fbbf89dfffcc5a3db8b65990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.exists_triangle_with_angles"}}]}

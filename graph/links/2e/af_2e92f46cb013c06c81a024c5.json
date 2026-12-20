@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/aggregative-games/backward-reply.md"}], "id": "af_2e92f46cb013c06c81a024c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AggregativeGame.backwardReply"}}]}

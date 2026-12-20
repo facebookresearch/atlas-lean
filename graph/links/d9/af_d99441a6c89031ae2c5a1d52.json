@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/multi-item-revenue-and-lotteries/sold-at-two-incentive.md"}], "id": "af_d99441a6c89031ae2c5a1d52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.LotteryRevenueGap.soldAtTwo_incentive"}}]}

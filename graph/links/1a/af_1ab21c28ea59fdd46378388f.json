@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/growth-accounting/capital-elasticity-eq-of-has-fderiv-at.md"}], "id": "af_1ab21c28ea59fdd46378388f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGrowthAccounting.capitalElasticity_eq_of_hasFDerivAt"}}]}

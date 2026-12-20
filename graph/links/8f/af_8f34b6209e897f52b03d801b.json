@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/nonempty-set-of-is-correlated-eq.md"}], "id": "af_8f34b6209e897f52b03d801b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RegretMatchingRule.nonempty_setOf_isCorrelatedEq"}}]}

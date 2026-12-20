@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/minkowski-dimension/upper-minkowski-dim.md"}], "id": "af_e0a550d516ff8df6ea06b2be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.upperMinkowskiDim"}}]}

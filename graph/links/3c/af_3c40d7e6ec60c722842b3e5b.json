@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/locally-decodable-codes/hadamard-positions-equiv.md"}], "id": "af_3c40d7e6ec60c722842b3e5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.hadamardPositionsEquiv"}}]}

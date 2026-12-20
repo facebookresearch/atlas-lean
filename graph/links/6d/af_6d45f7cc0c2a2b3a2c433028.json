@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/mass-zero.md"}], "id": "af_6d45f7cc0c2a2b3a2c433028", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.mass_zero"}}]}

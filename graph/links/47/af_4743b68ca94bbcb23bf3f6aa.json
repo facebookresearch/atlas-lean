@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/valid-invariant-of-ordered-valid.md"}], "id": "af_4743b68ca94bbcb23bf3f6aa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.validInvariant_of_orderedValid"}}]}

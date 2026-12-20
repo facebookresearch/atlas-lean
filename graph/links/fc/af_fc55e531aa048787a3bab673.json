@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/identifiability-of-the-gtr-model/gtr-pair-law-smul.md"}], "id": "af_fc55e531aa048787a3bab673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRIdentifiability.gtrPairLaw_smul"}}]}

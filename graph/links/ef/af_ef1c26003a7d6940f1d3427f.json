@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/stable-mem-l.md"}], "id": "af_ef1c26003a7d6940f1d3427f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianToolboxWanted.stable_mem_L"}}]}

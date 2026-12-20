@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/bellman-costs-for-inventory-models/period-cost-of-nonpos.md"}], "id": "af_2f8744dba852e79345c5a82b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.OperationsResearch.Inventory.periodCost_of_nonpos"}}]}

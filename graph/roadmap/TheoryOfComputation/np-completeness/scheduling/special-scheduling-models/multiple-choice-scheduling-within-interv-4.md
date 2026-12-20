@@ -15,8 +15,8 @@ The proof has two independent parts: [MULTIPLE CHOICE SCHEDULING WITHIN INTERVAL
 
 - [MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS belongs to NP](multiple-choice-scheduling-within-interv-4-2.md)
 - [3SAT reduces to MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS](sat3-dec-poly-many-one-red-multiple-choi.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

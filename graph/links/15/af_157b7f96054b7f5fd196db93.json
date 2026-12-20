@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/span.md"}], "id": "af_157b7f96054b7f5fd196db93", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.span"}}]}

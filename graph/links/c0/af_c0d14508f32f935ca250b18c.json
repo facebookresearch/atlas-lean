@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/external-memory-bwt-and-lcp-construction/alt.md"}], "id": "af_c0d14508f32f935ca250b18c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Variants.IndelCall.alt"}}]}

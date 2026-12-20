@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixing-subgroup-restrict.md"}], "id": "af_77aabcebfbb15a23ae8927fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IntermediateField.fixingSubgroupRestrict"}}]}

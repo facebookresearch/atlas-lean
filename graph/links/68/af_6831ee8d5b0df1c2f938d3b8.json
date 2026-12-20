@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/day-convolution-internal-hom.md"}], "id": "af_6831ee8d5b0df1c2f938d3b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.dayConvolutionInternalHom"}}]}

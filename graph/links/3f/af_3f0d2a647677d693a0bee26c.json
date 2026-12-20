@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/urm-recognizable-to-tm2-recognizable.md"}], "id": "af_3f0d2a647677d693a0bee26c", "object": [{"location": {"declaration": "Cslib.Decidability.urmRecognizable_to_tm2Recognizable"}}]}

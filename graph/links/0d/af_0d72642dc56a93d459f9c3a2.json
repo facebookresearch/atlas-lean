@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/horner-s-method/horner-eval.md"}], "id": "af_0d72642dc56a93d459f9c3a2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.hornerEval"}}]}
