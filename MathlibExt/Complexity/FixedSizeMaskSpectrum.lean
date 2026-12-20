@@ -19,11 +19,12 @@ open Finset
 open scoped BigOperators
 
 /-- **Fixed-size masks retain Walsh energy with hypergeometric weights.**
-Choose $m\le n$ observed coordinates uniformly without replacement. Keep the Walsh terms of
-a real cube score supported entirely on that mask. For a degree-$k$ term the inclusion
-probability is $\binom{n-k}{m-k}/\binom nm$ if $k\le m$, and zero otherwise. Weighting each
-squared coefficient by that probability gives the mean retained energy. Its complement is
-the mean squared error from discarding the invisible terms.
+Let $m\le n$ and let $f$ be a real function on the cube $\{-1,1\}^n$ with Walsh coefficients
+$\hat f(S)$. For an $m$-subset $T$ of the coordinates, let $h_T=\sum_{S\subseteq T}\hat f(S)\chi_S$
+keep the Walsh terms supported in $T$. Let $p(k)=\binom{n-k}{m-k}/\binom nm$ for $k\le m$ and
+$p(k)=0$ otherwise. Averaging uniformly over all $m$-subsets $T$, the mean of $\|h_T\|_2^2$ is
+$\sum_S p(|S|)\,\hat f(S)^2$ and the mean of $\|f-h_T\|_2^2$ is $\sum_S (1-p(|S|))\,\hat f(S)^2$,
+where $\|g\|_2^2$ is the mean of $g^2$ over the cube.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 8.19, pp. 212–213, gives the Fourier projection for a fixed
