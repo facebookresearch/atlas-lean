@@ -11,7 +11,7 @@ Epistemic planning over a modal logic $L$ restricts states and actions to frames
 ## Depends on
 
 - [The epistemic planning problem](epistemic-planning-problem.md)
-- [Epistemic models](../../../Logic/modal-logic/epistemic-logic/model.md)
+- [Epistemic models](../../../Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/model.md)
 
 ## Proof depends on
 

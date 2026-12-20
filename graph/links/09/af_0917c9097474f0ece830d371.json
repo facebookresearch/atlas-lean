@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/logistic-shift/exp-iterate-bounds.md"}], "id": "af_0917c9097474f0ece830d371", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LogisticShift.exp_iterate_bounds"}}]}

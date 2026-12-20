@@ -47,21 +47,12 @@ private theorem mem_four_of_indexed_coefficients {a : Fin 5 → ℤ} (ha : Funct
   · rw [Finset.sum_image (fun i _ j _ h => ha h)]
     simp only [hw]
 
-private theorem neg_mem_signed {h : ℕ} {A : Finset ℤ} {x : ℤ}
-    (hx : x ∈ restrictedSignedSumset h A) : -x ∈ restrictedSignedSumset h A := by
-  obtain ⟨c, hc, hcard, hsum⟩ := (mem_restrictedSignedSumset_iff _ _ _).mp hx
-  refine (mem_restrictedSignedSumset_iff _ _ _).mpr ⟨fun z => -c z, ?_, ?_, ?_⟩
-  · intro z hz
-    rcases hc z hz with h | h | h <;> simp [h]
-  · simpa only [abs_neg] using hcard
-  · simpa only [Finset.sum_neg_distrib, neg_mul] using congrArg Neg.neg hsum
-
 private theorem abs_mem_signed {h : ℕ} {A : Finset ℤ} {x : ℤ}
     (hx : x ∈ restrictedSignedSumset h A) : |x| ∈ restrictedSignedSumset h A := by
   rcases le_or_gt 0 x with hnonneg | hneg
   · rwa [abs_of_nonneg hnonneg]
   · rw [abs_of_neg hneg]
-    exact neg_mem_signed hx
+    exact signed_neg hx
 
 private theorem card_ge_of_positive_sums {A : Finset ℤ} (xs : List ℤ)
     (hlen : xs.length = 13) (hd : xs.Nodup) (hp : ∀ x ∈ xs, 0 < x)
@@ -82,7 +73,7 @@ private theorem card_ge_of_positive_sums {A : Finset ℤ} (xs : List ℤ)
   have hNsub : N ⊆ restrictedSignedSumset 4 A := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hx
-    exact neg_mem_signed (hmem y hy)
+    exact signed_neg (hmem y hy)
   have hsub : P ∪ N ⊆ restrictedSignedSumset 4 A := Finset.union_subset hmem hNsub
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_union_of_disjoint hdisjoint, show N.card = P.card from Finset.card_map _, hP]

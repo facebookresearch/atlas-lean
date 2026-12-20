@@ -52,7 +52,7 @@
 - [Prod Map](prod-map.md)
 - [Scalar-function germs at the complex spectrum](spectrum-germ.md)
 - [Holomorphicity of a spectrum germ](is-holomorphic-near-spectrum.md)
-- [The zero spectrum germ is holomorphic](zero-2.md)
+- [Constant functions are analytic on neighborhoods](zero-2.md)
 - [The constant-one spectrum germ is holomorphic](one.md)
 - [Sum of holomorphic spectrum germs](add.md)
 - [Additive inverse of a holomorphic spectrum germ](neg.md)

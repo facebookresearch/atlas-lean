@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/output-observations/mem-output-knowledge-marked-iff.md"}], "id": "af_664bc8244a770d7df7ed8baf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.mem_outputKnowledge_marked_iff"}}]}

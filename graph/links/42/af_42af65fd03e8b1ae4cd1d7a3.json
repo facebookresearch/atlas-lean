@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-bound.md"}], "id": "af_42af65fd03e8b1ae4cd1d7a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem2017Wanted.haymanBound"}}]}

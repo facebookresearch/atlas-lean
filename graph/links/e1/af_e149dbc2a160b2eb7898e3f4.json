@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/sum-mul-exp-pos.md"}], "id": "af_e149dbc2a160b2eb7898e3f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.sum_mul_exp_pos"}}]}

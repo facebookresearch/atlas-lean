@@ -147,7 +147,8 @@ behavior probability of the list. -/
 theorem seqMass_behaviorToMixed (β : BehaviorStrategy A i) {T : List (OwnMove A i)}
     (hT : (T.map Sigma.fst).Nodup) : seqMass (behaviorToMixed β) T = ownReach β T := by
   classical
-  rw [← prod_sum_compatibleAt β T hT, Fintype.prod_sum, seqMass_eq_tsum, tsum_fintype]
+  rw [← prod_sum_compatibleAt β T hT, Fintype.prod_sum, seqMass, PMF.toOuterMeasure_apply,
+    tsum_fintype]
   refine sum_congr rfl fun s _ => ?_
   by_cases hs : Consistent s T
   · rw [Set.indicator_of_mem hs, behaviorToMixed_apply]
@@ -218,7 +219,7 @@ theorem mixedToBehavior_apply (t : ExtensiveFormGame ι I A) (μ : MixedStrategy
       seqMass μ (t.ownPrefix i h ++ [⟨h, a⟩]) / seqMass μ (t.ownPrefix i h) := by
   rw [mixedToBehavior, dite_eq_right hμ, PMF.map_apply]
   simp_rw [PMF.filter_apply]
-  rw [div_eq_mul_inv, seqMass_eq_tsum μ (t.ownPrefix i h), seqMass_eq_tsum,
+  rw [div_eq_mul_inv, seqMass, seqMass, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply,
     ← ENNReal.tsum_mul_right]
   refine tsum_congr fun s => ?_
   have hc : Consistent s (t.ownPrefix i h ++ [⟨h, a⟩]) ↔

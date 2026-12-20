@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/total-search-problems/fp-eq-fnp-iff-p-eq-np.md"}], "id": "af_37d826c9dd2721d60e4b8725", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SearchProblemsWanted.fp_eq_fnp_iff_p_eq_np"}}]}

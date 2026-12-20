@@ -19,7 +19,7 @@ Each of these problems is decidable on single instances: $L_{\mathrm{NL}}$ is NL
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Rice's theorem for languages](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-language.md)
+- [Rice's theorem for languages](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-language.md)
 
 ## Expansion
 

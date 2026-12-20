@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/two-sample-t-and-variance-ratio-f-tests/two-sample-t-test-size-eq.md"}], "id": "af_8dd71288e000b2a4ada63cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.twoSample_t_test_size_eq"}}]}

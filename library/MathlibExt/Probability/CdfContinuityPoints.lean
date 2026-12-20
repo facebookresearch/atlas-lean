@@ -135,4 +135,19 @@ theorem dense_cdf_continuityPoints (μ : Measure ℝ) [IsProbabilityMeasure μ] 
   intro x hx
   exact not_not.mp hx
 
+-- The left limit of `y ↦ μ ((-∞, y])` at `p` is `μ ((-∞, p))`.
+theorem tendsto_measureReal_Iic_nhdsLT (μ : Measure ℝ) [IsProbabilityMeasure μ] (p : ℝ) :
+    Tendsto (fun y => μ.real (Iic y)) (𝓝[<] p) (𝓝 (μ.real (Iio p))) := by
+  have hl : Function.leftLim (cdf μ) p = μ.real (Iio p) := by
+    have h := (cdf μ).measure_Iio (tendsto_cdf_atBot μ) p
+    rw [measure_cdf, sub_zero] at h
+    have h0 : 0 ≤ Function.leftLim (cdf μ) p :=
+      (cdf_nonneg μ (p - 1)).trans ((monotone_cdf μ).le_leftLim (by linarith))
+    rw [measureReal_def, h, ENNReal.toReal_ofReal h0]
+  have h := (monotone_cdf μ).tendsto_leftLim p
+  rw [hl] at h
+  have he : (fun y => μ.real (Iic y)) = cdf μ := funext fun y => (cdf_eq_real μ y).symm
+  rw [he]
+  exact h
+
 end MathlibExt.Probability.CdfContinuityPoints

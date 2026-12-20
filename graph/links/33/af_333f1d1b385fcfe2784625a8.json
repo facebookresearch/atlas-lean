@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/exists-insert-is-acyclic.md"}], "id": "af_333f1d1b385fcfe2784625a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.exists_insert_isAcyclic"}}]}

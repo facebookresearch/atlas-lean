@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/delete-valid-root-exists.md"}], "id": "af_fb8890e1198bae6a66768ff1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.delete_validRoot_exists"}}]}

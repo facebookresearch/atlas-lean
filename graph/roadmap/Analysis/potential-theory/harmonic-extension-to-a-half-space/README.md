@@ -10,3 +10,4 @@
 - [Robin and Neumann data on the upper half-plane](robin-and-neumann-data-on-the-upper-half-plane/README.md)
 - [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md)
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
+- [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)

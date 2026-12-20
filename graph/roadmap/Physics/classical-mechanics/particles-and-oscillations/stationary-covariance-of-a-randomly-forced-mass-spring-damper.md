@@ -40,7 +40,7 @@ Solving the Lyapunov equation alone does not show that a stationary process exis
 ## Background
 
 - [Variance of the stationary damper response is σ² / (2 c k)](random-response-of-a-first-order-mechanical-syst/stationary-response-variance.md)
-- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
 
 ## Expansion
 

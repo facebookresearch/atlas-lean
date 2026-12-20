@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-left-kan-functor/unit-natural.md"}], "id": "af_d5b48cbe1d4fd0e375788f6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedLeftKan.unit_natural"}}]}

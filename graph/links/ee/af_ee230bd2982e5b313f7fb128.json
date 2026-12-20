@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost-lloyd-le.md"}], "id": "af_ee230bd2982e5b313f7fb128", "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.cost_lloyd_le"}}]}

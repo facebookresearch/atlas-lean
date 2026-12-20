@@ -14,7 +14,7 @@ The source fixes a countable language (Section 2.3 and Remark 3) without stating
 ## Depends on
 
 - [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
@@ -23,8 +23,8 @@ The source fixes a countable language (Section 2.3 and Remark 3) without stating
 - [A formula is valid in a complete Gödel chain if and only if its translation is valid in the connected rotation](goedel-validity-via-connected-rotation.md)
 - [Adding a negation fixpoint to a complete NM-chain preserves validity of translated formulas](negation-fixpoint-and-translated-validity.md)
 - [A Gödel chain is complete if and only if its connected rotation is](connected-rotation-preserves-completeness.md)
-- [Recognizability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

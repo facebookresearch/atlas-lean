@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/reversal-distances/signed-cyclic-reversal/face-count.md"}], "id": "af_a75564a913b9245e5bb9f902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.SignedCyclicReversal.SignedOrder.faceCount"}}]}

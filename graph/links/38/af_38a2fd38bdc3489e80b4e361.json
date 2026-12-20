@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/pending-stack-merge-dispatch/prepare-merge-at.md"}], "id": "af_38a2fd38bdc3489e80b4e361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.prepareMergeAt?"}}]}

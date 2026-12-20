@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/chemical-reaction-network-theory/is-flux-balanced.md"}], "id": "af_b53afc0195ad4fd4f9dfb246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.DisguisedToricFluxParametrizationWanted.EGraph.IsFluxBalanced"}}]}
