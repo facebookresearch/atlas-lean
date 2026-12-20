@@ -1,6 +1,6 @@
 # Linear functionals over mean-preserving contractions
 
-In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and continuous with $f(0) < f(1)$, $c : [0, 1] \to \mathbb{R}$ bounded and measurable, $C(x) = \int_0^x c$, and consider maximizing $\int_0^1 c(x)h(x)\, dx$ over $h \in \mathrm{MPC}(f)$. Then:
+In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and continuous with $f(0) < f(1)$, with its set of [mean-preserving contractions](mean-preserving-contractions.md) $\mathrm{MPC}(f)$, $c : [0, 1] \to \mathbb{R}$ bounded and measurable, $C(x) = \int_0^x c$, and consider maximizing $\int_0^1 c(x)h(x)\, dx$ over $h \in \mathrm{MPC}(f)$. Then:
 
 1. if $c$ is non-increasing, $f$ is a maximizer;
 2. if $c$ is non-decreasing, the step function $g$ equal to $f(0)$ on $[0, \hat x)$ and $f(1)$ on $[\hat x, 1]$, where $\hat x f(0) + (1 - \hat x)f(1) = \int_0^1 f$, is a maximizer;
@@ -25,7 +25,8 @@ and for non-increasing $c$ the same holds with $\nu \le 0$. For 1, every $h \in 
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Majorization of non-decreasing functions on the unit interval](majorizes.md)
+- [The mean-preserving contractions of a non-decreasing function](mean-preserving-contractions.md)
 - [Extreme points of the mean-preserving contractions of a function](extreme-points-of-the-mean-preserving-contractions-of-a-function.md)
 
 ## Proof depends on

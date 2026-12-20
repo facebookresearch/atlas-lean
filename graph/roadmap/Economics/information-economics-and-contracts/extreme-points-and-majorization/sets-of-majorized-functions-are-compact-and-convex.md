@@ -1,6 +1,6 @@
 # Sets of majorized functions are compact and convex
 
-In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous, and for $\mathrm{MPS}_w(f)$ assume also $f \ge 0$. Then:
+In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous, and for $\mathrm{MPS}_w(f)$ assume also $f \ge 0$, with the sets of [mean-preserving spreads](mean-preserving-spreads.md) $\mathrm{MPS}(f)$, of [weak mean-preserving spreads](weak-mean-preserving-spreads.md) $\mathrm{MPS}_w(f)$ and of [mean-preserving contractions](mean-preserving-contractions.md) $\mathrm{MPC}(f)$. Then:
 
 1. $\mathrm{MPS}(f)$, $\mathrm{MPS}_w(f)$ and $\mathrm{MPC}(f)$ are nonempty, convex and compact in the norm topology of $L^1$, so each has an extreme point;
 2. for every $g$ in one of these sets $K$ there is a Borel probability measure $\lambda_g$ on $L^1$ with $\lambda_g(\operatorname{ext} K) = 1$, the identity Bochner integrable, and $\int h\, d\lambda_g(h) = g$.
@@ -17,7 +17,10 @@ In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contracti
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Majorization of non-decreasing functions on the unit interval](majorizes.md)
+- [The mean-preserving spreads of a non-decreasing function](mean-preserving-spreads.md)
+- [The weak mean-preserving spreads of a non-decreasing function](weak-mean-preserving-spreads.md)
+- [The mean-preserving contractions of a non-decreasing function](mean-preserving-contractions.md)
 
 ## Proof depends on
 

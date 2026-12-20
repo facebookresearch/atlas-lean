@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/information-economics-and-contracts/extreme-points-and-majorization/weakly-majorizes.md"}], "id": "af_702a317237c6fffef502cb9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.UnitIntervalMajorization.WeaklyMajorizes"}}]}
