@@ -40,7 +40,7 @@ Start with [Starting points for model-category theory](foundations.md). The scop
 - [Localization and stabilization comparison](localization-stabilization.md)
 - [Coherent change of indexing and base](indexed-base-change.md)
 - [Iterated stabilization and independent shifts](iterated-stabilization.md)
-- [Localization of structured algebra at homotopy classes](structured-homogeneous-localization.md)
+- [Localization of modules and algebras](localization-of-modules-and-algebras/README.md)
 
 ## Conventions and source boundaries
 
