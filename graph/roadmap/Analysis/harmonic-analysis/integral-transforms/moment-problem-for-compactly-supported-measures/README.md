@@ -15,3 +15,7 @@ theory is the motivating example.
 - [Hausdorff moment problem](../hausdorff-moment-problem/README.md)
 - [Stieltjes moment problem](../stieltjes-moment-problem/README.md)
 - [Wigner's semicircle law](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/README.md)
+
+## Finite Cauchy data
+
+- [Finite Cauchy data for a probability on an interval](finite-cauchy-data-for-a-probability-on-an-interval.md)
