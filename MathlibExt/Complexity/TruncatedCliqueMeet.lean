@@ -25,8 +25,8 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, proof of Lemma 13.11, approximate meet operation, pp. 244–245,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the support indicator used in
 the monotone approximation. -/
-def holds {V : Type*} (E : V → V → Prop) (S : Finset V) : Prop :=
-  ∀ x ∈ S, ∀ y ∈ S, x ≠ y → E x y
+abbrev holds {V : Type*} (E : V → V → Prop) (S : Finset V) : Prop :=
+  (S : Set V).Pairwise E
 
 /-- **Candidate supports at a truncated conjunction.**
 For a left and right family, form the union of each pair of supports. Drop unions having
@@ -44,13 +44,9 @@ private theorem mem_trunc {V : Type*} [DecidableEq V] (L R : Finset (Finset V)) 
     (U : Finset V) : U ∈ truncated L R k ↔ ∃ s ∈ L, ∃ t ∈ R, U = s ∪ t ∧ U.card ≤ k := by
   simp [truncated,eq_comm,and_assoc]; aesop
 
-private theorem antitone {V : Type*} (E : V → V → Prop) {S T : Finset V} (sub : S ⊆ T)
-    (ht : holds E T) : holds E S := fun x hx y hy h => ht x (sub hx) y (sub hy) h
-
 /-- **No false positives before compression.**
 For any adjacency relation and size cutoff, if a retained union is a clique then some left
-support and some right support were cliques. The converse need not hold on arbitrary graphs:
-edges between the two supports can be absent.
+support and some right support were cliques.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, proof of Lemma 13.11, approximate meet operation, pp. 244–245,
@@ -60,8 +56,8 @@ theorem sound {V : Type*} [DecidableEq V] (E : V → V → Prop) (L R : Finset (
     (h : ∃ U ∈ truncated L R k, holds E U) :
     (∃ s ∈ L, holds E s) ∧ (∃ t ∈ R, holds E t) := by
   obtain ⟨U,hm,hU⟩ := h; obtain ⟨s,hs,t,ht,rfl,_⟩ := (mem_trunc _ _ _ _).1 hm
-  exact ⟨⟨s,hs,antitone E Finset.subset_union_left hU⟩,
-    ⟨t,ht,antitone E Finset.subset_union_right hU⟩⟩
+  exact ⟨⟨s,hs,hU.mono (Finset.coe_subset.2 Finset.subset_union_left)⟩,
+    ⟨t,ht,hU.mono (Finset.coe_subset.2 Finset.subset_union_right)⟩⟩
 
 private theorem planted {V : Type*} (K S : Finset V) (h : 2 ≤ S.card) :
     holds (fun x y => x ∈ K ∧ y ∈ K ∧ x ≠ y) S ↔ S ⊆ K := by
@@ -69,16 +65,17 @@ private theorem planted {V : Type*} (K S : Finset V) (h : 2 ≤ S.card) :
   · intro ok x hx
     obtain ⟨a,ha,b,hb,ne⟩ := Finset.one_lt_card.mp (by omega : 1 < S.card)
     by_cases e : x=a
-    · subst x; exact (ok a ha b hb ne).1
-    · exact (ok x hx a ha e).1
-  · exact fun sub x hx y hy ne => ⟨sub hx,sub hy,ne⟩
+    · subst x; exact (ok ha hb ne).1
+    · exact (ok hx ha e).1
+  · exact fun sub _ hx _ hy ne => ⟨sub hx,sub hy,ne⟩
 
 /-- **Exact loss criterion on a planted clique.**
-If every support in each family has at least two vertices, it is a clique in the graph
-with edges only inside $K$ exactly when it lies inside $K$. The truncated output therefore
-accepts exactly when an input pair inside $K$ has union size at most $k$. In particular,
-on a positive AND input a false negative means every such union exceeds the cutoff.
-Singletons are excluded here because an isolated vertex is a clique by itself.
+If every support in each family has at least two vertices, then both families contain a
+clique of the graph with edges only inside $K$ exactly when both contain a support inside $K$.
+Moreover, the truncated output accepts exactly when an input pair inside $K$ has union size
+at most $k$. In particular, on a positive AND input a false negative means every such union
+exceeds the cutoff. Supports with fewer than two vertices are excluded here; a singleton is a
+clique by itself.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, proof of Lemma 13.11, approximate meet operation, pp. 244–245,
@@ -103,6 +100,6 @@ theorem planted_iff {V : Type*} [DecidableEq V] (K : Finset V) (L R : Finset (Fi
       exact ⟨s,hs,t,ht,fun _ hx => h (Finset.mem_union_left _ hx),
         fun _ hx => h (Finset.mem_union_right _ hx),sz⟩
     · rintro ⟨s,hs,t,ht,a,b,sz⟩; refine ⟨s ∪ t,(mem_trunc _ _ _ _).2 ⟨s,hs,t,ht,rfl,sz⟩,?_⟩
-      exact fun x hx y hy ne => ⟨Finset.union_subset a b hx,Finset.union_subset a b hy,ne⟩
+      exact fun _ hx _ hy ne => ⟨Finset.union_subset a b hx,Finset.union_subset a b hy,ne⟩
 
 end CliqueMeet
