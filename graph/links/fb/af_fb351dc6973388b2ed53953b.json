@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/op.md"}], "id": "af_fb351dc6973388b2ed53953b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.Machines.WordRAM.Op"}}]}
