@@ -78,8 +78,17 @@ private lemma sur {R : Type*} [Ring R] (h : R →+* ZMod 3) : Function.Surjectiv
   intro y; obtain ⟨i,rfl⟩ := ZMod.intCast_surjective y; exact ⟨i,map_intCast ..⟩
 
 /-- **The conductor of the cube-root-of-nineteen order is prime downstairs and split upstairs.**
-In the integral basis $1,a,b$ with $a^3=19$ and $3b=1+a+a^2$, the two primes over
-three have the same contraction to $ℤ[a]$. Their product is the nonprincipal conductor.
+Let $K$ be a number field and $a,b\in 𝓞_K$ such that $1,a,b$ is a $ℤ$-basis of $S=𝓞_K$ and
+$a^2=3b-a-1$, $b^2=4+2a+b$, $ab=6+b$ (equivalently, in this basis, $a^3=19$ and $3b=1+a+a^2$).
+Let $T=ℤ[a]$ and let $I$ be the conductor of $T$ in $S$. Then $a^3=19$, and there are ring maps
+$f_0,f_1:S\to 𝔽_3$ with $f_i(a)=1$ and $f_i(b)=i$ for $i=0,1$, whose kernels $P_0,P_1$ satisfy:
+* $P_0$ and $P_1$ are distinct maximal ideals of norm $3$, and $(3)=P_0^2P_1$;
+* $I=(3,a-1)=P_0P_1$, $I$ has norm $9$, and $I$ is not principal;
+* an element $x$ of $S$ lies in $T$ if and only if $f_0(x)=f_1(x)$;
+* for integers $u,v,w$, $u+va+wa^2\in I$ if and only if $3\mid u+v+w$;
+* $x\mapsto(f_0(x),f_1(x))$ induces a ring isomorphism $S/I\cong 𝔽_3\times 𝔽_3$, under which
+  $T/(I\cap T)$ corresponds to the diagonal; $I\cap T$ is a prime ideal of $T$ and
+  $T/(I\cap T)\cong 𝔽_3$.
 
 Source: K. Conrad, [*The conductor ideal of an order*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/conductor.pdf),
 Example 2.5, pp. 3–4. The labeling by the residue of $b$ and the diagonal map are derived here. -/
