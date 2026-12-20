@@ -122,7 +122,8 @@ private lemma lower_bound_of_semicircle {Ω : Type*} (X : ℕ → ℕ → Ω →
 end Helpers
 
 /-- **Bai–Yin theorem** (Bai and Yin 1988; Tao, *Topics in Random Matrix Theory*,
-Theorem 2.3.24 with the lower bound from the semicircular law, Theorem 2.4.2). Under the
+Theorem 2.3.24 with the lower bound from the semicircular law, Theorem 2.4.2
+(not read; unverified)). Under the
 hypotheses of `wigner_opNorm_le_two_add`, almost surely `‖M_n‖ / √n → 2`. -/
 public theorem tendsto_wigner_opNorm_div_sqrt
     {Ω : Type*} [MeasurableSpace Ω]
