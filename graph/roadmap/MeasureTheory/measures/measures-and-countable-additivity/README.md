@@ -8,3 +8,4 @@
 - [Zero–one valued measures](zero-one-valued-measures/README.md)
 - [Symmetric difference distance on measurable sets](symmetric-difference-distance-on-measurable-sets/README.md)
 - [Almost everywhere disjoint sets](almost-everywhere-disjoint-sets/README.md)
+- [Sums of indexed families of measures](sums-of-indexed-families-of-measures/README.md)
