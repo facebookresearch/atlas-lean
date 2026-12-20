@@ -8,7 +8,7 @@ The logical consequence problem for sentences of $\mathrm{MSO}(r)$ over unrestri
 - [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
 - [Concept](../../../alc-description-logic/concept.md)
 - [TBox](../../../alc-description-logic/tbox.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

@@ -12,5 +12,5 @@ Convergence and landscape geometry for nonconvex objectives: the Polyak–Łojas
 
 ## Related topics
 
-- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md): linear convergence of gradient descent under the PL inequality
-- [Gradient norm bound for smooth lower-bounded functions](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-norm-gradient-sq-le.md): deterministic smooth nonconvex gradient-norm bound
+- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md): linear convergence of gradient descent under the PL inequality
+- [Gradient norm bound for smooth lower-bounded functions](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-norm-gradient-sq-le.md): deterministic smooth nonconvex gradient-norm bound

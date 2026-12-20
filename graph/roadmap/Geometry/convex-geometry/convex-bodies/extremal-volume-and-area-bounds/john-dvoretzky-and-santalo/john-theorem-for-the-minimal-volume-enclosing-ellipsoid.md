@@ -3,7 +3,7 @@
 Let $d \ge 1$ and let $C \subset \mathbb R^d$ be a convex body, that is, a compact
 [convex set](../../../convex-set.md) with nonempty interior. Suppose that the closed Euclidean unit ball
 $\mathbb B = \{x : \|x\| \le 1\}$ has the least volume among all
-[ellipsoids](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md) that contain $C$. Then
+[ellipsoids](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md) that contain $C$. Then
 there are points $u_1, \dots, u_M$ of $C$ with $\|u_i\| = 1$, the contact points of $C$ with the boundary of
 $\mathbb B$, where $M \le d(d + 1)/2 + 1$, and weights $\mu_1, \dots, \mu_M \ge 0$ with $\sum_{i=1}^{M} \mu_i = 1$, such
 that
@@ -17,17 +17,17 @@ that is, $\sum_{i=1}^{M} \mu_i\, u_i u_i^{\top} = I_d / d$.
 ## Depends on
 
 - [Convex set](../../../convex-set.md)
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ellipsoid.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
+- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ellipsoid.md)
 
 ## Proof depends on
 
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ellipsoid.md)
-- [AM–GM inequality for real positive semidefinite matrices over an arbitrary finite index type](../../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/det-le-pow-trace-div-card.md)
-- [Equality in the AM–GM bound for the determinant](../../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/amgm-eq-iff.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
+- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ellipsoid.md)
+- [AM–GM inequality for real positive semidefinite matrices over an arbitrary finite index type](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/det-le-pow-trace-div-card.md)
+- [Equality in the AM–GM bound for the determinant](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/amgm-eq-iff.md)
 - [Strict separation of a point from a closed convex set](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
-- [Carathéodory's convexity theorem](../../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
+- [Carathéodory's convexity theorem](../../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/caratheodory-convexity-theorem.md)
 - [Convex set](../../../convex-set.md)
 
 ## Sources

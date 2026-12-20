@@ -15,11 +15,11 @@ maximal ideal $\mathfrak m$, in the respective localized rings.
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 
-- [An ideal is the intersection of its contracted localizations at maximal ideals](../../ideals-and-constructions/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
+- [An ideal is the intersection of its contracted localizations at maximal ideals](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
 
 ## Sources
 
