@@ -2,7 +2,7 @@
 
 Let
 $\beta = (1 - \sqrt{5})/2$, let $B_k$ be the Bernoulli numbers with $B_1 = -1/2$, and let $F_k$ be
-the Fibonacci numbers. For every natural number $q \ge 1$, every natural number $m$ and every real
+the Fibonacci numbers. For every natural number $q$, every natural number $m$ and every real
 number $x$, the power $(x + q\beta)^m$ equals the sum, over $0 \le n \le m$ and over all pairs of
 tuples of natural numbers $(j_1, \dots, j_q)$ and $(\ell_1, \dots, \ell_q)$ with
 $j_1 + \dots + j_q + \ell_1 + \dots + \ell_q = n$, of
@@ -20,3 +20,5 @@ $x = \sqrt{5}$, $m = 2$.
 ## Sources
 
 - Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers", Journal of Integer Sequences 27 (2024), Article 24.7.2, Theorem 15.
+
+The source states this for $q \ge 1$; the case $q = 0$ is derived here.
