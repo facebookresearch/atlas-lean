@@ -15,7 +15,7 @@ The proof is $U_h - u_h = L_h^{-1}(L_h U_h - f_h)$. Consistency is measured in t
 ## Related topics
 
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md): the model instance.
-- [Lax equivalence theorem](../stability-of-finite-difference-schemes/lax-equivalence-theorem.md): the counterpart for time-stepping schemes.
+- [Lax equivalence theorem](../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/lax-equivalence-theorem.md): the counterpart for time-stepping schemes.
 
 ## Sources
 

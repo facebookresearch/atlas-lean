@@ -18,14 +18,14 @@ the iteration is algebraically identical to the **preconditioned proximal point 
 
 ## Depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
 - [Monotone and maximally monotone operators](../function-and-operator-interpolation/monotone-and-maximally-monotone-operators.md)
 - [Positive definiteness of a block matrix via the Schur complement](../../../../../LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/from-blocks.md)
 
 ## Proof depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
-- [Fenchel conjugate](../../../fenchel-moreau-theorem/fenchel-conj.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [Fenchel conjugate](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 - [Positive definiteness of a block matrix via the Schur complement](../../../../../LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/from-blocks.md)
 
 ## Sources

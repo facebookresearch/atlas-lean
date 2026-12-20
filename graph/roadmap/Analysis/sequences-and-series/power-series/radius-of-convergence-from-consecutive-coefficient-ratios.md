@@ -17,7 +17,7 @@ Here $L=\infty$ means the moduli eventually exceed every finite bound. The formu
 - [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): coefficient magnitudes.
 - [Convergence to a real limit](../limits-of-real-sequences/limit.md): the limit of successive absolute coefficient ratios.
 - [Convergence of a series in order](../convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): the series of nonnegative real terms defining $R$ converges when its partial sums have a finite limit.
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md): take the supremum in the extended nonnegative reals, so an unbounded set of admissible radii gives infinite radius.
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): take the supremum in the extended nonnegative reals, so an unbounded set of admissible radii gives infinite radius.
 
 ## Proof depends on
 

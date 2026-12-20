@@ -16,7 +16,7 @@ The proof has two independent parts: [UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM
 - [UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM belongs to NP](unconstrained-traveling-tournament-mem-n.md)
 - [SAT reduces to UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM](sat-dec-poly-many-one-red-unconstrained.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

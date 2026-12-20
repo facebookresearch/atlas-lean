@@ -14,10 +14,10 @@ On the right one localizes the polynomial ring in $Y$ at its prime ideal $(Y)$. 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 
@@ -25,7 +25,7 @@ On the right one localizes the polynomial ring in $Y$ at its prime ideal $(Y)$. 
 - [The degree valuation at infinity](degree-valuation.md)
 - [Nonzero constants have value one at infinity](constant-functions.md)
 - [The value at infinity of an integer power of the variable](integer-powers.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
 
 ## Expansion

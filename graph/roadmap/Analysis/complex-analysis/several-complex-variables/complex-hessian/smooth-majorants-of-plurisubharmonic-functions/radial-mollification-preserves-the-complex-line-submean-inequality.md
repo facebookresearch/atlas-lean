@@ -14,7 +14,7 @@ Then $u_\varepsilon$ is smooth and plurisubharmonic on $U_\varepsilon$, and $u_\
 - [Mollification](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
 - [Mollifier Domain](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-domain.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous case of the complex-line test; the input here is only assumed upper semicontinuous and locally bounded.
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous case of the complex-line test; the input here is only assumed upper semicontinuous and locally bounded.
 
 ## Proof depends on
 

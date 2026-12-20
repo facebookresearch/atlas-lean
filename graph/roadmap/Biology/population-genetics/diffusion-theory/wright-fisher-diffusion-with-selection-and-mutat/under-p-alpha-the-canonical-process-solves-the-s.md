@@ -1,10 +1,10 @@
 # Under the selection path measure the canonical process solves the selection martingale problem
 
-Let $\alpha \in \mathbb{R}$ and $\theta = 0$, and let $P^\alpha$ be the [selection path measure obtained by an exponential change of measure](../construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md) from the neutral law. Under $P^\alpha$ the canonical process solves the [martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md) with selection $\alpha$. This is the special case $L = \mathcal{L}_0$ and $g(x) = e^{\alpha x}$ of [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md), and it gives existence of a solution for every $\alpha \ne 0$.
+Let $\alpha \in \mathbb{R}$ and $\theta = 0$, and let $P^\alpha$ be the [selection path measure obtained by an exponential change of measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md) from the neutral law. Under $P^\alpha$ the canonical process solves the [martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md) with selection $\alpha$. This is the special case $L = \mathcal{L}_0$ and $g(x) = e^{\alpha x}$ of [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md), and it gives existence of a solution for every $\alpha \ne 0$.
 
 ## Depends on
 
-- [Selection path measure by exponential change of measure](../construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md)
+- [Selection path measure by exponential change of measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
 

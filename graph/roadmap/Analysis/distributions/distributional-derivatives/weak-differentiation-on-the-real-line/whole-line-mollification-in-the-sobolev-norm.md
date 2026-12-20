@@ -21,7 +21,7 @@ There also exist smooth, compactly supported functions $h_n$ on $\mathbb R$ with
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md): applied to real and imaginary parts for complex functions.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): take $n=1$ and $p=2$, componentwise for complex functions.
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): applied to real and imaginary parts for complex tests.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): applied to real and imaginary parts for complex tests.
 - [Mixed partial derivative](../../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md): in one dimension the multi-index $(j)$ gives the $j$th derivative, componentwise for complex functions.
 - [Mollifier Rescaled](../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-rescaled.md)
 - [Mollification](../../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): use the real-valued kernel on the real and imaginary parts of the input.
