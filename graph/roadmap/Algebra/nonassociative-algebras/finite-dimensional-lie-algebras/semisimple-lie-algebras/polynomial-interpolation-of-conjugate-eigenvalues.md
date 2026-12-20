@@ -24,7 +24,7 @@ where $\overline a$ is the complex conjugate of $a$. The endomorphism $Q(\alpha)
 
 ## Proof depends on
 
-- [Chinese remainder theorem for pairwise comaximal ideals](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
+- [Chinese remainder theorem for pairwise comaximal ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
 
 ## Sources
 

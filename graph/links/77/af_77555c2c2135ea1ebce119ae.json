@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/distribution-sensitive-bst-bounds/dynamic-finger-bound.md"}], "id": "af_77555c2c2135ea1ebce119ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.dynamicFingerWorkingSetBounds"}}]}

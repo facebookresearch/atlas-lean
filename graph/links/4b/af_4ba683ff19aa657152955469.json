@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/empty.md"}], "id": "af_4ba683ff19aa657152955469", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.empty"}}]}

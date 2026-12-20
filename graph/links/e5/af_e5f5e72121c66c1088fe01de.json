@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/soft-score-quantization/polynomial-list.md"}], "id": "af_e5f5e72121c66c1088fe01de", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SoftScoreQuantization.polynomial_list"}}]}

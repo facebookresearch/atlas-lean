@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant-ord.md"}], "id": "af_b138a96836a4242fb12f4efe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.minimalDiscriminantOrd"}}]}

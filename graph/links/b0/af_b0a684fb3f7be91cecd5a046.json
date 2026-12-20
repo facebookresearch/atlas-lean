@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-cover-colimit-glue/whole-is-colimit.md"}], "id": "af_b0a684fb3f7be91cecd5a046", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialCoverColimitGlue.wholeIsColimit"}}]}

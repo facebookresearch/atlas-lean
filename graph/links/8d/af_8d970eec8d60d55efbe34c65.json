@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/state-counts-append-singleton.md"}], "id": "af_8d970eec8d60d55efbe34c65", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.stateCounts_append_singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/is-detailed-balance-ctmc-transition-gtr.md"}], "id": "af_806db09e000635ee4c08983b", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.SubstitutionModels.isDetailedBalance_ctmcTransition_gtrRate"}}]}

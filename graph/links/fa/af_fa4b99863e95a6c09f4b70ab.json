@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/xor-two-pow-sub-one.md"}], "id": "af_fa4b99863e95a6c09f4b70ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.xor_two_pow_sub_one"}}]}

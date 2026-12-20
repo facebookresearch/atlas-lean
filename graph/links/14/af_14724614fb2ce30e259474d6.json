@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial-proper-map/partial-map-is-proper-map.md"}], "id": "af_14724614fb2ce30e259474d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedOnePointMap.partialMap_isProperMap"}}]}

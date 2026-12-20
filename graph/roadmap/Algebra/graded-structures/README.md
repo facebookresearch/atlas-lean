@@ -18,3 +18,4 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Homogeneous parts of an additive monoid algebra](homogeneous-parts-of-an-additive-monoid-algebra/README.md)
 - [Internal direct sum decompositions](internal-direct-sum-decompositions/README.md)
 - [Scalar multiplication with graded values](scalar-multiplication-with-graded-values/README.md)
+- [Associated graded algebra of a filtered algebra](associated-graded/README.md)

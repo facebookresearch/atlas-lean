@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/has-law-hit-count.md"}], "id": "af_75448d28dd952ce9f197e270", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.PhyCConvergenceTest.IsBranchLengthNull.hasLaw_hitCount"}}]}

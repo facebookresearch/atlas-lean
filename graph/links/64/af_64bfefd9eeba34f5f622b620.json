@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/linear-quadratic-control/linear-quadratic-regulation/complete-square.md"}], "id": "af_64bfefd9eeba34f5f622b620", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.complete_square"}}]}

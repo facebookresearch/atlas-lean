@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/excitable-recurrent-networks/activation-mem.md"}], "id": "af_29f3e5bc0cc1a2ba94175c23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.ExcitableCTRNN.activation_mem"}}]}

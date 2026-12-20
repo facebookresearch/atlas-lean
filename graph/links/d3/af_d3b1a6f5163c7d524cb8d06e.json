@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/diagonal-sequences-of-integer-partitions/mem-diagonal-class-iff.md"}], "id": "af_d3b1a6f5163c7d524cb8d06e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_diagonalClass_iff"}}]}

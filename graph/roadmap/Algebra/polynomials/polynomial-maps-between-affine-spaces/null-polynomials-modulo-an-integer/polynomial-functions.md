@@ -5,7 +5,7 @@ Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. A **polynomial funct
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Evaluation of a regular function at a point](../aeval.md)
 
 ## Proof depends on

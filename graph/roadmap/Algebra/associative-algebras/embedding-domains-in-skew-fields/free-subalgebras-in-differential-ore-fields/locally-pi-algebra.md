@@ -5,7 +5,7 @@ Let $A$ be a unital associative algebra over a field $k$, with scalars acting ce
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md)
-- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/local-triviality/is-locally-trivial-at-of-open-subset.md"}], "id": "af_7cef0ef35a5dcef488f8dfd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isLocallyTrivialAt_of_open_subset"}}]}
