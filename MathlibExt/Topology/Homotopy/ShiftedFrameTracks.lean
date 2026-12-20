@@ -151,13 +151,9 @@ public theorem half_formula {k q : ℕ} (side : Bool) (v : bounded k q) (s : I) 
       else (1 - (s : ℝ)) • v.val i + (s : ℝ) • shift k (v.val i)) := by
   cases side <;> rfl
 
-/-- **The two finite-stage frame deformations agree under zero padding.**
-Frames in different finite coordinate stages that agree as infinite coordinate families
-produce the same infinite coordinate family at every time of either half of the deformation.
-
-Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
-author's online edition, §4.2, Example 4.53, pp. 381–382
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+-- The two finite-stage frame deformations agree under zero padding: frames in different finite
+-- coordinate stages that agree as infinite coordinate families produce the same infinite
+-- coordinate family at every time of either half of the deformation.
 public theorem half_compatible {k q r : ℕ} (side : Bool) (t : I) (v : bounded k q) (w : bounded k r)
     (eq : v.val = w.val) : (half side (t, v)).val = (half side (t, w)).val := by
       rw [half_eq, half_eq, eq]

@@ -63,13 +63,16 @@ private def left (k : ℕ) : (.id (space k) : C(_, _)).Homotopy (mid k) :=
 
 private def right (k : ℕ) : (mid k).Homotopy (.const _ (center k)) := ⟨motion k true, meet, finish⟩
 
-/-- **A contraction of the real stable Stiefel space.**
-The weak union of real Stiefel spaces of ordered $k$-frames has a continuous homotopy
-from the identity to the constant map at the first $k$ standard coordinate vectors.
-This includes the empty frame.
+/-- **A contraction of the real stable Stiefel space.** Let $S$ be the unilateral shift of
+$\ell^2(\mathbb N, \mathbb R)$, let $e_0, \dots, e_{k-1}$ be the first $k$ standard coordinate
+vectors, and let $\mathrm{GS}$ denote normalized Gram–Schmidt in index order. On the weak union of
+the real Stiefel spaces of ordered orthonormal $k$-frames ($k = 0$ included), this homotopy from
+the identity to the constant map at $(e_0, \dots, e_{k-1})$ sends a frame $v$ at time
+$t \le 1/2$ to $\mathrm{GS}\big(((1-2t)\,v_i + 2t\,S^k v_i)_i\big)$ and at time $t \ge 1/2$ to
+$\mathrm{GS}\big(((2-2t)\,S^k v_i + (2t-1)\,e_i)_i\big)$; the two formulas agree at $t = 1/2$.
 
-Source: Follows A. Hatcher, *Algebraic Topology*, author's online edition, §4.2,
-Example 4.53, pp. 381–382, for the real stable Stiefel space
+Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
+author's online edition, §4.2, Example 4.53, pp. 381–382
 ([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
 public def contraction (k : ℕ) : (.id (space k) : C(_, _)).Homotopy (.const _ (center k)) :=
   (left k).trans (right k)
@@ -110,6 +113,13 @@ public theorem midpoint (k : ℕ) (z : space k) (i : Fin k) (j : ℕ) :
     apply congrArg (fun t ↦ motion k false (t, stage k q v)); apply Subtype.ext; norm_num
   rw [eq, motion_stage, coords_stage, (half_shift v).1, shift_coord, coords_stage]
 
+/-- **The real stable Stiefel space is contractible.** For every $k \ge 0$, the weak union of
+the real Stiefel spaces of ordered orthonormal $k$-frames is contractible. This includes the
+empty frame.
+
+Source: Follows A. Hatcher, *Algebraic Topology*, author's online edition, §4.2,
+Example 4.53, pp. 381–382, for the real stable Stiefel space
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
 public theorem contractible (k : ℕ) : ContractibleSpace (space k) :=
   (contractible_iff_id_nullhomotopic _).mpr ⟨center k, ⟨contraction k⟩⟩
 
