@@ -19,10 +19,12 @@ open Finset Filter
 open scoped BigOperators Topology
 
 /-- **High normalized moments recover the uniform mass of all maximizers.**
-Let $M>0$ be the largest magnitude of a real cube score. The mean of $(|f|/M)^k$ converges
-to the fraction of inputs attaining $M$. If all other magnitudes are at most $rM$, with
-$0\le r<1$, the excess lies between zero and $(1-\Pr[|f|=M])r^k$. The latter is exact when
-all the remaining magnitudes equal $rM$.
+Let $f$ be a real function on the Boolean cube whose largest magnitude $|f(x)|$ is $M>0$, and
+let $p$ be the fraction of inputs with $|f|=M$. Then $p>0$, and the uniform mean over the cube
+of $(|f|/M)^k$ converges to $p$ as $k\to\infty$. Let $0\le r<1$ and suppose every input with
+$|f|\ne M$ has $|f|\le rM$. For every $k=0,1,2,\ldots$, with $0^0=1$, the excess of that mean
+over $p$ lies between zero and $(1-p)r^k$, and equals $(1-p)r^k$ when every input with
+$|f|\ne M$ has $|f|=rM$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.13, p. 37, asks for monotonicity of finite absolute power
