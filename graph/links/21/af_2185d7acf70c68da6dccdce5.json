@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-of-integers/separates.md"}], "id": "af_2185d7acf70c68da6dccdce5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IntervalCuts.Separates"}}]}

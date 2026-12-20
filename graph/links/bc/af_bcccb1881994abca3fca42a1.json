@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/delta-at-pos-epsilon-at-pos-succ.md"}], "id": "af_bcccb1881994abca3fca42a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.deltaAtPos_epsilonAtPos_succ"}}]}

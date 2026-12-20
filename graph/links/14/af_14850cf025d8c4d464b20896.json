@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/smul-eq-of-agree-on-perm-supp.md"}], "id": "af_14850cf025d8c4d464b20896", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.smul_eq_of_agree_on_permSupp"}}]}

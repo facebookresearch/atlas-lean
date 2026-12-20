@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/factorization-map-comp.md"}], "id": "af_95720e6c731803d5968f7bcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.BoundedGeneratorData.factorization_map_comp"}}]}

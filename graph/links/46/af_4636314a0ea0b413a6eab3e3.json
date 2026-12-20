@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/prime-iff-choose-add-mod-eq-one.md"}], "id": "af_4636314a0ea0b413a6eab3e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.prime_iff_choose_add_modEq_one"}}]}

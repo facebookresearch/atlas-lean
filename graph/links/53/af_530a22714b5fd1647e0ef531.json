@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/ends-run.md"}], "id": "af_530a22714b5fd1647e0ef531", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.LanderWaterman.EndsRun"}}]}

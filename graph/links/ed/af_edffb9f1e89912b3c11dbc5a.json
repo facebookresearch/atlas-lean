@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ratio-pow-lt-exp.md"}], "id": "af_edffb9f1e89912b3c11dbc5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EllipsoidMethod.volumeRatio_pow_lt_exp"}}]}

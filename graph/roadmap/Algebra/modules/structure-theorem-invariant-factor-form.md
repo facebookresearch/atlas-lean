@@ -6,7 +6,7 @@ $$
 M \cong R^r \oplus R/(a_1) \oplus \cdots \oplus R/(a_k)
 $$
 
-as $R$-modules, where $R/(a_i)$ is the [quotient module](quotient-module.md) of $R$ by the [ideal](../../RingTheory/commutative-rings/ideal.md) $(a_i)$. The elements $a_i$ are the *invariant factors* of $M$.
+as $R$-modules, where $R/(a_i)$ is the [quotient module](quotient-module.md) of $R$ by the [ideal](../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md) $(a_i)$. The elements $a_i$ are the *invariant factors* of $M$.
 
 ## Expansion
 
@@ -19,7 +19,7 @@ Statement prerequisites:
 - [Principal ideal ring and principal ideal domain](../../RingTheory/factorization-domains/principal-ideal-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../rings-and-fields/domain.md)
 - [Finitely generated module](../../RingTheory/modules/finitely-generated-module.md)
-- [Ideal of a ring](../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient module](quotient-module.md)
 
 Proof prerequisites:

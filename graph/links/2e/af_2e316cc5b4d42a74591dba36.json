@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/support-ideal-mono-of-inner-preserving.md"}], "id": "af_2e316cc5b4d42a74591dba36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.supportIdeal_mono_of_innerPreserving"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/primorial-base-exp-from.md"}], "id": "af_c0d8f045a812141798a7abd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.primorialBaseExpFrom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-tensor-affine-families/tensor-families.md"}], "id": "af_81cf9bb3d759cfaa53f2ac77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedTensorAffineFamilies.TensorFamilies"}}]}

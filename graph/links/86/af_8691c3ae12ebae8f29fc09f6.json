@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/induced-losses-for-regret-in-games/pure-cost-eq-sum-filter.md"}], "id": "af_8691c3ae12ebae8f29fc09f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.pureCost_eq_sum_filter"}}]}

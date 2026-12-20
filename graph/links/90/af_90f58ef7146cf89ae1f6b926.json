@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm.md"}], "id": "af_90f58ef7146cf89ae1f6b926", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.ConjugateGradient.energyNorm"}}]}

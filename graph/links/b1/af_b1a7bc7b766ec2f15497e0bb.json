@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/star-degree-reduction/switches-to-highest-neighbors.md"}], "id": "af_b1a7bc7b766ec2f15497e0bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.switches_to_highest_neighbors"}}]}

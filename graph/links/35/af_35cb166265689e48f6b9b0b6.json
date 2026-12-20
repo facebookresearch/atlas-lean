@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/moore-machine.md"}], "id": "af_35cb166265689e48f6b9b0b6", "object": [{"location": {"declaration": "Cslib.Automata.MooreMachine"}}]}

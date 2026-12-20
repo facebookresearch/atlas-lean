@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/mixed-partial-derivatives-of-polynomials/mem-span-x-sub-c-sq-of-eval-eq-zero-of-e.md"}], "id": "af_f993bcac4fc0af6e2349d47d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.mem_span_X_sub_C_sq_of_eval_eq_zero_of_eval_pderiv_eq_zero"}}]}

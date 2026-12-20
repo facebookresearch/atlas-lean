@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/top-down-equations-for-merkle-trees/split-point-lt.md"}], "id": "af_f4086e1420870bcf946dcad4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.splitPoint_lt"}}]}

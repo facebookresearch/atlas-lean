@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/hierholzer.md"}], "id": "af_46ca9d53002cab24789f18ad", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.hierholzer"}}]}

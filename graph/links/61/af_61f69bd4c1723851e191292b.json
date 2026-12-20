@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/product-measures-and-iterated-integrals/products-of-measures-with-densities/map-remove-nth-with-density.md"}], "id": "af_61f69bd4c1723851e191292b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.map_removeNth_withDensity"}}]}

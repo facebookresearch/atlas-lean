@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/convex-corner-cut/sht-cut-witness-king-saturated.md"}], "id": "af_011b014a1ac33b9d7ae387be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sht_cutWitness_kingSaturated"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/pseudo-frobenius/almost-symmetric-iff-reflection.md"}], "id": "af_8420bf2fe0f5110dad33f0e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.almostSymmetric_iff_reflection"}}]}

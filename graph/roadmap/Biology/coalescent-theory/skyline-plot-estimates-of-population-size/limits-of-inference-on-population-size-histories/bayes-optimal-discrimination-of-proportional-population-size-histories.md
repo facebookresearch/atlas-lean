@@ -20,7 +20,7 @@ Neither probability depends on $N_1$. Even with $J = 100$ loci, a probability $0
 
 ## Depends on
 
-- [Upper incomplete gamma function](../../../../Probability/distributions/continuous/gamma-distribution/incomplete-gamma-tail/upper-incomplete-gamma.md)
+- [Upper incomplete gamma function](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/incomplete-gamma-tail/upper-incomplete-gamma.md)
 
 ## Expansion
 

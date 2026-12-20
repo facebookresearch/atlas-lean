@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/arrhenius-conductance-strict-mono-on.md"}], "id": "af_a955709783ba3a68516fd3d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.arrheniusConductance_strictMonoOn"}}]}

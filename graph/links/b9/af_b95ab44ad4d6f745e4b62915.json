@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/top-domain-gc.md"}], "id": "af_b95ab44ad4d6f745e4b62915", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.top_domain_gc"}}]}
