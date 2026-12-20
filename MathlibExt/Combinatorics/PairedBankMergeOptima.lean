@@ -42,8 +42,7 @@ decreasing order. Pairing them in this order minimizes the sum of cross-bank col
 counts. A competing layout ties on that objective exactly when no strictly larger first
 load meets a strictly larger second load. Independently, any capacity met by every bucket
 of a competing layout is met by the opposite-order pairing too. Thus no tradeoff between
-the best achievable peak and the best collision total is required. The two sets of tying
-layouts need not coincide.
+the best achievable peak and the best collision total is required.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67. Vadhan analyzes
