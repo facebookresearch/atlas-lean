@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/proof-certificates/circuit.md"}], "id": "af_5713e7ae843a3b9e85b4d795", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionInterpolation.Circuit"}}]}

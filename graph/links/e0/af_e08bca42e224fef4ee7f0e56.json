@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/principal-right-ideal.md"}], "id": "af_e08bca42e224fef4ee7f0e56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.principalRightIdeal"}}]}

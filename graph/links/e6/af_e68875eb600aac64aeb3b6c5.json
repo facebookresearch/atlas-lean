@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/antitone-on-diminish-sale.md"}], "id": "af_e68875eb600aac64aeb3b6c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.antitoneOn_diminishSale"}}]}

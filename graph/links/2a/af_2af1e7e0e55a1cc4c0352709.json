@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/semantics-to-zero-testable.md"}], "id": "af_2af1e7e0e55a1cc4c0352709", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DenseChoice.Machine.semantics_toZeroTestable"}}]}

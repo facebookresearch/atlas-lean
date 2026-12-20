@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/holds.md"}], "id": "af_7d809784454ee9773f81621c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.QuantifiedAnnouncements.Profile.Holds"}}]}

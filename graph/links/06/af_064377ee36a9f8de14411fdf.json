@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/weighted-multiway-cuts/exists-minimum.md"}], "id": "af_064377ee36a9f8de14411fdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedMultiwayCut.exists_minimum"}}]}

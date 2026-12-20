@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/heat-eq-ua-mul-log-mean.md"}], "id": "af_75167b2dd3f4c0fcc6274567", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.IsParallelFlowSolution.heat_eq_UA_mul_logMean"}}]}

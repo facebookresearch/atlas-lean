@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/normal-families/locally-bounded-family.md"}], "id": "af_a9288eaa1ed507b74228c6bc", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "MathlibExt.Analysis.Complex.NormalFamilies.IsLocallyUniformlyBoundedOn", "relation": "variant"}]}}}

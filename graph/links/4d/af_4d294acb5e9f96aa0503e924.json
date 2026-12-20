@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/change-is-iso.md"}], "id": "af_4d294acb5e9f96aa0503e924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ProjectedEnrichedHomChange.change_isIso"}}]}

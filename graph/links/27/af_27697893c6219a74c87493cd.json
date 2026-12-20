@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/bottom-trees.md"}], "id": "af_27697893c6219a74c87493cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoasLayout.bottomTrees"}}]}

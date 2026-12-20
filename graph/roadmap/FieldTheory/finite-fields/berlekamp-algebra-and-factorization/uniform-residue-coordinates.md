@@ -8,14 +8,14 @@ Let $F$ have $q$ elements, let $f\in F[X]$ be monic and square-free of positive 
 - [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
 - [A basis of the fixed algebra counts irreducible factors](dimension-counts-the-factors.md)
 - [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
 - [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
 - [A basis of the fixed algebra counts irreducible factors](dimension-counts-the-factors.md)
 - [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
-- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [A tuple with product law has independent coordinates](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/i-indep-fun-and-has-law-of-has-law-tuple.md)
 
 ## Expansion

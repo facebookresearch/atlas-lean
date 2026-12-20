@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/projections-onto-spiked-column-spaces/mul-dot-product-self-le-of-le-sorted-eig.md"}], "id": "af_3e3c0d4289cfa976dfb936ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mul_dotProduct_self_le_of_le_sortedEigenvalue"}}]}

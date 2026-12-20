@@ -6,3 +6,4 @@
 - [Integer-valued polynomials on matrix rings](integer-valued-polynomials-on-matrix-rings/README.md)
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
+- [Prime-power fixed divisors of integer polynomials](prime-power-fixed-divisors-of-integer-polynomial/README.md)

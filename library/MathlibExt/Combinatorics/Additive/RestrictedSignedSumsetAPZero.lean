@@ -92,17 +92,6 @@ private theorem abs_le_topSum {h k : ℕ} {x : ℤ} (hx : x ∈ restrictedSigned
   have htop := sum_le_topSum hs hc
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- **Negation preserves restricted signed sumset membership.** If $x$ lies in the restricted
-signed $h$-fold sumset of a finite set of integers $A$, then so does $-x$. -/
-public theorem signed_neg {h : ℕ} {A : Finset ℤ} {x : ℤ} (hx : x ∈ restrictedSignedSumset h A) :
-    -x ∈ restrictedSignedSumset h A := by
-  obtain ⟨c, hc, hcount, rfl⟩ := (mem_restrictedSignedSumset_iff h A x).mp hx
-  refine (mem_restrictedSignedSumset_iff h A _).mpr ⟨fun i => -c i, ?_, ?_, ?_⟩
-  · intro i hi
-    rcases hc i hi with h | h | h <;> simp [h]
-  · simpa only [abs_neg] using hcount
-  · simp [neg_mul, sum_neg_distrib]
-
 private theorem indices_succ (k : ℕ) : indices (k + 1) = insert (k : ℤ) (indices k) := by
   ext i
   simp only [indices, mem_Ico, mem_insert, Nat.cast_add, Nat.cast_one]

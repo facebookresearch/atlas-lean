@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-exists-det.md"}], "id": "af_5ac7b1d27101db945157f4d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Yao.yao_exists_det"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/norm-sq-eq-tsum.md"}], "id": "af_1e56960345174e8da1e16a91", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.norm_sq_eq_tsum"}}]}

@@ -27,12 +27,15 @@ coefficients" are stated as the existence of such a polynomial
 `MvPolynomial (Fin 2) ℤ`, and rational identities are cleared
 of denominators, as in the paper's proofs.
 
-Of the paper's thirteen numbered statements, ten are
+Of the paper's thirteen numbered statements, twelve are
 available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
 super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
 Lucas factorial and Lucas Catalan identity are imported from
-`MathlibExt.NumberTheory.SuperFibocatalan`. One further statement is already covered in
+`MathlibExt.NumberTheory.SuperFibocatalan`. The Lucas product criterion (Theorem 1),
+non-negativity of the Lucas super FiboCatalan coefficients (Theorem 3)
+and the Lucas quotient (Corollary 12) are imported from
+`MathlibExt.NumberTheory.LucasProductQuotient`. One further statement is already covered in
 MathlibExt and is not restated: Corollary 9, via
 `MetaMathlibExt.generalizedFibonacciCatalan_isPosInt` (with
 `generalizedFibonacciCatalan_r1`), which also proves the
@@ -75,23 +78,6 @@ noncomputable def lucasKDivFactorial (k n : ℕ) :
     MvPolynomial (Fin 2) ℤ :=
   ∏ i ∈ Finset.Icc 1 n, lucasPoly (k * i)
 
-/-- **Lucas super FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be the
-Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$) and
-let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers $m$
-and $n$ there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such
-that $p \, \{m\}! \, \{n\}! \, \{m+n\}! = \{2m\}! \, \{2n\}!$; that is, the Lucas analogue
-$S\{m, n\} = \{2m\}! \, \{2n\}!/(\{m\}! \, \{n\}! \, \{m+n\}!)$ of the super FiboCatalan number
-is a polynomial in $s$ and $t$ with non-negative integer coefficients.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Theorem 3. -/
-theorem_wanted exists_nonneg_poly_superLucasCatalan (m n : ℕ) :
-    ∃ p : MvPolynomial (Fin 2) ℤ,
-      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
-      p * (lucasFactorial m * lucasFactorial n *
-          lucasFactorial (m + n)) =
-        lucasFactorial (2 * m) * lucasFactorial (2 * n)
-
 /-- **Lucas generalized FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be
 the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$)
 and let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers
@@ -110,32 +96,6 @@ theorem_wanted exists_nonneg_poly_generalizedLucasCatalan
       p * (lucasFactorial r * lucasFactorial n *
           lucasFactorial (n + r + 1)) =
         lucasFactorial (2 * r + 1) * lucasFactorial (2 * n)
-
-/-- **The Lucas quotient $\{2n+1\} \{2\} \{2n\}!/(\{n+2\}! \, \{n\}!)$ has non-negative
-coefficients.** Let $\{k\}$ be the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$,
-$\{k+2\} = s\{k+1\} + t\{k\}$) and let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas
-factorial. For every natural number $n \ge 1$,
-$$\{n+2\} \, \{2n+1\} \, \{2n\}! \, \{n\}! \, \{n+1\}! = \{n+2\}! \, \{n\}! \, \{2n+1\}!,$$
-and there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such that
-$p \, \{n+2\}! \, \{n\}! = \{2n+1\} \, \{2\} \, \{2n\}!$. That is, the quotient
-$\{2n+1\} \{2\} \{2n\}!/(\{n+2\}! \, \{n\}!)$, which by the first identity equals
-$\{2\} \, \frac{1}{\{n+2\}} \, \{2n+1\}!/(\{n\}! \, \{n+1\}!)$, is a polynomial in $s$ and $t$
-with non-negative integer coefficients.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Corollary 12. -/
-theorem_wanted exists_nonneg_poly_lucasQuotient (n : ℕ)
-    (hn : 1 ≤ n) :
-    lucasPoly (n + 2) *
-          (lucasPoly (2 * n + 1) * lucasFactorial (2 * n)) *
-        (lucasFactorial n * lucasFactorial (n + 1)) =
-      (lucasFactorial (n + 2) * lucasFactorial n) *
-        lucasFactorial (2 * n + 1) ∧
-    ∃ p : MvPolynomial (Fin 2) ℤ,
-      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
-      p * (lucasFactorial (n + 2) * lucasFactorial n) =
-        lucasPoly (2 * n + 1) * lucasPoly 2 *
-          lucasFactorial (2 * n)
 
 /-- **$k$-divisible Lucas super Catalan numbers have non-negative coefficients.** Let $\{j\}$ be
 the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{j+2\} = s\{j+1\} + t\{j\}$)

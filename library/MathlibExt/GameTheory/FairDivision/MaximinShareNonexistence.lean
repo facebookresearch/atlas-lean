@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.GameTheory.FairDivision.Indivisible
 public import Mathlib.Data.Fin.VecNotation
+import MathlibExt.GameTheory.FairDivision.MaximinShareProportional
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
@@ -72,12 +73,6 @@ section MaximinShare
 
 variable {ι : Type u} {γ : Type v} [Fintype γ] [DecidableEq ι]
 
--- The bundles of an allocation, over all agents, hold every good once.
-private theorem sum_univ_bundleValue_eq_sum [Fintype ι] (w : ι → γ → ℝ) (i : ι) (A : γ → ι) :
-    ∑ j, bundleValue w i (bundle A j) = ∑ g, w i g := by
-  simp only [bundleValue, bundle]
-  exact Finset.sum_fiberwise Finset.univ A (w i)
-
 -- Relabeling the agents along a permutation permutes the bundles.
 private theorem bundle_perm_comp (σ : Equiv.Perm ι) (B : γ → ι) (i : ι) :
     bundle (σ ∘ B) i = bundle B (σ.symm i) := by
@@ -97,38 +92,14 @@ private theorem le_maximinShare_of_forall_bundle (w : ι → γ → ℝ) (i : ι
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
   exact h j
 
--- Some allocation gives every bundle at least agent `i`'s maximin share in her valuation.
-private theorem exists_forall_bundle_ge_maximinShare (w : ι → γ → ℝ) (i : ι) :
-    ∃ A : γ → ι, ∀ j, maximinShare w i ≤ bundleValue w i (bundle A j) := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  unfold maximinShare
-  obtain ⟨A, -, hA⟩ := Finset.mem_image.mp (Finset.max'_mem
-    (Finset.univ.image fun A : γ → ι =>
-      (Finset.univ.image fun j : ι => bundleValue w i (bundle A j)).min'
-        (Finset.image_nonempty.mpr Finset.univ_nonempty))
-    (Finset.image_nonempty.mpr Finset.univ_nonempty))
-  refine ⟨A, fun j => ?_⟩
-  rw [← hA]
-  exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
-
--- `n μ_i ≤ v_i(M)`, for `n` agents. `card_mul_maximinShare_le` of #25761 states exactly this
--- (and `maximinShare_le_sum_div_card` its divided form); it replaces this copy once it merges.
-private theorem card_mul_maximinShare_le_sum (w : ι → γ → ℝ) (i : ι) :
-    (Fintype.card ι : ℝ) * maximinShare w i ≤ ∑ g, w i g := by
-  obtain ⟨A, hA⟩ := exists_forall_bundle_ge_maximinShare w i
-  rw [← sum_univ_bundleValue_eq_sum w i A]
-  have h := Finset.card_nsmul_le_sum Finset.univ (fun j => bundleValue w i (bundle A j))
-    (maximinShare w i) (fun j _ => hA j)
-  simpa [nsmul_eq_mul] using h
-
 -- Agents with the same valuation have the same maximin share.
 private theorem maximinShare_eq_of_eq (w : ι → γ → ℝ) {i j : ι} (h : w i = w j) :
     maximinShare w i = maximinShare w j := by
   have hb : ∀ B, bundleValue w i B = bundleValue w j B := fun B => by simp only [bundleValue, h]
   apply le_antisymm
-  · obtain ⟨A, hA⟩ := exists_forall_bundle_ge_maximinShare w i
+  · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le w i
     exact le_maximinShare_of_forall_bundle w j A fun k => (hA k).trans_eq (hb _)
-  · obtain ⟨A, hA⟩ := exists_forall_bundle_ge_maximinShare w j
+  · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le w j
     exact le_maximinShare_of_forall_bundle w i A fun k => (hA k).trans_eq (hb _).symm
 
 -- Feige, Sapir and Tauber's Proposition 7: if all agents but `i₀` share one valuation, they take
@@ -141,7 +112,7 @@ private theorem exists_forall_maximinShare_le_of_eq (w : ι → γ → ℝ) (i�
       ∀ i, i ≠ i₀ → ∀ j, maximinShare w i ≤ bundleValue w i (bundle B j) := by
     by_cases hex : ∃ i₁, i₁ ≠ i₀
     · obtain ⟨i₁, hi₁⟩ := hex
-      obtain ⟨B, hB⟩ := exists_forall_bundle_ge_maximinShare w i₁
+      obtain ⟨B, hB⟩ := exists_forall_maximinShare_le w i₁
       refine ⟨B, fun i hi j => ?_⟩
       have hw := h i i₁ hi hi₁
       rw [maximinShare_eq_of_eq w hw]
@@ -154,8 +125,8 @@ private theorem exists_forall_maximinShare_le_of_eq (w : ι → γ → ℝ) (i�
   obtain ⟨j₀, -, hj₀⟩ := Finset.exists_max_image univ
     (fun j => bundleValue w i₀ (bundle B j)) univ_nonempty
   have hge : maximinShare w i₀ ≤ bundleValue w i₀ (bundle B j₀) := by
-    have h1 := card_mul_maximinShare_le_sum w i₀
-    rw [← sum_univ_bundleValue_eq_sum w i₀ B] at h1
+    have h1 := card_mul_maximinShare_le w i₀
+    rw [← sum_bundleValue_bundle w i₀ B] at h1
     have h2 : ∑ j, bundleValue w i₀ (bundle B j) ≤
         Fintype.card ι * bundleValue w i₀ (bundle B j₀) := by
       have := Finset.sum_le_card_nsmul univ (fun j => bundleValue w i₀ (bundle B j)) _
@@ -279,7 +250,7 @@ private theorem sum_nineGoodsValues : ∀ i : Fin 3, ∑ g, nineGoodsValues i g 
 private theorem maximinShare_nineGoodsValuation (i : Fin 3) :
     maximinShare nineGoodsValuation i = 40 := by
   apply le_antisymm
-  · have h := card_mul_maximinShare_le_sum nineGoodsValuation i
+  · have h := card_mul_maximinShare_le nineGoodsValuation i
     have hs : ∑ g, nineGoodsValuation i g = 120 := by
       have := bundleValue_nineGoodsValuation i univ
       simp only [bundleValue, sum_nineGoodsValues] at this

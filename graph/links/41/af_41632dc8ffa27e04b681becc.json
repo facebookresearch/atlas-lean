@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/multilinear-map-ext.md"}], "id": "af_41632dc8ffa27e04b681becc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.DeRhamBaseChange.multilinearMap_ext"}}]}

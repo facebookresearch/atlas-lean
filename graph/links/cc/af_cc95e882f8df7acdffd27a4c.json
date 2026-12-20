@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/upstream-regulator-inference-on-causal-graphs/enumerate-tables.md"}], "id": "af_cc95e882f8df7acdffd27a4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.QuaternaryScoreWanted.enumerateTables"}}]}

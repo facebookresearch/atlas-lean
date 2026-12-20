@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/erdos-problem1023/exact-asymptotic-holds.md"}], "id": "af_a999a12a9daaa954ea35b02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1023Wanted.exactAsymptotic_holds"}}]}
