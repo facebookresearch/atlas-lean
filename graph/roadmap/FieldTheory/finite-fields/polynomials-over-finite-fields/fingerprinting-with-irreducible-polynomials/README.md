@@ -9,6 +9,7 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [Odd multiplicative order modulo irreducible polynomials of odd degree](odd-order-modulo-irreducible-polynomials-of-odd-degree.md)
 - [Monic irreducible polynomials of prime degree over Z2](ncard-monic-irreducible-zmod-two-of-prim.md)
 - [Vanishing trace and reciprocal trace](vanishing-trace-and-reciprocal-trace/README.md)
+- [Prescribed trace and subtrace](prescribed-trace-and-subtrace/README.md)
 - [At most deg H / k irreducible factors of degree k](card-filter-dvd-mul-le-nat-degree.md)
 - [The fingerprint error count](card-filter-exists-dvd-mul-le-sum-nat-de.md)
 

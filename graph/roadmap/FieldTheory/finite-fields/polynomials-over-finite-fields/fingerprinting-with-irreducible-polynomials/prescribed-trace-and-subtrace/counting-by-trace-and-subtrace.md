@@ -28,14 +28,14 @@ The divisor sums are over positive integers. The shift $s+t^2$ is computed in $\
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the fields used here; for $\mathbb F_{q^r}/\mathbb F_q$, the first $r$ powers of $z\mapsto z^q$, starting at the identity, give the Galois automorphisms (`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`).
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficients of a polynomial, here with coefficient field $\mathbb F_q$.
-- The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) gives the signed weights $\mu(d)$.
-- [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) gives the class of polynomials counted here, restricted by degree and by their coefficients at $X^{n-1}$ and $X^{n-2}$.
+- [The Galois field with pⁿ elements](../../../finite-field-existence.md) supplies the fields used here; for $\mathbb F_{q^r}/\mathbb F_q$, the first $r$ powers of $z\mapsto z^q$, starting at the identity, give the Galois automorphisms (`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`).
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficients of a polynomial, here with coefficient field $\mathbb F_q$.
+- The [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) gives the signed weights $\mu(d)$.
+- [Monic irreducible polynomials](../../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) gives the class of polynomials counted here, restricted by degree and by their coefficients at $X^{n-1}$ and $X^{n-2}$.
 
 ## Proof depends on
 
-- Each monic irreducible of degree $e\mid n$ contributes its $e$ distinct roots in the grouping on pp. 3–4 of v4, and repeating their Frobenius orbit $d=n/e$ times changes the first two symmetric sums $(u,v)$ to $(du,dv+\binom{d}{2}u^2)$ by coefficient multiplication in [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
+- Each monic irreducible of degree $e\mid n$ contributes its $e$ distinct roots in the grouping on pp. 3–4 of v4, and repeating their Frobenius orbit $d=n/e$ times changes the first two symmetric sums $(u,v)$ to $(du,dv+\binom{d}{2}u^2)$ by coefficient multiplication in [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
 - Ri, Myong, Kim and Rim apply the generalized divisor inversion of Cattell, Miers, Ruskey, Sawada and Serra to the resulting multiplicities, distinguishing the repetition counts modulo four (v4, pp. 3–5).
 
 ## Expansion
