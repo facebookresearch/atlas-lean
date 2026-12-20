@@ -19,7 +19,7 @@ Given a $T$-gate circuit $U_1, \dots, U_T$ on $n$ qubits, form the padded $3T$-s
 
 ## Proof depends on
 
-- [Ambainis adversary bound](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/ambainis-adversary-bound.md)
+- [Ambainis adversary bound for bit queries](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/ambainis-relational-adversary-bound/query-lower-bound.md)
 
 ## Sources
 
