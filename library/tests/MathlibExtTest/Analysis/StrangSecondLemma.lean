@@ -131,7 +131,7 @@ private theorem nonconforming_bound (uh : ℝ)
     (huh : ∀ vh, form (LinearIsometry.inr ℝ ℝ ℝ uh)
       (LinearIsometry.inr ℝ ℝ ℝ vh) = load vh) :
     ‖embedding 1 - LinearIsometry.inr ℝ ℝ ℝ uh‖ ≤ 7 := by
-  have h := strang_second_lemma embedding embedding_injective
+  have h := strang_second_lemma embedding
     (LinearIsometry.inr ℝ ℝ ℝ) form load (by norm_num : (0 : ℝ) < 1)
     (by norm_num : (0 : ℝ) < 1) form_bounded form_coercive (u := 1) huh
   norm_num only [best_approximation, consistency_supremum] at h
@@ -149,7 +149,7 @@ private theorem consistent_error_bound
     {V Vh H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup Vh] [NormedSpace ℝ Vh] [FiniteDimensional ℝ Vh]
     [NormedAddCommGroup H] [NormedSpace ℝ H]
-    (JV : V →ₗ[ℝ] H) (hJV : Function.Injective JV) (Jh : Vh →ₗᵢ[ℝ] H)
+    (JV : V →ₗ[ℝ] H) (Jh : Vh →ₗᵢ[ℝ] H)
     (ah : H →L[ℝ] H →L[ℝ] ℝ) (Fh : Vh →L[ℝ] ℝ)
     {M α : ℝ} (hM : 0 < M) (hα : 0 < α)
     (hbound : ∀ v w, ‖ah v w‖ ≤ M * ‖v‖ * ‖w‖)
@@ -158,13 +158,13 @@ private theorem consistent_error_bound
     (hconsistent : ∀ wh, ah (JV u) (Jh wh) = Fh wh) :
     ‖JV u - Jh uh‖ ≤ (1 + M / α) * (⨅ vh : Vh, ‖JV u - Jh vh‖) := by
   simpa only [hconsistent, sub_self, norm_zero, zero_div, Real.iSup_const_zero,
-    mul_zero, add_zero] using strang_second_lemma JV hJV Jh ah Fh hM hα hbound hco (u := u) huh
+    mul_zero, add_zero] using strang_second_lemma JV Jh ah Fh hM hα hbound hco (u := u) huh
 
 private theorem represented_solution
     {V Vh H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup Vh] [NormedSpace ℝ Vh] [FiniteDimensional ℝ Vh]
     [NormedAddCommGroup H] [NormedSpace ℝ H]
-    (JV : V →ₗ[ℝ] H) (hJV : Function.Injective JV) (Jh : Vh →ₗᵢ[ℝ] H)
+    (JV : V →ₗ[ℝ] H) (Jh : Vh →ₗᵢ[ℝ] H)
     (ah : H →L[ℝ] H →L[ℝ] ℝ) (Fh : Vh →L[ℝ] ℝ)
     {M α : ℝ} (hM : 0 < M) (hα : 0 < α)
     (hbound : ∀ v w, ‖ah v w‖ ≤ M * ‖v‖ * ‖w‖)
@@ -176,7 +176,7 @@ private theorem represented_solution
     calc (⨅ wh : Vh, ‖JV u - Jh wh‖) ≤ ‖JV u - Jh vh‖ :=
           ciInf_le ⟨0, by rintro _ ⟨wh, rfl⟩; exact norm_nonneg _⟩ vh
       _ = 0 := by rw [hvh, sub_self, norm_zero]
-  have h := consistent_error_bound JV hJV Jh ah Fh hM hα hbound hco huh hconsistent
+  have h := consistent_error_bound JV Jh ah Fh hM hα hbound hco huh hconsistent
   have hzero : ‖JV u - Jh uh‖ = 0 := by
     apply le_antisymm _ (norm_nonneg _)
     exact h.trans (mul_nonpos_of_nonneg_of_nonpos (by positivity) hbest)

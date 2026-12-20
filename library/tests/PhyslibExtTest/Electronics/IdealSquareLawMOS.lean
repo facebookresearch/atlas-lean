@@ -20,7 +20,7 @@ namespace PhyslibExtTest.Electronics.IdealSquareLawMOS
 /-- Triode region at concrete values: `beta = 2`, `u = 3`, `Vds = 1`
 gives `2 * (3 * 1 - 1 / 2) = 5`. -/
 example : current 2 3 1 = 5 := by
-  rw [current_of_triode 2 3 1 (by norm_num) (by norm_num) (by norm_num)]
+  rw [current_of_triode 2 3 1 (by norm_num) (by norm_num)]
   norm_num [triodeCurrent]
 
 /-- Saturation at concrete values: `beta = 2`, `u = 3`, `Vds = 5`
