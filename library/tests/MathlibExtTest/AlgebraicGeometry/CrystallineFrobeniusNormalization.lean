@@ -31,7 +31,7 @@ open WantedExt.AlgebraicGeometry.CrystallineFrobeniusNormalization
 /-- The full crystalline products imply `F V F = p F`. -/
 public theorem frobenius_verschiebung_frobenius
     (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
-    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) (E : ResidueIdentification A)
+    (A : UniversalEnvelope p R) (E : ResidueIdentification A)
     (P : PDStages p R A E) (F₀ : HullFrobenius (A := A)) (φ : CompletedFrobenius F₀)
     (C : Compatibility p R A E P F₀ φ) (G : PDivisibleGroup (Spec (.of R)) p)
     (D : CartierDualTower p R G) (Q : CartierFrobeniusVerschiebung p R G D)
@@ -40,7 +40,7 @@ public theorem frobenius_verschiebung_frobenius
         crystallineVerschiebung p R A E P F₀ φ C G D Q N ≫
           crystallineFrobenius p R A E P F₀ φ C G D Q N =
       p • crystallineFrobenius p R A E P F₀ φ C G D Q N := by
-  have h := fullCrystallineFrobeniusProducts p R hR A E P F₀ φ C G D Q N
+  have h := fullCrystallineFrobeniusProducts p R A E P F₀ φ C G D Q N
   rw [h.vf, Preadditive.comp_nsmul, Category.comp_id]
 
 end MathlibExtTest.AlgebraicGeometry.CrystallineFrobeniusNormalization
