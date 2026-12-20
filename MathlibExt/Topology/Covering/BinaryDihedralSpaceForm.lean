@@ -268,9 +268,9 @@ identify unit quaternions under the rotations $v\mapsto\zeta^i v$, with
 $\zeta=e^{\pi i/m}$ and $i$ taken modulo $2m$. This orbit space with its quotient
 topology lies between the three-sphere and its full binary dihedral quotient.
 
-Source: Derived here from the cyclic subgroup of index two in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.3, p. 75 and Proposition 1.40, p. 72. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.3, Exercise 24, p. 81: this is the orbit space $X/H$ there, with
+$X$ the unit sphere and $H$ the cyclic subgroup of index two on p. 75. -/
 abbrev RotationSpace := MulAction.orbitRel.Quotient (rotations m) Sphere
 
 @[expose] def projectRotation : Sphere → RotationSpace m := Quotient.mk _
@@ -295,9 +295,10 @@ two unit quaternions differ by a rotation or by a quaternion in the other coset 
 a continuous map from the cyclic orbit space to the full orbit space. Its composite
 with the rotation projection is the original spherical projection.
 
-Source: Derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Proposition 1.40, p. 72, and the index-two subgroup on p. 75. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.3, Exercise 24, p. 81: this is the map $X/H\to X/G$ there, with
+$X$ the unit sphere, $G$ the binary dihedral group and $H$ its cyclic subgroup of index two
+on p. 75. -/
 def compare : C(RotationSpace m, Space m) where
   toFun := Quotient.lift (project m) (fun _ _ ⟨g, h⟩ ↦ (project_eq_iff m _ _).mpr ⟨g.val, h⟩)
   continuous_toFun := continuous_quot_lift _ (qc m).continuous
@@ -330,9 +331,9 @@ private lemma two_fiber (v : Sphere) : (compare m) ⁻¹' {project m v} =
 the cyclic rotation quotient of the unit quaternion sphere to the full binary dihedral
 quotient is a covering with exactly two points in each fiber.
 
-Source: Derived here by applying covering-space theory to the index-two subgroup in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, pp. 72 and 75. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.3, Exercise 24 and its part (c), p. 81, applied to the index-two
+cyclic subgroup on p. 75. -/
 theorem rotation_double_cover : IsCoveringMap (compare m) ∧
     ∀ x : Space m, Nat.card ((compare m) ⁻¹' {x}) = 2 := by
   constructor
