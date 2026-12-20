@@ -23,12 +23,16 @@ namespace MathlibExt.NumberTheory
 open NumberField Height Finset
 
 /-- **Only finitely many number-field S-units lie in a fixed bounded place box.**
-Here $S$ consists of all infinite places and the indicated finite places. The condition off
-$S$ is equality of the absolute value to one, not just integrality.
+Here $S$ consists of all infinite places and the indicated finite places. Precisely, for real
+$0<c<C$, the units $x$ of $K$ with $c\le v(x)^{m_v}\le C$ at every infinite place $v$ (where
+$m_v$ is the multiplicity of $v$, so $v(x)^{m_v}$ is the normalized absolute value, the square
+of the modulus at complex places), $c\le v(x)\le C$ at every finite place in $S$, and
+$v(x)=1$ at every other finite place form a finite set. The hypotheses $0<c$ and $c<C$ are
+the source's; the proof does not use them.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
-Lemma 3.21, p. 107. This is the number-field specialization of the global-field lemma.
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf>. -/
+Lemma 3.21, p. 107 (not read; unverified). This is the number-field specialization of the
+global-field lemma. -/
 public theorem bounded_s_unit_place_box_finite (K : Type*) [Field K] [NumberField K]
     (S : Finset (FinitePlace K)) (c C : ℝ) (_hc : 0 < c) (_hC : c < C) :
     {x : Kˣ | (∀ v : InfinitePlace K, (v (x : K))^v.mult ∈ Set.Icc c C) ∧
