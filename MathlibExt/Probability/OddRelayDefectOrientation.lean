@@ -87,8 +87,8 @@ private theorem odd_zero {m : ℕ} (v : RingSite m → ℝ) (alt : ∀ j, v j + 
   simpa [zero] using t
 
 /-- **Crowded directional handshakes fix the side of the idle relay.**
-Consider an odd ring of at least five sites with unequal prescribed sending probabilities
-$p_i$ in $[0,1]$. A handshake is a one at $i$ followed by a zero at the next site. Its
+Consider an odd ring of $2m+1$ sites with prescribed sending probabilities $p_i$ in $[0,1]$.
+A handshake is a one at $i$ followed by a zero at the next site. Its
 separate capacity is $c_i=\min(p_i,1-p_{i+1})$. Suppose total capacity exceeds the
 $m$ handshakes that fit in a round. Scale every capacity to $e_i=mc_i/\sum c$.
 The schedules with idle site $s$ and idle bit one or zero are assigned respectively
@@ -96,13 +96,11 @@ $p_s-e_s$ and $1-p_s-e_{s-1}$. These masses sum to one, give exactly the prescri
 sending margins and attain every target. Under any finite sampler with the given margins
 meeting all the targets, the handshake masses and the two oriented idle frequencies
 at every site must equal these same values. Thus no larger common factor is possible.
-The proof does not need unequal probabilities or the five-site minimum; they isolate the
-heterogeneous ring regime rather than uniform-seed or triangle schedules.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite laws by event masses. The
 crowded ring schedule and forced oriented idle frequencies are proved here. -/
-theorem crowded (m : ℕ) (_ring : 2 ≤ m) (p : Fin (m + m + 1) → ℝ) (_unequal : ∃ i j, p i ≠ p j)
+theorem crowded (m : ℕ) (p : Fin (m + m + 1) → ℝ)
     (site : ∀ i, p i ∈ Set.Icc 0 1) :
     let c := fun i ↦ min (p i) (1-p (i+1)); let C := ∑ i,c i
     let e := fun i ↦ (m:ℝ)/C*c i; let hi := fun i ↦ p i-e i; let lo := fun i ↦ 1-p i-e (i-1)
