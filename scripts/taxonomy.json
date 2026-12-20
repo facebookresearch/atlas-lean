@@ -17370,7 +17370,7 @@
   "Mathlib/RingTheory/DedekindDomain/IntegralClosure": {"to": "RingTheory/dedekind-domains", "title": "Integral closure of Dedekind domains"},
   "Mathlib/RingTheory/DedekindDomain/LinearDisjoint": {"to": "RingTheory/ramification", "title": "Different and discriminant ideals"},
   "Mathlib/RingTheory/DedekindDomain/PID": {"to": "RingTheory/dedekind-domains", "title": "Principal ideal criteria for Dedekind domains"},
-  "Mathlib/RingTheory/DedekindDomain/SInteger": {"to": "RingTheory/dedekind-domains", "title": "S-integers and S-units in fraction fields"},
+  "Mathlib/RingTheory/DedekindDomain/SInteger": {"to": "RingTheory/dedekind-domains", "title": "The ring of S-integers"},
   "Mathlib/RingTheory/DedekindDomain/SelmerGroup": {"to": "RingTheory/dedekind-domains", "title": "Selmer groups of fraction fields"},
   "Mathlib/RingTheory/Depth": {"to": "RingTheory/local-rings", "title": "Depth and regular sequences"},
   "Mathlib/RingTheory/Derivation/Basic": {"to": "RingTheory/algebras-and-differentials/kahler-differentials-and-derivations", "title": "Derivations of algebras"},
