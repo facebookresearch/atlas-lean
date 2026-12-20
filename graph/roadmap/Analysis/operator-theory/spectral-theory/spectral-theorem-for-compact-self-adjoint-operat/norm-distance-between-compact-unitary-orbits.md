@@ -23,6 +23,21 @@ In particular, $A$ lies in the norm closure of the unitary orbit $\{UBU^*:U\ \ma
 - [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
 - [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
 
+## Expansion
+
+A good expansion links:
+
+- Conjugation by a unitary preserves every eigenspace dimension, including that of the kernel (no page yet).
+- The ordered eigenvalue lists move by at most the norm: $|p_j(S)-p_j(T)|\le\|S-T\|$ and $|q_j(S)-q_j(T)|\le\|S-T\|$ for compact self-adjoint $S,T$ (no page yet).
+- Truncation of a compact self-adjoint operator to its $N$ largest eigenvalues of each sign, within $\sup_{j>N}\max(p_j,q_j)$ in norm (no page yet).
+- A bijection between two orthonormal bases of $H$ extends to a unitary (no page yet).
+- Two compact self-adjoint operators with the same eigenspace dimensions for every $\lambda$, kernel included, are unitarily equivalent (no page yet).
+- [Spectral theorem for compact self-adjoint operators (range decomposition form)](spectral-theorem-range-decomposition.md)
+- [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
+- [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
+- [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
+- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.2, Theorem 6.6 and (6.6), printed p. 160, for the setting: the spectral decomposition of a compact self-adjoint operator, with finite multiplicities away from zero, from which the two eigenvalue lists are formed. The main result is derived here.
