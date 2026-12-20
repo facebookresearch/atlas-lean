@@ -11,26 +11,16 @@ Then exactly one pair $(a,N_A)\in(0,\infty)^2$ satisfies both, namely, with $q=\
 
 $$a=\sqrt{\frac{3M\kappa}{10\pi c\,q}},\qquad N_A=\frac qa .$$
 
-More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any $\beta>0$, the solution is $a=\sqrt{3M\kappa/(4\pi\beta c q)}$ and $N_A=q/a$, so on the same data the inferred $N_A$ is proportional to $\sqrt\beta$: replacing $\beta=1$ by $\beta=\tfrac52$ multiplies it by $\sqrt{5/2}$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any $\beta>0$, a pair $(a,N_A)\in(0,\infty)^2$ satisfies both if and only if $a=\sqrt{3M\kappa/(4\pi\beta c q)}$ and $N_A=q/a$.
 
 ## Informally uses
 
 - [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md), the source of hypothesis 1.
 - [Stokes–Einstein diffusivity of a sphere](../../../Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md), the source of hypothesis 2.
 
-## Expansion
+## Remarks
 
-Hypothesis 2 is equivalent to $N_Aa=q$. Hypothesis 1 reads $\kappa=\beta\cdot\tfrac{4\pi}{3}\cdot\tfrac{c}{M}\,N_Aa^3=\tfrac{4\pi\beta c}{3M}\,q\,a^2$. Since $q,c,\beta>0$ this has the unique positive root $a$ above, and $N_A=q/a>0$ is then forced; conversely these values satisfy both equations. The Stokes–Einstein relation $D_0=k_BT/(6\pi\eta r_s)$ for a sphere of hydrodynamic radius $r_s$ is Axpe et al., eq. (1); it comes from balancing diffusion against the Stokes drag $6\pi\eta a v$ on a sphere. The model treats the hydrodynamic radius (molecule plus bound solvent) as the radius, and the dilute law requires $\phi\ll1$.
-
-Historically, Einstein applied the method to sugar dissolved in water and deduced estimates of Avogadro's number and of the size of sugar molecules, after eliminating a calculation error that his 1911 note corrects; Duerinckx and Gloria recount this (Section 1.1). The change-of-coefficient statement above is a calculation on fixed data, not a reconstruction of Einstein's numbers.
+The source's claims beyond the statement above. Duerinckx and Gloria, arXiv:2008.03837v3, Section 1.1, on Einstein's thesis: "He then applied these two relations to sugar dissolved in water: using available empirical data, he deduced an estimate of the Avogadro number and of the size of sugar molecules (after eliminating a calculation error [22])."
 
 ## Sources
 
