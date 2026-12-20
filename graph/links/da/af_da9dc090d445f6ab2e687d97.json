@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/dist-snap-le-three-sphere.md"}], "id": "af_da9dc090d445f6ab2e687d97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.RationalSnapping.dist_snap_le_three_sphere"}}]}

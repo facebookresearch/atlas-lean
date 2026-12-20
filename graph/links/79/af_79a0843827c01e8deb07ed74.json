@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/propositional-dynamic-logic-with-parallel-compos/prog-rel.md"}], "id": "af_79a0843827c01e8deb07ed74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PDL.Parallel.ProgRel"}}]}

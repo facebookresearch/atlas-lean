@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/two-factor-comparison-iso-hom.md"}], "id": "af_3ed6a7e9a07b29add5b4a743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.twoFactorComparisonIso_hom"}}]}

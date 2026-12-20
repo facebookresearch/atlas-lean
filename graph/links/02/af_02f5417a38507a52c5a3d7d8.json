@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-07/phi-list-hps-link.md"}], "id": "af_02f5417a38507a52c5a3d7d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.List2.phiList_hps_link"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/pos-of-integral-eq-zero.md"}], "id": "af_bfb45e4cb6042db4a6eca6e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RunningIntegralZero.pos_of_integral_eq_zero"}}]}

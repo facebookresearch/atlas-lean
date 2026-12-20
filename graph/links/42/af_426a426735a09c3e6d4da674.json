@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/expected-score-log-rule-eq-bot-iff.md"}], "id": "af_426a426735a09c3e6d4da674", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ERealScoringRule.expectedScore_logRule_eq_bot_iff"}}]}

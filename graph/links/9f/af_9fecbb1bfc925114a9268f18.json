@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/candidates.md"}], "id": "af_9fecbb1bfc925114a9268f18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.KCenterObjective.candidates"}}]}

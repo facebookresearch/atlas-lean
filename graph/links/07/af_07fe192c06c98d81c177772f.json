@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/gap-run-cost.md"}], "id": "af_07fe192c06c98d81c177772f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.gapRunCost"}}]}

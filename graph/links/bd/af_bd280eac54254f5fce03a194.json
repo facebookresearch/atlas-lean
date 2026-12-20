@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/integer-values-of-recurrence-generating-function/fibonacci-pair-orbit-zero-one.md"}], "id": "af_bd280eac54254f5fce03a194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fibonacciPairOrbit_zero_one"}}]}

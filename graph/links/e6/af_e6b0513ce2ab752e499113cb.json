@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-series/tsum-coeff-single-mul-zpow.md"}], "id": "af_e6b0513ce2ab752e499113cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.tsum_coeff_single_mul_zpow"}}]}

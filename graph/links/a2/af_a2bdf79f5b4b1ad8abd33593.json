@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/range-subset-spectrum.md"}], "id": "af_a2bdf79f5b4b1ad8abd33593", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperatorSpectrum.range_subset_spectrum"}}]}

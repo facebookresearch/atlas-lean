@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/to-multilinear-size-le.md"}], "id": "af_9b5760e4e20bf982252b8096", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Nullstellensatz.Refutation.toMultilinear_size_le"}}]}
