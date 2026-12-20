@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-cutoff-pow-mul-exp.md"}], "id": "af_f929c946e0dc0f115ee70eae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lambertCutoff_pow_mul_exp"}}]}

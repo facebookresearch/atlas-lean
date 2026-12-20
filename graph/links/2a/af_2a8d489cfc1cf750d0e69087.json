@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty-symm-apply.md"}], "id": "af_2a8d489cfc1cf750d0e69087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSphere.chartInfty_symm_apply"}}]}

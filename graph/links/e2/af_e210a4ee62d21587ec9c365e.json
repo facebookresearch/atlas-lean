@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-tape-automata/is-universal.md"}], "id": "af_e210a4ee62d21587ec9c365e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeInfiniteWordsWanted.IsUniversal"}}]}

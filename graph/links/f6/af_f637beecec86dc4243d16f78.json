@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-eq-of-mem-window.md"}], "id": "af_f637beecec86dc4243d16f78", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.alphaBeta_eq_of_mem_window"}}]}

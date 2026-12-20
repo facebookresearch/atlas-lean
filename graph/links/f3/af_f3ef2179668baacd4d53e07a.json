@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/sum-append-comm-bisimilar.md"}], "id": "af_f3ef2179668baacd4d53e07a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.sum_append_comm_bisimilar"}}]}

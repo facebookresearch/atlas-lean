@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/jordan-separation-conditional/jsc-walk-col-bound.md"}], "id": "af_8fa209aec5acf3d449bc17ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsc_walk_col_bound"}}]}

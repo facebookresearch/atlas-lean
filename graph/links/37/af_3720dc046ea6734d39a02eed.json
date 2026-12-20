@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/scale-ratoms.md"}], "id": "af_3720dc046ea6734d39a02eed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DifferenceLogicWanted.scaleRatoms"}}]}

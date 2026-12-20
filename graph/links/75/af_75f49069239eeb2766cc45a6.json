@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/unbounded-fan-in-circuits/eval-snoc-acgate-last.md"}], "id": "af_75f49069239eeb2766cc45a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.eval_snocACGate_last"}}]}

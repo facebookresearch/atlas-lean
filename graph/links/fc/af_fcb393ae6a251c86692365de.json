@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-predictive-beta-measure.md"}], "id": "af_fcb393ae6a251c86692365de", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.posterior_predictive_betaMeasure"}}]}

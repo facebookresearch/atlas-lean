@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-problem1190/sharp-estimate-holds.md"}], "id": "af_717960ecde1bb32b6764b7a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1190Wanted.sharpEstimate_holds"}}]}

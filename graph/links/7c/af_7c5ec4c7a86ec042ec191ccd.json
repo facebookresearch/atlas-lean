@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/sr-iff-mpcp-to-mpcp.md"}], "id": "af_7c5ec4c7a86ec042ec191ccd", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.sr_iff_mpcp_toMPCP"}}]}

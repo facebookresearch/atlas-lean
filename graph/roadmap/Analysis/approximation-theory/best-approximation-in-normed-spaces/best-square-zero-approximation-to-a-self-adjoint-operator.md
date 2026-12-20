@@ -16,7 +16,7 @@ A zero used to pad a list need not be an eigenvalue. Let $k$ be the number of in
 
 ## Proof depends on
 
-- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): a rank-$l$ competitor has singular form $X=\sum_{j=1}^l s_j u_j\langle v_j,\cdot\rangle$ with $s_1\ge\cdots\ge s_l>0$. The $v_j$ are an orthonormal basis of its initial space $(\ker X)^\perp$, and applying its polar isometry gives the orthonormal $u_j$ spanning its range. Since $X^2=0$ exactly when its range lies in its kernel, the two families are mutually orthogonal. Conversely such mutually orthogonal families give a square-zero operator for any singular coefficients $s_j\ge0$. With $a_j=\operatorname{Re}\langle u_j,Av_j\rangle$, evaluate the Hilbert–Schmidt sum in a basis starting with the $v_j$ to find
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): a rank-$l$ competitor has singular form $X=\sum_{j=1}^l s_j u_j\langle v_j,\cdot\rangle$ with $s_1\ge\cdots\ge s_l>0$. The $v_j$ are an orthonormal basis of its initial space $(\ker X)^\perp$, and applying its polar isometry gives the orthonormal $u_j$ spanning its range. Since $X^2=0$ exactly when its range lies in its kernel, the two families are mutually orthogonal. Conversely such mutually orthogonal families give a square-zero operator for any singular coefficients $s_j\ge0$. With $a_j=\operatorname{Re}\langle u_j,Av_j\rangle$, evaluate the Hilbert–Schmidt sum in a basis starting with the $v_j$ to find
 
 $$
  \|A-X\|_{\rm HS}^2=\|A\|_{\rm HS}^2+\sum_{j=1}^l(s_j^2-2s_j a_j).

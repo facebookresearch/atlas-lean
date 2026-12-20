@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/multiclass-diagnostic-classification/bin-matrix.md"}], "id": "af_840ee4046e379e82cd64f1df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.MulticlassPrevalence.binMatrix"}}]}

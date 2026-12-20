@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO PARALLEL MACHINES WITH A SINGLE SERVER
 - [TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`) belongs to NP](single-server-two-machines-unit-setup-ma-6-2.md)
 - [SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`)](sat-dec-poly-many-one-red-single-server-5.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

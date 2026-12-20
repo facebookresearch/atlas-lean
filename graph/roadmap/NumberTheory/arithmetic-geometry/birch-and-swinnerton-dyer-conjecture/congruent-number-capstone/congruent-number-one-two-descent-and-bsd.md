@@ -35,14 +35,14 @@ Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q}
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for $L(E_1, s)$ at $s = 1$
 - [Local Tamagawa number of an elliptic curve](../invariants-and-conjecture/local-tamagawa-number.md), for $c_2(E_1)$
 - [Elliptic regulator of an elliptic curve over a number field](../mordell-weil-and-descent/elliptic-regulator.md), for $R_{E_1/\mathbb{Q}} = 1$
-- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/congruent-number.md), for the notion of a congruent number
+- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/congruent-number.md), for the notion of a congruent number
 
 ## Proof depends on
 
-- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $2$-Selmer group used in the descent
+- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $2$-Selmer group used in the descent
 - [Torsion subgroup of the congruent-number elliptic curve](congruent-number-curve-torsion.md), identifying the four $2$-torsion images in $\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})$
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), deducing that $1$ is not congruent
-- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md), for the injection of $E_1(\mathbb{Q})/2E_1(\mathbb{Q})$ into the $2$-Selmer group
+- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/congruent-number-elliptic-curve.md), deducing that $1$ is not congruent
+- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md), for the injection of $E_1(\mathbb{Q})/2E_1(\mathbb{Q})$ into the $2$-Selmer group
 - [Weak Mordell–Weil theorem for elliptic curves](../mordell-weil-and-descent/weak-mordell-weil-theorem.md), for the structure of $E_1(\mathbb{Q})/2E_1(\mathbb{Q})$
 - [Kodaira–Néron classification of special fibers and Tate's algorithm](../invariants-and-conjecture/kodaira-neron-reduction-classification.md), giving Kodaira type $III$, $c_2(E_1) = 2$, and conductor $N = 32$ at $p = 2$
 - [Finiteness and Kodaira-type bounds for local Tamagawa numbers](../invariants-and-conjecture/tamagawa-number-finiteness-and-bounds.md), giving $c_p(E_1) = 1$ at every odd prime

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/tm2-decidable-language-infinite.md"}], "id": "af_228233378224841ccc56e724", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.tm2Decidable_language_infinite"}}]}

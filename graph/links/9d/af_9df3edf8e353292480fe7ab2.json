@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haploid-selection-and-multiplicative-fitnesses/allele-update.md"}], "id": "af_9df3edf8e353292480fe7ab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.HaploidTwoLocusSelection.alleleUpdate"}}]}

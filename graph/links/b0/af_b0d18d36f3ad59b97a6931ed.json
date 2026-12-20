@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/biunitary-triperfect-numbers/sigma-biunitary-mul-of-coprime.md"}], "id": "af_b0d18d36f3ad59b97a6931ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sigmaBiunitary_mul_of_coprime"}}]}
