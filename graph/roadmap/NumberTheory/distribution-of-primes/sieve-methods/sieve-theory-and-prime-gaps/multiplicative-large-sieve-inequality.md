@@ -20,12 +20,16 @@ This multiplicative form of the large sieve inequality is the key analytic engin
 
 ## Proof depends on
 
+
 - [Primitive character is primitive and unique](../../../zeta-l-functions/dirichlet-l-functions/conductors-and-primitive-dirichlet-characters/primitive-character-is-primitive-and-uni.md)
 - [The Montgomery–Vaughan weighted large sieve](../large-sieve/weighted-large-sieve.md)
+- [Spacing of reduced fractions modulo one](farey-fraction-spacing.md)
 
 ## Expansion
 
-Break the proof into: (1) expressing each primitive Dirichlet character $\chi$ modulo $q$ via its Gauss sum $\tau(\chi) = \sum_{a \pmod q} \chi(a) e^{2\pi i a/q}$ satisfying $|\tau(\chi)|^2 = q$ and the Fourier expansion $\chi(n) = \frac{1}{\tau(\bar{\chi})} \sum_{a \pmod q} \bar{\chi}(a) e^{2\pi i a n / q}$; (2) applying character orthogonality modulo $q$ to obtain $\frac{q}{\varphi(q)} \sum_{\chi \pmod q}^* \bigl|\sum_n a_n \chi(n)\bigr|^2 \le \sum_{\substack{1 \le a \le q \\ \gcd(a, q) = 1}} \bigl|\sum_n a_n e^{2\pi i a n / q}\bigr|^2$; and (3) applying the additive large sieve inequality at the $1/Q^2$-well-spaced Farey fractions $\{a/q : 1 \le q \le Q,\, 1 \le a \le q,\, \gcd(a, q) = 1\}$ with the sharp constant $N - 1 + Q^2$ of Montgomery and Vaughan (1973, Theorem 2).
+1. For primitive $\chi$ modulo $q$, define $\tau(\chi)=\sum_{a=1}^q\chi(a)e^{2\pi i a/q}$ and establish both $|\tau(\chi)|^2=q$ and the Fourier formula $\chi(n)=\tau(\bar\chi)^{-1}\sum_{a=1}^q\bar\chi(a)e^{2\pi i an/q}$ for every integer $n$, including the modulus-$1$ convention in the statement.
+2. Apply character orthogonality modulo each $q$ to show that the primitive-character second moment weighted by $q/\varphi(q)$ is at most $\sum_{1\le a\le q,\,\gcd(a,q)=1}|\sum_{n=M+1}^{M+N}a_n e^{2\pi i an/q}|^2$.
+3. The linked spacing lemma gives separation at least $1/Q^2$ modulo one for the distinct reduced fractions with denominators at most $Q$. Identify a source for the sharp additive large sieve with constant $N-1+\delta^{-1}$ and apply it at $\delta=1/Q^2$ to the sum of the fixed-modulus bounds. For $Q=1$, the single sampling point can be handled directly by Cauchy–Schwarz. Montgomery and Vaughan's Theorem 1, equation (1.4), gives $N+\delta^{-1}$, while their Theorem 2 concerns the Brun–Titchmarsh inequality.
 
 ## Sources
 
