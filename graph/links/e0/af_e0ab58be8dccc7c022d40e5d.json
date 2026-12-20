@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/categories-of-elements-and-composable-arrows/nerve-succ-precomp.md"}], "id": "af_e0ab58be8dccc7c022d40e5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.nerve_δ_succ_precomp"}}]}

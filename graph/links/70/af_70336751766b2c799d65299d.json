@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-variant/djfx-face-boundary-graph-edge-cycle.md"}], "id": "af_70336751766b2c799d65299d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djfx_faceBoundaryGraph_edgeCycle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/cochran-armitage-trend-test/class-count.md"}], "id": "af_cd834b1ec40f6262a63328ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.CochranArmitageFixedMargin.classCount"}}]}

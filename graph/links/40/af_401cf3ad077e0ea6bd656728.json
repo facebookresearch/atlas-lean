@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/sadd-overflow-eq-carry-xor.md"}], "id": "af_401cf3ad077e0ea6bd656728", "object": [{"location": {"declaration": "Cslib.Circuits.saddOverflow_eq_carry_xor"}}]}

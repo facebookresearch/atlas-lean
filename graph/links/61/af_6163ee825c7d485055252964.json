@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-strictly-dominated.md"}], "id": "af_6163ee825c7d485055252964", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.IsStrictlyDominated"}}]}

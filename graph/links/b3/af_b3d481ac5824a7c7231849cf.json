@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/mutate-rates.md"}], "id": "af_b3d481ac5824a7c7231849cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SerialParallelEpistasisWanted.mutateRates"}}]}

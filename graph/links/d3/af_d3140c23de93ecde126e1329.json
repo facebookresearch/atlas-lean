@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/optimal-tour-cost.md"}], "id": "af_d3140c23de93ecde126e1329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HeldKarp.optimalTourCost"}}]}

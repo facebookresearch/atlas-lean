@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/extract-min-ordered.md"}], "id": "af_f34d6716a47665896cf1e9a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.extractMin_ordered"}}]}

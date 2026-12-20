@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/successive-cancellation-source/prior-bits.md"}], "id": "af_41c76adc25e3f3d1e97056a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.SuccessiveCancellationSource.priorBits"}}]}

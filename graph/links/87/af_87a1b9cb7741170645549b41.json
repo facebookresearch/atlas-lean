@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/exists-exp-div-pow-le-card.md"}], "id": "af_87a1b9cb7741170645549b41", "object": [{"location": {"declaration": "Nat.Partition.exists_exp_div_pow_le_card"}}]}

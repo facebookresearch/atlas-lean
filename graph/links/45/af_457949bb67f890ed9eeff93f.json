@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/ncard-has-run-at-zero.md"}], "id": "af_457949bb67f890ed9eeff93f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.UniversalHittingSet.ncard_hasRunAt_zero"}}]}

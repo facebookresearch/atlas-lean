@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/organic-stereochemistry/placement-mul-action.md"}], "id": "af_42b49e40f3adbf5965e341cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.TetrahedralConfigurationWanted.placementMulAction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/block-diagonal-hom-sum-assoc.md"}], "id": "af_df182a318850c8b216be2062", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.blockDiagonalHom_sumAssoc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/three-state-tree-broadcast/observation-law-no-offspring.md"}], "id": "af_e32c0454d240f823d8c92eb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ThreeStateBroadcast.observationLaw_no_offspring"}}]}

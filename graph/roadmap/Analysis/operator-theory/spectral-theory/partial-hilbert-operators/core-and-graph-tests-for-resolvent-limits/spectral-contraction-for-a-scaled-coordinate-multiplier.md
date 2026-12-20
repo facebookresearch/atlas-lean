@@ -7,12 +7,12 @@ On complex $L^2(\mathbb R,dx)$ let $A_n$ be multiplication by $x/n$, $n\ge1$, on
 - [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Essential range](../../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md)
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): in the multiplication model (2.75), the resolvent multipliers at $i$ are bounded by one and tend pointwise to $i$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): in the multiplication model (2.75), the resolvent multipliers at $i$ are bounded by one and tend pointwise to $i$.
 
 ## Sources
 

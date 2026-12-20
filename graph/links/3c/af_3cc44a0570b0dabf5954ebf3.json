@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/pwm-primitive-bound/pwm-primitive-two.md"}], "id": "af_3cc44a0570b0dabf5954ebf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PWMPrimitiveBound.pwmPrimitive_two"}}]}

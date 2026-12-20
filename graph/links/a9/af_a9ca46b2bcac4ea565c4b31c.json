@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/overlap-union-bound/mass-sq-le-union-mul.md"}], "id": "af_a9ca46b2bcac4ea565c4b31c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.OverlapBound.mass_sq_le_union_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/weighted-permutation-averages-and-four-row-power/sum-marginal.md"}], "id": "af_e208d30c7f4b7bb2fa2f1532", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.sum_marginal"}}]}

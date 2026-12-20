@@ -55,16 +55,6 @@ public theorem_wanted commaTerminating_iff_no_cycle (b : ℕ) (hb : 2 ≤ b) :
     (∀ v, 0 < v → IsCommaTerminating b v) ↔
       ¬ ∃ x, Relation.TransGen (commaReducedGraphEdge b) x x
 
-/-- For `b ≥ 2`, if no vertex `(d, u, 0)` of `G_b'` lies on a cycle, all base-`b` comma sequences
-with positive initial values terminate.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Proposition 12 (`jis-2025-25.5.5-prop-12`). -/
-public theorem_wanted commaTerminating_of_no_cycle_through_zero (b : ℕ) (hb : 2 ≤ b)
-    (h : ∀ d u, ¬ Relation.TransGen (commaReducedGraphEdge b) (d, u, 0) (d, u, 0)) :
-    ∀ v, 0 < v → IsCommaTerminating b v
-
 end
 
 end MetaMathlibExt

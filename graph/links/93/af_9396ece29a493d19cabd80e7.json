@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/contraction-and-entrainment/is-contracting-system.md"}], "id": "af_9396ece29a493d19cabd80e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.Contraction.IsContractingSystem"}}]}
