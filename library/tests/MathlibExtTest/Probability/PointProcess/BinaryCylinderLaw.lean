@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 import MathlibExt.Probability.PointProcess.BinaryCylinderLaw
 
 /-! # Tests for binary cylinder laws -/
@@ -232,3 +234,91 @@ example (g : Γ) (hg : g ≠ 1) :
   simp [markIdentity, hg] at hi
 
 end Group
+
+section SubsetExamples
+
+open MvPolynomial
+open scoped ENNReal
+
+-- Sample one of two listed subsets with equal probability, allowing repeated outcomes.
+private noncomputable def twoSubsets {F : Type*} [Fintype F] [DecidableEq F] (U V : Finset F) :
+    PMF (Finset F) := PMF.ofFintype (fun S ↦
+      (if S = U then (2 : ℝ≥0∞)⁻¹ else 0) + (if S = V then (2 : ℝ≥0∞)⁻¹ else 0)) (by
+    simp [Finset.sum_add_distrib, ENNReal.inv_two_add_inv_two])
+
+private theorem twoSubsets_eval {F : Type*} [Fintype F] [DecidableEq F] (U V : Finset F)
+    (z : F → ℂ) : eval z (ofSubsetPMF (twoSubsets U V)).generatingPolynomial =
+      (∏ i ∈ U, z i) / 2 + (∏ i ∈ V, z i) / 2 := by
+  rw [generatingPolynomial_ofSubsetPMF, map_sum]
+  simp only [map_mul, eval_C, map_prod, eval_X]
+  calc
+    _ = ∑ S : Finset F, ((if S = U then (∏ i ∈ S, z i) / 2 else 0) +
+        (if S = V then (∏ i ∈ S, z i) / 2 else 0)) := by
+      refine Finset.sum_congr rfl fun S _ ↦ ?_
+      simp only [twoSubsets, PMF.ofFintype_apply]
+      split_ifs <;> norm_num [ENNReal.inv_two_add_inv_two, ENNReal.toReal_inv] <;> ring
+    _ = _ := by simp [Finset.sum_add_distrib]
+
+-- Exactly one of two sites is chosen. The average of two upper-half-plane inputs cannot vanish.
+private theorem singleton_law_SR :
+    (ofSubsetPMF (twoSubsets {false} {true})).StronglyRayleighFinite := by
+  refine ⟨map_star_generatingPolynomial _, fun z hz eq ↦ ?_⟩
+  rw [twoSubsets_eval] at eq
+  have hi := congrArg Complex.im eq
+  simp at hi
+  linarith [hz false, hz true]
+
+example : (ofSubsetPMF (twoSubsets {false} {true})).generatingPolynomial.IsHomogeneous 1 := by
+  apply (homogeneous_ofSubsetPMF_iff _ _).2
+  intro S h
+  by_cases ha : S = {false}
+  · simp [ha]
+  by_cases hb : S = {true}
+  · simp [hb]
+  exact False.elim (h (by simp [twoSubsets, ha, hb]))
+
+-- Perfect positive correlation destroys real stability: for the empty/full mixture, the
+-- two imaginary-unit arguments give (1 + i²)/2 = 0.
+example : ¬ (ofSubsetPMF (twoSubsets ∅ (Finset.univ : Finset Bool))).StronglyRayleighFinite := by
+  intro h
+  apply h.2 (fun _ ↦ Complex.I) (by simp)
+  rw [twoSubsets_eval]; simp; norm_num
+
+-- One block containing both sites gives the deterministic count one, not two independent draws.
+example (z : ℂ) : eval (fun _ : Unit ↦ z)
+    (rename (fun _ : Bool ↦ ())
+      (ofSubsetPMF (twoSubsets {false} {true})).generatingPolynomial) = z := by
+  rw [eval_rename, twoSubsets_eval]; simp
+
+example : (rename (fun _ : Bool ↦ ())
+    (ofSubsetPMF (twoSubsets {false} {true})).generatingPolynomial).IsRealStable :=
+  (stronglyRayleigh_blockPolynomial _ singleton_law_SR (fun _ ↦ ())).1
+
+-- Repeating {false} as both blocks yields counts (1,1) or (0,0) with equal probabilities.
+-- Their generating function vanishes at (i,i), though the original law is strongly Rayleigh.
+example :
+    (∑ S : Finset Bool, ((twoSubsets {false} {true} S).toReal : ℂ) *
+      ∏ _j : Bool, Complex.I ^ (S ∩ {false}).card) = 0 := by
+  rw [← eval_blockCounts (twoSubsets {false} {true}) (fun _ : Bool ↦ {false}) (fun _ ↦ Complex.I),
+    twoSubsets_eval]
+  simp; norm_num
+
+-- Collapsing two surely occupied sites to one variable produces a square, not a multilinear term.
+example (z : ℂ) : eval (fun _ : Unit ↦ z) (rename (fun _ : Bool ↦ ())
+    (ofSubsetPMF (PMF.pure (Finset.univ : Finset Bool))).generatingPolynomial) = z ^ 2 := by
+  rw [eval_rename, generatingPolynomial_ofSubsetPMF, map_sum, Finset.sum_eq_single Finset.univ]
+  · simp [PMF.pure_apply, sq]
+  · intro S _ hS; rw [PMF.pure_apply, ite_eq_right hS]; simp
+  · simp
+
+-- On the empty ground set, degree zero and the strongly Rayleigh test both hold.
+example : (ofSubsetPMF (PMF.pure (∅ : Finset Empty))).generatingPolynomial.IsHomogeneous 0 := by
+  apply (homogeneous_ofSubsetPMF_iff _ _).2
+  simp
+
+example : (ofSubsetPMF (PMF.pure (∅ : Finset Empty))).StronglyRayleighFinite := by
+  rw [(stronglyRayleigh_subset_spec _ 0).1]
+  intro z _
+  simp [PMF.pure_apply, Subsingleton.elim (default : Finset Empty) ∅]
+
+end SubsetExamples
