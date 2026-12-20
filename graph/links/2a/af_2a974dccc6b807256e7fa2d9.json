@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-prefix-classes/prefix-vocabulary-classes.md"}], "id": "af_2a974dccc6b807256e7fa2d9", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-prefix-classes/prefix-vocabulary-classes.md"}], "id": "af_2a974dccc6b807256e7fa2d9", "object": [{"location": {"declaration": "FirstOrder.Language.PrefixVocabularyClass.HasDecidableSatisfiability"}}]}
