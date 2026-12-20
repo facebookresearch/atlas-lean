@@ -378,7 +378,8 @@ private theorem eq_frames_of_bitDecode {A : List Bool} {ls : List ℕ}
   exact (Option.some.inj has).symm
 
 -- The decoder of instances `(lengths, a, b)`, on three frames.
--- Public, without a page, for `MultiprocessorSchedulingTwoProcessors`.
+-- Public, without a page, for the modules that decode instances with it, such as
+-- `MultiprocessorSchedulingHardness`.
 public theorem bitDecode_triple (A B C : List Bool) :
     bitDecode (α := List ℕ × ℕ × ℕ) (delimit A ++ (delimit B ++ C)) =
       (bitDecode (α := List ℕ) A).map fun ls => (ls, decodeNat B, decodeNat C) := by
