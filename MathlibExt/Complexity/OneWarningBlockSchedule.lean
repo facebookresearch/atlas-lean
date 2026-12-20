@@ -24,16 +24,23 @@ private theorem priorSum (n h : ℕ) (hn : h ≤ n) (f : ℕ → ℝ) :
   rw [←sum_filter]; congr 1; ext x; simp only [mem_filter,mem_range]; omega
 
 /-- **A pipeline that tolerates one warning optimally keeps its second job class together.**
-Two fixed job inventories, of sizes $m$ and $n\ge2$, may be interleaved. Each attempt earns
-the fee of its class. It can finish cleanly, issue a warning, or stop the run.
-The first warning is tolerated and the second stops the run. Outcomes are independent.
-The two clean probabilities are $p,q>0$, and warning probabilities are $pr,qs>0$.
-If $B(1-p)>A(1-q)$ for fees $A,B$, there is an optimal schedule with all jobs of class B
-consecutive, and splitting B into separate blocks is strictly suboptimal. After $i$ A jobs,
-putting the next A before rather than after the whole B block gains $p^i F_i$.
-An optimal cutoff puts all positive gains before the block, all negative ones after;
-a zero gain allows either endpoint. To describe a schedule, $h_i$ counts earlier B jobs
-at A job $i$ and $l_j$ counts earlier A jobs at B job $j$, with both indices from zero.
+Two fixed job inventories, of sizes $m$ and $n\ge2$, may be interleaved. To describe a
+schedule, $h_i$ counts earlier B jobs at A job $i$ and $l_j$ counts earlier A jobs at B job
+$j$, with both indices from zero. With $p,q,r,s>0$ and
+$\mathrm{alive}(i,j)=p^iq^j(1+ir+js)$, the value of a schedule for fees $A,B$ is
+$\sum_iA\,\mathrm{alive}(i,h_i)+\sum_jB\,\mathrm{alive}(l_j,j)$. If $B(1-p)>A(1-q)$, there
+is a schedule of largest value with all jobs of class B consecutive, and a schedule that
+splits B into separate blocks has strictly smaller value. After $i$ A jobs, putting the
+next A before rather than after the whole B block gains $p^i F_i$. An optimal cutoff puts
+all positive gains before the block, all negative ones after; a zero gain allows either
+endpoint.
+
+Read probabilistically, each attempt earns the fee of its class and finishes cleanly (with
+probability $p$ or $q$), issues a warning (with probability $pr$ or $qs$) or stops the run;
+the first warning is tolerated, the second stops the run, and outcomes are independent.
+Then $\mathrm{alive}(i,j)$ is the chance that the run survives $i$ A attempts and $j$ B
+attempts, and the value is the expected fee. The theorem proves the statement about the
+value above, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent finite job outcomes. The
