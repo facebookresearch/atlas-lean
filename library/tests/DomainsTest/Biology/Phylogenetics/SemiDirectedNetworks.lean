@@ -14,17 +14,16 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for semi-directed phylogenetic networks
 
-* `cherry`, the root `0` with the two leaves `1` and `2`, is a network with one root. Its root is
-  suppressed by semi-deorientation, which turns the network into one edge between the two leaves
-  (`edge`), so `edge` is a semi-directed network.
-* The one-vertex mixed graph is the semi-deorientation of the one-vertex network, which has one
-  root and no leaf.
-* The network `parallel`, a root with children `1` and `2`, an arc from `1` to `2` and a leaf below
-  each child, is a network with one root. Suppressing its root creates a second arc from `1` to
-  `2`, so no mixed graph is its semi-deorientation.
+* `cherry`, the root `0` with the two leaves `1` and `2`, is a network with one root, and `0` is
+  its only suppressed root. `edge`, one edge between two vertices, is the semi-deorientation of
+  `cherry` and is a semi-directed network.
+* The one-vertex mixed graph `point` is a semi-directed network.
+* `parallel`, the root `0` with the children `1` and `2`, an arc from `1` to `2` and a leaf below
+  each child, is a network with one root, and `0` is its only suppressed root. Its
+  semi-deorientation has two arcs from `1` to `2`, and no mixed graph is its semi-deorientation.
 * In the mixed graph `wedge` on three vertices, with the edge `{0, 1}` and the arcs `(0, 2)` and
-  `(1, 2)`, the cycle through the three vertices has the sink `2`, and `0` and `2` are joined by a
-  `∧`-path.
+  `(1, 2)`, the cycle `[0, 2, 1]` has a sink, and the arc `(0, 2)` is a `∧`-path between `0` and
+  `2`.
 -/
 
 section
@@ -38,7 +37,8 @@ namespace DomainsTest.Biology.Phylogenetics.SemiDirectedNetworks
 /-! ### The cherry -/
 
 -- The same digraph as the private `cherry` of
--- `DomainsTest/Biology/Phylogenetics/FairProportionExtinction.lean`.
+-- `DomainsTest/Biology/Phylogenetics/FairProportionExtinction.lean` and as
+-- `MathlibExtTest.Combinatorics.Branching.fork3`.
 /-- The cherry: the root `0` with the two children `1` and `2`. -/
 def cherry : Digraph (Fin 3) where
   Adj a b := a = 0 ∧ b ≠ 0
@@ -125,9 +125,9 @@ def point : MixedGraph Unit where
   isOriented _ _ h := h.elim
   not_edges_adj_of_arcs_adj _ _ h := h.elim
 
-/-- The one-vertex network has one root, and the one-vertex mixed graph is its
-semi-deorientation, so it is a semi-directed network. -/
+/-- The one-vertex mixed graph is a semi-directed network. -/
 theorem point_isSemiDirected : point.IsSemiDirected := by
+  -- `point` is the semi-deorientation of the one-vertex network, which has one root
   have hin : ∀ v, inDegree (⊥ : Digraph Unit) v = 0 := fun v ↦ by
     unfold inDegree
     simp
@@ -200,9 +200,10 @@ theorem isNetwork_parallel : IsNetwork parallel 1 := by
       Equiv.subtypeEquivRight fun v ↦ by rw [inDegree_parallel]; split_ifs <;> simp_all
     rw [Nat.card_congr this, Nat.card_unique]
 
-/-- The semi-deorientation of `parallel` has two arcs from `1` to `2`: the arc of `parallel`, which
-enters a vertex of in-degree `2`, and the arc that replaces the root. -/
+/-- The semi-deorientation of `parallel` has two arcs from `1` to `2`, counted with multiplicity. -/
 theorem semiDeorientationArcCount_parallel : semiDeorientationArcCount parallel 1 2 = 2 := by
+  -- the arc of `parallel`, which enters a vertex of in-degree `2`, and the arc that replaces
+  -- the root
   have hc : {ρ // IsSuppressedRoot parallel ρ ∧ parallel.Adj ρ 1 ∧ parallel.Adj ρ 2 ∧
       inDegree parallel 1 = 1 ∧ inDegree parallel 2 ≠ 1} ≃ {ρ : Fin 5 // ρ = 0} :=
     Equiv.subtypeEquivRight fun ρ ↦ by
@@ -244,8 +245,9 @@ theorem wedge_isCycle : wedge.IsCycle [0, 2, 1] := by
   refine ⟨by decide, by decide, ?_⟩
   simp [MixedGraph.Adj, wedge]
 
-/-- The vertex `2`, which both arcs enter, is a sink of the cycle. -/
+/-- The cycle `[0, 2, 1]` of `wedge` has a sink. -/
 theorem wedge_hasSink : wedge.HasSink [0, 2, 1] :=
+  -- the witness is the vertex `2`, which both arcs enter
   ⟨0, 0, 2, 1, [], rfl, ⟨by decide, rfl⟩, ⟨by decide, rfl⟩⟩
 
 /-- The arc `(0, 2)` is a `∧`-path between `0` and `2`. -/
