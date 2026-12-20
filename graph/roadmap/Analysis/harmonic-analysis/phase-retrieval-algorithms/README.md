@@ -7,6 +7,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Exact and noise-stable recovery by PhaseLift under Gaussian measurements](phaselift-exact-and-stable-recovery.md)
 - [Wirtinger flow objective and complex gradient](wirtinger-flow-objective-and-gradient.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
+- [Jacobi chains from two endpoint probability records](jacobi-chains-from-two-endpoint-probability-records.md)
 - [Wirtinger flow regularity condition and deterministic linear convergence](wirtinger-flow-regularity-condition.md)
 - [Local basin convergence of Wirtinger flow for Gaussian phase retrieval](wirtinger-flow-local-basin-convergence.md)
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
