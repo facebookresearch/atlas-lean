@@ -28,12 +28,9 @@ import Mathlib.Data.List.Forall2
 /-!
 # CAPACITATED ARC ROUTING belongs to NP
 
-A trip records a walk and a list of services, with separate accounts for cost and demand.
-To check the sums, compare adjacent rows with the remaining balance written on each row.
-Every edge must have a service on some trip, with a traversal on that trip if its demand
-is positive. Redundant services do not hurt: keep just one per edge. In the other direction
-we retain only vehicles in the image of the assignment and shorten the gaps between last
-traversals. Both bounds use the number of listed edges, not the binary vertex count.
+An `n`-bit input is a yes-instance exactly when the polynomial-time verifier accepts a
+certificate of at most `200 * (n + 1) ^ 4` bits. The certificate records each trip's walk
+and services, with separate accounts for cost and demand.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CapacitatedArcRouting
@@ -91,6 +88,7 @@ theorem adjacent_cons (R : α → α → Prop) (a b : α) (xs : List α) (z : α
 theorem adjacent_nil (R : α → α → Prop) (a z : α) : Adjacent R a [] z ↔ R a z := by
   simp [Adjacent]
 
+-- Check the sum by comparing the remaining balances on adjacent rows.
 theorem balance_sum [Inhabited α] (w : α → ℕ) (hw : w default = 0) (n : ℕ) (xs : Account α)
     (h : Balanced w n xs) : (xs.map fun p => w p.2).sum = n := by
   suffices ∀ a : ℕ × α, Adjacent (fun a b => w b.2 + b.1 = a.1) a xs (0, default) →
@@ -212,6 +210,8 @@ theorem realize_trace (hw : WellFormed i) (v : Fin i.1) (a : Stop) (xs : List St
     refine ⟨x, t, hx, hk, fun r h => hp r ?_⟩
     exact or_iff_not_imp_left.mpr fun hn => hr r fun h' => h ((adjacent_cons ..).mpr ⟨hn, h'⟩)
 
+-- Choose one service per edge, on a trip that traverses the edge if its demand is positive.
+-- Discarding redundant services can only decrease the load on each trip.
 theorem accept_sound {c : Manifest} (h : Accept i c) :
     WellFormed i ∧ CapacitatedArcRoutingFeasible i := by
   obtain ⟨-, hw, hb, hbills, ht, hcov⟩ := h
@@ -461,6 +461,9 @@ theorem manifest_bits (hn : InputBounds i n) (hw : WellFormed i) {total : ℕ}
   simp only [pair_bits, BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.length_encodeNat]
   nlinarith
 
+-- Keep only vehicles in the image of the assignment and shorten each walk between the
+-- last traversals of distinct edges. Both the vehicle count and the walk lengths are
+-- bounded in terms of the number of listed edges, not the binary vertex count.
 theorem accept_complete (hn : InputBounds i n) (hw : WellFormed i)
     (hf : CapacitatedArcRoutingFeasible i) :
     ∃ c, Accept i c ∧ (bitEncode c).length ≤ 200 * (n + 1) ^ 4 := by

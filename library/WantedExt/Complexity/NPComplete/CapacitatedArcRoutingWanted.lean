@@ -26,7 +26,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CapacitatedArcRoutingDefs
 
-public section
+@[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CapacitatedArcRouting
 
