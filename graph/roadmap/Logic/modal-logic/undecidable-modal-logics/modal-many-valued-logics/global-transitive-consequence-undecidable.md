@@ -11,7 +11,8 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 ## Proof depends on
 
-- [Local consequence in transitive modal many-valued logics is undecidable](../local-transitive-modal-many-valued-logics.md)
+- [Transitive local consequence over weakly saturated chains with no uniform contraction bound is undecidable](../transitive-modal-many-valued-logics/transitive-local-consequence-undecidable.md)
+- [Post correspondence reduces to transitive local nonconsequence](../transitive-modal-many-valued-logics/pcp-reduces-to-transitive-local-nonconsequence.md)
 - [Local consequence in many-valued Kripke models](local-consequence.md)
 
 ## Expansion
