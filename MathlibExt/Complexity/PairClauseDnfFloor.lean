@@ -34,8 +34,9 @@ pairs, and both entries in a pair are permitted to be true.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 6, Exercise 6.8, pp. 237–238,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This concrete family
-witnesses the cost of distributing OR over whole formulas. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This family is
+introduced here to show how converting a CNF to an equivalent DNF can require exponentially
+many terms. -/
 def paired {I : Type*} (x : I × Bool → Bool) : Prop := ∀ i, ∃ b, x (i,b)=true
 
 /-- **Exactly one term per one-hot-per-pair assignment is needed in the smallest DNF.**
