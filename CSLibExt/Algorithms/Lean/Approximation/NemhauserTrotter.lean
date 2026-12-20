@@ -139,9 +139,7 @@ open Classical in
 /-- **Nemhauser–Trotter persistency for any optimal fractional cover.** In a finite graph,
 take any integral cover. Keep its choices at fractional vertices and replace its choices
 at all zero- and one-valued vertices by the corresponding LP values. The result is a cover
-of no greater weight, even if the optimal LP solution is not half-integral. Consequently
-there exists a minimum cover agreeing with its integral coordinates; not every minimum
-cover must agree.
+of no greater weight, even if the optimal LP solution is not half-integral.
 
 Source: G. L. Nemhauser and L. E. Trotter, Jr., *Vertex packings: Structural properties and
 algorithms*, [abstract, Mathematical Programming 8 (1975), p. 232](https://doi.org/10.1007/BF01580444),
@@ -362,10 +360,9 @@ public theorem nemhauserTrotter_minWeight {w x : V → ℝ}
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- **Vertex-cover budget after Nemhauser–Trotter reduction.** For a finite simple graph
-there are disjoint sets $A$ and $R$ such that a cover of size at most $k$ exists exactly when
-$|A|\le k$ and the graph induced on $R$ has a cover of size at most $k-|A|$. In a yes-instance
-$|R|\le 2(k-|A|)$, so exceeding this bound certifies a no-instance. This is the size and
-correctness guarantee, not a formalized polynomial-time algorithm.
+there are disjoint sets $A$ and $R$ such that, for every $k$, a cover of size at most $k$
+exists exactly when all three of the following hold: $|A|\le k$, $|R|\le 2(k-|A|)$, and the
+graph induced on $R$ has a cover of size at most $k-|A|$.
 
 Source: M. R. Fellows, J. Guo, H. Moser and R. Niedermeier, *A Generalization of Nemhauser
 and Trotter's Local Optimization Theorem*, [§1, NT-Theorem and discussion, p. 410](https://arxiv.org/pdf/0902.2149#page=2),
