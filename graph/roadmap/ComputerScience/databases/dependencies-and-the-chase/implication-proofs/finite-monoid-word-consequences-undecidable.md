@@ -12,7 +12,7 @@ No multi-stack machine [decides](../../../../TheoryOfComputation/computability/d
 
 - [Semigroup presentations and the word problem](../../../../GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/semigroup-presentations-and-the-word-problem.md), for quasi-identities between nonempty words and their satisfaction in a semigroup
 - [The uniform word problem for finite semigroups is undecidable](../../../../GroupTheory/semigroups-and-monoids/algorithmic-problems-for-finite-semigroups/uniform-word-problem-for-finite-semigroups.md), applied to the inputs whose words are all nonempty
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

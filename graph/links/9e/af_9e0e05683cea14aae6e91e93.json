@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/ac-matching/ac-matching-dec.md"}], "id": "af_9e0e05683cea14aae6e91e93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ACMatching.acMatchingDec"}}]}

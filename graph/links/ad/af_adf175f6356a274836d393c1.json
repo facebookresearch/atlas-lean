@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/deg-one-count-of-prime.md"}], "id": "af_adf175f6356a274836d393c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.degOneCount_of_prime"}}]}

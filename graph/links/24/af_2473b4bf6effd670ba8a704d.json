@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/two-formula/is-square-unit-iff-to-zmod-pow-three-eq.md"}], "id": "af_2473b4bf6effd670ba8a704d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicInt.isSquare_unit_iff_toZModPow_three_eq_one"}}]}

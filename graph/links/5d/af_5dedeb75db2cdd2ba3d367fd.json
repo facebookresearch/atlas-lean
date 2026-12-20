@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/decidable-language-eq.md"}], "id": "af_5dedeb75db2cdd2ba3d367fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.decidableLanguageEq"}}]}

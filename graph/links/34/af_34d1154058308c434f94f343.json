@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/is-integrally-closed-in-adjoin-singleton.md"}], "id": "af_34d1154058308c434f94f343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.isIntegrallyClosedIn_adjoin_singleton_of_squarefree"}}]}

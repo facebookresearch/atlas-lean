@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/precedence-constrained-multiprocessor-scheduling/prec.md"}], "id": "af_f55b4700bdbf202c2ef65853", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling.Prec"}}]}

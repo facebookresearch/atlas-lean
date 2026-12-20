@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/iff-of-steps.md"}], "id": "af_9f124e872e07a84f33965e91", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Reducible.iff_of_steps"}}]}

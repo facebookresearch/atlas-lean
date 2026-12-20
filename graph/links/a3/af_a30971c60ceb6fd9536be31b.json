@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nash-adjustment/adjustment-payoff-gain.md"}], "id": "af_a30971c60ceb6fd9536be31b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NashAdjustment.adjustment_payoff_gain"}}]}

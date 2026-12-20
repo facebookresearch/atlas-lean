@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/refl.md"}], "id": "af_3e12e344bf174bb72f79ae90", "object": [{"location": {"declaration": "Cslib.Language.DFAHom.refl"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-free-graphs-of-small-diameter/flip-grid-clique-free.md"}], "id": "af_3a141bc6dc4a8b6a4742109f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.flipGrid_cliqueFree"}}]}

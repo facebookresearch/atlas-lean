@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/degree-zero-coequalizer-map.md"}], "id": "af_47e943867c2961261ec45a9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.degreeZeroCoequalizerMap"}}]}

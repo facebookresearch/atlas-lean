@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md"}], "id": "af_286926f2fe806bb78deff879", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.pderiv_mul"}}]}

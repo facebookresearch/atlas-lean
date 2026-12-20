@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/shannon-s-channel-coding-theorem/channel-coding-achievability.md"}], "id": "af_0fff5832b3a1bb9aabf21aef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ChannelCodingAchievability.channelCoding_achievability"}}]}

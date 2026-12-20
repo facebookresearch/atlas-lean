@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/p-adic-pontryagin-duals/groups-over-the-p-adic-numbers/is-compact-coe-gl2-congruence-subgroup.md"}], "id": "af_9b5e46785bbab86ecdcb1052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Padic.isCompact_coe_gl2CongruenceSubgroup"}}]}

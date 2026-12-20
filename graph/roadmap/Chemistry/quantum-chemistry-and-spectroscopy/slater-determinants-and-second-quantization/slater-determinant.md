@@ -29,7 +29,7 @@ A Hartree–Fock reference uses one determinant; configuration interaction allow
 
 ## Proof depends on
 
-- [Tonelli for products](../../../MeasureTheory/integration/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), applied to squared orbital magnitudes.
+- [Tonelli for products](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), applied to squared orbital magnitudes.
 
 ## Expansion
 

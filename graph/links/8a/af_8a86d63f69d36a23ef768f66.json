@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/nonsingular-complex-plane-curves/zero-set.md"}], "id": "af_8a86d63f69d36a23ef768f66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexPlaneCurve.ZeroSet"}}]}
