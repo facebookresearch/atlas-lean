@@ -479,9 +479,14 @@ theorem horizontalFilteredTopι_eq_native_section (p q : ℕ) :
   change K.partialTotalComponent p ⟨p, Nat.lt_succ_self p⟩ q (p + q) rfl =
     (K.partialTotalLastRowIso p).inv.f q ≫
       (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) p q (p + q) rfl
-  unfold partialTotalComponent partialTotal partialTotalLastRowIso firstStupidTrunc
-  dsimp only
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
+  change
+    (K.partialTotalLastRowIso p).inv.f q ≫
+        (𝟙 (((K.firstStupidTrunc p).X p).X q)) ≫
+        (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) p q (p + q) rfl ≫
+        (𝟙 (((K.firstStupidTrunc p).total (ComplexShape.down ℕ)).X (p + q))) =
+      (K.partialTotalLastRowIso p).inv.f q ≫
+        (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) p q (p + q) rfl
+  simp only [Category.id_comp, Category.comp_id]
 
 /-- Vanishing of a lower-column summand under top projection.
 
@@ -769,8 +774,7 @@ theorem horizontalFilteredTotalD_topProjection (p q : ℕ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] at hcomm
   simp only [horizontalFilteredTotalD, horizontalFilteredTopProjection,
     horizontalFilteredTotalObj]
-  rw [← Nat.add_assoc p q 1]
-  simpa only [Category.assoc,
+  simpa only [Nat.add_assoc, Category.assoc,
     show ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) (p, q + 1) = (ComplexShape.down ℕ).ε p from rfl] using hcomm
 
