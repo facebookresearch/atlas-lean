@@ -36,7 +36,9 @@ The untouched part is retained. If either group is empty there are no pair const
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.1, CNF semantics and Theorem 6.5.7, p. 217,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This one-pivot
-projection is an additional Boolean calculation for CNF. -/
+projection is the Davis–Putnam resolution step: M. Davis and H. Putnam, *A computing procedure
+for quantification theory*, J. ACM 7(3), 1960, 201–215 (not read; unverified), stated here for
+abstract residual tests. -/
 def projected {X : Type*} (U : X → Bool) (P N : List (X → Bool)) (x : X) :=
   U x && P.all (fun p => N.all (fun n => p x || n x))
 
@@ -54,8 +56,10 @@ and the case where a polarity has no clauses.
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.1, CNF semantics and Theorem 6.5.7, p. 217,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text defines CNF
-satisfaction. The projection identity and exact auxiliary multiplicity correction are derived
-here, not a claim about a parsimonious reduction. -/
+satisfaction. The first conjunct is the Davis–Putnam variable-elimination step: M. Davis and
+H. Putnam, *A computing procedure for quantification theory*, J. ACM 7(3), 1960, 201–215 (not
+read; unverified), stated here for abstract residual tests. The exact auxiliary multiplicity
+correction is derived here, not a claim about a parsimonious reduction. -/
 theorem count {X : Type*} [Fintype X] (U : X → Bool) (P N : List (X → Bool)) :
     (∀ x, projected U P N x=true ↔ ∃ z, holds U P N x z=true) ∧
     (Finset.univ.filter (fun p : X × Bool => holds U P N p.1 p.2)).card=
