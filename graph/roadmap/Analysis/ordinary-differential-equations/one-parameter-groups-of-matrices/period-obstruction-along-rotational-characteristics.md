@@ -16,6 +16,18 @@ If a solution of the first equation is required to be $C^1$ on the whole plane, 
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- A definition page for the first-order operator $L=y\partial_x-x\partial_y$ acting on $C^1$ functions on open subsets of the plane.
+- A page for the characteristics of $L$: for $r>0$ the curve $\gamma_r(t)=(r\cos t,-r\sin t)$ has velocity $(y,-x)$, runs over the circle of radius $r$ and has period $2\pi$.
+- A page for the derivative along a characteristic: for $C^1$ $u$, $\frac{d}{dt}u(\gamma_r(t))=(Lu)(\gamma_r(t))$.
+- A page for the gradient of a radial function: for $F\in C^1((0,\infty))$, $\nabla F(|p|)=F'(|p|)\,p/|p|$ on the punctured plane.
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), for derivatives along curves and of radial functions.
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md), for constancy along characteristics and the extension at the origin.
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for the period obstruction over one turn.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Section 2.1, Problem 5, printed p. 39, for the two equations $yu_x-xu_y=x$ and $yu_x-xu_y=x^2$ treated here, with the rotational field $y\partial_x-x\partial_y$. The main result is derived here.
