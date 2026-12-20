@@ -29,7 +29,11 @@ two simultaneous extrema, but not necessarily every vector between them coordina
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Definition 17.2.1, Lemma 17.2.4 and Corollary 17.2.5,
 pp. 301–302, and §17.3, pp. 304–305, give the demand, lattice, lowest-price normalization
-and rent interpolation. Compactness and the real existence argument below are proved here.
+and rent interpolation. The book also proves that envy-free prices exist for nonnegative
+valuations: Theorem 17.1.1 with Remarks 17.1.2(2), p. 299, gives a minimum cover, and
+Lemma 17.2.2, p. 301, shows that the prices of a minimum cover are envy-free. The proof below
+reaches existence by another route, through integer assignment duality on finer grids and a
+limit. The compactness of the envy-free price set is proved here.
 -/
 
 @[expose] public section
