@@ -8,7 +8,7 @@ Consequently, in the disc comparison test for subharmonicity one can use only ma
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity means $C^2$ in the open disc, with the sum of the two real pure second derivatives zero there.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonicity means $C^2$ in the open disc, with the sum of the two real pure second derivatives zero there.
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): the boundary values of $g$ are part of its continuous extension to the closed disc.
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): $\overline D$ is the closure of the open disc.
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets, for the open neighborhood of $\overline D$.
