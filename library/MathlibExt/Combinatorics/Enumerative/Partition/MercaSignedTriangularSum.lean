@@ -226,30 +226,6 @@ private lemma hasSum_signedTriangular {q : ℂ} (hq : ‖q‖ < 1) :
 
 /-! ### Transfer to formal series -/
 
-private lemma hasProd_expand {f : ℕ → ℤ⟦X⟧} {F : ℤ⟦X⟧} (h : HasProd f F)
-    (k : ℕ) (hk : k ≠ 0) : HasProd (fun i => (f i).expand k hk) (F.expand k hk) := by
-  refine h.map (expand k hk) ?_
-  rw [continuous_iff_continuousAt]
-  intro G
-  rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-  intro n
-  by_cases hd : k ∣ n
-  · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto G
-  · simp [coeff_expand, hd]
-
-private lemma hasProd_euler_expand (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (expand k hk (pentagonalSeries ℤ)) := by
-  refine (hasProd_expand (WithPiTopology.hasProd_one_sub_X_pow ℤ) k hk).congr_fun fun i => ?_
-  simp [pow_mul]
-
-private lemma hasProd_eulerSeries (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (qEulerProduct k) :=
-  (hasProd_euler_expand k hk).multipliable.hasProd
-
-private lemma eulerSeries_eq_expand (k : ℕ) (hk : k ≠ 0) :
-    qEulerProduct k = expand k hk (pentagonalSeries ℤ) :=
-  (hasProd_euler_expand k hk).tprod_eq
-
 open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
@@ -270,7 +246,7 @@ private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
 
 private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     Represents (qEulerProduct k) (fun q => eulerFunction (q ^ k)) := by
-  rw [eulerSeries_eq_expand k hk]
+  rw [qEulerProduct_eq_expand k hk]
   intro τ
   have hq : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
   apply ((mul_right_injective₀ hk : Function.Injective (k * · : ℕ → ℕ)).hasSum_iff ?_).mp
@@ -320,7 +296,7 @@ private lemma partitions_mul_euler : partitions * qEulerProduct 1 = 1 := by
     ext n
     simp [partitions, Nat.Partition.coeff_genFun, Finsupp.prod]
   have h := (Nat.Partition.hasProd_genFun (fun _ _ => (1 : ℤ))).mul
-    (hasProd_eulerSeries 1 one_ne_zero)
+    (hasProd_qEulerProduct 1 one_ne_zero)
   rw [hP] at h
   refine h.unique (hasProd_one.congr_fun fun i => ?_)
   let Y := (X : ℤ⟦X⟧) ^ (i + 1)
@@ -346,8 +322,8 @@ private lemma distinct_mul_euler : distinct * qEulerProduct 1 = qEulerProduct 2 
   have hd : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) + X ^ (i + 1)) distinct := by
     simpa [distinct, Nat.Partition.countRestricted_two, sum_range_succ] using
       Nat.Partition.hasProd_powerSeriesMk_card_countRestricted ℤ (m := 2) (by decide)
-  refine ((hd.mul (hasProd_eulerSeries 1 one_ne_zero)).congr_fun fun i => ?_).unique
-    (hasProd_eulerSeries 2 two_ne_zero)
+  refine ((hd.mul (hasProd_qEulerProduct 1 one_ne_zero)).congr_fun fun i => ?_).unique
+    (hasProd_qEulerProduct 2 two_ne_zero)
   simp only [one_mul, pow_mul]
   ring
 
@@ -359,9 +335,10 @@ private lemma signedTriangular_mul_partitions : signedTriangular * partitions =
     simp [constantCoeff_qEulerProduct (by decide : 1 ≤ 2)] at h'
   -- Expanding `f₁` and `f₂` doubles each exponent.
   have h4 : (qEulerProduct 2).expand 2 two_ne_zero = qEulerProduct 4 := by
-    rw [eulerSeries_eq_expand 2 two_ne_zero, ← expand_mul, ← eulerSeries_eq_expand 4 (by decide)]
+    rw [qEulerProduct_eq_expand 2 two_ne_zero, ← expand_mul,
+      ← qEulerProduct_eq_expand 4 (by decide)]
   have hd := congrArg (expand 2 two_ne_zero) distinct_mul_euler
-  rw [map_mul, qEulerProduct_one, ← eulerSeries_eq_expand 2 two_ne_zero, h4] at hd
+  rw [map_mul, qEulerProduct_one, ← qEulerProduct_eq_expand 2 two_ne_zero, h4] at hd
   apply mul_right_cancel₀ h₂
   calc
     _ = (signedTriangular * qEulerProduct 2) * partitions := by ac_rfl

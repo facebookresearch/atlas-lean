@@ -45,7 +45,7 @@ so [Proposition 2](discrimination-raises-welfare-when-weak-inverse-demand-is-mor
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - [Discrimination reduces welfare when strong-market demand is at least as convex](discrimination-reduces-welfare-when-strong-demand-is-at-least-as-convex.md)
 - [Discrimination raises welfare when weak-market inverse demand is more convex at the discriminatory prices](discrimination-raises-welfare-when-weak-inverse-demand-is-more-convex.md)
 

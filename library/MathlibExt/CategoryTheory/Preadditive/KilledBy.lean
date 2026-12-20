@@ -91,19 +91,13 @@ theorem IsKilledBy.neg_hom_target {A B : C} (hB : IsKilledBy B 2)
 /-- Every integer sign acts trivially on an arrow from an two-torsion object. -/
 theorem IsKilledBy.neg_one_pow_zsmul_hom_source {A B : C} (hA : IsKilledBy A 2)
     (f : A ⟶ B) (n : ℕ) : ((-1 : ℤ) ^ n) • f = f := by
-  induction n with
-  | zero => simp only [pow_zero, one_zsmul]
-  | succ n ih =>
-    rw [pow_succ, mul_smul, neg_one_zsmul, smul_neg, ih]
-    exact hA.neg_hom_source f
+  have hfix : (-1 : ℤ) • f = f := by simpa only [neg_one_zsmul] using hA.neg_hom_source f
+  simpa only [smul_iterate_apply] using Function.iterate_fixed (f := ((-1 : ℤ) • ·)) hfix n
 
 /-- Every integer sign acts trivially on an arrow into an two-torsion object. -/
 theorem IsKilledBy.neg_one_pow_zsmul_hom_target {A B : C} (hB : IsKilledBy B 2)
     (f : A ⟶ B) (n : ℕ) : ((-1 : ℤ) ^ n) • f = f := by
-  induction n with
-  | zero => simp only [pow_zero, one_zsmul]
-  | succ n ih =>
-    rw [pow_succ, mul_smul, neg_one_zsmul, smul_neg, ih]
-    exact hB.neg_hom_target f
+  have hfix : (-1 : ℤ) • f = f := by simpa only [neg_one_zsmul] using hB.neg_hom_target f
+  simpa only [smul_iterate_apply] using Function.iterate_fixed (f := ((-1 : ℤ) • ·)) hfix n
 
 end CategoryTheory.Preadditive

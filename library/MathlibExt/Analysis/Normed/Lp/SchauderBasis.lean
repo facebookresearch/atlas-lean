@@ -89,26 +89,10 @@ noncomputable def lpSchauderBasis (hp : p ≠ ⊤) :
     SchauderBasis 𝕜 (lp (fun _ : ℕ => 𝕜) p) where
   basis i := lp.single p i 1
   coord i := lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) p i
-  ortho i j := by
-    have h1 : (lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) p i)
-        (lp.single (E := fun _ : ℕ => 𝕜) p j (1 : 𝕜))
-        = (lp.single (E := fun _ : ℕ => 𝕜) p j (1 : 𝕜)) i := rfl
-    rw [h1]
-    by_cases hij : i = j
-    · subst hij
-      simp [Pi.single_eq_same]
-    · simp [hij, Pi.single_eq_of_ne]
-  expansion x := by
-    have h : HasSum (fun i : ℕ => lp.single (E := fun _ : ℕ => 𝕜) p i (x i)) x :=
-      lp.hasSum_single hp x
-    have hfun : (fun i : ℕ => (lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) p i) x • lp.single p i (1 : 𝕜))
-        = fun i : ℕ => lp.single (E := fun _ : ℕ => 𝕜) p i (x i) := by
-      funext i
-      show (x i) • lp.single (E := fun _ : ℕ => 𝕜) p i (1 : 𝕜)
-        = lp.single (E := fun _ : ℕ => 𝕜) p i (x i)
-      rw [← lp.single_smul, smul_eq_mul, mul_one]
-    rw [hfun]
-    exact h.mono_left SummationFilter.LeAtTop.le_atTop
+  ortho := (lpUnconditionalSchauderBasis (ι := ℕ) hp).ortho
+  expansion x :=
+    ((lpUnconditionalSchauderBasis (ι := ℕ) hp).expansion x).mono_left
+      SummationFilter.LeAtTop.le_atTop
 
 /-- **Coordinate functionals of the unconditional ℓᵖ basis.** Let $\mathbb{K}$ be $\mathbb{R}$
 or $\mathbb{C}$, let $1 \le p < \infty$ and let $\iota$ be a type. For every $i \in \iota$ and every
@@ -215,10 +199,7 @@ theorem lpSchauderBasis_proj_apply (hp : p ≠ ⊤)
     (n : ℕ) (x : lp (fun _ : ℕ => 𝕜) p) :
     (lpSchauderBasis (𝕜 := 𝕜) (p := p) hp).proj n x
       = ∑ i ∈ Finset.range n, lp.single (E := fun _ : ℕ => 𝕜) p i (x i) := by
-  rw [SchauderBasis.proj_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [lpSchauderBasis_coord_apply, lpSchauderBasis_apply,
-    ← lp.single_smul, smul_eq_mul, mul_one]
+  exact lpUnconditionalSchauderBasis_proj_apply (ι := ℕ) hp (Finset.range n) x
 
 /-- **The ℓᵖ partial-sum projections are contractions.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$ and let $1 \le p < \infty$. For every $n \in \mathbb{N}$ and every
