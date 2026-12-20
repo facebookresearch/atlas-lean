@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/guarded-darcy-friction-loss-and-its-dissipated-p/dissipated-power-nonneg.md"}], "id": "af_5b992b87b289a3b85b3cafae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PipeFrictionPorts.dissipatedPower_nonneg"}}]}

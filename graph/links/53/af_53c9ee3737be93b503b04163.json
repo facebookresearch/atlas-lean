@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/summable-norm-sq-hs-lin-map.md"}], "id": "af_53c9ee3737be93b503b04163", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.summable_norm_sq_hsLinMap"}}]}

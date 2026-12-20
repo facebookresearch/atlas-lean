@@ -12,7 +12,7 @@ This is the Johnson bound for codes of relative distance $1-\rho+1/|L|$: a secon
 
 ## Proof depends on
 
-- [Reed-Solomon codes are MDS](../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/min-dist-code.md)
+- [Reed-Solomon codes are MDS](../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code.md)
 
 ## Sources
 

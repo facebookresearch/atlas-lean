@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/verify-prob-of-record.md"}], "id": "af_5885bec31ca9c7884b6e8eac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Wiesner.verifyProb_of_record"}}]}

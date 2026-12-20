@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/induction-machine-torque-slip-characteristic/developed-torque.md"}], "id": "af_689a59de07ca2daaef5cfc3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.InductionTorqueSlip.developedTorque"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/secret-shared-inference/share-division-correction-theorem.md"}], "id": "af_e973a2fb1a0fdfc6fedc9645", "object": [{"location": {"declaration": "Cslib.Crypto.PPML.ShareDivision.rdiv_add_rdiv_add_correction"}}]}

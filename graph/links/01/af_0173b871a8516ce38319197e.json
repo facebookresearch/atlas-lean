@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/safety-of-sorting-routines-and-merge-memory/merge-lo-safety/merge-lo-traced.md"}], "id": "af_0173b871a8516ce38319197e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeLoTraced?"}}]}

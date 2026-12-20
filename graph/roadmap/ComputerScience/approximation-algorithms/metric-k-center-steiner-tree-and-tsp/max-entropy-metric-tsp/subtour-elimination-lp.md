@@ -10,13 +10,13 @@ The cut constraint for $S=\{u,v\}$ implies $x_{uv} \le 1$. The indicator vector 
 
 ## Depends on
 
-- [Symmetric TSP instances](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-instance.md)
-- [Length of a tour in the symmetric TSP](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tour-length.md)
-- [Cut capacity](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md)
+- [Symmetric TSP instances](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/traveling-salesperson-problem/tsp-instance.md)
+- [Length of a tour in the symmetric TSP](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/traveling-salesperson-problem/tour-length.md)
+- [Cut capacity](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-capacity.md)
 
 ## Proof depends on
 
-- [The ellipsoid method finds a point](../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [The ellipsoid method finds a point](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 - [Stoer-Wagner in O(n^3) word-RAM time](../../../graph-algorithms/spanning-trees-flows-matchings/deterministic-global-minimum-cuts/stoer-wagner-word-ram.md)
 - [Grotschel-Lovasz-Schrijver equivalence of separation and optimization](../../../../GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/separation-optimization-equivalence.md)
 

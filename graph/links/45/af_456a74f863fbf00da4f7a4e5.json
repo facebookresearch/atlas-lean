@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/comp-prod-sum-fib-trib-tetra.md"}], "id": "af_456a74f863fbf00da4f7a4e5", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.compProdSum_fib_trib_tetra"}}]}

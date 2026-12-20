@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/list-coloring/card-le-lambda-max.md"}], "id": "af_9cac2c0e0732d1ddb13e890e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.PartialListColoringWanted.card_le_lambdaMax"}}]}

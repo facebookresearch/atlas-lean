@@ -7,7 +7,7 @@ Let $f,g$ be univariate formal power series over a commutative Noetherian ring $
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
 - [The local generator count for series content](local-generator-bound.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

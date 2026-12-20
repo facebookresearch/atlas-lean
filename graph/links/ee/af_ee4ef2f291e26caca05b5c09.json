@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/visit-eq-zero-of-trans-gen.md"}], "id": "af_ee4ef2f291e26caca05b5c09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.AdmixtureGraph.visit_eq_zero_of_transGen"}}]}

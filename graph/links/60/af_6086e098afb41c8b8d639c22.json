@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/prefix-free-encoding.md"}], "id": "af_6086e098afb41c8b8d639c22", "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.IsBoundedPrefixFreeEncoding"}}]}

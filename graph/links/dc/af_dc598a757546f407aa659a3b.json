@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/continuous-at-lobachevsky-triangle.md"}], "id": "af_dc598a757546f407aa659a3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.continuousAt_lobachevskyTriangle"}}]}

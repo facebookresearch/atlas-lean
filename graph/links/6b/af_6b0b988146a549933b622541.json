@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/associated-graded/mem-lower-in-stage-iff.md"}], "id": "af_6b0b988146a549933b622541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredAlgebra.mem_lowerInStage_iff"}}]}

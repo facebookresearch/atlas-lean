@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-kpp-travelling-waves/is-front-of-is-closed-front.md"}], "id": "af_16a587f922f7fdb41623d7e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.isFront_of_isClosedFront"}}]}

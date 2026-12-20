@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/intersecting-segments-are-adjacent-before-they-meet.md"}], "id": "af_8356a25575665ce1a7ef9214", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.crossing_segments_adjacent_before_meeting"}}]}

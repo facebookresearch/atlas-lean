@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/range-to-perm-hom-le-range-to-perm-hom.md"}], "id": "af_98ef1f5675269696cf394c7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.range_toPermHom_le_range_toPermHom"}}]}

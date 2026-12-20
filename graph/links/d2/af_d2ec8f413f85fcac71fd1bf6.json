@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/strip-scan-lower.md"}], "id": "af_d2ec8f413f85fcac71fd1bf6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.stripScan_lower"}}]}

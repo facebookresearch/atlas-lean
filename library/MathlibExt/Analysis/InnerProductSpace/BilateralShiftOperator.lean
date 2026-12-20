@@ -129,16 +129,6 @@ theorem bilateralShiftLinMap_apply (x : ℓ²(ℤ, 𝕜)) (i : ℤ) :
 theorem bilateralBackwardLinMap_apply (x : ℓ²(ℤ, 𝕜)) (i : ℤ) :
     bilateralBackwardLinMap x i = bilateralBackwardFun (x : ℤ → 𝕜) i := rfl
 
-theorem tsum_bilateralShiftFun_norm (x : ℓ²(ℤ, 𝕜)) :
-    ∑' i, ‖bilateralShiftFun (x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal =
-      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal :=
-  Equiv.tsum_eq (Equiv.subRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-
-theorem tsum_bilateralBackwardFun_norm (x : ℓ²(ℤ, 𝕜)) :
-    ∑' i, ‖bilateralBackwardFun (x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal =
-      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal :=
-  Equiv.tsum_eq (Equiv.addRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-
 /-- Two vectors `u v` of `ℓ²(ℤ, 𝕜)` with `∑' i, ‖u i‖ ^ 2 = ∑' i, ‖v i‖ ^ 2` have equal norms. -/
 private theorem norm_eq_of_tsum_norm_rpow_eq {u v : ℓ²(ℤ, 𝕜)}
     (h : ∑' i, ‖(u : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal = ∑' i, ‖(v : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal) :
@@ -147,11 +137,13 @@ private theorem norm_eq_of_tsum_norm_rpow_eq {u v : ℓ²(ℤ, 𝕜)}
     lp.norm_eq_tsum_rpow (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) v, h]
 
 theorem norm_bilateralShiftLinMap_apply (x : ℓ²(ℤ, 𝕜)) : ‖bilateralShiftLinMap x‖ = ‖x‖ :=
-  norm_eq_of_tsum_norm_rpow_eq (tsum_bilateralShiftFun_norm x)
+  norm_eq_of_tsum_norm_rpow_eq <|
+    Equiv.tsum_eq (Equiv.subRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
 
 theorem norm_bilateralBackwardLinMap_apply (x : ℓ²(ℤ, 𝕜)) :
     ‖bilateralBackwardLinMap x‖ = ‖x‖ :=
-  norm_eq_of_tsum_norm_rpow_eq (tsum_bilateralBackwardFun_norm x)
+  norm_eq_of_tsum_norm_rpow_eq <|
+    Equiv.tsum_eq (Equiv.addRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
 
 /-- **Bilateral shift operator.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let
 $\ell^2(\mathbb{Z}, \mathbb{K})$ be the Hilbert space of square-summable functions
