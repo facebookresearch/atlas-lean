@@ -29,7 +29,8 @@ variable {V : Type*}
 /-- **Difference of the endpoint labels.** The induced edge label is the ordinary absolute
 difference of two natural numbers. It does not depend on the order of the endpoints.
 
-Source: A. Benini and A. Pasotti, [*Decompositions of complete multipartite graphs via generalized graceful labelings*, arXiv:1210.4370v1 (2012), p. 2](https://arxiv.org/pdf/1210.4370v1#page=2). -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (p. 2)][benini2012decompositions]. -/
 @[expose] public def gap (f : V → ℕ) : Sym2 V → ℕ := Sym2.lift ⟨fun a b => Nat.dist (f a)
     (f b), fun a b => Nat.dist_comm (f a) (f b)⟩
 
@@ -37,14 +38,18 @@ Source: A. Benini and A. Pasotti, [*Decompositions of complete multipartite grap
 are injective but need not use every allowed value. It is the absolute edge differences that
 must take every value from one through `m`, exactly once. Thus `m` is the edge count.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2), graceful labeling. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§1, p. 2)][benini2012decompositions], graceful labeling. -/
 @[expose] public def Graceful (G : SimpleGraph V) (m : ℕ) (f : V → ℕ) := Injective f ∧
     (∀ v, f v ≤ m) ∧ Set.BijOn (gap f) G.edgeSet (Set.Icc 1 m)
 
 /-- **Size of a graceful starter.** The maximum allowed difference `m` is the actual edge
 count, since each integer from one through `m` occurs exactly once.
 
-Source: Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2), graceful labeling definition. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 2)][benini2012decompositions], graceful labeling definition. -/
 public theorem edge_count {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (h : Graceful G m f) :
     G.edgeSet.ncard = m := by
   rw [h.2.2.ncard_eq, ← Finset.coe_Icc, Set.ncard_coe_finset, Nat.card_Icc]; omega
@@ -53,7 +58,8 @@ public theorem edge_count {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (h : Gra
 one has label at most the threshold and the other has label strictly above it. The same
 labeling must be graceful. An edgeless singleton is allowed with threshold zero.
 
-Source: Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2), classical alpha labeling. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 2)][benini2012decompositions], classical alpha labeling. -/
 @[expose] public def Alpha (G : SimpleGraph V) (m c : ℕ) (f : V → ℕ) :=
     Graceful G m f ∧ c ≤ m ∧ ∀ a b, G.Adj a b → ((f a ≤ c) ↔ ¬(f b ≤ c))
 
@@ -61,36 +67,53 @@ Source: Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2
 finite sets track vertices and undirected edges already introduced; the number, threshold,
 and label function record the current assignment. Values on unseen vertices are immaterial.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); rooted growth construction derived here. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§2, pp. 3–5)][benini2012decompositions]; rooted growth construction derived here. -/
 public structure Stage (V : Type*) where
   /-- **Current spine tip.** The next new vertex is attached here.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   root : V
   /-- **Current edge count.** In a valid stage this equals the maximum allowed label.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   size : ℕ
   /-- **Current threshold.** Low labels are at most this number; high labels exceed it.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   cut : ℕ
   /-- **Current vertex assignment.** Only values on the vertices already seen are used.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   lab : V → ℕ
   /-- **Introduced vertices.** These are the vertices occupied by the partial labeling.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   seen : Finset V
   /-- **Introduced edges.** These unordered pairs record the edges already given gaps.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); partial labeling construction derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; partial labeling construction derived
+here. -/
   edges : Finset (Sym2 V)
 
 /-- **Start at one vertex.** The initial vertex has label zero and no edge is present.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); starting state of the growth construction. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; starting state of the growth
+construction. -/
 @[expose] public def start (r : V) : Stage V := ⟨r, 0, 0, fun _ => 0, {r}, ∅⟩
 
 /-- **Extend a valid stage using a vertex not yet seen.** On these inputs, a `false` move
@@ -98,7 +121,9 @@ keeps the tip and gives the new leaf the next maximum; a `true` move reflects th
 and makes the new vertex the zero-labeled tip. The update itself does not check freshness:
 reusing the tip inserts a diagonal pair and need not preserve a valid labeling.
 
-Source: Benini and Pasotti, [Theorem 2.3, p. 5](https://arxiv.org/pdf/1210.4370v1#page=5), caterpillar labelings; reflected extension derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (Theorem 2.3, p. 5)][benini2012decompositions], caterpillar labelings; reflected
+extension derived here. -/
 @[expose] public def grow [DecidableEq V] (s : Stage V) (cmd : V × Bool) : Stage V :=
   let v := cmd.1
   let next := s.size + 1
@@ -188,7 +213,9 @@ private lemma preserve [DecidableEq V] {s : Stage V} (g : Good s) (v : V) (move 
 new vertex once and none from the starting stage. The fold does not check these conditions.
 `true` advances the tip; `false` keeps it. The resulting stage includes labels and threshold.
 
-Source: Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); explicit growth version derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, pp. 3–5)][benini2012decompositions]; explicit growth version derived here.
+-/
 @[expose] public def run [DecidableEq V] (s : Stage V) (cmd : List (V × Bool)) := cmd.foldl grow s
 
 private lemma vis [DecidableEq V] (cmd : List (V × Bool)) (s : Stage V) (v : V) : v ∈
@@ -256,7 +283,9 @@ private lemma from_run [Finite V] [DecidableEq V] {G : SimpleGraph V} (tree : G.
 spine vertex before advancing to the next. An empty list of leaves is permitted anywhere,
 so the same construction includes paths and stars.
 
-Source: Benini and Pasotti, [§2, Def. 2.1, pp. 3–4](https://arxiv.org/pdf/1210.4370v1#page=3), ordered caterpillar spine. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§2, Def. 2.1, pp. 3–4)][benini2012decompositions], ordered caterpillar spine.
+-/
 @[expose] public def commands (legs : V → List V) (r : V) (rest : List V) : List (V × Bool) :=
   (legs r).map (fun v => (v, false)) ++ rest.flatMap (fun c => (c, true) :: (legs c).map (fun v =>
     (v, false)))
@@ -288,7 +317,10 @@ vertices of a path in order and the leaves attached at each. If these rows cover
 set exactly once, the returned labels are graceful and the returned threshold separates
 every edge. No assumption about a labeling, or any bound on the leaf multiplicities, is used.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3), classical caterpillar alpha labeling. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§2, pp. 3–5)][benini2012decompositions], classical caterpillar alpha labeling. -/
 public theorem alpha_of_spine [Finite V] [DecidableEq V] {G : SimpleGraph V} (tree : G.IsTree)
     (legs : V → List V) (r : V) (rest : List V) (chain : (r :: rest).IsChain G.Adj)
       (adj : ∀ c ∈ r :: rest, ∀ v ∈ legs c, G.Adj c v) (once : ((r :: rest).flatMap
@@ -303,7 +335,8 @@ public theorem alpha_of_spine [Finite V] [DecidableEq V] {G : SimpleGraph V} (tr
 vertex outside its support has at most one neighbor. The spine may consist of just a single
 vertex. This covers ordinary undirected caterpillars, not just binary or rooted ones.
 
-Source: Benini and Pasotti, [Def. 2.1 and the following paragraph, p. 3](https://arxiv.org/pdf/1210.4370v1#page=3). -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (Def. 2.1 and the following paragraph, p. 3)][benini2012decompositions]. -/
 @[expose] public def IsCaterpillar (G : SimpleGraph V) := G.IsTree ∧ ∃ a b : V, ∃ p :
     G.Walk a b, p.IsPath ∧ ∀ v ∉ p.support, ∀ x y, G.Adj v x → G.Adj v y → x = y
 
@@ -326,7 +359,10 @@ containing the nonleaves, group each remaining vertex at a neighboring spine ver
 apply the reflected extension construction. This is an existence theorem on the graph's
 original labels; `alpha_of_spine` certifies the executable construction `run` on the given rows.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [Def. 2.1, p. 3, and Theorem 2.3, p. 5](https://arxiv.org/pdf/1210.4370v1#page=3). -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (Def. 2.1, p. 3, and Theorem 2.3, p. 5)][benini2012decompositions]. -/
 public theorem exists_alpha [Finite V] {G : SimpleGraph V} (cat : IsCaterpillar G) :
     ∃ f c, Alpha G G.edgeSet.ncard c f := by
   classical
@@ -379,7 +415,11 @@ private lemma val_short {m : ℕ} {x y : K m} (ne : x ≠ y) (long : ¬(y - x).v
 that its forward modular difference has representative in `1,…,m`. Exactly one direction
 is that short in a cycle of length `2m+1`.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems from graceful labelings; explicit orientation derived here. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§1, p. 1)][benini2012decompositions], cyclic systems from graceful labelings; explicit
+orientation derived here. -/
 @[expose] public def shortPair {m : ℕ} (x y : ZMod (2 * m + 1)) := if (y - x).val ≤ m then
     (x, y) else (y, x)
 
@@ -412,7 +452,8 @@ private lemma gap_rise {f : V → ℕ} {a b : V} (h : f a < f b) : gap f s(a, b)
 placed at `t+f(v)` modulo `2m+1`. This map is injective for a graceful labeling, even if
 the graph has isolated vertices.
 
-Source: Benini and Pasotti, [§1, pp. 1–2](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic decompositions. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, pp. 1–2)][benini2012decompositions], cyclic decompositions. -/
 @[expose] public def place {m : ℕ} (f : V → ℕ) (t : ZMod (2 * m + 1)) (v : V) := t + (f v:ZMod
     (2 * m + 1))
 
@@ -470,7 +511,10 @@ private lemma decode_exists {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : G
 nonloop pair modulo `2m+1` has exactly one representation by an unordered edge of the base
 graph in a translated copy. This is a partition of actual edges, not only an edge-count identity.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems of order `2m+1`. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§1, p. 1)][benini2012decompositions], cyclic systems of order `2m+1`. -/
 public theorem unique_translate {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : Graceful G m f)
     {x y : ZMod (2 * m + 1)} (ne : x ≠ y) : ∃! p : ZMod (2 * m + 1) × G.edgeSet, Sym2.map
       (place f p.1) p.2.val = s(x, y) := by
@@ -480,7 +524,8 @@ public theorem unique_translate {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g
 and the edges are exactly the translates of base edges. This retains any isolated vertices
 of the starter. It does not take the induced graph on the placed labels.
 
-Source: Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), blocks of a graph decomposition. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 1)][benini2012decompositions], blocks of a graph decomposition. -/
 @[expose] public def copy {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : Graceful G m f) (t :
     ZMod (2 * m + 1)) : (⊤ : SimpleGraph (ZMod (2 * m + 1))).Subgraph where
   verts := Set.range (place f t)
@@ -492,7 +537,8 @@ Source: Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1
 /-- **Each block is a copy of the starter.** Translation is a bijection onto the subgraph's
 own vertex type and preserves and reflects its adjacency, including for nonspanning starters.
 
-Source: Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), isomorphic blocks. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 1)][benini2012decompositions], isomorphic blocks. -/
 public noncomputable def copyIso {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : Graceful G m f)
     (t : ZMod (2 * m + 1)) : G ≃g (copy g t).coe where
   toEquiv := Equiv.ofInjective _ (place_inj g t)
@@ -545,7 +591,10 @@ shifts give distinct isomorphic subgraphs of the complete graph. Each unordered 
 to exactly one block. Translation by any group element carries the vertices and adjacency of
 one block to the next indicated block; in particular adding one cyclically permutes them.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), the cyclic `G`-system of order `2m+1`. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§1, p. 1)][benini2012decompositions], the cyclic `G`-system of order `2m+1`. -/
 public theorem cyclic_decomposition {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g :
     Graceful G m f) (hm : 0 < m) : Injective (copy g) ∧ (∀ t, Nonempty (G ≃g (copy g t).coe)) ∧
       (∀ e : (⊤ : SimpleGraph (ZMod (2 * m + 1))).edgeSet, ∃! t, e.val ∈ (copy g t).edgeSet) ∧
@@ -558,7 +607,8 @@ and subtract the smaller base label from the first residue to obtain each candid
 For a graceful labeling and distinct residues there is exactly one result. The decoder does
 not verify gracefulness; a loop always gives the empty set.
 
-Source: Benini and Pasotti, [§1, pp. 1–2](https://arxiv.org/pdf/1210.4370v1#page=1); direct finite decoder derived here. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, pp. 1–2)][benini2012decompositions]; direct finite decoder derived here. -/
 @[expose] public def decode [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] (m : ℕ) (f : V →
       ℕ) (x y : ZMod (2 * m + 1)) : Finset (ZMod (2 * m + 1) × Sym2 V) :=
@@ -585,7 +635,9 @@ private lemma decode_sound [Fintype V] [DecidableEq V] {G : SimpleGraph V} [Deci
 in the decoder output is equivalent to being a base edge whose indicated translate equals
 the given pair. Thus the decoder actually returns the unique owner in `unique_translate`.
 
-Source: Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1); verified finite inversion of the cyclic partition. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 1)][benini2012decompositions]; verified finite inversion of the cyclic
+partition. -/
 public theorem mem_decode_iff [Fintype V] [DecidableEq V] {G :
     SimpleGraph V} [DecidableRel G.Adj] {m : ℕ} {f : V →
       ℕ} (g : Graceful G m f) {x y : ZMod (2 * m + 1)} (ne : x ≠ y) (z : ZMod
@@ -606,7 +658,11 @@ finite caterpillar there are a labeling and one threshold, and its translated co
 a partition of the edges of the complete graph of order twice the edge count plus one.
 The copies are isomorphic on their own vertex sets, not on all the ambient vertices.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1 and §2, p. 3](https://arxiv.org/pdf/1210.4370v1#page=1), the classical cyclic system and caterpillar results. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat.
+Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified);
+[A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized graceful
+labelings* (§1, p. 1 and §2, p. 3)][benini2012decompositions], the classical cyclic system and
+caterpillar results. -/
 public theorem caterpillar_system [Finite V] {G : SimpleGraph V} (cat : IsCaterpillar G) (pos :
     0 < G.edgeSet.ncard) : ∃ f c, ∃ h : Alpha G G.edgeSet.ncard c f, Injective (copy h.1) ∧
       (∀ t, Nonempty (G ≃g (copy h.1 t).coe)) ∧ ∀ e : (⊤ : SimpleGraph (ZMod
@@ -617,7 +673,8 @@ public theorem caterpillar_system [Finite V] {G : SimpleGraph V} (cat : IsCaterp
 /-- **Check a proposed alpha labeling on finite data.** Check vertex injectivity, bounds,
 coverage and nonrepetition of the actual edge gaps, and separation by the supplied threshold.
 
-Source: Benini and Pasotti, [definitions, §1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2); finite certificate check. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (definitions, §1, p. 2)][benini2012decompositions]; finite certificate check. -/
 @[expose] public def checkAlpha [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] (m c : ℕ) (f : V → ℕ) : Bool :=
   let S := G.edgeFinset
@@ -629,7 +686,9 @@ Source: Benini and Pasotti, [definitions, §1, p. 2](https://arxiv.org/pdf/1210.
 bijection from unordered edges to the whole difference interval, not merely distinct vertex
 labels or distinct edge differences.
 
-Source: Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2); exact finite certificate interpretation. -/
+Source: [A. Benini and A. Pasotti, *Decompositions of complete multipartite graphs via generalized
+graceful labelings* (§1, p. 2)][benini2012decompositions]; exact finite certificate interpretation.
+-/
 public theorem checkAlpha_iff [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] (m c : ℕ) (f : V → ℕ) : checkAlpha G m c f = true ↔
       Alpha G m c f := by
