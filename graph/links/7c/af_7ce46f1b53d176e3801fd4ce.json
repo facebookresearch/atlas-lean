@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/deriv-mode-field-zero.md"}], "id": "af_7ce46f1b53d176e3801fd4ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranchesPDE.deriv_modeField_zero"}}]}

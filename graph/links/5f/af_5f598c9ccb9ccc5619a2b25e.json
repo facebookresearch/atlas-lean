@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/is-comma-succ-iff-is-least.md"}], "id": "af_5f598c9ccb9ccc5619a2b25e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isCommaSucc_iff_isLeast"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-map-and-de-rham-period-rings/galois-bde-rham-mul.md"}], "id": "af_cacaf52e41afc6fac92ebeab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.galoisBDeRham_mul"}}]}

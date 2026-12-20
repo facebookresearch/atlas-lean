@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/univalent-functions/hayman-problem685/conjecture-holds.md"}], "id": "af_7bd5da8c2f3e8ac18ffc2476", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HaymanProblem685Wanted.conjecture_holds"}}]}

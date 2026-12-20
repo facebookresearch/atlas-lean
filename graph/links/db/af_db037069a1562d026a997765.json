@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/computation-of-the-derived-associator-and-unitor/left-unit-original-tensor-counit.md"}], "id": "af_db037069a1562d026a997765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.leftUnitOriginal_tensorCounit"}}]}

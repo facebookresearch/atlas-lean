@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/direction-eq-line-y.md"}], "id": "af_d397f863d81269f5f46df59e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.direction_eq_lineY"}}]}

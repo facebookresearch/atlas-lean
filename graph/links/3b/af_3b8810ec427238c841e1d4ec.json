@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/geometric-log-ghosts/ghost.md"}], "id": "af_3b8810ec427238c841e1d4ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricLogGhosts.ghost"}}]}

@@ -1,6 +1,6 @@
 # Invariance probability is the greatest fixed point
 
-Let $M$ be a countable [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ with transition probabilities $P(s,t)$, and let $A\subseteq S$. Under the [path measure](../../../temporal-logic/probabilistic-model-checking/path-measure.md) $\Pr_s$ from $s$, the probability
+Let $M$ be a countable [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ with transition probabilities $P(s,t)$, and let $A\subseteq S$. Under the [path measure](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure.md) $\Pr_s$ from $s$, the probability
 
 $$u_A(s)=\Pr_s\{\pi:\pi(n)\in A\text{ for every }n\ge0\}$$
 
@@ -12,14 +12,14 @@ where $\chi_A$ is the $0$–$1$ indicator of $A$.
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
-- [Infinite path from a state](../../../temporal-logic/probabilistic-model-checking/infinite-path.md)
-- [Path measure of a discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/path-measure.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Infinite path from a state](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/infinite-path.md)
+- [Path measure of a discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure.md)
 - [Greatest fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)
 
 ## Proof depends on
 
-- [Measurability of a cylinder](../../../temporal-logic/probabilistic-model-checking/measurable-set-cylinder.md)
+- [Measurability of a cylinder](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/measurable-set-cylinder.md)
 - [Markov property, set-integral form](../../../../Probability/markov-chains/markov-and-strong-markov-properties/markov-set-integral-shift.md)
 - [Continuity of measures from below and from above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
 - [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)

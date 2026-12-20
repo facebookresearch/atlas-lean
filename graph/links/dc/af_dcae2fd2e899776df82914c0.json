@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/full-conformal-prediction/is-perm-equivariant.md"}], "id": "af_dcae2fd2e899776df82914c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FullConformal.IsPermEquivariant"}}]}

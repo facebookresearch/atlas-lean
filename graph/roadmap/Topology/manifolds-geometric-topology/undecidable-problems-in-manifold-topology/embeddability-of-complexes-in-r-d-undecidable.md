@@ -10,16 +10,28 @@ Conventions: the dimension $d$ is fixed and the complex is the input. In contras
 
 ## Depends on
 
+
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Piecewise-linear embedding into Euclidean space](pl-embedding-in-euclidean-space.md)
 
 ## Proof depends on
 
+
 - [The n-sphere is algorithmically unrecognizable for n at least five](sphere-recognition-is-undecidable.md)
+- [Skeleton of a finite simplicial complex](simplicial-complex-skeleton.md)
+- [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
+- [The codimension-one skeleton of a PL sphere embeds in Euclidean space](pl-sphere-skeleton-embeds.md)
 
 ## Expansion
 
-By Novikov's theorem in the form of Theorem 3.1 of the source (whose detailed proof is in the appendix of Nabutovsky's paper), there is, for fixed $d \ge 5$, an effectively constructible sequence of simplicial complexes $\Sigma_i$, each a homology $d$-sphere, such that each $\Sigma_i$ is either a PL $d$-sphere or has nontrivial fundamental group, and no algorithm decides which case holds. Let $K_i$ be the $(d-1)$-skeleton of $\Sigma_i$. A lemma of the source shows, for a homology $d$-sphere $\Sigma$ with $(d-1)$-skeleton $K$: if $\Sigma$ is a PL sphere then $K$ PL-embeds in $\mathbb{R}^d$, and if $K$ PL-embeds in $\mathbb{R}^d$ then $\Sigma$ is homeomorphic to $S^d$; the second part uses Lefschetz duality and a weak PL Schoenflies theorem. So deciding embeddability of the $K_i$ would separate the two cases. A good expansion links this lemma, Lefschetz and Alexander duality and the weak PL Schoenflies theorem.
+The reduction needs the promise-family form of Novikov’s theorem, not just undecidability of sphere recognition. For fixed $d\ge 5$, Theorem 3.1 gives a sequence of finite complexes $\Sigma_i$ computable from $i\in\mathbb{N}$. Every $\Sigma_i$ is a homology $d$-sphere and is either a PL $d$-sphere or has nontrivial fundamental group. No algorithm given $\Sigma_i$ can always distinguish these cases. This exact form, whose proof is cited to Nabutovsky’s appendix, is a separate prerequisite.
+
+Taking the $(d-1)$-skeleton $K_i$ of $\Sigma_i$ is a computable operation on the finite face list. Lemma 3.3(i) gives a PL embedding of $K_i$ in $\mathbb{R}^d$ in the PL-sphere case. The converse in Lemma 3.3(ii) remains a separate step: a PL embedding of the skeleton of a homology $d$-sphere forces the sphere’s realization to be homeomorphic to $S^d$.
+
+For the converse, Lemma 3.2 needs the Lefschetz-duality step cited there to Munkres, Theorem 70.2. It identifies the degree-zero cohomology of the complement of the closed simplex $|\sigma|$ in $|\Sigma|$ with the degree-$d$ relative homology of the pair $(|\Sigma|,|\sigma|)$ over $\mathbb{Z}/2\mathbb{Z}$. The exact sequence of the pair then gives path connectivity of that complement. The linked rerouting claim takes paths in this complement and moves them into the skeleton by routing through $\partial|\tau|\setminus|\sigma|$ for each other $d$-simplex $\tau$. Weak PL Schoenflies gives two complementary components of the embedded simplex boundary in $S^d$, with closures homeomorphic to closed $d$-balls. Connectivity puts the rest of the skeleton on one side, permitting a filling on the other. The fillings must assemble into a topological embedding into $S^d$, and Alexander duality is used to show that this embedding is surjective.
+
+With both directions, an embeddability algorithm would distinguish Novikov’s two cases, since a complex with nontrivial fundamental group cannot be homeomorphic to $S^d$. An algorithm for inputs of dimension at most $d$ would also decide the problem on inputs of dimension at most $d-1$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/is-compact-operator-toeplitz-operator-if.md"}], "id": "af_b745966a1e3a60913b8511fd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.isCompactOperator_toeplitzOperator_iff"}}]}

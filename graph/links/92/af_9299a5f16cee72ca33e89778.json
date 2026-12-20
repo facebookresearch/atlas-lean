@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cobb-douglas-cost-function/cobb-douglas-cost.md"}], "id": "af_9299a5f16cee72ca33e89778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.cobbDouglasCost"}}]}

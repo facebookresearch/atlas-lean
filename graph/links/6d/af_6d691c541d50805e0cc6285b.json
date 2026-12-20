@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-projection/homology-zero-complex-functor.md"}], "id": "af_6d691c541d50805e0cc6285b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyZeroComplexFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/root-priority.md"}], "id": "af_96a52b71801511a8a93dfc71", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.rootPriority"}}]}

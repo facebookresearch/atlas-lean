@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/borrowing-constraints-and-consumption/euler-inequality.md"}], "id": "af_06c349eb2cecd4b53447e646", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.euler_inequality"}}]}

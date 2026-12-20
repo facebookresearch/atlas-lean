@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/sum-basis-vector-right-smul-support.md"}], "id": "af_4859b4e8b572b577d0ba9863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.sum_basisVector_right_smul_support"}}]}

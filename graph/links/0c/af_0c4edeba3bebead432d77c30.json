@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/nisnevich-residue-degree-models/residue-degree-comp.md"}], "id": "af_0c4edeba3bebead432d77c30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.residueDegree_comp"}}]}

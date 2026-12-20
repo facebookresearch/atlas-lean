@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optional-stopping-theorem/expected-stopped-value-le.md"}], "id": "af_ca74e4aa56f5db88ca2aba3e", "object": [{"location": {"declaration": "MeasureTheory.Supermartingale.expected_stoppedValue_le"}}]}
