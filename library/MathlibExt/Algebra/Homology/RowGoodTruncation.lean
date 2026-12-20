@@ -69,6 +69,12 @@ instance rowGoodTruncGEFunctor_additive (n : ℤ) : (rowGoodTruncGEFunctor (C :=
         apply HomologicalComplex.hom_ext
         intro i
         rfl }
+  letI : ((HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).rightOp).Additive :=
+    Functor.rightOp_additive (HomologicalComplex.unopFunctor C (ComplexShape.down ℤ))
+  letI : ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).Additive :=
+    cochainGoodTruncGE_additive (C := C) n
+  letI : (((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op).Additive :=
+    Functor.op_additive ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C)
   dsimp only [rowGoodTruncGEFunctor]
   infer_instance
 
@@ -78,7 +84,7 @@ def rowGoodTruncGEInclusion (n : ℤ) : rowGoodTruncGEFunctor (C := C) n ⟶ �
   let O := HomologicalComplex.opFunctor C (ComplexShape.up ℤ)
   let π := (ComplexShape.embeddingUpIntGE n).πTruncGENatTrans C
   let e : (U ⋙ (𝟭 (CochainComplex C ℤ)).op) ⋙ O ≅ 𝟭 (ChainComplex Cᵒᵖ ℤ) := Iso.refl _
-  exact Functor.whiskerRight (Functor.whiskerLeft U π.op) O ≫ e.hom
+  exact Functor.whiskerRight (Functor.whiskerLeft U (NatTrans.op π)) O ≫ e.hom
 
 variable (B : HomologicalComplex₂ Cᵒᵖ (ComplexShape.down ℤ) (ComplexShape.down ℤ))
 
@@ -125,7 +131,8 @@ lemma rowGoodTruncGEBicomplex_zero_below_of_bound
   let R : CochainComplex C ℤ := (B.flip.X r).unop
   have hR : IsZero (R.X p) := (hB p r hp).unop
   have h : IsZero ((CochainComplex.truncGE R n).X p) :=
-    IsZero.of_epi ((CochainComplex.πTruncGE R n).f p) hR
+    IsZero.of_epi
+      ((HomologicalComplex.πTruncGE R (ComplexShape.embeddingUpIntGE n)).f p) hR
   exact h.op
 
 end HomologicalComplex₂
