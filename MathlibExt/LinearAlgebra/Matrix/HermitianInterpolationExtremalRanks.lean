@@ -196,9 +196,8 @@ Source: Y. Tian, *Equalities and inequalities for Hermitian solutions and Hermit
 solutions of the two matrix equations $AX=B$ and $AXA^*=B$*, Aequationes Mathematicae 86
 (2013), no. 1–2, 107–135, [DOI](https://doi.org/10.1007/s00010-012-0179-1), read in
 [arXiv:1301.4238v1](https://arxiv.org/pdf/1301.4238v1#page=7), Theorem 2.1 (2.2)–(2.3),
-p. 7, proof p. 8. Tian invokes Lemma 1.10(a), (1.37), p. 4 (Khatri–Mitra [2]), and Lemma
-1.13(a), (1.46)–(1.47), p. 5 (Tian [10] and Tian–Liu [21]), as attributed, not read.
-The direct congruence construction of the two extremizers is given here. -/
+p. 7, proof p. 8, which uses Lemma 1.10(a), (1.37), p. 4, and Lemma 1.13(a), (1.46)–(1.47),
+p. 5. The direct congruence construction of the two extremizers is given here. -/
 public theorem extremal_ranks (A B : Matrix (Fin m) (Fin n) ℂ) (P : Matrix (Fin n) (Fin n) ℂ)
     (hp : P.IsHermitian) (sol : ∃ X : Matrix (Fin n) (Fin n) ℂ, X.IsHermitian ∧ A * X = B) :
     let C := B - A * P
