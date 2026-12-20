@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/the-joints-problem/exists-ne.md"}], "id": "af_ece3c445a31e50e3d9a82783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250Wanted.Grid.exists_ne"}}]}

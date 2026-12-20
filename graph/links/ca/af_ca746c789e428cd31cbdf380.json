@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-closed-form-complexes/closed-pullback.md"}], "id": "af_ca746c789e428cd31cbdf380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes.closedPullback"}}]}

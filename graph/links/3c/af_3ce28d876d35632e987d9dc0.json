@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/quotient-projection-to-non-unital-star-a.md"}], "id": "af_3ce28d876d35632e987d9dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.quotientProjection_toNonUnitalStarAlgHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/flat-tensor-acyclic/is-zero-left-derived-obj.md"}], "id": "af_903b6497257ed87a6277c123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.FlatTensorAcyclic.isZero_leftDerived_obj"}}]}

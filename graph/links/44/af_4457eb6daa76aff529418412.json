@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/binomial-kernel-comp-beta-measure.md"}], "id": "af_4457eb6daa76aff529418412", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.binomialKernel_comp_betaMeasure"}}]}

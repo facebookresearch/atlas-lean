@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/bijective-tikhonov-operator.md"}], "id": "af_7f6ad62dd93db37649987827", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization.bijective_tikhonovOperator"}}]}

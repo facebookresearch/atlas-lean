@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/tau-sq-hat-pos.md"}], "id": "af_f465cf7aeea7eac5effa1b50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogNormalDispersionShrinkage.tauSqHat_pos"}}]}

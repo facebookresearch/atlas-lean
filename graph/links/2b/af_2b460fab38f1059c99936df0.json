@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/homology-inclusion-component-d.md"}], "id": "af_2b460fab38f1059c99936df0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homologyInclusionComponent_d"}}]}

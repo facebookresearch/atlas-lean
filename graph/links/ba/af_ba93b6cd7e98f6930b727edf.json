@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/native-relative-cells/stage-incl.md"}], "id": "af_ba93b6cd7e98f6930b727edf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.NativeRelativeCells.stageIncl"}}]}

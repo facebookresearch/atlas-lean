@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill-ratio-eq.md"}], "id": "af_75a8f393a806e79b138d96ac", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.hill_ratio_eq"}}]}

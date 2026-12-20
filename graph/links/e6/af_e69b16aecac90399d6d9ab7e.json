@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/exists-finset-subset.md"}], "id": "af_e69b16aecac90399d6d9ab7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.IsFinitelyAxiomatizable.exists_finset_subset"}}]}

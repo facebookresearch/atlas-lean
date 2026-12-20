@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/coefficient-ideal-comp-le-right.md"}], "id": "af_3226f8561cb91bd206392319", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.coefficientIdeal_comp_le_right"}}]}

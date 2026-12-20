@@ -24,5 +24,5 @@ Time-frequency representation and spectral estimation for non-stationary neural 
 
 - [Wavelets and multiscale analysis](../../../Analysis/harmonic-analysis/wavelets/README.md)
 - [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
-- [Validity of Monte Carlo permutation p-values](../../../Probability/hypothesis-testing/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md)
+- [Validity of Monte Carlo permutation p-values](../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md)
 - [Generalized phase locking value as the leading singular value of a spike–LFP coupling matrix](../../../Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/neurons-channels-and-neural-coding/multivariate-spike-field-coupling/generalized-phase-locking-value-as-the-leading-singular-value-of-a-spike-lfp-coupling-matrix.md)

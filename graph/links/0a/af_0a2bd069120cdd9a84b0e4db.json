@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/lefschetz/lefschetz-eq-alternating-fixed-simplices.md"}], "id": "af_0a2bd069120cdd9a84b0e4db", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.lefschetz_eq_alternating_fixed_simplices"}}]}

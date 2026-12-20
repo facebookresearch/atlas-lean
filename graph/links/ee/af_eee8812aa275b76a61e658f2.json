@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md"}], "id": "af_eee8812aa275b76a61e658f2", "object": [{"location": {"declaration": "Cslib.Logic.PresburgerQEWanted.presburger_quantifier_elimination"}}]}

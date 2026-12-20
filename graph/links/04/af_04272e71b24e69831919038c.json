@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/has-at-most-orbits-nerode-class-of-compl.md"}], "id": "af_04272e71b24e69831919038c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq"}}]}

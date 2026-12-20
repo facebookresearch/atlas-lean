@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-07/is-poly-time-ans.md"}], "id": "af_04213683a299af464994ed10", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.isPolyTime_ans"}}]}

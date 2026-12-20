@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/chan-he-summand-array.md"}], "id": "af_0c9d5554a576b6bb62bc90e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ThreeSum.chanHeSummandArray"}}]}

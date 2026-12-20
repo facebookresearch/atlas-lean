@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/exists-admissible-chain-of-p-delta.md"}], "id": "af_cb6d2d461a02c478b91dac3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.exists_admissible_chain_of_P_delta"}}]}

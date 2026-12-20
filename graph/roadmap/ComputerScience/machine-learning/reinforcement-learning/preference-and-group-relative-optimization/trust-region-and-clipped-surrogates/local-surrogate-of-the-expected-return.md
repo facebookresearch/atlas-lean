@@ -19,7 +19,7 @@ For comparing policies write $D_{\mathrm{TV}}(p \,\|\, q) = \frac12 \sum_i |p_i 
 - [Advantage function](../../performance-difference-lemma/advantage.md)
 - [Discounted state occupancy of a policy](../../performance-difference-lemma/occupancy.md)
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Total variation norm is twice the supremum over events](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
 
 ## Proof depends on

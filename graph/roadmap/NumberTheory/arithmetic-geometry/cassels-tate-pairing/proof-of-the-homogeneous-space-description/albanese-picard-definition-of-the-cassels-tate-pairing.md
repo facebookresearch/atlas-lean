@@ -1,7 +1,7 @@
 # The Albanese–Picard definition of the Cassels–Tate pairing
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
-$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, and $V$ either $A$ or a
+$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md) $A^\vee$, and $V$ either $A$ or a
 principal homogeneous space $X$ of $A$ over $K$, with the exact sequences and the pairings $\cup$ (the
 [Albanese–Picard pairing](albanese-picard-pairing-of-zero-cycles-and-divisors.md) on $Y^0 \times \operatorname{Div}^0$ and
 evaluation on $Z^0 \times \bar K(V)^\times/\bar K^\times$) of $V$ over $K$ and over each completion $K_v$, the group law of $\bar K^\times$

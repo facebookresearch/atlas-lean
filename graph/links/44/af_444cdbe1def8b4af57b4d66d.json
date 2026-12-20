@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/woodbury.md"}], "id": "af_444cdbe1def8b4af57b4d66d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.ThreeDVar.woodbury"}}]}

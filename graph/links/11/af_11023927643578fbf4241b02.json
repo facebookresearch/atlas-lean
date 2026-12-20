@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-globally-expansion.md"}], "id": "af_11023927643578fbf4241b02", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsGlobally_expansion"}}]}

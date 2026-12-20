@@ -1,0 +1,28 @@
+# Rectangles, rank and deterministic protocols
+
+Deterministic two-party communication: protocol trees and their rebalancing, monochromatic rectangles, fooling sets, covers and partitions, rank bounds over several fields and nonnegative rank.
+
+- [Deterministic communication protocols](deterministic-communication-protocols/README.md)
+- [Fooling sets and rectangle covers](fooling-sets-and-rectangle-covers/README.md)
+- [Logarithmic-depth protocol rebalancing](balanced-protocol.md)
+- [Binary rank can grow linearly with communication](binary-rank-communication-gap.md)
+- [Rank from a rectangle cover of bounded overlap](bounded-overlap-cover-rank.md)
+- [An interactive protocol for clique versus independent set](clique-independent-protocol.md)
+- [Rank plus one bits suffice](communication-le-rank-add-one.md)
+- [Changing the field of a communication matrix](communication-rank-fields.md)
+- [Coloring by diagonal transcripts](diagonal-transcript-coloring.md)
+- [Crossing criterion for a combinatorial rectangle](exists-rectangle-iff-crossing.md)
+- [Rank of a communication table determined by intersections](intersection-table-rank.md)
+- [Exact mean-square error of linear compression of a parity table](mean-square-inner-product-rank.md)
+- [A rectangular partition that no protocol induces](nonslicing-protocol-partition.md)
+- [Communication from a one-cover and rank](one-cover-rank-protocol.md)
+- [Terminal transcript count with separate bit budgets](protocol-bit-budget-leaves.md)
+- [Removing sparse errors in a communication matrix](purify-low-rank-rectangle.md)
+- [A partition bounds rank without a protocol](rank-le-accepting-rectangles.md)
+- [Rank comparison for the two Boolean communication matrices](rank-sign-encoding-sub-rank-le-one.md)
+- [A zero rectangle gives a halving choice](rectangle-halving-choice.md)
+- [A zero-rectangle cover for a row-sparse Boolean table](row-sparse-zero-cover.md)
+- [Few Boolean tables admit short deterministic communication](short-protocol-count.md)
+- [Sizes of one-rectangles for span membership](span-membership-rectangle.md)
+- [Squared distances separate two matrix ranks](squared-distance-rank-gap.md)
+- [Unambiguous rectangle covers as clique–independent-set representations](unambiguous-clique-stable-representation.md)
