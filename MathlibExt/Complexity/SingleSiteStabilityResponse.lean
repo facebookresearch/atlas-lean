@@ -19,8 +19,9 @@ open scoped BigOperators
 
 /-- **A one-vertex edit has an exact quadratic effect on cube noise stability.**
 For a real table $f$, change its value by $t$ at $z$. The stability gain at rate $r$ is
-$[2t(T_r f)(z)+t^2((1+r)/2)^n]/2^n$. For a sign table, flipping the output at $z$ cannot
-increase stability exactly when $f(z)(T_r f)(z)\ge((1+r)/2)^n$. The formula also applies
+$[2t(T_r f)(z)+t^2((1+r)/2)^n]/2^n$. If $f(z)\in\{-1,1\}$, with arbitrary real values
+elsewhere, negating the value at $z$ does not increase stability if and only if
+$f(z)(T_r f)(z)\ge((1+r)/2)^n$. The formula also applies
 to the polynomial continuation of the noise kernel beyond the probabilistic interval.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
