@@ -11,7 +11,7 @@ module
 public import Mathlib.Data.List.Count
 import Mathlib.Tactic
 
-/-! # Cut multiplicities for a universal binary expression -/
+/-! # Cut multiplicities for the binary expression $(1^*0)^*(0^*1)^*$ -/
 
 @[expose] public section
 namespace StarCuts
@@ -53,7 +53,7 @@ private theorem lastBit (u : List Bool) (a b : Bool) : valid b (u++[a]) = (a==b)
 A cut is legal precisely when its first segment is generated with zero delimiter and its
 second with one delimiter. Each segment may be empty. There is one legal cut of an empty
 word or a word ending in zero. For a word ending in one the count is one plus the number
-of zeros preceding the last bit. In particular, the expression covers every binary word.
+of zeros preceding the last bit. Here `false` stands for the digit 0 and `true` for 1.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 Exercise 3(e), p. 10,
