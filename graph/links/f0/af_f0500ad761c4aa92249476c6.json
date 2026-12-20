@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/partial-coupling.md"}], "id": "af_f0500ad761c4aa92249476c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxCouplingWanted.PartialCoupling"}}]}

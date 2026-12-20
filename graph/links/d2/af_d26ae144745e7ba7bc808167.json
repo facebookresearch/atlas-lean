@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-domains/is-single-peaked-extend-last.md"}], "id": "af_d26ae144745e7ba7bc808167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.isSinglePeaked_extendLast"}}]}

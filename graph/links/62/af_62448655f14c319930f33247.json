@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/mono-factorization/map-elements-obj-surjective.md"}], "id": "af_62448655f14c319930f33247", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.mapElements_obj_surjective"}}]}

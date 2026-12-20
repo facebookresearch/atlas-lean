@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/list-fast-rec-eq-nil-of-all-leaf.md"}], "id": "af_1a0f6342c2a398b6a1af3f78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.list_fast_rec_eq_nil_of_all_leaf"}}]}

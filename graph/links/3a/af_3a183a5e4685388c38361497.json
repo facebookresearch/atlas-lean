@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/conjugacy-by-eigenvalues-in-sl/card-filter-det-eq-le.md"}], "id": "af_3a183a5e4685388c38361497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.card_filter_det_eq_le"}}]}

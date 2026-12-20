@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/potential-split.md"}], "id": "af_e7f9e57826522cd069311ef7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.Johnson.potential_split"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/fits.md"}], "id": "af_62ea7c5d25e25abaf13ce33b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.VectorTimestampBroadcast.Fits"}}]}

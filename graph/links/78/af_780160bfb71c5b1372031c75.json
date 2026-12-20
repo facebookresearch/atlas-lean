@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/mechanical-systems-and-passivity/homogeneous-matrix-mul-vec-elim.md"}], "id": "af_780160bfb71c5b1372031c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.homogeneousMatrix_mulVec_elim"}}]}

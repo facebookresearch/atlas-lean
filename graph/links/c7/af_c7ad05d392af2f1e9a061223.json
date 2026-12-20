@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/tsum-max-sub-sq-le.md"}], "id": "af_c7ad05d392af2f1e9a061223", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tsum_max_sub_sq_le"}}]}

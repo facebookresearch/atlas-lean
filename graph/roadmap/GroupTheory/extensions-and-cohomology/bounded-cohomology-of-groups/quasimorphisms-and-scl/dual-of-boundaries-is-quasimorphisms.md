@@ -1,0 +1,33 @@
+# Dual of boundaries and quasimorphisms
+
+Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the [vector space](../../../../Algebra/modules/module.md) of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$, the subspace of $\widehat Q(G)$ spanned by the homomorphisms $G\to\mathbb R$. The [dual space](../../../../Topology/topological-modules/dual-space.md) of $B_1(G;\mathbb{R})$ with the [Gersten boundary norm](gersten-boundary-norm.md), the space of its [bounded linear](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) functionals, is identified by restriction with
+
+$$
+\widehat Q(G)/H^1(G;\mathbb{R}).
+$$
+
+For a representative $\phi \in \widehat Q(G)$, the [operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) of the corresponding functional is its [defect](quasimorphism-and-defect.md):
+
+$$
+\|\phi|_{B_1(G;\mathbb{R})}\|_{\mathrm{op}}
+= D(\phi) = \|\delta\phi\|_\infty,
+$$
+
+where $\delta\phi(g,h)=\phi(g)+\phi(h)-\phi(gh)$ is the coboundary of $\phi$.
+
+## Depends on
+
+- [Quasimorphism and defect](quasimorphism-and-defect.md)
+- [Gersten boundary norm](gersten-boundary-norm.md)
+- [Group](../../../group-basics/group.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Danny Calegari, *scl*, MSJ Memoirs, vol. 20, Mathematical Society of Japan (2009), [author monograph PDF](https://math.uchicago.edu/~dannyc/books/scl/scl.pdf), Chapter 2, Lemma 2.56, p. 30.

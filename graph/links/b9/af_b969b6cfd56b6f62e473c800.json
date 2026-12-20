@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/simplicial-de-rham-models/affine-drmap.md"}], "id": "af_b969b6cfd56b6f62e473c800", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialDeRhamModels.AffineDRMap"}}]}

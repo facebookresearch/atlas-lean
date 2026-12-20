@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/ordered-label-refinements/feasible.md"}], "id": "af_cf785d5435ae9a9256f98b41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LabelSetAlignment.Feasible"}}]}

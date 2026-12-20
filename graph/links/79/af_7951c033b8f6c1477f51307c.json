@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/abs-card-interedges-sub-le.md"}], "id": "af_7951c033b8f6c1477f51307c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SpectralExpander.abs_card_interedges_sub_le"}}]}
