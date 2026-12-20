@@ -23,3 +23,4 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Estimates for Tychonoff's series](estimates-for-tychonoffs-series.md)
 - [Tychonoff's nonuniqueness example for the heat equation, with its growth](tychonoffs-example-with-a-growth-bound.md)
 - [Finite-mass similarity profiles for forward and backward quadratic diffusion](forward-and-backward-quadratic-diffusion-profiles.md)
+- [No self-similar backward heat flow has the sign function as its initial trace](no-backward-heat-similarity-profile-for-the-sign-datum.md)
