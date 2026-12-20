@@ -363,8 +363,9 @@ private theorem last_exact {V : I → I → ℝ} {δ : ℝ} {r s : State I} (vr 
 /-- **The final price increase saves one error term in the welfare bound.**
 For a nonempty finite square market and nonnegative increment, take a completed legal run.
 For every alternative perfect assignment, its value minus the final value is at most
-$(n-1)δ$. The buyer to whom the alternative gives the last bid's item cannot prefer that
-item at the final prices: its last price rise removes the entire one-increment error.
+$(n-1)δ$, where $n$ is the number of buyers (and of items). The buyer to whom the
+alternative gives the last bid's item cannot prefer that item at the final prices: its last
+price rise removes the entire one-increment error.
 All other buyers each contribute at most one increment. This uses the actual last bid, not
 just an arbitrary approximate-demand certificate.
 
@@ -470,9 +471,8 @@ theorem sharp_last_bid (m : ℕ) (δ : ℝ) (hd : 0 < δ) :
 
 /-- **An integer market also admits a larger sufficient increment.**
 For a nonempty square integer market, any completed legal auction run maximizes welfare
-if the nonnegative increment satisfies $(n-1)δ<1$. In particular $δ=1/n$ suffices; for a
-single item there is no welfare error. This statement is about completed runs; positive
-increments and nonnegative valuations ensure termination by the preceding bounds.
+if the nonnegative increment satisfies $(n-1)δ<1$, where $n$ is the number of buyers (and of
+items). In particular $δ=1/n$ suffices; for a single item there is no welfare error.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Theorem 17.4.1, pp. 305–306, uses the smaller increment
@@ -487,11 +487,12 @@ theorem integer_optimal_of_small [Nonempty I] (V : I → I → ℤ) {δ : ℝ} (
   exact_mod_cast lt
 
 /-- **The textbook increment yields a maximum-weight integer assignment.**
-For any square table of nonnegative integers, set the real price increment to $1/(n+1)$.
-Starting from any legal prefix, termination is guaranteed as above. Every completed run
-satisfies the one-increment price inequality and has at least the integer weight of every
-alternative perfect assignment. This quantifies over all tie choices, including zero-valued
-items whose last bid can take their price just above the winner's value.
+For any square table of nonnegative integers, set the real price increment to $1/(n+1)$,
+where $n$ is the number of buyers (and of items). From the empty auction, some legal run is
+completed after at most the row-maximum budget of bids (the number Exercise 17.a asks for).
+Every completed run satisfies the one-increment price inequality and has at least the integer
+weight of every alternative perfect assignment. This quantifies over all tie choices,
+including zero-valued items whose last bid can take their price just above the winner's value.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Theorem 17.4.1, pp. 305–306, chooses this increment
