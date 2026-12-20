@@ -46,13 +46,13 @@ noncomputable def gain (a b : E → V) (w : E → ℝ) (s : V → Bool) (u v : V
   let flip := fun i ↦ if i=u ∨ i=v then !(s i) else s i
   ∑ e,(pay (w e) (flip (a e)) (flip (b e))-pay (w e) (s (a e)) (s (b e)))
 
-/-- **Sum of all exchange gains in a bisection.** Suppose a finite loopless weighted
-graph has equally many vertices on the two sides, each of size $m$. In all opposite-side
-exchanges an internal edge becomes crossing in $2m$ cases; a crossing edge becomes internal
-in $2(m-1)$ cases. Summing gives the exact total gain. Thus if no exchange helps then
-$(2m-1)$ times the current cut weight is at least $m$ times all edge weight. At equality
-every exchange is neutral under that local optimality assumption. The counting identity
-allows signed weights as well as parallel edges.
+/-- **Sum of all exchange gains in a bisection.** Take a finite graph given by edge endpoints
+with real weights (signed weights and parallel edges allowed) and no loops, and a two-colouring
+of its finite vertex set with exactly $m$ vertices of each colour. Write $W$ for the total edge
+weight and $C$ for the cut weight, the total weight of the edges whose endpoints get different
+colours. The sum of the exchange gains over all pairs made of one vertex of each colour is
+$2(mW-(2m-1)C)$. If no such exchange has positive gain, then $mW\le(2m-1)C$, with equality if
+and only if every such exchange has zero gain.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32. Vadhan proves a random unrestricted cut
