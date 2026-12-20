@@ -8,4 +8,4 @@ A ring map carries a two-sided inverse to a two-sided inverse. Compatibility of 
 
 ## Statements
 
-- [An inverse transported from the intermediate algebra (`Invertible.algebraTower`)](an-inverse-transported-from-the-intermediate-alg.md)
+- [An inverse transported from the intermediate algebra (`IsScalarTower.Invertible.algebraTower`)](an-inverse-transported-from-the-intermediate-alg.md)
