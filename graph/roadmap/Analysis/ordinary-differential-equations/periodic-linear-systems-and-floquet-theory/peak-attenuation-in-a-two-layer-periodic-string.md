@@ -28,6 +28,19 @@ The endpoints have zero exponential attenuation; no boundedness assertion for a 
 - [Normal modes of a string with fixed ends](../../../Physics/waves-and-acoustics/standing-waves-and-harmonics/normal-modes-of-a-string-with-fixed-ends.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 
+## Expansion
+
+A good expansion links:
+
+- The transfer matrix of one homogeneous segment in the state $(v,p_jv'/\omega)$ and the cell matrix $M=T_2T_1$ with $\det M=1$ (no page yet).
+- The half-trace formula $\tfrac12\operatorname{tr}M=\cos\theta_1\cos\theta_2-h\sin\theta_1\sin\theta_2$, $h=\tfrac12(Z_1/Z_2+Z_2/Z_1)$ (no page yet).
+- The exponent of a determinant-one $2\times2$ real matrix: $\gamma=\operatorname{arcosh}\max(1,|\tfrac12\operatorname{tr}M|)$ (no page yet).
+- Kronecker's theorem that the fractional parts of $kr$ are dense in $[0,1]$ for irrational $r$ (no page yet).
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
+- [Normal modes of a string with fixed ends](../../../Physics/waves-and-acoustics/standing-waves-and-harmonics/normal-modes-of-a-string-with-fixed-ends.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=81), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.5, printed p. 71, for the one-interface wave equations, continuity of displacement and the matching of spatial derivatives up to a positive factor, which here is traction continuity. The main result is derived here.
