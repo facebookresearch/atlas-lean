@@ -84,8 +84,14 @@ private lemma choosePrime (S : Finset Nat.Primes) (B : ℕ) : ∃ l : ℕ,
     push_cast; rw [cast]; exact atOdd p ep
 
 /-- **A prime-conductor imaginary quadratic cyclotomic field can be inert at prescribed primes.**
-One prime conductor, beyond any given bound, suffices. The field has discriminant minus that
-prime; the rational primes in the given list stay prime and have residue fields of size p².
+For every finite set `S` of rational primes and every natural number `B`, there is a prime
+`ℓ ≡ 3 (mod 8)` with `ℓ > B` and `ℓ > p` for every `p` in `S`, together with an element `x` of the
+cyclotomic field `ℚ(ζ_ℓ)` with `x² = -ℓ`, such that `K = ℚ(x)`:
+* has degree 2 over `ℚ` and is the unique intermediate field of `ℚ(ζ_ℓ)` of degree 2;
+* has discriminant `-ℓ` and no real embedding;
+* is unramified at every rational prime `q ≠ ℓ`;
+* for every `p` in `S`, the ideal `p 𝓞_K` is prime and has absolute norm `p²`, so its residue
+  field has `p²` elements.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
 v4.03, VII, Proposition 7.2 and Lemma 7.3, pp. 220–221. The prime-conductor construction for
