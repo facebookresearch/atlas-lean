@@ -32,6 +32,17 @@ In particular its radius is $4rA(1-|v|^2)/(R^2|1-s|^2)$. If $|v|<1$, every bound
 - [Schwarz–Pick lemma](schwarz-pick.md)
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md)
 
+## Expansion
+
+A good expansion links:
+
+- Herglotz representation: a holomorphic function on the disk with nonnegative real part and value $1$ at $0$ is $C$ for some Borel probability measure $\mu$; no page yet. Related: [Herglotz Integral](../../../potential-theory/poisson-integral-formula-on-a-disc/herglotz-integral.md).
+- The Cayley correspondence $C\mapsto(C-1)/(C+1)$ between these functions and holomorphic self-maps of the disk fixing $0$, with the resulting formulas for the first two derivatives at $r$; no page yet.
+- [Schwarz lemma](schwarz-lemma.md), in the factored form $f(z)=zg(z)$ with $|g|\le1$, and its equality case; the factored form has no page yet.
+- [Schwarz–Pick lemma](schwarz-pick.md) and [Schwarz–Pick lemma, derivative form](norm-deriv-div-one-sub-sq-le-of-maps-to.md), with the disk automorphisms $z\mapsto(z-p)/(1-\bar pz)$ and their derivatives at $0$ and $p$: [Extension of a disc automorphism to the closed disc](../injective-holomorphic-maps/extension-of-a-disc-automorphism-to-the-closed-disc.md).
+- One step of the Schur algorithm: holomorphic $g$ with $|g|\le1$, $g(r)=a$, $|a|<1$ and prescribed $g'(r)$ correspond to holomorphic $k$ with $|k|\le1$ and $k(0)=v$; no page yet.
+- [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.19, (3.92)–(3.93), printed pp. 120–121, for Herglotz integrals of finite measures on the unit circle. The main result is derived here.
