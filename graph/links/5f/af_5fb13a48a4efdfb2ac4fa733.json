@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/raw-model-map-inner.md"}], "id": "af_5fb13a48a4efdfb2ac4fa733", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawModelMap_inner"}}]}

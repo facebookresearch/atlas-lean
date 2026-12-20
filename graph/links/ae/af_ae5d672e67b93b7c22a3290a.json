@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/separate-eq-of-marginals.md"}], "id": "af_ae5d672e67b93b7c22a3290a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.TwoGoodPrices.separate_eq_of_marginals"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/ulam-discretization.md"}], "id": "af_a4f7c7437bc635dbd60698eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.ulam_discretization"}}]}

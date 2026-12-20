@@ -14,7 +14,7 @@ Then for every $\alpha \in [0, 1]$ this rule makes at least one false declaratio
 
 ## Proof depends on
 
-- [Validity of Monte Carlo permutation p-values](../../../../Probability/hypothesis-testing/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md)
+- [Validity of Monte Carlo permutation p-values](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md)
 
 ## Expansion
 

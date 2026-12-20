@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/reduction.md"}], "id": "af_445555f2c7c9f872ba1a691a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ShoupComposition.reduction"}}]}

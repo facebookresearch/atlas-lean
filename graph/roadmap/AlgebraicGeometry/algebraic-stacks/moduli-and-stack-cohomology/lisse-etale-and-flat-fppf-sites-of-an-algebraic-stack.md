@@ -18,7 +18,7 @@ $$\mathcal{O}_{\mathcal{X}_{\mathrm{flat,fppf}}} = \mathcal{O}_{\mathcal{X}}\big
 
 - [Small and big étale sites of an algebraic space](../algebraic-spaces/small-and-big-etale-sites-of-an-algebraic-space.md)
 - [Properties of morphisms of algebraic stacks smooth-local on source and target](../artin-and-deligne-mumford-stacks/properties-of-morphisms-smooth-local-on-source-and-target.md)
-- [Native Site Category](../../not-yet-classified/representable-stack-fppf-sites/native-site-category.md)
+- [Native Site Category](../fppf-stacks-atlases-and-small-sites/representable-stack-fppf-sites/native-site-category.md)
 
 ## Proof depends on
 

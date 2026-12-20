@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/lonely-bits.md"}], "id": "af_6a4e258d071506e69933b183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.lonelyBits"}}]}

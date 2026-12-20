@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/clock-regions/region-equiv-cmp-nat.md"}], "id": "af_6bf8df9818778d69afea2d39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Timed.regionEquiv_cmp_nat"}}]}

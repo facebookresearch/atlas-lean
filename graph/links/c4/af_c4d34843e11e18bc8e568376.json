@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/budget-sets/mem-nonneg-budget-set.md"}], "id": "af_c4d34843e11e18bc8e568376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.mem_nonnegBudgetSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/splitting-a-divergence-term.md"}], "id": "af_fc96c23dc0ff248635d116fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.mul_log_div_eq"}}]}

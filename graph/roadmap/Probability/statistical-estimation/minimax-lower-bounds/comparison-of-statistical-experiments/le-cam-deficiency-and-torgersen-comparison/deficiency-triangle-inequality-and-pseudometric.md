@@ -31,7 +31,7 @@ for every $\theta \in \Theta$. Taking $\sup_\theta$ and letting $\eta \downarrow
 - [One-sided Le Cam deficiency](le-cam-deficiency.md)
 - [Le Cam pseudometric and experiment types](le-cam-pseudometric.md)
 - [Data-processing inequality for total variation](../../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
-- [Triangle inequality for total variation distance](../../../../convergence-of-measures/total-variation-distance/total-variation-dist-triangle.md)
+- [Triangle inequality for total variation distance](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-triangle.md)
 
 ## Sources
 

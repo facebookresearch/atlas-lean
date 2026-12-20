@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/canonical-one-cell-outputs-after-a-marked-single/canonical-computer.md"}], "id": "af_44396c7b29fd117d5f6b143a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.canonicalComputer"}}]}

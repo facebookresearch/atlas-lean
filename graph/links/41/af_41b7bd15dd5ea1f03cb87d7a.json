@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/integral-exp-mul-sub-le.md"}], "id": "af_41b7bd15dd5ea1f03cb87d7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PACBayes.integral_exp_mul_sub_le"}}]}

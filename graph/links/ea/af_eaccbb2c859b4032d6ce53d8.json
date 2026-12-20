@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/sum-disjoint-families-card-eq-one.md"}], "id": "af_eaccbb2c859b4032d6ce53d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_disjointFamilies_card_eq_one"}}]}

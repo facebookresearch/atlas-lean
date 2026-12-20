@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-norm-element/signed-cyclic-norm-element.md"}], "id": "af_534d4ea73d6d6aacc2860a8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.signedCyclicNormElement"}}]}

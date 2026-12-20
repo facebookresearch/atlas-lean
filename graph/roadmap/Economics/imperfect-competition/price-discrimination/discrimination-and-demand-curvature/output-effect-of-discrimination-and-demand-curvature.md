@@ -50,7 +50,7 @@ $Q^* - \bar Q = Q'(\xi)\,r^*$ for some $\xi \in (0, r^*)$.
 
 - [Price paths as the price gap is relaxed](price-paths-as-the-price-gap-is-relaxed.md)
 - [Discrimination reduces welfare when strong-market demand is at least as convex](discrimination-reduces-welfare-when-strong-demand-is-at-least-as-convex.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

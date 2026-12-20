@@ -3,6 +3,7 @@
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Conjugate power expansions of planar harmonic functions](conjugate-power-expansions-of-planar-harmonic-functions.md)
+- [The logarithm of the modulus has no global harmonic conjugate](the-logarithm-of-the-modulus-has-no-global-harmonic-conjugate.md)
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Analyticity of the complex gradient of a harmonic function](analyticity-of-the-complex-gradient.md)
 - [An entire function with a prescribed cubic real part](entire-function-with-a-cubic-real-part.md)
@@ -23,4 +24,4 @@
 - [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md)
 - [Strong maximum principle for planar harmonic functions](../maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): on a bounded planar domain, a harmonic function continuous on the closure and zero on the boundary is zero throughout the domain.
-- [A harmonic function vanishing on a set of positive measure is zero](../eq-zero-of-harmonic-on-nhd-of-vanishing.md)
+- [A harmonic function vanishing on a set of positive measure is zero](../uniqueness-and-growth-of-harmonic-functions/eq-zero-of-harmonic-on-nhd-of-vanishing.md)

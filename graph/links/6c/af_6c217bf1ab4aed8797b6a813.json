@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/tendsto-pow-apply-last.md"}], "id": "af_6c217bf1ab4aed8797b6a813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.tendsto_pow_apply_last"}}]}

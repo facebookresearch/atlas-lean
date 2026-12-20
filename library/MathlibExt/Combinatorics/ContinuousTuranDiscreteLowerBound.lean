@@ -275,8 +275,11 @@ private lemma card_sample_le_patternEx {P S : Set (ℝ × ℝ)} {L : ℝ} {n : �
   rintro k ⟨B, hB, rfl, _⟩
   simpa [sq] using Finset.card_le_card hB
 
--- The offset counts integrate to the area: each term is the area of a translated tile section.
-private lemma volume_le_patternEx_mul_sq {P S : Set (ℝ × ℝ)} {L : ℝ} {n : ℕ}
+/-- **Area bound from grid sampling.** Let $n$ be a positive integer, and let $L \ge 2$
+be at least every gap between two first coordinates and every gap between two second
+coordinates of points of $P$. A measurable subset of $[0,n]^2$ avoiding $P$ has area at
+most $L^2$ times the discrete extremal function of $P$ on the $n \times n$ grid. -/
+public lemma volume_le_patternEx_mul_sq {P S : Set (ℝ × ℝ)} {L : ℝ} {n : ℕ}
     (hL : 2 ≤ L) (hn : 0 < n)
     (hx : ∀ x ∈ Prod.fst '' P, ∀ y ∈ Prod.fst '' P, y - x ≤ L)
     (hy : ∀ x ∈ Prod.snd '' P, ∀ y ∈ Prod.snd '' P, y - x ≤ L)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/cross-ratios/extended-euclidean-distance.md"}], "id": "af_a312b7a0a2eb6ff1e5cdef78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.extendedEuclideanDistance"}}]}

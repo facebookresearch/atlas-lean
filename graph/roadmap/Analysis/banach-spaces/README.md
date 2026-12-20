@@ -10,3 +10,4 @@ Normed, Banach and topological vector spaces: duality, weak topologies, geometry
 - [Normed spaces](normed-spaces/README.md)
 - [Interpolation of Banach couples](interpolation-of-banach-couples/README.md)
 - [Bifurcation from a solution branch](bifurcation-from-a-solution-branch/README.md)
+- [Fréchet spaces as closed subspaces of products of Banach spaces](frechet-banach-product/README.md)

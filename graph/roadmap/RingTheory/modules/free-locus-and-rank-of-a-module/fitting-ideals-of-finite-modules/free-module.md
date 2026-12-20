@@ -15,7 +15,7 @@ $$
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

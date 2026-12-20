@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mean-field-games/mean-field-game-system.md"}], "id": "af_407ecaa2d8cf6b792b38c66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MeanFieldGameSystem.IsMFGClassicalSolution"}}]}

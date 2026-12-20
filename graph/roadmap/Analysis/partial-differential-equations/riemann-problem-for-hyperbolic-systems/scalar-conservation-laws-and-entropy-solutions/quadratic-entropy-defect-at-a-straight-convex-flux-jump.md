@@ -17,7 +17,7 @@ The front distribution acts on a test $\varphi$ by $\int_0^\infty\varphi(t,st)\,
 
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md): the chosen speed cancels the jump defect for the original density and flux.
 - [Weak residual of a moving step](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step.md): the same integration on the two half-planes yields $[q]-s[\eta]$ for the distributional derivative, the negative of the residual integrated against derivatives of the test. This calculation uses the two values on each side without dividing by $[\eta]$.
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): write $m=(a+b)/2$, $h=(b-a)/2$. The function $h\mapsto K(m-h,m+h)$ vanishes at zero and has derivative $h\big(F'(m+h)-F'(m-h)\big)$, strictly positive for $h\ne0$ by strict increase of the flux derivative. This gives the sign for either ordering of the states.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): write $m=(a+b)/2$, $h=(b-a)/2$. The function $h\mapsto K(m-h,m+h)$ vanishes at zero and has derivative $h\big(F'(m+h)-F'(m-h)\big)$, strictly positive for $h\ne0$ by strict increase of the flux derivative. This gives the sign for either ordering of the states.
 
 ## Related topics
 

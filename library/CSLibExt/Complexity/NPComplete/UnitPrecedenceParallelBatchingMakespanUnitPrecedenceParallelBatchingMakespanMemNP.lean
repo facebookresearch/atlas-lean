@@ -35,16 +35,14 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open Cslib.Complexity.FramedCNF
-open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat)
+open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat polyDecBits)
 open PrecedenceConstrainedScheduling (Task running taskLength Prec
   PrecedenceConstrainedSchedulingInstance PrecedenceConstrainedSchedulingFeasible)
 
 section Helpers
 
 private abbrev Word := List Bool
-private abbrev Inst := PrecedenceConstrainedSchedulingInstance
 private abbrev Row := ℕ × ℕ × ℕ
-private abbrev Cert := ℕ × List Row
 
 -- Work with arbitrary successful decodings throughout, including noncanonical numbers.
 private def Reads {A B : Type} [BitstringEncoding A] [BitstringEncoding B] (f : A → B) :=
@@ -55,9 +53,6 @@ private def Checks {A : Type} [BitstringEncoding A] (P : A → Prop) :=
 
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
-private theorem input (A : Type) [BitstringEncoding A] : Reads (fun a : A => a) :=
-  ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
-
 private theorem Reads.left {f : A → B × C} (h : Reads f) : Reads (fun a => (f a).1) := by
   obtain ⟨g, hg, hs⟩ := h
   exact ⟨_, hg.comp polyFirstFrame, fun x a ha => (decode_pair_fields (hs x a ha)).1⟩
@@ -65,9 +60,6 @@ private theorem Reads.left {f : A → B × C} (h : Reads f) : Reads (fun a => (f
 private theorem Reads.right {f : A → B × C} (h : Reads f) : Reads (fun a => (f a).2) := by
   obtain ⟨g, hg, hs⟩ := h
   exact ⟨_, hg.comp polyAfterFrame, fun x a ha => (decode_pair_fields (hs x a ha)).2⟩
-
-private theorem num (n : ℕ) : Reads (fun _ : A => n) :=
-  ⟨_, polyConst (bitEncode n), fun _ _ _ => bitDecode_bitEncode n⟩
 
 private theorem val {x : Word} {n : ℕ} (h : bitDecode x = some n) : decodeNat x = n :=
   Option.some.inj h
@@ -143,32 +135,6 @@ private theorem Reads.someRow {f : A → List B} (hf : Reads f) {P : A × B → 
   · intro y b hb
     exact Bool.eq_iff_iff.mpr (by simpa using sv _ _ (pack h hb))
 
--- The predecessor `decBits` is a finite-state scan that holds back one bit.
-private def decStep : Fin 3 → Bool → Fin 3 × List Bool
-  | 0, false => (0, [true])
-  | 0, true => (1, [])
-  | 1, b => (2, [false, b])
-  | 2, b => (2, [b])
-
-private theorem scan_decStep (l : List Bool) :
-    scan decStep (fun _ => []) 0 l = decBits l := by
-  have h₂ (l : List Bool) : scan decStep (fun _ => []) 2 l = l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => simp [scan, decStep, ih]
-  have h₁ (l : List Bool) :
-      scan decStep (fun _ => []) 1 l = if l = [] then [] else false :: l := by
-    cases l with
-    | nil => rfl
-    | cons b l => simp [scan, decStep, h₂]
-  induction l with
-  | nil => rfl
-  | cons b l ih => cases b <;> simp [scan, decStep, decBits, ih, h₁]
-
-private theorem polyDecBits : IsPolyTime decBits := by
-  have h := polyScan decStep (fun _ => []) 0
-  rwa [show scan decStep (fun _ => []) 0 = decBits from funext scan_decStep] at h
-
 private theorem Reads.pred {f : A → ℕ} (hf : Reads f) : Reads (fun a => f a - 1) := by
   obtain ⟨u, hu, su⟩ := hf
   refine ⟨_, (hu.comp NormalizeMachine.isPolyTime_normalizeNat).comp polyDecBits,
@@ -180,7 +146,7 @@ private theorem Reads.pred {f : A → ℕ} (hf : Reads f) : Reads (fun a => f a 
   | succ n => rw [decBits_encodeNat, decode_encodeNat]; rfl
 
 -- The last job and closure under predecessor force every job to occur.
-private def valid (i : Inst) (w : Cert) : Prop :=
+private def valid (i : PrecedenceConstrainedSchedulingInstance) (w : ℕ × List Row) : Prop :=
   i.1.length = w.1 ∧
   (∀ l ∈ i.1, l = 1) ∧
   0 < i.2.1 ∧ i.2.1 < w.1 ∧ 0 < i.2.2.2 ∧
@@ -192,15 +158,17 @@ private def valid (i : Inst) (w : Cert) : Prop :=
     (∀ q ∈ i.2.2.1, p.2 = q.1 → ∃ e ∈ i.2.2.1, e.1 = p.1 ∧ e.2 = q.2) ∧
     ∀ r ∈ w.2, ∀ s ∈ w.2, r.1 = p.1 → s.1 = p.2 → r.2.1 < s.2.1
 
-private abbrev Data := Inst × Cert
+private abbrev Data := PrecedenceConstrainedSchedulingInstance × (ℕ × List Row)
 private abbrev Edge := ℕ × ℕ
 
 private theorem checkRows :
     Checks (fun z : Data × Row => z.2.2.1 < z.1.1.2.2.2 ∧ z.2.2.2 < z.1.1.2.1 ∧
       (∃ s ∈ z.1.2.2, s.1 = z.2.1 - 1) ∧
       ∀ s ∈ z.1.2.2, z.2.2.1 = s.2.1 → z.2.2.2 = s.2.2 → z.2.1 = s.1) := by
-  have z := input (Data × Row)
-  have t := input ((Data × Row) × Row)
+  have z : Reads (fun a : (Data × Row) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have t : Reads (fun a : ((Data × Row) × Row) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
   have r := t.left.right
   have s := t.right
   exact (z.right.right.left.lt z.left.left.right.right.right).both
@@ -213,11 +181,16 @@ private theorem checkEdges :
     Checks (fun z : Data × Edge => z.2.1 < z.1.2.1 ∧ z.2.2 < z.1.2.1 ∧
       (∀ q ∈ z.1.1.2.2.1, z.2.2 = q.1 → ∃ e ∈ z.1.1.2.2.1, e.1 = z.2.1 ∧ e.2 = q.2) ∧
       ∀ r ∈ z.1.2.2, ∀ s ∈ z.1.2.2, r.1 = z.2.1 → s.1 = z.2.2 → r.2.1 < s.2.1) := by
-  have z := input (Data × Edge)
-  have t := input ((Data × Edge) × Edge)
-  have u := input (((Data × Edge) × Edge) × Edge)
-  have v := input ((Data × Edge) × Row)
-  have a := input (((Data × Edge) × Row) × Row)
+  have z : Reads (fun a : (Data × Edge) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have t : Reads (fun a : ((Data × Edge) × Edge) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have u : Reads (fun a : (((Data × Edge) × Edge) × Edge) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have v : Reads (fun a : ((Data × Edge) × Row) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have a : Reads (fun a : (((Data × Edge) × Row) × Row) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
   have p := a.left.left.right
   have r := a.left.right
   have s := a.right
@@ -230,13 +203,21 @@ private theorem checkEdges :
         ((r.left.eq p.left).imp ((s.left.eq p.right).imp (r.right.left.lt s.right.left)))))))
 
 private theorem checkValid : Checks (fun z : Data => valid z.1 z.2) := by
-  have z := input Data
+  have z : Reads (fun a : Data => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
   have i := z.left
   have w := z.right
-  have r := input (Data × Row)
-  exact (i.left.count w.left).both ((i.left.every ((input (Data × ℕ)).right.eq (num 1))).both
-    (((num 0).lt i.right.left).both ((i.right.left.lt w.left).both
-      (((num 0).lt i.right.right.right).both
+  have r : Reads (fun a : (Data × Row) => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have d : Reads (fun a : Data × ℕ => a) :=
+    ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
+  have one : Reads (fun _ : Data × ℕ => (1 : ℕ)) :=
+    ⟨_, polyConst (bitEncode 1), fun _ _ _ => bitDecode_bitEncode 1⟩
+  have zero : Reads (fun _ : Data => (0 : ℕ)) :=
+    ⟨_, polyConst (bitEncode 0), fun _ _ _ => bitDecode_bitEncode 0⟩
+  exact (i.left.count w.left).both ((i.left.every (d.right.eq one)).both
+    ((zero.lt i.right.left).both ((i.right.left.lt w.left).both
+      ((zero.lt i.right.right.right).both
         ((w.right.someRow (r.right.left.eq r.left.right.left.pred)).both
           ((w.right.every checkRows).both (i.right.right.left.every checkEdges)))))))
 
@@ -244,17 +225,19 @@ private theorem verifier :
     ∃ v : Word × Word → Bool, IsPolyTime v ∧ ∀ x w, v (x, w) = true ↔
       ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ valid i c := by
   obtain ⟨g, hg, sg⟩ := checkValid
-  let v := fun q : Word × Word => (bitDecode (α := Inst) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && g (delimit q.1 ++ q.2)
+  let v := fun q : Word × Word =>
+      (bitDecode (α := PrecedenceConstrainedSchedulingInstance) q.1).isSome &&
+    (bitDecode (α := ℕ × List Row) q.2).isSome && g (delimit q.1 ++ q.2)
   refine ⟨v, ?_, ?_⟩
   · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
     have hx := polyFirstFrame.comp hu
     have hw := polyAfterFrame.comp hu
     have hn := polyDecodable_nat
     have hp := polyDecodable_prod hn hn
-    have hi : PolyDecodable Inst := polyDecodable_prod (polyDecodable_list hn)
+    have hi : PolyDecodable PrecedenceConstrainedSchedulingInstance :=
+      polyDecodable_prod (polyDecodable_list hn)
       (polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hp) hn))
-    have hc : PolyDecodable Cert := polyDecodable_prod hn
+    have hc : PolyDecodable (ℕ × List Row) := polyDecodable_prod hn
       (polyDecodable_list (polyDecodable_prod hn hp))
     have hv := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hi _ hx) (hc _ hw))
       ((polyPack hx hw).comp hg)
@@ -263,22 +246,25 @@ private theorem verifier :
     simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
       unframeBits_encode, v]
   · intro x w
-    cases hx : bitDecode (α := Inst) x with
+    cases hx : bitDecode (α := PrecedenceConstrainedSchedulingInstance) x with
     | none => simp [v, hx]
     | some i =>
-      cases hw : bitDecode (α := Cert) w with
+      cases hw : bitDecode (α := ℕ × List Row) w with
       | none => simp [v, hw]
       | some c => simp [v, hx, hw, sg _ _ (pack hx hw)]
 
-private theorem unitLength {i : Inst} (h : ∀ l ∈ i.1, l = 1) (t : Task i) :
+private theorem unitLength {i : PrecedenceConstrainedSchedulingInstance}
+    (h : ∀ l ∈ i.1, l = 1) (t : Task i) :
     taskLength i t = 1 := h _ (List.get_mem _ _)
 
-private theorem active {i : Inst} (h : ∀ l ∈ i.1, l = 1) (σ : Task i → ℕ)
+private theorem active {i : PrecedenceConstrainedSchedulingInstance}
+    (h : ∀ l ∈ i.1, l = 1) (σ : Task i → ℕ)
     (t : Task i) (u : ℕ) : t ∈ running i σ u ↔ σ t = u := by
   simp only [running, Finset.mem_filter, Finset.mem_univ, true_and, unitLength h]
   omega
 
-private theorem sound {i : Inst} {w : Cert} (h : valid i w) :
+private theorem sound {i : PrecedenceConstrainedSchedulingInstance}
+    {w : ℕ × List Row} (h : valid i w) :
     WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i := by
   classical
   obtain ⟨hn, hl, hb, hbn, hd, last, rows, edges⟩ := h
@@ -326,7 +312,8 @@ private theorem sound {i : Inst} {w : Cert} (h : valid i w) :
     exact order t s hp
 
 -- Number the jobs running at each time by distinct slots in the batch.
-private theorem slots {i : Inst} (hl : ∀ l ∈ i.1, l = 1) (σ : Task i → ℕ)
+private theorem slots {i : PrecedenceConstrainedSchedulingInstance}
+    (hl : ∀ l ∈ i.1, l = 1) (σ : Task i → ℕ)
     (hc : ∀ u, (running i σ u).card ≤ i.2.1) :
     ∃ f : Task i → Fin i.2.1, ∀ t s, σ t = σ s → f t = f s → t = s := by
   classical
@@ -343,9 +330,9 @@ private theorem slots {i : Inst} (hl : ∀ l ∈ i.1, l = 1) (σ : Task i → �
   rw [same t _ h, same s _ rfl] at he
   exact congrArg Subtype.val ((e _).injective he)
 
-private theorem complete {i : Inst} (hw : WellFormed i)
+private theorem complete {i : PrecedenceConstrainedSchedulingInstance} (hw : WellFormed i)
     (hf : PrecedenceConstrainedSchedulingFeasible i) :
-    ∃ w : Cert, valid i w ∧ w.2.length = i.1.length ∧ ∀ r ∈ w.2, r.1 < i.1.length := by
+    ∃ w : ℕ × List Row, valid i w ∧ w.2.length = i.1.length ∧ ∀ r ∈ w.2, r.1 < i.1.length := by
   classical
   obtain ⟨⟨hl, hb, hp, ho, hd⟩, hbn⟩ := hw
   obtain ⟨σ, hc, ht, hs⟩ := hf
@@ -406,7 +393,8 @@ private theorem tableBound (rs : List Row) (n : ℕ)
       BinaryNatEncoding.bitEncode_pair_nat_length, List.length_cons, Nat.add_mul]
     omega
 
-private theorem short {x : Word} {i : Inst} (hx : bitDecode x = some i) {w : Cert}
+private theorem short {x : Word} {i : PrecedenceConstrainedSchedulingInstance}
+    (hx : bitDecode x = some i) {w : ℕ × List Row}
     (h : valid i w) (hlen : w.2.length = i.1.length) (hj : ∀ r ∈ w.2, r.1 < i.1.length) :
     (bitEncode w).length ≤ 2 * x.length + 1 + x.length * (10 * (x.length + 1) + 5) := by
   have hn : i.1.length ≤ x.length := decoded_fst_list_length_le hx
@@ -441,7 +429,7 @@ public theorem unitPrecedenceParallelBatchingMakespan_mem_NP :
   obtain ⟨v, hv, hs⟩ := verifier
   refine ⟨2 * Polynomial.X + 1 + Polynomial.X * (10 * (Polynomial.X + 1) + 5),
     v, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
+  cases hx : bitDecode (α := PrecedenceConstrainedSchedulingInstance) x with
   | none => simp [unitPrecedenceParallelBatchingMakespanDec, hx, hs]
   | some i =>
     simp only [unitPrecedenceParallelBatchingMakespanDec, hx, decide_eq_true_eq]

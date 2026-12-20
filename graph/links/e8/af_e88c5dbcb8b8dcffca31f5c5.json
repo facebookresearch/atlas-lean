@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/exists-is-max-on-sum-rate-bits.md"}], "id": "af_e88c5dbcb8b8dcffca31f5c5", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.exists_isMaxOn_sumRateBits"}}]}

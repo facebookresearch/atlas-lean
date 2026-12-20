@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-unit-shift-sub-smul-one-of-one-lt-nor.md"}], "id": "af_f63942f04921d037738d6a8e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.isUnit_shift_sub_smul_one_of_one_lt_norm"}}]}

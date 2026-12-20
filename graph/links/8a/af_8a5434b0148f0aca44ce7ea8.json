@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/c-obstacle-of-a-translating-robot-as-a-minkowski/c-free-translate.md"}], "id": "af_8a5434b0148f0aca44ce7ea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.cFree_translate"}}]}

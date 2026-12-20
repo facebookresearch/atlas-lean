@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/ideal-transformer/net-port-power.md"}], "id": "af_bd4b4c4f9f07347feb54e00c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IdealTransformerPort.netPortPower"}}]}

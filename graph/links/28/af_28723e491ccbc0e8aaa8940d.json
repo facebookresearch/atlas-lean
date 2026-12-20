@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/finite-witness-union-bound/finite-event-mass-tail-le-choose-mul-pow.md"}], "id": "af_28723e491ccbc0e8aaa8940d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.finiteEventMass_tail_le_choose_mul_pow"}}]}

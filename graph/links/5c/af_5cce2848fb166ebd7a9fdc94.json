@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/belady-s-anomaly-for-fifo-page-replacement.md"}], "id": "af_5cce2848fb166ebd7a9fdc94", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.FifoPaging.fifo_belady_anomaly"}}]}

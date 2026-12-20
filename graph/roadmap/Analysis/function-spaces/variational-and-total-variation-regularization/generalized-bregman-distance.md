@@ -2,7 +2,7 @@
 
 For a proper convex functional $\mathcal{R} : X \to (-\infty, \infty]$ on a real Banach space and a subgradient $\xi \in \partial \mathcal{R}(v)$, the generalized Bregman distance measures the nonnegative gap between $\mathcal{R}(u)$ and its supporting affine minorant at $v$.
 
-Let $X$ be a real Banach space with continuous dual $X^*$, and let $\mathcal{R} : X \to (-\infty, \infty]$ be a proper convex functional. For $v \in \mathcal{D}(\mathcal{R})$ with nonempty [convex subdifferential](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md) $\partial \mathcal{R}(v) \subseteq X^*$ and a chosen subgradient $\xi \in \partial \mathcal{R}(v)$, the **generalized Bregman distance** from $v$ to $u \in X$ with respect to $\xi$ is
+Let $X$ be a real Banach space with continuous dual $X^*$, and let $\mathcal{R} : X \to (-\infty, \infty]$ be a proper convex functional. For $v \in \mathcal{D}(\mathcal{R})$ with nonempty [convex subdifferential](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md) $\partial \mathcal{R}(v) \subseteq X^*$ and a chosen subgradient $\xi \in \partial \mathcal{R}(v)$, the **generalized Bregman distance** from $v$ to $u \in X$ with respect to $\xi$ is
 
 $$
 D_{\mathcal{R}}^{\xi}(u, v) := \mathcal{R}(u) - \mathcal{R}(v) - \langle \xi, u - v \rangle_{X^*, X} \in [0, \infty],
@@ -14,16 +14,16 @@ $$
 D_{\mathcal{R}}^{\mathrm{sym}}(u, v; \xi_u, \xi_v) := D_{\mathcal{R}}^{\xi_v}(u, v) + D_{\mathcal{R}}^{\xi_u}(v, u) = \langle \xi_u - \xi_v, u - v \rangle_{X^*, X} \ge 0.
 $$
 
-When $\mathcal{R}$ is Gâteaux differentiable at $v$, $\partial \mathcal{R}(v) = \{\mathcal{R}'(v)\}$. If $\mathcal{R}$ is also finite on all of $X$, then $D_{\mathcal{R}}^{\mathcal{R}'(v)}(u,v)$ agrees, for every $u\in X$, with the formula for the [smooth Bregman divergence](../../convex-analysis-and-variations/mirror-descent/bregman.md) at base point $v$. Extending to arbitrary subgradients handles nonsmooth regularizers such as $\ell^1$ and total variation.
+When $\mathcal{R}$ is Gâteaux differentiable at $v$, $\partial \mathcal{R}(v) = \{\mathcal{R}'(v)\}$. If $\mathcal{R}$ is also finite on all of $X$, then $D_{\mathcal{R}}^{\mathcal{R}'(v)}(u,v)$ agrees, for every $u\in X$, with the formula for the [smooth Bregman divergence](../../convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md) at base point $v$. Extending to arbitrary subgradients handles nonsmooth regularizers such as $\ell^1$ and total variation.
 
 ## Depends on
 
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
-- [Bregman divergence (prox-function) of a distance-generating function](../../convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 
 ## Proof depends on
 
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

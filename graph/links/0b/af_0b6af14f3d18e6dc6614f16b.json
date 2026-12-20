@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/van-benthem-characterisation.md"}], "id": "af_0b6af14f3d18e6dc6614f16b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.VanBenthemWanted.van_benthem_characterisation"}}]}

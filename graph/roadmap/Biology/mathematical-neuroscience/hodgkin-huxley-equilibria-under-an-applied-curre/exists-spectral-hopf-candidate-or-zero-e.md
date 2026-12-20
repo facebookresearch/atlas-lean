@@ -11,7 +11,7 @@ There is a voltage `V*` with `0 < V* < 15` mV such that the [branch point](eq-po
   eigenvalues, `i ω` is a simple root of the characteristic quartic and every other eigenvalue has
   negative real part), and for every `W` with `0 ≤ W < V*` the Jacobian at the branch point over
   `W`, an equilibrium for the current `I∞(W)`, is
-  [Hurwitz](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
+  [Hurwitz](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
   So `V*` is the first voltage in `[0, 15]` at which the Jacobian along the branch stops being
   Hurwitz; or
 - `0` is an eigenvalue of the Jacobian at `x*`, [equivalently](zero-mem-spectrum-jac-iff.md)

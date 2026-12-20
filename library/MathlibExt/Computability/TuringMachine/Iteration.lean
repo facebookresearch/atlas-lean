@@ -513,8 +513,14 @@ theorem length_iterate_le (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (eβ b).
       rw [Nat.succ_mul]
       omega
 
-theorem iter_run (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (eβ b).length + c) (b : β) :
-    ∃ s ≤ (iterTime h c).eval (eβ b).length,
+-- An arbitrary bound on intermediate lengths suffices for the same machine.
+private noncomputable def boundedTime (p : Polynomial ℕ) : Polynomial ℕ :=
+  Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
+    (h.time.comp p + Polynomial.C 4 * p + Polynomial.C 3)
+
+private theorem iter_run_of_bound (p : Polynomial ℕ) (b : β)
+    (hb : ∀ i ≤ (eβ b).length + 1, (eβ (f^[i] b)).length ≤ p.eval (eβ b).length) :
+    ∃ s ≤ (boundedTime h p).eval (eβ b).length,
       (flip bind (iterTM h.tm (glue h h)).step)^[s]
           (some (initList (iterTM h.tm (glue h h)) (inp h b))) =
         some (haltList (iterTM h.tm (glue h h)) (out h (f^[(eβ b).length + 1] b))) := by
@@ -529,18 +535,13 @@ theorem iter_run (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (eβ b).length + 
   have ht : ((inp h b).reverse ++ []).reverse ++ (fun _ => ([] : List (X h.tm))) h.tm.k₀ =
       inp h b := by simp
   rw [ht, update_nil_eq_initList] at P₂
-  obtain ⟨s', hs', P₃⟩ := run_loop h ((lenPoly c).eval N) N b ((inp h b).reverse ++ [])
-    (by simp [hN]) (fun i hi => by
-      have := length_iterate_le c hc b i
-      have hi' : i * c ≤ (N + 1) * c := Nat.mul_le_mul_right c hi
-      simp only [lenPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-        Polynomial.eval_one, Polynomial.eval_C]
-      omega)
+  obtain ⟨s', hs', P₃⟩ := run_loop h (p.eval N) N b ((inp h b).reverse ++ [])
+    (by simp [hN]) hb
   refine ⟨s' + (2 * ((inp h b).reverse ++ []).length + 1) + (2 * (inp h b).length + 1), ?_, ?_⟩
   · simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, hN]
-    simp only [iterTime, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    simp only [boundedTime, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp]
-    change s' ≤ (N + 1) * (h.time.eval ((lenPoly c).eval N) + 4 * (lenPoly c).eval N + 3) at hs'
+    change s' ≤ (N + 1) * (h.time.eval (p.eval N) + 4 * p.eval N + 3) at hs'
     omega
   · rw [initList_iterTM, haltList_iterTM]
     change (flip bind (TM2.step (prog h.tm φ)))^[_] _ = _
@@ -548,6 +549,17 @@ theorem iter_run (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (eβ b).length + 
       iterate_add_apply (flip bind (TM2.step (prog h.tm φ)))]
     erw [P₁, P₂]
     exact P₃
+
+theorem iter_run (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (eβ b).length + c) (b : β) :
+    ∃ s ≤ (iterTime h c).eval (eβ b).length,
+      (flip bind (iterTM h.tm (glue h h)).step)^[s]
+          (some (initList (iterTM h.tm (glue h h)) (inp h b))) =
+        some (haltList (iterTM h.tm (glue h h)) (out h (f^[(eβ b).length + 1] b))) := by
+  apply iter_run_of_bound h (lenPoly c) b
+  intro i hi
+  simp only [lenPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_one, Polynomial.eval_C]
+  exact (length_iterate_le c hc b i).trans (Nat.add_le_add_left (Nat.mul_le_mul_right c hi) _)
 
 /-- **Bounded iteration of a polynomial-time TM2 computation.** Let $h$ be a polynomial-time TM2
 computation of $f : \beta \to \beta$ with respect to an encoding $e$ of $\beta$ as lists over an
@@ -594,5 +606,23 @@ theorem IsPolyTime.iterate {β : Type} [BitstringEncoding β] {f : β → β} (h
     IsPolyTime (fun b => f^[(bitEncode b).length + 1] b) := by
   obtain ⟨h⟩ := hf
   exact ⟨TM2Iteration.iterComputable h c hc⟩
+
+open TM2Iteration TM2Composition in
+/-- Iterating a polynomial-time endomorphism `n + 1` times, for `n` the input's encoded
+length, takes polynomial time if all intermediate encodings (including the final one)
+have length bounded by a fixed polynomial in `n`. -/
+theorem IsPolyTime.iterate_of_length_bound {β : Type} [BitstringEncoding β] {f : β → β}
+    (hf : IsPolyTime f) (p : Polynomial ℕ)
+    (hp : ∀ b, ∀ i ≤ (bitEncode b).length + 1,
+      (bitEncode (f^[i] b)).length ≤ p.eval (bitEncode b).length) :
+    IsPolyTime (fun b => f^[(bitEncode b).length + 1] b) := by
+  obtain ⟨h⟩ := hf
+  refine ⟨{ tm := iterTM h.tm (glue h h)
+            inputAlphabet := h.inputAlphabet
+            outputAlphabet := h.outputAlphabet
+            time := boundedTime h p
+            outputsFun := fun b => Classical.choice ?_ }⟩
+  obtain ⟨s, hs, he⟩ := iter_run_of_bound h p b (hp b)
+  exact ⟨⟨⟨s, he⟩, hs⟩⟩
 
 end MetaMathlibExt.ComplexityTheory

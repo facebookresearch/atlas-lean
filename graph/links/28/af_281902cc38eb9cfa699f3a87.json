@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/hadamard-convexity-equality/left-limit-zero.md"}], "id": "af_281902cc38eb9cfa699f3a87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HadamardConvexityEqualityWanted.leftLimitZero"}}]}

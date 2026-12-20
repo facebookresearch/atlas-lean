@@ -9,3 +9,6 @@ These pages use ball-radius covers to compare Hausdorff measure with Sobolev cap
 - [Sobolev membership of the sum of normalized tests](sobolev-sum-of-normalized-tests.md)
 - [Gradient growth at a point common to the test neighborhoods](gradient-growth-from-normalized-tests.md)
 - [Spherical Hausdorff nullity at higher exponents](spherical-nullity-at-higher-exponents.md)
+- [Volume bound for disjoint balls with large local integrals](volume-bound-for-disjoint-balls.md)
+- [Integral decay over disjoint balls with shrinking radius bounds](integral-decay-over-disjoint-balls.md)
+- [Spherical content bound for a fivefold ball cover](spherical-content-bound-for-fivefold-cover.md)

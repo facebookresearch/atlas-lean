@@ -26,7 +26,7 @@ In particular, the minimum pairwise inner product $\min_{i, j} \langle x_i(t), x
 ## Proof depends on
 
 - [Global well-posedness and spherical invariance of self-attention ODEs](spherical-self-attention-well-posedness.md)
-- [One-sided decay estimate for a linear differential inequality](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/differential-inequalities-and-comparison/le-of-decay.md)
+- [One-sided decay estimate for a linear differential inequality](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/le-of-decay.md)
 
 ## Background
 

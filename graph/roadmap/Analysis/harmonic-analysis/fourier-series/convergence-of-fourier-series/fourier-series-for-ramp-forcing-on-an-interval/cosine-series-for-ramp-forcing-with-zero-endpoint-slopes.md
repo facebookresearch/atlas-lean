@@ -19,7 +19,7 @@ The ramp's mean is $1/2$. The constant mode of the solution is therefore $1/4$, 
 
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the slopes are derivatives from inside the interval at the two endpoints.
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md): the even extension gives a real cosine sum when frequencies of opposite signs are paired.
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on

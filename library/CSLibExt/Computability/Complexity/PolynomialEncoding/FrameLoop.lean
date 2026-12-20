@@ -71,7 +71,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 -- `some true` before a payload bit, and `none` once the frame has ended; `left` keeps the payload
 -- bits and `right` the bits after the frame. `firstFrame` and `afterFrame` spell out their
 -- instances of it, because a public definition's exposed body cannot name a private one.
-private def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
@@ -109,7 +109,7 @@ def afterFrame : List Bool → List Bool :=
     | some false => (if b then some true else none, [])
     | some true => (some false, [])) (fun _ => []) (some false)
 
-private theorem firstFrame_eq :
+theorem firstFrame_eq :
     firstFrame = scan (cutStep true false) (fun _ => []) (some false) := by
   unfold firstFrame
   congr 1
@@ -118,7 +118,7 @@ private theorem firstFrame_eq :
   | none => rfl
   | some c => cases c <;> rfl
 
-private theorem afterFrame_eq :
+theorem afterFrame_eq :
     afterFrame = scan (cutStep false true) (fun _ => []) (some false) := by
   unfold afterFrame
   congr 1
@@ -552,33 +552,7 @@ private theorem polyAnyFRaw {P : List Bool → List Bool → Bool}
 
 /-! ### Counting down a binary index over a list of frames -/
 
-open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat)
-
--- The predecessor `decBits` is a finite-state scan that holds back one bit.
-private def decStep : Fin 3 → Bool → Fin 3 × List Bool
-  | 0, false => (0, [true])
-  | 0, true => (1, [])
-  | 1, b => (2, [false, b])
-  | 2, b => (2, [b])
-
-private theorem scan_decStep (l : List Bool) :
-    scan decStep (fun _ => []) 0 l = decBits l := by
-  have h₂ (l : List Bool) : scan decStep (fun _ => []) 2 l = l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => simp [scan, decStep, ih]
-  have h₁ (l : List Bool) :
-      scan decStep (fun _ => []) 1 l = if l = [] then [] else false :: l := by
-    cases l with
-    | nil => rfl
-    | cons b l => simp [scan, decStep, h₂]
-  induction l with
-  | nil => rfl
-  | cons b l ih => cases b <;> simp [scan, decStep, decBits, ih, h₁]
-
-private theorem polyDecBits : IsPolyTime decBits := by
-  have h := polyScan decStep (fun _ => []) 0
-  rwa [show scan decStep (fun _ => []) 0 = decBits from funext scan_decStep] at h
+open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat polyDecBits)
 
 private theorem length_decBits_le (l : List Bool) : (decBits l).length ≤ l.length := by
   induction l with

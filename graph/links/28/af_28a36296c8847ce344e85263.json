@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/modular-inverses-from-the-euclidean-algorithm/is-least-abs-inverse-succ-imp.md"}], "id": "af_28a36296c8847ce344e85263", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ModInverseSwitchingWanted.isLeastAbsInverse_succ_imp"}}]}

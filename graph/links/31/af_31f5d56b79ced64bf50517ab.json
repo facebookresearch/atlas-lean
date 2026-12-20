@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/native-relative-cells/stage-cocone.md"}], "id": "af_31f5d56b79ced64bf50517ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.NativeRelativeCells.stageCocone"}}]}
