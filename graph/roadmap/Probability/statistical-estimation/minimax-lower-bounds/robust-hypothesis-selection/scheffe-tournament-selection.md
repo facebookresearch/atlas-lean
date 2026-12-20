@@ -12,7 +12,7 @@ By Hoeffding and a union bound over the at most $M(M-1)$ Scheffé sets (two tail
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

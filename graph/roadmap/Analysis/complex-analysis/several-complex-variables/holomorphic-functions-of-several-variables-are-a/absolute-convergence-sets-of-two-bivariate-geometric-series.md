@@ -22,7 +22,7 @@ For $\sum_{k=0}^{\infty}z_1^k z_2^k$, the absolute-convergence set is already op
 ## Proof depends on
 
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): the nonnegative geometric ratios are $|z_2|$ and $|z_1z_2|$, respectively. In the first example the multiplier $|z_1|$ can be zero, making every term zero regardless of the ratio.
-- [Terms of a convergent series tend to zero](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): when the ratio is at least one and the multiplier is nonzero, the terms of the real series of absolute values do not tend to zero.
+- [Terms of a convergent series tend to zero](../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): when the ratio is at least one and the multiplier is nonzero, the terms of the real series of absolute values do not tend to zero.
 
 ## Sources
 

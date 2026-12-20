@@ -130,7 +130,7 @@ theorem receipt_le_highest {r : ℝ} (hr : 0 ≤ r) (b : Fin 2 → ℝ) :
   rw [reserveReceipt_eq_ite hr]
   split_ifs with h
   · exact max_le h (secondHighestBid_le_highestBid b)
-  · exact highestBid_nonneg b
+  · exact NNReal.coe_nonneg _
 
 theorem integrable_dirac' {a : Fin 2 → ℝ} {f : (Fin 2 → ℝ) → ℝ} (hf : Measurable f) :
     Integrable f (Measure.dirac a) :=
