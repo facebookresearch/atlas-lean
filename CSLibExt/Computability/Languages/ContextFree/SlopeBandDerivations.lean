@@ -72,8 +72,9 @@ private theorem dist (m d : Nat) : ((choices m).map (List.count true)).count d =
 
 /-- **The grammar has binomial multiplicity and exactly the prescribed interval of lengths.**
 A derivation with $m$ opens and $d$ double closures has $m+d$ closing symbols. There are
-exactly $\binom m d$ choices with that many double closures. Every word with $m$ opens and
-between $m$ and $2m$ closes occurs, including the empty word, and no others occur.
+exactly $\binom m d$ choices with that many double closures. Every yield is a block of $a$s
+followed by a block of $b$s, and the yields are exactly the words $a^m b^n$ for natural numbers
+$m$, $n$ with $m\le n\le 2m$, including the empty word.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 3.9, p. 135, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
