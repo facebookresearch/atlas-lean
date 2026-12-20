@@ -19,10 +19,12 @@ namespace MathlibExt.GameTheory.TwoPickComplementarity
 
 open Finset
 
-/-- **Expected team score for two named picks.** Each background state $i$ has weight $w_i$.
+/-- **Weighted team score for two named picks.** Each background state $i$ has weight $w_i$.
 The two picks have marginal probabilities $p,q$ and joint inclusion probability $z$, the same
-in each state. Apply the terminal score $f_i$ to the four possible inclusion patterns and
-average. These weights describe a law for $p,q∈[0,1]$ and $\max(0,p+q-1)≤z≤\min(p,q)$.
+in each state. Apply the terminal score $f_i$ to the four possible inclusion patterns, weight
+them, and sum with the background weights. These pattern weights describe a law for
+$p,q∈[0,1]$ and $\max(0,p+q-1)≤z≤\min(p,q)$; the score is an expected score when, in
+addition, the background weights are nonnegative and sum to one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 9.2.1 and its biased-coin extension,
@@ -78,9 +80,10 @@ theorem extremes {I : Type*} [Fintype I] (w : I → ℝ) (f : I → Bool → Boo
 
 /-- **Two independent changes in selection probability.** Raise the first pick's probability
 from $p$ to $P$ and the second's from $q$ to $Q$, independently over a finite weighted
-background. The joint change in expected terminal payoff minus the two separate changes is
-$(P-p)(Q-q)$ times the mean four-corner payoff difference. In particular complementarity
-for all increasing probability pairs holds exactly when that mean is nonnegative.
+background. The joint change in the weighted terminal score minus the two separate changes
+is $(P-p)(Q-q)$ times the background-weighted four-corner payoff difference. In particular
+complementarity for all increasing probability pairs holds exactly when that weighted
+difference is nonnegative.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 9.2.1 and the subsequent biased-coin
