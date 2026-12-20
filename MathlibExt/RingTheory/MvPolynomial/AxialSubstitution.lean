@@ -23,7 +23,7 @@ projective spaces or an identification of their singular cohomology rings.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
+  (PDF dated 26 October 2022), §3.2,
   proof of Theorem 3.21 and the paragraph following it, p. 223.
   Page numbers here are those of that edition.
 -/
@@ -40,7 +40,7 @@ variable (R : Type*) [CommRing R]
 For a commutative ring $R$ and natural numbers $a,b$, take $R[u,v]/(u^a,v^b)$, the quotient
 by the indicated two pure powers. A zero truncation exponent makes this the zero ring.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for equal positive exponents over the field
 of two elements. The two-index presentation over $R$ is used here. -/
 abbrev ProductRing (a b : ℕ) := MvPolynomial (Fin 2) R ⧸
@@ -49,13 +49,8 @@ abbrev ProductRing (a b : ℕ) := MvPolynomial (Fin 2) R ⧸
 -- The residue of coordinate i in the truncated product.
 abbrev coord (a b : ℕ) (i : Fin 2) : ProductRing R a b := Ideal.Quotient.mk _ (X i)
 
-/-- **Truncated polynomial source of an axial substitution.**
-For a commutative ring $R$ and a natural number $n$, the source is the polynomial algebra
-on one generator $t$, modulo the single relation $t^n=0$.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Theorem 3.21, p. 223, for the mod-two source at positive exponent.
-The general coefficient ring is used here. -/
+-- The truncated polynomial source $R[t]/(t^n)$ of an axial substitution (the same quotient
+-- as the existing truncated polynomial ring page), kept universe-polymorphic here.
 abbrev Source (n : ℕ) := AdjoinRoot (Polynomial.X ^ n : Polynomial R)
 
 -- Its distinguished class of t.
@@ -66,7 +61,7 @@ Let $R$ be a commutative ring with identity and $a,b$ natural numbers. A polynom
 zero in $R[u,v]/(u^a,v^b)$ if and only if every coefficient of $u^i v^j$ with $i<a$ and $j<b$
 vanishes in $R$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the coefficient test on the binomial
 expansion with equal exponents over $\mathbb F_2$. The general polynomial test is derived here. -/
 theorem mk_eq_zero_iff {a b : ℕ} (f : MvPolynomial (Fin 2) R) :
@@ -84,9 +79,10 @@ theorem mk_eq_zero_iff {a b : ℕ} (f : MvPolynomial (Fin 2) R) :
 /-- **Binomial criterion for a power of the sum in a truncated product.**
 For a commutative ring $R$ with identity, the power $(u+v)^n$ in $R[u,v]/(u^a,v^b)$ vanishes
 exactly when $\binom{n}{i}$ vanishes
-in $R$ for every $i,j$ with $i+j=n$, $i<a$ and $j<b$.
+in $R$ for every pair of nonnegative integers $i,j$ with $i+j=n$, $i<a$ and $j<b$. Here
+$a,b,n$ are any nonnegative integers; the pure terms $i=0$ or $j=0$ count when they survive.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the surviving mixed coefficients over
 $\mathbb F_2$ when $a=b=n>0$. The rectangular criterion over $R$ is derived here. -/
 theorem sum_pow_eq_zero_iff (a b n : ℕ) :
@@ -109,9 +105,10 @@ theorem sum_pow_eq_zero_iff (a b n : ℕ) :
 Let $R$ be a commutative ring with identity. There is a unique $R$-algebra map from
 $R[t]/(t^n)$ to $R[u,v]/(u^a,v^b)$ taking $t$ to
 $u+v$ if and only if each surviving binomial coefficient of degree $n$ is zero in $R$:
-$\binom{n}{i}=0$ whenever $i+j=n$, $i<a$ and $j<b$.
+$\binom{n}{i}=0$ for all nonnegative integers $i,j$ with $i+j=n$, $i<a$ and $j<b$. Here
+$a,b,n$ are any nonnegative integers; the pure terms $i=0$ or $j=0$ count when they survive.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the substitution forced on the mod-two
 cohomology rings and the necessary binomial vanishing. Sufficiency, uniqueness and the
 rectangular form over a general coefficient ring are derived here. -/
@@ -141,7 +138,7 @@ For a commutative ring $R$ with identity and $n>0$, restriction to either axis i
 $R$-algebra map from $R[u,v]/(u^n,v^n)$ to
 $R[t]/(t^n)$ taking the chosen variable to $t$ and the other to zero.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the maps in the mod-two cohomology
 presentation. Their construction over an arbitrary commutative ring is derived here. -/
 def axis (n : ℕ) (hn : 0 < n) (j : Fin 2) : ProductRing R n n →ₐ[R] Source R n :=
@@ -180,7 +177,7 @@ of the two coordinate generators of
 $R[u,v]/(u^n,v^n)$. Both restrictions of $z$ equal the generator of $R[t]/(t^n)$ if and
 only if $z=u+v$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for determining the two degree-one
 coefficients by restriction over the field of two elements. The form over $R$ is derived here. -/
 theorem axes_iff_eq_sum {n : ℕ} (hn : 0 < n) (z : ProductRing R n n)
@@ -200,7 +197,7 @@ Let $p$ be prime and $n>0$. Over $\mathbb F_p$ a substitution $t\mapsto u+v$ fro
 $\mathbb F_p[t]/(t^n)$ to $\mathbb F_p[u,v]/(u^n,v^n)$ exists exactly when $n$ is a power
 of $p$, including $n=1$. If it exists it is unique.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the characteristic-two power-of-two test.
 The formulation for any prime and the converse construction of a ring map are derived here. -/
 theorem prime_power_iff (p n : ℕ) [Fact p.Prime] (hn : 0 < n) :
@@ -223,7 +220,7 @@ Let $p$ be prime and $n>0$. There is an algebra map from $\mathbb F_p[t]/(t^n)$ 
 $\mathbb F_p[u,v]/(u^n,v^n)$ which sends $t$ to a linear combination of $u,v$ and restricts
 to the identity on both axes if and only if $n$ is a power of $p$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, proof of Theorem 3.21, p. 223, for the mod-two obstruction from the two
 factor restrictions. The prime-field criterion, including algebraic sufficiency, is derived here. -/
 theorem exists_axis_normalized_iff (p n : ℕ) [Fact p.Prime] (hn : 0 < n) :
@@ -245,7 +242,7 @@ theorem exists_axis_normalized_iff (p n : ℕ) [Fact p.Prime] (hn : 0 < n) :
 For positive $n$, the substitution $t\mapsto u+v$ from $\mathbb Z[t]/(t^n)$ to
 $\mathbb Z[u,v]/(u^n,v^n)$ exists precisely for $n=1$, and is then unique.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Source: A. Hatcher, *Algebraic Topology*,
 online edition, paragraph following Theorem 3.21, p. 223, for the integral binomial argument
 in the complex case. The exact existence statement for the ring map is derived here. -/
 theorem integral_iff (n : ℕ) (hn : 0 < n) :
