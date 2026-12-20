@@ -1,6 +1,6 @@
 # Higher homotopy groups
 
-Fix a point $x$ in a topological space $X$ and any index set $J$. Form the product cube $[0,1]^J$, with boundary the tuples having at least one coordinate equal to $0$ or $1$. The corresponding set of generalized homotopy classes consists of continuous maps from the cube to $X$ that equal $x$ on its boundary, modulo homotopies that keep this boundary fixed throughout. For $n$ coordinates this is $\pi_n(X,x)$; for no coordinates the boundary condition is empty and the classes are path components.
+Fix a point $x$ in a topological space $X$ and any index set $J$. Form the product cube $[0,1]^J$, with boundary the tuples having at least one coordinate equal to $0$ or $1$. The corresponding set of generalized homotopy classes consists of continuous maps from the cube to $X$ that equal $x$ on its boundary, modulo homotopies that keep this boundary fixed throughout. For $n$ coordinates this is $\pi_n(X,x)$; when there are no coordinates, the cube has one point and the boundary is empty. In that case the set of classes is naturally in bijection with the path components of $X$.
 
 ## Idea
 
@@ -29,3 +29,7 @@ A loop is a one-coordinate cube with both ends attached to the base point. In hi
 - [Connectivity of a space](n-connected-space.md) — Uses simultaneous vanishing of the low homotopy groups to define connectivity.
 - [Relative groups and maps of pairs](relative-homotopy-induced-map.md) — Extends the induced-map construction to relative classes of maps of pairs.
 - [Weak homotopy equivalence](weak-homotopy-equivalence.md) — Uses all degrees and base points together to test for weak homotopy equivalence.
+
+## In Mathlib
+
+- [The empty-index bijection with the path components](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Homotopy/HomotopyGroup.lean#L473 "homotopyGroupEquivZerothHomotopyOfIsEmpty")
