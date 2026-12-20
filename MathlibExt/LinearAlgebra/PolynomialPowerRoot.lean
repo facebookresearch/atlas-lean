@@ -32,8 +32,9 @@ combines the lifts into a single polynomial in the original operator.
 
 namespace Polynomial
 
-/-- An `m`th root of `X` modulo `q` lifts to every power of `q` when `q` is
-irreducible, `q ∤ X`, and `m` is nonzero in the coefficient field. -/
+/-- Let `q` be irreducible with `q ∤ X`, and let `m` be nonzero in the coefficient field.
+If some polynomial is an `m`th root of `X` modulo `q`, then for each `k` some polynomial
+is an `m`th root of `X` modulo `q ^ k`. -/
 private theorem exists_pow_dvd_pow_sub_X {K : Type*} [Field K] (m : ℕ) (hm : (m : K) ≠ 0)
     (q : K[X]) (hq : Irreducible q) (hx : ¬ q ∣ X)
     (hroot : ∃ a : K[X], q ∣ a ^ m - X) (k : ℕ) :
@@ -73,8 +74,8 @@ private theorem exists_pow_dvd_pow_sub_X {K : Type*} [Field K] (m : ℕ) (hm : (
           simp only [pow_succ q]
           linear_combination -(q ^ n * q * g) * hbez
 
-/-- An `m`th root of `X` modulo every power of each irreducible factor of `f`
-gives an `m`th root of `X` modulo `f`. -/
+/-- For monic `f`, an `m`th root of `X` modulo every power of each irreducible factor
+of `f` gives an `m`th root of `X` modulo `f`. -/
 private theorem exists_dvd_pow_sub_X_of_forall_irreducible_pow {K : Type*} [Field K]
     {f : K[X]} (hf : f.Monic) (m : ℕ)
     (h : ∀ q : K[X], Irreducible q → q ∣ f → ∀ k : ℕ, ∃ y : K[X], q ^ k ∣ y ^ m - X) :
