@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Simultaneous optima when merging two bucket banks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67. Vadhan studies hashing collisions for distinct keys. The deterministic matching of two existing bucket banks and the peak-load comparison are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67. Vadhan studies hashing collisions for distinct keys. The collision part is the rearrangement inequality and its equality case; the peak-load comparison is derived here. -/
 
 open MathlibExt.Combinatorics.PairedBankMergeOptima
 namespace PairedBankMergeOptimaTest

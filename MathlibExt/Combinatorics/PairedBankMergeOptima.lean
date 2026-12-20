@@ -18,8 +18,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67. Vadhan studies hashing
-collisions for distinct keys. The deterministic matching of two existing bucket banks and the
-peak-load comparison are derived here.
+collisions for distinct keys. The collision part is the rearrangement inequality and its equality
+case (see `simultaneous`); the peak-load comparison is derived here.
 -/
 
 @[expose] public section
@@ -44,10 +44,15 @@ load meets a strictly larger second load. Independently, any capacity met by eve
 of a competing layout is met by the opposite-order pairing too. Thus no tradeoff between
 the best achievable peak and the best collision total is required.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67. Vadhan analyzes
-collisions for static hashing. These statements compare deterministic bank mergers without moving
-individual keys between buckets inside either bank. -/
+Source: the first two conjuncts are the rearrangement inequality and its equality case, as in
+Mathlib's `Mathlib/Algebra/Order/Rearrangement.lean` (`Antivary.sum_mul_le_sum_mul_comp_perm`
+and `Antivary.sum_mul_eq_sum_mul_comp_perm_iff`); see G. H. Hardy, J. E. Littlewood and
+G. Pólya, *Inequalities*, Cambridge University Press, 1934, Theorem 368 (not read; unverified).
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2–3.5.3, Definition 3.21, p. 64 and static hash storage, pp. 66–67, motivates counting
+colliding key pairs but does not contain these statements. The peak-load clauses are derived
+here. These statements compare deterministic bank mergers without moving individual keys between
+buckets inside either bank. -/
 theorem simultaneous {n : ℕ} (a b : Fin n → ℕ) (up : Monotone a) (down : Antitone b)
     (σ : Equiv.Perm (Fin n)) :
     added a b (Equiv.refl _) ≤ added a b σ ∧
