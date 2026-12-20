@@ -24,6 +24,15 @@ Forward evolution shifts the lifetime exactly: $T_{S_tf}=T_f+t$ for every $t\ge0
 
 - [Instability of sine modes for the backward heat equation](../../operator-theory/compact-and-fredholm/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md): shows loss of continuity by varying the data; the criterion here instead fixes one datum and determines existence at each earlier time.
 
+## Expansion
+
+A good expansion links:
+
+- The rescaled sine Hilbert basis $\sqrt{2/L}\sin(n\pi x/L)$ of $L^2(0,L;\mathbb R)$, obtained from [the sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md) by rescaling (no page yet; Ivrii, §6.1.1, printed pp. 209–210, uses these sine modes).
+- Parseval's identity and the Riesz–Fischer theorem for a Hilbert basis of a real Hilbert space: coefficients determine the vector, and every square-summable sequence is a coefficient sequence (no page yet).
+- The Dirichlet heat semigroup on $(0,L)$ as a diagonal operator in the sine coefficients, $(S_tg)_n=e^{-cn^2t}g_n$, and its strong continuity (no page yet), with [Strongly continuous contraction semigroups, generators and cores](../../operator-theory/strongly-continuous-contraction-semigroups.md) and [Single-mode solution of the Dirichlet heat equation](../heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md).
+- [Instability of sine modes for the backward heat equation](../../operator-theory/compact-and-fredholm/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md), for the backward problem in the same coefficients.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=220), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.5)–(6.1.9), printed pp. 209–210, for the setting, the heat equation on an interval with homogeneous Dirichlet ends and its sine modes, and for the sine coefficients of the initial profile. The main result is derived here.
