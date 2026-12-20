@@ -25,8 +25,10 @@ squared error among tables supported on masks of the prescribed size.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.16, p. 87, asks for a small frequency collection
-concentrating all but a given squared energy. The exact best-mask problem for a prescribed
-cardinality, including a swap criterion and the attained least squared approximation error, is
+concentrating all but a given squared energy. The proof of Theorem 3.29, pp. 80-81, splits
+`‖f - g‖₂²` by Parseval into the squared coefficient differences on `F` plus the squared
+coefficients off `F`, for any `g` supported on `F`; this gives the least squared error for a
+fixed mask. The swap criterion and the comparison across masks of the prescribed size are
 proved here. -/
 theorem optimal_walsh_budget_selection {n : ℕ} (f : BoolCube n → ℝ) (k : ℕ)
     (hk : k ≤ Fintype.card (Finset (Fin n))) :
