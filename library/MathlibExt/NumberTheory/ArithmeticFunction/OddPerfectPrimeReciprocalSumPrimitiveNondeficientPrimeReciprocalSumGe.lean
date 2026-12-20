@@ -99,8 +99,9 @@ private theorem hasDerivAt_sig (x : ℝ) (hx : (0 : ℝ) < 2 + x) :
   rw [hval] at hadd
   exact hadd
 
-/-- The surplus remainder `log (2 + S) - log 2 - S / 2 + S ^ 2 / 4` is nonnegative for `S ≥ -1`. -/
-private theorem slack_nonneg {S : ℝ} (hS : -1 ≤ S) :
+/-- For every real $S \ge -1$, the surplus remainder satisfies
+$0 \le \log(2+S) - \log 2 - S/2 + S^2/4$. -/
+public theorem slack_nonneg {S : ℝ} (hS : -1 ≤ S) :
     0 ≤ Real.log (2 + S) - Real.log 2 - S / 2 + S ^ 2 / 4 := by
   rcases le_total (0 : ℝ) S with h0 | h0
   · have hA := sub_sq_div_two_le_log_one_add (show (0 : ℝ) ≤ S / 2 by linarith)
@@ -243,9 +244,10 @@ private theorem one_add_sum_le_prod (s : Finset ℕ) (x : ℕ → ℝ) :
     rw [Finset.sum_insert has, Finset.prod_insert has]
     nlinarith [mul_nonneg h1 h2, h3]
 
-/-- The product formula for `H(n)`: `abundancySup n`, coerced to `ℝ`, is the real product
-of `p / (p - 1)` over the prime factors `p` of `n`. -/
-private theorem abundancySup_cast (n : ℕ) :
+/-- For every natural number $n$, the rational number `abundancySup n` coerced to $\mathbb R$
+equals the real product of $p/(p-1)$ over the distinct prime factors $p$ of $n$.
+For $n=0$ the product is empty and equals $1$. -/
+public theorem abundancySup_cast (n : ℕ) :
     ((abundancySup n : ℚ) : ℝ) = ∏ p ∈ n.primeFactors, (p : ℝ) / ((p : ℝ) - 1) := by
   unfold abundancySup
   rw [Rat.cast_prod]
@@ -260,8 +262,9 @@ private theorem one_le_div_sub_one {p : ℝ} (hp : 2 ≤ p) : 1 ≤ p / (p - 1) 
   rw [le_div_iff₀ hp1]
   linarith
 
-/-- The product `H(n)` is at least one. -/
-private theorem one_le_abundancySup (n : ℕ) :
+/-- For every natural number $n$, the product $H(n)$ of $p/(p-1)$ over its distinct prime
+factors, viewed as a real number, satisfies $1 \le H(n)$. At $n=0$ the product is empty. -/
+public theorem one_le_abundancySup (n : ℕ) :
     1 ≤ ((abundancySup n : ℚ) : ℝ) := by
   rw [abundancySup_cast]
   apply Finset.one_le_prod₀
