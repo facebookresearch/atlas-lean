@@ -10,6 +10,9 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [Descending chains of ideal vertices detect Artinianness](descending-chains.md)
 - [Nonzero subideals of a principal ideal and its annihilator are vertices](subideals-of-principal-and-annihilator.md) — A nonzero zero divisor supplies a common annihilator for every nonzero ideal in either of two inclusion intervals.
 - [Artinianness from a principal ideal and its annihilator](artinian-from-multiplication.md) — The descending chain conditions on the kernel and image of multiplication give the chain condition on the whole ring.
+- [Annihilator of an ideal](ideal-annihilator.md) — the ideal of elements that kill every element of a given ideal.
+- [A principal witness for an annihilating ideal](principal-annihilating-witness.md) — a single nonzero annihilator element generates an ideal that kills the given ideal.
+- [Principal ideal vertices and their adjacency](principal-ideal-vertices.md) — translates vertexhood and adjacency into tests on generators.
 
 ## Finiteness and prime ideals
 
