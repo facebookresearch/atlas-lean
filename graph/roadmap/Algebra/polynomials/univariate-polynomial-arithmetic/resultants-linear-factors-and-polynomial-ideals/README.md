@@ -6,10 +6,14 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 
 - [Sylvester matrix of two polynomials](sylvester-matrix-of-two-polynomials.md)
 - [Resultant as a Sylvester determinant](resultant-as-a-sylvester-determinant.md)
+- [Interchanging the polynomials in a resultant](interchanging-the-polynomials-in-a-resultant.md)
+- [The resultant vanishes when both degrees fall short](resultant-vanishes-when-both-degrees-fall-short.md)
 
 ## Root formulas and coprimality
 
-- [Common roots and vanishing leading coefficients at fixed sizes](common-root-criterion-with-fixed-degree-slots.md)
+- [Root of a polynomial](root-of-a-polynomial.md)
+- [The resultant as a product of evaluations](resultant-as-a-product-of-evaluations.md)
+- [Common roots and vanishing leading coefficients at fixed sizes](fixed-size-resultant-vanishing.md)
 
 ## Further results
 
