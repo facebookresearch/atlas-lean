@@ -13,12 +13,12 @@ Here the word density refers to a distribution: no absolute continuity of $\mu$ 
 - [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 
 - [The full derivative of a distribution](../exists-fderiv-distribution.md): transferring each coordinate derivative to the test function contributes a minus sign.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchanges integration over thresholds with integration against the probability law in the independent verification.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): interchanges integration over thresholds with integration against the probability law in the independent verification.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): compact support permits evaluating the integral over each upper ray at its finite lower endpoint.
 
 ## Sources

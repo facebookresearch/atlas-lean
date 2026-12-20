@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/respects-transitive.md"}], "id": "af_1fa48fbc21f4e226033a4938", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlutedFormula.RespectsTransitive"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lin-occ-aux.md"}], "id": "af_0dc398cbf8a6c2369c3e9aaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PollakPartialParking.linOccAux"}}]}

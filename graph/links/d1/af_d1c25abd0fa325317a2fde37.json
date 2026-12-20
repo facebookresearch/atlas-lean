@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-words-evaluation/generator-length.md"}], "id": "af_d1c25abd0fa325317a2fde37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.generator_length"}}]}

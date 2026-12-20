@@ -19,15 +19,15 @@ In this permutation action, $G_{n,r}=A_n$ for $(n,r)\in E$ and $G_{n,r}=S_n$ for
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
-- [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
+- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
+- [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
 - [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md)
 
 ## Proof depends on
 
 - [Irreducibility of the negative-parameter Laguerre family over the rationals](irreducibility-over-the-rationals.md), used at the start of §5.
-- [Separability of irreducibles in characteristic zero](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/irreducibles-in-characteristic-zero.md), for the distinct roots in characteristic zero.
+- [Separability of irreducibles in characteristic zero](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/irreducibles-in-characteristic-zero.md), for the distinct roots in characteristic zero.
 - [Sign of a permutation of a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md), for the distinction between even and odd permutations.
 - The authors use the Newton-index and discriminant criteria recalled in Lemmas 2.3–2.4 (v1, p. 4), Schur’s discriminant formula as recalled on p. 2, and the finite group computations and remaining cases in §5.
 

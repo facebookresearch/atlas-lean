@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/embedding-projection-pairs/to-galois-coinsertion.md"}], "id": "af_1447928b9569c01f08599125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.EmbeddingProjectionPair.toGaloisCoinsertion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/wilson-quotients/hensel-digit-mul-prime-mod-sq.md"}], "id": "af_b995d1655b2a2bfbe917d822", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.WilsonFaulhaberWanted.hensel_digit_mul_prime_mod_sq"}}]}

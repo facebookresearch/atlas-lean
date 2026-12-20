@@ -44,13 +44,6 @@ variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
 local notation "T" => 𝒜 ᵍ⊗[R] ℬ
 
-/-- The transported tensor image `tensorSubmodule 𝒜 ℬ U V` is monotone in both factor
-submodules. -/
-theorem tensorSubmodule_mono {U U' : Submodule R A} {V V' : Submodule R B}
-    (hU : U ≤ U') (hV : V ≤ V') :
-    tensorSubmodule 𝒜 ℬ U V ≤ tensorSubmodule 𝒜 ℬ U' V' :=
-  Submodule.map_mono (TensorProduct.range_mapIncl_mono hU hV)
-
 /-- The transported tensor image of the zero submodule and any `V` is zero. -/
 @[simp]
 theorem tensorSubmodule_bot_left (V : Submodule R B) :
@@ -107,8 +100,8 @@ theorem tensorFiltration_mul_le (ε : A →ₐ[R] R) (δ : B →ₐ[R] R)
         (δ.augmentationIdealFiltration_isHomogeneous ℬ hδ ij.2)
     _ ≤ tensorSubmodule 𝒜 ℬ (ε.augmentationIdealFiltration (ij.1 + kl.1))
           (δ.augmentationIdealFiltration (ij.2 + kl.2)) :=
-      tensorSubmodule_mono 𝒜 ℬ (ε.augmentationIdealFiltration_mul_le _ _)
-        (δ.augmentationIdealFiltration_mul_le _ _)
+      Submodule.map_mono (TensorProduct.range_mapIncl_mono
+        (ε.augmentationIdealFiltration_mul_le _ _) (δ.augmentationIdealFiltration_mul_le _ _))
     _ ≤ tensorFiltration 𝒜 ℬ ε δ (m + n) :=
       tensorSubmodule_le_tensorFiltration 𝒜 ℬ ε δ (by omega)
 

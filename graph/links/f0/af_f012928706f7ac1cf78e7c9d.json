@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/depth-limited-and-iterative-deepening-search/depth-limited.md"}], "id": "af_f012928706f7ac1cf78e7c9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.IterativeDeepening.depthLimited"}}]}

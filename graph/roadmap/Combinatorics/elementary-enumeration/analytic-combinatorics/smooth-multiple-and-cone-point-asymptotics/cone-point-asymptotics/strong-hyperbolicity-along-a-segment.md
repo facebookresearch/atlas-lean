@@ -15,7 +15,7 @@ The proof fixes a radius $\epsilon$ that passes the strong test at $z$ in direct
 
 - [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
 - [Local hyperbolicity and the initial form](initial-form-between-local-hyperbolicities.md)
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Sources
 

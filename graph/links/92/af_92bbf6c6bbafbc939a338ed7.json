@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/function-fields/polynomial-korselt/korselt-all-residues-iff.md"}], "id": "af_92bbf6c6bbafbc939a338ed7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.korselt_all_residues_iff"}}]}

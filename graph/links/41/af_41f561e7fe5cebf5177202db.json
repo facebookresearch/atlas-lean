@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/tendsto-rejects-of-eq-margin.md"}], "id": "af_41f561e7fe5cebf5177202db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.XChromosomalHWEAsymptotics.tendsto_rejects_of_eq_margin"}}]}

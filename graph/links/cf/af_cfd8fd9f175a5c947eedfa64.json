@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/random-coverings-of-the-circle/gap-count.md"}], "id": "af_cfd8fd9f175a5c947eedfa64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RandomCircleArcs.gapCount"}}]}

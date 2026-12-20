@@ -16,7 +16,7 @@ to $X'$ are flat and locally of finite presentation. For $X = B$ with trivial ac
 
 - [Classifying stack of a group algebraic space and fppf torsors](../fibered-categories-and-stacks/classifying-stack-of-a-group-algebraic-space.md)
 - [Artin's representability theorem for fppf groupoids](artin-representability-of-fppf-groupoids.md)
-- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 

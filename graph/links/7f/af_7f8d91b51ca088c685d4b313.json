@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/exists-eval-add-ne-zero-of-no-common-roo.md"}], "id": "af_7f8d91b51ca088c685d4b313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.exists_eval_add_ne_zero_of_no_common_root"}}]}

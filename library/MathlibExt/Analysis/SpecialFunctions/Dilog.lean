@@ -203,7 +203,8 @@ private theorem negMulLog_one_sub (x : ℝ) : (1 - x) * log (1 - x) =
   simp only [negMulLog]
   ring
 
-private theorem tendsto_one_sub_mul_log_one_sub_nhdsLT_one :
+/-- `(1 - x) log (1 - x) → 0` as `x → 1⁻` (continuity of `negMulLog` at `0`). -/
+theorem tendsto_one_sub_mul_log_one_sub_nhdsLT_one :
     Tendsto (fun x => (1 - x) * log (1 - x)) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
   have hsub : Tendsto (fun x : ℝ => 1 - x) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
     have h : Tendsto (fun x : ℝ => (1 : ℝ) - x) (𝓝 (1 : ℝ)) (𝓝 ((1 : ℝ) - 1)) :=
@@ -222,7 +223,8 @@ private theorem tendsto_one_sub_mul_log_one_sub_nhdsLT_one :
     simpa using h2.neg
   exact h1.congr (fun x => (negMulLog_one_sub x).symm)
 
-private theorem tendsto_log_div_one_sub_nhdsLT_one :
+/-- `log y / (1 - y) → -1` as `y → 1⁻` (the slope of `log` at `1`). -/
+theorem tendsto_log_div_one_sub_nhdsLT_one :
     Tendsto (fun y => log y / (1 - y)) (𝓝[<] (1 : ℝ)) (𝓝 (-1)) := by
   have h := (Real.hasDerivAt_log (one_ne_zero)).tendsto_slope
   have h2 : Tendsto (slope log 1) (𝓝[<] (1 : ℝ)) (𝓝 1) := by

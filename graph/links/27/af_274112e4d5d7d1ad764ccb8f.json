@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/partial-correctness-and-loop-invariants-for-pdl/test-mul-while-do-absorption.md"}], "id": "af_274112e4d5d7d1ad764ccb8f", "object": [{"location": {"declaration": "Cslib.PDL.test_mul_whileDo_absorption"}}]}

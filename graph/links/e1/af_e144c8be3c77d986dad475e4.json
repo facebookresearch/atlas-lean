@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-nested-or-disjoint.md"}], "id": "af_e144c8be3c77d986dad475e4", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.compatible_iff_nested_or_disjoint"}}]}

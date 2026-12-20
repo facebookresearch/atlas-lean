@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/finite-set-of-weight-eq.md"}], "id": "af_847edcfa7b4908f0561df5ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MultigradedHilbertSeries.finite_setOf_weight_eq"}}]}

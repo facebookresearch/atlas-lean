@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-cost-avg-risk.md"}], "id": "af_566d4f25dd122476a7bd9a79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.BinaryCostAdapter.binaryCostAvgRisk"}}]}
