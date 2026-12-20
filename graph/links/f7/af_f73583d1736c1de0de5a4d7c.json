@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/block-and-offset-diagonal-means/centered-inner.md"}], "id": "af_f73583d1736c1de0de5a4d7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.centeredInner"}}]}

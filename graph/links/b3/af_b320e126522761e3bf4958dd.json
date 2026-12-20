@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/nonempty-diag-poly-time.md"}], "id": "af_b320e126522761e3bf4958dd", "object": [{"location": {"declaration": "Cslib.Turing.Universal.nonempty_diag_polyTime"}}]}

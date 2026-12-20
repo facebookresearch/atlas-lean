@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/l2-h1-norm.md"}], "id": "af_02d0101b53dacc209b3a5fb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CylinderSobolev.l2H1Norm"}}]}

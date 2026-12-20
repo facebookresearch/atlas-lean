@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/run.md"}], "id": "af_f7c7711d35a4fe2e57d35333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.run"}}]}

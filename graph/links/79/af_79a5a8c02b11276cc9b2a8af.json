@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/run-eq-self-iff.md"}], "id": "af_79a5a8c02b11276cc9b2a8af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.Normalizer.run_eq_self_iff"}}]}

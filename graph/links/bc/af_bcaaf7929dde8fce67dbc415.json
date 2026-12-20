@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/to-lts.md"}], "id": "af_bcaaf7929dde8fce67dbc415", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.toLTS"}}]}

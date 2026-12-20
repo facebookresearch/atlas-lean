@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-saturated-orbit-jordan/joc-cycle-unique-bounded-region.md"}], "id": "af_79108f506fa2bc8aff166f2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.joc_cycle_uniqueBoundedRegion"}}]}

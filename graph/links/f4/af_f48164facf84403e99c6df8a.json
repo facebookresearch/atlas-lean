@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/rook-parity/mem-fixed-diagram-iff.md"}], "id": "af_f48164facf84403e99c6df8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.RookParity.mem_fixedDiagram_iff"}}]}

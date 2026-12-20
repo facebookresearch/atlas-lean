@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/trace-language-assign-high.md"}], "id": "af_693c446d0ad8bcbbc8e3e377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.traceLanguage_assign_high"}}]}

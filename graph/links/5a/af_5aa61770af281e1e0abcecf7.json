@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/regular-octahedra-inscribed-in-embedded-spheres/opposite.md"}], "id": "af_5aa61770af281e1e0abcecf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.InscribedRegularOctahedronWanted.Opposite"}}]}

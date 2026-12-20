@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/min-max-multicenter/metric-k-center/well-formed-2-2.md"}], "id": "af_8b8efa155fa8bea2f628c78f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MetricKCenter.WellFormed"}}]}

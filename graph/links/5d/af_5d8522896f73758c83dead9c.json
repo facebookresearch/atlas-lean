@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/global-progress-for-session-typing-with-prioriti/erase-name-absent.md"}], "id": "af_5d8522896f73758c83dead9c", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.RankedType.erase_nameAbsent"}}]}

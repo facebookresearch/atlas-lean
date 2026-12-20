@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/hermite-trace-form-signature.md"}], "id": "af_f34639129f8e9798a6e96a54", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.hermite_traceForm_signature"}}]}

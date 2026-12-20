@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lexicographic-order/join-cov-by.md"}], "id": "af_f84087722025669bce4d8437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellularNormalization.join_covBy"}}]}

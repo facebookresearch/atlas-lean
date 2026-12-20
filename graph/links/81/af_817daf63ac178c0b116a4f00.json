@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/gotoh-cont-gap-y-nil-left.md"}], "id": "af_817daf63ac178c0b116a4f00", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.gotohContGapY_nil_left"}}]}

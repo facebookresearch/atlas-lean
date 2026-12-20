@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/erdos-problem43/max-sidon-subset-card.md"}], "id": "af_4f7e1c860921f400aaadafa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem43Wanted.maxSidonSubsetCard"}}]}

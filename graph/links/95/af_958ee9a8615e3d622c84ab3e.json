@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/brute-force-collision-search.md"}], "id": "af_958ee9a8615e3d622c84ab3e", "object": [{"location": {"declaration": "Cslib.Crypto.BruteForceCollision.search_spec"}}]}

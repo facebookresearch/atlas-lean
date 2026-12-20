@@ -39,6 +39,17 @@ example : rMinusAssociatedStirlingEulerian 2 0 1 = 0 := by
   unfold rMinusAssociatedStirlingEulerian
   simp [hQ]
 
+-- A prescribed singleton orbit leaves the full excedance sum on the remaining labels.
+example (n : ℕ) (x : ℕ) :
+    (∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) =>
+      Finset.univ.filter (σ.SameCycle 0) = {0}), x ^ excedanceCount (n + 1) σ) =
+    ∑ q : Equiv.Perm (Fin n), x ^ excedanceCount n q := by
+  have hb : ({0} : Finset (Fin (n + 1)))ᶜ.card = n := by simp [Finset.card_compl]
+  have he : excedanceCount 1 (1 : Equiv.Perm (Fin 1)) = 0 := by decide
+  simpa [Finset.univ_unique, Finset.filter_singleton, he] using
+    sum_excedanceCount_fixedOrbit x {0} (Finset.card_singleton _) hb
+      (Finset.mem_singleton_self _) (fun _ => True) (fun _ => True) (fun _ _ _ _ => Iff.rfl)
+
 -- The statically named arguments are part of the public API.
 example (r n m : ℕ) (hr : 1 ≤ r) (hm : m ≤ n) (hn : r + 1 ≤ n) :
     rAssociatedStirlingEulerian r (n + 1) m =

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/imitation-dynamics-of-behavior-in-epidemics/mul-behavior-rate-inv.md"}], "id": "af_e240ce5385cf9d8b216ac194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PolettiImitationEntryExit.mul_behaviorRate_inv"}}]}

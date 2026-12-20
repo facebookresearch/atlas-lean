@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/sphere-extension/sphere-extension-estimate.md"}], "id": "af_d8567235e8a65c751e5a62f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.sphere_extension_estimate"}}]}
