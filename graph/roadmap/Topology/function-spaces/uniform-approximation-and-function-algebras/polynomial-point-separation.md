@@ -1,16 +1,6 @@
 # Separation and nonvanishing of polynomials
 
-Let $X$ be a subset of $\mathbb R$ or of $\mathbb C$. The family of one-variable polynomials restricted to $X$ separates its points and has no common zero there.
-
-## Depends on
-
-- [Point separation by a family of functions](separation-of-points.md)
-- [Function families with no common zero](no-common-zero.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-None.
+Let $X$ be a subset of $\mathbb R$ or of $\mathbb C$. The family of [one-variable polynomials](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) restricted to $X$ [separates its points](separation-of-points.md) and has [no common zero](no-common-zero.md) there.
 
 ## Sources
 
