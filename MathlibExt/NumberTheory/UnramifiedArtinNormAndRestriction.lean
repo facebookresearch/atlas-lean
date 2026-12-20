@@ -134,15 +134,17 @@ In a tower of finite fields form Laurent series in a common parameter. The symbo
 units of the Laurent series fields are the powers of coefficientwise arithmetic Frobenius
 with exponent the Laurent order. Passing from the middle field to its norm in the bottom
 field gives the same automorphism on the top field. Restricting the upper symbol to the
-middle Laurent series field gives the lower one.
+middle Laurent series field gives the lower one. The tower hypothesis `IsScalarTower k E L`
+follows the source's setting; the proof does not use it.
 
 Source: Andrew V. Sutherland, MIT 18.786 *Number Theory II*, Spring 2018, Lecture 31,
-Lemma 31.5, p. 3, <https://math.mit.edu/classes/18.786/2018/LectureNotes31.pdf>.
-This is the equal-characteristic unramified constant-field model. Both computations are
-derived here; the lecture leaves its second square to the problem set. -/
+Lemma 31.5, p. 3 (both diagrams, for towers of finite Galois extensions of nonarchimedean
+local fields; the second is left as an exercise there), specialized to unramified
+constant-field towers, with the symbols in the Frobenius form of Theorem 31.7, p. 4,
+<https://math.mit.edu/classes/18.786/2018/LectureNotes31.pdf>. -/
 public theorem unramified_artin_norm_and_restriction (k E L : Type*) [Field k] [Fintype k]
     [Field E] [Fintype E] [Field L] [Finite L] [Algebra k E] [Algebra E L] [Algebra k L]
-    [IsScalarTower k E L] :
+    [_h : IsScalarTower k E L] :
     ∃ (j : LaurentSeries k →+* LaurentSeries E) (i : LaurentSeries E →+* LaurentSeries L),
     (∀ x n, (j x).coeff n=algebraMap k E (x.coeff n)) ∧
     (∀ x n, (i x).coeff n=algebraMap E L (x.coeff n)) ∧
