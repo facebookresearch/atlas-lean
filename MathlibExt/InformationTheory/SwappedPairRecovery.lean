@@ -176,8 +176,11 @@ allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, Exercise III.30, pp. 337–338, gives the swapped product
-hypotheses and asks for their Stein and Chernoff exponents. The one-pair overlap comparison
-and its recovery criterion are proved here; neither asymptotic exponent is asserted.
+hypotheses and asks for their Stein and Chernoff exponents. The inequality $e\le f$ and the
+"if" direction of the equality criterion follow from (7.3), p. 116, and the data-processing
+inequality, Theorem 7.4, (7.15), p. 120, applied to the product channel. The "only if"
+direction, that equality yields a reverse channel, is proved here; neither asymptotic exponent
+is asserted.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem swapped_pair_recovery {X Y : Type*} [Fintype X] [Fintype Y]
     (p q : X → ℝ) (K : X → Y → ℝ)
