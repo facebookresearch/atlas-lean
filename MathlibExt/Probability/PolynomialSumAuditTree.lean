@@ -15,10 +15,15 @@ import Mathlib.Tactic
 /-!
 # Adaptive polynomial sum checks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. Vadhan gives a randomized polynomial identity test
-and its root bound. The interactive sum-claim recursion and product soundness bound for nonuniform
-rounds are derived here.
+Sources: The sum-check protocol is due to C. Lund, L. Fortnow, H. Karloff and N. Nisan
+(J. ACM 39(4), 1992) (not read; unverified).
+S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of January 2007,
+Chapter 8, §8.5.2, proof of Theorem 8.18, inequalities (8)–(10), give the
+same recursion and prove the multiplicative soundness bound by the same induction.
+Here each round has its own challenge set and degree bound, the bound counts rejecting challenge
+paths, and the claims form an abstract tree. Background for the one-round root bound: Salil P.
+Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14.
 -/
 
 @[expose] public section
@@ -27,8 +32,8 @@ open Polynomial Finset
 variable {F : Type*} [Field F] [DecidableEq F]
 
 /-- **Total number of challenge paths.** For each round specify a finite challenge set in
-the field and a natural degree limit. With independent uniform challenges on nonempty sets,
-all full paths are equally likely. The count also handles an empty round set algebraically.
+the field and a natural degree limit. The count is the product of the sizes of the challenge
+sets (zero if some set is empty).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. Vadhan samples evaluation points from a finite set.
@@ -37,25 +42,31 @@ def total : List (Finset F × ℕ) → ℕ
   | [] => 1
   | (S,_)::L => S.card * total L
 
-/-- **Guaranteed count of rejected paths.** Starting from an incorrect sum claim, multiply
-the number of challenges in excess of each round's degree limit. Natural subtraction makes
-an uninformative stage contribute zero rather than a negative count.
+/-- **The product of per-round excess counts.** Multiply, over the rounds, the size of the
+challenge set minus the degree limit, with natural subtraction (so a round whose set is no
+larger than its degree limit contributes zero). By `verify` it is a lower bound on the number
+of rejecting challenge paths from a false claim.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. Lemma 2.4 bounds roots for one polynomial identity.
-The product counts persistent false claims over several rounds here. -/
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of
+January 2007, Chapter 8, §8.5.2, proof of Theorem 8.18, inequalities (8)–(10), give the
+same recursion and prove the multiplicative soundness bound by the same induction.
+Here the rounds have their own challenge sets and degree bounds. -/
 def safe : List (Finset F × ℕ) → ℕ
   | [] => 1
   | (S,d)::L => (S.card-d) * safe L
 
-/-- **Adaptive rejection count.** Messages are polynomials over a finite field indexed by
+/-- **Adaptive rejection count.** Messages are polynomials over the field indexed by
 the previous challenges in reverse order. At each round reject all remaining paths on a degree
 or endpoint-sum failure; otherwise ask for the selected evaluation as the next claim. At a
 leaf compare the claim with an independently available correct terminal value.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. The source describes polynomial identity testing.
-The transcript-dependent sum verifier is defined here. -/
+Sources: The sum-check protocol is due to C. Lund, L. Fortnow, H. Karloff and N. Nisan
+(J. ACM 39(4), 1992) (not read; unverified).
+S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of January 2007,
+Chapter 8, §8.5.2, proof of Theorem 8.18, inequalities (8)–(10), give the
+same recursion and prove the multiplicative soundness bound by the same induction.
+Here the rounds have their own challenge sets and degree bounds and the terminal check is the
+abstract value `truth`. -/
 def reject (truth : List F → F) (send : List F → F[X]) :
     List (Finset F × ℕ) → List F → F → ℕ
   | [],h,c => if c=truth h then 0 else 1
@@ -80,13 +91,13 @@ honest polynomial at every internal history must satisfy the current degree boun
 the true claim at zero and one, and give the true next claim at every allowed challenge.
 Under those hypotheses the honest prover never fails from a true claim. From a false claim,
 every history-dependent prover is rejected on at least the product of the per-stage excess
-counts. For nonempty uniform challenge sets divide by their product of sizes to obtain a
-rejection probability. No independent choices by the prover are assumed.
+counts, out of the `total` challenge paths. No independent choices by the prover are assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. The book gives a one-stage root estimate. The
-current proof uses the library's one-stage agreement bound to propagate false claims recursively.
--/
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of
+January 2007, Chapter 8, §8.5.2, proof of Theorem 8.18, inequalities (8)–(10), give the
+same recursion and prove the multiplicative soundness bound by the same induction.
+Here each round has its own challenge set and degree bound, the bound counts rejecting challenge
+paths, and the claims form an abstract tree. -/
 theorem verify [Finite F] (truth : List F → F) (honest send : List F → F[X])
     (L : List (Finset F × ℕ)) (h : List F) (c : F) :
     Consistent truth honest L h → reject truth honest L h (truth h) = 0 ∧

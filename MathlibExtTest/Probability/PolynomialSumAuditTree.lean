@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Adaptive polynomial sum checks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. Vadhan gives a randomized polynomial identity test and its root bound. The interactive sum-claim recursion and product soundness bound for nonuniform rounds are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14. Vadhan gives a randomized polynomial identity test and its root bound, used here as background. The sum-check protocol is due to C. Lund, L. Fortnow, H. Karloff and N. Nisan (J. ACM 39(4), 1992) (not read; unverified); S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of January 2007, Chapter 8, §8.5.2, proof of Theorem 8.18, inequalities (8)–(10), give the recursion and the multiplicative soundness bound. Here the rounds have their own challenge sets and degree bounds. -/
 
 open MathlibExt.Probability.PolynomialSumAuditTree Finset Polynomial
 namespace PolynomialSumAuditTreeTest
