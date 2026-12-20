@@ -78,21 +78,4 @@ theorem correctness (f : List (List (Nat × Bool))) :
       | false => simp
       | true => obtain ⟨v,hv⟩ := (checks_iff t).1 e; exact (h ⟨v,t,ht,hv⟩).elim
 
-/-- **Quadratic literal-pair budget.**
-Charge each scanned term one visit plus one pair inspection for every ordered pair of its
-literal positions. This covers even an unsuccessful full scan: each membership test looks
-through at most the length of that same term. For a list with $m$ terms and $L$ literal
-occurrences the total charge is at most $m+L^2$. Index equality is charged as one operation.
-
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Exercise 6.8(1), pp. 237–238,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This cost model
-bounds the explicit search; no bit-machine cost is asserted. -/
-theorem comparison_budget (f : List (List (Nat × Bool))) :
-    (f.map fun t => 1+t.length^2).sum ≤ f.length + (f.map List.length).sum^2 := by
-  induction f with
-  | nil => simp
-  | cons t f ih => simp only [List.map_cons,List.sum_cons,List.length_cons]
-                   nlinarith [Nat.zero_le (t.length*(f.map List.length).sum)]
-
 end TermWitness
