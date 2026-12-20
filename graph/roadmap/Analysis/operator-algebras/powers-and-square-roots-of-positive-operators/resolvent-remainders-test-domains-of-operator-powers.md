@@ -20,6 +20,16 @@ Then $\|S_n(y)\|$ increases non-strictly as $y$ increases. It stays bounded as $
 - [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page defining powers $A^j$ of an unbounded operator with their natural domains, and the modulus $|A|$ of a self-adjoint operator by the Borel functional calculus.
+- Powers in the multiplication model: if $UAU^{-1}$ is multiplication by a real function $a$, then $v\in D(A^j)$ exactly when $a^jUv\in L^2$, and $UA^jv=a^jUv$.
+- Equal domains of powers: $D(A^n)=D(|A|^n)$ for a self-adjoint operator $A$ and every $n\ge0$.
+- The resolvent in the multiplication model: for non-real $z$, $R(z)$ is unitarily equivalent to multiplication by $1/(a-z)$.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=123), AMS Graduate Studies in Mathematics 157 (2014), §3.1, for the conventions of the functional calculus: the domain of a Borel function of a self-adjoint operator, (3.26), printed p. 103. The main result is derived here.
