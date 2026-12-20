@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/prefix-visits-blocks.md"}], "id": "af_b72744c53f1d93a7c05569c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.prefixVisits_blocks"}}]}

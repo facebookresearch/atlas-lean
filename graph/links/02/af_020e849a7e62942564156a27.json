@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/bloom-filter/bit-insert-all-iff.md"}], "id": "af_020e849a7e62942564156a27", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BloomFilter.bit_insertAll_iff"}}]}

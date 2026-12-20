@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/prefix-verdict-eq-satisfied-iff.md"}], "id": "af_bae50f2283d16957f65ccde8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Word.prefixVerdict_eq_satisfied_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/one-way.md"}], "id": "af_5c8f5d4363b8f4c54e45d5e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.TwoWayParikh.Machine.OneWay"}}]}

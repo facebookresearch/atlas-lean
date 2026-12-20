@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/irreducible-and-nat-card-f16-f256.md"}], "id": "af_d714760385a47c8622a1bbda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.UOV.irreducible_and_natCard_F16_F256"}}]}

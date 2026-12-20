@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/bernoulli-identities-via-stirling-and-harmonic-n/padic-valuation-bernoulli-le-one-2.md"}], "id": "af_aecf6156fb78bfb1309998df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.padicValuation_bernoulli_le_one"}}]}

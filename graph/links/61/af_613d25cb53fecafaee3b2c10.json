@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/min-cost-flow-transcript-expression-cover/is-stbalanced.md"}], "id": "af_613d25cb53fecafaee3b2c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.EdgeMultisetWalk.IsSTBalanced"}}]}

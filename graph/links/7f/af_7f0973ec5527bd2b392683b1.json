@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/ensemble-kalman-inversion/eki-ensemble-collapse.md"}], "id": "af_7f0973ec5527bd2b392683b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.EnsembleKalmanWanted.eki_ensemble_collapse"}}]}

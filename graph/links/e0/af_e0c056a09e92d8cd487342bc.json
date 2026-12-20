@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/linear-constraint-loops.md"}], "id": "af_e0c056a09e92d8cd487342bc", "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.mlc_mem_transitionPolyhedron_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/concave-on-log-partial-likelihood.md"}], "id": "af_5425c99653a363e7ed76a5b4", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.concaveOn_logPartialLikelihood"}}]}

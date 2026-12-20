@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/separated-completion/separated-completion-star-alg-hom-norm.md"}], "id": "af_15c0a775c942009f6f2d3e5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.separatedCompletionStarAlgHom_norm"}}]}

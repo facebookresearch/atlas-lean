@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-interior-descent/kif-run-king-walk-interior.md"}], "id": "af_f6d6d0ff9f1b1f454e52ab5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.kif_run_kingWalk_interior"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/finite-resolution-x-zero.md"}], "id": "af_781c7866ca35bfcaf3dcfb25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.finiteResolution_X_zero"}}]}

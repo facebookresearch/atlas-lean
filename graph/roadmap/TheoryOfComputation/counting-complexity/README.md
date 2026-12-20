@@ -22,3 +22,5 @@
 - [FPRAS for counting cell-bounded contingency tables](cell-bounded-contingency-table-count-fpras.md)
 - [Eight-symbol fair-bit Post–Turing execution and output](eight-symbol-fair-bit-post-turing-machine.md)
 - [Counting Dichotomies and Holographic Methods](counting-dichotomies-and-holographic-methods/README.md)
+- [Permanents of subdivided cycle covers](cycle-cover-subdivision/README.md)
+- [Counting surviving vertex masks for reliability](vertex-reliability/README.md)

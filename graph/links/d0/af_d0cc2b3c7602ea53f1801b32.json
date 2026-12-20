@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/to-elementary-embedding.md"}], "id": "af_d0cc2b3c7602ea53f1801b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.IsUnion.toElementaryEmbedding"}}]}

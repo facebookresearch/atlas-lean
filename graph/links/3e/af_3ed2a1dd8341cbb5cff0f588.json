@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/minimum-cycle-mean/is-directed-cycle.md"}], "id": "af_3ed2a1dd8341cbb5cff0f588", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.IsDirectedCycle"}}]}

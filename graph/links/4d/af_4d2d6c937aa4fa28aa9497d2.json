@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/seg-mul-seg.md"}], "id": "af_4d2d6c937aa4fa28aa9497d2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.seg_mul_seg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-kresilient-iff-exists-cost-le.md"}], "id": "af_dba06ec55e63bcbceaa80cb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isKResilient_iff_exists_cost_le"}}]}

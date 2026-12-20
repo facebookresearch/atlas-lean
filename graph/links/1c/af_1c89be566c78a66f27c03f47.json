@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/form-sub-one-self-eq-sum-mul-sub-mul-vec.md"}], "id": "af_1c89be566c78a66f27c03f47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.form_sub_one_self_eq_sum_mul_sub_mulVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/jukes-cantor-model/jc-prob-nonneg.md"}], "id": "af_e217044d33570b8920060ef7", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.JukesCantor.jcProb_nonneg"}}]}

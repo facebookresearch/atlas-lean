@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/gear-trains-and-the-four-bar-linkage/dependent-jacobian.md"}], "id": "af_2020922494d5577eb5e3827a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.MachineElements.FourBar.dependentJacobian"}}]}
