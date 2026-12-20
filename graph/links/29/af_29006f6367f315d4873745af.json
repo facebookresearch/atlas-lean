@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/binomid-indices-and-generalized-binomial-coeffic/eq-of-prefix-eq.md"}], "id": "af_29006f6367f315d4873745af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsLexMinimalExtensionOf.eq_of_prefix_eq"}}]}

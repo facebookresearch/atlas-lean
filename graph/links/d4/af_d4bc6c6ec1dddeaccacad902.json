@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/is-choice-menu-with-outside-iff.md"}], "id": "af_d4bc6c6ec1dddeaccacad902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.isChoice_menuWithOutside_iff"}}]}

@@ -8,12 +8,17 @@
 
 ## Curve integrals along a piecewise `C¹` path
 
+- [Cauchy-type integral of a continuous density](cauchy-type-integral-of-a-continuous-density.md)
+- [Testing equivalence of path chains on their traces](testing-equivalence-of-path-chains-on-their-traces.md)
+- [First derivative of a Cauchy-type integral](first-derivative-of-a-cauchy-type-integral.md)
+- [Second derivative of a Cauchy-type integral](second-derivative-of-a-cauchy-type-integral.md)
 - [Cauchy-type integrals vanish at infinity](tendsto-curve-integral-div-sub-cocompact.md)
 
 ## The winding number
 
 - [Winding numbers vanish near infinity](eventually-winding-number-eq-zero.md)
 - [Integral of the divided difference off the path](curve-integral-dslope-of-not-mem.md)
+- [Orienting a piecewise smooth boundary by its winding numbers](orienting-a-piecewise-smooth-boundary-by-its-winding-numbers.md)
 
 ## Circles
 
@@ -21,3 +26,7 @@
 - [Range circle Path subset](range-circle-path-subset.md)
 - [Curve Integral circle Path](curve-integral-circle-path.md)
 - [Winding number of a circle around an exterior point](winding-number-circle-path-of-not-mem-cl.md)
+
+## Continuous arguments along paths
+
+- [Continuous arguments can be chosen uniformly close on nearby paths](continuous-arguments-can-be-chosen-uniformly-close-on-nearby-paths.md)

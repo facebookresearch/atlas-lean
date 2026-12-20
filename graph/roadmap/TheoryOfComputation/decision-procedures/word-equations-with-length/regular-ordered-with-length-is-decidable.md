@@ -7,7 +7,7 @@ Let the input be a single regular-ordered word equation $L = R$ over an alphabet
 1. Without regular constraints, satisfiability is decidable by a nondeterministic polynomial-time algorithm with a PAD oracle, and in NEXP.
 2. With regular constraints, satisfiability is decidable by a polynomial-space algorithm with a PAD oracle, and in NEXP.
 
-Lin and Majumdar call this class regular-oriented. Both statements are about a single equation; the usual reduction of a system of equations to one equation does not preserve regular-orderedness. These results do not decide general word equations with length constraints, whose decidability remains open.
+Lin and Majumdar call this class regular-oriented (not read; unverified). Both statements are about a single equation; the usual reduction of a system of equations to one equation does not preserve regular-orderedness. These results do not decide general word equations with length constraints, whose decidability remains open.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-The proof uses Lin and Majumdar's variant of Nielsen transformations (Levi's method), not the relation of Day and Manea.
+The proof uses Lin and Majumdar's variant of Nielsen transformations (Levi's method) (not read; unverified), not the relation of Day and Manea (not read; unverified).
 
 *Counter system (Section 4).* For a quadratic equation $E$, build a counter system $\mathcal C(E)$: its control states are the equations reachable from $E$, its counters are the lengths of the variables, and each rewriting step carries a guard and an update: erasing a variable $y$ guesses $y = 0$; cancelling equal symbols changes nothing; removing a constant prefix from a variable $y$ is $\mathrm{DEC}_y$ ($y > 0$, $y' = y - 1$); replacing $y$ by $zy$ for variables $z \preceq y$ is $\mathrm{SUB}_{y,z}$ ($0 < z \le y$, $y' = y - z$); all other counters stay unchanged. The length abstraction of $E$ is the set of initial counter values from which $\varepsilon = \varepsilon$ is reachable (Theorem 4.1). With regular constraints, control states are pairs of an equation and an assignment $f$ of Boolean transition matrices; the length abstraction of $(E, S)$ is the union, over assignments $f$ consistent with the constraints, of the reachable initial values *intersected with* the realizable lengths $\{v : v(x) \in \mathrm{LEN}(\phi^{-1}(f(x))) \text{ for all } x\}$, the lengths of words whose transition matrix is $f(x)$ (Theorem 4.3). These semilinear sets of realizable lengths can be enumerated as linear sets in polynomial space (Lemma 4.4).
 
@@ -36,4 +36,4 @@ The proof uses Lin and Majumdar's variant of Nielsen transformations (Levi's met
 
 ## Sources
 
-- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 2 (length constraints, single equations, PAD), Section 3.1 (Levi's method), Section 4 with Theorems 4.1 and 4.3 and Lemma 4.4 (counter systems and realizable lengths), Section 5 with Lemma 5.1, Theorem 5.2, Theorem 5.4 (statement 1), Lemmas 5.5 and 5.6, Remark 5.7 (systems of equations), Theorem 5.8 (statement 2), Lemmas 5.9 and 5.10, Proposition 5.11; Section 1 (NEXP bound for PAD, citing Lechner–Ouaknine–Worrell, and the open general problem). Conference version: ATVA 2018, LNCS 11138, pp. 352–369, <https://doi.org/10.1007/978-3-030-01090-4_21>.
+- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 2 (length constraints, single equations, PAD), Section 3.1 (Levi's method), Section 4 with Theorems 4.1 and 4.3 and Lemma 4.4 (counter systems and realizable lengths), Section 5 with Lemma 5.1, Theorem 5.2, Theorem 5.4 (statement 1), Lemmas 5.5 and 5.6, Remark 5.7 (systems of equations), Theorem 5.8 (statement 2), Lemmas 5.9 and 5.10, Proposition 5.11; Section 1 (NEXP bound for PAD, citing Lechner–Ouaknine–Worrell, and the open general problem). Conference version: ATVA 2018, LNCS 11138, pp. 352–369, <https://doi.org/10.1007/978-3-030-01090-4_21>. (not read; unverified)

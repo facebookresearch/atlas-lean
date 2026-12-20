@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/thin-shell-variance-constant-le-iff.md"}], "id": "af_8e3893fb401350472d9f2f14", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.thinShellVarianceConstant_le_iff"}}]}

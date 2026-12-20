@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/cash-conversion-cycle/receivables-collection-period.md"}], "id": "af_047b9d777509b8c89e40fa64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.WorkingCapitalData.receivablesCollectionPeriod"}}]}

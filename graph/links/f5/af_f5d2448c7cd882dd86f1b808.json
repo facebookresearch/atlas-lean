@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/weighted-envy-freeness/is-weighted-envy-free-iff.md"}], "id": "af_f5d2448c7cd882dd86f1b808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.isWeightedEnvyFree_iff"}}]}

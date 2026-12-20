@@ -5,6 +5,7 @@
 - [Exact binomial test of a one-sided null p ≤ p₀](is-valid-pvalue-upper-tail-pvalue-binomi.md)
 - [Lower tail of the binomial law](binomial-real-iic.md)
 - [Exact binomial test of a one-sided null p ≥ p₀](is-valid-pvalue-lower-tail-pvalue-binomi.md)
+- [Central two-sided p-value of the exact binomial test](central-two-sided-binomial-pvalue.md)
 - [Clopper–Pearson lower confidence limit](clopper-pearson-lower.md)
 - [Clopper–Pearson upper confidence limit](clopper-pearson-upper.md)
 - [A probability with large upper tail bounds the lower limit](clopper-pearson-lower-le-of-le-binom-tai.md)

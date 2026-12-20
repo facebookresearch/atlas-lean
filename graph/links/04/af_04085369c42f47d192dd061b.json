@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/pert-e1.md"}], "id": "af_04085369c42f47d192dd061b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Chemistry.VariationalPerturbationHuckel.pertE1"}}]}

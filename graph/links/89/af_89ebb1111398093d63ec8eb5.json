@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/monte-carlo-tree-search/run-law-mean-mem.md"}], "id": "af_89ebb1111398093d63ec8eb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.UCT.Sampler.runLaw_mean_mem"}}]}

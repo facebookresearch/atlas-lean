@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/local-table-is-greatest.md"}], "id": "af_2bcaa8442d988eefb30eee77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.PositionWeightedLocal.localTable_isGreatest"}}]}

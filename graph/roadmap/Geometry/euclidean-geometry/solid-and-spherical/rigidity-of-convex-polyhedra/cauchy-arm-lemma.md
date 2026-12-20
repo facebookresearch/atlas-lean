@@ -20,11 +20,11 @@ None. Convex spherical polygons, spherical distances and interior angles are the
 
 Proof prerequisites:
 
-- [Spherical law of cosines, general form](../spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
+- [Spherical law of cosines, general form](../spherical-geometry/spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Pak, after the spherical statement of the arm lemma: "Similarly, if $X$ and $X'$ are plane convex polygons with equal corresponding edge lengths and inequalities on the angles, the same conclusion holds." (Lemma 22.3).
+The source's claims beyond the statement above. Pak, after the spherical statement of the arm lemma: the conclusion is the same for plane convex polygons $X$ and $X'$ whose corresponding edges have equal lengths and whose angles satisfy the inequalities (Lemma 22.3).
 
 ## Sources
 

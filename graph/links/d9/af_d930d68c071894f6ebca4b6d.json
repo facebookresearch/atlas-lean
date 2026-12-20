@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/is-covering-matching-iff-card-eq.md"}], "id": "af_d930d68c071894f6ebca4b6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AllDifferent.isCoveringMatching_iff_card_eq"}}]}

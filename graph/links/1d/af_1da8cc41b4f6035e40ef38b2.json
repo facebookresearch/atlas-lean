@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/is-marshallian-demand-orthant-iff.md"}], "id": "af_1da8cc41b4f6035e40ef38b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.isMarshallianDemand_orthant_iff"}}]}

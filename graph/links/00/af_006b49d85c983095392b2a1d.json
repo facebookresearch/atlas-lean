@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/norm-sub-le-of-lipschitz-on-with.md"}], "id": "af_006b49d85c983095392b2a1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ControlAffineAveraging.norm_sub_le_of_lipschitzOnWith"}}]}

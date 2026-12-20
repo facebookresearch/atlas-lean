@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/tate-s-determinant-formula-for-power-series-quot/annihilator-ker-eq-span-det.md"}], "id": "af_449a914a336ab7ae585e7075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.annihilator_ker_eq_span_det"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-with-finite-automata/pattern-automaton.md"}], "id": "af_a4a3658d495c2abf70f1aaf1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.patternAutomaton"}}]}

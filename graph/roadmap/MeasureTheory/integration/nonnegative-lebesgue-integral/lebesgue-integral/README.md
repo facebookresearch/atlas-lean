@@ -16,9 +16,9 @@ $|\int f \, d\mu| \le \int |f| \, d\mu$. On a finite measure space constant func
 constant $c$ has integral $\mu(X) c$; a constant $c \ge 0$ on a measurable set $B$ has integral $c \, \mu(B)$.
 A nonnegative measurable function has integral $0$
 exactly when it vanishes almost everywhere, and for an integrable real function that is nonnegative almost everywhere
-the two integrals agree. These are the card's other statements, besides Mathlib's two integrals, the lower Lebesgue
-integral of functions with values in $[0, \infty]$ and the Bochner integral of functions with values in a real normed
-space. It is also positively homogeneous and additive; additivity
+the two integrals agree. These are some properties collected here. The card also includes Mathlib's two integrals, the
+lower Lebesgue integral of functions with values in $[0, \infty]$ and the Bochner integral of functions with values in a
+real normed space. It is also positively homogeneous and additive; additivity
 takes the monotone convergence theorem to prove. Unlike the Riemann integral, it is defined for the indicator of the
 rationals in $[0, 1]$, with value $0$, and it behaves well under limits, by the monotone convergence theorem, Fatou's
 lemma and the dominated convergence theorem.
@@ -37,6 +37,11 @@ lemma and the dominated convergence theorem.
 - [Integral of a constant](integral-const.md): for the Bochner integral, a constant $c$ has integral $\mu(X) c$ when $\mu(X) < \infty$, which is $c$ on a probability space, and $0$ when $\mu(X) = \infty$; the nonnegative integral of a constant $c \ge 0$ is $c \, \mu(X)$ in $[0, \infty]$.
 - [Lower Lebesgue integral](lintegral.md): Mathlib's integral of functions with values in $[0, \infty]$, the supremum of the integrals of the simple functions below them.
 - [Bochner integral](integral.md): Mathlib's integral of functions with values in a real normed space, defined for integrable functions and $0$ otherwise; for real functions, the Lebesgue integral of integrable functions.
+- [Integral against a point mass](dirac-point-evaluation.md): for a measurable function, integration against a point mass reduces to evaluation.
+- [Integral against counting measure](counting-integral.md): for a measurable function, counting measure turns integration into summation.
+- [Integrating a countable sum of nonnegative functions](nonnegative-series.md)
+- [Lower integral on sets of small measure](small-set-integral.md)
+- [Concentration of a finite lower integral](finite-measure-concentration.md)
 
 ## Background
 
@@ -45,4 +50,8 @@ lemma and the dominated convergence theorem.
 
 ## Sources
 
-- S. Axler, *Measure, Integration & Real Analysis*, Definition 3.3 with result 3.9, Definitions 3.18 and 6.21, and results 3.22 and 3.23 (version read: the open-access PDF dated 12 June 2026).
+- For the lower and Bochner integrals, see the Mathlib credits on [Lower Lebesgue integral](lintegral.md) and [Bochner integral](integral.md).
+- For positive homogeneity, see [Mathlib, `MeasureTheory.lintegral_const_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Add.lean#L381-L383); for additivity, see [Additivity and positive homogeneity of the integral](../additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md).
+- For the limits discussed above, see [Monotone convergence theorem](../../monotone-convergence-theorem/monotone-convergence-integrals.md), [Fatou's lemma](../fatou-s-lemma/fatou-lemma.md), and [Dominated convergence theorem for nonnegative functions](../../convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md).
+- The rational-indicator example uses [Integral of a constant on a set](lintegral-indicator-const.md) and the fact that [countable sets have measure zero for measures with null singletons](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Typeclasses/NullSingletonClass.lean#L53-L55).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

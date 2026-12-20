@@ -97,7 +97,7 @@ A good expansion also writes out these steps of its own proof:
 - [Constant terms of theta lifts for unitary groups](constant-terms-of-theta-lifts.md), for the persistence of a nonzero theta lift up a Witt tower, in the refinement: if the lift $\theta_{n,r}(\varphi, f)$ is nonzero, extending $\varphi$ by a Schwartz factor equal to $1$ at zero gives a datum for $V_{r+1}$ whose lift has $\theta_{n,r}(\varphi, f)$ in its constant term (its constant term formula), so the higher lift is nonzero too (Wu, §3, Proposition 3.1); cuspidality at the first occurrence alone would allow a zero lift
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md), for Yamana's Theorem 10.1 (2) [Y4], as Gan, Qiu and Takeda use it with the tower property, by which, for $n < m \le 2n$ and $r \le n$ with the lower lifts vanishing, a pole of $L(s + \tfrac12, \pi \times \chi_V)$ at $s_{m,n}$ gives a nonzero theta lift of $\pi$ to a Hermitian space $V^\#$ of dimension $2n - m$ with the same splitting character, for the refinement
 - [Conservation relations for the local theta correspondence](conservation-relations-for-local-theta-correspondence.md), for the lower bound for unitary dual pairs: if $\pi_v$ has nonzero theta lifts, for the same additive and splitting characters, to Hermitian spaces in different Witt towers, their dimensions, which are at least the first occurrence indices of the two towers, sum to at least $2n + 2$ (Sun–Zhu, Theorem 1.10 at a non-archimedean place, and the inequality (85) of Theorem 7.6 at an archimedean one)
-- [Local–global principle for Hermitian spaces over a quadratic extension](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-local-global-principle.md), for the existence of a place where $V$ and $V^\#$ lie in different local Witt towers: if they lay in the same tower at every place, adding hyperbolic planes to reach equal dimensions would give spaces isometric at every place, hence isometric, and $V^\#$ would lie in the tower of $V$
+- [Local–global principle for Hermitian spaces over a quadratic extension](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-local-global-principle.md), for the existence of a place where $V$ and $V^\#$ lie in different local Witt towers: if they lay in the same tower at every place, adding hyperbolic planes to reach equal dimensions would give spaces isometric at every place, hence isometric, and $V^\#$ would lie in the tower of $V$
 
 ## Sources
 
@@ -129,8 +129,10 @@ A good expansion also writes out these steps of its own proof:
   unramified factors are those of the base change, for the ordinary coefficient), §6, (6.12)–(6.13) (local
   zeta integrals), Definition 6.4 (good sections), Proposition 6.6 (rationality, the ideal and the
   functional equation), (6.20)–(6.22) (the local $L$- and $\varepsilon$-factors at a finite place).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states related results for positive rank, flat sections and CM data as
   `GlobalTheory.Published.DoublingMethod` and `GlobalTheory.Published.DoublingMethodLocalZetaIntegrals`
   (meromorphic continuation, the basic identity for $\operatorname{Re} s > n/2$ and the continuation of the zeta

@@ -1,0 +1,28 @@
+{
+ "commit": "cccccccccccccccccccccccccccccccccccccccc",
+ "taken_by": [
+  {
+   "node_id": "Algebra/groups/cauchy",
+   "pull_requests": [
+    101,
+    102
+   ]
+  },
+  {
+   "node_id": "Gone/node",
+   "pull_requests": [
+    101
+   ]
+  }
+ ],
+ "graph": {
+  "taken_by": [
+   {
+    "node_id": "Algebra/rings/noetherian",
+    "pull_requests": [
+     101
+    ]
+   }
+  ]
+ }
+}
