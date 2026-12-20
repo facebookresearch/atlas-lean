@@ -20,14 +20,14 @@ For sufficiency, compact balls $\{x : \|x\| \le R\}$ are small sets because $q_0
 
 ## Depends on
 
-- [Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-density-transition.md)
+- [Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-transition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Meyn–Tweedie geometric ergodicity theorem](meyn-tweedie-geometric-ergodicity.md)
 
 ## Proof depends on
 
-- [Reversibility of the Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-density-reversibility.md)
-- [Reversibility of a Markov kernel implies invariance](../../../construction-of-markov-chains/reversible-kernel-invariance.md)
+- [Reversibility of the Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-reversibility.md)
+- [Reversibility of a Markov kernel implies invariance](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/metropolis-hastings-with-densities/reversible-kernel-invariance.md)
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Meyn–Tweedie geometric ergodicity theorem](meyn-tweedie-geometric-ergodicity.md)

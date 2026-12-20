@@ -30,12 +30,12 @@ or mixing guarantee.
 
 ## Depends on
 
-- [Metropolis–Hastings acceptance probability for densities](../markov-chain-monte-carlo/mh-density-acceptance.md)
+- [Metropolis–Hastings acceptance probability for densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-acceptance.md)
 
 ## Proof depends on
 
-- [Reversibility of the Metropolis–Hastings transition with densities](../markov-chain-monte-carlo/mh-density-reversibility.md)
-- [Reversibility of a Markov kernel implies invariance](../../../../Probability/markov-chains/construction-of-markov-chains/reversible-kernel-invariance.md)
+- [Reversibility of the Metropolis–Hastings transition with densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-reversibility.md)
+- [Reversibility of a Markov kernel implies invariance](../markov-chain-monte-carlo/metropolis-hastings-with-densities/reversible-kernel-invariance.md)
 
 ## Expansion
 

@@ -14,7 +14,7 @@ For $L \ge 1$ leapfrog steps, let $(q^*, p^*) = \Phi_h^L(q, p)$ and let $F(q, p)
 
 ## Depends on
 
-- [Markov kernel](../../../construction-of-markov-chains/markov-kernel.md)
+- [A probability law at every input](../../../../kernels/markov-kernels/a-probability-law-at-every-input.md)
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
 - [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
@@ -25,7 +25,7 @@ For $L \ge 1$ leapfrog steps, let $(q^*, p^*) = \Phi_h^L(q, p)$ and let $F(q, p)
 
 ## Background
 
-- [Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-density-transition.md) (for comparison with proposals given by densities)
+- [Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-transition.md) (for comparison with proposals given by densities)
 
 ## Sources
 
