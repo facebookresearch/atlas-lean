@@ -2,7 +2,7 @@
 
 No algorithm decides, given a Boolean conjunctive query without inequalities and a Boolean conjunctive query with at most one inequality, whether the first has at most as many homomorphisms as the second into every finite relational database interpreting two designated constants as distinct elements.
 
-**Setting.** As in [bag containment up to a constant factor](bag-containment-up-to-a-constant-factor.md), databases are finite relational structures over a finite relational schema with relation symbols and constant symbols, including two distinguished constants $\mathfrak{m}$ and $\mathfrak{v}$; a database $D$ is *non-trivial* if $\mathfrak{m}^D \ne \mathfrak{v}^D$. A Boolean conjunctive query $\psi$, possibly containing inequality atoms $t \ne t'$ between variables or constants (with every variable occurring in at least one relational atom), has bag-set value $\psi(D) = |\mathrm{Hom}(\psi, D)|$, where homomorphisms fix constants, preserve relational atoms, and interpret $\ne$ as $(V_D \times V_D) \setminus \{(s, s) : s \in V_D\}$.
+**Setting.** As in [bag containment up to a constant factor](../bag-containment-up-to-a-constant-factor.md), databases are finite relational structures over a finite relational schema with relation symbols and constant symbols, including two distinguished constants $\mathfrak{m}$ and $\mathfrak{v}$; a database $D$ is *non-trivial* if $\mathfrak{m}^D \ne \mathfrak{v}^D$. A Boolean conjunctive query $\psi$, possibly containing inequality atoms $t \ne t'$ between variables or constants (with every variable occurring in at least one relational atom), has bag-set value $\psi(D) = |\mathrm{Hom}(\psi, D)|$, where homomorphisms fix constants, preserve relational atoms, and interpret $\ne$ as $(V_D \times V_D) \setminus \{(s, s) : s \in V_D\}$.
 
 **Theorem (Marcinkowski and Orda).** The following decision problem is undecidable: given a finite relational schema $\Sigma$ containing $\mathfrak{m}$ and $\mathfrak{v}$ and Boolean conjunctive queries $\psi_s$ without inequalities and $\psi_b$ with at most one inequality over $\Sigma$, does $\psi_s(D) \le \psi_b(D)$ hold for every non-trivial database $D$ over $\Sigma$?
 
@@ -12,13 +12,13 @@ The source's claims beyond the statement above. Adding the atom $\mathfrak{m} \n
 
 ## Depends on
 
-- [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Conjunctive queries with inequalities](../conjunctive-queries-with-inequalities.md)
+- [Bag semantics of CQs: bag containment and bag equivalence](../bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
+- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](../bag-containment-up-to-a-constant-factor.md)
 - [Homomorphism count of a disjoint conjunction](homomorphism-count-of-disjoint-conjunction.md)
 - [Integer multiplier pair with one inequality](integer-multiplier-pair-with-one-inequality.md)
 

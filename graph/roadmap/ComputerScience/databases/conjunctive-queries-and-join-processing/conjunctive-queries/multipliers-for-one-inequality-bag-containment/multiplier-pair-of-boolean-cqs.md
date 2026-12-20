@@ -17,8 +17,8 @@ For a positive rational number $q \in \mathbb{Q}_{>0}$, an ordered pair $(\varrh
 
 ## Depends on
 
-- [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Conjunctive queries with inequalities](../conjunctive-queries-with-inequalities.md)
+- [Bag semantics of CQs: bag containment and bag equivalence](../bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
 
 ## Proof depends on
 
