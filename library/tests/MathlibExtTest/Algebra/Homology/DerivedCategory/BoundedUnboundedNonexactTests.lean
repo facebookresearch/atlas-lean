@@ -75,7 +75,7 @@ private theorem modTwoMap_condition : action ≫ modTwoMap = 0 := by
   intro m
   change ((m.down.unop * 2 : ℤ) : ZMod 2) = 0
   have htwo : (2 : ZMod 2) = 0 := by decide
-  rw [Int.cast_mul, htwo, mul_zero]
+  rw [Int.cast_mul, Int.cast_two, htwo, mul_zero]
 
 private def cokernelReader :
     ModuleCat.RegularElement.coefficientRightCokernel ℤ 2 A ⟶
@@ -99,7 +99,9 @@ private theorem ext_one_value : extReader.hom positiveClass = (1 : ZMod 2) := by
     (cokernel.π_desc action modTwoMap modTwoMap_condition) integralOne
   change cokernelReader.hom ((cokernel.π action).hom integralOne) =
     modTwo integralOne at h
-  exact h.trans (by simp [modTwo, integralOne])
+  exact h.trans (by
+    change ((1 : ℤ) : ZMod 2) = 1
+    exact Int.cast_one)
 
 private theorem positiveClass_ne_zero : positiveClass ≠ 0 := by
   intro h
