@@ -167,8 +167,7 @@ theorem disjoint_events (rank : W → ℕ) {A B : Finset K} (hd : Disjoint A B)
 with one-key mass strictly between zero and one, the lower-threshold indicators on overlapping
 sets have strictly positive covariance: the joint probability is greater than the product of the
 marginal probabilities. Combined with arbitrary-event factorization on disjoint sets, this
-detects exactly the overlaps. The interior threshold hypothesis matters: a constant rank makes
-even identical registers deterministic.
+detects exactly the overlaps.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, pp. 75–76, asks about a second-moment stream counter. This strict threshold
@@ -270,10 +269,10 @@ theorem leading_cdf (w r : ℕ) : prob (fun x ↦ leading w x ≤ r) =
     simp [prob,hh]
 
 omit [Nonempty W] in
-/-- **Every joint atom from four CDF values.** With finite keys, nonempty finite word alphabet
-and the same table in both streams, the mass at $(r,s)$ is a mixed finite difference. Strict
-cutoffs in $H$ avoid subtracting one from a natural zero: $H(0,s)=H(r,0)=0$, and
-$H(r+1,s+1)$ is the joint cumulative probability at inclusive cutoffs $r,s$.
+/-- **Every joint atom from four CDF values.** With finite keys, finite word alphabet
+and the same table in both streams, the mass at $(r,s)$ is a mixed finite difference. Here
+$H(i,j)$ uses strict cutoffs, so $H(r+1,s+1)$ is the joint cumulative probability at inclusive
+cutoffs $r,s$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, pp. 66–67, treats random hash tables. The finite difference for the law of two maximum
