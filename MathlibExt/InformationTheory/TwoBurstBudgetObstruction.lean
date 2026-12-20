@@ -72,20 +72,18 @@ private theorem grid_fails (a b A B : ℕ) (S : Finset ℕ) (f : ℕ → ℕ →
       (mem k ka l lb))
 
 /-- **Failure of a two-width repair budget has a rectangular witness on the line.**
-Take two distinct widths $a<b$ and budgets $A≥2$, $B≥1$ on a finite set of marked
+Take widths $a$, $b$ and budgets $A$, $B$ on a finite set of marked
 integer sites. Cover failure is equivalent to the presence of a grid of marked sites
 indexed from $(0,0)$ through $(A,B)$. Increasing the short coordinate while not
 decreasing the long one advances by more than $a$; increasing the long coordinate
 while not decreasing the short one advances by more than $b$. Incomparable grid
 indices can reuse a site. In particular every failure already occurs on a subset
 of at most $(A+1)(B+1)$ sites. No common start order for the two repair types is fixed.
-The proof does not need distinct widths, a minimum of two short repairs, or a positive
-long budget; they specify the mixed-inventory regime.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan treats worst-case corruptions of a word. The ordered-grid
 certificate for heterogeneous burst coverage is proved here. -/
-theorem witness (S : Finset ℕ) (a b A B : ℕ) (_width : a < b) (_short : 2 ≤ A) (_long : 0 < B) :
+theorem witness (S : Finset ℕ) (a b A B : ℕ) :
     let grid := fun (f : ℕ → ℕ → ℕ) ↦ (∀ i≤A,∀ j≤B,f i j∈S) ∧
       (∀ i≤A,∀ j≤B,∀ k≤A,∀ l≤B,i<k → j≤l → f i j+a<f k l) ∧
       (∀ i≤A,∀ j≤B,∀ k≤A,∀ l≤B,i≤k → j<l → f i j+b<f k l)
