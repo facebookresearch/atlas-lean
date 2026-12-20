@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 ## References
 
-* Keith Conrad, *Linear independence of characters*, Example 3.9.
+* Keith Conrad, *Linear independence of characters*, Example 3.9, p. 6.
 -/
 
 open Polynomial IsCyclotomicExtension
@@ -41,12 +41,15 @@ private lemma ir13 : Irreducible (X^3+X^2-C 4*X+1 : ℚ[X]) := by
     (mon.irreducible_of_irreducible_map _ f ir)
 
 /-- **An exact orbit and stabilizer for the cubic period of conductor thirteen.**
-For a primitive thirteenth root $z$, sum its powers over the coset $\{1,5,8,12\}$.
-Its minimal polynomial over $\mathbb Q$ is $X^3+X^2-4X+1$.
-The two other cosets give the other conjugates; the four multipliers in the first coset
-are precisely the stabilizer of this period.
+Let $L=\mathbb Q(z)$ be the thirteenth cyclotomic field, with $z$ a primitive thirteenth
+root of unity, and identify $\mathrm{Gal}(L/\mathbb Q)$ with the units modulo $13$ by
+$\sigma(z)=z^a$. Let $H=\{1,5,8,12\}$ and let $A$, $B$, $C$ be the sums of $z^a$ over $a$ in
+$H$, $2H=\{2,3,10,11\}$ and $4H=\{4,6,7,9\}$. Then the minimal polynomial of $A$ over
+$\mathbb Q$ is $X^3+X^2-4X+1$, the orbit of $A$ under $\mathrm{Gal}(L/\mathbb Q)$ is exactly
+$\{A,B,C\}$, and the stabilizer of $A$ is exactly $H$ under that identification.
 
-Source: Keith Conrad, [*Linear independence of characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Example 3.9, p. 6. -/
+Source: Keith Conrad, [*Linear independence of characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Example 3.9, p. 6, which
+reports the polynomial product numerically; the exact proof is given here. -/
 public theorem thirteenth_cyclotomic_cubic_period_orbit {L : Type*} [Field L] [CharZero L]
     [IsCyclotomicExtension {13} ℚ L] (z : L) (hz : IsPrimitiveRoot z 13) :
     let A := z+z^5+z^8+z^12; let B := z^2+z^3+z^10+z^11; let Cc := z^4+z^6+z^7+z^9
