@@ -7,6 +7,7 @@ Symbolic heaps with list segments, the decidability of their entailments, minima
 - [Entailment of list-segment symbolic heaps is decidable](entailment-of-list-segment-symbolic-heaps-is-decidable.md)
 - [Minimal solutions of abduction in separation logic](minimal-solutions-of-separation-logic-abduction.md)
 - [Bi-abduction](bi-abduction.md)
+- [Soundness of bi-abductive shape analysis](soundness-of-bi-abductive-shape-analysis.md)
 - [Abstraction of symbolic heaps for procedure analysis](abstraction-for-procedure-analysis.md)
 - [Control-flow graphs with procedure summaries](control-flow-graphs-with-procedure-summaries.md)
 - [Concretization of procedure summaries](concretization-of-procedure-summaries.md)
