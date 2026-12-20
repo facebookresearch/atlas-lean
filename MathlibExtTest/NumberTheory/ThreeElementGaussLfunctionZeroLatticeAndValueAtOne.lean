@@ -13,7 +13,6 @@ import MathlibExt.NumberTheory.ThreeElementGaussLfunctionZeroLatticeAndValueAtOn
 open MetaMathlibExt Complex
 
 example :
-    let W (a b : ZMod 3) : ℂ :=
-      (if a = 0 then 0 else if a = 1 then 1 else -1) * ZMod.stdAddChar (b / a)
-    1 + (∑ a : ZMod 3, W a 1) * (3 : ℂ) ^ (-(1 : ℂ)) = 1 + I / Real.sqrt 3 :=
-  three_element_gauss_lfunction_zero_lattice_and_value_at_one.2.2.1
+    let χ : MulChar (ZMod 3) ℂ := (quadraticChar (ZMod 3)).ringHomComp (Int.castRingHom ℂ)
+    gaussSum χ⁻¹ (ZMod.stdAddChar : AddChar (ZMod 3) ℂ) = I * Real.sqrt 3 :=
+  three_element_gauss_lfunction_zero_lattice_and_value_at_one.1
