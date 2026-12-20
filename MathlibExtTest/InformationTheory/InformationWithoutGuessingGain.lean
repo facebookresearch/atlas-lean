@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Probability.ProbabilityMassFunction.Marginal
 import MathlibExt.InformationTheory.InformationWithoutGuessingGain
+import MathlibExt.InformationTheory.MutualInformation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FunProp
@@ -25,7 +26,8 @@ example : ∃ W : PMF (Bool × Bool),
   obtain ⟨hpos, ⟨W, hp, hleast, hinfo⟩, _⟩ :=
     information_without_guessing_gain.{0} (δ := (1/4:ℝ)) (by norm_num) (by norm_num)
   have hMI : 0 < finiteMutualInformation W := by
-    have hprod : 0 < finiteMutualInformation W * log 2 := hinfo ▸ hpos
+    have hprod : 0 < finiteMutualInformation W * log 2 := by
+      rw [← mutualInfo_eq_finiteMutualInformation, hinfo]; exact hpos
     exact pos_of_mul_pos_left hprod (log_pos one_lt_two).le
   refine ⟨W, hMI, ?_⟩
   intro r hr
@@ -43,3 +45,32 @@ example : ∃ W : PMF (Bool × Bool),
       intro y _
       have h := mul_nonneg (hr y).1 (sub_nonneg.mpr (hmajor y))
       linarith only [h]
+
+-- The attaining experiment at `δ = 1/4` has exactly this mutual information in nats.
+example : ∃ W : PMF (Bool × Bool), ((W.map Prod.fst) true).toReal = 1/4 ∧
+    mutualInfo W = binEntropy (1/4) - log 2 / 2 := by
+  obtain ⟨-, ⟨W, hp, -, hinfo⟩, -⟩ :=
+    information_without_guessing_gain.{0} (δ := (1/4:ℝ)) (by norm_num) (by norm_num)
+  exact ⟨W, hp, by rw [hinfo]; ring⟩
+
+-- A constant observation with prior `1/4` satisfies the hypotheses of the universal bound.
+private noncomputable def constLaw : PMF (Bool × Unit) :=
+  PMF.ofFintype (fun z => ENNReal.ofReal (if z.1 then 1/4 else 3/4)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun z _ => by split_ifs <;> norm_num)]
+    norm_num [Fintype.sum_prod_type])
+
+example : mutualInfo constLaw ≤ binEntropy (1/4) - 2 * (1/4) * log 2 := by
+  obtain ⟨-, -, hbound⟩ :=
+    information_without_guessing_gain.{0} (δ := (1/4:ℝ)) (by norm_num) (by norm_num)
+  have ht : (constLaw (true, ())).toReal = 1/4 := by
+    simp only [constLaw, PMF.ofFintype_apply, ite_true]
+    exact ENNReal.toReal_ofReal (by norm_num)
+  have hf : (constLaw (false, ())).toReal = 3/4 := by
+    simp only [constLaw, PMF.ofFintype_apply, Bool.false_eq_true, ite_false]
+    exact ENNReal.toReal_ofReal (by norm_num)
+  refine hbound Unit constLaw ?_ ?_
+  · rw [PMF.toReal_map_fst_apply]; simp [ht]
+  · intro g
+    cases h : g ()
+    · simp [h, ht]
+    · simp [h, hf]; norm_num

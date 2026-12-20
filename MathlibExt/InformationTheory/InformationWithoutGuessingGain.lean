@@ -13,6 +13,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 public import MathlibExt.InformationTheory.ConditionalMutualInformation
 public import MathlibExt.InformationTheory.InformationMeasures
+public import MathlibExt.InformationTheory.MutualInformation
 import MathlibExt.Probability.ProbabilityMassFunction.Marginal
 
 open Real Set
@@ -23,12 +24,7 @@ namespace InformationTheory
 noncomputable section
 
 private lemma half_entropy : binEntropy (1 / 2 : ℝ) = log 2 := by
-  have hn : negMulLog (1 / 2 : ℝ) = (1 / 2)*log 2 := by
-    rw [negMulLog, log_div (by norm_num) (by norm_num), log_one]
-    ring
-  rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub,
-    show 1-(1 / 2:ℝ) = 1 / 2 by norm_num, hn]
-  ring
+  rw [one_div, binEntropy_two_inv]
 
 private lemma entropy_chord_strict {x : ℝ} (hx : 0 < x) (hx' : x < 1 / 2) :
     2*x*log 2 < binEntropy x := by
@@ -171,18 +167,20 @@ universe u
 
 /-- **Information without a gain in binary guessing accuracy.**
 Fix a
-minority probability strictly between zero and one half. Among finite
-experiments for which no deterministic decoder improves on always guessing
-the majority class, the largest mutual information in nats is
+minority probability $\delta$ strictly between zero and one half, and let $h$ be the binary
+entropy in nats. Among finite experiments for which no deterministic decoder improves on
+always guessing the majority class, the largest mutual information in nats is
 $h(\delta)-2\delta\ln 2$. This value is positive, and an observation with
 only two possible reports attains it. The error of the best decoder for
 that experiment is exactly the minority probability.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
-Part I, Exercise I.35, final paragraph, p. 181, asks for an informative
-observation that leaves the best binary guessing error unchanged. The
-sharp maximum and the explicit attaining experiment are derived here.
+Part I, Exercise I.35, final paragraph, p. 181, asks for an observation with positive
+conditional total variation and the same minimum guessing error, and gives positive mutual
+information as a consequence. This theorem formalises the positive-information property, not
+the total-variation clause; the sharp maximum and the explicit attaining experiment are
+derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem information_without_guessing_gain {δ : ℝ} (h₀ : 0 < δ) (h₁ : δ < 1 / 2) :
     0 < binEntropy δ - 2 * δ*log 2 ∧
@@ -190,13 +188,14 @@ public theorem information_without_guessing_gain {δ : ℝ} (h₀ : 0 < δ) (h�
       ((W.map Prod.fst) true).toReal = δ ∧
       IsLeast (Set.range (fun g : Bool → Bool =>
         ∑ y, if g y then (W (false,y)).toReal else (W (true,y)).toReal)) δ ∧
-      finiteMutualInformation W * log 2 = binEntropy δ - 2 * δ*log 2) ∧
+      mutualInfo W = binEntropy δ - 2 * δ*log 2) ∧
     (∀ (Y : Type u) [Fintype Y] (P : PMF (Bool × Y)),
       ((P.map Prod.fst) true).toReal = δ →
       (∀ g : Y → Bool, δ ≤ ∑ y, if g y then (P (false,y)).toReal
         else (P (true,y)).toReal) →
-      finiteMutualInformation P * log 2 ≤ binEntropy δ - 2 * δ*log 2) := by
+      mutualInfo P ≤ binEntropy δ - 2 * δ*log 2) := by
   classical
+  simp only [mutualInfo_eq_finiteMutualInformation]
   refine ⟨sub_pos.mpr (entropy_chord_strict h₀ h₁), ?_,
     fun _ _ P hp hr => bounded_info P δ hp hr⟩
   let W := experiment δ h₀ h₁
