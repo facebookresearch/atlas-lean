@@ -12,10 +12,10 @@ LICENSE file in the root directory of this source tree.
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6 (1985),
 434-451, doi:10.1016/0196-6774(85)90012-4, Table 1 (SIMPLE MAX CUT
-for circular-arc graphs, open there);
+for circular-arc graphs, open there) (not read; unverified);
 C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson's table for
 the 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
-doi:10.1016/j.dam.2021.05.021, Table 1 (entry N [1]).
+doi:10.1016/j.dam.2021.05.021, Table 1 (entry N [1]) (not read; unverified).
 -/
 module
 
