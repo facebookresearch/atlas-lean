@@ -17,4 +17,5 @@ Hilbert's Nullstellensatz in its textbook forms: Zariski's lemma on fields finit
 - [Radical ideals correspond to algebraic subsets](radical-ideals-correspond-to-algebraic-subsets.md)
 - [Radical membership via an auxiliary variable](radical-membership-via-auxiliary-variable.md)
 - [Equations for cycle edge ideals up to radical](equations-for-cycle-edge-ideals-up-to-radical/README.md)
+- [Height-two squarefree monomial ideals and equations up to radical](two-equations-for-height-two-monomial-ideals/README.md)
 - [Generalized Hilbert Nullstellensatz for Jacobson rings](generalized-hilbert-nullstellensatz-for-jacobson-rings.md)
