@@ -8,6 +8,7 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Random walks on regular graphs](random-walks-on-regular-graphs/README.md)
 - [Spectral expansion and connectivity](spectral-expansion-and-connectivity/README.md)
 - [Bourgain–Gamburd spectral expansion in $\mathrm{SL}_2(\mathbb{F}_p)$](bourgain-gamburd-spectral-expansion/README.md)
+- [Spectra of graphs and digraphs](graph-spectra/README.md)
 
 ## [Part 1 of 2](part-01/README.md)
 
@@ -49,3 +50,14 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Laplacian scores of weighted graph signals](part-02/laplacian-scores-of-weighted-graph-signals/README.md)
 - [Laplacian spectrum of path graphs](part-02/laplacian-spectrum-of-path-graphs/README.md)
 - [Spectral inequalities for graphs](part-02/spectral-inequalities-for-graphs/README.md)
+- [Automorphisms of Andrásfai graphs](part-02/automorphisms-of-andr-sfai-graphs/README.md)
+- [Connected planar graphs as homomorphism tests](part-02/connected-planar-graphs-as-homomorphism-tests/README.md)
+- [Graham–Pollak theorem on biclique partitions](part-02/graham-pollak-theorem-on-biclique-partitions/README.md)
+- [Spanning trees of complete multipartite graphs](part-02/spanning-trees-of-complete-multipartite-graphs/README.md)
+- [Hom Orbit Counting](part-02/nat-card-hom-exists-eq-sum-contract-outs.md)
+- [Graph Action](part-02/of-comp-hom.md)
+- [Peisert-type Cayley graphs](part-02/peisert-type-cayley-graphs/README.md)
+- [Recurrent sandpile configurations and parking functions](part-02/recurrent-sandpile-configurations-and-parking-fu/README.md)
+- [Schottky groups acting on trees](part-02/schottky-groups-acting-on-trees/README.md)
+- [Seidel switching and two-graphs](part-02/seidel-switching-and-two-graphs/README.md)
+- [Transfer-current theorem for weighted spanning trees](part-02/transfer-current-theorem-for-weighted-spanning-t/README.md)

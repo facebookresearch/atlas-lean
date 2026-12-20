@@ -10,9 +10,9 @@ Near $(0,0)$ the nonconstant trajectories are closed curves around that equilibr
 
 - [Scalar conservative equation in the position–velocity plane](scalar-conservative-equation.md)
 - [Common level set of $n$ functions on $\mathbb{R}^{2n}$](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/level-set.md): here there is one energy function on the plane.
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the nearby nonconstant orbits around the center close up.
-- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
-- [Is Saddle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-saddle.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): the nearby nonconstant orbits around the center close up.
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
+- [Is Saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
 
 ## Proof depends on
 

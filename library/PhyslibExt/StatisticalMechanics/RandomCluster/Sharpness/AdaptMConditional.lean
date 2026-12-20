@@ -155,16 +155,6 @@ lemma stopVal_eq_stopValC (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃
     (f : ConfigSpace E → ℝ) (U : Fin n → ℝ) :
     stopVal μ σ f U = stopValC σ f (codeMap μ (σ : Fin n → E) U) := rfl
 
-lemma stopVal_le (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
-    (U : Fin n → ℝ) : stopVal μ σ f U ≤ n :=
-  Nat.find_le (detAtC_card σ f (codeMap μ (σ : Fin n → E) U))
-
-lemma stopVal_determines (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
-    (f : ConfigSpace E → ℝ) (U : Fin n → ℝ) :
-    detAtC (σ : Fin n → E) f (codeMap μ (σ : Fin n → E) U) (stopVal μ σ f U) :=
-  Nat.find_spec (⟨n, detAtC_card σ f (codeMap μ (σ : Fin n → E) U)⟩ :
-    ∃ t, detAtC (σ : Fin n → E) f (codeMap μ (σ : Fin n → E) U) t)
-
 lemma codeMap_agree_on_prefix (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (w w' : Fin n → ℝ) (k : ℕ)
     (hagree : ∀ i : Fin n, (i : ℕ) < k → w i = w' i) :
@@ -197,7 +187,10 @@ lemma f_adapt_zero_eq {μ : ConfigSpace E → ℝ} {n : ℕ} (σ : Fin n ≃ E)
   have hpref : ∀ e ∈ prefixSet (σ : Fin n → E) m,
       codeMap μ (σ : Fin n → E) (mixUV U V m) e = codeMap μ (σ : Fin n → E) U e :=
     codeMap_agree_on_prefix μ σ (mixUV U V m) U m hagree
-  exact stopVal_determines μ σ f U (codeMap μ (σ : Fin n → E) (mixUV U V m)) hpref
+  exact Nat.find_spec
+    (⟨n, detAtC_card σ f (codeMap μ (σ : Fin n → E) U)⟩ :
+      ∃ t, detAtC (σ : Fin n → E) f (codeMap μ (σ : Fin n → E) U) t)
+    (codeMap μ (σ : Fin n → E) (mixUV U V m)) hpref
 
 lemma adapt_step_eq_of_gt_stop {μ : ConfigSpace E → ℝ} {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (U V : Fin n → ℝ) (t : ℕ) (ht : stopVal μ σ f U < t) :

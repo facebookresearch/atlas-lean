@@ -226,14 +226,11 @@ noncomputable def Irr.repBundle (c : Irr G) : {V : FDRep ℂ G // Simple V} :=
   Quotient.out c
 
 omit [Fintype G] in
-theorem Irr.mk_repBundle (c : Irr G) : Quotient.mk _ (Irr.repBundle G c) = c :=
-  Quotient.out_eq c
-
-omit [Fintype G] in
 theorem Irr.charFun_repBundle (c : Irr G) :
     (Irr.repBundle G c).1.character = Irr.charFun G c := by
   have h := Irr.charFun_mk G (Irr.repBundle G c)
-  rw [Irr.mk_repBundle] at h
+  have hc : Quotient.mk (Simple.isoSetoid G) (Irr.repBundle G c) = c := Quotient.out_eq c
+  rw [hc] at h
   exact h.symm
 
 omit [Fintype G] in
@@ -350,7 +347,9 @@ theorem charInner_orth (i j : Irr G) :
     have hq : Quotient.mk (Simple.isoSetoid G) (Irr.repBundle G i) =
         Quotient.mk (Simple.isoSetoid G) (Irr.repBundle G j) :=
       Quotient.eq.mpr ⟨e⟩
-    rw [Irr.mk_repBundle, Irr.mk_repBundle] at hq
+    have hi : Quotient.mk (Simple.isoSetoid G) (Irr.repBundle G i) = i := Quotient.out_eq i
+    have hj : Quotient.mk (Simple.isoSetoid G) (Irr.repBundle G j) = j := Quotient.out_eq j
+    rw [hi, hj] at hq
     exact hq
 
 /-- **Class function.** A function $f \colon G \to \mathbb{C}$ on a finite group $G$ is a class

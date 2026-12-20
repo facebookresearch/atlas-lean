@@ -75,9 +75,6 @@ theorem cutoff_nonneg (u : ℝ) : 0 ≤ cutoff Qt u := ENNReal.toReal_nonneg
 theorem cutoffE_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≤ ENNReal.ofReal s :=
   iInf₂_le s ⟨hs, hus⟩
 
-theorem cutoffE_ne_top {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le hs hus)
-
 /-- The real cutoff is a lower bound of the nonnegative level set: `cutoff Qt u ≤ s` whenever
 `0 ≤ s` and `u < Qt s`. -/
 theorem cutoff_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoff Qt u ≤ s :=
@@ -109,7 +106,8 @@ intersection of the level set `{s | u < Qt s}` with `(0, t]` has length `t - cut
 theorem volume_real_levelSet_inter_Ioc {t u : ℝ} (ht : 0 ≤ t) :
     volume.real ({s | u < Qt s} ∩ Ioc 0 t) = if u < Qt t then t - cutoff Qt u else 0 := by
   split_ifs with hut
-  · have hne := cutoffE_ne_top ht hut
+  · have hne : cutoffE Qt u ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le ht hut)
     set c := cutoff Qt u
     have hc0 : 0 ≤ c := cutoff_nonneg u
     have hct : c ≤ t := cutoff_le ht hut
@@ -279,8 +277,8 @@ theorem integral_payment_le_of_concave_general {μ : Measure ℝ} [IsProbability
         simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
         by_contra h
         push Not at h
-        exact cutoffE_ne_top (le_max_right t 0) (show u < Qt (max t 0) by
-          simpa [hQt] using h) hne
+        exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le (le_max_right t 0)
+          (show u < Qt (max t 0) by simpa [hQt] using h)) hne
       simp only [hqf, hempty, measureReal_empty]
       exact measureReal_nonneg
     · have hsub : {t | u < Qt t} ⊆ Ici (cutoff Qt u) ∪ Iio 0 := by

@@ -22,18 +22,16 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 
 ## Proof depends on
 
+
 - [Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)
 - [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [A nonnegative extension with surjective unit shift](nonnegative-extension-with-surjective-shift.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
-
-## Expansion
-
-Attach the surjective-shift criterion for self-adjointness (Teschl, §2.2, Lemma 2.3, p. 71).
+- [Surjectivity at conjugate shifts implies self-adjointness](surjective-shifts-imply-self-adjointness.md)
 
 ## Related topics
 
-- [Representation of a densely defined closed nonnegative form](../../closed-nonnegative-form-representation.md)
+- [Representation of a densely defined closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 
 ## Sources
 
