@@ -17,11 +17,12 @@ open Finset
 open scoped BigOperators
 
 /-- **A parity observation induces an explicit conditional covariance between two bits.**
-Independently sample signs with means $a,b$ for two distinguished bits and means $m_i$
-for the rest. Put $R=\prod_i m_i$ and observe total parity $e\in\{-1,1\}$ of positive
-probability. The conditional covariance of the two distinguished signs is
-$eR(1-a^2)(1-b^2)/(1+eabR)^2$. If neither bit is constant, the conditional joint table
-factors into its marginals exactly when at least one remaining bit is unbiased.
+Independently sample signs: two distinguished nonconstant bits with means $a,b$, $|a|<1$,
+$|b|<1$, and $n$ further bits with means $m_i\in[-1,1]$. Put $R=\prod_i m_i$ and fix a parity
+$e\in\{-1,1\}$. The event that the product of all signs equals $e$ has probability
+$(1+eabR)/2>0$. Conditioned on it, the covariance of the two distinguished signs is
+$eR(1-a^2)(1-b^2)/(1+eabR)^2$, and their conditional joint law is the product of its marginals
+exactly when $m_i=0$ for some $i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.2, p. 23, defines parity characters as products of
