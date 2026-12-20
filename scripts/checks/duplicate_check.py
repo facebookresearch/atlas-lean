@@ -46,14 +46,14 @@ web), the command is run once per target that has candidates, four at a time, in
 PATH, HOME, the locale and the variables `--judge-env` names, with the rubric and that target's section on standard
 input but for the rubric's "What to report" section, for at most `--judge-timeout` seconds (default 1800). Its program
 and any argument naming an existing file are made absolute first. The empty directory and the short environment keep the
-checkout and other credentials out of its way; they are no filesystem or network isolation, which is the caller's to
-arrange. It must print exactly one valid assessment per candidate, with a reason, as the rubric asks; a target whose
-answer is incomplete after one retry, or that times out, is reported as not judged, and Ctrl-C, SIGTERM or SIGHUP stops
-the judges and writes the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason,
-quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0
-whatever is found, 2 for a usage or Git error, a revision whose graph folder cannot be told (both folders, or neither
-roadmap) or that has no library folder, existing output files or too many targets, and 1 when a target could not be
-judged.
+checkout and credentials passed in environment variables out of its way; they are no filesystem or network isolation,
+which is the caller's to arrange. It must print exactly one valid assessment per candidate, with a reason, as the rubric
+asks; a target whose answer is incomplete after one retry, or that times out, is reported as not judged, and Ctrl-C,
+SIGTERM or SIGHUP stops the judges and writes the report of what was judged. report.md then lists the level-3 overlaps
+with the judge's reason, quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate:
+the exit status is 0 whatever is found, 2 for a usage or Git error, a revision whose graph folder cannot be told (both
+folders, or neither roadmap) or that has no library folder, existing output files or too many targets, and 1 when a
+target could not be judged.
 """
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ LIBRARY = {n: n if not (ROOT / SOURCE_FOLDER / n).is_dir() and (ROOT / n).is_dir
            for n in SOURCES}
 K, SCOPE, PAGE_K, DEFINITION_K = 10, 5, 5, 3
 MAX_PRIVATE = 5  # private theorems among the K nearest, so that private copies do not crowd out a public result
-# The project libraries each library may import (docs/contributing/reviewing.md, Library roles); WantedExt may import
+# The project libraries each library may import (docs/contributing/code-style.md, Library roles); WantedExt may import
 # them all.
 IMPORTS = {"MathlibExt": {"MathlibExt"}, "CSLibExt": {"MathlibExt", "CSLibExt"},
            "PhyslibExt": {"MathlibExt", "CSLibExt", "PhyslibExt"},

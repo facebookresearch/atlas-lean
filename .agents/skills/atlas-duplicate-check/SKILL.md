@@ -81,9 +81,10 @@ with a capable model.
    `HOME`, the locale and the variables that `--judge-env` names (its program,
    and any argument naming an existing file, made absolute first), without the
    rubric's "What to report" section, as the script applies that. This keeps
-   the checkout and other credentials out of the command's way, but it does
-   not isolate the process, which can still read files and reach the network:
-   any sandbox for it is yours to provide. The script writes
+   the checkout and credentials passed in environment variables out of the
+   command's way, but it does not isolate the process, which can still read
+   files, those under `HOME` included, and reach the network: any sandbox for
+   it is yours to provide. The script writes
    `report.md`, where a target whose answer is not exactly one valid
    assessment, with a reason, per candidate after a retry is listed as not
    judged. The reasons in `report.md` come from a model that read pull-request
@@ -143,7 +144,11 @@ with a capable model.
 - Retrieval is lexical. Of 101 real duplicates that an embedding search had
   found, the same retrieval over that search's index retrieves 86, 10 of them
   only through the modules the new file imports.
-- With embedding candidates and Claude Sonnet as the judge, about half of the
-  level-3 overlaps were real duplicates, and 13% to 22% of the level-2 ones;
-  most of the rest were related results that are fine to keep. The judgment
+- With embedding candidates and Claude Sonnet as the judge, a separate model
+  grader, blind to the judge's levels, found real duplicates in 29% of all
+  flags on a replay of 1,090 declarations from 400 merged pull requests, and
+  in 36% on 779 items (643 declarations and 136 planned pages) from 300 open
+  ones: 49% and 51% of the level-3 flags, and 13% and 22% of the level-2 ones
+  ([measurements](https://github.com/facebookresearch/atlas-lean/issues/4120#issuecomment-7471647463)).
+  Most of the rest were related results that are fine to keep. The judgment
   is yours.

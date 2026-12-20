@@ -164,7 +164,7 @@ this section out of the prompt it gives a judge command.
 | A declaration | a theorem | `shared_core` | Factor the shared core into one public lemma, or cite the existing result in the new proof when it is public |
 
 A declaration is a new or restated theorem or lemma. A private theorem cannot be cited from another file, a library
-cites only what it may import (docs/contributing/reviewing.md, Library roles), and a wanted statement is closed by a
+cites only what it may import (docs/contributing/code-style.md, Library roles), and a wanted statement is closed by a
 proof, not dropped. A counterpart is a record in the row of a planned page that links no Lean declaration
 ([cards.md](../../../docs/graph/cards.md#counterparts)); a page of `main` is retired with a row of the pull request's
 fragment of the move ledger. A page that holds a declaration back gives it no page and is no page of it
