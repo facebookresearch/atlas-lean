@@ -15,7 +15,7 @@
 - [The induced completion is a product of groups of order $p$](induced-completion-as-a-product.md)
 - [The induced completion as the kernel of the completed quotient map](induced-completion-as-a-kernel.md)
 - [A countable sum and an uncountable product of groups of order $p$](cardinalities-of-cyclic-sum-and-product.md)
-- [Failure of middle exactness for a direct sum of cyclic groups](nonexact-completed-cyclic-sums.md)
+- [Failure of middle exactness for a direct sum of cyclic groups](failure-of-middle-exactness-for-an-infinite-sum.md)
 
 ## Scalar extension and ideal multiples
 
