@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.LayeredWeightedMinhash
+import CSLibExt.Bioinformatics.Sketching.LayeredWeightedMinhash
 import Mathlib.Tactic
 
 /-! # Minimum-rank sketches of integer-weighted sets
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. Vadhan defines pairwise-independent random functions and asks about collision agreement as a code parameter. Neither source passage gives this weighted minimum-rank law. -/
+Tests for `pick`, `layers` and the full-tag collision count on small tag sets. -/
 
-open MathlibExt.Probability.LayeredWeightedMinhash Finset
+open Cslib.Bioinformatics.Sketching.LayeredWeightedMinhash Finset
 namespace LayeredWeightedMinhashTest
 -- For one key with respective weights one and two, only the first of the two layers is
 -- common. If the second layer is ranked first, the projected keys agree but the tags do not.

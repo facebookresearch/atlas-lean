@@ -11,42 +11,57 @@ module
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.BigOperators
+public import CSLibExt.Bioinformatics.Sketching.MinHash
 import Mathlib.Tactic
 
 /-!
 # Minimum-rank sketches of integer-weighted sets
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. Vadhan defines pairwise-independent
-random functions and asks about collision agreement as a code parameter. Neither source passage
-gives this weighted minimum-rank law.
+The collision law for integer weights is derived from the unweighted counting law
+`Cslib.Bioinformatics.Sketching.MinHash.card_minHash_collision`, through `pick_eq_iff_minHash_eq`
+and the layer arithmetic.
+
+## References
+
+* S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
+  (ICDM 2010), §2, equation (2) and the
+  argument after it, and §3.1 (not read; unverified).
+* A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher, *Min-wise independent
+  permutations*, J. Comput. System Sci. 60 (2000), equations (4) and (5) (not read; unverified).
 -/
 
 @[expose] public section
-namespace MathlibExt.Probability.LayeredWeightedMinhash
-open Finset Equiv
+namespace Cslib.Bioinformatics.Sketching.LayeredWeightedMinhash
+open Finset Equiv Cslib.Bioinformatics.Sketching.MinHash
 variable {X K : Type*} [LinearOrder X]
 
-/-- **Lowest-ranked tag.** Permute the ranks of a finite nonempty tag set, select its
-least rank and return the original tag. In weighted sketches the tag retains both a key
-and a layer; reducing the tag to its key can introduce extra collisions.
+/-- **Lowest-ranked tag.** For a permutation $\sigma$ of a linearly ordered type $X$ and a
+nonempty finite set $S \subseteq X$, `pick σ S hs` is $\sigma^{-1}(\min \sigma(S))$, the element
+of $S$ whose image under $\sigma$ is least.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. The book discusses random hash
-families, not minimum-rank sketches. This particular selection is defined here. -/
+Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
+(ICDM 2010), §3.1 (not read; unverified). -/
 def pick (σ : Perm X) (S : Finset X) (hs : S.Nonempty) := σ.symm ((S.image σ).min' (hs.image _))
 
 private lemma spec (σ : Perm X) (S : Finset X) (hs : S.Nonempty) (x : X) :
     pick σ S hs = x ↔ x ∈ S ∧ ∀ y ∈ S, σ x ≤ σ y := by
   unfold pick; rw [Equiv.symm_apply_eq,min'_eq_iff]; simp
 
-/-- **Common winner criterion.** For any two nonempty finite tag sets ordered by one
-permutation, their minimum tags agree exactly when the union's winning tag lies in their
-intersection. This equivalence holds for every draw rather than only on average.
+/-- **Lowest-ranked tags agree exactly when min-hashes agree.** For a permutation $\sigma$ of a
+linearly ordered type and nonempty finite sets $S$ and $T$, `pick σ S hs = pick σ T ht` holds
+if and only if `minHash σ S = minHash σ T`. -/
+theorem pick_eq_iff_minHash_eq (σ : Perm X) (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty) :
+    pick σ S hs = pick σ T ht ↔ minHash σ S = minHash σ T := by
+  have h (U : Finset X) (hu : U.Nonempty) : minHash σ U = ((σ (pick σ U hu) : X) : WithTop X) := by
+    unfold minHash pick; rw [Equiv.apply_symm_apply, Finset.coe_min']
+  rw [h S hs, h T ht, WithTop.coe_inj, σ.injective.eq_iff]
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. The shared-winner characterization
-is derived here. The source's collision question has a different hash family. -/
+/-- **Common winner criterion.** For a permutation $\sigma$ of a linearly ordered type and
+nonempty finite sets $S$ and $T$, the lowest-ranked elements of $S$ and of $T$ agree if and only
+if the lowest-ranked element of $S \cup T$ lies in $S \cap T$.
+
+Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
+(ICDM 2010), §2, the argument after equation (2) (not read; unverified). -/
 theorem common (σ : Perm X) (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty) :
     let x := pick σ (S ∪ T) (hs.mono subset_union_left)
     pick σ S hs = pick σ T ht ↔ x ∈ S ∩ T := by
@@ -62,13 +77,12 @@ theorem common (σ : Perm X) (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty
     exact ((spec σ S hs x).mpr ⟨xs,fun i hi ↦ W.2 i (mem_union_left _ hi)⟩).trans
       ((spec σ T ht x).mpr ⟨xt,fun i hi ↦ W.2 i (mem_union_right _ hi)⟩).symm
 
-/-- **Uniform winning tag on the union.** For uniform permutations of a finite ordered tag
-space, each tag of any nonempty subset has the same winner count. Thus the count for any
-event inside the subset, times its size, is its event size times the total number of seeds.
+/-- **Uniform winning tag.** Let $X$ be a finite linearly ordered type, $S \subseteq X$ nonempty
+and $E \subseteq S$. Then $|S|$ times the number of permutations $\sigma$ of $X$ whose
+lowest-ranked element of $S$ lies in $E$ equals $|E|$ times the number of all permutations of $X$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. This exchangeability argument for
-minima is local and does not assume pairwise independent outputs. -/
+Source: A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher, *Min-wise independent
+permutations*, J. Comput. System Sci. 60 (2000), equation (4) (not read; unverified). -/
 theorem uniform [Fintype X] (S E : Finset X) (hs : S.Nonempty) (sub : E ⊆ S) :
     #S * #{σ : Perm X | pick σ S hs ∈ E} = #E * Fintype.card (Perm X) := by
   let N := fun x ↦ #{σ : Perm X | pick σ S hs=x}
@@ -93,25 +107,23 @@ theorem uniform [Fintype X] (S E : Finset X) (hs : S.Nonempty) (sub : E ⊆ S) :
   rw [sum_congr rfl fun x hx ↦ eq x a hx ha,sum_const,smul_eq_mul] at all
   rw [event,all]; ring
 
-/-- **Nested tags for integer weights.** Give key $i$ the initial segment of layers below its
-weight, truncated at a finite maximum height. The size of this set is the sum of weights when
-all weights obey the height cap.
+/-- **Nested tags for integer weights.** For a finite type $K$, a height $H$ and weights
+$w : K \to \mathbb{N}$, `layers H w` is the set of tags $(i, j) \in K \times \{0, \dots, H-1\}$
+with $j < w(i)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. Vadhan's hashing question is on
-ordinary keys. The weighted encoding into distinct tags is local. -/
+Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
+(ICDM 2010), §3.1 (not read; unverified). -/
 def layers [Fintype K] (H : ℕ) (w : K → ℕ) := univ.filter fun t : K × Fin H ↦ t.2.val < w t.1
 
-/-- **Weighted overlap formula for full tags.**
-On finite keys with linearly ordered key-layer tags and weights at most a fixed integer height,
-run both nonempty weighted inputs with the same uniform tag
-permutation. Their equality count times the sum of coordinatewise maxima equals the number
-of permutations times the sum of coordinatewise minima. Divide to obtain weighted Jaccard
-similarity. The full tag, not just its key, is compared.
+/-- **Weighted overlap formula for full tags.** Let $K$ be a finite type, $H$ a natural number,
+$K \times \{0, \dots, H-1\}$ linearly ordered, and $v, w : K \to \mathbb{N}$ weights with
+$v(i) \le H$ and $w(i) \le H$ for all $i$, such that `layers H v` and `layers H w` are nonempty.
+Then $\sum_i \max(v_i, w_i)$ times the number of permutations $\sigma$ of the tags for which
+the lowest-ranked tags of `layers H v` and `layers H w` are equal (as tags, key and layer) equals
+$\sum_i \min(v_i, w_i)$ times the number of all permutations of the tags.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64; §6.4, Problem 6.3(3), p. 204. Problem 6.3(3) asks about collision
-probabilities as agreements. The min/max formula for this weighted sketch is proved here. -/
+Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
+(ICDM 2010), §2, equation (2), and §3.1 (not read; unverified). -/
 theorem weighted [Fintype K] (H : ℕ) [LinearOrder (K × Fin H)] (v w : K → ℕ) (hv : ∀ i, v i ≤ H)
     (hw : ∀ i, w i ≤ H) (ne : (layers H v).Nonempty) (nf : (layers H w).Nonempty) :
     (∑ i, max (v i) (w i)) *
@@ -125,13 +137,12 @@ theorem weighted [Fintype K] (H : ℕ) [LinearOrder (K × Fin H)] (v w : K → �
     simp [eq]
   have lo : S ∩ T = layers H (fun i ↦ min (v i) (w i)) := by ext x; simp [S,T,layers,lt_min_iff]
   have hi : S ∪ T = layers H (fun i ↦ max (v i) (w i)) := by ext x; simp [S,T,layers,lt_max_iff]
-  have u := uniform (S ∪ T) (S ∩ T) (ne.mono subset_union_left)
-    (inter_subset_left.trans subset_union_left)
   have e : univ.filter (fun σ : Perm (K × Fin H) ↦ pick σ S ne = pick σ T nf) =
-      univ.filter (fun σ ↦ pick σ (S ∪ T) (ne.mono subset_union_left) ∈ S ∩ T) := by
-    ext σ; simp only [mem_filter,mem_univ,true_and]; exact common σ S T ne nf
+      univ.filter (fun σ ↦ minHash σ S = minHash σ T) := by
+    ext σ; simp only [mem_filter,mem_univ,true_and]; exact pick_eq_iff_minHash_eq σ S T ne nf
   change _ * #{σ : Perm (K × Fin H) | pick σ S ne = pick σ T nf} = _; rw [e]
   rw [← count _ (fun i ↦ max_le (hv i) (hw i)),← hi,
-    ← count _ (fun i ↦ (min_le_left ..).trans (hv i)),← lo]; exact u
+    ← count _ (fun i ↦ (min_le_left ..).trans (hv i)),← lo, mul_comm]
+  exact card_minHash_collision S T (ne.mono subset_union_left)
 
-end MathlibExt.Probability.LayeredWeightedMinhash
+end Cslib.Bioinformatics.Sketching.LayeredWeightedMinhash
