@@ -17,7 +17,8 @@ $$F_1 \sim F_2 \quad\Longleftrightarrow\quad p_{F_1}(s) = p_{F_2}(s) \text{ for 
 
 - [Buneman split index and split weights of a tree metric](../../../distance-methods/neighbor-joining/buneman-split-index-and-split-weights-of-a-tree.md)
 - [Pairwise compatible splits determine a unique unrooted X-tree](../../../distance-methods/neighbor-joining/pairwise-compatible-splits-determine-a-unique-un.md)
-- [Split decomposition of a tree metric and uniqueness of lengths](../../../distance-methods/neighbor-joining/split-decomposition-of-a-tree-metric-and-uniquen.md)
+- [Reconstructing a tree metric from Buneman indices](../../../distance-methods/neighbor-joining/tree-metric-reconstruction/buneman-reconstruction.md)
+- [Linear independence of the edge split metrics](../../../distance-methods/neighbor-joining/tree-metric-reconstruction/independent-edge-splits.md)
 
 ## Sources
 
