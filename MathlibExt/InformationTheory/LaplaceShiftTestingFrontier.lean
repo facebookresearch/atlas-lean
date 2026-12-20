@@ -17,12 +17,17 @@ namespace InformationTheory
 open Real
 
 /-- **The two linear pieces and reciprocal middle of the Laplace-shift testing curve.**
-Test a unit-scale Laplace law centered at zero against the same law centered at $d>0$.
-The log likelihood ratio is the line $2x-d$ clipped to $[-d,d]$. For every interior false
-alarm probability $u$, a threshold on the observation attains it exactly. Its power is
-$e^d u$ up to $u=e^{-d}/2$, then $1-e^{-d}/(4u)$ up to $u=1/2$, and thereafter
-$1-(1-u)e^{-d}$. In contrast to strictly increasing likelihood ratios, both tails here
-are regions of tied evidence. The logarithms and exponents use natural units.
+Let $f(x)=e^{-|x|}/2$ be the unit-scale Laplace density and $d>0$. The log ratio
+$\log(f(x-d)/f(x))$ is the line $2x-d$ clipped to $[-d,d]$. Put $S(x)=e^{-x}/2$ for $x\ge0$
+and $S(x)=1-e^{x}/2$ for $x<0$. For every $u$ in $(0,1)$, the threshold $t=-\log(2u)$ if
+$u\le1/2$, and $t=\log(2(1-u))$ otherwise, gives $S(t)=u$. Then $S(t-d)$ is $e^d u$ up to
+$u=e^{-d}/2$, then $1-e^{-d}/(4u)$ up to $u=1/2$, and thereafter $1-(1-u)e^{-d}$. In
+contrast to strictly increasing likelihood ratios, both tails here are regions of tied
+evidence. The logarithms and exponents use natural units.
+
+Read probabilistically, $S$ is the upper tail of the Laplace law centered at zero, so $S(t)$ is
+the false alarm probability of the test that rejects above $t$, and $S(t-d)$ its power against
+the law centered at $d$; the theorem proves the formulas for $S$, not this link to the law.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.2, pp. 280–282, analyzes likelihood-ratio tests. The closed-form
