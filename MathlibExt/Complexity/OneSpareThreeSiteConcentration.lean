@@ -37,16 +37,19 @@ private theorem dropOne {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I] (w 
   nlinarith only [cap,mul_nonneg (nn a) (sub_nonneg.mpr ma)]
 
 /-- **Nearly halving independent seek distance with a fixed spare concentrates demand.**
-Addresses are distinct integers in a finite nonempty directory. Successive requests are
-independent draws from the same law, given by nonnegative weights; the bound below holds for
-all nonnegative weights, not only those of total mass one. To reach
-the next address one may start either at the preceding address or at a fixed spare site
-in the directory, whichever is closer. Let $E$ be the expected distance under this rule
-minus half the ordinary expected distance between two requests. For every spare there
-are at most two other addresses such that the squared mass outside the three is at most
-$4E$. The square-root order cannot be improved in general: put masses $t,t,1-3t,t$ on
-four consecutive sites, with $0<t<1/4$. The minimum excess over spare choices is $t^2$,
-although every set of three sites omits at least mass $t$.
+Let the addresses $x_i$ be distinct integers indexed by a finite type, let $p_i\ge0$ be
+weights, and let $k$ be a spare site. Put
+$E=\sum_{i,j}p_ip_j\min(|x_i-x_j|,|x_k-x_j|)-\frac12\sum_{i,j}p_ip_j|x_i-x_j|$. There are
+at most two other addresses $a,b$ such that the square of the weight outside $\{k,a,b\}$ is
+at most $4E$. The square-root order cannot be improved in general: put weights
+$t,t,1-3t,t$ on four consecutive sites, with $0<t<1/4$. The minimum of $E$ over spare choices
+is $t^2$, although every set of three sites omits at least weight $t$.
+
+Read probabilistically, with weights of total mass one, successive requests are independent
+draws from $p$, and to reach the next address one starts either at the preceding address or
+at the spare, whichever is closer. Then $E$ is the expected distance under this rule minus
+half the ordinary expected distance between two requests. The theorem proves the statement
+about $E$ above, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent finite requests. The
