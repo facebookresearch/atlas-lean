@@ -4,7 +4,10 @@
 
 - [Register automata on data words](part-01/register-automata-on-data-words.md)
 - [Deterministic membership of one-register automata is undecidable](part-01/deterministic-membership-for-one-register-automata.md)
-- [Alternating register automata on data trees become undecidable with upward moves or two registers](part-01/alternating-register-automata-on-data-trees.md)
+- [Forward alternating tree automata with one register](part-01/forward-alternating-tree-register-automata.md)
+- [Nonemptiness of alternating tree register automata over finite data trees is decidable but not primitive recursive](part-01/nonemptiness-over-finite-data-trees.md)
+- [Inclusion of safety alternating tree register automata is decidable](part-01/inclusion-of-safety-tree-register-automata.md)
+- [Satisfiability of forward XPath with arbitrary DTDs is decidable](part-01/satisfiability-of-forward-xpath.md)
 - [Visibly pushdown register automata](part-01/visibly-pushdown-register-automata.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](part-01/bisimilarity-of-visibly-pushdown-register.md)
 - [Emptiness of nested data class memory automata is undecidable](part-01/emptiness-of-nested-class-memory-automata.md)
