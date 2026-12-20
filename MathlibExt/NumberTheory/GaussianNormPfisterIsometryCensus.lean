@@ -384,7 +384,7 @@ separated by the real signature or an odd local Hilbert symbol; the symbol at tw
 separately. No table of rational isometry classes is assumed.
 
 Source: Pete L. Clark, [*Quadratic Forms over Global Fields*](http://math.uga.edu/~pete/qforms-global.pdf#page=3),
-Corollary 4 and its following exercise, Lemma 7 and Theorem 8, pp. 3–4.
+Corollary 4 and its following exercise, Lemma 7 and Theorem 8, pp. 3–4 (not read; unverified).
 The exercise asks for an explicit isometry test; the finite census is a
 specialization. -/
 public theorem gaussian_norm_pfister_isometry_census :
