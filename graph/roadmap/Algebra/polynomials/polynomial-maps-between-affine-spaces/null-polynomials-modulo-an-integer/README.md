@@ -18,6 +18,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Endpoints of the factorial gcd sequence](factorial-gcd-endpoints.md) — locates the first nontrivial gcd and the first gcd equal to the modulus.
 - [A factorial gcd first occurs at its own factorial threshold](factorial-gcd-first-occurrence.md) — determines the left endpoint of the constant interval containing a given index.
 - [A factorial gcd jumps exactly at a fixed point of the threshold map](factorial-gcd-jumps.md) — tests a candidate degree by comparing two consecutive gcds.
+- [Scaled lifts identify polynomial multiplier classes](scaled-multiplier-lifts.md) — scale coefficient classes into the original residue ring without losing degree.
+- [Extracting one bounded block from a null polynomial](extract-basic-null-block.md) — divide a null remainder by the next basic factor using the smaller coefficient modulus.
 
 ## Counting functions rather than representatives
 
