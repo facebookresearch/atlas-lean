@@ -1,6 +1,6 @@
 # Topology of the standard simplex
 
-Let $R$ be a ring with a topology and a partial order such that $0<1$, translation preserves and reflects order, and multiplication on either side by a positive scalar preserves strict inequalities. For a vertex set $M$, let $\Delta_R(M)$ be the finitely supported nonnegative weights on $M$ of sum one. Give $\Delta_R(I)$, for each finite $I$ in the same universe as $M$, the topology induced by its weight coordinates in $R^I$. The topology on $\Delta_R(M)$ is the finest topology making all maps $P_g:\Delta_R(I)\to\Delta_R(M)$ continuous, where $P_g$ sums weights over the fibres of $g:I\to M$.
+Let $R$ be a ring with a topology and a partial order such that $0<1$, translation preserves and reflects order, and multiplication on either side by a positive scalar preserves strict inequalities. For a vertex set $M$, let $\Delta_R(M)$ be the finitely supported nonnegative weights on $M$ of sum one. Give each finite source simplex $\Delta_R(I)$, for $I$ finite in the same universe as $M$, the topology induced by its weight coordinates in $R^I$. The topology on $\Delta_R(M)$ is the finest topology making all maps $P_g:\Delta_R(I)\to\Delta_R(M)$ continuous, where $P_g$ sums weights over the fibres of $g:I\to M$. If $R$ is a topological ring (addition, negation and multiplication are continuous), the topology constructed this way on a simplex with finitely many vertices agrees with its coordinate topology.
 
 ## Idea
 
