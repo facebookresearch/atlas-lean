@@ -223,7 +223,8 @@ $R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
 $F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
 Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
 universe $w$ and coefficients $m\in M$, $n\in N$, the forward tensor comparison sends $m\otimes_R
-n$ to $m\otimes_{R'}n$. -/
+n$ to $m\otimes_{R'}n$.
+This is `ModuleCat.RingEquivUniverse.tensorIso_hom_tmul` applied to `scalarEquiv R`. -/
 @[simp]
 theorem tensorIso_hom_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R))
     (m : (toOriginal.{u, v} R).obj M) (n : (toOriginal.{u, v} R).obj N) :
@@ -235,7 +236,8 @@ $R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
 $F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
 Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
 universe $w$ and coefficients $m\in M$, $n\in N$, the inverse tensor comparison sends
-$m\otimes_{R'}n$ to $m\otimes_R n$ in $F(M)\otimes_RF(N)$. -/
+$m\otimes_{R'}n$ to $m\otimes_R n$ in $F(M)\otimes_RF(N)$.
+This is `ModuleCat.RingEquivUniverse.tensorIso_inv_tmul` applied to `scalarEquiv R`. -/
 @[simp]
 theorem tensorIso_inv_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R)) (m : M) (n : N) :
     (tensorIso.{u, v} R M N).inv (m ⊗ₜ[(LiftedRing.{u, v} R)] n) =
@@ -248,7 +250,8 @@ $R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
 $F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
 Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For morphisms $f:M\to M'$ and
 $g:N\to N'$ of $R'$-modules of carrier universe $w$, the tensor comparisons satisfy
-$\theta_{M',N'}\circ(F(f)\otimes F(g))=F(f\otimes g)\circ\theta_{M,N}$. -/
+$\theta_{M',N'}\circ(F(f)\otimes F(g))=F(f\otimes g)\circ\theta_{M,N}$.
+This is `ModuleCat.RingEquivUniverse.tensorIso_naturality` applied to `scalarEquiv R`. -/
 @[reassoc]
 theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v} (LiftedRing.{u, v} R)}
     (f : M ⟶ M') (g : N ⟶ N') :

@@ -80,7 +80,10 @@ omit [HasColimitsOfShape (Discrete ℕ) C] in
 idempotent family on a complex K of any shape. For every j, the
 image inclusion i_j : Im(e_j) → K and factor p_j : K → Im(e_j)
 satisfy p_j ∘ i_j = id_(Im(e_j)).
-This identity does not require coproducts in C. -/
+This identity does not require coproducts in C.
+This is `image_ι_factorThruImage_of_idempotent` in the abelian category of complexes,
+with idempotence of `e j` supplied by the diagonal case `he j j`. The general theorem
+requires only the idempotence of that selected endomorphism. -/
 theorem idempotentImage_split (j : ℕ) :
     image.ι (e j) ≫ factorThruImage (e j) = 𝟙 (image (e j)) :=
   image_ι_factorThruImage_of_idempotent (e j) ((he j j).trans (ite_eq_left (rfl : j = j)))
@@ -90,7 +93,10 @@ omit [HasColimitsOfShape (Discrete ℕ) C] in
 /-- In an abelian category C, let e_j be an orthogonal
 idempotent family on a complex K of any shape. For j ≠ k, the map
 Im(e_j) → K → Im(e_k), given by image inclusion and factor,
-is zero. No coproduct assumption is needed. -/
+is zero. No coproduct assumption is needed.
+This is `image_ι_factorThruImage_of_comp_zero` in the abelian category of complexes,
+applied to `e j` and `e k` with composite zero supplied by `he j k` and `hjk`.
+The general theorem requires only that selected composite to vanish. -/
 theorem idempotentImage_cross (j k : ℕ) (hjk : j ≠ k) :
     image.ι (e j) ≫ factorThruImage (e k) = 0 :=
   image_ι_factorThruImage_of_comp_zero (e j) (e k) ((he j k).trans (ite_eq_right hjk))
