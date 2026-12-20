@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/constrained-two-link-pendulum/to-space.md"}], "id": "af_f2dac79a0d196d17536439fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ConstrainedTwoLink.toSpace"}}]}

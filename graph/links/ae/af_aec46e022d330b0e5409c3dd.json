@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/edge-transpose.md"}], "id": "af_aec46e022d330b0e5409c3dd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.edge_transpose"}}]}

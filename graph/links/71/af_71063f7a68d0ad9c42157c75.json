@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/depth-of-sorting-networks/le-two-pow-of-sorts.md"}], "id": "af_71063f7a68d0ad9c42157c75", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.le_two_pow_of_sorts"}}]}

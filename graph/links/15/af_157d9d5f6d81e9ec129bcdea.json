@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/combinations-without-specified-separations/sum-restricted-combination-count-mul.md"}], "id": "af_157d9d5f6d81e9ec129bcdea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_restrictedCombinationCount_mul"}}]}

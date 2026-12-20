@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-power/sum-delta-line-current.md"}], "id": "af_2775b5bcd1bf5a19486b3792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedThreePhase.sum_deltaLineCurrent"}}]}

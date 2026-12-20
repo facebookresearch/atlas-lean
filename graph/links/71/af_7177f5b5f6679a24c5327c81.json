@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/mul-inv-window-outer.md"}], "id": "af_7177f5b5f6679a24c5327c81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.mul_inv_window_outer"}}]}

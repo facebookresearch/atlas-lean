@@ -35,7 +35,7 @@ an unbounded tail has infinite error.
 
 Source: defined here.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§10.2, Exercise 10.7, p. 87. -/
+§10.2, Exercise 10.7, p. 87 (not read; unverified). -/
 @[expose] noncomputable def centeredTailError (f : ℕ → X → Y) (n : ℕ) (x : X) : ℝ≥0∞ :=
   ⨆ k : ℕ, ENNReal.ofReal (dist (f (n + k) x) (f n x))
 
@@ -49,7 +49,7 @@ No finite-total-mass or measurability assumption is needed.
 
 Source: proved here.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§10.2, Exercise 10.7, p. 87. -/
+§10.2, Exercise 10.7, p. 87 (not read; unverified). -/
 theorem ae_cauchySeq_of_iInf_centeredTailError {f : ℕ → X → Y}
     (h : ∀ a : ℝ, 0 < a → (⨅ n, μ {x | ENNReal.ofReal a < centeredTailError f n x}) = 0) :
     ∀ᵐ x ∂μ, CauchySeq (fun n ↦ f n x) := by
@@ -82,7 +82,7 @@ everywhere. In particular it is the full sequence, not just a subsequence, that 
 
 Source: proved here.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§10.2, Exercise 10.7, p. 87, hint p. 433. -/
+§10.2, Exercise 10.7, p. 87, hint p. 433 (not read; unverified). -/
 theorem exists_measurable_limit_of_centeredTailError {f : ℕ → X → ℝ} (hf : ∀ n, Measurable (f n))
     (h : ∀ a : ℝ, 0 < a → Tendsto (fun n ↦ μ {x | ENNReal.ofReal a < centeredTailError f n x})
       atTop (𝓝 0)) :

@@ -27,7 +27,8 @@ two nonterminals supply the concatenation of their previous words if both exist.
 right-hand sides supply nothing. Neither alphabet needs an enumeration for this computation.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The iteration producing a candidate word for
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The iteration producing a candidate word for
 each nonterminal is defined here. -/
 def cnfWitness? [DecidableEq N] (rules : List (ContextFreeRule T N)) : ℕ → N → Option (List T)
   | 0 => fun _ => none
@@ -42,7 +43,8 @@ where
   a different left-hand side, or any other output gives no proposal. No finiteness is required.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The certificate proposed by one production
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The certificate proposed by one production
 is defined here. -/
   proposal (prev : N → Option (List T)) (A : N) (r : ContextFreeRule T N) : Option (List T) :=
     if r.input = A then match r.output with
@@ -68,7 +70,8 @@ round $k$ returns $w$ for nonterminal $A$, then $A$ yields the terminal word $w$
 $2|w|\le 2^k$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Derivability and the length bound at each
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Derivability and the length bound at each
 round of this particular algorithm are proved here. -/
 theorem IsChomskyNormalForm.cnfWitness_yields (hg : IsChomskyNormalForm g)
     (hR : ∀ r ∈ R, r ∈ g.rules)
@@ -170,7 +173,8 @@ one terminal word is generated. At round $N$ the initial symbol has a word certi
 language of length at most $2^{\max\{N-1,0\}}$, with natural subtraction truncated at zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the size bound for the
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Correctness and the size bound for the
 finite-round marking certificate are proved here. -/
 theorem IsChomskyNormalForm.cnfWitness_spec [Fintype g.NT] (hg : IsChomskyNormalForm g)
     (hR : ∀ r, r ∈ R ↔ r ∈ g.rules) (hne : ∃ w, w ∈ g.language) :
@@ -193,7 +197,8 @@ exists, the start symbol is absent from all outputs. If the language contains a 
 contains one of length at most $2^{\max\{N-1,0\}}$ (subtraction on naturals stops at zero).
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction to
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+A. Maheshwari and M. Smid, *Introduction to
 Theory of Computation*, 29 August 2024, Lemma 3.8.2, p. 125,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. For a nonempty word derived
 in Chomsky normal form, the authors bound its length by $2^{h-1}$ for a parse tree of edge height
@@ -214,7 +219,8 @@ and $k+1$ nonterminals numbered from $0$ through $k$, starting at $k$. The produ
 are $0\to a$ and $i+1\to i\,i$ for $0\le i<k$. There is no empty production.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The unary grammar that doubles at each
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The unary grammar that doubles at each
 successive nonterminal is defined here. -/
 abbrev doublingCNF (k : ℕ) : ContextFreeGrammar Unit where
   NT := Fin (k + 1)
@@ -268,7 +274,8 @@ expands into two nonterminals, with no empty rule. Its entire language is the si
 containing $2^k$ copies of the sole terminal.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact singleton language of the doubling
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exact singleton language of the doubling
 grammar and sharpness of the witness bound are proved here. -/
 theorem doublingCNF_exact (k : ℕ) : Fintype.card (doublingCNF k).NT = k + 1 ∧
     IsChomskyNormalForm (doublingCNF k) ∧

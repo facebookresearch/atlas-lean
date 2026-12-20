@@ -17,7 +17,7 @@ Artstein-Avidan, Karasev and Ostrover relate the conjecture to symplectic capaci
 OpenAI's manuscript "The symmetric Mahler conjecture and its equality cases" (September 22, 2026) states: "We resolve the symmetric Mahler conjecture positively, including its equality classification. Every origin-symmetric convex body in $\mathbb R^n$ has volume product at least $4^n/n!$, with equality exactly for invertible linear images of Hanner polytopes." (abstract), and its manuscript "Symplectic Balls in Symmetric Polar Products" (September 22, 2026) states: "For every integer $n\ge2$ and every origin-symmetric convex body $K\subset\mathbb R^n$, we prove that the Gromov width of $\operatorname{int}K\times\operatorname{int}K^\circ$ is $4$. We construct smooth symplectic embeddings of standard balls of every capacity $0<c<4$ into this polar product. Volume preservation then resolves the symmetric Mahler conjecture positively in every dimension." (abstract). The sources are unrefereed preprints.
 
 ## Depends on
-- [Polar set](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md).
+- [Polar set](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md).
 
 ## Sources
 

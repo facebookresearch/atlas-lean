@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/triangle-shape.md"}], "id": "af_cbad7db11f8e5abfa1634d50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.triangleShape"}}]}

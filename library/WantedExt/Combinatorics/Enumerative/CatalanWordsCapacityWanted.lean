@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
+public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothMaxEndGenFun
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun
@@ -41,17 +42,6 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Section 1, Figure 1. -/
 public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
-
-/-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
-natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
-$\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
-with no two adjacent letters equal to $1$) whose last letter is $i$ and all of whose letters are
-at most $i$, and $\mathrm{cap}(w)$ is the capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `s*(n, i; q)`. -/
-public noncomputable def restrictedSmoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsBoundedBy (wordsEndingIn (restrictedSmoothWords n) i) i)
 
 /-- **Capacity distribution at $q = 1$.** For every finite set $S$ of words of length $n$ with
 letters in the natural numbers, the capacity distribution of $S$ evaluated at $q = 1$ equals the
@@ -97,22 +87,6 @@ public theorem_wanted catalanWords_capacity_subleading_coeff (n : ℕ) (hn : 4 �
       if n = 4 then 13 else if n = 5 then 7 else if n = 6 then 8
       else if n % 3 = 0 then 2 * (n / 3 : ℕ) else if n % 3 = 1 then (n / 3 : ℕ) + 1
       else (n / 3 : ℕ) + 2
-
-/-- **Area polynomial of restricted smooth words between two top letters.** For natural numbers
-$m$ and $j$, let $\mathcal{T}^*_{m,j}$ be the set of words $w = w_1 \cdots w_m$ over
-$\{1, \dots, j\}$ with $w_1 = w_m = j$, $w_{k+1} \le w_k + 1$ and $w_k \le w_{k+1} + 1$ for
-$1 \le k < m$, and no two adjacent letters both equal to $1$ (so $\mathcal{T}^*_{0,j}$ is empty).
-Then $t^*(m, j; q)$ is the polynomial $\sum_{w \in \mathcal{T}^*_{m,j}} q^{w_1 + \cdots + w_m}$ in
-$\mathbb{Z}[q]$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `t*(m, j; q)`. -/
-public noncomputable def restrictedSmoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
-  areaDist (wordsEndingIn ((Fintype.piFinset fun _ : Fin m => Finset.Icc 1 j).filter fun w =>
-    (∀ i : Fin m, i.val = 0 → w i = j) ∧
-      ∀ i k : Fin m, k.val = i.val + 1 →
-        w k ≤ w i + 1 ∧ w i ≤ w k + 1 ∧ ¬(w i = 1 ∧ w k = 1)) j)
-
 
 /-- **Continued fraction for the area series of restricted smooth words.** For $j \ge 1$, let
 $t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
@@ -172,28 +146,6 @@ public theorem_wanted smoothMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) :
       PowerSeries.X ^ i * ∏ j ∈ Finset.range i,
         PowerSeries.invOfUnit (1 - PowerSeries.X - PowerSeries.X * PowerSeries.mk fun m =>
           T (((j + 1) * m : ℕ) : ℤ) * invert (toLaurent (smoothPlateauAreaDist m j))) 1
-
-/-- **Generating function for restricted smooth words ending in their largest letter.** For
-$i \ge 1$, let $s^*(n, i; q)$ be the capacity distribution of the restricted smooth words of
-length $n$ that end in $i$ and all of whose letters are at most $i$. For $j \ge 1$, let
-$t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
-$\{1, \dots, j\}$ with $w_1 = w_m = j$ (there are none for $m = 0$), consecutive letters
-differing by at most $1$ and no two adjacent letters equal to $1$, and let
-$T^*_j(q^{j+1} x; 1/q) = \sum_{m \ge 0} q^{(j+1)m}\, t^*(m, j; 1/q)\, x^m$. Then, in the ring of
-formal power series in $x$ over $\mathbb{Z}[q, q^{-1}]$,
-$$
-\sum_{n \ge 0} s^*(n, i; q)\, x^n =
-x^i \prod_{j=1}^{i-1} \frac{1}{1 - x - x\, T^*_j(q^{j+1} x; 1/q)},
-$$
-where each denominator has constant term $1$ and so is invertible.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 11 (`integers-2025-A5-lem-11`). -/
-public theorem_wanted restrictedSmoothMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => toLaurent (restrictedSmoothMaxEndCapacityDist n i)) =
-      PowerSeries.X ^ i * ∏ j ∈ Finset.Icc 1 (i - 1),
-        PowerSeries.invOfUnit (1 - PowerSeries.X - PowerSeries.X * PowerSeries.mk fun m =>
-          T (((j + 1) * m : ℕ) : ℤ) * invert (toLaurent (restrictedSmoothPlateauAreaDist m j))) 1
 
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of

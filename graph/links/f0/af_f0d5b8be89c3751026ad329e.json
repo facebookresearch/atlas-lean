@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/homogeneous-variable-change-aux-mem.md"}], "id": "af_f0d5b8be89c3751026ad329e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.homogeneousVariableChangeAux_mem"}}]}

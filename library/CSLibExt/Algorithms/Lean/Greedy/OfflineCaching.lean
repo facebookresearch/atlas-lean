@@ -758,9 +758,6 @@ end CacheEvent
 number of events in the list that are misses. -/
 def misses {α : Type u} (events : List (CacheEvent α)) : Nat := events.countP CacheEvent.isMiss
 
-theorem misses_append {α : Type u} (events events' : List (CacheEvent α)) :
-    misses (events ++ events') = misses events + misses events' := List.countP_append
-
 /-- **Legal cache transitions preserve valid caches.** Let the blocks have decidable equality, let
 $k$ be a capacity and let $C \to C'$ be a legal cache transition for capacity $k$, labelled by any
 cache event. If $C$ has no duplicate entries and length at most $k$, then $C'$ has no duplicate

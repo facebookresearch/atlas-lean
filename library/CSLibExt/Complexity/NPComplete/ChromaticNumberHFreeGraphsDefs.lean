@@ -16,25 +16,29 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # CHROMATIC NUMBER OF H-FREE GRAPHS: definitions
 
-Definitions for the decision problem CHROMATIC NUMBER OF `H`-FREE GRAPHS: for a fixed finite simple
-graph `H` on `Fin h`, an instance is a `GraphColoring.GraphColoringInstance` `(n, E, K)` whose
-edge list `E` is well formed for GRAPH COLORING, with `0 < K` and no induced copy of `H` in
-`GraphColoring.Graph i` (`¬ H.IsIndContained (GraphColoring.Graph i)`). The question is
-`GraphColoring.GraphColoringFeasible i`, whether the graph is properly `K`-colorable.
+Fix a finite simple graph `H` on `Fin h`.
+INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced subgraph isomorphic to `H`,
+and a positive integer `K`.
+QUESTION: is `G` properly `K`-colorable?
+
+This restricts GRAPH COLORING (`GraphColoringDefs`) to `H`-free graphs, reusing its instance type
+`GraphColoring.GraphColoringInstance`, graph `GraphColoring.Graph`, well-formedness
+`GraphColoring.WellFormed`, and question `GraphColoring.GraphColoringFeasible`. `WellFormed` adds
+`0 < K` and `¬ H.IsIndContained (GraphColoring.Graph i)`.
 
 Encoding: the instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-## Sources
+## References
 
-* M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-  NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY (CHROMATIC NUMBER),
-  the problem restricted here (not read; unverified).
-* D. Král', J. Kratochvíl, Zs. Tuza and G. J. Woeginger, "Complexity of coloring graphs without
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+  Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY (CHROMATIC
+  NUMBER) (not read; unverified).
+- D. Král', J. Kratochvíl, Zs. Tuza and G. J. Woeginger, "Complexity of coloring graphs without
   forbidden induced subgraphs", Graph-Theoretic Concepts in Computer Science (WG 2001), Lecture
-  Notes in Computer Science 2204 (2001), 254-262, doi:10.1007/3-540-45477-2_23 (not read;
-  unverified).
+  Notes in Computer Science 2204 (2001), 254-262, doi:10.1007/3-540-45477-2_23
+  (not read; unverified).
 -/
 
 @[expose] public section

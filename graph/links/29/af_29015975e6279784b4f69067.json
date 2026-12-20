@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/mean-variance-frontier/exists-unique-min-variance.md"}], "id": "af_29015975e6279784b4f69067", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.MeanVariancePortfolio.existsUnique_minVariance"}}]}

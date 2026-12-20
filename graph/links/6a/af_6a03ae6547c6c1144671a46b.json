@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-bounds-for-polynomial-matrices/pos-semidef-map-eval-of-bernstein-coeff.md"}], "id": "af_6a03ae6547c6c1144671a46b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.posSemidef_map_eval_of_bernsteinCoeff"}}]}

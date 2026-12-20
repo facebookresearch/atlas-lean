@@ -175,7 +175,7 @@ theorem isHierarchy_completion {S : Finset α} (hS : S.Nonempty) {F : Finset (Fi
 
 /-- Two binary hierarchies on the parts of a bipartition of `S`, together with `S`, form a
 binary hierarchy on `S`. -/
-private theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ : Finset (Finset α)}
+theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ : Finset (Finset α)}
     (h₁ : IsBinaryHierarchy D₁ H₁) (h₂ : IsBinaryHierarchy D₂ H₂) (hd : Disjoint D₁ D₂)
     (hu : D₁ ∪ D₂ = S) : IsBinaryHierarchy S (insert S (H₁ ∪ H₂)) := by
   obtain ⟨hS₁, hsub₁, hsing₁, hlam₁, hsplit₁⟩ := h₁
@@ -219,8 +219,8 @@ private theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ :
       exact ⟨E₁, Finset.mem_insert_of_mem (Finset.mem_union_right _ hE₁), E₂,
         Finset.mem_insert_of_mem (Finset.mem_union_right _ hE₂), hd', hu'⟩
 
-/-- The only binary hierarchy on a singleton. -/
-private theorem isBinaryHierarchy_singleton (a : α) :
+/-- A singleton leaf with its singleton clade forms a binary hierarchy. -/
+theorem isBinaryHierarchy_singleton (a : α) :
     IsBinaryHierarchy {a} {{a}} := by
   refine ⟨Finset.mem_singleton_self _, ?_, ?_, ?_, ?_⟩
   · intro C hC
@@ -487,7 +487,7 @@ theorem notMem_of_mem_clusterSet (T : UnrootedBinaryTree X) (a : X) {C : Finset 
   exact fun h => by simpa using this h
 
 /-- A vertex on a walk splits its length into two parts, each at least a distance. -/
-private theorem dist_add_dist_le_length {V : Type} {G : SimpleGraph V} {x y a : V}
+theorem dist_add_dist_le_length {V : Type} {G : SimpleGraph V} {x y a : V}
     (q : G.Walk x y) (ha : a ∈ q.support) : G.dist x a + G.dist a y ≤ q.length := by
   classical
   have h := congrArg SimpleGraph.Walk.length (q.take_spec ha)
@@ -498,7 +498,7 @@ private theorem dist_add_dist_le_length {V : Type} {G : SimpleGraph V} {x y a : 
 
 /-- Crossing an edge: in a tree, if `v` is farther than its neighbor `p` from `s` and closer
 than `p` to `w`, then `v` lies on the path from `s` to `w`. -/
-private theorem dist_add_dist_of_cross {V : Type} {G : SimpleGraph V} (hG : G.IsTree)
+theorem dist_add_dist_of_cross {V : Type} {G : SimpleGraph V} (hG : G.IsTree)
     {s w p v : V} (hpv : G.Adj p v) (hs : G.dist s v = G.dist s p + 1)
     (hw : G.dist w p = G.dist w v + 1) : G.dist s v + G.dist v w = G.dist s w := by
   obtain ⟨q₁, hq₁, hl₁⟩ := hG.connected.exists_path_of_dist s p

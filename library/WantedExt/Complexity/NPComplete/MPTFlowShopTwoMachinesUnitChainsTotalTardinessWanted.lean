@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i is NP-complete
+# MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i: reduction from SAT
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5,
@@ -37,7 +37,7 @@ open MultipurposeFlowShopPrecedenceMakespan (completionTime)
 open MultiprocessorTaskFlowShopPrecedenceMakespan (IsMPTPrecedenceSchedule)
 
 /-!
-# MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i is NP-complete
+# MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i: reduction from SAT
 
 INSTANCE: machines `M_1, M_2`; an MPT flow shop with `r ≥ 1` stages and machine sets
 `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
@@ -80,15 +80,10 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsTotalTardinessMemNP`.
 -/
-
-/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted mptFlowShopTwoMachinesUnitChainsTotalTardiness_mem_NP :
-    mptFlowShopTwoMachinesUnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i.** The reduction is polynomial-time
 and preserves the decision on every bit string.

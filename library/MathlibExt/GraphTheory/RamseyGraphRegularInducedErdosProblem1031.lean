@@ -75,7 +75,7 @@ variable {V : Type*} (G : SimpleGraph V)
 
 /-- Ramsey's theorem with a binomial bound: a vertex set with at least `(p + q).choose p` vertices
 contains a `p`-clique or a `q`-independent set. -/
-private lemma exists_clique_or_indep : ∀ (p q : ℕ) (W : Finset V), (p + q).choose p ≤ W.card →
+lemma exists_clique_or_indep : ∀ (p q : ℕ) (W : Finset V), (p + q).choose p ≤ W.card →
     (∃ S ⊆ W, S.card = p ∧ G.IsClique (S : Set V)) ∨
       (∃ S ⊆ W, S.card = q ∧ G.IsIndepSet (S : Set V))
   | 0, _, _, _ => Or.inl ⟨∅, Finset.empty_subset _, rfl, by simp⟩

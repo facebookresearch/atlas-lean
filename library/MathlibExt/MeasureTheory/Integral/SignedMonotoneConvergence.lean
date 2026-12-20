@@ -42,7 +42,7 @@ at least one of the two nonnegative integrals $P=\int\max(f,0)\,d\mu$ and
 $N=\int\max(-f,0)\,d\mu$ is finite, and $L=P-N$.
 
 Source: defined here. See also Richard F. Bass, *Real Analysis for Graduate Students*, v5.0,
-§6.1, Definition 6.1, (6.3), p. 53.
+§6.1, Definition 6.1, (6.3), p. 53 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) : Prop :=
   Measurable f ∧

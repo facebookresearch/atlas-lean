@@ -17,11 +17,12 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Long-ascent moments of box paths
+# Long-ascent moments and distribution of box paths
 
 Translate the ascent marker by one: its linear and quadratic coefficients count marked
 ascents and unordered pairs of marked ascents. Extract them from the long-ascent functional
-equations by Lagrange–Bürmann inversion.
+equations by Lagrange–Bürmann inversion. Keeping the marker untranslated instead gives
+the number of paths with each positive number of long ascents.
 -/
 
 namespace MetaMathlibExt
@@ -220,48 +221,54 @@ public theorem sum_kBoxPaths_longAscents {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ 
       _ = (n - 1) * (N.choose (n - 1) * M) := by ac_rfl
       _ = _ := by rw [hchoose]; ac_rfl
 
--- Unlike the translated marker used for moments, the ordinary marker selects paths
--- with exactly two long ascents. In the binomial expansion only the term of marker
--- degree two survives; its power of the size variable leaves just a linear coefficient.
-private theorem two_marker_coefficient (a n : ℕ) (hn : 1 ≤ n) :
-    (coeff n ((1 + X : S) ^ a * (X + C (Polynomial.X : P)) ^ (n + 1))).coeff 2 =
-      ((n + 1).choose 2 : ℤ) * a := by
+/-- For positive `j`, the coefficient of `x^(n-1) t^j` in `(1 + x)^a (x + t)^n` is
+`n.choose j * a.choose (j - 1)`, with subtraction in the natural numbers. -/
+public theorem coeff_one_add_X_pow_mul_X_add_C_pow (a n : ℕ) {j : ℕ} (hj : 1 ≤ j) :
+    (coeff (n - 1) ((1 + X : PowerSeries (Polynomial ℤ)) ^ a *
+      (X + C Polynomial.X) ^ n)).coeff j = (n.choose j : ℤ) * a.choose (j - 1) := by
   let H : S := 1 + X
-  change (coeff n (H ^ a * (X + C (Polynomial.X : P)) ^ (n + 1))).coeff 2 = _
-  rw [add_comm X (C (Polynomial.X : P)), add_pow (C (Polynomial.X : P)) X (n + 1),
+  change (coeff (n - 1) (H ^ a * (X + C (Polynomial.X : P)) ^ n)).coeff j = _
+  rw [add_comm X (C (Polynomial.X : P)), add_pow (C (Polynomial.X : P)) X n,
     Finset.mul_sum, map_sum, Polynomial.finsetSum_coeff]
-  have term (j : ℕ) :
-      (coeff n (H ^ a * ((C (Polynomial.X : P)) ^ j * X ^ (n + 1 - j) *
-        ((n + 1).choose j : S)))).coeff 2 =
-        if 2 = j then ((n + 1).choose 2 : ℤ) * a else 0 := by
-    have hrewrite : H ^ a * ((C (Polynomial.X : P)) ^ j * X ^ (n + 1 - j) *
-        ((n + 1).choose j : S)) =
-        C (((((n + 1).choose j : ℕ) : ℤ) : P) * Polynomial.X ^ j) *
-          (H ^ a * X ^ (n + 1 - j)) := by
+  -- The term of marker degree i has a factor x^(n-i), leaving degree i-1.
+  have term (i : ℕ) (hi : i ∈ Finset.range (n + 1)) :
+      (coeff (n - 1) (H ^ a * ((C (Polynomial.X : P)) ^ i * X ^ (n - i) *
+        (n.choose i : S)))).coeff j =
+        if j = i then (n.choose j : ℤ) * a.choose (j - 1) else 0 := by
+    have hrewrite : H ^ a * ((C (Polynomial.X : P)) ^ i * X ^ (n - i) * (n.choose i : S)) =
+        C (((n.choose i : ℤ) : P) * Polynomial.X ^ i) * (H ^ a * X ^ (n - i)) := by
       rw [map_mul, map_pow]
       simp only [Int.cast_natCast, map_natCast]
       ring
     rw [hrewrite, coeff_C_mul, coeff_mul_X_pow']
-    by_cases hle : n + 1 - j ≤ n
-    · rw [ite_eq_left hle, coeff_one_add_pow]
-      rw [show ((((n + 1).choose j : ℤ) : P) * Polynomial.X ^ j *
-          (a.choose (n - (n + 1 - j)) : P)) =
-          Polynomial.C (((n + 1).choose j : ℤ) * a.choose (n - (n + 1 - j))) *
-            Polynomial.X ^ j by simp; ring, Polynomial.coeff_C_mul_X_pow]
-      by_cases hj : 2 = j
-      · subst j
-        rw [show n - (n + 1 - 2) = 1 by omega, Nat.choose_one_right, ite_eq_left rfl]
-      · simp [hj]
-    · have hj : 2 ≠ j := by omega
-      simp [hle, hj]
-  have hmem : 2 ∈ Finset.range (n + 1 + 1) := Finset.mem_range.mpr (by omega)
-  simp only [term, Finset.sum_ite_eq, ite_eq_left hmem]
+    rw [Finset.mem_range] at hi
+    by_cases hle : n - i ≤ n - 1
+    · rw [ite_eq_left hle, coeff_one_add_pow, show n - 1 - (n - i) = i - 1 by omega]
+      rw [show (((n.choose i : ℤ) : P) * Polynomial.X ^ i * (a.choose (i - 1) : P)) =
+          Polynomial.C ((n.choose i : ℤ) * a.choose (i - 1)) * Polynomial.X ^ i by simp; ring,
+        Polynomial.coeff_C_mul_X_pow]
+      split <;> simp_all only
+    · simp [hle, show j ≠ i by omega]
+  rw [Finset.sum_congr rfl term, Finset.sum_ite_eq]
+  by_cases hjn : j ≤ n
+  · simp [hjn]
+  · simp [hjn, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hjn)]
 
--- Specialize the Lagrange–Bürmann extraction of Zhang and Zhuang (Theorem 13)
--- to size n + 1 and marker degree two, as in the derivation of Theorem 15.
-private theorem twice_card_two_longAscents {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    2 * ((kBoxPaths k (n + 1)).filter fun w => skewLongAscents w = 2).card =
-      n * ((k + 1) * (n + 1) - 2) := by
+/-- **Number of $k$-box paths with $j$ long ascents.** Let $k \ge 1$, $n \ge 1$ and $j \ge 1$,
+and let $a_{k,n,j}$ be the number of $k$-box paths of size $n$ with exactly $j$ long ascents.
+Then
+$$
+j \, a_{k,n,j} = \binom{(k+1)n - 2}{j - 1} \binom{n - 1}{j - 1}.
+$$
+For $j > n$ both sides vanish.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Theorem 13
+(`jis-2024-24.2.4-thm-13`). -/
+public theorem card_kBoxPaths_longAscents {k n j : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
+    (hj : 1 ≤ j) :
+    j * ((kBoxPaths k n).filter fun w => skewLongAscents w = j).card =
+      ((k + 1) * n - 2).choose (j - 1) * (n - 1).choose (j - 1) := by
   let G := augmentedKDyckLongAscentGF (k + 1)
   obtain ⟨hB, hG⟩ := kBoxLongAscentGF_functional_equations
   have hb := hB k hk
@@ -269,21 +276,21 @@ private theorem twice_card_two_longAscents {k n : ℕ} (hk : 1 ≤ k) (hn : 1 �
   change kBoxLongAscentGF k = X * G ^ k * (G - 1 + C Polynomial.X) at hb
   change G = 1 + X * G ^ (k + 1) * (G - 1 + C Polynomial.X) at hg
   have hu : 1 + (G - 1) = G := by ring
-  have h := marked_coeff hk (by omega : 1 ≤ n + 1) Polynomial.X (kBoxLongAscentGF k) (G - 1)
+  have h := marked_coeff hk hn Polynomial.X (kBoxLongAscentGF k) (G - 1)
     (by rw [hu]; linear_combination hg) (by rwa [hu])
-  rw [kBoxLongAscentGF, coeff_mk, ite_eq_right (by omega : n + 1 ≠ 0), Nat.add_sub_cancel] at h
-  have htwo := congrArg (fun p : P => p.coeff 2) h
-  change (((n + 1 : ℕ) : P) * _).coeff 2 = _ at htwo
-  rw [show ((n + 1 : ℕ) : P) = Polynomial.C ((n + 1 : ℕ) : ℤ) by simp,
-    Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff, two_marker_coefficient _ _ hn] at htwo
-  simp only [Polynomial.coeff_X_pow, eq_comm (a := 2), Finset.sum_boole] at htwo
-  have hcount : (n + 1) * ((kBoxPaths k (n + 1)).filter fun w => skewLongAscents w = 2).card =
-      (n + 1).choose 2 * ((k + 1) * (n + 1) - 2) := by exact_mod_cast htwo
-  apply Nat.eq_of_mul_eq_mul_left (by omega : 0 < n + 1)
-  calc
-    _ = 2 * ((n + 1) * ((kBoxPaths k (n + 1)).filter fun w => skewLongAscents w = 2).card) :=
-      by ac_rfl
-    _ = _ := by rw [hcount, ← Nat.mul_assoc, two_mul_choose_two, Nat.add_sub_cancel, mul_assoc]
+  rw [kBoxLongAscentGF, coeff_mk, ite_eq_right (by omega : n ≠ 0)] at h
+  have hcoeff := congrArg (fun p : P => p.coeff j) h
+  change ((n : P) * _).coeff j = _ at hcoeff
+  rw [show (n : P) = Polynomial.C (n : ℤ) by simp, Polynomial.coeff_C_mul,
+    Polynomial.finsetSum_coeff, coeff_one_add_X_pow_mul_X_add_C_pow _ n hj] at hcoeff
+  simp only [Polynomial.coeff_X_pow, eq_comm (a := j), Finset.sum_boole] at hcoeff
+  have hcount : n * ((kBoxPaths k n).filter fun w => skewLongAscents w = j).card =
+      n.choose j * ((k + 1) * n - 2).choose (j - 1) := by exact_mod_cast hcoeff
+  have hchoose := Nat.add_one_mul_choose_eq (n - 1) (j - 1)
+  rw [Nat.sub_add_cancel hn, Nat.sub_add_cancel hj] at hchoose
+  apply Nat.eq_of_mul_eq_mul_left hn
+  rw [mul_left_comm n j, hcount, mul_left_comm n _ ((n - 1).choose (j - 1)), hchoose]
+  ac_rfl
 
 /-- **Second polygonal numbers count box paths with two long ascents.** Let $K \ge 4$ and
 $n \ge 1$. Then $n\bigl((K-2)n + (K-4)\bigr)$ is twice the number of $(K-3)$-box paths of size
@@ -301,7 +308,10 @@ public theorem second_polygonal_eq_card_kBoxPaths_two_longAscents {K n : ℕ}
     (hK : 4 ≤ K) (hn : 1 ≤ n) :
     n * ((K - 2) * n + (K - 4)) =
       2 * ((kBoxPaths (K - 3) (n + 1)).filter fun w => skewLongAscents w = 2).card := by
-  rw [twice_card_two_longAscents (by omega : 1 ≤ K - 3) hn]
+  have hn' : 1 ≤ n + 1 := hn.trans (Nat.le_succ n)
+  rw [card_kBoxPaths_longAscents (by omega : 1 ≤ K - 3) hn' (by decide : 1 ≤ 2),
+    Nat.add_sub_cancel, show 2 - 1 = 1 by decide, Nat.choose_one_right, Nat.choose_one_right,
+    Nat.mul_comm n]
   have hK' : K - 3 + 1 = K - 2 := by omega
   have hsum : (K - 2) * n + (K - 4) = (K - 3 + 1) * (n + 1) - 2 := by
     rw [hK', Nat.mul_add, Nat.mul_one, Nat.add_sub_assoc (by omega : 2 ≤ K - 2)]
