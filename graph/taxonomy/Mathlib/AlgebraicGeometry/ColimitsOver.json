@@ -1,1 +1,1 @@
-{"module": "Mathlib/AlgebraicGeometry/ColimitsOver", "title": "Limits and colimits of schemes", "to": "AlgebraicGeometry/schemes-and-morphisms"}
+{"module": "Mathlib/AlgebraicGeometry/ColimitsOver", "title": "Colimits glued over a cover", "to": "AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits"}
