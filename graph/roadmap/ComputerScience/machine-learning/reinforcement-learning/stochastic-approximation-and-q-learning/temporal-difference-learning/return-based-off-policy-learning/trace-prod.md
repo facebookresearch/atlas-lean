@@ -12,4 +12,4 @@ $t = 0$, and the initial action $a_0$ carries no coefficient.
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2 (p. 3): its operator uses the products of the traces, the empty product for $t = 0$ being $1$.
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2 (p. 3): its operator uses the products of the traces, the empty product for $t = 0$ being $1$ (not read; unverified).

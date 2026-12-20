@@ -8,4 +8,4 @@ time, of the action and the last state only.
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5), which from there on takes Markovian traces $c_s = c(a_s, x_s)$, depending on the current state and action (and on the policies $\pi$ and $\mu$) but not on the rest of the history.
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5), which from there on takes Markovian traces $c_s = c(a_s, x_s)$, depending on the current state and action (and on the policies $\pi$ and $\mu$) but not on the rest of the history (not read; unverified).

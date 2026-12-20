@@ -13,4 +13,4 @@ $b \in A$.
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.1 (p. 4), whose first result assumes $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$. The product form above needs no division by $\mu(b \mid x_s)$.
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.1 (p. 4), whose first result assumes $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$ (not read; unverified). The product form above needs no division by $\mu(b \mid x_s)$.

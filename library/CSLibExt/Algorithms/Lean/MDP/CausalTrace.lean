@@ -102,7 +102,7 @@ $t = 0$, and the initial action $a_0$ carries no coefficient.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2 (p. 3): its operator uses the
-products of the traces, the empty product for $t = 0$ being $1$. -/
+products of the traces, the empty product for $t = 0$ being $1$ (not read; unverified). -/
 noncomputable def traceProd (c : CausalTrace X A) : (t : ℕ) → History X A t → A → ℝ
   | 0, _, _ => 1
   | t + 1, h, a => traceProd c t h.1 h.2.1 * c.coeff t.succPNat a h
@@ -116,7 +116,7 @@ time, of the action and the last state only.
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5), which from there on
 takes Markovian traces $c_s = c(a_s, x_s)$, depending on the current state and action (and on the
-policies $\pi$ and $\mu$) but not on the rest of the history. -/
+policies $\pi$ and $\mu$) but not on the rest of the history (not read; unverified). -/
 def IsMarkovian (c : CausalTrace X A) : Prop :=
   ∃ f : A → X → ℝ, (∀ b x, 0 ≤ f b x) ∧
     ∀ (s : ℕ+) (b : A) (h : History X A s), c.coeff s b h = f b (History.last s h)
@@ -134,8 +134,8 @@ $b \in A$.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.1 (p. 4), whose first result
-assumes $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$. The product form above needs no division
-by $\mu(b \mid x_s)$. -/
+assumes $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$ (not read; unverified). The product form
+above needs no division by $\mu(b \mid x_s)$. -/
 def IsAdmissible (c : CausalTrace X A) (π μ : StochasticPolicy X A) : Prop :=
   ∀ (s : ℕ+) (h : History X A s) (b : A),
     μ.prob (History.last s h) b * c.coeff s b h ≤ π.prob (History.last s h) b
