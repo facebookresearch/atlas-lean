@@ -4,7 +4,7 @@ Let $V$ be a finite set of variables. The complete lattice $D$ of integer boxes 
 
 Use standard interval widening $\nabla$ (no thresholds) in each coordinate of nonempty boxes, with $\bot_V$ neutral on either side. For $B\le A$ put $A\mathbin{\Delta}B=\bot_V$ if $B=\bot_V$; otherwise apply standard interval narrowing at every coordinate, replacing only infinite endpoints of $A$ by the corresponding endpoints of $B$.
 
-Then $\nabla$ is a widening for arbitrary inputs and $\Delta$ is a narrowing on ordered pairs. In particular, in any run $A_{n+1}=A_n\mathbin{\Delta}B_n$ with $B_n\le A_n$ there are at most $2|V|+1$ strict decreases.
+Then $\nabla$ is a widening for arbitrary inputs and $\Delta$ is a narrowing on ordered pairs. Moreover, in any run $A_{n+1}=A_n\mathbin{\Delta}B_n$ with $B_n\le A_n$ there are at most $2|V|+1$ strict decreases.
 
 Let $F:D\to D$ be monotone. The unguarded iteration
 
