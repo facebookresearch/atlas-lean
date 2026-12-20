@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
 public import Domains.Biology.ComputationalBiology.StringToGraphMatching
 public import Mathlib.Computability.Partrec
+public import Domains.Biology.ComputationalBiology.StringToGraphMatchingUnitCompatibilityDecMemNP
 
 /-!
 # Complexity of string-to-graph compatibility matching
@@ -58,16 +59,6 @@ namespace WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted
 open Domains.Biology.ComputationalBiology.StringToGraphMatching
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 open MetaMathlibExt.ComplexityTheory (IsPolyTime)
-
-/-- **Compatibility with labels of length one is in NP** (Theorem 1, membership). The decision
-problem `unitCompatibilityDec`, which accepts the bitstrings that decode to an encoded instance
-`(N, E, ℓ, s)` over `ℕ` with labels of length one, well formed and with a path compatible with
-`s`, belongs to `Cslib.Complexity.NP`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.1, Theorem 1. -/
-public theorem_wanted unitCompatibilityDec_mem_NP :
-    unitCompatibilityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to compatibility with labels of length one** (Theorem 1, hardness). There is a
 polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT
