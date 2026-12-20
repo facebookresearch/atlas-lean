@@ -47,16 +47,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-This module states membership in `Cslib.Complexity.NP` for 3-TRP and the polynomial-time
-many-one reductions from SAT (`Cslib.CookLevin.satDec`) to 3-TRP and to 2-TRP. Membership for
-2-TRP, `twoColor_mem_NP`, is proved in
+This module states the polynomial-time many-one reductions from SAT (`Cslib.CookLevin.satDec`)
+to 3-TRP and to 2-TRP. The proof that 3-TRP belongs to NP is in
+`CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeColorMemNP`.
+Membership for 2-TRP, `twoColor_mem_NP`, is proved in
 `CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleTwoColorMemNP`.
 -/
-
-/-- **The three-color Tantrix rotation puzzle (3-TRP) belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColor_mem_NP :
-    threeColorDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to The three-color Tantrix rotation puzzle (3-TRP).** The reduction is
 polynomial-time and preserves the decision on every bit string.
