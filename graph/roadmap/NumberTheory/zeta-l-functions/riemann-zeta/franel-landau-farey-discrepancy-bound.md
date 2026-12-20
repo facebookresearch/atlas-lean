@@ -13,13 +13,13 @@ Riemann hypothesis holds if and only if the bound holds for every $\varepsilon >
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Tomás (*J. Integer Seq.* 25 (2022), Article 22.1.5, abstract) writes: "Franel’s famous formulation of Riemann’s hypothesis uses the summation of distances between irreducible fractions and evenly spaced points in [0, 1]." In his Introduction he writes: "Riemann’s hypothesis implies that the irreducible fractions tend to be regularly distributed in [0, 1]. A formulation of this statement follows [2, 3]", his references [2] and [3] being J. Franel's and E. Landau's notes of 1924 in the *Nachrichten* of the Göttingen society.
+**The source's claims beyond the statement above.** Tomás (*J. Integer Seq.* 25 (2022), Article 22.1.5, abstract): Franel's celebrated version of the Riemann hypothesis adds up the gaps that separate the irreducible fractions from equidistant points of [0, 1]. In his Introduction: under Riemann’s hypothesis, irreducible fractions in [0, 1] lean towards a regular spread, a claim whose precise form follows [2, 3], his references [2] and [3] being J. Franel's and E. Landau's notes of 1924 in the *Nachrichten* of the Göttingen society.
 
-Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+Bombieri (2006, p. 108): many mathematicians regard the Riemann hypothesis, together with its generalisation to broad families of L-functions, as probably the central unsolved question of pure mathematics now. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative certify as correct the Riemann Hypothesis's statement and its proof, and say that Alpöge’s library establishes precisely Mathlib’s formulation of the Riemann Hypothesis.
 
 ## Proof depends on
 
-- [Riemann hypothesis](zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
+- [Riemann hypothesis](zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
 - [Franel–Landau theorem](franel-landau.md)
 
 ## Sources

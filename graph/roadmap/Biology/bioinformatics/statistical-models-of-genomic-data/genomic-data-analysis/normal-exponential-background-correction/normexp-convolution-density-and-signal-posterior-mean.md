@@ -26,4 +26,4 @@ Multiply the normal density of $B = x - s$ by the exponential density of $S$ and
 
 ## Sources
 
-- J. D. Silver, M. E. Ritchie and G. K. Smyth, "Microarray background correction: maximum likelihood estimation for the normal–exponential convolution", Biostatistics 10 (2009), Section 2.1, Eqs. (2.1)–(2.4), and Section 2.4, <https://doi.org/10.1093/biostatistics/kxn042> (PMC2648902).
+- J. D. Silver, M. E. Ritchie and G. K. Smyth, "Microarray background correction: maximum likelihood estimation for the normal–exponential convolution", Biostatistics 10 (2009), Section 2.1, Eqs. (2.1)–(2.4), Section 2.2 and Section 2.4, <https://doi.org/10.1093/biostatistics/kxn042> (PMC2648902).

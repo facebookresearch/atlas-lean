@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/naive-limit-ne.md"}], "id": "af_0ab92259eaa4c72b572acabf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PropulsionPorts.naive_limit_ne"}}]}

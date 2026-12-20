@@ -16,7 +16,7 @@ Take an eigenfunction $f$ of $M$ with eigenvalue $\mu$, orthogonal to constants.
 
 - [Local spectral expanders (one-sided and two-sided)](local-spectral-expander.md)
 - [Link of a face in a weighted complex](link-of-face.md)
-- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex-2.md)
 
 ## Proof depends on
 

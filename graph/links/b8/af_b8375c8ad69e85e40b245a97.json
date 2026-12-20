@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-orbit-separates-of-match-cover.md"}], "id": "af_b8375c8ad69e85e40b245a97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_orbitSeparates_of_match_cover"}}]}

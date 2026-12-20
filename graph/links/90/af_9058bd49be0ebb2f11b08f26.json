@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/natural-deduction-for-propositional-logic/derivation.md"}], "id": "af_9058bd49be0ebb2f11b08f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.Derivation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/max-supp-diff.md"}], "id": "af_f96acb136b1be8c0f2c7ef0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.maxSuppDiff"}}]}

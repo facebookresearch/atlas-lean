@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/encoded-frame-empty-payload-translates.md"}], "id": "af_d549e2c7b6c4e9eb1ca92879", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.encodedFrame_emptyPayload_translates"}}]}

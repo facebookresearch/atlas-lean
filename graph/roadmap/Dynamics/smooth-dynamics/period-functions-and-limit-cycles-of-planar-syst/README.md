@@ -1,5 +1,7 @@
 # Period functions and limit cycles of planar systems
 
+- [The Van der Pol oscillator and its attracting cycle](van-der-pol-oscillator/README.md)
+
 - [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)
 - [The equivariant vector field iz + (z z̄)^n z^(k+1)](field.md)
 - [Global solutions of the equivariant planar vector field](is-solution.md)
@@ -18,3 +20,12 @@
 - [At most two limit cycles in the quintic Liénard model, as a statement](quintic-lienard-at-most-two-limit-cycles.md)
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
+- [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
+- [Half-returns in an odd damping system](half-returns-in-an-odd-damping-system/README.md)
+- [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
+
+## Divergence and closed trajectories in planar regions
+
+- [Strict-sign Bendixson criterion for planar systems](strict-sign-bendixson-criterion.md)
+- [Periodic solutions of $x'=y+y^2 e^x$, $y'=x$](periodic-solutions-of-a-system-with-exponential-drift.md)
+- [A periodic orbit in a region of positive divergence](periodic-orbit-in-a-region-of-positive-divergence.md)

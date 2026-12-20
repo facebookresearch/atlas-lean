@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/optimal-velocity/ov-field.md"}], "id": "af_e3c141886591c4c431c3846d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.OptimalVelocityWanted.ovField"}}]}

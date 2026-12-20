@@ -14,5 +14,5 @@ For a fixed set $T$ of at least $r$ wrong positions out of $2r$, the probability
 
 ## Sources
 
-- E. Kushilevitz and N. Nisan, "Communication Complexity", Cambridge University Press, 1997.
+- E. Kushilevitz and N. Nisan, "Communication Complexity", Cambridge University Press, 1997. (not read; unverified)
 - S. Arora and B. Barak, "Computational Complexity: A Modern Approach", Cambridge University Press, 2009.

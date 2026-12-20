@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/map-hom-whisker/map-e-hom-whisker-right.md"}], "id": "af_fcc8ac940097ba1992c40e38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.map_eHomWhiskerRight"}}]}

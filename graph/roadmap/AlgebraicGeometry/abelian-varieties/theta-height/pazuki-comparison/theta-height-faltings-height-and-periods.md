@@ -3,7 +3,7 @@
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) and
-defines a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ be the
+defines a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md). Let $h_\Theta(A, L)$ be the
 [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
 $\overline{\mathbb{Q}}$, and $h_F^{\mathrm{Del}}(A) = h_F(A) + \frac{g}{2} \log \pi$, where $h_F$ is
 the [stable Faltings height](../../stable-faltings-height/faltings-height.md) in Faltings'
@@ -57,7 +57,7 @@ c(g)$.
   $\tau_\sigma$ and $\mathfrak{F}_g$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m.md), for $m(r, g)$
 - [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m-2.md), for $M(r, g)$
@@ -80,4 +80,4 @@ c(g)$.
   <https://doi.org/10.24033/bsmf.2623>: Theorem 1.1, p. 21; its proof in §5.2.1, p. 42, which gives
   $M(r, g)$ in the form $\frac{g}{4} \log(4\pi) + g \log r + \frac{1}{2} \log c(g)$ and $m(r, g) =
   \frac{g}{4} \log(4\pi) - \frac{g}{2} r^{2g} \log r$; Definition 2.1, p. 26, for his stable
-  Faltings height with Deligne's metric; the numbering agrees with arXiv:0907.1458v2.
+  Faltings height with Deligne's metric; the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

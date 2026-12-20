@@ -12,7 +12,7 @@ A density-increment argument: if a piece is not grid-regular, then its large gri
 
 ## Proof depends on
 
-- [Kelley–Meka: Roth numbers are below every power of the logarithm](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/roth-number-log-power-decay-holds.md)
+- [Kelley–Meka: Roth numbers are below every power of the logarithm](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/roth-number-log-power-decay-holds.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/norm-non-unital-star-alg-hom-apply-le.md"}], "id": "af_7b5cda3f1c66a5a9b5001c79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.norm_nonUnitalStarAlgHom_apply_le"}}]}

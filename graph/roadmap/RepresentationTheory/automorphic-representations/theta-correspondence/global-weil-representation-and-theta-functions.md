@@ -55,8 +55,8 @@ formally stronger than it.
 ## Proof depends on
 
 - [Metaplectic group and the local Weil representation](metaplectic-group-and-local-weil-representation.md), for the local splittings over the stabilizers of maximal isotropic subspaces and the local formulas of the Schrödinger models
-- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-poisson-summation.md), for the invariance of the theta distribution under the Weyl element, which acts by a Fourier transform: the formula, stated for the standard character $\psi_{\mathrm{std}}$ and scalar functions on $\mathbb{A}$, is applied coordinatewise to Schwartz functions on the vector space $X(\mathbb{A})$, on finite sums of products and then by continuity; for $\psi(x) = \psi_{\mathrm{std}}(ax)$ with $a \in F^\times$ the self-dual measure is unchanged since $\prod_v \lvert a \rvert_v = 1$, and the dual lattice $F$ is replaced by $a^{-1}F = F$
-- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the description of every non-trivial character of $\mathbb{A}/F$ as $x \mapsto \psi_{\mathrm{std}}(ax)$ with $a \in F^\times$
+- [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-poisson-summation.md), for the invariance of the theta distribution under the Weyl element, which acts by a Fourier transform: the formula, stated for the standard character $\psi_{\mathrm{std}}$ and scalar functions on $\mathbb{A}$, is applied coordinatewise to Schwartz functions on the vector space $X(\mathbb{A})$, on finite sums of products and then by continuity; for $\psi(x) = \psi_{\mathrm{std}}(ax)$ with $a \in F^\times$ the self-dual measure is unchanged since $\prod_v \lvert a \rvert_v = 1$, and the dual lattice $F$ is replaced by $a^{-1}F = F$
+- [Dual of the additive adele quotient](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/dual-of-adele-quotient.md), to write a nontrivial character of $\mathbb A/F$ uniquely in the form $x\mapsto\psi_{\mathrm{std}}(ax)$, $a\in F^\times$.
 - [Product formula for principal ideles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/adelic-norm-principal-embedding.md), for $\prod_v \lvert a \rvert_v = 1$, by which the self-dual measure does not change
 - [Explicit formulas for the Weil representation](explicit-formulas-for-the-weil-representation.md), for the local Weil indices and the product formula for the Weil indices of rational quadratic forms (Weil, §30, Proposition 5), through which the rational lift lies in the twofold cover (item 2), and for the global compatibility of the splittings of unitary dual pairs used in item 4 for those pairs
 
@@ -78,7 +78,9 @@ formally stronger than it.
 - W. T. Gan, Y. Qiu and S. Takeda, "The regularized Siegel-Weil formula (the second term identity) and
   the Rallis inner product formula", Invent. Math. 198 (2014), 739–831, arXiv:1207.4709 (version 3):
   §2.11 and §11.2 (the automorphic realization $\theta(\varphi)(g, h)$ for a dual pair).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states related results as `GlobalTheory.Published.WeilRepresentationExists` and
   `GlobalTheory.Published.ThetaRationalInvariance`.

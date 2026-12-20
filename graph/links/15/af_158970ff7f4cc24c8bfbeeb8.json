@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/size.md"}], "id": "af_158970ff7f4cc24c8bfbeeb8", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.RawTm.size"}}]}

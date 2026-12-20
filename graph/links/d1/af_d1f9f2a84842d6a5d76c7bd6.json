@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/exists-bipartite-ramanujan.md"}], "id": "af_d1f9f2a84842d6a5d76c7bd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RamanujanGraphsWanted.exists_bipartite_ramanujan"}}]}
