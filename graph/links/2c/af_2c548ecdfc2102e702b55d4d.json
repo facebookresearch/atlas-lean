@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/first-variable.md"}], "id": "af_2c548ecdfc2102e702b55d4d", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.firstVariable"}}]}

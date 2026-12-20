@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/lemma21-lower-data.md"}], "id": "af_29bb9de0aadfe5958dbf013d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.lemma21_lower_data"}}]}

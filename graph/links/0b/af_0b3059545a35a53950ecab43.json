@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/homological-quantum-ldpc-codes/binary-short-complex.md"}], "id": "af_0b3059545a35a53950ecab43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryShortComplex"}}]}

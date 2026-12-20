@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/mono.md"}], "id": "af_64658d8ef36b643973a2feb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PositiveRelevant.Derives.mono"}}]}

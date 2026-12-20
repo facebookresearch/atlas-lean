@@ -12,7 +12,7 @@ For a morphism $f:V\to W$, keep its components away from $i$. The component at $
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
 - [Linear map](../../modules/linear-map.md)
 - [Range of a linear map as a subspace of its target](../../modules/range-linear-map.md)

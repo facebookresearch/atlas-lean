@@ -5,7 +5,8 @@ Let $\mathcal D_k=\{P(x)e^{-|x|^2/2}:\deg P\le k\}$ for a nonnegative integer $k
 ## Depends on
 
 - [Orbital weights on polynomial Gaussians](orbital-weights-on-polynomial-gaussians.md)
-- [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Invariant subspace of a linear operator](../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Restriction to an invariant subspace](../../../LinearAlgebra/linear-maps-and-duality/restriction-to-an-invariant-subspace.md)
 
 ## Proof depends on
 

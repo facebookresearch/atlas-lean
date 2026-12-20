@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/get-elem-level-last.md"}], "id": "af_352a2bc4879bbfc8d80efd0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.getElem?_level_last"}}]}

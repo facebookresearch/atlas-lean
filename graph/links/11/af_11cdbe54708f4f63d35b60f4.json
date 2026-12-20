@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stable-manifold-theorem/stable-unstable-manifolds-exist.md"}], "id": "af_11cdbe54708f4f63d35b60f4", "object": [{"location": {"declaration": "MathlibExt.Dynamics.StableUnstableManifoldsWanted.Dynamics.StableUnstableManifoldsProblem.stable_unstable_manifolds_exist"}}]}

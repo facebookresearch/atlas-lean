@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/init-to-tm0.md"}], "id": "af_38a3be63fb469de879fc1ac2", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.init_toTM0"}}]}

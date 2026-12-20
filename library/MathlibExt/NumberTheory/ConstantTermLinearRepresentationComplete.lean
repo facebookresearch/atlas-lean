@@ -16,7 +16,6 @@ public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.ConstantTermLinearRepresentation
 public import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
 public import MathlibExt.NumberTheory.ConstantTermZeroDensity
-public import MathlibExt.NumberTheory.LaurentCartierCongruence
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Log
@@ -95,79 +94,7 @@ section Helpers
 
 open AddMonoidAlgebra Filter Finset
 open scoped Topology Matrix
-
-private theorem lift_pow_congr {A : Type*} [CommRing A] {p : ℕ} (hp : p.Prime)
-    {F G : A} (h : (p : A) ∣ F - G) (e : ℕ) :
-    (p : A) ^ (e + 1) ∣ F ^ p ^ e - G ^ p ^ e := by
-  induction e with
-  | zero => simpa using h
-  | succ e ih =>
-    let D := F ^ p ^ e - G ^ p ^ e
-    have hd : (p : A) ^ (e + 1) ∣ D := ih
-    have hhigh : (p : A) ^ (e + 1 + 1) ∣ D ^ p := by
-      obtain ⟨c, hc⟩ := hd
-      rw [hc, mul_pow, ← pow_mul]
-      exact (pow_dvd_pow _ (by nlinarith [hp.two_le] : e + 1 + 1 ≤ (e + 1) * p)).trans
-        (dvd_mul_right ..)
-    have hlow : (p : A) ^ (e + 1 + 1) ∣ p * D := by
-      rw [pow_succ']
-      exact mul_dvd_mul_left _ hd
-    have ht := hp.dvd_add_pow_sub_pow_of_dvd D (G ^ p ^ e) hhigh hlow
-    simpa only [D, sub_add_cancel, pow_succ p e, pow_mul] using ht
-
-private theorem prime_dilate_coeff {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (i : Fin r → ℤ) :
-    (P ^ p).coeff i ≡ (mapDomain (fun j => p • j) P).coeff i [ZMOD p] := by
-  classical
-  let Q : AddMonoidAlgebra ℤ (Fin r → ℤ) := single (-i) 1
-  have h := constantTerm_pow_mul_modEq_laurentCartier hp P Q 1 0
-  simp only [mul_one, add_zero, pow_one, pow_zero, one_mul] at h
-  have hcart : (mapDomain (fun j => p • j) P * Q).coeff 0 = (P * laurentCartier p Q).coeff 0 := by
-    simp [coeff_mul_apply_left, Finsupp.sum_mapDomain_index, add_mul,
-      coeff_laurentCartier hp.ne_zero]
-  rw [← hcart] at h
-  simpa [Q] using h
-
-private theorem scalar_dvd_of_coeff_dvd {r p : ℕ} (F : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (h : ∀ j, (p : ℤ) ∣ F.coeff j) : (p : AddMonoidAlgebra ℤ (Fin r → ℤ)) ∣ F := by
-  let G : AddMonoidAlgebra ℤ (Fin r → ℤ) :=
-    .ofCoeff (F.coeff.mapRange (· / (p : ℤ)) (by simp))
-  refine ⟨G, ?_⟩
-  ext j
-  rw [coeff_natCast_mul]
-  change F.coeff j = (p : ℤ) * (F.coeff j / p)
-  rw [mul_comm, Int.ediv_mul_cancel (h j)]
-
-private theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (j : Fin r → ℤ) :
-    ((P ^ p ^ e) ^ p).coeff j ≡ (mapDomain (fun i => p • i) (P ^ p ^ e)).coeff j
-      [ZMOD (p : ℤ) ^ (e + 1)] := by
-  let A := AddMonoidAlgebra ℤ (Fin r → ℤ)
-  let dilate := mapDomainRingHom ℤ (nsmulAddMonoidHom (α := Fin r → ℤ) p)
-  have hdiv : (p : A) ∣ P ^ p - dilate P := by
-    apply scalar_dvd_of_coeff_dvd
-    intro i
-    rw [coeff_sub, Finsupp.sub_apply]
-    exact Int.modEq_iff_dvd.mp (prime_dilate_coeff hp P i).symm
-  obtain ⟨C, hc⟩ := lift_pow_congr hp hdiv e
-  have h := congrArg (fun F : A => F.coeff j) hc
-  rw [coeff_sub, Finsupp.sub_apply, ← map_pow, ← pow_mul, Nat.mul_comm p, pow_mul] at h
-  rw [show (p : A) ^ (e + 1) = ((p ^ (e + 1) : ℕ) : A) by simp, coeff_natCast_mul] at h
-  apply Int.ModEq.symm
-  apply Int.modEq_iff_dvd.mpr
-  exact ⟨C.coeff j, by simpa [dilate] using h⟩
-
-private theorem coeff_zero_pow_prime_pow {r p : ℕ} (hp : p.Prime) (e : ℕ)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) : (P ^ p ^ e).coeff 0 ≡ P.coeff 0 [ZMOD p] := by
-  induction e with
-  | zero => simp
-  | succ e ih =>
-    rw [pow_succ, pow_mul]
-    apply (prime_dilate_coeff hp _ 0).trans
-    convert ih using 1
-    change Finsupp.mapDomain (fun j : Fin r → ℤ => p • j) (P ^ p ^ e).coeff 0 = _
-    simpa only [smul_zero] using Finsupp.mapDomain_apply_of_injective
-      (smul_right_injective (Fin r → ℤ) hp.ne_zero) (P ^ p ^ e).coeff 0
+open LaurentPowerCongruence (power_dilate_congr coeff_zero_pow_prime_pow)
 
 private theorem hasDensity_one_iff_compl_zero {S : Set ℕ} :
     S.HasDensity 1 ↔

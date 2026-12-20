@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/connection/comp-eq-zero.md"}], "id": "af_d45714d91be47fe0fa2f438c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Crystalline.Connection.IsIntegrable.comp_eq_zero"}}]}

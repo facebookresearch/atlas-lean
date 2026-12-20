@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/measurable-normalize.md"}], "id": "af_9294b768ff8dbcfa1e528889", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaussianBlockSphericalPotential.measurable_normalize"}}]}

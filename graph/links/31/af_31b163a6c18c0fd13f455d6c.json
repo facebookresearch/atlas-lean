@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/bus-routing/well-formed-2.md"}], "id": "af_31b163a6c18c0fd13f455d6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BusRoutingMinGrid.WellFormed"}}]}

@@ -47,7 +47,7 @@ line graph of a subdivided claw; the complement of `2K₂` is `C₄` and the com
 the 3-sun, so this applies, as Golovach, Johnson, Paulusma, and Song record (Theorem 17). Membership
 in NP is immediate (a coloring is a certificate).
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
 restriction adds `0 < K ≤ |V|` (the bound of Garey and Johnson's [GT4]) and the two forbidden
@@ -60,15 +60,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). The restricted problem is defined in
+`CSLibExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFreeDefs`. Its membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFreeMemNP`.
 -/
-
-/-- **GRAPH K-COLORABILITY ON (2K₂, NET)-FREE GRAPHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted graphColoringTwoKTwoNetFree_mem_NP :
-    graphColoringTwoKTwoNetFreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GRAPH K-COLORABILITY ON (2K₂, NET)-FREE GRAPHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

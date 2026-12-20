@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/centering-and-variance-of-finite-sums/centered.md"}], "id": "af_e0701f7227e838159ce8332b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteFamily.centered"}}]}

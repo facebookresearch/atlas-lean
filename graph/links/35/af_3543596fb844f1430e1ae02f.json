@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/regression-log-likelihood.md"}], "id": "af_3543596fb844f1430e1ae02f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoVariantLogisticWanted.regressionLogLikelihood"}}]}

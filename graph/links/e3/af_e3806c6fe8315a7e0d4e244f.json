@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/forcing/generic-extensions/of-subset.md"}], "id": "af_e3806c6fe8315a7e0d4e244f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZFSet.IsGenericForcingFilter.of_subset"}}]}

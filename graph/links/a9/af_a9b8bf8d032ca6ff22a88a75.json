@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/entropy-of-mixing-nonneg.md"}], "id": "af_a9b8bf8d032ca6ff22a88a75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.entropyOfMixing_nonneg"}}]}

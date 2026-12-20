@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/quantum-relative-entropy/resolvent-kernel-variational.md"}], "id": "af_806d19f348d049e792367f32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.resolventKernel_variational"}}]}

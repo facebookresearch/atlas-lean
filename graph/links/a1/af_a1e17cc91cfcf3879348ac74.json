@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/stage-game-minmax-payoff.md"}], "id": "af_a1e17cc91cfcf3879348ac74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RepeatedPrisonersDilemma.Payoffs.stageGame_minmaxPayoff"}}]}

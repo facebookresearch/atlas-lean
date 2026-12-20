@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/merge-cost-accounting/merge-cost-le-entropy-mul-add-two.md"}], "id": "af_9cc3c8d1ccb0ef9fce9fc9ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergePlan.mergeCost_le_entropy_mul_add_two"}}]}

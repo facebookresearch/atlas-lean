@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/apply-sum.md"}], "id": "af_1da6e81cb4cde71124af8fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointDerivation.apply_sum"}}]}

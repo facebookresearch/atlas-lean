@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/suppress-degree-two-adj-of-adj.md"}], "id": "af_c8c954b7bd66c99fc599f1d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.suppressDegreeTwo_adj_of_adj"}}]}

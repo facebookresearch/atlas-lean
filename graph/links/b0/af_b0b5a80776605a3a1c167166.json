@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/bounded-cohomology-of-groups/quasimorphisms-and-scl/quasimorphism-defect.md"}], "id": "af_b0b5a80776605a3a1c167166", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.QuasimorphismDefectWanted.quasimorphismDefect"}}]}
