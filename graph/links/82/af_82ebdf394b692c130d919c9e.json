@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/mean-absorption-time-eq-potential.md"}], "id": "af_82ebdf394b692c130d919c9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.meanAbsorptionTime_eq_potential"}}]}

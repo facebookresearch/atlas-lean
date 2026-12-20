@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/is-fixed-fixed-solution-bar-amplitude-mu.md"}], "id": "af_fd9b518da4fdede14650c042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.isFixedFixedSolution_barAmplitude_mul"}}]}

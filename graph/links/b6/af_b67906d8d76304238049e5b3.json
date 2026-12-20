@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/strand-spaces/communication-iff.md"}], "id": "af_b67906d8d76304238049e5b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.StrandSpaces.StrandSpace.communication_iff"}}]}

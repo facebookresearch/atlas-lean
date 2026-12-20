@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff.md"}], "id": "af_1f0ae2afc863f39c19b53233", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.LpMultiplicationOperator.hasEigenvalue_lpMulCLM_iff"}}]}

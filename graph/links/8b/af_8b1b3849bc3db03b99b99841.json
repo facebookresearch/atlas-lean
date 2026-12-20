@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/graph-pair-ramsey-symm.md"}], "id": "af_8b1b3849bc3db03b99b99841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.graphPairRamsey_symm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/galois-ramification-quotients/mem-ramification-group-iff-uniformizer-r.md"}], "id": "af_adbae627d5626aae80ee5aff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.mem_ramificationGroup_iff_uniformizerRatio_mem_principalUnits_of_isAdicComplete"}}]}

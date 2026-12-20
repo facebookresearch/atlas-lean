@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-cochain-shift/cochain-shift-augmentation.md"}], "id": "af_1c9f9722eed0e8280b0b544a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.cochainShiftAugmentation"}}]}

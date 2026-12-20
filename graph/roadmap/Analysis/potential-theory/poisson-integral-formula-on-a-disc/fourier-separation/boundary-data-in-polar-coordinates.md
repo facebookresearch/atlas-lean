@@ -7,10 +7,10 @@ The Dirichlet problem for continuous $g$ asks for a real function $U$ continuous
 ## Depends on
 
 - [Open unit disc](../../../complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): here its center is the origin and its radius is one.
+- [Closed Disc](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md): here its center is the origin and its radius is one.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the interior solution attains the prescribed continuous boundary values.
 - [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the interior the function is twice continuously differentiable with zero Laplacian.
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): in the interior the function is twice continuously differentiable with zero Laplacian.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/a-double-length-encoded-merkle-damg-rd-transform/length-pad-blocks-lt.md"}], "id": "af_fc25d2faa16fe32627af5462", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardFull.length_padBlocks_lt"}}]}

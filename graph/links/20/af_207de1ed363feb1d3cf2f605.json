@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/transport-residual.md"}], "id": "af_207de1ed363feb1d3cf2f605", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.QGChannel.transportResidual"}}]}

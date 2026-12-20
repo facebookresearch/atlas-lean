@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/permutation-classes-from-genome-rearrangement-operations/in-ball-iff-avoids-basis.md"}], "id": "af_78781c439c426af6e5068df9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ReversalPattern.inBall_iff_avoids_basis"}}]}

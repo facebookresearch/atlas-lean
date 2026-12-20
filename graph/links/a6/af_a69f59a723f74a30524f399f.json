@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/first-order-affine-recurrences/eq-pow-mul-add-geom-sum.md"}], "id": "af_a69f59a723f74a30524f399f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.IsAffineRecurrence.eq_pow_mul_add_geom_sum"}}]}

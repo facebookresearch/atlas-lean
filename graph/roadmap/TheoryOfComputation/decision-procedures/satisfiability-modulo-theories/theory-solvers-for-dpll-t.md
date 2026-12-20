@@ -4,7 +4,7 @@ Let $T$ be a first-order theory. A *theory solver* for $T$ takes a finite set $M
 
 ## Depends on
 
-- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md)
+- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
 
 ## Sources
 

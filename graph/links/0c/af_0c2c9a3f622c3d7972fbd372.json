@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revenue-maximization-with-multiple-items/separate-revenue-eq-add.md"}], "id": "af_0c2c9a3f622c3d7972fbd372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.separateRevenue_eq_add"}}]}

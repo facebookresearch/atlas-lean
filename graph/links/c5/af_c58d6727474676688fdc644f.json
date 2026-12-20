@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/quotient-equiv-complex-lattice-quotient.md"}], "id": "af_c58d6727474676688fdc644f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FractionalIdeal.quotientEquivComplexLatticeQuotient"}}]}

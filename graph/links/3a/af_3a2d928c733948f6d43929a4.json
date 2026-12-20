@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/corrected-count-of-exact-fdr.md"}], "id": "af_3a2d928c733948f6d43929a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PedigreeSiteRate.Observation.correctedCount_of_exactFDR"}}]}

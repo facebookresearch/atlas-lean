@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/jacobian-matrix-gierer-meinhardt.md"}], "id": "af_216f28dccad49917671e217a", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringPatterns.jacobianMatrix_giererMeinhardt"}}]}

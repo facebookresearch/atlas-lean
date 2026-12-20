@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/cox-information-zero.md"}], "id": "af_0502bd9cc62e9ec89993fd38", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.coxInformation_zero"}}]}

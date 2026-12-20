@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/hodge-number-of-finrank-eq-one.md"}], "id": "af_669cbe4de501307b426757ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.hodgeNumber_of_finrank_eq_one"}}]}

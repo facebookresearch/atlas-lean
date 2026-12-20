@@ -5,7 +5,7 @@ Let $A \in \mathbb{Q}^{m \times n}$ and $b \in \mathbb{Q}^m$. The system $Ax \le
 ## Proof depends on
 
 - [Fourier–Motzkin elimination](fouriermotzkin-elimination.md)
-- [Soundness of Farkas certificates](../../../Logic/not-yet-classified/part-03/farkas-infeasible.md)
+- [Soundness of Farkas certificates](../../../Geometry/convex-geometry/linear-and-integer-optimization/farkas-infeasible.md)
 
 ## Sources
 

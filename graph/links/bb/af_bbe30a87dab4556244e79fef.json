@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/delaunay-triangulations/the-in-circle-criterion-for-illegal-edges.md"}], "id": "af_bbe30a87dab4556244e79fef", "object": [{"location": {"declaration": "EuclideanGeometry.diagonalMinAngle_lt_flip_iff_inside_circumcircle"}}]}

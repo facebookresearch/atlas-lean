@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/run-get-d.md"}], "id": "af_a5165a9edf1a90597510b227", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.run_getD"}}]}

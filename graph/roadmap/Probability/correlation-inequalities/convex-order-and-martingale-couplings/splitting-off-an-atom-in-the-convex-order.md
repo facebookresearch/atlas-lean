@@ -14,7 +14,7 @@ Moreover $\tilde\mu \preceq_C \tilde\nu$.
 ## Proof depends on
 
 - [Elementary relations in the convex order](elementary-relations-in-the-convex-order.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Proof
 

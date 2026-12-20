@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/graph-class-recognition-and-sandwich-problems/graph.md"}], "id": "af_a3eaffd6f00dac5162666ee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CliqueGraphRecognition.Graph"}}]}

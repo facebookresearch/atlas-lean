@@ -7,3 +7,5 @@ Mathematical models and evidence for hydrogel biomaterials: network formation an
 - [Drug release kinetics](drug-release-kinetics/README.md)
 - [Degradable and responsive release](degradable-and-responsive-release/README.md)
 - [Tissue adhesion and fracture](tissue-adhesion-and-fracture/README.md)
+- [Gaussian Network Stretching Free Energy Wanted](gaussian-network-stretching-free-energy.md)
+- [Surface Erosion Drug Release Wanted](surface-erosion-drug-release-model.md)
