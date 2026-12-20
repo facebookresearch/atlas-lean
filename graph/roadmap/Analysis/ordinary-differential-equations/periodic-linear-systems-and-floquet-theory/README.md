@@ -9,6 +9,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
 - [Extremal Floquet growth at fixed potential mass](extremal-floquet-growth-at-fixed-potential-mass.md)
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
+- [Floquet normal form and exact amplification for transport around a circle](floquet-normal-form-for-periodic-transport.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
 - [Quartic dispersion of the lowest periodic string band](quartic-dispersion-of-the-lowest-periodic-string-band.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
