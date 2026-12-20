@@ -363,7 +363,7 @@ three, and six modulo every higher power. Only the two conjugate roots have
 this trace and norm over the three-adic integers.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter2.pdf#page=5),
-§2.1, problem 2, p. 5, and §2.3.11, pp. 11–12. The exercise asks for the
+§2.1, problem 2, p. 5, and §2.3.11, pp. 11–12 (not read; unverified). The exercise asks for the
 trace of the primitive sixth root. The simultaneous fiber counts are deductions. -/
 public theorem ternary_trace_and_norm_fibers_in_the_eisenstein_integers :
     let _ternaryFiberPrime : Fact (Nat.Prime 3) := ⟨by decide⟩
