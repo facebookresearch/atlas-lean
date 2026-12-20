@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/capacity-of-catalan-words/mem-words-ending-in-iff.md"}], "id": "af_0fc69a09b3e694ef172e9745", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_wordsEndingIn_iff"}}]}

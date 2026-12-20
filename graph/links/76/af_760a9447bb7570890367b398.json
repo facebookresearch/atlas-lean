@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/im-eq-zero.md"}], "id": "af_760a9447bb7570890367b398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot.im_eq_zero"}}]}

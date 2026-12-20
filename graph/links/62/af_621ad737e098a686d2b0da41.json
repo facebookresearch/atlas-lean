@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/pre-hilbert/radical-tensor-cstar-module-inner.md"}], "id": "af_621ad737e098a686d2b0da41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalTensorCStarModule_inner"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/gw-constant.md"}], "id": "af_5528d3ebe8a56ecb722d388e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.gwConstant"}}]}

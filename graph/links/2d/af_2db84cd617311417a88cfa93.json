@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/cyk-table-correct.md"}], "id": "af_2db84cd617311417a88cfa93", "object": [{"location": {"declaration": "Cslib.Language.CykTableCorrect"}}]}

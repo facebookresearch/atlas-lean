@@ -55,7 +55,7 @@ example : futureDistributionCoefficient resetFlip ν (StdSimplex.single 1) 0 = 1
 example : futureWeightRatio 0 0 = 0 := futureWeightRatio_zero_left _
 
 example : futureWeightRatio (1 / 2) (1 / 4) = 2 := by
-  rw [futureWeightRatio_of_pos (by norm_num)]
+  rw [futureWeightRatio, ← ENNReal.ofReal_div_of_pos (by norm_num)]
   norm_num
 
 private noncomputable def uniformTwo : StdSimplex ℝ (Fin 2) where
@@ -88,13 +88,13 @@ example : futureDistributionCoefficient resetFlip ν uniformTwo 2 = 2 := by
       rw [← hs]
       exact Finset.single_le_sum (fun i _ => hn i) (Finset.mem_univ z.2)
     change futureWeightRatio (futureStateWeights resetFlip ν 2 z.1 z.2) (1 / 2) ≤ 2
-    rw [futureWeightRatio_of_pos (by norm_num)]
+    rw [futureWeightRatio, ← ENNReal.ofReal_div_of_pos (by norm_num)]
     calc _ ≤ ENNReal.ofReal (1 / (1 / 2 : ℝ)) :=
           ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right hle (by norm_num))
       _ = 2 := by norm_num
   · have h := futureWeightRatio_le_coefficient resetFlip ν uniformTwo 1 resetThenFlip 1
     change futureWeightRatio (futureStateWeights resetFlip ν 2 resetThenFlip 1) (1 / 2) ≤ _ at h
-    rw [resetThenFlip_weight, futureWeightRatio_of_pos (by norm_num)] at h
+    rw [resetThenFlip_weight, futureWeightRatio, ← ENNReal.ofReal_div_of_pos (by norm_num)] at h
     norm_num at h
     exact h
 

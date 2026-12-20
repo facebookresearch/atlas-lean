@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/enclosed-area-witness/eaw-unit-cell-ray-count-eq.md"}], "id": "af_b5e64b29745fa56294e8ec54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.eaw_unitCell_rayCount_eq"}}]}

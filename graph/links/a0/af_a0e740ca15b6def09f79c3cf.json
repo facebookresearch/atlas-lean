@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/synchronizing-automata/reset-lengths-eq-of-relabel.md"}], "id": "af_a0e740ca15b6def09f79c3cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FLTS.resetLengths_eq_of_relabel"}}]}

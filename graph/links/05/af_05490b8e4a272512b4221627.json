@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/algebraic-moving-euler-models/euler-perturbation.md"}], "id": "af_05490b8e4a272512b4221627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels.eulerPerturbation"}}]}

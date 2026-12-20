@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/conservative-curve-integrals/curve-integral-affine-field-segment-symm.md"}], "id": "af_670e08d43a2e4090480c41e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.curveIntegral_affineField_segment_symm"}}]}

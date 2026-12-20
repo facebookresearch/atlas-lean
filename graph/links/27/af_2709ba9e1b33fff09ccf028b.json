@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/exists-sum-smul-eq-of-forall-coeff-mem.md"}], "id": "af_2709ba9e1b33fff09ccf028b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.exists_sum_smul_eq_of_forall_coeff_mem"}}]}

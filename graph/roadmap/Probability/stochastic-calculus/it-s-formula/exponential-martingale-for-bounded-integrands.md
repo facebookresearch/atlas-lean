@@ -16,13 +16,13 @@ If $\theta$ is deterministic, $\int_0^T\theta\,dB\sim\mathcal N(0,v)$ with $v=\i
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Log-normal distribution](../../distributions/continuous/log-normal-distribution/log-normal-measure.md)
+- [Log-normal distribution](../../distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ If $\theta$ is deterministic, $\int_0^T\theta\,dB\sim\mathcal N(0,v)$ with $v=\i
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
 - [Homogeneity of the Itô integral](../it-integral/ito-integral-smul.md)
 - [Wiener integrals of deterministic integrands are Gaussian](../it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md)
-- [Mean of the log-normal distribution](../../distributions/continuous/log-normal-distribution/integral-id-log-normal-measure.md)
+- [Mean of the log-normal distribution](../../distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/integral-id-log-normal-measure.md)
 
 ## Expansion
 
