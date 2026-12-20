@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend/coyoneda-condition.md"}], "id": "af_33164cb7f2116fa19ee25b31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.coyonedaCondition"}}]}

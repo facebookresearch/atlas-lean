@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/col-perm.md"}], "id": "af_b5d9d74b675122bcffa06b57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.colPerm"}}]}

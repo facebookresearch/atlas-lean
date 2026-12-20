@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-localization/unit-hom-equiv-characteristic.md"}], "id": "af_7da11935d9284d80305512b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedLocalization.unitHomEquiv_characteristic"}}]}

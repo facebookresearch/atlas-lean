@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/pull-count-bound-for-ucb1.md"}], "id": "af_b0e18a7508ea533b7e523b2e", "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB1.integral_count_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/central-has-deriv-at-equal.md"}], "id": "af_66733e4653172c42e54db15a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.central_hasDerivAt_equal"}}]}

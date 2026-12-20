@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/relative-homological-algebra/comparison-of-relative-resolutions/null-zero.md"}], "id": "af_d78aee938ec807417f586fb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.nullZero"}}]}

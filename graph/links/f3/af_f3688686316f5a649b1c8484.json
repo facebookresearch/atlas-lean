@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-convergence-and-positivity/abs-choose-ratio-sub-pow-le.md"}], "id": "af_f3688686316f5a649b1c8484", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "bernsteinPolynomial.abs_choose_ratio_sub_pow_le"}}]}

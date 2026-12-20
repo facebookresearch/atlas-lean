@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/pairwise-disjoint-allocation-of.md"}], "id": "af_d69f88a26e6d65cdbcdf64e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.pairwiseDisjoint_allocationOf"}}]}

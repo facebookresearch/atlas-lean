@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/monad-pow-op-iso.md"}], "id": "af_541ba8e649e27b7f3c04df52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monadPowOpIso"}}]}

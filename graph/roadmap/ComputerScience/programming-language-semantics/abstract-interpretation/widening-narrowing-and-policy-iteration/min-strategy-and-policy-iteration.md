@@ -2,7 +2,7 @@
 
 Policy (strategy) iteration computes fixed points of coordinate-separable piecewise-minimum monotone operators on numerical abstract domains by alternating exact evaluation of a fixed policy with greedy policy improvement.
 
-Let $(D, \le)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md) of product form $D = \prod_{i=1}^m D_i$ (for example $D_i = \overline{\mathbb{R}} = \mathbb{R} \cup \{-\infty, +\infty\}$ for interval or template-bound vectors). A monotone map $F : D \to D$ admits a *coordinate-separable finite min-policy representation* if for each coordinate $i \in \{1, \dots, m\}$ there is a finite nonempty set $\Pi_i$ of local choices and monotone functions $F_{i, p} : D \to D_i$ ($p \in \Pi_i$) such that, with $\Pi = \prod_{i=1}^m \Pi_i$ and $(F_\pi(x))_i = F_{i, \pi(i)}(x)$,
+Let $(D, \le)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) of product form $D = \prod_{i=1}^m D_i$ (for example $D_i = \overline{\mathbb{R}} = \mathbb{R} \cup \{-\infty, +\infty\}$ for interval or template-bound vectors). A monotone map $F : D \to D$ admits a *coordinate-separable finite min-policy representation* if for each coordinate $i \in \{1, \dots, m\}$ there is a finite nonempty set $\Pi_i$ of local choices and monotone functions $F_{i, p} : D \to D_i$ ($p \in \Pi_i$) such that, with $\Pi = \prod_{i=1}^m \Pi_i$ and $(F_\pi(x))_i = F_{i, \pi(i)}(x)$,
 
 $$
 (F(x))_i = \min_{p \in \Pi_i} F_{i, p}(x), \qquad \text{so } F(x) = \min_{\pi \in \Pi} F_\pi(x) \quad (x \in D),
@@ -20,7 +20,7 @@ Dually, for systems of integer equations containing multiplication with positive
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on

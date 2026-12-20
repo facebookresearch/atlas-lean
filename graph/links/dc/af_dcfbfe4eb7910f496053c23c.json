@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/hakimi-orientation/exists-orientation-out-degree-eq-iff.md"}], "id": "af_dcfbfe4eb7910f496053c23c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_orientation_outDegree_eq_iff"}}]}

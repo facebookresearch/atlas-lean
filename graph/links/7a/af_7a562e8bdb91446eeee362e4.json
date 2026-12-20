@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/weighted-graph-games/is-convex-to-game.md"}], "id": "af_7a562e8bdb91446eeee362e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphGame.WeightedGraph.isConvex_toGame"}}]}

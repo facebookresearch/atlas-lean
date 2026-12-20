@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/strong-rsagame.md"}], "id": "af_81c802c999f6f7cd0a7876d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.strongRSAGame"}}]}

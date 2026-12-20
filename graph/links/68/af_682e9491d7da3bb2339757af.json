@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-03/not-is-weighted-zero-sum-free-iff.md"}], "id": "af_682e9491d7da3bb2339757af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.not_isWeightedZeroSumFree_iff"}}]}

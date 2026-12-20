@@ -134,12 +134,14 @@ private theorem setIntegral_upperSet_le {g : ℝ → ℝ} {a b M : ℝ} {U : Set
 
 /-- **Layer-cake bound for monotone weights.** Let `Q` be monotone on `[a, b]` with values in
 `[0, 1]`, and let `g` be integrable on `(a, b]` with every tail integral `∫_c^b g`, `c ∈ [a, b]`,
-at most `M ≥ 0`. Then `∫_a^b g Q ≤ M`. -/
+at most `M`. Then `∫_a^b g Q ≤ M`. The tail at `c = b` is `0`, so `M ≥ 0`; this is derived here. -/
 theorem integral_mul_le_of_monotoneOn {g Q : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
     (hg : IntegrableOn g (Ioc a b)) (hQ : MonotoneOn Q (Icc a b))
-    (hQ01 : ∀ t ∈ Icc a b, Q t ∈ Icc (0 : ℝ) 1) (hM : 0 ≤ M)
+    (hQ01 : ∀ t ∈ Icc a b, Q t ∈ Icc (0 : ℝ) 1)
     (htail : ∀ c ∈ Icc a b, ∫ t in c..b, g t ≤ M) :
     ∫ t in a..b, g t * Q t ≤ M := by
+  -- The tail at `c = b` vanishes, so `0 ≤ M`.
+  have hM : 0 ≤ M := by simpa using htail b ⟨hab, le_rfl⟩
   set Qt : ℝ → ℝ := fun x => Q (projIcc a b hab x) with hQt
   have hQtm : Monotone Qt := fun x y hxy =>
     hQ (projIcc a b hab x).2 (projIcc a b hab y).2 (monotone_projIcc hab hxy)
@@ -210,10 +212,12 @@ private theorem continuousOn_cdf (hab : a ≤ b) (hfc : ContinuousOn f (Icc a b)
 
 /-- **Tail integrals of the shifted virtual surplus.** For `c ∈ [a, b]` and any slope `l`,
 `∫_c^b (t f t - S t - l f t) dt = c S c - l S c`, where `S t = 1 - ∫_a^t f` and `S b = 0`. -/
-theorem integral_virtualSurplus_sub_mul_density (hab : a ≤ b) (hfc : ContinuousOn f (Icc a b))
+theorem integral_virtualSurplus_sub_mul_density (hfc : ContinuousOn f (Icc a b))
     (hf1 : ∫ t in a..b, f t = 1) (l : ℝ) {c : ℝ} (hc : c ∈ Icc a b) :
     ∫ t in c..b, (t * f t - (1 - ∫ s in a..t, f s) - l * f t) =
       c * (1 - ∫ s in a..c, f s) - l * (1 - ∫ s in a..c, f s) := by
+  -- `a ≤ b` follows from `c ∈ [a, b]`.
+  have hab : a ≤ b := hc.1.trans hc.2
   set F : ℝ → ℝ := fun t => ∫ s in a..t, f s with hF
   have hFc := continuousOn_cdf hab hfc
   have hsub : Icc c b ⊆ Icc a b := Icc_subset_Icc_left hc.1
@@ -310,8 +314,8 @@ theorem integral_payment_mul_density_le_of_concave (hab : a < b)
     have hgc : ContinuousOn g (Icc a b) := hh0c.sub (continuousOn_const.mul hfc)
     have hgi : IntegrableOn g (Ioc a b) := hgc.integrableOn_Icc.mono_set Ioc_subset_Icc_self
     have hlayer : ∫ t in a..b, g t * Q t ≤ M :=
-      integral_mul_le_of_monotoneOn hle hgi h.allocation_monotoneOn hQ hM fun c hcm => by
-        have := integral_virtualSurplus_sub_mul_density hle hfc hf1 l hcm
+      integral_mul_le_of_monotoneOn hle hgi h.allocation_monotoneOn hQ fun c hcm => by
+        have := integral_virtualSurplus_sub_mul_density hfc hf1 l hcm
         simp only [hg, hh0]
         rw [this]; exact hc c hcm
     have hgQ : IntervalIntegrable (fun t => g t * Q t) volume a b := by

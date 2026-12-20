@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/burden-constant-kendall.md"}], "id": "af_86128b7971af7a552918a2c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ExponentialPopulationSFS.burdenConstant_kendall"}}]}

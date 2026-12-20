@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/insert-eq-none-iff.md"}], "id": "af_84135b048ebaf0299956e42b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IndexedMinQueue.insert_eq_none_iff"}}]}

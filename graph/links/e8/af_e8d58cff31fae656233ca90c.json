@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/orthogonal-polynomials/kassel-reutenauer-polynomials/coeff-chebyshev-cpartial-sum.md"}], "id": "af_e8d58cff31fae656233ca90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coeff_chebyshevCPartialSum"}}]}

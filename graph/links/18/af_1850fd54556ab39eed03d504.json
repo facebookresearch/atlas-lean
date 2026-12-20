@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/compression/quotient-is-star-projection.md"}], "id": "af_1850fd54556ab39eed03d504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.CompressionPair.quotient_isStarProjection"}}]}

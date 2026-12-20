@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subcomplex-attachment-compat/exists-is-pushout-of-ne-top.md"}], "id": "af_f2ba8b7db867d531b4a301e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.boundary.exists_isPushout_of_ne_top"}}]}
