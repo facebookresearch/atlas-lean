@@ -40,6 +40,22 @@ Neither the diagonal alone nor even one *absolute* rather than normalized column
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
 
+## Expansion
+
+A good expansion links:
+
+- Form bound below the first eigenvalue: $Q(f)-E\|f\|_2^2\ge(E_0-E)\|f\|_2^2$ for every real function in the form domain, with $E_0$ the first eigenvalue.
+- Picone identity for the shifted quadratic form, with a positive solution on each side of an interior point that satisfies both Robin conditions.
+- Positivity certificate: such a positive piecewise solution with a positive jump of $pf'$ at the interior point puts $E$ below the first eigenvalue.
+- Positivity of the Green kernel below the first eigenvalue: both boundary solutions are positive and their modified Wronskian is positive.
+- Characterization of a Green column as the piecewise solution satisfying both conditions with a unit jump of $pf'$ at its source.
+- Smooth positive extension to $[L,R]$ of a smooth positive function given near a closed subinterval.
+- Recovery of the two boundary solutions from the diagonal $d$ and the function $k=1/(pd)$, in the form $\sqrt d\,e^{\pm\frac12\int_s^x k}$ up to constants.
+- [Regular Sturm–Liouville equation](regular-equation.md)
+- [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
+- [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
+- [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=229), AMS Graduate Studies in Mathematics 157 (2014), §9.1, (9.1)–(9.6), printed pp. 217–218, for the Sturm–Liouville differential expression, used here with weight one.
