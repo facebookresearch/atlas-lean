@@ -753,7 +753,12 @@ $112632,112710,112640,112707,112720,112707,112716,112716$. At sizes six and eigh
 the spreads are 22 and 43.
 
 Source: M. Ram Murty, *Unimodal sequences: From Isaac Newton to June Huh*,
-[§5, Theorem 5.1, p. 7](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/unimodal.pdf#page=7). -/
+*International Journal of Number Theory* (2024), DOI 10.1142/S1793042124300011,
+[§5, Theorem 5.1, p. 7](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/unimodal.pdf#page=7).
+Theorem 5.1 is the $q$-binomial theorem; its product side is the generating function of the
+subsets of $\{0,\ldots,n-1\}$ by size and sum, and the source is credited for that only. The
+counts modulo 24, their dependence on $\gcd(r,24)$, the uniformity criterion and the spreads
+are derived here. -/
 public theorem fixed_size_subset_sum_counts_for_the_residues_modulo_twenty_four :
     (∀ k:Fin 23, (uniform (k.val+1) ↔ (k.val+1).Coprime 24) ∧
       (∀ r t:Z, r.val.gcd 24=t.val.gcd 24 → count 24 (k.val+1) r=count 24 (k.val+1) t) ∧
