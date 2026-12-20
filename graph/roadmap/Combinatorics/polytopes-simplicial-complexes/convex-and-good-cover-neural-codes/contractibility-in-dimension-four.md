@@ -2,21 +2,15 @@
 
 There is no algorithm that takes a finite simplicial complex $\Delta$ of dimension four, given by its list of faces, and always decides whether its geometric realization $|\Delta|$ is contractible. In particular, allowing all inputs of dimension at most four does not give a decidable problem.
 
-## Proof sketch
+## Expansion
 
-Novikov's construction supplies a computable family of triangulated manifolds in dimension five for which contractibility would decide whether the fundamental group is trivial, an undecidable test on this family. Tancer explains how to lower the dimension: in these triangulations one can successively collapse the 5-simplices across free 4-faces until none remain. The collapses preserve the homotopy type. The reduction concerns contractibility of the resulting complexes, not whether they collapse to a point.
-
-## Remarks
-
-In Appendix A of the 2015 preprint version, Tancer records the contractibility problem for complexes of dimension at most two or at most three as open. The dimension-four reduction uses neither of these lower-dimensional cases.
-
-## Depends on
+Statement prerequisites:
 
 - [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Contractible space](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Elementary collapses](../../../TheoryOfComputation/np-completeness/number-and-packing-problems/geometric-topological-and-algebraic-problems/elementary-collapse.md)
 
