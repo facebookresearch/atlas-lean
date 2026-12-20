@@ -32,8 +32,8 @@ Attach the shrinking-circle bound on the derivatives of $g$ and the resulting co
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.4, Theorem 45.21, (45.12)–(45.13), p. 963, and proof through (45.16), pp. 963–965 (all $\alpha>1$).
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis lecture notes, June 18, 2014, §5.1.4, Example 5.7, p. 133 (Tychonoff’s construction with $\alpha=2$).
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, §45.4, Theorem 45.21, (45.12)–(45.13), p. 963, and proof through (45.16), pp. 963–965 (all $\alpha>1$) (not read; unverified).
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, June 18, 2014, §5.1.4, Example 5.7, p. 133 (Tychonoff’s construction with $\alpha=2$) (not read; unverified).
 
 ## Related topics
 

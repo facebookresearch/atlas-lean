@@ -10,4 +10,4 @@ is asserted.
 
 ## Sources
 
-- B. Barak, [*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023, Definition 20.9, p. 571, and Lemma 20.12, p. 577.
+- B. Barak, [*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023, Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified).

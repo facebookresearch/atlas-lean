@@ -7,4 +7,4 @@ then changes the size by the corresponding law.
 
 ## Sources
 
-- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Section 2, "Definition of the Model" (the probability that a mutation is of a given kind, and Definition 1, the matrix $M_1$).
+- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Section 2, "Definition of the Model" (the probability that a mutation is of a given kind, and Definition 1, the matrix $M_1$) (not read; unverified).
