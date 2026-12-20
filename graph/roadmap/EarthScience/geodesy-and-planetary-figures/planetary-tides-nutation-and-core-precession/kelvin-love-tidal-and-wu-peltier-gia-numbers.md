@@ -1,6 +1,6 @@
 # Kelvin–Love elastic tidal Love-number theorem and Wu–Peltier viscoelastic normal-mode theorem
 
-Love (1911, Ch. IV, §§54 and 59, pp. 49-53) and Dehant and Mathews (2015, chapter "Deformable Earth – Love numbers", pp. 210-256) state that the linear response of a spherically symmetric planet to a degree-$n$ tidal potential is described by Love numbers, given in closed form for Kelvin's homogeneous incompressible sphere, and Peltier (1974, Section 3) states that, for Maxwell viscoelastic planets, it is given by a finite sum of exponentially relaxing normal modes.
+Love (1911, Ch. IV, §§54 and 59, pp. 49-53) and Dehant and Mathews (2015, chapter on deformable Earth and Love numbers, pp. 210-256) state that the linear response of a spherically symmetric planet to a degree-$n$ tidal potential is described by Love numbers, given in closed form for Kelvin's homogeneous incompressible sphere, and Peltier (1974, Section 3) states that, for Maxwell viscoelastic planets, it is given by a finite sum of exponentially relaxing normal modes.
 
 1. (Love numbers.) Let a non-rotating, self-gravitating, spherically symmetric, isotropic, linearly elastic planet of radius $a$ and surface gravity $g$, in hydrostatic prestress, be perturbed by an external potential of degree $n\ge2$,
 

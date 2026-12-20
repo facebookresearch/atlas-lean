@@ -22,4 +22,4 @@ None.
 
 - M. S. Molodensky, Fundamental problems of geodetic gravimetry, *Trudy TsNIIGAiK* 42 (1945), credited through W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 8-3 ("Molodensky's Problem"), pp. 291-293 (not read; unverified).
 - L. Hörmander, The boundary problems of physical geodesy, *Archive for Rational Mechanics and Analysis* 62 (1976), pp. 1-52, [DOI:10.1007/bf00251855](https://doi.org/10.1007/bf00251855), Sec. 1.5 (uniqueness theorem, as located in Moritz 1980, Sec. 50) (not read; unverified).
-- H. Moritz, *Advanced Physical Geodesy*, Wichmann, Karlsruhe, 1980, Sec. 50 ("Existence and Uniqueness for the Linearized Molodensky Problem"), eqs. (50-12) to (50-14), pp. 428-433, and Sec. 51 ("Hörmander's Results for the Nonlinear Problem"), pp. 434-448 (not read; unverified).
+- H. Moritz, *Advanced Physical Geodesy*, Wichmann, Karlsruhe, 1980, Sec. 50, eqs. (50-12) to (50-14), pp. 428-433, and Sec. 51, pp. 434-448 (not read; unverified).

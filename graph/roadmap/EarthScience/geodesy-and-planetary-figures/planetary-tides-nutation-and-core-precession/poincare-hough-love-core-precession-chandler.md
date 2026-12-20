@@ -1,6 +1,6 @@
 # Poincaré–Hough–Love fluid-core precession, Chandler wobble, and Free Core Nutation theorem
 
-Dehant and Mathews (2015, chapter "Nutations of a non-rigid Earth", pp. 257-329), crediting Hough (1895) and Poincaré (1910), state that, to first order in the ellipticities, the angular-momentum equations of mantle and core of a rotating planet with a rigid mantle and an inviscid fluid core have exactly two free rotational modes, the Chandler wobble and the Free Core Nutation, and Love (1911, Ch. IV, §60, pp. 54-55) states that elastic yielding lengthens the Chandler period by the factor $1/(1-k_2/k_s)$.
+Dehant and Mathews (2015, chapter on nutations of a non-rigid Earth, pp. 257-329), crediting Hough (1895) and Poincaré (1910), state that, to first order in the ellipticities, the angular-momentum equations of mantle and core of a rotating planet with a rigid mantle and an inviscid fluid core have exactly two free rotational modes, the Chandler wobble and the Free Core Nutation, and Love (1911, Ch. IV, §60, pp. 54-55) states that elastic yielding lengthens the Chandler period by the factor $1/(1-k_2/k_s)$.
 
 Frequencies are angular frequencies in the frame rotating with the planet, positive for prograde motion.
 
