@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/vapor-series/vapor-interface-pressure-zero.md"}], "id": "af_9f7f4dcd21fa805a3493e951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.VaporSeries.vaporInterfacePressure_zero"}}]}

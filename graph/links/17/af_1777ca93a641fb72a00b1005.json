@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/description-logics-with-cardinality-constraints/holds-3.md"}], "id": "af_1777ca93a641fb72a00b1005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.RoleTerm.Holds"}}]}

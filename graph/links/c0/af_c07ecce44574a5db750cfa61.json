@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/is-strictly-regular-ordered-iff.md"}], "id": "af_c07ecce44574a5db750cfa61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.isStrictlyRegularOrdered_iff"}}]}

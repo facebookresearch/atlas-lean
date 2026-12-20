@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/trans-matrix.md"}], "id": "af_3e35b4035ed9483bcb5cffc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PatternCount.transMatrix"}}]}

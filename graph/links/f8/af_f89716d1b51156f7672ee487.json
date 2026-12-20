@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/is-work-conserving-trace-2.md"}], "id": "af_f89716d1b51156f7672ee487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.isWorkConservingTrace"}}]}

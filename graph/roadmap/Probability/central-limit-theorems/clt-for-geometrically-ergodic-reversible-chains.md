@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers the central limit theorem behind error estimates for Markov chain Monte Carlo averages.
 
-Let $(X_n)_{n \ge 0}$ be a Markov chain on a general state space $\mathcal{X}$ with transition kernel $P$ and stationary distribution $\pi$, and write $\|\mu - \nu\| = \sup_A |\mu(A) - \nu(A)|$ for the [total variation distance](../convergence-of-measures/total-variation-distance/total-variation-dist.md) between probability measures.
+Let $(X_n)_{n \ge 0}$ be a Markov chain on a general state space $\mathcal{X}$ with transition kernel $P$ and stationary distribution $\pi$, and write $\|\mu - \nu\| = \sup_A |\mu(A) - \nu(A)|$ for the [total variation distance](../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md) between probability measures.
 
 - The chain is *geometrically ergodic* if there are $0 < \rho < 1$ and $M : \mathcal{X} \to [0, \infty)$, finite $\pi$-almost everywhere, with $\|P^n(x, \cdot) - \pi\| \le M(x)\rho^n$ for all $n \ge 1$ and $\pi$-almost every $x$. It is *uniformly ergodic* if there are $0 < \rho < 1$ and a constant $M < \infty$ with $\|P^n(x, \cdot) - \pi\| \le M\rho^n$ for all $n \ge 1$ and every $x \in \mathcal{X}$.
 - A function $h : \mathcal{X} \to \mathbb{R}$ with $\pi(|h|) < \infty$ satisfies a *$\sqrt n$-central limit theorem* if there is $\sigma^2 < \infty$ such that $n^{-1/2} \sum_{i=1}^n \bigl(h(X_i) - \pi(h)\bigr)$ [converges in distribution](../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md) to $N(0, \sigma^2)$ (the degenerate case $\sigma^2 = 0$ meaning convergence to $0$). Under the theorem's hypotheses below, for the stationary chain, $\sigma^2 = \lim_{n\to\infty} \frac1n \mathbb{E}\bigl[(\sum_{i=1}^n (h(X_i) - \pi(h)))^2\bigr]$.
@@ -17,13 +17,13 @@ A good expansion has pages for: $\varphi$-irreducibility and aperiodicity on a g
 
 ## Depends on
 
-- [Total variation distance between finite measures](../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Convergence in distribution through bounded continuous functions](../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md)
 - [Detailed balance makes the joint law symmetric](../bayesian-statistics/function-space-mcmc/map-swap-comp-prod-eq-of-is-reversible.md), for reversibility of a kernel with respect to $\pi$.
 
 ## Proof depends on
 
-- [Total variation distance between finite measures](../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

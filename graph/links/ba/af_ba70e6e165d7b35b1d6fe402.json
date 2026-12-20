@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/lambda-calculus-with-references/extend-store-2.md"}], "id": "af_ba70e6e165d7b35b1d6fe402", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.References.StoreTyped.extendStore"}}]}

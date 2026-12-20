@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/fokker-planck-control-of-a-stochastic-sir-model/params.md"}], "id": "af_904bad9e997cb01b472d1f24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.StochasticSIRFokkerPlanckControl.Params"}}]}

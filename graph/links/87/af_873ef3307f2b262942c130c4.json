@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-filtered-colimits/has-exact-filtered-colimits-of-shape.md"}], "id": "af_873ef3307f2b262942c130c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.hasExactFilteredColimitsOfShape"}}]}

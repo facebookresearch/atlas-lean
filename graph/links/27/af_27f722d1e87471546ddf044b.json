@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/unsafe-locking-policies/step-at.md"}], "id": "af_27f722d1e87471546ddf044b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnsafeLockingPolicyTwoDistributed.stepAt"}}]}

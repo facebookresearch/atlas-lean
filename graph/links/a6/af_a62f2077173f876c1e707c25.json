@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/relative-simplicial-de-rham/product-algebra.md"}], "id": "af_a62f2077173f876c1e707c25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeSimplicialDeRham.productAlgebra"}}]}

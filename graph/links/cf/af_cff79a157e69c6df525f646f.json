@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-resolution-tensor-homology/tensor-relative-resolution-homology-iso.md"}], "id": "af_cff79a157e69c6df525f646f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorRelativeResolutionHomologyIso"}}]}

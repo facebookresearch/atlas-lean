@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/tombstones-and-anti-clustering/at-load.md"}], "id": "af_26cf5a256564ed47c1b234d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbingTombstones.AtLoad"}}]}

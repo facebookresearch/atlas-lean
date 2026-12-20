@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/josephus-problem/josephus-next-high-extremal.md"}], "id": "af_d00b3be005fcadef6a38c424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.JosephusWanted.josephus_next_high_extremal"}}]}

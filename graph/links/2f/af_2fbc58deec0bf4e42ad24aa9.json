@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment/coproduct-map.md"}], "id": "af_2fbc58deec0bf4e42ad24aa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.coproductMap"}}]}

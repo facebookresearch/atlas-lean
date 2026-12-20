@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/largest-proper-divisor/min-fac-mul-eq-left-of-prime.md"}], "id": "af_6eff6a23909ba037a6aa93cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.minFac_mul_eq_left_of_prime"}}]}

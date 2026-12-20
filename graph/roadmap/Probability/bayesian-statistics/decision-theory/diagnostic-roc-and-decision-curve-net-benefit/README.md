@@ -9,4 +9,4 @@ Decision-theoretic evaluation of diagnostic markers and prediction models via Vi
 ## Related topics
 
 - [Clinical decision making](../clinical-decision-making/README.md)
-- [Mann–Whitney statistic and ROC area](../../../hypothesis-testing/mann-whitney-statistic-and-roc-area/README.md)
+- [Mann–Whitney statistic and ROC area](../../../hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/README.md)

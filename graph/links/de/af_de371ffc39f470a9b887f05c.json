@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/soil-phase-relations/porosity-eq-void-ratio-div-one-add-void.md"}], "id": "af_de371ffc39f470a9b887f05c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.porosity_eq_voidRatio_div_one_add_voidRatio"}}]}

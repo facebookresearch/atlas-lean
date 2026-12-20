@@ -25,7 +25,7 @@ The [image of a circle under inversion](../inversion/inversion-and-circle-chains
 
 ## 5. Chords, hexagons and closure
 
-The [butterfly theorem](../spheres/butterfly-theorem.md), [Pascal's theorem](pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md) and its dual [Brianchon's theorem](conics/brianchon-theorem-circle.md), and [Poncelet's porism](poncelet-porism-circles.md).
+The [butterfly theorem](../spheres/butterfly-theorem.md), [Pascal's theorem](pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md) and its dual [Brianchon's theorem](conics/brianchon-theorem-circle.md), and [Poncelet's porism](closure-of-poncelet-paths.md).
 
 ## 6. Conics
 
