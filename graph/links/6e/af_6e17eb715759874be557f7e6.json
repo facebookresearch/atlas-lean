@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/walk-edges-append.md"}], "id": "af_6e17eb715759874be557f7e6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.walkEdges_append"}}]}

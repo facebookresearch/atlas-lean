@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/alloc-update-self.md"}], "id": "af_3009273329835ba28e2209f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.alloc_update_self"}}]}

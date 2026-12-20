@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/perm-vertices-reroot-at.md"}], "id": "af_6fbfce55aa52f636b641057d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.perm_vertices_rerootAt"}}]}

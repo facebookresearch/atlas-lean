@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-bar-models/is-nonnegatively-graded.md"}], "id": "af_7dfc53f2294425fd611d0b82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicBarModels.IsNonnegativelyGraded"}}]}

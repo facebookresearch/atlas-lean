@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/expansions-of-presburger-arithmetic/matrix-to-real.md"}], "id": "af_e0f2ad9f9ec84e5ea6cf7bed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.matrixToReal"}}]}

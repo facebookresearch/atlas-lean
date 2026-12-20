@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/is-mon-hom-hom-of-iso-constant.md"}], "id": "af_64d1c4c04dd2933478bb7161", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.isMonHom_hom_of_iso_constant"}}]}

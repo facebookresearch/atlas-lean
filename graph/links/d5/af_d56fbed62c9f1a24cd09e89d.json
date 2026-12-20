@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-closed-form-complexes/zero-form.md"}], "id": "af_d56fbed62c9f1a24cd09e89d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes.zeroForm"}}]}

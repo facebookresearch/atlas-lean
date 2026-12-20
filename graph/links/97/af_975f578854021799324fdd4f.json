@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/smul-eq-of-eq-on.md"}], "id": "af_975f578854021799324fdd4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.smul_eq_of_eqOn"}}]}

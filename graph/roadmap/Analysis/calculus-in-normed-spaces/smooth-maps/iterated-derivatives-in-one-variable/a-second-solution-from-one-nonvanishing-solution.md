@@ -13,7 +13,7 @@ For instance, on an interval avoiding zero, $y_1(x)=x$ solves $y''+x^{-1}y'-x^{-
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../continuous-differentiability-on-a-set.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): both integrations use a fixed base point in the same interval.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): both integrations use a fixed base point in the same interval.
 
 ## Proof sketch
 
@@ -28,7 +28,7 @@ Thus $(y_1^2w)'=-p y_1^2w$. Multiplying by $\exp(\int_a^x p)$ makes the derivati
 ## Proof depends on
 
 - [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the inner primitive differentiates to $p$, and the outer primitive differentiates to $w$.
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): a zero derivative gives a constant integrating-factor product; the positive derivative of the ratio prevents proportionality.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a zero derivative gives a constant integrating-factor product; the positive derivative of the ratio prevents proportionality.
 
 ## Sources
 

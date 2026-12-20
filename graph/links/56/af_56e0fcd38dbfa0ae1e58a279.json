@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/euler-char-eq-homology-euler-char-of-bou.md"}], "id": "af_56e0fcd38dbfa0ae1e58a279", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ChainComplex.eulerChar_eq_homologyEulerChar_of_bounded"}}]}

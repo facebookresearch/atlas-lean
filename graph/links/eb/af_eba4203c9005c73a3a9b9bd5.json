@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/chemotactic-phase-field-tumour-control/l2-norm-sq.md"}], "id": "af_eba4203c9005c73a3a9b9bd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ChemotacticTumourControl.Model.l2NormSq"}}]}

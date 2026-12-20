@@ -12,7 +12,7 @@ so the combined statistic $T_g = T^D_g + T^C_g$ tests the hypothesis in both com
 
 ## Proof depends on
 
-- [Chi-square moment generating functions multiply by adding degrees](../../../../../../Probability/distributions/continuous/chi-square-distribution/prod-mgf-chi-square-measure-eq-mgf-sum.md)
+- [Chi-square moment generating functions multiply by adding degrees](../../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/prod-mgf-chi-square-measure-eq-mgf-sum.md)
 
 ## Proof sketch
 

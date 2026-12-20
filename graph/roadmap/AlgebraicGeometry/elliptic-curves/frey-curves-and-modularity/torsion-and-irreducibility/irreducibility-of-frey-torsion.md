@@ -4,7 +4,7 @@ For every Frey package of prime exponent $p\ge5$, the Galois module $E[p](\overl
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Proof depends on
 

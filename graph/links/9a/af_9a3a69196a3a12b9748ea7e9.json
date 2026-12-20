@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/is-length-space-iff-le.md"}], "id": "af_9a3a69196a3a12b9748ea7e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.isLengthSpace_iff_le"}}]}
