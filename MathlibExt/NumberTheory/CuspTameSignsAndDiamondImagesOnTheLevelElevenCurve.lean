@@ -317,7 +317,11 @@ the affine cusps use $t=x-x_0$ and $y=y_0+ct+dt^2+O(t^3)$. At infinity put $t=-X
 in projective coordinates. The equation $z+z^2+t^2z+t^3=0$ gives $z=-t^3+O(t^4)$, hence
 $x=-t/z$ and $y=1/z$ have leading coefficients $1,-1$.
 
-Source: Fernando Rodriguez Villegas, [Course and Project Description: Periods and special values of L-functions](https://swc-math.github.io/aws/2002/02FRVCD.pdf#page=1), Problem 1, p. 1. The project supplies the elliptic equation and asks about a non-torsion integral symbol. This finite divisor and tame-sign calculation is a derived statement, not a solution of that project problem.
+Source: Fernando Rodriguez Villegas,
+[Course and Project Description](https://swc-math.github.io/aws/2002/02FRVCD.pdf#page=1),
+Arizona Winter School 2002, Problem 1, p. 1. The project supplies the elliptic equation and asks
+about a non-torsion integral symbol. This finite divisor and tame-sign calculation is a derived
+statement, not a solution of that project problem.
 -/
 public theorem cusp_tame_signs_and_diamond_images_on_the_level_eleven_curve :
     let E : WeierstrassCurve.Affine ℚ := ⟨0, -1, 1, 0, 0⟩
