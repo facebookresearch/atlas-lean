@@ -16,11 +16,11 @@ fixation in the large-population limit).
 
 ## Depends on
 
-- [Fixation bound from the average out-degree](fixation-bound-from-average-out-degree.md)
+- [Fixation bound from the average out-degree](../fixation-prob-le-average-out-degree.md)
 
 ## Proof sketch
 
-The bound of the previous article, $d r/(dr + d + r - 1)$, is increasing in the average out-degree
+The average-out-degree bound, $d r/(dr + d + r - 1)$, is increasing in the average out-degree
 $d$ and tends to $r/(r+1) = 1 - 1/(r+1)$ as $d \to \infty$, so the limiting value is an upper bound
 for every $d$. This is in sharp contrast with Birth-death updating, where the star graph already
 rescales fitness from $r$ to $r^2$ and super amplifiers exist.
