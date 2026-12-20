@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-fargues-fontaine-maps/orbit-map.md"}], "id": "af_2cbd7601283b22fb5c3db74a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeFarguesFontaineMaps.orbitMap"}}]}

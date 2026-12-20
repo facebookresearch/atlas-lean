@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hutchinson-delayed-logistic-equation/eq-on-logistic.md"}], "id": "af_c4176a3609263139459d70c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogistic.IsSolution.eqOn_logistic"}}]}

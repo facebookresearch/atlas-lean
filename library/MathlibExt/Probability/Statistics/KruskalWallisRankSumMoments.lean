@@ -83,23 +83,21 @@ theorem permAverage_mul_right (f : Equiv.Perm (Fin N) → ℝ) (π : Equiv.Perm 
   simp only [permAverage]
   rw [Fintype.sum_equiv (Equiv.mulRight π) (fun x => f (x * π)) f (fun x => rfl)]
 
+/-- Summing the averages of `w σ * φ (σ l)` over positions `l` replaces `φ (σ l)` by `∑ a, φ a`. -/
+private theorem sum_permAverage_mul_apply (w : Equiv.Perm (Fin N) → ℝ) (φ : Fin N → ℝ) :
+    ∑ l, permAverage (fun σ => w σ * φ (σ l)) = permAverage (fun σ => w σ * ∑ a, φ a) := by
+  simp only [← permAverage_sum, ← Finset.mul_sum, Equiv.sum_comp]
+
 /-- The average of `φ (σ k)` over rankings is the uniform average of `φ` over the `N` ranks. -/
 theorem permAverage_apply (φ : Fin N → ℝ) (k : Fin N) :
     permAverage (fun σ => φ (σ k)) = (∑ a, φ a) / N := by
   have hA (k' : Fin N) : permAverage (fun σ => φ (σ k')) = permAverage (fun σ => φ (σ k)) := by
     have := permAverage_mul_right (fun σ => φ (σ k)) (Equiv.swap k k')
     simpa using this
-  have hN : (N : ℝ) ≠ 0 := by
-    have : 0 < N := Fin.pos k
-    positivity
-  have hsum : ∑ k', permAverage (fun σ => φ (σ k')) = ∑ a, φ a := by
-    rw [← permAverage_sum]
-    have : (fun σ : Equiv.Perm (Fin N) => ∑ k', φ (σ k')) = fun _ => ∑ a, φ a :=
-      funext fun σ => Equiv.sum_comp σ φ
-    rw [this, permAverage_const]
-  simp only [hA, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-  field_simp
-  linear_combination hsum
+  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (Fin.pos k))
+  rw [eq_div_iff hN, mul_comm]
+  simpa only [one_mul, permAverage_const, hA, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul] using sum_permAverage_mul_apply (fun _ => 1) φ
 
 /-- The average of `F (σ k) (σ l)` over rankings is the same for every ordered pair of distinct
 positions. -/
@@ -169,12 +167,8 @@ private lemma permAverage_centred_pair (hN : 2 ≤ N) {k l : Fin N} (h : k ≠ l
   classical
   set c := permAverage (fun σ => centred N (σ k) * centred N (σ l)) with hc
   have hzero : ∑ l', permAverage (fun σ => centred N (σ k) * centred N (σ l')) = 0 := by
-    rw [← permAverage_sum]
-    have : (fun σ : Equiv.Perm (Fin N) => ∑ l', centred N (σ k) * centred N (σ l')) =
-        fun _ => 0 := by
-      funext σ
-      rw [← Finset.mul_sum, Equiv.sum_comp σ (centred N), sum_centred, mul_zero]
-    rw [this, permAverage_const]
+    simpa only [sum_centred, mul_zero, permAverage_const] using
+      sum_permAverage_mul_apply (fun σ => centred N (σ k)) (centred N)
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)] at hzero
   have hrest : ∑ l' ∈ Finset.univ.erase k,
       permAverage (fun σ => centred N (σ k) * centred N (σ l')) = ((N : ℝ) - 1) * c := by

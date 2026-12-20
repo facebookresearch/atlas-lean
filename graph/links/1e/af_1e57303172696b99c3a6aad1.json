@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/ucb1/ucb1-arm.md"}], "id": "af_1e57303172696b99c3a6aad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB1.ucb1Arm"}}]}

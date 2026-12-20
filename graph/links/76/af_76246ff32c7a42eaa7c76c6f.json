@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/reduction-unit.md"}], "id": "af_76246ff32c7a42eaa7c76c6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.reductionUnit"}}]}

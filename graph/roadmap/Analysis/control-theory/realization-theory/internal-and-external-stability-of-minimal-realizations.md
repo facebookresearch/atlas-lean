@@ -21,8 +21,8 @@ The canonicity hypothesis cannot be dropped. For $A = \operatorname{diag}(1, -1)
 
 ## Proof depends on
 
-- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): Hurwitz matrices give exponentially decaying $e^{tA}$
-- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): convergent matrices give geometrically decaying $A^k$
+- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): Hurwitz matrices give exponentially decaying $e^{tA}$
+- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): convergent matrices give geometrically decaying $A^k$
 
 - [Kalman rank condition](../controllability-of-linear-systems/is-controllable-on-iff-kalman.md): reachability on a positive continuous-time horizon; complex coefficients by the stated realification
 

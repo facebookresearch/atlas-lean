@@ -25,7 +25,7 @@ Part 2 is what defines the radius $R = \alpha\xi_1$ and the mass constant $\omeg
 ## Proof depends on
 
 - [Lane–Emden equation of a polytropic star](lane-emden-equation.md)
-- [Subcritical Hénon–Lane–Emden nonexistence off the origin](../../../Analysis/partial-differential-equations/elliptic-rigidity-extrema-and-inverse-problems/subcritical-henon-lane-emden-nonexistence.md): use its unweighted three-dimensional case for $0<n<5$.
+- [Subcritical Hénon–Lane–Emden nonexistence off the origin](../../../Analysis/partial-differential-equations/elliptic-equations/elliptic-rigidity-extrema-and-inverse-problems/subcritical-henon-lane-emden-nonexistence.md): use its unweighted three-dimensional case for $0<n<5$.
 
 ## Expansion
 

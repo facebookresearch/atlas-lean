@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/knuth-and-moore-s-lower-bound-alpha-beta-is-opti/leaf-values-list.md"}], "id": "af_f8d40847c3e2df8d6308b507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.leafValuesList"}}]}

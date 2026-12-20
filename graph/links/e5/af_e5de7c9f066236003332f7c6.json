@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-02/closure-multiplicity-difference-support.md"}], "id": "af_e5de7c9f066236003332f7c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.closure_multiplicityDifferenceSupport_subset"}}]}

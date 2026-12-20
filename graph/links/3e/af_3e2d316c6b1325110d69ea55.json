@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/threshold.md"}], "id": "af_3e2d316c6b1325110d69ea55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation.threshold"}}]}

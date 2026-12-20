@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-coordinates/right-hom-surjective.md"}], "id": "af_f1a78b6bbe95217d6764bc6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_surjective"}}]}

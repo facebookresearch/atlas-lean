@@ -184,13 +184,12 @@ theorem kns_row_complete {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (hTsub : T ⊆ jil_offSupportInterior Vc)
     {lo hi y x₀ x₁ : ℤ}
     (hx₀T : (![x₀, y] : Site 2) ∈ T)
-    (hloff : (![lo, y] : Site 2) ∉ Vc.support)
     (hx₀lo : lo ≤ x₀) (hx₀hi : x₀ ≤ hi) (hx₁lo : lo ≤ x₁) (hx₁hi : x₁ ≤ hi)
     (hrun : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ Vc.support) :
     (![x₁, y] : Site 2) ∈ T := by
   obtain ⟨p, hp⟩ := jil_hsegment_reachable_offSupport {p | p ∈ Vc.support}
     (lo := lo) (hi := hi) (y := y) (x₁ := x₀) (x₂ := x₁)
-    (by simpa using hloff) hx₀lo hx₀hi hx₁lo hx₁hi
+    hx₀lo hx₀hi hx₁lo hx₁hi
     (by intro t ht ht'; simpa using hrun t ht ht')
   have hp' : ∀ z ∈ p.support, z ∉ Vc.support := by intro z hz; simpa using hp z hz
   have hx₀I : (![x₀, y] : Site 2) ∈ jil_offSupportInterior Vc := hTsub hx₀T

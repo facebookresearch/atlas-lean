@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/word-eq-system.md"}], "id": "af_fe0d624e97805387fc3d3420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.UnimodularFreeMonoid.wordEqSystem"}}]}

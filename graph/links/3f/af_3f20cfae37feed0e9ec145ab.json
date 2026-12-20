@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-period-ge-three-of-full-revolution.md"}], "id": "af_3f20cfae37feed0e9ec145ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_period_ge_three_of_fullRevolution"}}]}

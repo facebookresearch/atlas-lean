@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/get-d-take-of-lt.md"}], "id": "af_ef3de197d099c8fae5feb1f8", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.getD_take_of_lt"}}]}

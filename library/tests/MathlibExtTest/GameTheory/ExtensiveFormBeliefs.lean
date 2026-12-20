@@ -256,8 +256,8 @@ theorem enterProb_driver : driver.enterProb driverProfile ⟨0, 0⟩ = 1 := by
 theorem two_le_cellReach_driver : 2 ≤ driver.cellReach driverProfile ⟨0, 0⟩ := by
   classical
   rw [cellReach_eq_sum]
-  have h2 := Finset.sum_le_sum_of_subset_of_nonneg pair_subset_cellOccurrences_driver
-    fun o _ _ => occurrenceReachReal_nonneg driverProfile driver o
+  have h2 := Finset.sum_le_sum_of_subset_of_nonneg (f := driver.occurrenceReachReal driverProfile)
+    pair_subset_cellOccurrences_driver fun _ _ _ => ENNReal.toReal_nonneg
   rw [Finset.sum_pair root_ne_second] at h2
   have hr : driver.occurrenceReachReal driverProfile driver.root = 1 := by
     simp [occurrenceReachReal, occurrenceReach_root]

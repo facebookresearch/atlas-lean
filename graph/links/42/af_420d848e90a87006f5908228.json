@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/sum-card-inter-le-card-foldl-inter-add.md"}], "id": "af_420d848e90a87006f5908228", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_card_inter_le_card_foldl_inter_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/mem-part-ancestral-partition-iff.md"}], "id": "af_cf79791c14e263eff4cb6638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.mem_part_ancestralPartition_iff"}}]}
