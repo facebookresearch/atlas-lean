@@ -10,7 +10,7 @@ Let $k\ge 2$ be fixed, and let $S$ be a ring with $\mathbb Q\subseteq S\subseteq
 
 ## Proof depends on
 
-- [Boundedness of all products of two matrices is undecidable](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/boundedness-of-all-products-of-two-matrices-is.md)
+- [Boundedness of products is undecidable for two rational matrices](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/undecidable-product-boundedness.md)
 - [Testing matrix digit products entry by entry](entrywise-matrix-decisions.md)
 
 ## Remarks
