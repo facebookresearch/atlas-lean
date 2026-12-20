@@ -1129,7 +1129,8 @@
      {"slug": "model-checking-and-infinite-state-verification", "title": "Model-checking algorithms and infinite-state verification", "description": "Model-checking procedures for LTL, CTL and CTL⋆ (automata, tableaux, fairness), probabilistic model checking and module checking, and the verification of timed and pushdown systems: clock regions of timed automata, region bisimulation and predecessor saturation."}
     ]},
     {"slug": "model-theory", "title": "Model theory", "description": "Relations between formal theories and their structures: first-order languages of algebraic structures, quantifier elimination, categoricity and o-minimality.", "msc": ["03C10", "03C35", "03C64", "11U05"], "subfields": [
-     {"slug": "categoricity-and-stability", "title": "Categoricity, stability and Morley's theorem", "description": "Morley's categoricity theorem and its proof through ω-stability: types and isolation, elementary chains, ultrapowers and Łoś's theorem, prime and saturated models, indiscernibles, strongly minimal sets, Vaughtian pairs and two-cardinal theorems; Vaught's conjecture and abstract elementary classes."}
+     {"slug": "categoricity-and-stability", "title": "Categoricity, stability and Morley's theorem", "description": "Morley's categoricity theorem and its proof through ω-stability: types and isolation, elementary chains, ultrapowers and Łoś's theorem, prime and saturated models, indiscernibles, strongly minimal sets, Vaughtian pairs and two-cardinal theorems; Vaught's conjecture and abstract elementary classes."},
+     {"slug": "first-order-structures-and-their-theories", "title": "First-order structures and their theories", "description": "Languages and their interpretations, definable sets and types, maps and constructions of first-order structures, and theories of fields, orders, graphs and arithmetic."}
     ]}
    ]
   },
