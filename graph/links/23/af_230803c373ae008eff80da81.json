@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/rank-decomposition.md"}], "id": "af_230803c373ae008eff80da81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.RankDecomposition"}}]}

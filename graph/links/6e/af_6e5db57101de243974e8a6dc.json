@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/is-limiting-reagent-iff.md"}], "id": "af_6e5db57101de243974e8a6dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.isLimitingReagent_iff"}}]}

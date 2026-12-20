@@ -19,7 +19,7 @@ Lewis credits Vénéreau and Berson independently with the original construction
 
 ## Proof depends on
 
-- In (6)–(9), the triangular derivation $D=y\,\partial/\partial z-2z\,\partial/\partial u$ is locally nilpotent and fixes $p=yu+z^2$, so over $\mathbb C[x,1/x]$ Lewis forms the automorphism $\psi=\exp((p/x)D)$; [Induced map on localizations away from an element](../../../../RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md) describes the extension of substitutions fixing $x$ to that localization.
+- In (6)–(9), the triangular derivation $D=y\,\partial/\partial z-2z\,\partial/\partial u$ is locally nilpotent and fixes $p=yu+z^2$, so over $\mathbb C[x,1/x]$ Lewis forms the automorphism $\psi=\exp((p/x)D)$; [Induced map on localizations away from an element](../../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md) describes the extension of substitutions fixing $x$ to that localization.
 - Formula (11) conjugates a composition of two elementary shears by $\psi$; at $m=2$ its first component is $b_2$ and its [Jacobian determinant of a polynomial endomorphism](../jacobian-det.md), taken in $y,z,u$, is $1$.
 - The polynomiality check in the proof of Theorem 5 (also covered by Theorem 13) puts the components back in $R[y,z,u]$, and the overring principle recalled as Theorem 3 then uses invertibility after localization and the unit Jacobian to give invertibility over $R$.
 

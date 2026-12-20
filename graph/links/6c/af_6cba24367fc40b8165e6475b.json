@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/subword-histories/scattered-count.md"}], "id": "af_6cba24367fc40b8165e6475b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SubwordHistoryWanted.scatteredCount"}}]}

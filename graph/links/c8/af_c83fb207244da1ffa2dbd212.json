@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/multicommodity-metric-duality/routable.md"}], "id": "af_c83fb207244da1ffa2dbd212", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MetricFlow.Routable"}}]}

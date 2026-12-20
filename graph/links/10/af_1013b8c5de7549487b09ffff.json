@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/balanced-erase.md"}], "id": "af_1013b8c5de7549487b09ffff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.balanced_erase"}}]}

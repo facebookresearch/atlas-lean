@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/inventory-dynamics-with-backlogging/receipt-of-not-lt.md"}], "id": "af_13145a317ded3a74c7313769", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Inventory.receipt_of_not_lt"}}]}

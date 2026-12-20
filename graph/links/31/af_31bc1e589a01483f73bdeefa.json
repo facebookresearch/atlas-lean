@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/deterministic-public-key-encryption/re-encrypt.md"}], "id": "af_31bc1e589a01483f73bdeefa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.reEncrypt"}}]}

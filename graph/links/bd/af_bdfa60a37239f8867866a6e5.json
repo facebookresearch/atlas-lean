@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/subject-reduction-for-endpoint-typing/part-02/weaken-completed-union.md"}], "id": "af_bdfa60a37239f8867866a6e5", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.HasType.weaken_completed_union"}}]}

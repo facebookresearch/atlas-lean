@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-has-monotone-arc.md"}], "id": "af_98e2368c9b6d3da8e88a06c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.JsiHasMonotoneArc"}}]}

@@ -37,11 +37,11 @@ Solving $(T-N)\lambda/(T\lambda+n) = n_1/n$ is linear in $T$: $T\lambda(n - n_1)
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 
-- [The Dirichlet integral](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-density.md)
+- [The Dirichlet integral](../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-density.md)
 
 ## Sources
 

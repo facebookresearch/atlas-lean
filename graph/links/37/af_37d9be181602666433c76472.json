@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-darts-orbit/exit-dart-head-same-component-of-far.md"}], "id": "af_37d9be181602666433c76472", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.exitDart_headSameComponent_of_far"}}]}

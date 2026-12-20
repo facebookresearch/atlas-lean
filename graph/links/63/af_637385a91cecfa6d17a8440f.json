@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/indexed-cyk-primitives/epsilon.md"}], "id": "af_637385a91cecfa6d17a8440f", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.epsilon"}}]}

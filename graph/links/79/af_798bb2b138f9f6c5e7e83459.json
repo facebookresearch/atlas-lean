@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-asymptotically-stable.md"}], "id": "af_798bb2b138f9f6c5e7e83459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.DelayEquilibriumStability.IsLocallyAsymptoticallyStable"}}]}

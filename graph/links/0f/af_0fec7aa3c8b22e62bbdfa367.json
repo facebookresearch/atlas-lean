@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/lin-simplex-barycenter.md"}], "id": "af_0fec7aa3c8b22e62bbdfa367", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.linSimplexBarycenter"}}]}

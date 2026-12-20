@@ -10,27 +10,27 @@ The reducedness requirement is part of the second condition; no Noetherian hypot
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../prime-ideals-and-radicals/maximal-ideal.md)
-- [Nilradical of a commutative ring](../prime-ideals-and-radicals/nilradical.md)
+- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
+- [Nilradical of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 - [Absolutely flat commutative ring](definition.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Ideal tests for absolute flatness](ideal-tests.md)
 - [Elementwise criterion for pure ideals](../pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Nonzero elements in a reduced local semiring of dimension at most zero](reduced-local-semiring.md)
 - [Flatness over a localization and over the original semiring](flatness-after-localization.md)
 - [A maximal-localization test for flatness over the base](testing-over-the-base.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
 
 ## Expansion
