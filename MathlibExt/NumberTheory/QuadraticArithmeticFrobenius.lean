@@ -36,14 +36,17 @@ private lemma stable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     _ = P := P.map_comap_eq_self_of_equiv f.toRingEquiv
 
 /-- **Arithmetic Frobenius acts on a quadratic radical by the discriminant's Kronecker sign.**
-Here $K=\mathbb Q(\theta)$ is quadratic and $\theta^2=d$ is rational. For a prime $p$ unramified in
-$K$, the arithmetic Frobenius $\sigma_p$, characterized by $\sigma_p(x)\equiv x^p$ modulo the primes
-above $p$, satisfies $\sigma_p(\theta)=\bigl(\tfrac{D}{p}\bigr)\theta$, where $D$ is the
-discriminant of $K$. The formula includes the unramified dyadic prime. No reciprocity map for other
-number fields is asserted.
+Let $K$ be a quadratic number field with discriminant $D$, and let $\theta\in K$ generate $K$
+over $\mathbb Q$ with $\theta^2=d$ an integer. Let $p$ be a prime not dividing $D$ (so $p=2$ is
+allowed when it is unramified), let $P$ be a prime of $\mathcal O_K$ over $p$, and let $\sigma$
+be an automorphism of $K$ whose restriction to $\mathcal O_K$ satisfies
+$\sigma(x)\equiv x^p \pmod P$ for every $x\in\mathcal O_K$. Then
+$\sigma(\theta)=\bigl(\tfrac{D}{p}\bigr)\theta$.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 7, Example 7.25,
-p. 9, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes7.pdf>. That the splitting of $p$ in $K$ is governed by $\bigl(\tfrac{D}{p}\bigr)$ is taken as known. -/
+p. 9, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes7.pdf>, treats a squarefree integer
+radicand; the extension to an arbitrary integer radicand generating $K$ is derived here. That
+the splitting of $p$ in $K$ is governed by $\bigl(\tfrac{D}{p}\bigr)$ is taken as known. -/
 public theorem quadratic_arithmetic_frobenius_on_radical_eq_kronecker
     (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
     (d : ℤ) (θ : K) (hθ : θ ^ 2 = d) (hgen : IntermediateField.adjoin ℚ {θ} = ⊤)
