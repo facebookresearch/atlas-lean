@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Eval.Coeff
 public import Mathlib.Algebra.Polynomial.Degree.Support
+public import Mathlib.Algebra.Polynomial.Lifts
 public import Mathlib.Data.Rat.Lemmas
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.LinearAlgebra.Matrix.Notation
@@ -100,17 +101,20 @@ private lemma sumAt (i : I) (n : ℕ) : (F i).eval (n:ℚ)=∑ j∈Finset.range 
     have e:=congrArg (fun q:ℚ[X] => q.eval (n:ℚ)) (step i)
     simp only [eval_sub,eval_comp,eval_add,eval_X,eval_one,eval_pow] at e
     rw [Finset.sum_range_succ,Nat.cast_succ,←ih]; linear_combination e
-public noncomputable def integral : Subring ℚ[X] := (mapRingHom (Int.castRingHom ℚ)).range
-private lemma intC (z : ℤ) : C (z:ℚ)∈integral := ⟨C z,by simp⟩
-private lemma intX : (X:ℚ[X])∈integral := ⟨X,by simp⟩
-private lemma coefTest (p : ℚ[X]) : p∈integral ↔ ∀ j : ℕ, (p.coeff j).den=1 := by
-  constructor
-  · rintro ⟨q,rfl⟩ j; change ((q.map (Int.castRingHom ℚ)).coeff j).den=1; simp
-  · intro h; rw [p.as_sum_range_C_mul_X_pow]; apply integral.sum_mem; intro n _
-    apply integral.mul_mem _ (integral.pow_mem intX n)
-    rw [←Rat.intCast_num_of_den_eq_one (h n)]; exact intC _
-private lemma compMem {f g : ℚ[X]} (hf : f ∈ integral)
-    (hg : g ∈ integral) : f.comp g ∈ integral := by
+-- Shorthand for Mathlib's subring of rational polynomials with integer coefficients.
+local notation "𝒵" => liftsRing (Int.castRingHom ℚ)
+private lemma coefTest (p : ℚ[X]) : p∈𝒵 ↔ ∀ j : ℕ, (p.coeff j).den=1 := by
+  rw [← lifts_iff_liftsRing, lifts_iff_coeff_lifts]
+  refine forall_congr' fun j => ⟨?_, fun h => ⟨(p.coeff j).num, ?_⟩⟩
+  · rintro ⟨z, hz⟩; rw [← hz]; simp
+  · simpa using Rat.intCast_num_of_den_eq_one h
+private lemma intC (z : ℤ) : C (z:ℚ)∈𝒵 := by
+  rw [coefTest]; intro j; rw [coeff_C]; split <;> simp
+private lemma intX : (X:ℚ[X])∈𝒵 := by
+  rw [coefTest]; intro j; rw [coeff_X]; split <;> simp
+private lemma compMem {f g : ℚ[X]} (hf : f ∈ 𝒵)
+    (hg : g ∈ 𝒵) : f.comp g ∈ 𝒵 := by
+  rw [← lifts_iff_liftsRing] at *
   obtain ⟨u,rfl⟩:=hf; obtain ⟨v,rfl⟩:=hg; exact ⟨u.comp v,map_comp _ _ _⟩
 private lemma denTest (a : ℚ) (m : ℕ) : ((m:ℚ)*a).den=1 ↔ a.den∣m := by
   have nn : (a.den:ℚ)≠0 := by exact_mod_cast a.den_nz
@@ -134,7 +138,7 @@ private abbrev J := Fin 22
 private def den (i : I) (j : J) := ((coeffs i).getD j.val 0).den
 private lemma outside (i : I) (j : ℕ) (h : 22 ≤ j) : (coeffs i).getD j 0=0 :=
   List.getD_eq_default _ _ (le_trans ((by decide +kernel : ∀ i:I,(coeffs i).length≤22) i) h)
-private lemma scalar (i : I) (m : ℕ) : C (m:ℚ)*F i∈integral ↔ denominator i∣m := by
+private lemma scalar (i : I) (m : ℕ) : C (m:ℚ)*F i∈𝒵 ↔ denominator i∣m := by
   have tab := (by decide +kernel : ∀ i:I, Finset.univ.lcm (den i)=denominator i) i
   rw [coefTest,←tab,Finset.lcm_dvd_iff]
   simp only [Finset.mem_univ,forall_const,coeff_C_mul,F,nth,denTest]
@@ -143,7 +147,7 @@ private lemma scalar (i : I) (m : ℕ) : C (m:ℚ)*F i∈integral ↔ denominato
   · intro h j; by_cases e:j<22
     · exact h ⟨j,e⟩
     · rw [outside _ _ (by omega)]; simp
-private lemma mult (i : I) (m : ℕ) (pos : m ≠ 0) : (F i).comp (C (m:ℚ)*X)∈integral ↔ dilation
+private lemma mult (i : I) (m : ℕ) (pos : m ≠ 0) : (F i).comp (C (m:ℚ)*X)∈𝒵 ↔ dilation
     i∣m := by
   have fact := (by decide +kernel : ∀ i:I, Finset.univ.lcm (den i)=denominator i ∧
     (∏ p∈(denominator i).primeFactors,p)=dilation i ∧ ∀ j:J, den i j∣(dilation i)^j.val) i
@@ -158,12 +162,12 @@ private lemma mult (i : I) (m : ℕ) (pos : m ≠ 0) : (F i).comp (C (m:ℚ)*X)�
     · exact (fact.2.2 ⟨j,e⟩).trans (pow_dvd_pow_of_dvd h j)
     · rw [outside _ _ (by omega)]; simp
 private noncomputable def affine (m : ℕ) (r : ℤ) : ℚ[X] := C (m:ℚ)*X+C (r:ℚ)
-private lemma affMem (m : ℕ) (r : ℤ) : affine m r∈integral :=
-  integral.add_mem (integral.mul_mem (intC (m:ℤ)) intX) (intC r)
+private lemma affMem (m : ℕ) (r : ℤ) : affine m r∈𝒵 :=
+  (𝒵).add_mem ((𝒵).mul_mem (intC (m:ℤ)) intX) (intC r)
 public noncomputable def translated (i : I) (m : ℕ) (r : ℤ) : ℚ[X] :=
   (F i).comp (C (m:ℚ)*X+C (r:ℚ))-C ((F i).eval (r:ℚ))
 private lemma translateStep (i : I) (m : ℕ) (r : ℤ) : translated i m (r+1)-translated i m
-    r∈integral := by
+    r∈𝒵 := by
   have e:=congrArg (fun q:ℚ[X] => q.comp (affine m r)) (step i)
   have v:=congrArg (fun q:ℚ[X] => q.eval (r:ℚ)) (step i)
   simp only [sub_comp,comp_assoc,add_comp,X_comp,one_comp,pow_comp] at e
@@ -174,20 +178,20 @@ private lemma translateStep (i : I) (m : ℕ) (r : ℤ) : translated i m (r+1)-t
     ((r:ℚ)+1)^exponent i := by
     change ((F i).comp (affine m (r+1))-C _) - ((F i).comp (affine m r)-C _)=_
     rw [t]; push_cast; simp only [map_sub,map_pow] at w; linear_combination e-w
-  rw [eq]; apply integral.sub_mem (integral.pow_mem (integral.add_mem
-    (affMem m r) integral.one_mem) _)
-  exact integral.pow_mem (by simpa using intC (r+1)) _
-private lemma translatedIff (i : I) (m : ℕ) (r : ℤ) : translated i m r∈integral ↔ translated
-    i m 0∈integral := by
-  have jump (t : ℤ) : translated i m (t+1)∈integral ↔ translated i m t∈integral := by
+  rw [eq]; apply (𝒵).sub_mem ((𝒵).pow_mem ((𝒵).add_mem
+    (affMem m r) (𝒵).one_mem) _)
+  exact (𝒵).pow_mem (by simpa using intC (r+1)) _
+private lemma translatedIff (i : I) (m : ℕ) (r : ℤ) : translated i m r∈𝒵 ↔ translated
+    i m 0∈𝒵 := by
+  have jump (t : ℤ) : translated i m (t+1)∈𝒵 ↔ translated i m t∈𝒵 := by
     have e:=translateStep i m t; constructor
-    · intro h; have q:=integral.sub_mem h e; simpa only [sub_sub_cancel] using q
-    · intro h; have q:=integral.add_mem e h; simpa only [sub_add_cancel] using q
+    · intro h; have q:=(𝒵).sub_mem h e; simpa only [sub_sub_cancel] using q
+    · intro h; have q:=(𝒵).add_mem e h; simpa only [sub_add_cancel] using q
   induction r using Int.induction_on with
   | zero => rfl
   | succ n ih => exact (jump n).trans ih
-  | pred n ih => exact (show translated i m (-(n:ℤ)-1)∈integral ↔ translated i m
-      (-(n:ℤ))∈integral by
+  | pred n ih => exact (show translated i m (-(n:ℤ)-1)∈𝒵 ↔ translated i m
+      (-(n:ℤ))∈𝒵 by
       simpa only [sub_add_cancel] using (jump (-(n:ℤ)-1)).symm).trans ih
 end FriendlyPowerSums
 open FriendlyPowerSums Polynomial
@@ -205,9 +209,10 @@ Source: The underlying problem is posed as an exercise in Joseph H. Silverman,
 [ch. 50, Theorem 50.1 and exercise 50.6, pp. 457 and 461](https://www.math.brown.edu/johsilve/frintonlinechapters.pdf#page=52). -/
 public theorem least_integral_dilations_of_the_first_twenty_power_sum_polynomials :
     (∀ (i : I) (n : ℕ), (F i).eval (n:ℚ)=∑ j∈Finset.range n, ((j:ℚ)+1)^exponent i) ∧
-    (∀ (i : I) (m : ℕ), C (m:ℚ)*F i∈integral ↔ denominator i∣m) ∧
+    (∀ (i : I) (m : ℕ), C (m:ℚ)*F i∈Polynomial.liftsRing (Int.castRingHom ℚ) ↔ denominator i∣m) ∧
     (∀ i : I, dilation i=∏ p∈(denominator i).primeFactors,p) ∧
-    (∀ (i : I) (h : ℕ) (r : ℤ), 0<h → (translated i h r∈integral ↔ dilation i∣h)) := by
+    (∀ (i : I) (h : ℕ) (r : ℤ), 0<h →
+      (translated i h r∈Polynomial.liftsRing (Int.castRingHom ℚ) ↔ dilation i∣h)) := by
   refine ⟨sumAt,scalar,by decide +kernel,?_⟩
   intro i h r pos; rw [translatedIff,translated]
   simp only [Int.cast_zero,map_zero,add_zero,zeroAt,sub_zero]
