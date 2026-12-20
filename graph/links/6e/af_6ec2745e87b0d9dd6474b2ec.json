@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/decomp-fst-eq-root-path.md"}], "id": "af_6ec2745e87b0d9dd6474b2ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.decomp_fst_eq_rootPath"}}]}

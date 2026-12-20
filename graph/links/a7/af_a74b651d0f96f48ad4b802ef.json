@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/upper-bound-four.md"}], "id": "af_a74b651d0f96f48ad4b802ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.upperBoundFour"}}]}

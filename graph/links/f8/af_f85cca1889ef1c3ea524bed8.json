@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/radius-empty-centers.md"}], "id": "af_f85cca1889ef1c3ea524bed8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.KCenterObjective.radius_empty_centers"}}]}

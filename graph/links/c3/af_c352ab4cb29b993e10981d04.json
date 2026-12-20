@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/to-nat.md"}], "id": "af_c352ab4cb29b993e10981d04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.VariableOrderBOSS.Symbol.toNat"}}]}

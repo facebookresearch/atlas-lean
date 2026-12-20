@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-szero-fold-models/pointed-unit-map.md"}], "id": "af_b3121aedb232b665728c1d10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSZeroFoldModels.pointedUnitMap"}}]}

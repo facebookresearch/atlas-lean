@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/gaussian-skheat-bath-discrete-gap-eq.md"}], "id": "af_84d96bc9f6c79965472ae384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.gaussianSKHeatBath_discreteGap_eq"}}]}

@@ -22,7 +22,7 @@ Inclusion concerns sets of variables, not their multiplicities.
 
 ## Proof depends on
 
-- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Sources
 

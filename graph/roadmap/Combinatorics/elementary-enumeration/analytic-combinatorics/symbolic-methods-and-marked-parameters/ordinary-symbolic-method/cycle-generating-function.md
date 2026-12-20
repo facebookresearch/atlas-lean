@@ -15,12 +15,12 @@ A good expansion breaks this rule into the steps of the source's proof (Appendix
 - [Counting sequence of a combinatorial class](counting-sequence.md)
 - [Admissible construction on combinatorial classes](admissible-construction.md)
 - [Cycle construction for unlabelled classes](cycle-construction.md)
-- [Euler’s totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler’s totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 
 - [Ordinary generating function of a sequence class](sequence-generating-function.md)
-- [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Size of a tuple rotation orbit](../../../necklaces-over-a-group-with-identity-product/ncard-tuple-rotation-orbit-eq-minimal-pe.md)
 - [Totient-weighted divisor sum identity](../../../necklaces-over-a-group-with-identity-product/sum-div-mul-eq-sum-totient-mul.md)
 

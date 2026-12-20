@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/parallel-congr-2.md"}], "id": "af_579c9bd7906fc1cda4cb1f7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Recursive.Process.parallel_congr"}}]}

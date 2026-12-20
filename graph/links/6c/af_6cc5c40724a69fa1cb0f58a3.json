@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/stable-map-numerical-classes/has-fibre-degree.md"}], "id": "af_6cc5c40724a69fa1cb0f58a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMapNumericalClasses.HasFibreDegree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/word-models-and-satisfaction/holds-empty.md"}], "id": "af_2fe3d6b0c610942ff8843132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MSOOverWordsWanted.holdsEmpty"}}]}

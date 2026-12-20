@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/packings-in-the-unit-square/exists-unit-square-packing-area-ge.md"}], "id": "af_9609586526efcc163a17a006", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AnchoredRectanglePacking.exists_unitSquare_packing_area_ge"}}]}

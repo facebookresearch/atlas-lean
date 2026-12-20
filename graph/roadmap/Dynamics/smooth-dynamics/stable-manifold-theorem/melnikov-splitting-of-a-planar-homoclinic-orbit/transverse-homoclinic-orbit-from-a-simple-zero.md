@@ -7,8 +7,8 @@ Let a smooth planar autonomous field have a nonconstant homoclinic trajectory to
 - [Signed displacement of the unstable and stable branches on a normal line](signed-displacement-of-the-two-branches.md)
 - [Homoclinic Melnikov integral with a phase shift](homoclinic-melnikov-integral.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Is Saddle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-saddle.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 

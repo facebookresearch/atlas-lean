@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/has-sum-exp-mul-ladder-tail.md"}], "id": "af_87d759e280d05418d7654262", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.hasSum_exp_mul_ladderTail"}}]}

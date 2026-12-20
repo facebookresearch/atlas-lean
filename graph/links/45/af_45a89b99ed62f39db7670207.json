@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/minimal-convex-face-eq-univ-of-not-mem.md"}], "id": "af_45a89b99ed62f39db7670207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.minimalConvexFace_eq_univ_of_not_mem"}}]}
