@@ -57,3 +57,20 @@ example : (unweightedHurwitzClassNumber (-32) : ℚ) = 3 := by
 
 example : unweightedHurwitzClassNumber (-36) = 3 ∧ unweightedHurwitzClassNumber 0 = 0 := by
   decide +kernel
+
+-- Direct counts in the six cases of Kronecker's weighted sums.
+-- An odd square factor contributes the local multiplier at 3.
+example : kroneckerClassMultiplier (-4) 3 = 5 ∧ kroneckerFOdd 9 = 5 / 2 ∧
+    kroneckerFEven 9 = 0 := by decide +kernel
+
+-- The even part includes a multiple of the hexagonal form, with weight 1/3.
+example : kroneckerFOdd 12 = 2 ∧ kroneckerFEven 12 = 4 / 3 := by decide +kernel
+
+example : kroneckerFOdd 5 = 2 ∧ kroneckerFEven 5 = 0 := by decide +kernel
+
+-- For odd discriminants, the residues 3 and 7 of g modulo 8 give different parity splits.
+example : kroneckerFOdd 11 = 3 ∧ kroneckerFEven 11 = 1 := by decide +kernel
+
+example : kroneckerFOdd 7 = 1 ∧ kroneckerFEven 7 = 1 := by decide +kernel
+
+example : kroneckerFOdd 8 = 2 ∧ kroneckerFEven 8 = 1 := by decide +kernel
