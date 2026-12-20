@@ -24,3 +24,7 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Strong well-posedness and non-collision of Dyson Brownian motion](dyson-non-collision-and-matrix-brownian-motion.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](dyson-brownian-motion-of-matrix-eigenvalues.md)
 - [Hydrodynamic limit of Dyson Brownian motion](dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Empirical spectral distribution of a complex matrix](complex-matrix-empirical-spectral-distribution.md) — counts complex eigenvalues with algebraic multiplicity.
+- [Replacement principle for empirical spectral distributions](log-determinant-replacement-principle.md) — turns almost-everywhere log-determinant comparison into weak spectral comparison.
+- [Log-determinant comparison for shifted i.i.d. matrices](shifted-iid-log-determinant-comparison.md) — compares normalized log-determinants at each fixed spectral shift.
+- [Circular law for complex Gaussian matrices](complex-ginibre-circular-law.md) — obtains the uniform disk limit from the Ginibre eigenvalue density.
