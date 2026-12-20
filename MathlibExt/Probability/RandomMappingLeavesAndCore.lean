@@ -46,13 +46,12 @@ $-\sqrt{\pi/2}/(2e)$. A uniform fourth moment bound on the core count controls
 the error when averaging the conditional expansion. No independence of leaf
 indicators or joint central limit theorem is used.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§21.2, Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) for the
-uniform mapping model and prescribed-root forest count;
-[Theorem 21.8](https://www.math.cmu.edu/~af1p/Book.pdf#page=497) for the marginal
-cyclic-count law and [p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494) for the
-core mean equivalent. The conditional vacant-set identity, leaf moment asymptotics
-and mixed limit are derived here.
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025: §17.2 and Lemma 17.4, p. 369, for the uniform mapping model and the
+prescribed-root forest count; Theorem 17.8, p. 373, for the marginal cyclic-count law; and §17.2 for
+the core mean equivalent (not read; unverified). The conditional vacant-set identity, leaf moment
+asymptotics and mixed limit are derived here.
 -/
 
 noncomputable section
@@ -62,14 +61,17 @@ open scoped Classical in
 /-- **Cyclic vertices.** A label belongs to this set exactly when some positive
 iterate of the sampled endofunction returns to it.
 
-Source: Frieze–Karoński [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def core {V} [Fintype V] (f : V → V) := univ.filter (· ∈ periodicPts f)
 
 /-- **Leaves of the functional digraph.** These labels have no incoming edge;
 a self-loop is an incoming edge.
 
-Source: defined here for the mapping model of Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: defined here for the mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 @[expose] public def leaves {V} [Fintype V] [DecidableEq V] (f : V → V) := (univ.image f)ᶜ
 
 private lemma inCore {V} [Fintype V] {f : V → V} {v} : v ∈ core f ↔ v ∈ periodicPts f := by
@@ -1813,15 +1815,18 @@ private lemma group_avg {n k : ℕ} (pos : 0 < k) (le : k ≤ n) (F : (Fin n →
 /-- **Positive return time.** Membership in the cyclic set means the vertex returns to
 itself after at least one step; a path merely reaching another cycle does not suffice.
 
-Source: Frieze–Karoński, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public theorem mem_core {V} [Fintype V] {f : V → V} {x : V} :
     x ∈ core f ↔ x ∈ periodicPts f := inCore
 
 /-- **Uniform probability on a finite experiment.** The numerator counts the outcomes
 satisfying the event. In particular, functions are sampled uniformly, not up to relabeling.
 
-Source: the uniform model in Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: the uniform model in A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 @[expose] public def probability {X : Type*} [Finite X] (A : X → Prop) : ℝ :=
   let := Fintype.ofFinite X
   (Nat.card {x // A x} : ℝ) / Fintype.card X
@@ -1829,16 +1834,18 @@ Source: the uniform model in Frieze–Karoński
 /-- **Conditional leaf event given the labeled cyclic set.** The denominator counts all
 endofunctions with exactly this cyclic set, with no condition on its permutation.
 
-Source: defined here for Frieze–Karoński's
-[mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: defined here for the mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def leafLaw {n : ℕ} (C : Finset (Fin n)) (A : Finset (Fin n) → Prop) : ℝ :=
   given C (fun f ↦ A (leaves f))
 
 /-- **Vacant labels outside the prescribed core.** The word gives the destinations of
 independent uniform draws when sampled uniformly from a finite function space.
 
-Source: occupancy representation derived here for the
-[mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: occupancy representation derived here for the mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 @[expose] public def vacant {n m : ℕ} (C : Finset (Fin n)) (g : Fin m → Fin n) :=
   Cᶜ \ univ.image g
 
@@ -1846,8 +1853,9 @@ Source: occupancy representation derived here for the
 size $k$, the leaves are distributed as the noncore labels vacant after $n-k-1$ draws.
 The draws range over all $n$ labels, including the cyclic labels.
 
-Source: derived here using Frieze–Karoński's
-[Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here using A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, Lemma 17.4, p. 369. -/
 public theorem conditional_law {n : ℕ} {C : Finset (Fin n)} (pos : 0 < C.card) (small : C.card < n)
     (A : Finset (Fin n) → Prop) : leafLaw C A =
       probability (fun g : Fin (n - C.card - 1) → Fin n ↦ A (vacant C g)) := by
@@ -1857,8 +1865,9 @@ public theorem conditional_law {n : ℕ} {C : Finset (Fin n)} (pos : 0 < C.card)
 of size $1\le k<n$, the probability is zero if any prescribed label lies in the core.
 Otherwise, for $j$ prescribed labels it is $(1-j/n)^{n-k-1}$.
 
-Source: derived here from the rooted-forest count of
-[Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here from the rooted-forest count of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, Lemma 17.4, p. 369. -/
 public theorem inclusion_law {n : ℕ} (C U : Finset (Fin n)) (pos : 0 < C.card)
     (small : C.card < n) :
     leafLaw C (fun S ↦ U ⊆ S) = if C ⊆ Uᶜ then (1 - (U.card : ℝ) / n) ^ (n - C.card - 1)
@@ -1867,7 +1876,9 @@ public theorem inclusion_law {n : ℕ} (C U : Finset (Fin n)) (pos : 0 < C.card)
 /-- **All-cyclic endpoint.** If every label is cyclic, none can be a leaf: every
 vertex of a permutation has a predecessor, including every fixed point.
 
-Source: Frieze–Karoński's [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public theorem permutation_endpoint {n : ℕ} (f : Fin n → Fin n) (h : core f = univ) :
     leaves f = ∅ := eq_empty_iff_forall_notMem.mpr (fun x hx ↦
       Finset.disjoint_left.mp (all_leaves f) (h ▸ mem_univ x) hx)
@@ -1876,16 +1887,18 @@ public theorem permutation_endpoint {n : ℕ} (f : Fin n → Fin n) (h : core f 
 endofunctions having that core size receive equal weight. If no such map exists, the
 definition returns zero; this is not conditioning on a positive-probability event.
 
-Source: defined here for Frieze–Karoński's
-[§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: defined here for the model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def coreAverage (n k : ℕ) (F : (Fin n → Fin n) → ℝ) : ℝ := by
   classical exact avg (fun f : Sized n k ↦ F f.val)
 
 /-- **Conditional binomial moments of the leaf count.** Multiplication by $j!$ gives
 the falling factorial moment. The conditioning fixes only the cardinality of the core.
 
-Source: derived here from Frieze–Karoński's
-[Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here from A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, Lemma 17.4, p. 369. -/
 public theorem leaf_moments {n k : ℕ} (pos : 0 < k) (small : k < n) (j : ℕ) :
     coreAverage n k (fun f ↦ ((leaves f).card.choose j : ℝ)) =
       ((n - k).choose j : ℝ) * (1 - (j : ℝ) / n) ^ (n - k - 1) := by
@@ -1898,21 +1911,26 @@ public theorem leaf_moments {n k : ℕ} (pos : 0 < k) (small : k < n) (j : ℕ) 
 /-- **Conditional mean number of leaves.** The conditioning fixes only the number of
 cyclic labels; the mean is zero at the permutation endpoint.
 
-Source: derived here for the model in [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def conditionalMean (n k : ℕ) := coreAverage n k (fun f ↦ ((leaves f).card : ℝ))
 
 /-- **Conditional leaf-count variance.** This is the finite average of squared deviations
 from the conditional mean, not a variance computed from independent leaf indicators.
 
-Source: derived here for the model in [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def conditionalVariance (n k : ℕ) :=
   coreAverage n k (fun f ↦ (((leaves f).card : ℝ) - conditionalMean n k) ^ 2)
 
 /-- **Mean and variance for a proper cyclic core.** The second factorial moment uses
 the probability that two distinct labels are missed by the same draws.
 
-Source: derived here using the count in
-[Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here using the count in A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, Lemma 17.4, p. 369. -/
 public theorem conditional_statistics {n k : ℕ} (pos : 0 < k) (small : k < n) :
     let a := n - k
     let m := a - 1
@@ -1938,16 +1956,18 @@ public theorem conditional_statistics {n k : ℕ} (pos : 0 < k) (small : k < n) 
 /-- **Unconditional leaf mean.** Each of the $n$ labels is counted if it is absent
 from all $n$ images.
 
-Source: derived here for the
-[uniform mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the uniform mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def leafMean (n : ℕ) : ℝ :=
   (∑ f : Fin n → Fin n, ((leaves f).card : ℝ)) / Fintype.card (Fin n → Fin n)
 
 /-- **Uniform leaf mean in closed form.** Missing a fixed label in each coordinate has
 probability $(1-1/n)^n$.
 
-Source: derived here for the
-[uniform mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the uniform mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public theorem leaf_mean {n : ℕ} (hn : 0 < n) : leafMean n = n * (1 - 1 / (n : ℝ)) ^ n := meanL hn
 
 /-- **Conditional fluctuations at birthday scale.** Suppose $k_n$ is eventually positive and
@@ -1956,7 +1976,9 @@ from its unconditional value by
 $(1-x^2/2)/e$ in the limit; the conditional variance divided by $n$ tends to
 $e^{-1}-2e^{-2}$. These statements do not assert a joint central limit theorem.
 
-Source: derived here for the model of [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public theorem birthday_window {k : ℕ → ℕ} {x : ℝ} (pos : ∀ᶠ n in atTop, 0 < k n)
     (h : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 x)) :
     Tendsto (fun n ↦ conditionalMean n (k n) - leafMean n) atTop
@@ -1977,20 +1999,26 @@ public theorem birthday_window {k : ℕ → ℕ} {x : ℝ} (pos : ∀ᶠ n in at
 /-- **Marginal cyclic-count law.** Specializing the nonuniform mapping formula to
 uniform destinations gives the mass $k(n)_k/n^{k+1}$, including the all-cyclic endpoint.
 
-Source: Frieze–Karoński [Theorem 21.8](https://www.math.cmu.edu/~af1p/Book.pdf#page=497). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, Theorem 17.8, p. 373. -/
 public theorem core_size {n k : ℕ} (hn : 0 < n) (le : k ≤ n) :
     probability (fun f : Fin n → Fin n ↦ (core f).card = k) =
       k / (n : ℝ) * (n.descFactorial k / (n : ℝ) ^ k) := mass_size hn le
 
 /-- **Mean cyclic-core size.** The expectation is taken over the uniform labeled mapping.
 
-Source: Frieze–Karoński, [printed p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2 (not read; unverified). -/
 public def coreMean (n : ℕ) : ℝ :=
   (∑ f : Fin n → Fin n, ((core f).card : ℝ)) / Fintype.card (Fin n → Fin n)
 
 /-- **Birthday-scale core mean.** Integrating the core tail gives the Rayleigh mean.
 
-Source: Frieze–Karoński, [printed p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2 (not read; unverified). -/
 public theorem core_mean_limit : Tendsto (fun n ↦ coreMean n / Real.sqrt n) atTop
     (𝓝 (Real.sqrt (Real.pi / 2))) := rayleigh_mean.congr' (by
   filter_upwards [eventually_ge_atTop 1] with n h
@@ -2000,8 +2028,9 @@ public theorem core_mean_limit : Tendsto (fun n ↦ coreMean n / Real.sqrt n) at
 /-- **Covariance of leaves and cyclic vertices.** Both counts are measured on the same
 sampled mapping. This is their mean product minus the product of their means.
 
-Source: derived here for the
-[uniform mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: derived here for the uniform mapping model of A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2. -/
 public def leafCoreCovariance (n : ℕ) : ℝ :=
   (∑ f : Fin n → Fin n, ((leaves f).card : ℝ) * (core f).card) / Fintype.card (Fin n → Fin n) -
     leafMean n * coreMean n
@@ -2009,8 +2038,9 @@ public def leafCoreCovariance (n : ℕ) : ℝ :=
 /-- **Negative covariance at birthday scale.** The covariance divided by $\sqrt n$
 tends to $-\sqrt{\pi/2}/(2e)$; the core and vacant-label counts are not independent.
 
-Source: derived here using the core mean of
-[printed p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: derived here using the core mean equivalent in A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' version of
+1 September 2025, §17.2 (not read; unverified). -/
 public theorem covariance_limit : Tendsto (fun n ↦ leafCoreCovariance n / Real.sqrt n) atTop
     (𝓝 (-Real.sqrt (Real.pi / 2) * Real.exp (-1) / 2)) := cov_lim
 
