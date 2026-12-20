@@ -22,9 +22,11 @@ mass at the middle boundary. Equality goes right. The output records the selecte
 and the actual list of queried boundaries, in order.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §15.1.1, pp. 271–272, and Chapter 15 exercises, Exercise 3, p. 279,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. Binary search is the exercise's hint;
-these conventions and trace are supplied here. -/
+draft, §15.1.1, pp. 271–272, §15.4, p. 278, and Chapter 15 exercises, Exercise 3, p. 279,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. §15.4 gives the sampler: a uniform
+ticket and binary search for the first outcome whose cumulative mass reaches it. The
+power-of-two block of outcomes, natural-number tickets in place of finite-precision reals and
+the recorded list of probed boundaries are supplied here. -/
 def search (C : Nat → Nat) (t : Nat) : Nat → Nat → Nat × List Nat
   | 0,l => (l,[])
   | d+1,l => let m := l+2^d
@@ -36,11 +38,12 @@ For a natural-valued boundary table $C$ and a ticket from $C(l)$ inclusive to $C
 exclusive,
 search returns an index $i$ within those $2^d$ outcomes such that $C(i)\le t<C(i+1)$.
 Exactly $d$ boundaries were queried. Equal consecutive cumulative values are permitted.
+Only oracle probes are counted, not the computation of the cumulative table.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §15.1.1, pp. 271–272, and Chapter 15 exercises, Exercise 3, p. 279,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the finite integer version
-with an explicit probe count. -/
+draft, §15.1.1, pp. 271–272, §15.4, p. 278, and Chapter 15 exercises, Exercise 3, p. 279,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. §15.4 gives the selection rule; the
+finite integer version with the probe count $d$ is proved here. -/
 theorem interval (C : Nat → Nat) (t d l : Nat)
     (lo : C l ≤ t) (hi : t < C (l + 2 ^ d)) :
     let r := search C t d l
@@ -57,14 +60,12 @@ theorem interval (C : Nat → Nat) (t d l : Nat)
 
 /-- **Exact number of uniform tickets for every outcome.**
 Suppose $C(0)=0$, $C$ is nondecreasing, and $i<2^d$. Among the natural tickets strictly
-below $C(2^d)$, exactly $C(i+1)-C(i)$ select $i$. Thus zero-mass plateaus receive no tickets;
-a positive total turns these counts into the exact probabilities after division by the total.
-Only oracle probes are costed, not the computation of an arbitrary cumulative table.
+below $C(2^d)$, exactly $C(i+1)-C(i)$ select $i$. Thus zero-mass plateaus receive no tickets.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §15.1.1, pp. 271–272, and Chapter 15 exercises, Exercise 3, p. 279,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The interval-size count makes the
-distribution of this finite sampler explicit. -/
+draft, §15.1.1, pp. 271–272, §15.4, p. 278, and Chapter 15 exercises, Exercise 3, p. 279,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. §15.4 gives the uniform-ticket sampler;
+the exact count of tickets per outcome is proved here. -/
 theorem ticket_count (C : Nat → Nat) (mono : Monotone C) (zero : C 0 = 0) (d i : Nat)
     (bound : i < 2 ^ d) :
     ((Finset.range (C (2^d))).filter fun t => (search C t d 0).1 = i).card = C (i+1)-C i := by
