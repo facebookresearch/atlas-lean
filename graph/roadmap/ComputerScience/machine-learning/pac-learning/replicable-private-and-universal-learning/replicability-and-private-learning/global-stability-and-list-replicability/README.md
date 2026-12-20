@@ -1,6 +1,6 @@
 # Global Stability, List Replicability and Replicable Statistics
 
-- [Global stability of a learning rule on realizable distributions](global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](globally-stable-learning-rule.md)
 - [Global stability parameter](global-stability-parameter.md)
 - [List replicability of a learning rule](list-replicable-learning-rule.md)
 - [List replicability number](list-replicability-number.md)
