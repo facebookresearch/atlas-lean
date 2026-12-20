@@ -27,8 +27,7 @@ open Finset
 variable {I : Type*}
 
 /-- **Realized walk and accumulated reward.** A zero-step walk stays put and earns zero.
-Appending an allowed directed edge earns its prescribed real value. Several walks may have
-the same endpoints but different rewards unless the closed-walk condition below holds.
+Appending an allowed directed edge earns its prescribed real value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and the walk transition matrix, pp. 35–36. Vadhan considers walks in
@@ -56,8 +55,9 @@ allowed edge. In that case every path's reward is fixed by its endpoints; testin
 based at one starting state suffices. No finiteness or stochastic assumptions are needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and the walk transition matrix, pp. 35–36. The book models graph walks by
-edge sequences. The potential representation and normalization at a root are derived here. -/
+§2.4.2, Definition 2.48 and the walk transition matrix, pp. 35–36. These pages supply
+the directed-graph and transition-matrix setting only; the additive walk relation, the
+potential representation and the normalization at a root are local to this file. -/
 theorem characterize (E : I → I → Prop) (w : I → I → ℝ) (o : I)
     (out : ∀ i, ∃ a, Journey E w o i a) (back : ∀ i, ∃ b, Journey E w i o b) :
     (∀ a, Journey E w o o a → a=0) ↔ ∃! u : I → ℝ, u o=0 ∧ ∀ i j, E i j → w i j = u j - u i := by
