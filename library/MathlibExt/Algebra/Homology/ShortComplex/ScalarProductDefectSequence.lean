@@ -56,7 +56,7 @@ abbrev scalarProductConnecting : kernel g ⟶ cokernel f :=
 def scalarProductCokernelFirst : cokernel f ⟶ cokernel a :=
   cokernel.map f a (𝟙 M) g (by rw [Category.id_comp, scalarProduct_comp])
 
-/-- The second scalar quotient map retains the original first-scalar and identity value. -/
+/-- The scalar-product quotient projects to the original second-scalar quotient. -/
 def scalarProductCokernelSecond : cokernel a ⟶ cokernel g :=
   cokernel.map a g f (𝟙 M) (by rw [Category.comp_id, scalarProduct_comp])
 
@@ -132,9 +132,9 @@ theorem scalarProductConnecting_eq :
     cokernel.π f ≫ scalarProductCokernelFirst M n m = g ≫ cokernel.π a := by
   simp only [scalarProductCokernelFirst, cokernel.map, cokernel.π_desc]
 
-/-- The second quotient arrow retains the original first-scalar projection value. -/
+/-- The second quotient arrow retains the original second-scalar quotient projection. -/
 @[reassoc] theorem scalarProductCokernelSecond_π :
-    cokernel.π a ≫ scalarProductCokernelSecond M n m = f ≫ cokernel.π g := by
+    cokernel.π a ≫ scalarProductCokernelSecond M n m = cokernel.π g := by
   simp only [scalarProductCokernelSecond, cokernel.map, cokernel.π_desc, Category.id_comp]
 
 end CategoryTheory.ShortComplex
