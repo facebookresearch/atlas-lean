@@ -1,5 +1,7 @@
 # Spherical harmonics on the round sphere
 
+- [Low-degree polar factors of spherical harmonics](low-degree-polar-factors-of-spherical-harmonics.md)
+
 On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue. On the unit sphere $S^n\subset\mathbb R^{n+1}$, $n\ge1$, the analogue of this pair is a whole space: the restrictions of the harmonic homogeneous polynomials of degree $k$. Why do these particular polynomials account for *every* mode, rather than just provide examples of eigenfunctions?
 
 ## Separated angular modes
