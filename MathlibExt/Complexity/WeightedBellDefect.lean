@@ -18,12 +18,12 @@ import Mathlib.Tactic
 namespace BellDefect
 
 /-- **A four-cell parity request has a defect if its entries have odd parity.**
-The row and column questions are bits. Local answers must combine by exclusive or.
-Each answer appears twice across the square, whereas the requests need not have even parity.
+`defect t` is the exclusive or of the four entries of `t`, so it is true exactly when an odd
+number of them are true.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §20.1.2, Theorem 20.2, p. 404, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This extends the parity obstruction from the AND request to arbitrary requests. -/
+The source's request is the AND table; the defect of an arbitrary request is defined here. -/
 def defect (t : Bool → Bool → Bool) :=
   (t false false ^^ t false true) ^^ (t true false ^^ t true true)
 
