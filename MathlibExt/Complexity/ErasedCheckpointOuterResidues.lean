@@ -50,22 +50,23 @@ private theorem outer (a b r i j : ℤ) (pa : 0 < a) (ab : a < b) (rr : 0 ≤ r)
       · exact mul_pos (by omega) (by omega)
     rw [one]; dsimp only [penalty]; nlinarith only [mul_pos v nz]
 
-/-- **Erasing two checkpoints can make unequal outer spans win only at selected residues.**
-Split a run of $N$ ticks into three positive integer spans. The two intervening saves
-survive independently, each with erasure probability $a/b$. A uniformly chosen tick is
-replayed from its latest surviving save. Up to a layout-independent constant and positive
-scale, its expected replay work is the quadratic $W$ below: two ticks in different spans
-contribute together only if every save between them was erased. For budgets
-$N=3t+1-\lfloor at/b\rfloor$ assume $t>0$ and $t-\lfloor at/b\rfloor\ge2$, so all
-listed splits are feasible. Let $r$ be the remainder of $at$ modulo $b$. Precisely the
-listed outer-span pairs minimize expected work: $(t,t)$ when $r=0$, the two reflections
-of $(t,t+1)$ when $r\le b-a$, and $(t+1,t+1)$ when $b-a\le r$. The conditions include
-ties. Thus strictly unequal ends are forced exactly for $0<r<b-a$; for $a=b-1$ this
-never happens, even at arbitrarily large budgets.
+-- Intended reading, not proved here: split a run of $N$ ticks into spans $x, y, z$ separated
+-- by two saves, each erased independently with probability $a/b$; a uniformly chosen tick is
+-- replayed from its latest surviving save. The expected replay work is then an increasing
+-- affine function of $W$, so the theorem locates the layouts minimizing it.
+/-- **Minimizers of a two-weight quadratic over integer splits sit at selected residues.**
+Let $a, b, t$ be integers with $0 < a < b$, $t > 0$ and $t - \lfloor at/b\rfloor \ge 2$. Put
+$N = 3t + 1 - \lfloor at/b\rfloor$, let $r$ be the remainder of $at$ modulo $b$, and for
+integers $x, z$ put $y = N - x - z$ and
+$W(x, z) = b^2(x^2 + y^2 + z^2) + 2ab\,y(x + z) + 2a^2 xz$. Then $(x, z)$ minimizes $W$ over
+all integer pairs with $x > 0$, $z > 0$ and $x + z < N$ if and only if $(x, z) = (t, t)$ and
+$r = 0$, or $(x, z)$ is $(t, t+1)$ or $(t+1, t)$ and $r \le b - a$, or $(x, z) = (t+1, t+1)$
+and $b - a \le r$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent erasures of the two saves.
-The residue rule for optimal replay spacing and its ties are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, for the product probability distribution
+behind the two independent erasures of the intended reading. The minimization of $W$ and its
+ties are derived here. -/
 theorem erased_checkpoint_outer_residues (a b t : ℤ) (pa : 0 < a) (ab : a < b)
     (pt : 0 < t) (room : 2 ≤ t - a * t / b) :
     let N := 3*t+1-a*t/b; let r := a*t%b
