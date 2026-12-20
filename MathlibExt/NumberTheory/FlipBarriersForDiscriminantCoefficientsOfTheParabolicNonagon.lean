@@ -3008,8 +3008,9 @@ at which all nine communicate is 90.
 
 Source: Victor V. Batyrev,
 [Cohomology, periods and the Hodge structure of toric hypersurfaces](https://swc-math.github.io/aws/2004/04BatyrevNotes.pdf#page=17),
-§3, Theorem 3.15, printed p. 17. The triangle volumes give the coefficient
-formula. The valuation tradeoff and sharp flip heights are derived here. -/
+lecture notes, Arizona Winter School 2004, §3, Theorem 3.15, printed p. 17. The triangle
+volumes give the coefficient formula. The valuation tradeoff and sharp flip heights are derived
+here. -/
 public theorem flip_barriers_for_discriminant_coefficients_of_the_parabolic_nonagon :
     let J := Fin 9
     let D := Fin 27
