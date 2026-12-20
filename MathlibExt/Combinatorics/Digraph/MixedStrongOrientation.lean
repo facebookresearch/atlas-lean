@@ -230,8 +230,12 @@ each of these two-way links. Self-loops do not count as links.
 
 Source: A. Aamand et al., *One-Way Trail Orientations*,
 [§1, p. 2](https://arxiv.org/pdf/1708.07389v1#page=2), for the bridgeless, strongly connected
-orientation theorem of Boesch and Tindell. The least set for preserving all reachability
-pairs is not stated in that paper of Aamand et al.; the componentwise formula is proved here. -/
+orientation theorem of Boesch and Tindell. F. Boesch and R. Tindell, *Robbins's theorem for
+mixed multigraphs*, Amer. Math. Monthly 87 (1980), 716–719 (not read; unverified): in a
+strongly connected mixed graph any two-way link that is not a bridge can be oriented keeping
+strong connectivity; applied inside each strong component this is the basis of the
+componentwise formula. The extension to arbitrary inputs, as a least set under `≤` on the
+same underlying graph, is derived here. -/
 public theorem exists_refinement_preserving_reachability [Finite V] : ∃ O : Digraph V, O ≤ D ∧
     O.toSimpleGraphInclusive = D.toSimpleGraphInclusive ∧
     (∀ x y, ReflTransGen D.Adj x y ↔ ReflTransGen O.Adj x y) ∧ O.toSimpleGraphStrict.edgeSet =
@@ -272,8 +276,11 @@ refinement must retain all these edges as two-way links, so the set minimum is a
 
 Source: A. Aamand et al., *One-Way Trail Orientations*,
 [§1, p. 2](https://arxiv.org/pdf/1708.07389v1#page=2), for the generalized Robbins theorem
-in the bridgeless case. The exact minimum when bridges are allowed is not stated there and
-is proved here. -/
+in the bridgeless case. F. Boesch and R. Tindell, *Robbins's theorem for mixed multigraphs*,
+Amer. Math. Monthly 87 (1980), 716–719 (not read; unverified): in a strongly connected mixed
+graph any two-way link that is not a bridge can be oriented keeping strong connectivity, so
+every nonbridge two-way link can be oriented in turn. Stating the result as a least set
+under `≤` on the same underlying graph is derived here. -/
 public theorem exists_strong_refinement_twoWay_eq_bridges [Finite V]
     (strong : ∀ x y, ReflTransGen D.Adj x y) :
     ∃ O : Digraph V, O ≤ D ∧ O.toSimpleGraphInclusive = D.toSimpleGraphInclusive ∧
