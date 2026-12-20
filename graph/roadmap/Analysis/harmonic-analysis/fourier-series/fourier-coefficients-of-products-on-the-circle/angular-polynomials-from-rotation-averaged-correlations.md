@@ -28,6 +28,22 @@ Fix any polynomial giving the data. Its partners (the polynomials of degree at m
 
 - [Fourier correlation series of a continuous function on the circle](circle-correlation-has-sum.md): computes a Fourier coefficient of the pointwise squared modulus as a sum over frequency pairs.
 
+## Expansion
+
+A good expansion links:
+
+- The expansion of $C_{r,s}$ as a trigonometric polynomial whose coefficients are the balanced products $\prod_a a_{j_a}\prod_b\overline{a_{k_b}}$ with $\sum_a j_a=\sum_b k_b$.
+- Recovery of each $C_{r,s}$ from its samples at the angles $2\pi h/(N+1)$, $0\le h\le N$, in each offset.
+- Recovery of $a_0$, the support $S$ and all magnitudes $|a_j|$ from the data through order $2$.
+- The description of the partners as $\sum_j h_ja_jz^j$ with $h\in(\mathbb S^1)^S$ trivial on $L_m$, and of rotations as the $h$ with $h_j=e^{ij\theta}$.
+- The isomorphism between these $h$ modulo rotations and $\operatorname{Hom}(L/L_m,\mathbb S^1)$.
+- A nonzero finitely generated abelian group has a nontrivial character to $\mathbb S^1$.
+- Every $c\in L$ is a sum of elements of $L$ with $\sum_j|c_j|\le 2N-1$, so $L_{2N-1}=L$.
+- The example $z^{N-1}+z^N$ and $z^{N-1}+e^{i\pi/(N-1)}z^N$, with equal data below order $2N-1$ and different rotation orbits.
+- [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
+- [Smith normal form with a divisibility chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
+- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.19), printed p. 162, for the convention: complex Fourier coefficients as averages over one period. The main result is derived here.
