@@ -276,9 +276,9 @@ $s=\dim(\operatorname{im} T\cap\ker T)$. For natural numbers $p,q$, there exist 
 $B,C$ with $B^2=C^2=0$, $BC=T$, and ranks $p,q$, respectively, exactly when $2r+s\le n$
 and each of $p$ and $q$ lies between $r$ and $\lfloor n/2\rfloor$, inclusive.
 
-Source: The construction realizing each ordered pair of ranks over the original field is proved
-here. See also J. D. Botha, *Square-zero factorization of matrices*, Linear Algebra Appl. 488
-(2016), 71–85; that paper was not read in full. -/
+Source: J. D. Botha, *Square-zero factorization of matrices*, Linear Algebra Appl. 488 (2016),
+71–85, Theorem 3 (not read; unverified), as restated in C. J. Hattingh, *A note on products of
+quadratic matrices of singular type*, arXiv:1902.03584, Section 1. -/
 public theorem exists_mul_squareZero_iff_prescribedRanks (T : End K V) (p q : ℕ) :
     (∃ B C : End K V, B ^ 2 = 0 ∧ C ^ 2 = 0 ∧ B * C = T ∧
       finrank K (range B) = p ∧ finrank K (range C) = q) ↔
