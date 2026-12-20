@@ -330,12 +330,13 @@ private lemma smaller (W : Finset I) (hw : 2 ≤ W.card) :
   nlinarith only [comp]
 
 /-- **Fourfold guarantee for random sampling revenue extraction on finite bid profiles.**
-For every finite labelled profile of nonnegative bids, the expected sum of actual payments
-from both cross-target extractors is at least one quarter of the greatest single-price
-revenue obtainable while selling to at least two buyers (with outside value zero). This is
-an expectation over independent fair bidder assignments; some realized splits earn zero.
+For every finite labelled profile of real bids, of any sign, the expected sum of actual
+payments from both cross-target extractors is at least one quarter of the greatest single-price
+revenue obtainable while selling to at least two buyers, where the benchmark takes the value
+zero (the outside option) when no such sale does better. This is an expectation over
+independent fair bidder assignments; some realized splits earn zero.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 15.6.7 and Theorem 15.6.9 with Claim 15.6.10, pp. 282–283. The factor-four guarantee is from the theorem. Its connection to the finite transfers using counts of separated ordered buyer pairs is proved here. The zero outside option also permits signed reports in the algebraic inequality. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 15.6.7 and Theorem 15.6.9 with Claim 15.6.10, pp. 282–283. The factor-four guarantee is from the theorem. Its connection to the finite transfers using counts of separated ordered buyer pairs is proved here. -/
 theorem fourfold (b : I → ℝ) : F2 b ≤ 4 * expected b := by
   have den : 0 < (2 : ℝ) ^ Fintype.card I := by positivity
   have nn (S : Finset I) : 0 ≤ ∑ i, (auction S).pay b i :=
@@ -379,8 +380,7 @@ private lemma target_single (b : I → ℝ) (i : I) (hb : 0 ≤ b i) : target {i
 /-- **Sharp bound at two distinct bids and double collection on a positive tie.**
 For two labelled bidders with nonnegative bids $x,y$, the expected receipts are half the
 smaller bid if they differ, but the entire common bid if they agree. In particular bids
-one and two give expected receipts $1/2$ and two-buyer benchmark $2$. No smaller factor
-works on all profiles. Both bidders buy when separated with equal positive targets.
+one and two give expected receipts $1/2$ and two-buyer benchmark $2$.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 15.6.7 and Theorem 15.6.9, p. 282 (auction and lower bound). The exact two-bid formula, including equal positive targets, and the attained sharpness example are proved here. -/
 theorem two_bids (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
@@ -422,8 +422,9 @@ theorem optimal_factor (c : ℝ) :
     exact le.trans (mul_le_mul_of_nonneg_right h (by linarith))
 
 /-- **Expectations over the same fair partition law.**
-For fixed bids the expected receipts equal the sum of realized payments weighted by the
-uniform partition probabilities. For each bidder, averaging its actual utility over this
+For a fixed profile of nonnegative bids the expected receipts equal the sum of realized
+payments weighted by the uniform partition probabilities. For each bidder with a nonnegative
+true value, keeping the other nonnegative bids fixed, averaging its actual utility over this
 same distribution preserves the comparison between truthful reporting and any replacement
 nonnegative bid. No valuation sampling is involved in either average.
 
