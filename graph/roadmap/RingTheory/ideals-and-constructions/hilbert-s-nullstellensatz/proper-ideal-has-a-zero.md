@@ -16,4 +16,4 @@ Let $k$ be an algebraically closed field and $n$ a natural number. Every proper 
 
 ## Sources
 
-- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Theorem 2.11 (Hilbert Nullstellensatz) and the discussion before it, p. 39, with the proof on p. 40, which uses Lemma 2.12; the standing convention that $k$ is algebraically closed is in the Notation section, p. 5.
+- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Theorem 2.11 (Hilbert Nullstellensatz) and the discussion before it, p. 39, with the proof on p. 40, which uses Lemma 2.12; the standing convention that $k$ is algebraically closed is in the Notation section, p. 6.
