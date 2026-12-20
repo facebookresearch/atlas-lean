@@ -4,7 +4,10 @@ Finitary and non-finitary infinite oriented matroids, infinite signed-circuit an
 
 - [Finitary infinite oriented matroids](finitary-infinite-oriented-matroids.md)
 - [Infinite oriented matroids via orthogonal dual pairs](infinite-signed-circuit-and-covector-axioms.md)
-- [Orthogonality and duality obstructions in infinite-rank oriented matroids](orthogonality-and-duality-obstructions-in-infinite-rank.md)
+- [Finitary matroids with finitary duals are the direct sums of finite matroids](finitary-duals-are-direct-sums-of-finite-matroids.md)
+- [A matroid with no finite circuit and no finite cocircuit](no-finite-circuit-or-cocircuit.md)
+- [A matroid with an infinite circuit–cocircuit intersection](wild-matroid-infinite-circuit-cocircuit-intersection.md)
+- [Finite circuit elimination does not axiomatise infinite matroids](finite-circuit-elimination-is-too-weak.md)
 - [Dress–Wenzel fuzzy rings and matroids with coefficients](dress-wenzel-fuzzy-rings.md)
 - [Hyperfields, tracts, and the sign hyperfield](hyperfields-tracts-and-sign-hyperfield.md)
 - [Weak and strong matroids over tracts](matroids-over-tracts.md)
