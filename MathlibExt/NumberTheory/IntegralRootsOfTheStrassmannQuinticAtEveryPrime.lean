@@ -86,8 +86,13 @@ private lemma cnt {p : ℕ} [Fact p.Prime] (odd : p ≠ 2) :
     simp
 
 /-- **The integral roots of Strassmann's quintic are classified by the prime modulo four.**
-For a prime $p$ let $f_p=1+pX+X^2+pX^5$; its coefficient of degree two is the last one of maximal
-norm. There are two integral roots when the prime is one modulo four, and none otherwise.
+For a prime $p$ let $f_p=1+pX+X^2+pX^5$, a polynomial over the $p$-adic integers $\mathbb Z_p$.
+Its coefficient of degree two has $p$-adic norm $1$, and every coefficient of higher degree has
+$p$-adic norm less than $1$. The number of distinct roots of $f_p$ in $\mathbb Z_p$ is $2$ when
+$p\equiv 1 \pmod 4$ and $0$ otherwise. For odd $p$, each solution $r$ of $r^2=-1$ modulo $p$ lifts
+to exactly one root of $f_p$ in $\mathbb Z_p$ that reduces to $r$ modulo $p$. Every root of $f_5$ in
+$\mathbb Z_5$ is congruent either to $2$ modulo $5$ and to $52$ modulo $625$, or to $3$ modulo $5$
+and to $563$ modulo $625$.
 
 Source: K. Conrad, [*Strassmann’s theorem and an application*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/strassmannapplication.pdf),
 Example 4.2, p. 6. The counts at 2, 3 and 5 are given there. The general classification
