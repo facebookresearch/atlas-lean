@@ -88,7 +88,6 @@ theorem toCofiber_fromCofiber (n : ℤ) :
   | ofNat m =>
       cases m with
       | zero =>
-          simp only [Int.ofNat_zero] at hpq ⊢
           have hpn : p = n := by change p + 0 = n at hpq; omega
           subst p
           rw [← Category.assoc, toCofiber_ι_zero, Category.assoc, fromCofiber_inr]
