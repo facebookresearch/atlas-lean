@@ -103,7 +103,7 @@ private theorem partial_congr_on (hU : IsOpen U) (he : EqOn f g U) (i : Fin n) :
     hline.tendsto (by simpa using hU.mem_nhds hx)
   exact hmem.mono fun _ ht => he ht
 
-private theorem two_partials (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (i j : Fin n)
+theorem two_partials (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (i j : Fin n)
     {x : Fin n → ℝ} (hx : x ∈ U) : partialDeriv (partialDeriv f i) j x =
       fderiv ℝ (fderiv ℝ f) x (Pi.single j 1) (Pi.single i 1) := by
   have hD := (hf.fderiv_of_isOpen (m := 1) hU (by norm_num)).contDiffAt (hU.mem_nhds hx)
