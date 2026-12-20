@@ -14,7 +14,7 @@ Split processes into two groups of at most $t$ and delay all messages between th
 
 ## Proof depends on
 
-- [The CAP theorem](../the-cap-theorem.md)
+- [The CAP theorem](../cap-theorem/the-cap-theorem.md)
 
 ## Sources
 
