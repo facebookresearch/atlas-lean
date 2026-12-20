@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/is-exchangeable.md"}], "id": "af_4951716be342c2c36ae4cfb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CyclicLadderLemma.IsExchangeable"}}]}

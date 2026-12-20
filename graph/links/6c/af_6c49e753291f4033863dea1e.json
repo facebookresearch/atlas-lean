@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic/quantitative-hoare-logic/big-step-semantics-of-imp-with-execution-time.md"}], "id": "af_6c49e753291f4033863dea1e", "object": [{"location": {"declaration": "Cslib.TimedIMP.BigStep"}}]}

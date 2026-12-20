@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/of-reduction.md"}], "id": "af_3c729014f4f1ca92a12fb929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.ConcretelySecure.of_reduction"}}]}

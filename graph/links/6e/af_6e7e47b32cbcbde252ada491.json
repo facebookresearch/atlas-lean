@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/syntax-and-consistency-of-gradual-types/fun-match.md"}], "id": "af_6e7e47b32cbcbde252ada491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.GradualTyping.funMatch"}}]}

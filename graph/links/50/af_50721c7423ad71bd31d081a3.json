@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/delete-min.md"}], "id": "af_50721c7423ad71bd31d081a3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.deleteMin"}}]}

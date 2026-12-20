@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/arithmetic-progressions-of-primes/local-density.md"}], "id": "af_2a1e0d63d938e4dadf11aa18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GreenTao.localDensity"}}]}

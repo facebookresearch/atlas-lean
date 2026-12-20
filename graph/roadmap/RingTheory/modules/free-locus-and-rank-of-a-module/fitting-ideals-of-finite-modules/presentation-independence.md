@@ -18,7 +18,7 @@ size for which there is no minor gives the zero ideal.
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/kls-constant-le-iff.md"}], "id": "af_982805684331f1b882f6aeaf", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.klsConstant_le_iff"}}]}

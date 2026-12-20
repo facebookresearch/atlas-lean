@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoidal/is-monoidal-inverse-image-w-to-presheaf.md"}], "id": "af_c34d52171d00fc332a6f8033", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.isMonoidal_inverseImage_W_toPresheaf"}}]}

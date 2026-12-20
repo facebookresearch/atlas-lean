@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/is-exposed-cyclic-polytope-of-two-mul-ca.md"}], "id": "af_21187e4c5d0e12d03bc250f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.isExposed_cyclicPolytope_of_two_mul_card_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/tsum-backward-fun-norm-le.md"}], "id": "af_71aab85cfe687e7021e926c3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.tsum_backwardFun_norm_le"}}]}

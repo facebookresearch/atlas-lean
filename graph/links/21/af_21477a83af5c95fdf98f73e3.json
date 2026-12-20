@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-rationalizable-iff-forall-is-strict-d.md"}], "id": "af_21477a83af5c95fdf98f73e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isRationalizable_iff_forall_isStrictDeletionTerminal"}}]}

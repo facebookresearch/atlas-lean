@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/absolute-value-not-is-equiv.md"}], "id": "af_f7d11f9703a473b4180d186f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.Place.absoluteValue_not_isEquiv"}}]}
