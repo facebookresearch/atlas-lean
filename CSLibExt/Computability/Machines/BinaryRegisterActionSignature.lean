@@ -17,8 +17,9 @@ import Mathlib.Tactic
 namespace RegisterSignature
 
 /-- **Run a fixed word of halve and append-bit register operations.**
-None discards the least significant bit and some appends its bit at that end. Omitting an
-identity instruction has no effect. There is no branching on the intermediate values.
+None discards the least significant bit and some appends its bit at that end. The exercise's
+`nop` instruction, which leaves the register unchanged, is not represented. There is no
+branching on the intermediate values.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 5, pp. 17–18,
@@ -54,9 +55,7 @@ execution applies to one fixed sequence of register updates. -/
 
 /-- **Equal register actions on every natural input are equivalent to equal signatures.**
 The result of a trace is its surviving suffix appended to the input after division by
-$2^p$. The least positive input at which the result differs from its value at zero is
-$2^p$; the height of that jump determines the suffix width. Thus the test is extensional,
-not just an agreement test on one chosen initial register.
+$2^p$. The test is extensional, not just an agreement test on one chosen initial register.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 5, pp. 17–18,
@@ -96,6 +95,8 @@ theorem canonical (w v : List (Option Bool)) :
     obtain ⟨p,s⟩ := sw; obtain ⟨r,t⟩ := sv
     have eq (x) := h x; simp only [law,e,f,ev] at eq
     have z : put s 0=put t 0 := by simpa using eq 0
+    -- The least positive input at which the result differs from its value at zero is `2^p`;
+    -- the height of that jump determines the suffix width.
     have le (p r : Nat) (s t : List Bool) (hz : put s 0=put t 0)
         (ag : ∀ x : Nat, put s (x/2^p)=put t (x/2^r)) : r≤p := by
       by_contra! lt; have hp : 0<2^p := by positivity
