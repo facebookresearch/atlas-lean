@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/monochromatic-tournament-paths/arc-color-class.md"}], "id": "af_6909962d1e5dc865d48cf374", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.arcColorClass"}}]}

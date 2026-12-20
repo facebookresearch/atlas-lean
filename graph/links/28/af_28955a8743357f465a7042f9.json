@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/baby-step-giant-step-discrete-logarithm-in-the-g/giants-aux.md"}], "id": "af_28955a8743357f465a7042f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Framework.GenericGroup.giantsAux"}}]}

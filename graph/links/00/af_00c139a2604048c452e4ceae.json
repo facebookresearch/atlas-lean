@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/planted-clique/is-nclique-of-mem-planted-clique-model-s.md"}], "id": "af_00c139a2604048c452e4ceae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.isNClique_of_mem_plantedCliqueModel_support"}}]}

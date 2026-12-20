@@ -19,7 +19,7 @@ such intermediate rings are both contained in a third of the same kind.
 ## Proof depends on
 
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../../../commutative-rings/jacobson-radical-unit-characterization.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 
 ## Sources
 

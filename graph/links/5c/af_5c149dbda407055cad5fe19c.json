@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/ring-objects/uncurry-comp-const.md"}], "id": "af_5c149dbda407055cad5fe19c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalClosed.uncurry_comp_const"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/kemeny-agreement-and-reinforcement/not-lt-of-card-le-one.md"}], "id": "af_cfea6337e75aefcd2d287ec0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.StrictTotalOrder.not_lt_of_card_le_one"}}]}

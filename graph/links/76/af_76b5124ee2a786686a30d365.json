@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/indicator-vec-exchange.md"}], "id": "af_76b5124ee2a786686a30d365", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.MConvex.indicatorVec_exchange"}}]}

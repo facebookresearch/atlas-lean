@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/can-invade.md"}], "id": "af_7a3efe6999f17aed80e94211", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvolutionaryGame.CanInvade"}}]}

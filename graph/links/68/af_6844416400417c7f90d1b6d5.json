@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/bipower-variation-jump-robust-realized-quadratic/jump-increment.md"}], "id": "af_6844416400417c7f90d1b6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.jumpIncrement"}}]}

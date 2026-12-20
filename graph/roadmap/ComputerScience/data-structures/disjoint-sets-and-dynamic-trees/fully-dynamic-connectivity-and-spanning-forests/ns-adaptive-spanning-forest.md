@@ -18,7 +18,7 @@ The graph is decomposed into expanders plus few inter-cluster edges. Inside an e
 
 ## Proof depends on
 
-- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
+- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
 - [Replacement edges after deleting a spanning-forest edge](replacement-edge-lemma.md)
 
 ## Sources

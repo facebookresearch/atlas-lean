@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-preservation/coefficient-relative-latching-equations.md"}], "id": "af_4ee8910dc050f1197462db08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.coefficientRelativeLatching_equations"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/sum-cons-of-mem-bisimilar.md"}], "id": "af_785c6f85f3f0943f96803dbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.sum_cons_of_mem_bisimilar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/galois-semilinear-mem-jacobson.md"}], "id": "af_edae72e7be2d11a38785d17f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.BaseChange.galoisSemilinear_mem_jacobson"}}]}

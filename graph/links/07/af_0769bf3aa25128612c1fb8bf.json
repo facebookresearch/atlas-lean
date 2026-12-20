@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/single-tape-decidable-halts-on-encode-na.md"}], "id": "af_0769bf3aa25128612c1fb8bf", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.IsLBA.singleTapeDecidable_haltsOn_encodeNat"}}]}

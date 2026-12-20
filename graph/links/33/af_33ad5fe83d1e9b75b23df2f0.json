@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/has-tensor-rank-at-most.md"}], "id": "af_33ad5fe83d1e9b75b23df2f0", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.HasTensorRankAtMost"}}]}

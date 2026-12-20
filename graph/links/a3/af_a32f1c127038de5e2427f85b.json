@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/projective-hilbert-growth/hilbert-function-eq-finrank-piece.md"}], "id": "af_a32f1c127038de5e2427f85b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.hilbertFunction_eq_finrank_piece"}}]}

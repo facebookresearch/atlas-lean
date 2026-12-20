@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/spread-lemma/spread-containment-of-le.md"}], "id": "af_5cac52be9f323e54e37f740c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.spread_containment_of_le"}}]}

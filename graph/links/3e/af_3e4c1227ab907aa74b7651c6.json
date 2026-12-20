@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/operator-splitting/strang-step.md"}], "id": "af_3e4c1227ab907aa74b7651c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.OperatorSplittingError.strangStep"}}]}

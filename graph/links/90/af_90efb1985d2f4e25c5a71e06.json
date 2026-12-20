@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/bic-row-eq-mass-smul-dsic-row.md"}], "id": "af_90efb1985d2f4e25c5a71e06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bicRow_eq_mass_smul_dsicRow"}}]}
