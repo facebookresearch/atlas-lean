@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/to-kripke.md"}], "id": "af_c8d452f5c0a61eb32d631dbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.SubintervalLogic.Model.toKripke"}}]}

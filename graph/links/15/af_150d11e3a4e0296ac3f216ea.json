@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/round-list-t.md"}], "id": "af_150d11e3a4e0296ac3f216ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.roundListT"}}]}

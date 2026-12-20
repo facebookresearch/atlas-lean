@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/localization-colimits/extend-scalars-localization-tensor-equiv.md"}], "id": "af_bb3879048b85dcbe62065072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.extendScalarsLocalizationTensorEquiv"}}]}

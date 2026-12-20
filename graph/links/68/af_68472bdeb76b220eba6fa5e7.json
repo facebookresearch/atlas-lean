@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/l-series-sub-partial-euler.md"}], "id": "af_68472bdeb76b220eba6fa5e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OesterleFundamentalIdentity.lSeries_sub_partialEuler"}}]}

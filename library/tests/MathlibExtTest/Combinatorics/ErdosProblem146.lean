@@ -20,3 +20,11 @@ example (bound : ∀ (V : Type u) [Fintype V] (H : SimpleGraph V) (r : ℕ),
         (fun n : ℕ => (SimpleGraph.extremalNumber n H : ℝ))
         (fun n : ℕ => (n : ℝ) ^ ((2 : ℝ) - 1 / (r : ℝ)))) : False :=
   DegenerateExtremalClaim_refuted bound
+
+-- The sampling interval cannot collapse to a single point.
+example :
+    let τ := (Real.sqrt 3 - 1) / 2
+    let c := Real.log 3 / Real.log 2
+    3 / 2 - (3 / 4) * c + τ * c < 2 * (Real.binEntropy τ / Real.log 2) - 1 := by
+  obtain ⟨_, _, hL, hU, _⟩ := DegenerateExtremalClaim_refuted.hammingSamplingEntropyWindow
+  exact hL.trans hU

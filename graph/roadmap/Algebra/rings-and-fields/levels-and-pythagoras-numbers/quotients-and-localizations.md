@@ -6,7 +6,7 @@ Let $A$ be a commutative ring with identity in which $2$ is invertible. If $B$ i
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../commutative-ring-with-identity.md)
 - [Pythagoras number of a field or ring](pythagoras-number.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../modules/module-localization.md)
 
 ## Proof depends on

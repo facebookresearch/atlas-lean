@@ -5,7 +5,7 @@ Fix an integer $n\ge1$ and a commutative ring $R$ with identity. The graph $\mat
 ## Depends on
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

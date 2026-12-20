@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/not-yet-classified/polygon-complement-components/simple-polygon-complement-components-le.md"}], "id": "af_40242267cb1052235d37a271", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.simplePolygon_complement_components_le_two"}}]}

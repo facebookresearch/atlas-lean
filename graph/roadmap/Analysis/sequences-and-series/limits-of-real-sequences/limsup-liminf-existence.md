@@ -1,6 +1,6 @@
 # Existence of the limit superior and limit inferior
 
-For any [bounded](bounded.md) [real sequence](real-sequence.md) $(x_n)_{n\ge1}$, let $a_n \coloneqq \sup\{x_k : k \ge n\}$ and $b_n \coloneqq \inf\{x_k : k \ge n\}$ denote its tail [suprema](../../../Order/ordered-sets/supremum.md) and [infima](../../../SetTheory/number-systems/order-completeness-of-the-real-line/greatest-lower-bound.md) over positive integers $k \ge n$. Then $(a_n)_{n\ge1}$ and $(b_n)_{n\ge1}$ are both bounded real sequences with
+For any [bounded](bounded.md) [real sequence](real-sequence.md) $(x_n)_{n\ge1}$, let $a_n \coloneqq \sup\{x_k : k \ge n\}$ and $b_n \coloneqq \inf\{x_k : k \ge n\}$ denote its tail [suprema](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md) and [infima](../../../SetTheory/number-systems/order-completeness-of-the-real-line/greatest-lower-bound.md) over positive integers $k \ge n$. Then $(a_n)_{n\ge1}$ and $(b_n)_{n\ge1}$ are both bounded real sequences with
 
 $$
 a_{n+1} \le a_n, \qquad b_n \le b_{n+1}
@@ -13,7 +13,7 @@ for all positive integers $n$; consequently, the [limit superior and limit infer
 - [Real sequences](real-sequence.md)
 - [Bounded real sequences](bounded.md)
 - [Limit superior and limit inferior of a bounded real sequence](limsup-liminf.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [Greatest lower bound of a subset](../../../SetTheory/number-systems/order-completeness-of-the-real-line/greatest-lower-bound.md)
 
 ## Proof depends on

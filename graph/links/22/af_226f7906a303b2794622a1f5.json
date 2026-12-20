@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/cluster-mean.md"}], "id": "af_226f7906a303b2794622a1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.clusterMean"}}]}

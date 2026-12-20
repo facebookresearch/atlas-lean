@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/run-unique.md"}], "id": "af_1f88fa7afa23904e738b5645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.BottomUpTreeAutomaton.Deterministic.run_unique"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/lookup-subst-congr.md"}], "id": "af_9f90c22f405bc5e320d5d4a9", "object": [{"location": {"declaration": "Cslib.HindleyMilner.Ctx.lookup_subst_congr"}}]}

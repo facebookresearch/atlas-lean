@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/random-embeddings-orders-and-samplers/mixing-of-random-permutations-on-injections/ordered-kernel.md"}], "id": "af_7fd281e99fc901e6adf8fa2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PermutationTupleKernel.orderedKernel"}}]}

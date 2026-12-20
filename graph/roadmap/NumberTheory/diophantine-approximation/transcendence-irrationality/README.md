@@ -25,6 +25,7 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 - [Recurrences for the Apéry sequences](recurrence/README.md)
 - [Rational self-powers](rpow-self-mem-rat-iff.md)
 - [Apéry's sequences](sequences/README.md)
+- [Liouville approximation forces transcendence](liouville-approximation-forces-transcendence/README.md)
 
 ## Related topics
 

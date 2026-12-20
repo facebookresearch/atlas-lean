@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/word-models-and-satisfaction/word-model.md"}], "id": "af_926d25b2cfc243710eb33c94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MSOOverWordsWanted.wordModel"}}]}

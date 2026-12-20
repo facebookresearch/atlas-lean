@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/bounded-coin-domain-nonempty.md"}], "id": "af_df0bed834a0f507bc864f0f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Trapdoor.Family.IsBoundedCoinFunctionScheme.domain_nonempty"}}]}

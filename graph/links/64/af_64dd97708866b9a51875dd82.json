@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/pc-far-contour/pc-far-cycle-has-left-face.md"}], "id": "af_64dd97708866b9a51875dd82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.pcFar_cycleHasLeftFace"}}]}

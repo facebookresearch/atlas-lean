@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/minimum-condition-number-one.md"}], "id": "af_0d53eca0e972652c48b392fe", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.minimumConditionNumber_one"}}]}

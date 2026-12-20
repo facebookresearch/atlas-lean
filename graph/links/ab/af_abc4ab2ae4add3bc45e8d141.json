@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/gray-net-power-parallel-plates-add-eq-ze.md"}], "id": "af_abc4ab2ae4add3bc45e8d141", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.grayNetPower_parallelPlates_add_eq_zero"}}]}

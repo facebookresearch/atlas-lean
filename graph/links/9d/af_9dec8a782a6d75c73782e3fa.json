@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/lehmer-pierce-realizability/is-locally-realizable-at-bernoulli-den.md"}], "id": "af_9dec8a782a6d75c73782e3fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isLocallyRealizableAt_bernoulli_den"}}]}

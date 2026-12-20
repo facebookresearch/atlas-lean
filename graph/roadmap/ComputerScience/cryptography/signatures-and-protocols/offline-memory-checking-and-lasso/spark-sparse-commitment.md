@@ -15,7 +15,7 @@ The identity is the multilinear-extension formula applied to the sparse support.
 ## Depends on
 
 - [The multilinear equality polynomial on the Boolean hypercube](../plonkish-polynomial-iops/eq-polynomial.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Offline memory checking with timestamps](offline-memory-checking.md)
 
 ## Proof depends on

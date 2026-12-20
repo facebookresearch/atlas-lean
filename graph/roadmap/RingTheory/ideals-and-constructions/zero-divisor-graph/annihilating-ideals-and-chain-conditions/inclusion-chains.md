@@ -5,7 +5,7 @@ Order the vertices of $\mathbb{AG}(R)$ by inclusion of ideals. The ascending cha
 ## Depends on
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
