@@ -23,6 +23,19 @@ In particular a drop of rank gives limiting norm error one. Strong operator conv
 - [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 - [Weyl's perturbation inequality](../../eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/weyl-eigenvalue-perturbation-le.md)
 
+## Expansion
+
+A good expansion links:
+
+- Spectral theorem for a self-adjoint operator of finite rank: an expansion in finitely many orthonormal eigenvectors with nonzero real eigenvalues.
+- Weak operator limits of orthogonal projections of rank $r$ are positive contractions of rank at most $r$.
+- On an infinite-dimensional Hilbert space, every positive contraction of rank at most $r$ is a weak operator limit of orthogonal projections of rank exactly $r$.
+- Exact norm of $P-EPE$ for an orthogonal projection $P$ of rank $r$ and the projection $E$ onto an $r$-dimensional subspace $F$: the maximum of the displayed function over the eigenvalues of $EPE$ on $F$.
+- Strong convergence of projections to $A$ holds exactly when $A=A^2$, through $\|(P_n-A)x\|^2\to\langle(A-A^2)x,x\rangle$.
+- An operator on a complex Hilbert space whose quadratic form vanishes is zero (polarization).
+- [Operator norm of a direct sum is the maximum of the norms](../../bounded-operators/direct-sums-of-operators/norm-prod-map.md)
+- [Operator norm is at most the Hilbert–Schmidt norm](../../compact-and-fredholm/hilbert-schmidt-operators/norm-hs-operator-le.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=69), AMS Graduate Studies in Mathematics 157 (2014), §1.6, for weak and strong convergence of operators (weak operator convergence: (1.51), printed p. 57). The main result is derived here.
