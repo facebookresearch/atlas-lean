@@ -9,7 +9,7 @@ is more sensitive to Ca²⁺ and recruits more force-producing cross-bridges, wi
 The statement is not global. It holds over a physiological range of filling, not for arbitrary stretch, and a change in
 contractility (for example by sympathetic stimulation) or in afterload changes stroke volume at the same filling, which
 is a different effect from moving along the Frank–Starling relation. Its relation to the
-[length–tension relation](../muscle/sarcomere-length-tension-relation.md) of sarcomeres is the source's explanation of
+[length–tension relation](../muscle/active-isometric-tension-and-sarcomere-length.md) of sarcomeres is the source's explanation of
 the mechanism, not an identity between the two curves.
 
 ## Depends on
@@ -17,7 +17,7 @@ the mechanism, not an identity between the two curves.
 - [Stroke volume](stroke-volume.md), for the volume ejected in one beat and the end-diastolic volume.
 - [Cardiac output](cardiac-output.md), for the volume pumped per minute at a given heart rate in the constant-per-beat model.
 - [Sliding-filament model](../muscle/sliding-filament-model.md), for the cross-bridges that myosin heads form with actin.
-- [Active length–tension relation of a sarcomere](../muscle/sarcomere-length-tension-relation.md), for the comparison
+- [Active length–tension relation of a sarcomere](../muscle/active-isometric-tension-and-sarcomere-length.md), for the comparison
   with active isometric tension at different sarcomere lengths in skeletal muscle.
 
 ## Proof depends on

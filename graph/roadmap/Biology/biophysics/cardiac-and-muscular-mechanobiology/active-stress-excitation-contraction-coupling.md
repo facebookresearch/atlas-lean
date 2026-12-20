@@ -21,7 +21,7 @@ Because $\lambda_f = |\mathbf{F}\mathbf{f}_0| > 0$ for every $\mathbf{F} \in \ma
 - [Hyperelastic material](../../physiology/muscle/mathematical-biomechanics/fibre-reinforced-hyperelasticity/hyperelastic-material.md)
 - [Generalized Hill model of active contraction](../../physiology/muscle/mathematical-biomechanics/active-contraction/generalized-hill-model-of-active-contraction.md)
 - [Orthotropic active strain with sheetlet thickening](../../physiology/muscle/mathematical-biomechanics/active-contraction/orthotropic-active-strain-with-sheetlet-thickening.md)
-- [Active length–tension relation of a sarcomere](../../physiology/muscle/sarcomere-length-tension-relation.md)
+- [Active length–tension relation of a sarcomere](../../physiology/muscle/active-isometric-tension-and-sarcomere-length.md)
 
 ## Proof depends on
 
