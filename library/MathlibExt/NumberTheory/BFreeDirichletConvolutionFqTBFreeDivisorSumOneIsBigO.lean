@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Polynomial.Reverse
 public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import MathlibExt.NumberTheory.FunctionField.MonicCount
@@ -17,7 +18,10 @@ import MathlibExt.NumberTheory.FunctionField.MonicCount
 
 This file defines the polynomial norm, divisor count, and B-free divisor sum, and proves the
 asymptotic count for exponents at least two on monic irreducibles using finite inclusion-exclusion
-and a summable expansion of the Euler product.
+and a summable expansion of the Euler product. The same sieve counts B-free polynomials in
+short intervals by bounding the discrepancy for each monic divisor separately.
+The short-interval theorem retains the symmetry and lower-width hypotheses of the statement,
+but the sieve works for every width below the degree and needs no symmetry.
 
 Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
 Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 1, first formula.
@@ -92,7 +96,8 @@ public theorem finite_monics {F : Type*} [Field F] [Finite F] (N : ℕ) :
 private theorem bFreeDivisorSum_eq_card {F : Type*} [Field F] [Finite F]
     (κ : F[X] → ℕ) (N : ℕ) :
     bFreeDivisorSum κ 1 N =
-      Nat.card {f : F[X] // f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f} := by
+      Nat.card {f : F[X] // (f.Monic ∧ f.natDegree ≤ N) ∧ IsBFree κ f} := by
+  simp only [and_assoc]
   classical
   have hS : {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f}.Finite :=
     (finite_monics N).subset fun _ hf => ⟨hf.1, hf.2.1⟩
@@ -305,18 +310,10 @@ private theorem mem_primesUpTo {F : Type*} [Field F] [Finite F] (N : ℕ)
   simp only [primesUpTo, Finset.mem_subtype, Set.Finite.mem_toFinset,
     Set.mem_ofPred_eq, P.property.1, true_and]
 
-private noncomputable def sieveSubsets {F : Type*} [Field F] [Finite F]
-    (κ : F[X] → ℕ) (N : ℕ) : Finset (Finset {P : F[X] // P.Monic ∧ Irreducible P}) :=
-  open scoped Classical in
-  (primesUpTo N).powerset.filter (fun t => subsetDegree κ t ≤ N)
-
-private theorem mem_sieveSubsets {F : Type*} [Field F] [Finite F]
+private theorem subset_primesUpTo_of_degree_le {F : Type*} [Field F] [Finite F]
     (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) (N : ℕ)
-    (t : Finset {P : F[X] // P.Monic ∧ Irreducible P}) :
-    t ∈ sieveSubsets κ N ↔ subsetDegree κ t ≤ N := by
-  classical
-  simp only [sieveSubsets, Finset.mem_filter, Finset.mem_powerset]
-  refine ⟨fun h => h.2, fun hd => ⟨?_, hd⟩⟩
+    (t : Finset {P : F[X] // P.Monic ∧ Irreducible P}) (hd : subsetDegree κ t ≤ N) :
+    t ⊆ primesUpTo N := by
   intro P hP
   rw [mem_primesUpTo]
   have hmul : P.val.natDegree ≤ κ P * P.val.natDegree := by
@@ -340,31 +337,32 @@ private theorem bFree_iff_primesUpTo {F : Type*} [Field F] [Finite F]
         omega)).trans hpf) hf.ne_zero).trans hd⟩
     exact h ⟨P, hm, hp⟩ ((mem_primesUpTo N _).mpr hP.2) hpf
 
-private theorem bFreeDivisorSum_eq_sieve {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) (N : ℕ) :
-    (bFreeDivisorSum κ 1 N : ℝ) =
-      ∑ t ∈ sieveSubsets κ N, (-1 : ℝ) ^ t.card *
-        (((Fintype.card F : ℝ) ^ (N - subsetDegree κ t + 1) - 1) /
-          (Fintype.card F - 1)) := by
+private theorem bFree_card_eq_sieve {F : Type*} [Field F] [Finite F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) (N : ℕ)
+    (U : F[X] → Prop) (hU : ∀ f, U f → f.Monic ∧ f.natDegree ≤ N) :
+    (Nat.card {f : F[X] // U f ∧ IsBFree κ f} : ℝ) =
+      ∑ t ∈ (primesUpTo N).powerset, (-1 : ℝ) ^ t.card *
+        (Nat.card {f : F[X] // U f ∧ subsetProduct κ t ∣ f} : ℝ) := by
   classical
-  let M := {f : F[X] // f.Monic ∧ f.natDegree ≤ N}
-  let : Fintype M := (finite_monics N).fintype
+  let M := {f : F[X] // U f}
+  have hfinite : {f | U f}.Finite := (finite_monics N).subset fun f hf => hU f hf
+  let : Fintype M := hfinite.fintype
   let S (P : {P : F[X] // P.Monic ∧ Irreducible P}) : Finset M :=
     Finset.univ.filter (fun f => P.val ^ κ P ∣ f.val)
   have hleft :
       (∑ f ∈ (primesUpTo N).inf (fun P => (S P)ᶜ), (1 : ℝ)) =
-        (bFreeDivisorSum κ 1 N : ℝ) := by
-    rw [bFreeDivisorSum_eq_card]
+        (Nat.card {f : F[X] // U f ∧ IsBFree κ f} : ℝ) := by
     let e : {f : M // f ∈ (primesUpTo N).inf (fun P => (S P)ᶜ)} ≃
-        {f : F[X] // f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f} :=
-      { toFun := fun f => ⟨f.val.val, f.val.property.1, f.val.property.2,
-          (bFree_iff_primesUpTo κ hκ N f.val.property.1 f.val.property.2).mpr (by
+        {f : F[X] // U f ∧ IsBFree κ f} :=
+      { toFun := fun f => ⟨f.val.val, f.val.property,
+          (bFree_iff_primesUpTo κ hκ N (hU _ f.val.property).1 (hU _ f.val.property).2).mpr (by
             simpa only [Finset.mem_inf, Finset.mem_compl, S, Finset.mem_filter,
               Finset.mem_univ, true_and] using f.property)⟩
-        invFun := fun f => ⟨⟨f.val, f.property.1, f.property.2.1⟩, by
+        invFun := fun f => ⟨⟨f.val, f.property.1⟩, by
           simpa only [Finset.mem_inf, Finset.mem_compl, S, Finset.mem_filter,
             Finset.mem_univ, true_and] using
-            (bFree_iff_primesUpTo κ hκ N f.property.1 f.property.2.1).mp f.property.2.2⟩
+            (bFree_iff_primesUpTo κ hκ N (hU _ f.property.1).1 (hU _ f.property.1).2).mp
+              f.property.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
@@ -374,16 +372,16 @@ private theorem bFreeDivisorSum_eq_sieve {F : Type*} [Field F] [Fintype F]
       (Fintype.card_coe ((primesUpTo N).inf (fun P => (S P)ᶜ)))).symm
   have hright (t : Finset {P : F[X] // P.Monic ∧ Irreducible P}) :
       (∑ f ∈ t.inf S, (1 : ℝ)) =
-        (Nat.card {f : F[X] // f.Monic ∧ f.natDegree ≤ N ∧ subsetProduct κ t ∣ f} : ℝ) := by
+        (Nat.card {f : F[X] // U f ∧ subsetProduct κ t ∣ f} : ℝ) := by
     let e : {f : M // f ∈ t.inf S} ≃
-        {f : F[X] // f.Monic ∧ f.natDegree ≤ N ∧ subsetProduct κ t ∣ f} :=
-      { toFun := fun f => ⟨f.val.val, f.val.property.1, f.val.property.2,
+        {f : F[X] // U f ∧ subsetProduct κ t ∣ f} :=
+      { toFun := fun f => ⟨f.val.val, f.val.property,
           (subsetProduct_dvd_iff κ t f.val.val).mpr (by
             simpa only [Finset.mem_inf, S, Finset.mem_filter, Finset.mem_univ,
               true_and] using f.property)⟩
-        invFun := fun f => ⟨⟨f.val, f.property.1, f.property.2.1⟩, by
+        invFun := fun f => ⟨⟨f.val, f.property.1⟩, by
           simpa only [Finset.mem_inf, S, Finset.mem_filter, Finset.mem_univ,
-            true_and] using (subsetProduct_dvd_iff κ t f.val).mp f.property.2.2⟩
+            true_and] using (subsetProduct_dvd_iff κ t f.val).mp f.property.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
@@ -391,12 +389,7 @@ private theorem bFreeDivisorSum_eq_sieve {F : Type*} [Field F] [Fintype F]
     congr 1
     exact ((Nat.card_eq_fintype_card).trans (Fintype.card_coe (t.inf S))).symm
   rw [← hleft, Finset.inclusion_exclusion_sum_inf_compl]
-  simp_rw [hright, monic_multiple_count (subsetProduct_monic κ _), subsetProduct_degree]
-  simp only [zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
-  rw [sieveSubsets, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro t _
-  split <;> simp_all
+  simp only [hright, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
 
 private theorem sieveTerm_error_le {q s : ℝ} (hq : 1 < q) (hs0 : 0 < s) (hs1 : s < 1)
     (N d : ℕ) :
@@ -441,19 +434,18 @@ private theorem sieveTerm_error_le {q s : ℝ} (hq : 1 < q) (hs0 : 0 < s) (hs1 :
     have hd' : (N : ℝ) < d := by exact_mod_cast Nat.lt_of_not_ge hd
     nlinarith
 
-private theorem bFreeDivisorSum_error_isBigO {F : Type*} [Field F] [Fintype F]
+-- A single summable majorant controls the sieve for any family of bounded-degree monics.
+private theorem bFree_sieve_bound {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
-    {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hsk : 1 < s * (kappaMin κ : ℝ)) :
-    (fun N : ℕ => (bFreeDivisorSum κ 1 N : ℝ) -
-        (Fintype.card F : ℝ) ^ N / (1 - 1 / (Fintype.card F : ℝ)) *
-          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
-            (1 - 1 / fqNorm (P : F[X]) ^ κ P))
-      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ (s * N) := by
+    {s : ℝ} (hs0 : 0 < s) (hsk : 1 < s * (kappaMin κ : ℝ)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N : ℕ) (U : F[X] → Prop), (∀ f, U f → f.Monic ∧ f.natDegree ≤ N) →
+      ∀ M R : ℝ, (∀ a : F[X], a.Monic →
+        |(Nat.card {f : F[X] // U f ∧ a ∣ f} : ℝ) -
+            M * (Fintype.card F : ℝ) ^ (-(a.natDegree : ℝ))| ≤
+          R * (Fintype.card F : ℝ) ^ (-s * (a.natDegree : ℝ))) →
+      |(Nat.card {f : F[X] // U f ∧ IsBFree κ f} : ℝ) - M *
+        ∏' P : {P : F[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm P.val ^ κ P)| ≤ C * R := by
   classical
-  let q : ℝ := Fintype.card F
-  have hq : 1 < q := by
-    change 1 < (Fintype.card F : ℝ)
-    exact_mod_cast Fintype.one_lt_card (α := F)
   let w (t : Finset {P : F[X] // P.Monic ∧ Irreducible P}) :=
     ∏ P ∈ t, primeWeight κ s P
   have hw : Summable w := summable_subsetWeight κ hs0 hsk
@@ -468,50 +460,88 @@ private theorem bFreeDivisorSum_error_isBigO {F : Type*} [Field F] [Fintype F]
     funext P
     rw [norm_neg, Real.norm_eq_abs, abs_of_nonneg]
     exact Real.rpow_nonneg (by positivity) _
-  apply IsBigO.of_bound (q / (q - 1) * ∑' t, w t)
-  filter_upwards [] with N
+  refine ⟨∑' t, w t, tsum_nonneg fun t => ?_, ?_⟩
+  · rw [show w t = _ from subsetWeight_eq_rpow κ s t]
+    exact Real.rpow_nonneg (by positivity) _
+  intro N U hU M R hR
   let a (t : Finset {P : F[X] // P.Monic ∧ Irreducible P}) :=
-    (-1 : ℝ) ^ t.card *
-      if subsetDegree κ t ≤ N then (q ^ (N - subsetDegree κ t + 1) - 1) / (q - 1) else 0
-  have ha0 (t) (ht : t ∉ sieveSubsets κ N) : a t = 0 := by
-    have hd := (mem_sieveSubsets κ hκ N t).not.mp ht
-    simp [a, hd]
+    (-1 : ℝ) ^ t.card * (Nat.card {f : F[X] // U f ∧ subsetProduct κ t ∣ f} : ℝ)
+  have ha0 (t) (ht : t ∉ (primesUpTo N).powerset) : a t = 0 := by
+    have hd : ¬ subsetDegree κ t ≤ N := fun h =>
+      ht (Finset.mem_powerset.mpr (subset_primesUpTo_of_degree_le κ hκ N t h))
+    have : IsEmpty {f : F[X] // U f ∧ subsetProduct κ t ∣ f} := by
+      refine ⟨fun f => hd ?_⟩
+      rw [← subsetProduct_degree]
+      exact (natDegree_le_of_dvd f.property.2 (hU _ f.property.1).1.ne_zero).trans
+        (hU _ f.property.1).2
+    simp [a]
   have ha : Summable a := summable_of_ne_finset_zero ha0
-  have hasum : ∑' t, a t = (bFreeDivisorSum κ 1 N : ℝ) := by
-    rw [tsum_eq_sum ha0, bFreeDivisorSum_eq_sieve κ hκ N]
-    apply Finset.sum_congr rfl
-    intro t ht
-    simp only [a, q, ite_eq_left ((mem_sieveSubsets κ hκ N t).mp ht)]
-  let c := q ^ N / (1 - 1 / q)
-  have hbound (t) : ‖a t - c * v t‖ ≤
-      (q / (q - 1) * q ^ (s * (N : ℝ))) * w t := by
-    change |a t - c * v t| ≤ _
-    dsimp [a, v, c]
-    rw [Finset.prod_neg, subsetWeight_eq_rpow κ 1 t]
-    simp only [neg_mul, one_mul]
-    rw [show q ^ N / (1 - 1 / q) *
-        ((-1 : ℝ) ^ t.card * q ^ (-(subsetDegree κ t : ℝ))) =
-        (-1 : ℝ) ^ t.card * (q ^ N / (1 - 1 / q) *
-          q ^ (-(subsetDegree κ t : ℝ))) by ring,
-      ← mul_sub, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-    dsimp only [w]
-    rw [subsetWeight_eq_rpow]
-    exact sieveTerm_error_le hq hs0 hs1 N (subsetDegree κ t)
-  have hdom : Summable fun t => (q / (q - 1) * q ^ (s * (N : ℝ))) * w t :=
-    hw.mul_left _
-  have hnorm : Summable fun t => ‖a t - c * v t‖ :=
+  have hasum : ∑' t, a t = (Nat.card {f : F[X] // U f ∧ IsBFree κ f} : ℝ) := by
+    rw [tsum_eq_sum ha0, bFree_card_eq_sieve κ hκ N U hU]
+  have hbound (t) : ‖a t - M * v t‖ ≤ R * w t := by
+    change |a t - M * v t| ≤ _
+    dsimp only [a, v, w]
+    rw [Finset.prod_neg, subsetWeight_eq_rpow κ 1 t, subsetWeight_eq_rpow κ s t,
+      neg_mul, one_mul, mul_left_comm M, ← mul_sub, abs_mul, abs_pow, abs_neg, abs_one,
+      one_pow, one_mul, ← subsetProduct_degree]
+    exact hR _ (subsetProduct_monic κ t)
+  have hdom : Summable fun t => R * w t := hw.mul_left _
+  have hnorm : Summable fun t => ‖a t - M * v t‖ :=
     hdom.of_nonneg_of_le (fun _ => norm_nonneg _) hbound
-  rw [eulerProduct_eq_tsum κ hκ]
-  change ‖(bFreeDivisorSum κ 1 N : ℝ) - c * ∑' t, v t‖ ≤ _
-  rw [← hasum, ← hv.tsum_mul_left c, ← ha.tsum_sub (hv.mul_left c)]
+  rw [eulerProduct_eq_tsum κ hκ, ← hasum, ← hv.tsum_mul_left M, ← ha.tsum_sub (hv.mul_left M),
+    ← Real.norm_eq_abs]
   calc
-    _ ≤ ∑' t, ‖a t - c * v t‖ := norm_tsum_le_tsum_norm hnorm
-    _ ≤ ∑' t, (q / (q - 1) * q ^ (s * (N : ℝ))) * w t :=
-      hnorm.tsum_le_tsum hbound hdom
-    _ = (q / (q - 1) * ∑' t, w t) * ‖q ^ (s * (N : ℝ))‖ := by
-      rw [hw.tsum_mul_left, Real.norm_eq_abs,
-        abs_of_nonneg (Real.rpow_nonneg (by positivity) _)]
-      ring
+    _ ≤ ∑' t, ‖a t - M * v t‖ := norm_tsum_le_tsum_norm hnorm
+    _ ≤ ∑' t, R * w t := hnorm.tsum_le_tsum hbound hdom
+    _ = _ := by rw [hw.tsum_mul_left, mul_comm]
+
+private theorem bFreeDivisorSum_error_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
+    {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hsk : 1 < s * (kappaMin κ : ℝ)) :
+    (fun N : ℕ => (bFreeDivisorSum κ 1 N : ℝ) -
+        (Fintype.card F : ℝ) ^ N / (1 - 1 / (Fintype.card F : ℝ)) *
+          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P))
+      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ (s * N) := by
+  let q : ℝ := Fintype.card F
+  have hq : 1 < q := by
+    dsimp [q]
+    exact_mod_cast Fintype.one_lt_card (α := F)
+  obtain ⟨C, _, hC⟩ := bFree_sieve_bound κ hκ hs0 hsk
+  apply IsBigO.of_bound (C * (q / (q - 1)))
+  filter_upwards [] with N
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (by positivity) _),
+    bFreeDivisorSum_eq_card, mul_assoc]
+  refine hC N (fun f => f.Monic ∧ f.natDegree ≤ N) (fun _ h => h) _ _ ?_
+  intro a ha
+  simp only [and_assoc, monic_multiple_count ha]
+  exact sieveTerm_error_le hq hs0 hs1 N a.natDegree
+
+private theorem exists_sieve_exponent {F : Type*} [Field F] (κ : F[X] → ℕ)
+    (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
+    ∃ s : ℝ, 0 < s ∧ s < 1 ∧ 1 < s * (kappaMin κ : ℝ) ∧ s ≤ 1 / (kappaMin κ : ℝ) + ε := by
+  have hk : (2 : ℝ) ≤ kappaMin κ := by exact_mod_cast kappaMin_ge_two κ hκ
+  have hk0 : (0 : ℝ) < kappaMin κ := by linarith
+  have hrec_le : 1 / (kappaMin κ : ℝ) ≤ 1 / 2 := by
+    apply (div_le_iff₀ hk0).mpr
+    linarith
+  let δ := min ε (1 / 2)
+  have hδ : 0 < δ := lt_min hε (by norm_num)
+  let s := 1 / (kappaMin κ : ℝ) + δ / 2
+  have hs0 : 0 < s := add_pos (div_pos zero_lt_one hk0) (by positivity)
+  have hs1 : s < 1 := by
+    have hδle : δ ≤ 1 / 2 := min_le_right _ _
+    dsimp [s]
+    linarith
+  have hsk : 1 < s * (kappaMin κ : ℝ) := by
+    have hrec := one_div_mul_cancel hk0.ne'
+    dsimp [s]
+    nlinarith [mul_pos hδ hk0]
+  have hsle : s ≤ 1 / (kappaMin κ : ℝ) + ε := by
+    have hδle : δ ≤ ε := min_le_left _ _
+    dsimp [s]
+    linarith
+  exact ⟨s, hs0, hs1, hsk, hsle⟩
 
 /-- **Asymptotic count of B-free polynomials.** Let $F$ be a finite field with $q$ elements, write
 $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural number to each
@@ -536,23 +566,7 @@ public theorem bFreeDivisorSum_one_isBigO {F : Type*} [Field F] [Fintype F]
           ∏' P : {P : F[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm (P : F[X]) ^ κ P))
       =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
     := by
-  have hk : (2 : ℝ) ≤ kappaMin κ := by exact_mod_cast kappaMin_ge_two κ hκ
-  have hk0 : (0 : ℝ) < kappaMin κ := by linarith
-  have hrec_le : 1 / (kappaMin κ : ℝ) ≤ 1 / 2 := by
-    apply (div_le_iff₀ hk0).mpr
-    linarith
-  let δ := min ε (1 / 2)
-  have hδ : 0 < δ := lt_min hε (by norm_num)
-  let s := 1 / (kappaMin κ : ℝ) + δ / 2
-  have hs0 : 0 < s := add_pos (div_pos zero_lt_one hk0) (by positivity)
-  have hs1 : s < 1 := by
-    have hδle : δ ≤ 1 / 2 := min_le_right _ _
-    dsimp [s]
-    linarith
-  have hsk : 1 < s * (kappaMin κ : ℝ) := by
-    have hrec := one_div_mul_cancel hk0.ne'
-    dsimp [s]
-    nlinarith [mul_pos hδ hk0]
+  obtain ⟨s, hs0, hs1, hsk, hsle⟩ := exists_sieve_exponent κ hκ hε
   refine (bFreeDivisorSum_error_isBigO κ hκ hs0 hs1 hsk).trans (IsBigO.of_bound 1 ?_)
   filter_upwards [] with N
   rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs,
@@ -560,11 +574,176 @@ public theorem bFreeDivisorSum_one_isBigO {F : Type*} [Field F] [Fintype F]
     abs_of_nonneg (Real.rpow_nonneg (by positivity) _)]
   apply Real.rpow_le_rpow_of_exponent_le (by
     exact_mod_cast (Fintype.one_lt_card (α := F)).le)
-  have hsle : s ≤ 1 / (kappaMin κ : ℝ) + ε := by
-    have hδle : δ ≤ ε := min_le_left _ _
-    dsimp [s]
-    linarith
   exact mul_le_mul_of_nonneg_right hsle (Nat.cast_nonneg N)
+
+-- For a small divisor, the multiples in the interval are an affine copy of a degree space.
+private theorem interval_multiple_count {F : Type*} [Field F] [Fintype F]
+    (A : F[X]) {a : F[X]} (ha : a.Monic) {Δ : ℕ} (hd : a.natDegree ≤ Δ) :
+    Nat.card {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} = Fintype.card F ^ (Δ - a.natDegree + 1) := by
+  let b := a * (A /ₘ a)
+  have hb : (b - A).degree ≤ Δ := by
+    have he : b - A = -(A %ₘ a) := by
+      rw [sub_eq_iff_eq_add, add_comm, ← sub_eq_add_neg, eq_sub_iff_add_eq']
+      exact modByMonic_add_div A a
+    rw [he, degree_neg]
+    exact (degree_modByMonic_lt A ha).le.trans (degree_le_of_natDegree_le hd)
+  let n := Δ - a.natDegree + 1
+  let φ : degreeLT F n → {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} := fun g =>
+    ⟨b + a * g.val, by
+      rw [add_comm, add_sub_assoc]
+      refine degree_add_le_of_degree_le (degree_le_of_natDegree_le (natDegree_mul_le.trans ?_)) hb
+      have hg : g.val.natDegree < n := by
+        by_cases h : g.val = 0
+        · simp [h, n]
+        exact (natDegree_lt_iff_degree_lt h).mpr (mem_degreeLT.mp g.property)
+      dsimp [n] at hg
+      omega, dvd_add (dvd_mul_right _ _) (dvd_mul_right _ _)⟩
+  have hφ : Function.Bijective φ := by
+    constructor
+    · intro g h e
+      exact Subtype.ext (mul_left_cancel₀ ha.ne_zero (add_left_cancel (congrArg Subtype.val e)))
+    · intro f
+      obtain ⟨g, hg⟩ := dvd_sub f.property.2 (show a ∣ b from dvd_mul_right _ _)
+      have hdeg : (a * g).degree ≤ Δ := by
+        rw [← hg, ← sub_sub_sub_cancel_right f.val b A]
+        exact (degree_sub_le _ _).trans (max_le f.property.1 hb)
+      have hm : g ∈ degreeLT F n := by
+        rw [mem_degreeLT]
+        by_cases h : g = 0
+        · simp [h]
+        apply (natDegree_lt_iff_degree_lt h).mp
+        rw [← natDegree_le_iff_degree_le, natDegree_mul ha.ne_zero h] at hdeg
+        dsimp [n]
+        omega
+      exact ⟨⟨g, hm⟩, Subtype.ext ((add_comm b (a * g)).trans (sub_eq_iff_eq_add.mp hg).symm)⟩
+  rw [← Nat.card_eq_of_bijective φ hφ, Nat.card_congr (degreeLTEquiv F n).toEquiv]
+  simp [Nat.card_eq_fintype_card, n]
+
+-- Above the interval length there is at most one multiple; above the degree there are none.
+private theorem interval_multiple_error {F : Type*} [Field F] [Fintype F]
+    (A : F[X]) {N Δ : ℕ} (hΔ : Δ < N)
+    (hU : ∀ f : F[X], (f - A).degree ≤ Δ → f.Monic ∧ f.natDegree ≤ N)
+    {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (a : F[X]) (ha : a.Monic) :
+    |(Nat.card {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} : ℝ) -
+        (Fintype.card F : ℝ) ^ (Δ + 1) * (Fintype.card F : ℝ) ^ (-(a.natDegree : ℝ))| ≤
+      (Fintype.card F : ℝ) ^ (s * N) * (Fintype.card F : ℝ) ^ (-s * a.natDegree) := by
+  have hq : 1 ≤ (Fintype.card F : ℝ) := by exact_mod_cast (Fintype.one_lt_card (α := F)).le
+  have hq0 : 0 < (Fintype.card F : ℝ) := by positivity
+  rw [← Real.rpow_natCast, ← Real.rpow_add hq0, ← Real.rpow_add hq0]
+  by_cases hd : a.natDegree ≤ Δ
+  · rw [interval_multiple_count A ha hd, Nat.cast_pow, ← Real.rpow_natCast,
+      show ((Δ - a.natDegree + 1 : ℕ) : ℝ) = ((Δ + 1 : ℕ) : ℝ) + -(a.natDegree : ℝ) by
+        rw [Nat.cast_add, Nat.cast_sub hd, Nat.cast_add]; ring,
+      sub_self, abs_zero]
+    exact Real.rpow_nonneg hq0.le _
+  have hlt : ((Δ + 1 : ℕ) : ℝ) ≤ a.natDegree := by exact_mod_cast Nat.lt_of_not_ge hd
+  by_cases hN : a.natDegree ≤ N
+  · have hcard : Nat.card {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} ≤ 1 := by
+      refine Nat.card_le_card_of_injective (fun _ => ()) ?_ |>.trans (by simp)
+      intro f g _
+      apply Subtype.ext
+      by_contra hne
+      apply hd
+      refine (natDegree_le_of_dvd (dvd_sub f.property.2 g.property.2)
+        (sub_ne_zero.mpr hne)).trans ?_
+      rw [← sub_sub_sub_cancel_right f.val g.val A]
+      exact natDegree_le_of_degree_le ((degree_sub_le _ _).trans (max_le f.property.1 g.property.1))
+    have hN' : (a.natDegree : ℝ) ≤ N := by exact_mod_cast hN
+    refine le_trans ?_ (Real.one_le_rpow hq (by nlinarith))
+    have hmain := Real.rpow_le_one_of_one_le_of_nonpos hq
+      (show ((Δ + 1 : ℕ) : ℝ) + -(a.natDegree : ℝ) ≤ 0 by linarith)
+    have hc : (Nat.card {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} : ℝ) ≤ 1 := by
+      exact_mod_cast hcard
+    exact abs_sub_le_iff.mpr ⟨(sub_le_self _ (Real.rpow_nonneg hq0.le _)).trans hc,
+      (sub_le_self _ (Nat.cast_nonneg _)).trans hmain⟩
+  · have : IsEmpty {f : F[X] // (f - A).degree ≤ Δ ∧ a ∣ f} :=
+      ⟨fun f => hN ((natDegree_le_of_dvd f.property.2 (hU _ f.property.1).1.ne_zero).trans
+        (hU _ f.property.1).2)⟩
+    rw [Nat.card_of_isEmpty, Nat.cast_zero, zero_sub, abs_neg,
+      abs_of_nonneg (Real.rpow_nonneg hq0.le _)]
+    apply Real.rpow_le_rpow_of_exponent_le hq
+    have hΔ' : ((Δ + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hΔ
+    have hN' : (N : ℝ) < a.natDegree := by exact_mod_cast Nat.lt_of_not_ge hN
+    nlinarith
+
+-- The elementary sieve gives a uniform estimate even without reciprocal symmetry or a
+-- lower bound on the length. It also saves the factor q^((N - Δ)/2) in the stated error.
+private theorem bFree_interval_bound {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N : ℕ) (A : F[X]), A.Monic → A.natDegree = N → ∀ Δ : ℕ, Δ < N →
+      |(∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}, (monicDivisorCount 1 f : ℝ)) -
+          (Fintype.card F : ℝ) ^ (Δ + 1) *
+            ∏' P : {P : F[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm P.val ^ κ P)| ≤
+        C * (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N) := by
+  classical
+  obtain ⟨s, hs0, hs1, hsk, hsle⟩ := exists_sieve_exponent κ hκ hε
+  obtain ⟨C, hc, hC⟩ := bFree_sieve_bound κ hκ hs0 hsk
+  refine ⟨C, hc, ?_⟩
+  intro N A hm hN Δ hΔ
+  have hU (f : F[X]) (hf : (f - A).degree ≤ Δ) : f.Monic ∧ f.natDegree ≤ N := by
+    have hlt : (f - A).degree < A.degree := by
+      rw [degree_eq_natDegree hm.ne_zero, hN]
+      exact hf.trans_lt (by exact_mod_cast hΔ)
+    rw [show f = A + (f - A) by abel]
+    exact ⟨hm.add_of_left hlt, (natDegree_add_eq_left_of_degree_lt hlt).trans_le hN.le⟩
+  have hfinite : {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}.Finite :=
+    (finite_monics N).subset fun f hf => hU f hf.1
+  have hcount : (∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f},
+      (monicDivisorCount 1 f : ℝ)) =
+      (Nat.card {f : F[X] // (f - A).degree ≤ Δ ∧ IsBFree κ f} : ℝ) := by
+    change _ = (Nat.card {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f} : ℝ)
+    rw [finsum_mem_eq_finite_toFinset_sum _ hfinite, Nat.card_eq_card_finite_toFinset hfinite]
+    calc
+      _ = ∑ _f ∈ hfinite.toFinset, (1 : ℝ) := by
+        refine Finset.sum_congr rfl fun f hf => ?_
+        rw [monicDivisorCount_one_local (hU f (hfinite.mem_toFinset.mp hf).1).1, Nat.cast_one]
+      _ = _ := by simp
+  rw [hcount]
+  refine (hC N _ hU _ _ (interval_multiple_error A hΔ hU hs0 hs1)).trans ?_
+  apply mul_le_mul_of_nonneg_left _ hc
+  exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (Fintype.one_lt_card (α := F)).le)
+    (mul_le_mul_of_nonneg_right hsle (Nat.cast_nonneg N))
+
+/-- **B-free polynomials in short intervals.** Let $F$ be a finite field with $q$ elements, write
+$|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural number to each
+polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$; let $\kappa_{\min}$
+be the minimum of $\kappa(P)$ over the monic irreducible $P$. Assume $\kappa$ is symmetric:
+$\kappa(P^*) = \kappa(P)$ for every monic irreducible $P$ with $P(0) \ne 0$, where $P^*$ is the
+monic scalar multiple of the reversed polynomial $T^{\deg P} P(1/T)$. Let
+$c > (1 + 2/\kappa_{\min})/3$ and $\varepsilon > 0$. Then there is a constant $C$ such that for
+all sufficiently large $N$, every monic $A \in F[T]$ of degree $N$ and every natural number
+$\Delta$ with $cN \le \Delta \le N - 2$,
+$$
+\Bigl|\sum_f d_1(f) - q^{\Delta + 1} \prod_P \bigl(1 - |P|^{-\kappa(P)}\bigr)\Bigr| \le
+C q^{(N - \Delta)/2 + (1/\kappa_{\min} + \varepsilon) N},
+$$
+where $f$ runs over the $B_\kappa$-free $f \in F[T]$ with $f = A$ or $\deg(f - A) \le \Delta$,
+$d_1(f)$ is $1$ if $f$ is monic and $0$ otherwise, $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$
+with $P$ monic irreducible divides it, and $P$ runs over the monic irreducible polynomials.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 5, case `h = 1`
+(`integers-2026-A80-thm-5`). -/
+public theorem bFreeDivisorSum_shortInterval_one {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
+    (hsymm : ∀ P : F[X], P.Monic → Irreducible P → P.coeff 0 ≠ 0 →
+      κ (normalize P.reverse) = κ P)
+    {c : ℝ} (hc : (1 + 2 / (kappaMin κ : ℝ)) / 3 < c) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ᶠ N in atTop, ∀ A : F[X], A.Monic → A.natDegree = N → ∀ Δ : ℕ,
+      c * N ≤ Δ → Δ + 2 ≤ N →
+        |(∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}, (monicDivisorCount 1 f : ℝ)) -
+            (Fintype.card F : ℝ) ^ (Δ + 1) *
+              ∏' P : {P : F[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm (P : F[X]) ^ κ P)| ≤
+          C * (Fintype.card F : ℝ) ^ (((N : ℝ) - Δ) / 2 + (1 / (kappaMin κ : ℝ) + ε) * N) := by
+  -- Retain the named hypotheses of the statement; the stronger bound needs neither.
+  have _ := hsymm
+  have _ := hc
+  obtain ⟨C, hC, hbound⟩ := bFree_interval_bound κ hκ hε
+  refine ⟨C, Eventually.of_forall fun N A hm hN Δ _ hΔ => ?_⟩
+  refine (hbound N A hm hN Δ (by omega)).trans (mul_le_mul_of_nonneg_left ?_ hC)
+  apply Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (Fintype.one_lt_card (α := F)).le)
+  have hle : (Δ : ℝ) ≤ N := by exact_mod_cast (show Δ ≤ N by omega)
+  exact le_add_of_nonneg_left (div_nonneg (sub_nonneg.mpr hle) (by norm_num))
 
 end
 
