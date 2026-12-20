@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# MAXIMUM EDGE BICLIQUE is NP-complete
+# MAXIMUM EDGE BICLIQUE belongs to NP
 
 Source:
 R. Peeters, "The maximum edge biclique problem is NP-complete", Discrete Applied Mathematics
@@ -19,7 +19,6 @@ shown to be NP-complete" by Peeters).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MaximumEdgeBicliqueDefs
 
@@ -28,7 +27,7 @@ public import CSLibExt.Complexity.NPComplete.MaximumEdgeBicliqueDefs
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumEdgeBiclique
 
 /-!
-# MAXIMUM EDGE BICLIQUE is NP-complete
+# MAXIMUM EDGE BICLIQUE belongs to NP
 
 INSTANCE: a bipartite graph `G = (V₁ ∪ V₂, E)` with `E ⊆ V₁ × V₂`, and a positive integer `K`.
 QUESTION: does `G` contain a biclique with at least `K` edges, that is, sets `A ⊆ V₁` and
@@ -44,22 +43,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+from SAT is proved in `CSLibExt.Complexity.NPComplete.MaximumEdgeBicliqueHardness`.
 -/
 
 /-- **MAXIMUM EDGE BICLIQUE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted maximumEdgeBiclique_mem_NP :
     maximumEdgeBicliqueDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAXIMUM EDGE BICLIQUE.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Peeters (2003). -/
-public theorem_wanted satDec_polyManyOneRed_maximumEdgeBiclique :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumEdgeBicliqueDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumEdgeBiclique

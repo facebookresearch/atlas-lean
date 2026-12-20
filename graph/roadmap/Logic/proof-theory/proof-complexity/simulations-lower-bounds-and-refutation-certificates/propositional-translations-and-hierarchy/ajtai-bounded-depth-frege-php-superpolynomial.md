@@ -1,14 +1,13 @@
 # Ajtai's superpolynomial lower bound for bounded-depth Frege proofs of PHP
 
-No constant-depth Frege system admits polynomial-size proofs of the propositional pigeonhole principle $\mathrm{PHP}^{n+1}_n$, and $I\Delta_0(R)$ does not prove the relational pigeonhole principle $\mathrm{PHP}(R)$.
+No constant-depth Frege system admits polynomial-size proofs of the propositional pigeonhole principle $\mathrm{PHP}^{n+1}_n$, and $I\Delta_0(P)$ does not prove the onto-functional pigeonhole principle $\mathrm{onto\text{-}FPHP}(P)$ (hence also not the relational pigeonhole principle).
 
-For every integer $n \ge 1$, let $\mathrm{PHP}^{n+1}_n$ denote the propositional tautology expressing that no relation $R \subseteq \{1, \dots, n+1\} \times \{1, \dots, n\}$ is an injection from $n + 1$ pigeons into $n$ holes.
+For every integer $n \ge 1$, let $\mathrm{PHP}^{n+1}_n$ denote the propositional tautology expressing that no relation $P \subseteq \{1, \dots, n+1\} \times \{1, \dots, n\}$ is an injection from $n + 1$ pigeons into $n$ holes.
 
-**Theorem (Ajtai; Bellantoni–Pitassi–Urquhart).**
+**Theorem (Pitassi–Beame–Impagliazzo, Section 1; Krajíček–Pudlák–Woods, Introduction; crediting Ajtai and Bellantoni–Pitassi–Urquhart).**
 
-1. *Superpolynomial lower bound (Ajtai 1988):* For every fixed formula depth $d \ge 1$ and every polynomial $p(n)$, for all sufficiently large $n$, there is no depth-$d$ Frege proof of $\mathrm{PHP}^{n+1}_n$ of size at most $p(n)$.
-2. *Explicit depth threshold (Bellantoni–Pitassi–Urquhart 1992):* Any polynomial-size bounded-depth Frege proof of $\mathrm{PHP}^{n+1}_n$ requires formula depth at least $\Omega(\log^* n)$.
-3. *Independence from $I\Delta_0(R)$ (Ajtai 1988):* The bounded arithmetic theory $I\Delta_0(R)$ does not prove the first-order relational pigeonhole principle $\forall n\, \mathrm{PHP}(R, n)$.
+1. *Superpolynomial lower bound (Pitassi–Beame–Impagliazzo 1993, Section 1, p. 97; Krajíček–Pudlák–Woods 1995, Introduction, author's copy p. 2; crediting Ajtai 1988 and Bellantoni–Pitassi–Urquhart 1992):* For every fixed formula depth $d \ge 1$ and every polynomial $p(n)$, for all sufficiently large $n$, there is no depth-$d$ Frege proof of $\mathrm{PHP}^{n+1}_n$ of size at most $p(n)$ (proved originally by Ajtai using nonstandard model theory, with a direct combinatorial proof without nonstandard models given by Bellantoni, Pitassi, and Urquhart).
+2. *Independence from $I\Delta_0(P)$ (Krajíček–Pudlák–Woods 1995, Introduction, author's copy p. 3, crediting Ajtai 1988):* The bounded arithmetic theory $I\Delta_0(P)$ does not prove the first-order onto-functional pigeonhole principle $\forall x\, \mathrm{onto\text{-}FPHP}(P, x)$ (KPW Introduction (1), author's copy pp. 2–3), hence also not the stronger relational pigeonhole principle.
 
 ## Depends on
 
@@ -23,5 +22,5 @@ For every integer $n \ge 1$, let $\mathrm{PHP}^{n+1}_n$ denote the propositional
 
 ## Sources
 
-- M. Ajtai, "The complexity of the pigeonhole principle", in *FOCS 1988*, IEEE, 1988, pp. 346–355, [doi:10.1109/SFCS.1988.21951](https://doi.org/10.1109/SFCS.1988.21951), journal version *Combinatorica* 14(4):417–433, 1994, [doi:10.1007/BF01302964](https://doi.org/10.1007/BF01302964) (Theorem 1: superpolynomial bounded-depth Frege lower bound for $\mathrm{PHP}^{n+1}_n$ and independence from $I\Delta_0(R)$).
-- S. Bellantoni, T. Pitassi, and A. Urquhart, "Approximation and small-depth Frege proofs", *SIAM Journal on Computing* 21(6):1161–1179, 1992, [doi:10.1137/0221068](https://doi.org/10.1137/0221068) (combinatorial simplification and $\Omega(\log^* n)$ depth bound).
+- T. Pitassi, P. Beame, and R. Impagliazzo, "Exponential lower bounds for the pigeonhole principle", *Computational Complexity* 3(2):97–140, 1993, [doi:10.1007/BF01200117](https://doi.org/10.1007/BF01200117), author's copy [https://www.cs.washington.edu/homes/beame/papers/php.pdf](https://www.cs.washington.edu/homes/beame/papers/php.pdf) (Section 1, p. 97: superpolynomial constant-depth Frege lower bound for $\mathrm{PHP}^{n+1}_n$, crediting Ajtai 1988 and Bellantoni–Pitassi–Urquhart 1992).
+- J. Krajíček, P. Pudlák, and A. Woods, "An exponential lower bound to the size of bounded depth Frege proofs of the pigeonhole principle", *Random Structures and Algorithms* 7(1):15–39, 1995, [doi:10.1002/rsa.3240070103](https://doi.org/10.1002/rsa.3240070103), author's copy [https://www.karlin.mff.cuni.cz/~krajicek/php.ps](https://www.karlin.mff.cuni.cz/~krajicek/php.ps) (Introduction, author's copy pp. 2–3: Ajtai's superpolynomial constant-depth Frege lower bound and unprovability of $\mathrm{PHP}$ in $I\Delta_0(P)$).

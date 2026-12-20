@@ -9,7 +9,7 @@ A cosine particular response at the drive frequency is a solution of this equati
 ## Depends on
 
 - [Angular frequency ω = 2πν of a frequency ν](../../frequency-wavenumber-and-wavelength/angular-frequency.md)
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): take spatial derivatives at fixed time and time derivatives at fixed position.
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): take spatial derivatives at fixed time and time derivatives at fixed position.
 
 ## Sources
 

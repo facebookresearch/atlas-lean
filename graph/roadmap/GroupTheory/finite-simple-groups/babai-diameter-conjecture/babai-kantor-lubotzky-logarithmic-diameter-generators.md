@@ -13,7 +13,7 @@ $$\mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr) \le C \log |G|.$$
 ## Proof depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/alternating-group-simple.md)
+- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/simplicity-of-alternating-groups/alternating-group-simple.md)
 
 ## Expansion
 

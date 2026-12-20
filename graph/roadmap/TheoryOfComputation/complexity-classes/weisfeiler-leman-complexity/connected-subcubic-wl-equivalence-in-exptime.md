@@ -1,11 +1,11 @@
 # Connected subcubic WL equivalence is in EXPTIME
 
-The [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md) belongs to the exponential-time class of the [finite multitape model](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md): there are a machine of that model and natural numbers $c$ and $d$ such that, on every bit word $w$ of length $L$, the machine halts within $2^{c(L+1)^d}$ steps with output the one-bit word that is true when $w$ is in the language and false otherwise.
+The [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md) belongs to the exponential-time class of the [finite multitape model](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md): there are a machine of that model and natural numbers $c$ and $d$ such that, on every bit word $w$ of length $L$, the machine halts within $2^{c(L+1)^d}$ steps with output the one-bit word that is true when $w$ is in the language and false otherwise.
 
 ## Depends on
 
 - [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)
-- [Finite multitape computations with full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
+- [Finite multitape computations with full-tape binary output](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 
 ## Expansion
 

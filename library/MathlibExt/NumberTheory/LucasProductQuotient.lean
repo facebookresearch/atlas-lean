@@ -15,6 +15,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.ModEq
 import Mathlib.NumberTheory.Divisors
 
 /-!
@@ -249,5 +250,78 @@ public theorem exists_lucasFactorialQuotient_of_floor
       have hh := h (d/d.gcd k) (Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.gcd_dvd_left ..)) hg)
       simpa only [List.countP_append, count_inds k _ d (by omega)] using hh)
   exact ⟨p, h₁, by simpa only [List.map_append, List.prod_append, prod_inds] using h₂⟩
+
+/-- **The Lucas quotient $\{2n+1\} \{2\} \{2n\}!/(\{n+2\}! \, \{n\}!)$ has non-negative
+coefficients.** Let $\{k\}$ be the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$,
+$\{k+2\} = s\{k+1\} + t\{k\}$) and let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas
+factorial. For every natural number $n \ge 1$,
+$$\{n+2\} \, \{2n+1\} \, \{2n\}! \, \{n\}! \, \{n+1\}! = \{n+2\}! \, \{n\}! \, \{2n+1\}!,$$
+and there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such that
+$p \, \{n+2\}! \, \{n\}! = \{2n+1\} \, \{2\} \, \{2n\}!$. That is, the quotient
+$\{2n+1\} \{2\} \{2n\}!/(\{n+2\}! \, \{n\}!)$, which by the first identity equals
+$\{2\} \, \frac{1}{\{n+2\}} \, \{2n+1\}!/(\{n\}! \, \{n+1\}!)$, is a polynomial in $s$ and $t$
+with non-negative integer coefficients.
+
+Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
+Their Lucas Analogues", Corollary 12. -/
+public theorem exists_nonneg_poly_lucasQuotient (n : ℕ)
+    (hn : 1 ≤ n) :
+    lucasPoly (n + 2) *
+          (lucasPoly (2 * n + 1) * lucasFactorial (2 * n)) *
+        (lucasFactorial n * lucasFactorial (n + 1)) =
+      (lucasFactorial (n + 2) * lucasFactorial n) *
+        lucasFactorial (2 * n + 1) ∧
+    ∃ p : MvPolynomial (Fin 2) ℤ,
+      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
+      p * (lucasFactorial (n + 2) * lucasFactorial n) =
+        lucasPoly (2 * n + 1) * lucasPoly 2 *
+          lucasFactorial (2 * n) := by
+  have succ (k : ℕ) : lucasFactorial (k + 1) = lucasFactorial k * lucasPoly (k + 1) :=
+    prod_Icc_succ_top (show 1 ≤ k + 1 by omega) lucasPoly
+  constructor
+  · rw [succ (n + 1), succ (2 * n)]
+    ac_rfl
+  -- Unless d divides n, replacing n by n - 1 leaves its floor unchanged.
+  have floors (d : ℕ) : (n + 2) / d + n / d + 0 / d ≤ (2 * n + 1) / d + 2 / d := by
+    rw [Nat.zero_div, add_zero]
+    by_cases h : d ∣ n
+    · rw [Nat.add_div_of_dvd_right h, add_right_comm]
+      apply Nat.add_le_add_right
+      exact Nat.div_add_div_le_add_div.trans (Nat.div_le_div_right (by omega))
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+      rw [Nat.succ_div_of_not_dvd h]
+      apply le_add_right
+      rw [show 2 * (m + 1) + 1 = (m + 1 + 2) + m by omega]
+      exact Nat.div_add_div_le_add_div
+  obtain ⟨p, hp, he⟩ := exists_lucasFactorialQuotient_of_floor 1 (n + 2) n 0 (2 * n + 1) 2
+    Nat.one_pos (fun d _ ↦ floors d)
+  refine ⟨p, hp, ?_⟩
+  simp only [one_mul] at he
+  change p * (lucasFactorial (n + 2) * lucasFactorial n * lucasFactorial 0) =
+    lucasFactorial (2 * n + 1) * lucasFactorial 2 at he
+  rw [show lucasFactorial 0 = 1 by simp [lucasFactorial], mul_one, succ (2 * n), succ 1,
+    show lucasFactorial 1 = 1 by simp [lucasFactorial, lucasPoly], one_mul] at he
+  rw [he]
+  ac_rfl
+
+/-- **Lucas super FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be the
+Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$) and
+let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers $m$
+and $n$ there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such
+that $p \, \{m\}! \, \{n\}! \, \{m+n\}! = \{2m\}! \, \{2n\}!$; that is, the Lucas analogue
+$S\{m, n\} = \{2m\}! \, \{2n\}!/(\{m\}! \, \{n\}! \, \{m+n\}!)$ of the super FiboCatalan number
+is a polynomial in $s$ and $t$ with non-negative integer coefficients.
+
+Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
+Their Lucas Analogues", Theorem 3. -/
+public theorem exists_nonneg_poly_superLucasCatalan (m n : ℕ) :
+    ∃ p : MvPolynomial (Fin 2) ℤ,
+      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
+      p * (lucasFactorial m * lucasFactorial n *
+          lucasFactorial (m + n)) =
+        lucasFactorial (2 * m) * lucasFactorial (2 * n) := by
+  simpa only [lucasFactorial, one_mul] using
+    exists_lucasFactorialQuotient_of_floor 1 m n (m + n) (2 * m) (2 * n) Nat.one_pos
+      (superFibonacciCatalan_floor_le m n)
 
 end MathlibExt.NumberTheory.SuperFibocatalanWanted
