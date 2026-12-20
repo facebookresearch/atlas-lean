@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/winding-ear-induction/wei-hole-base-iterate-tail.md"}], "id": "af_2de719b97968bee24492de9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wei_holeBase_iterate_tail"}}]}

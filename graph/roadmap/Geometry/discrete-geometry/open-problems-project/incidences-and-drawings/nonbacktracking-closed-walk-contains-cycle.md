@@ -4,7 +4,7 @@ Let $v_0,v_1,\dots,v_m$ be the vertices in order along a closed walk of positive
 
 ## Depends on
 
-- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
+- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md)
 
 ## Sources
 

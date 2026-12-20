@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/p-systems-with-array-insertion/rule-cell.md"}], "id": "af_2d0774ec83d22a360ebb6332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.ArrayInsertionPSystem.RuleCell"}}]}

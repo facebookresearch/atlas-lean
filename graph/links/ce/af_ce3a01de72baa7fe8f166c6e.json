@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-boundary-sources/cone-square-index.md"}], "id": "af_ce3a01de72baa7fe8f166c6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumBoundarySources.coneSquareIndex"}}]}

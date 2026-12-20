@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-monadic-bar-construction-levelwise-cor/left-action-eta-succ.md"}], "id": "af_88e0f26f883aeaafe2a512cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.leftAction_eta_succ"}}]}

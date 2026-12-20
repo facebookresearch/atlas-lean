@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/block-left-tensor-hom-block-right-comp-s.md"}], "id": "af_8d6086a7fb86b51729278446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.FiniteBijection.blockLeft_tensorHom_blockRight_comp_shuffle"}}]}

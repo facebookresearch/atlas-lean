@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/exists-short-rat-is-bimatrix-nash.md"}], "id": "af_0aaad6b1ff6fb24d0ef31951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.exists_short_rat_isBimatrixNash"}}]}

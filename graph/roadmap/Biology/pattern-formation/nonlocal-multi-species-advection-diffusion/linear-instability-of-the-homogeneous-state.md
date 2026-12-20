@@ -25,7 +25,7 @@ $$-\gamma_{11}\hat K(\kappa) + |\gamma_{12}\hat K(\kappa)| > D_1 .$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Giunta et al. (2022), Sect. 2: "the total mass of each species $i$ is conserved in time" (Eq. (4)); the wave vector's components "must satisfy the boundary conditions (3). We thus have $\kappa_i=\frac{2 \pi q_{i}}{L_i}$, with $q_i \in \mathbb{N}$" (Eq. (8); display set inline), which for $n \ge 2$ leaves out the mixed-sign modes stated above; and, when $p_1 = p_2 = 1$, $L_1 = \cdots = L_N = 1$, $D_1 = D_2$, $\gamma_{12} = \gamma_{21}$ and $\gamma_{11} = \gamma_{22}$, "the system admits a linear instability if there exists at least one $\boldsymbol{\kappa} >0$ such that" $-\gamma_{11}\hat K(\kappa) + |\gamma_{12}\hat K(\kappa)| > D_1$ (Eq. (14)).
+The source's claims beyond the statement above. Giunta et al. (2022), Sect. 2: each species $i$ keeps its total mass constant over time (Eq. (4)); the components of the wave vector have to meet the boundary conditions (3), whence $\kappa_i=\frac{2 \pi q_{i}}{L_i}$ with $q_i \in \mathbb{N}$ (Eq. (8); display set inline), which for $n \ge 2$ leaves out the mixed-sign modes stated above; and, when $p_1 = p_2 = 1$, $L_1 = \cdots = L_N = 1$, $D_1 = D_2$, $\gamma_{12} = \gamma_{21}$ and $\gamma_{11} = \gamma_{22}$, the system is linearly unstable as soon as some $\boldsymbol{\kappa} >0$ satisfies $-\gamma_{11}\hat K(\kappa) + |\gamma_{12}\hat K(\kappa)| > D_1$ (Eq. (14)).
 
 ## Sources
 

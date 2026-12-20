@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/higgs-kernel-comparison.md"}], "id": "af_9e5609a7b06c0818d54bbfba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HiggsKernelComparisonModels.HiggsKernelComparison"}}]}

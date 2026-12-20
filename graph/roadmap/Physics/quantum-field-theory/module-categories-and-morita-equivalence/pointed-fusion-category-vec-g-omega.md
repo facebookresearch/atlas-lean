@@ -14,19 +14,19 @@ $$
 \alpha_{U,V,W} : (U_g \otimes V_h) \otimes W_k \xrightarrow{\sim} U_g \otimes (V_h \otimes W_k), \qquad (u \otimes v) \otimes w \longmapsto \omega(g, h, k) \, u \otimes (v \otimes w).
 $$
 
-The $3$-cocycle identity for $\omega$ is precisely the [pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md) for the skeletal $F$-symbols $F^{g,h,k}_{ghk} = \omega(g,h,k)$. Every simple object $\mathbb{C}_g$ is invertible with dual $\mathbb{C}_{g^{-1}}$ and [Frobenius–Perron dimension](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md) $1$, so $\mathrm{Vec}_G^\omega$ is a pointed [fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) of [rank](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md) $|G|$ and $\operatorname{FPdim}(\mathrm{Vec}_G^\omega) = |G|$. Two cocycles $\omega, \omega' \in Z^3(G, \mathbb{C}^\times)$ yield monoidally equivalent categories via an identity-on-objects functor if and only if $[\omega] = [\omega']$ in $H^3(G, \mathbb{C}^\times)$, and every pointed fusion category over $\mathbb{C}$ is monoidally equivalent to $\mathrm{Vec}_G^\omega$ for some finite group $G$ and $[\omega] \in H^3(G, \mathbb{C}^\times)$.
+The $3$-cocycle identity for $\omega$ is precisely the [pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md) for the skeletal $F$-symbols $F^{g,h,k}_{ghk} = \omega(g,h,k)$. Every simple object $\mathbb{C}_g$ is invertible with dual $\mathbb{C}_{g^{-1}}$ and [Frobenius–Perron dimension](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md) $1$, so $\mathrm{Vec}_G^\omega$ is a pointed [fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) of [rank](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md) $|G|$ and $\operatorname{FPdim}(\mathrm{Vec}_G^\omega) = |G|$. Two cocycles $\omega, \omega' \in Z^3(G, \mathbb{C}^\times)$ yield monoidally equivalent categories via an identity-on-objects functor if and only if $[\omega] = [\omega']$ in $H^3(G, \mathbb{C}^\times)$, and every pointed fusion category over $\mathbb{C}$ is monoidally equivalent to $\mathrm{Vec}_G^\omega$ for some finite group $G$ and $[\omega] \in H^3(G, \mathbb{C}^\times)$.
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 

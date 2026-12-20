@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/exists-mul-eq-nonneg-rank.md"}], "id": "af_c50fa468f8763db4a5edd8d6", "object": [{"location": {"declaration": "Cslib.MachineLearning.NMF.exists_mul_eq_nonnegRank"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/bilinear/mul-left.md"}], "id": "af_6f9d6fd446029edd37b03814", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "padicHilbertSymbol.mul_left"}}]}

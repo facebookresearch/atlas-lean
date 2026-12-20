@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/laplace-distribution/laplace-pdfreal-le-exp-mul.md"}], "id": "af_58abedde9c1b9500f663feff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.laplacePDFReal_le_exp_mul"}}]}

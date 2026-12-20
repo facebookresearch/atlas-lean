@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/to-tm-injective.md"}], "id": "af_20a9b296992d69d77958af99", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Nf.toTm_injective"}}]}

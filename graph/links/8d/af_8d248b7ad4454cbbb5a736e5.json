@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/tail-specification/ts-cond-state.md"}], "id": "af_8d248b7ad4454cbbb5a736e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ts_cond_state"}}]}

@@ -4,15 +4,9 @@ Let $L$ be an NP language with polynomial-time relation $R$. A *witness encrypti
 
 ## Remarks
 
-The source's claims beyond the statement above.
+The source's claims beyond the statement above. Huang, Ilango and Ren (ECCC TR23-046, revision 1 (28 July 2025), Section 2.1: the paragraph before Theorem 2.4, Theorem 2.4 and Remark 2.5) start from the known fact [GGH+16] that iO (indistinguishability obfuscation) gives, as a special case, witness encryption whose Decrypt is deterministic. Applied to the Jain–Lin–Sahai iO [JLS21, JLS22b], it means that witness encryption secure against subexponential attackers exists provided three subexponential hypotheses hold, all regarded as well-founded; their Theorem 2.4 (informal, after [JLS22b, JLS22a]) states that conditional existence.
 
-> It is known that indistinguishability obfuscation iO implies witness encryption (with a deterministic Decrypt algorithm) as a special case [GGH+16]. Thus, by Jain, Lin, and Sahai’s breakthrough construction of iO [JLS21, JLS22b], subexponentially secure witness encryption exists conditioned on three well-founded assumptions.
->
-> Theorem 2.4 (Informal version of [JLS22b, JLS22a]). Assuming three “well-founded” subexponential security assumptions, subexponentially secure witness encryption exists.
->
-> Remark 2.5. We note that Jain-Lin-Sahai [JLS22b] uses a slightly different notion of subexponentially security than us. Their notion of subexponentially secure says $S$-sized circuits can get advantage at most $\epsilon$ where $S$ is any polynomial and $\epsilon$ is subexponentially small. In contrast, for our results, we use the (also standard) definition of subexponential security where $S$ and $\epsilon$ are both subexponential. We stress that the Jain-Lin-Sahai [JLS22b] result extends to our notion of subexponential security when one correspondingly strengthens the three assumptions [JLS22a] and that these strengthened assumptions are still reasonable and well-founded.
-
-— Huang, Ilango and Ren, ECCC TR23-046, revision 1 (28 July 2025), Section 2.1: the paragraph before Theorem 2.4, Theorem 2.4 and Remark 2.5.
+Remark 2.5 compares notions. In [JLS22b], subexponential security means that circuits whose size $S$ is an arbitrary polynomial achieve advantage no more than an $\epsilon$ that is subexponentially small; Huang, Ilango and Ren instead use the other standard notion, with $S$ and $\epsilon$ both subexponential. They stress that the [JLS22b] result holds for their notion too once each of the three hypotheses is made correspondingly stronger [JLS22a], and that those stronger versions remain plausible and well-founded.
 
 ## Depends on
 

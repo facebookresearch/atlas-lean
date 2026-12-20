@@ -17,7 +17,7 @@ Let $N_{max} = m_0\frac{A_1}{2}\big(1 - \frac{A_0}{A_1}\big)$, $L = m_0\big(3 - 
 
 ## Remarks
 
-In the source, Theorem 2.1 also prints clause (2), that every $(t_{0},N)\in Y^{\sharp}$ has some $s_{0}\geq 0$ with $T^{s}(t_{0},N)\in\mathcal{K}$ whenever $s\geq s_{0}$, clause (4), that for every neighbourhood $U$ of $\Lambda$ and every $(t_{0},N)\in Y^{\sharp}$ some $s_{0}\geq 0$ gives $T^{s}(t_{0},N)\in U$ whenever $s\geq s_{0}$, and clause (5), that $\Lambda$ is a global attractor of $\left((T^{s})_{s\geq 0},Y^{\sharp}\right)$. As printed, these three clauses fail: see the Expansion.
+In the source, Theorem 2.1 also prints clause (2), that every $(t_{0},N)\in Y^{\sharp}$ has some $s_{0}\geq 0$ with $T^{s}(t_{0},N)\in\mathcal{K}$ whenever $s\geq s_{0}$, clause (4), that for every neighbourhood $U$ of $\Lambda$ and every $(t_{0},N)\in Y^{\sharp}$ some $s_{0}\geq 0$ gives $T^{s}(t_{0},N)\in U$ whenever $s\geq s_{0}$, and clause (5), that $\Lambda$ is a global attractor of $\left((T^{s})_{s\geq 0},Y^{\sharp}\right)$. Clauses (2), (4) and (5) fail: the zero history stays zero and never enters $\mathcal K$, an open set containing $\Lambda$ misses its whole orbit, and so $\Lambda$ is not globally attracting.
 
 ## Expansion
 

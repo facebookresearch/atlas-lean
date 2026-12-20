@@ -21,8 +21,9 @@ the statement in the proof of his Theorem 3.4.
 ## Depends on
 
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the group
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for the group
   $K(\mathcal{L}_{\overline{\mathbb{Q}}}^{\otimes n})$
+- [Abelian Scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 
 ## Sources
 

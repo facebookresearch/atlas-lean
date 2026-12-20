@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/exists-norm-apply-le.md"}], "id": "af_9b6fd97c11ef8b4ea54c62b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.ActsByModalODE.exists_norm_apply_le"}}]}

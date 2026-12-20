@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/monoid-sheaf-charts/quotient-map.md"}], "id": "af_d67785896068b011fafe37bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MonoidSheafCharts.quotientMap"}}]}

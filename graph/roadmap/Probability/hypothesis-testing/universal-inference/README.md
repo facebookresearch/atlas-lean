@@ -46,4 +46,4 @@ model.
 
 - [Score, Wald and likelihood-ratio tests](../score-wald-and-likelihood-ratio-tests/README.md): the classical likelihood ratio test, calibrated by Wilks's asymptotic chi-squared limit in regular models; universal inference splits the sample to get a level guarantee in every model and every sample size.
 - [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): thresholding the likelihood ratio between two simple hypotheses gives a most powerful test.
-- [Valid p-values and false discovery proportion](../valid-p-values-and-false-discovery-proportion/README.md): by the same Markov argument, $1/U$ (capped at $1$) is a valid p-value for the null, the form Wasserman, Ramdas and Balakrishnan use for their anytime-valid p-values (arXiv:1912.11436v4, Section 8).
+- [Valid p-values and false discovery proportion](../multiple-testing/valid-p-values-and-false-discovery-proportion/README.md): by the same Markov argument, $1/U$ (capped at $1$) is a valid p-value for the null, the form Wasserman, Ramdas and Balakrishnan use for their anytime-valid p-values (arXiv:1912.11436v4, Section 8).

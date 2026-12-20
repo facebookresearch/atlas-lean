@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/galois-categories/finite-tale-maps-through-a-prescribed-separable/lift-alg-hom-spec.md"}], "id": "af_0cbd9dae7eaa7127255f7507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.FiniteEtale.liftAlgHom_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/calkin-wilf-row-pos.md"}], "id": "af_bbf15b2556a21720dad68241", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.calkinWilfRow_pos"}}]}
