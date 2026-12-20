@@ -64,8 +64,8 @@ for every $M$. In particular, the coefficients multiply the columns on the right
 Source: C. de Seguins Pazzis, *The Flanders theorem over division rings*, Linear Algebra Appl.
 493 (2016), 313–322 ([DOI](https://doi.org/10.1016/j.laa.2015.11.022)),
 [§2.2, Proposition 5, pp. 5–6 of arXiv:1504.01986v1](https://arxiv.org/pdf/1504.01986v1#page=5).
-The formulation here omits the paper's standing finite-dimension assumption over a central
-subfield; this extension follows from the coordinate argument below. -/
+The paper's proof of Proposition 5 does not use its standing assumption that $D$ is
+finite-dimensional over a central subfield, and the statement here omits that assumption. -/
 public theorem Matrix.exists_mulVec_of_addHom_mem_range {D : Type*} [DivisionRing D] {n p : ℕ}
     (hn : 2 ≤ n) (F : Matrix (Fin n) (Fin p) D →+ (Fin n → D))
     (hF : ∀ M, F M ∈ Set.range M.mulVec) : ∃ x : Fin p → D, ∀ M, F M = M *ᵥ x := by
