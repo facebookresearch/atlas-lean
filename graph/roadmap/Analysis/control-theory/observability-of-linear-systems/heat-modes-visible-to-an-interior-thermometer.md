@@ -19,6 +19,15 @@ If $\alpha$ is irrational they determine $f$ uniquely. If $\alpha=p/q$ in lowest
 - [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 - [Single-mode solution of the Dirichlet heat equation](../../partial-differential-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating the separated sine-series solution of the Dirichlet heat problem on an interval for initial data in $L^2$ (Ivrii, §6.1.1, (6.1.5)–(6.1.9));
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md), for the convergence of the series for $t>0$;
+- a page stating that a Dirichlet series $\sum_n b_ne^{-cn^2t}$ with bounded coefficients determines its coefficients successively from its values along any sequence of times tending to infinity;
+- a page stating that $\sin(m\pi p/q)=0$ exactly when $q$ divides $m$, for $p/q$ in lowest terms.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=219), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.1)–(6.1.3), printed p. 209, for the Dirichlet heat problem, and (6.1.5)–(6.1.9), printed pp. 209–210, for the decaying modes and the initial sine coefficients. The main result is derived here.
