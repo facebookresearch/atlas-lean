@@ -13,6 +13,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.CrossProduct
+public import Physlib.Electromagnetism.Kinematics.ElectricField
+public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
+public import Physlib.Electromagnetism.Kinematics.MagneticField
+public import Physlib.SpaceAndTime.Space.Derivatives.Curl
+public import Physlib.SpaceAndTime.Space.Derivatives.Grad
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -51,11 +56,25 @@ charge `e` in electromagnetic potentials `(φ, A)` on `ℝ³ × ℝ`, with field
    `|e B₀| / m` (collapsing to a fixed point when the transverse velocity vanishes), together with
    verification of the symmetric gauge potential `A(x) = (B₀ / 2) (-y, x, 0)`.
 
+## Connection to Physlib
+
+The differential operators and electromagnetic fields are built directly on Physlib's
+`Space.deriv`, `Time.deriv`, `Space.grad`, `Space.curl`, and
+`Electromagnetism.ElectromagneticPotential.{ofPotentials, electricField, magneticField}`:
+`toPhyslibPotential c φ A` embeds nonrelativistic potentials `(φ, A)` on `(Fin 3 → ℝ) × ℝ` into a
+Physlib relativistic four-potential `ElectromagneticPotential 3` at speed of light `c`. Because
+Physlib's `ElectromagneticPotential` carries a relativistic `SpeedOfLight` parameter while
+nonrelativistic particle trajectories and joint `ContDiff ℝ 2` smoothness hypotheses are stated
+naturally on `(Fin 3 → ℝ) × ℝ`, the mechanics theorems take `(φ, A)` directly, while the bridge
+theorems `toPhyslibPotential_electricField`, `toPhyslibPotential_magneticField`, and
+`toPhyslibPotential_gaugeTransform` establish exact agreement (for every `c : SpeedOfLight`) with
+Physlib's `electricField`, `magneticField`, and `ElectromagneticPotential.gaugeTransform`.
+
 ## References
 
-* D. Tong, *Classical Dynamics*, University of Cambridge lecture notes,
-  https://www.damtp.cam.ac.uk/user/tong/dynamics/clas.pdf, §2.5.7 Eqs. (2.104)–(2.112) and
-  §4.1.3 Eqs. (4.21)–(4.33) (not read; unverified).
+* D. Tong, *Classical Dynamics*, University of Cambridge Part II Mathematical Tripos lecture notes
+  (Michaelmas Term 2004 and 2005), https://www.damtp.cam.ac.uk/user/tong/dynamics/clas.pdf,
+  §2.5.7 Eqs. (2.104)–(2.112) and §4.1.3 Eqs. (4.22)–(4.33) (not read; unverified).
 * L. Susskind and G. Hrabovsky, *The Theoretical Minimum: What You Need to Know to Start Doing
   Physics*, Basic Books, New York (2013), Lecture 11 (not read; unverified).
 -/
@@ -66,47 +85,70 @@ open Matrix Real
 
 namespace Domains.Physics.Mechanics.ChargedParticleEM
 
-/-- Spatial coordinate partial derivative `∂f/∂xᵢ` of a scalar field `f` on `ℝ³ × ℝ`. -/
+/-- View a scalar field `f : (Fin 3 → ℝ) × ℝ → ℝ` as a Physlib time-sliced scalar field
+`Time → Space 3 → ℝ`. -/
+def toPhyslibScalar (f : (Fin 3 → ℝ) × ℝ → ℝ) : Time → Space 3 → ℝ :=
+  fun t x ↦ f (x.val, t.val)
+
+/-- View a vector field `A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ` as a Physlib time-sliced vector field
+`Time → Space 3 → EuclideanSpace ℝ (Fin 3)`. -/
+def toPhyslibVector (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) :
+    Time → Space 3 → EuclideanSpace ℝ (Fin 3) :=
+  fun t x ↦ WithLp.toLp 2 (A (x.val, t.val))
+
+/-- Pack nonrelativistic potentials `(φ, A)` into a Physlib `ElectromagneticPotential 3` at speed
+of light `c` via `Electromagnetism.ElectromagneticPotential.ofPotentials`. -/
+noncomputable def toPhyslibPotential (c : SpeedOfLight := 1)
+    (φ : (Fin 3 → ℝ) × ℝ → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) :
+    Electromagnetism.ElectromagneticPotential 3 :=
+  Electromagnetism.ElectromagneticPotential.ofPotentials c
+    (toPhyslibScalar φ) (toPhyslibVector A)
+
+/-- Spatial coordinate partial derivative `∂f/∂xᵢ` of a scalar field `f` on `ℝ³ × ℝ`, defined via
+Physlib's `Space.deriv`. -/
 noncomputable def spacePartial (f : (Fin 3 → ℝ) × ℝ → ℝ) (i : Fin 3) (x : Fin 3 → ℝ) (t : ℝ) :
     ℝ :=
-  fderiv ℝ f (x, t) (Pi.single i 1, 0)
+  Space.deriv i (toPhyslibScalar f ⟨t⟩) ⟨x⟩
 
-/-- Time partial derivative `∂f/∂t` of a scalar field `f` on `ℝ³ × ℝ`. -/
+/-- Time partial derivative `∂f/∂t` of a scalar field `f` on `ℝ³ × ℝ`, defined via Physlib's
+`Time.deriv`. -/
 noncomputable def timePartial (f : (Fin 3 → ℝ) × ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) : ℝ :=
-  fderiv ℝ f (x, t) (0, 1)
+  Time.deriv (fun s : Time ↦ toPhyslibScalar f s ⟨x⟩) ⟨t⟩
 
-/-- Spatial gradient `∇f` of a scalar field `f` on `ℝ³ × ℝ`. -/
+/-- Spatial gradient `∇f` of a scalar field `f` on `ℝ³ × ℝ`, defined via Physlib's `Space.grad`. -/
 noncomputable def spaceGrad (f : (Fin 3 → ℝ) × ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
-  fun i ↦ spacePartial f i x t
+  fun i ↦ (Space.grad (toPhyslibScalar f ⟨t⟩) ⟨x⟩) i
 
-/-- Spatial curl `∇ × A` of a vector field `A` on `ℝ³ × ℝ`. -/
+/-- Spatial curl `∇ × A` of a vector field `A` on `ℝ³ × ℝ`, defined via Physlib's `Space.curl`. -/
 noncomputable def spaceCurl (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
     Fin 3 → ℝ :=
-  ![spacePartial (fun p ↦ A p 2) 1 x t - spacePartial (fun p ↦ A p 1) 2 x t,
-    spacePartial (fun p ↦ A p 0) 2 x t - spacePartial (fun p ↦ A p 2) 0 x t,
-    spacePartial (fun p ↦ A p 1) 0 x t - spacePartial (fun p ↦ A p 0) 1 x t]
+  fun i ↦ (Space.curl (toPhyslibVector A ⟨t⟩) ⟨x⟩) i
 
-/-- Electric field `E = -∇φ - ∂ₜA` generated by electromagnetic potentials `(φ, A)`. -/
+/-- Electric field `E = -∇φ - ∂ₜA` generated by electromagnetic potentials `(φ, A)`, defined via
+Physlib's `Electromagnetism.ElectromagneticPotential.electricField`. -/
 noncomputable def electricField (φ : (Fin 3 → ℝ) × ℝ → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
-  fun i ↦ -spacePartial φ i x t - timePartial (fun p ↦ A p i) x t
+  fun i ↦ ((toPhyslibPotential 1 φ A).electricField 1 ⟨t⟩ ⟨x⟩) i
 
-/-- Magnetic field `B = ∇ × A` generated by the vector potential `A`. -/
+/-- Magnetic field `B = ∇ × A` generated by the vector potential `A`, defined via Physlib's
+`Electromagnetism.ElectromagneticPotential.magneticField`. -/
 noncomputable def magneticField (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
     Fin 3 → ℝ :=
-  spaceCurl A x t
+  fun i ↦ ((toPhyslibPotential 1 (fun _ ↦ 0) A).magneticField 1 ⟨t⟩ ⟨x⟩) i
 
 /-- Velocity-dependent Lagrangian `L(x, v, t) = (1 / 2) m |v|² + e v · A(x, t) - e φ(x, t)` of a
 particle of mass `m` and charge `e` in electromagnetic potentials `(φ, A)`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7, Eq. (2.104) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §2.5.7, Eq. (2.104)
+(not read; unverified). -/
 noncomputable def lagrangian (m e : ℝ) (φ : (Fin 3 → ℝ) × ℝ → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
     (x v : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * m * (v ⬝ᵥ v) + e * (v ⬝ᵥ A (x, t)) - e * φ (x, t)
 
 /-- Canonical momentum `p(x, v, t) = m v + e A(x, t)`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7, Eq. (2.107) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3, Eq. (4.22)
+(not read; unverified). -/
 noncomputable def canonicalMomentum (m e : ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
     (x v : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
   m • v + e • A (x, t)
@@ -114,7 +156,8 @@ noncomputable def canonicalMomentum (m e : ℝ) (A : (Fin 3 → ℝ) × ℝ → 
 /-- Hamiltonian `H(x, p, t) = |p - e A(x, t)|² / (2 m) + e φ(x, t)` obtained by Legendre
 transforming `lagrangian`.
 
-Source: D. Tong, *Classical Dynamics*, §4.1.3, Eq. (4.21) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3, Eq. (4.24)
+(not read; unverified). -/
 noncomputable def hamiltonian (m e : ℝ) (φ : (Fin 3 → ℝ) × ℝ → ℝ)
     (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x p : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   ((p - e • A (x, t)) ⬝ᵥ (p - e • A (x, t))) / (2 * m) + e * φ (x, t)
@@ -152,10 +195,183 @@ def SatisfiesHamiltonEqs (H : (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ → �
 noncomputable def symmetricGaugePotential (B₀ : ℝ) (p : (Fin 3 → ℝ) × ℝ) : Fin 3 → ℝ :=
   (B₀ / 2) • ![-p.1 1, p.1 0, 0]
 
+
+/-! ### Physlib bridge lemmas -/
+
+/-- The electric field of `toPhyslibPotential c φ A` is independent of the speed of light `c` and
+agrees identically with `electricField φ A`. -/
+theorem toPhyslibPotential_electricField (c : SpeedOfLight) (φ : (Fin 3 → ℝ) × ℝ → ℝ)
+    (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
+    ((toPhyslibPotential c φ A).electricField c ⟨t⟩ ⟨x⟩) i = electricField φ A x t i := by
+  simp only [electricField, toPhyslibPotential,
+    Electromagnetism.ElectromagneticPotential.electricField_eq,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_scalarPotential,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_vectorPotential]
+
+/-- The magnetic field of `toPhyslibPotential c φ A` is independent of `c` and `φ` and agrees
+identically with `magneticField A`. -/
+theorem toPhyslibPotential_magneticField (c : SpeedOfLight) (φ : (Fin 3 → ℝ) × ℝ → ℝ)
+    (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
+    ((toPhyslibPotential c φ A).magneticField c ⟨t⟩ ⟨x⟩) i = magneticField A x t i := by
+  simp only [magneticField, toPhyslibPotential,
+    Electromagnetism.ElectromagneticPotential.magneticField_eq,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_vectorPotential]
+
+/-- `magneticField A` equals `spaceCurl A` identically. -/
+theorem magneticField_eq_spaceCurl (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
+    magneticField A x t = spaceCurl A x t := by
+  ext i
+  simp only [magneticField, spaceCurl, toPhyslibPotential,
+    Electromagnetism.ElectromagneticPotential.magneticField_eq,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_vectorPotential]
+
+/-- Embedding the nonrelativistic gauge transformation `φ' = φ - ∂ₜχ`, `A' = A + ∇χ` into Physlib
+via `toPhyslibPotential c` coincides with Physlib's relativistic
+`Electromagnetism.ElectromagneticPotential.gaugeTransform` applied to `-χ` for every
+`c : SpeedOfLight`. -/
+theorem toPhyslibPotential_gaugeTransform (c : SpeedOfLight)
+    (φ : (Fin 3 → ℝ) × ℝ → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
+    {χ : (Fin 3 → ℝ) × ℝ → ℝ} (hχ : Differentiable ℝ χ) :
+    Electromagnetism.ElectromagneticPotential.gaugeTransform
+        ((SpaceTime.timeSlice c).symm (fun t x ↦ -toPhyslibScalar χ t x))
+        (toPhyslibPotential c φ A) =
+      toPhyslibPotential c (fun p ↦ φ p - timePartial χ p.1 p.2)
+        (fun p ↦ A p + spaceGrad χ p.1 p.2) := by
+  set ψ : SpaceTime 3 → ℝ := (SpaceTime.timeSlice c).symm (fun t x ↦ -toPhyslibScalar χ t x)
+  have hχ_ts : Differentiable ℝ (fun tx : Time × Space 3 ↦ -toPhyslibScalar χ tx.1 tx.2) := by
+    have hmap : Differentiable ℝ (fun tx : Time × Space 3 ↦ (tx.2.val, tx.1.val)) :=
+      ((Space.equivPi 3).differentiable.comp differentiable_snd).prodMk
+        (Time.toRealCLE.differentiable.comp differentiable_fst)
+    exact (hχ.comp hmap).neg
+  have hψ : Differentiable ℝ ψ :=
+    hχ_ts.comp (SpaceTime.toTimeAndSpace c).differentiable
+  ext x μ
+  rw [Electromagnetism.ElectromagneticPotential.gaugeTransform_apply]
+  change (toPhyslibPotential c φ A) x μ +
+    Electromagnetism.ElectromagneticPotential.ofGradient ψ x μ = _
+  rw [Electromagnetism.ElectromagneticPotential.ofGradient_apply]
+  rcases μ with j | i
+  · fin_cases j
+    change (toPhyslibPotential c φ A) x (Sum.inl 0) +
+      minkowskiMatrix (Sum.inl 0) (Sum.inl 0) * SpaceTime.deriv (Sum.inl 0) ψ x =
+      (toPhyslibPotential c (fun p ↦ φ p - timePartial χ p.1 p.2)
+        (fun p ↦ A p + spaceGrad χ p.1 p.2)) x (Sum.inl 0)
+    rw [minkowskiMatrix.inl_0_inl_0, one_mul, SpaceTime.deriv_sum_inl c ψ hψ x]
+    have hfun : (fun t : Time ↦
+        ψ ((SpaceTime.toTimeAndSpace c).symm (t, (SpaceTime.toTimeAndSpace c x).2))) =
+        fun t : Time ↦ -toPhyslibScalar χ t (SpaceTime.toTimeAndSpace c x).2 := by
+      funext t
+      simp [ψ, SpaceTime.timeSlice]
+    rw [hfun]
+    have htd : Time.deriv (fun t : Time ↦ -toPhyslibScalar χ t (SpaceTime.toTimeAndSpace c x).2)
+        (SpaceTime.toTimeAndSpace c x).1 =
+        -timePartial χ (SpaceTime.toTimeAndSpace c x).2.val
+          (SpaceTime.toTimeAndSpace c x).1.val := by
+      simp only [timePartial, Time.deriv_eq, fderiv_fun_neg, neg_apply]
+    rw [htd]
+    change φ ((SpaceTime.toTimeAndSpace c x).2.val, (SpaceTime.toTimeAndSpace c x).1.val) / c +
+      (1 / (c : ℝ)) • (-timePartial χ (SpaceTime.toTimeAndSpace c x).2.val
+        (SpaceTime.toTimeAndSpace c x).1.val) =
+      (φ ((SpaceTime.toTimeAndSpace c x).2.val, (SpaceTime.toTimeAndSpace c x).1.val) -
+        timePartial χ (SpaceTime.toTimeAndSpace c x).2.val
+          (SpaceTime.toTimeAndSpace c x).1.val) / c
+    simp only [smul_eq_mul]
+    have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
+    field_simp [hc]
+    ring
+  · rw [minkowskiMatrix.inr_i_inr_i, neg_one_mul, SpaceTime.deriv_sum_inr c ψ hψ x i]
+    have hfun : (fun y : Space 3 ↦
+        ψ ((SpaceTime.toTimeAndSpace c).symm ((SpaceTime.toTimeAndSpace c x).1, y))) =
+        fun y : Space 3 ↦ -toPhyslibScalar χ (SpaceTime.toTimeAndSpace c x).1 y := by
+      funext y
+      simp [ψ, SpaceTime.timeSlice]
+    rw [hfun]
+    have hsd : Space.deriv i
+        (fun y : Space 3 ↦ -toPhyslibScalar χ (SpaceTime.toTimeAndSpace c x).1 y)
+        (SpaceTime.toTimeAndSpace c x).2 =
+        -spaceGrad χ (SpaceTime.toTimeAndSpace c x).2.val
+          (SpaceTime.toTimeAndSpace c x).1.val i := by
+      simp only [spaceGrad, Space.grad_apply, Space.deriv_eq, fderiv_fun_neg, neg_apply]
+    rw [hsd, neg_neg]
+    rfl
+
 /-! ### Auxiliary calculus lemmas -/
 
+private lemma spacePartial_eq_fderiv {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : Differentiable ℝ f)
+    (i : Fin 3) (x : Fin 3 → ℝ) (t : ℝ) :
+    spacePartial f i x t = fderiv ℝ f (x, t) (Pi.single i 1, 0) := by
+  unfold spacePartial toPhyslibScalar
+  rw [Space.deriv_eq]
+  have h1 : HasFDerivAt (fun q : Space 3 ↦ (q.val, t))
+      (ContinuousLinearMap.prod (Space.equivPi 3).toContinuousLinearMap 0) (⟨x⟩ : Space 3) := by
+    have hpi : HasFDerivAt (fun q : Space 3 ↦ q.val)
+        (Space.equivPi 3).toContinuousLinearMap (⟨x⟩ : Space 3) :=
+      (Space.equivPi 3).hasFDerivAt
+    exact hpi.prodMk (hasFDerivAt_const t (⟨x⟩ : Space 3))
+  have h2 : HasFDerivAt (fun q : Space 3 ↦ f (q.val, t))
+      ((fderiv ℝ f (x, t)).comp
+        (ContinuousLinearMap.prod (Space.equivPi 3).toContinuousLinearMap 0))
+      (⟨x⟩ : Space 3) := by
+    simpa [Function.comp_def] using (hf (x, t)).hasFDerivAt.comp (⟨x⟩ : Space 3) h1
+  rw [h2.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+    zero_apply, ContinuousLinearEquiv.coe_coe]
+  congr 1
+  apply Prod.ext
+  · ext j
+    simp [Space.equivPi, Space.basis_apply, Pi.single_apply, eq_comm]
+  · rfl
+
+private lemma timePartial_eq_fderiv {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : Differentiable ℝ f)
+    (x : Fin 3 → ℝ) (t : ℝ) :
+    timePartial f x t = fderiv ℝ f (x, t) (0, 1) := by
+  unfold timePartial toPhyslibScalar
+  rw [Time.deriv_eq]
+  have h1 : HasFDerivAt (fun s : Time ↦ (x, s.val))
+      (ContinuousLinearMap.prod 0 Time.toRealCLE.toContinuousLinearMap) (⟨t⟩ : Time) :=
+    (hasFDerivAt_const x (⟨t⟩ : Time)).prodMk Time.toRealCLE.hasFDerivAt
+  have h2 : HasFDerivAt (fun s : Time ↦ f (x, s.val))
+      ((fderiv ℝ f (x, t)).comp
+        (ContinuousLinearMap.prod 0 Time.toRealCLE.toContinuousLinearMap))
+      (⟨t⟩ : Time) := by
+    simpa [Function.comp_def] using (hf (x, t)).hasFDerivAt.comp (⟨t⟩ : Time) h1
+  rw [h2.fderiv]
+  simp [Time.toRealCLE]
+
+private lemma electricField_apply_eq {φ : (Fin 3 → ℝ) × ℝ → ℝ}
+    {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ} (hA : Differentiable ℝ A)
+    (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
+    electricField φ A x t i = -spacePartial φ i x t - timePartial (fun p ↦ A p i) x t := by
+  simp only [electricField, toPhyslibPotential,
+    Electromagnetism.ElectromagneticPotential.electricField_eq,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_scalarPotential,
+    Electromagnetism.ElectromagneticPotential.ofPotentials_vectorPotential,
+    PiLp.sub_apply, PiLp.neg_apply, Space.grad_apply]
+  change -spacePartial φ i x t - (Time.deriv (fun s : Time ↦ toPhyslibVector A s ⟨x⟩) ⟨t⟩) i = _
+  congr 1
+  rw [Time.deriv_eq, timePartial, Time.deriv_eq]
+  have hmap : DifferentiableAt ℝ (fun s : Time ↦ A (x, s.val)) (⟨t⟩ : Time) := by
+    have hpair : DifferentiableAt ℝ (fun s : Time ↦ (x, s.val)) (⟨t⟩ : Time) :=
+      (differentiableAt_const x).prodMk Time.toRealCLE.differentiableAt
+    exact (hA (x, t)).comp (⟨t⟩ : Time) hpair
+  have hL : HasFDerivAt (fun s : Time ↦ toPhyslibVector A s ⟨x⟩)
+      ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.comp
+        (fderiv ℝ (fun s : Time ↦ A (x, s.val)) (⟨t⟩ : Time))) (⟨t⟩ : Time) := by
+    have hcont : HasFDerivAt (WithLp.toLp (p := 2) : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3))
+        (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap (A (x, t)) :=
+      (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.hasFDerivAt
+    simpa [toPhyslibVector, Function.comp_def] using hcont.comp (⟨t⟩ : Time) hmap.hasFDerivAt
+  have hproj : HasFDerivAt (fun s : Time ↦ toPhyslibScalar (fun p ↦ A p i) s ⟨x⟩)
+      ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) i).comp
+        (fderiv ℝ (fun s : Time ↦ A (x, s.val)) (⟨t⟩ : Time))) (⟨t⟩ : Time) := by
+    simpa [toPhyslibScalar, Function.comp_def] using
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) i).hasFDerivAt.comp
+        (⟨t⟩ : Time) hmap.hasFDerivAt
+  rw [hL.fderiv, hproj.fderiv]
+  rfl
+
 private lemma vec_eq_sum_single (v : Fin 3 → ℝ) :
-    v = ∑ j : Fin 3, v j • Pi.single j (1 : ℝ) := by
+    v = ∑ j : Fin 3, v j • (Pi.single j (1 : ℝ) : Fin 3 → ℝ) := by
   ext i
   simp [Finset.sum_apply, Pi.single_apply]
 
@@ -188,14 +404,18 @@ private lemma comp_prod_hasDerivAt {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : Di
       HasFDerivAt.comp_hasDerivAt (f := fun s ↦ (x s, s)) t (hf (x t, t)).hasFDerivAt hpair
   convert hcomp using 1
   have hdecomp : (deriv x t, (1 : ℝ)) =
-      (∑ j : Fin 3, deriv x t j • (Pi.single j (1 : ℝ), (0 : ℝ))) + (0, 1) := by
+      (∑ j : Fin 3, deriv x t j • ((Pi.single j (1 : ℝ) : Fin 3 → ℝ), (0 : ℝ))) + (0, 1) := by
     apply Prod.ext
     · simp only [Prod.fst_add, Prod.fst_sum, Prod.smul_fst, add_zero]
       exact vec_eq_sum_single (deriv x t)
     · simp only [Prod.snd_add, Prod.snd_sum, Prod.smul_snd, smul_zero, Finset.sum_const_zero,
         zero_add]
   rw [hdecomp, map_add, map_sum]
-  simp only [map_smul, smul_eq_mul, spacePartial, timePartial]
+  simp only [map_smul, smul_eq_mul]
+  rw [timePartial_eq_fderiv hf (x t) t]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [spacePartial_eq_fderiv hf j (x t) t]
 
 private lemma fderiv_spaceSlice {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : Differentiable ℝ f)
     (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
@@ -206,7 +426,7 @@ private lemma fderiv_spaceSlice {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : Diffe
   have h2 : HasFDerivAt (fun q : Fin 3 → ℝ ↦ f (q, t))
       ((fderiv ℝ f (x, t)).comp (ContinuousLinearMap.inl ℝ (Fin 3 → ℝ) ℝ)) x := by
     simpa [Function.comp_def] using (hf (x, t)).hasFDerivAt.comp x h1
-  rw [h2.fderiv]
+  rw [h2.fderiv, spacePartial_eq_fderiv hf i x t]
   rfl
 
 private lemma hasDerivAt_coord {x : ℝ → Fin 3 → ℝ} (hx : Differentiable ℝ x) (t : ℝ) (i : Fin 3) :
@@ -247,13 +467,29 @@ private lemma fderiv_dot_const (c v : Fin 3 → ℝ) (i : Fin 3) :
   rw [hdot, h.fderiv]
   simp [Pi.single_apply]
 
+private lemma spaceCurl_apply_zero (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
+    (x : Fin 3 → ℝ) (t : ℝ) :
+    spaceCurl A x t 0 =
+      spacePartial (fun p ↦ A p 2) 1 x t - spacePartial (fun p ↦ A p 1) 2 x t := rfl
+
+private lemma spaceCurl_apply_one (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
+    (x : Fin 3 → ℝ) (t : ℝ) :
+    spaceCurl A x t 1 =
+      spacePartial (fun p ↦ A p 0) 2 x t - spacePartial (fun p ↦ A p 2) 0 x t := rfl
+
+private lemma spaceCurl_apply_two (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
+    (x : Fin 3 → ℝ) (t : ℝ) :
+    spaceCurl A x t 2 =
+      spacePartial (fun p ↦ A p 1) 0 x t - spacePartial (fun p ↦ A p 0) 1 x t := rfl
+
 private lemma cross_curl_identity (v : Fin 3 → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
     (∑ j : Fin 3, v j * (spacePartial (fun p ↦ A p j) i x t -
         spacePartial (fun p ↦ A p i) j x t)) =
       (v ⨯₃ spaceCurl A x t) i := by
   fin_cases i <;>
-    simp [Fin.sum_univ_three, spaceCurl, cross_apply] <;> ring
+    simp [Fin.sum_univ_three, spaceCurl_apply_zero, spaceCurl_apply_one, spaceCurl_apply_two,
+      cross_apply] <;> ring
 
 private lemma fderiv_eval_clm {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : ContDiff ℝ 2 f)
     (x : Fin 3 → ℝ) (t : ℝ) (u : (Fin 3 → ℝ) × ℝ) :
@@ -271,10 +507,19 @@ private lemma symm_spacePartial {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : ContD
     (x : Fin 3 → ℝ) (t : ℝ) (i j : Fin 3) :
     spacePartial (fun p ↦ spacePartial f j p.1 p.2) i x t =
       spacePartial (fun p ↦ spacePartial f i p.1 p.2) j x t := by
+  have hfd : Differentiable ℝ f := hf.differentiable (by decide)
+  have hfun : ∀ k : Fin 3, (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial f k p.1 p.2) =
+      fun p ↦ fderiv ℝ f p (Pi.single k 1, (0 : ℝ)) := fun k ↦
+    funext fun p ↦ spacePartial_eq_fderiv hfd k p.1 p.2
+  have hdiff : ∀ k : Fin 3, Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial f k p.1 p.2) :=
+    fun k ↦ by
+      rw [hfun k]
+      exact (ContinuousLinearMap.apply ℝ ℝ (Pi.single k (1 : ℝ), (0 : ℝ))).differentiable.comp
+        ((hf.fderiv_right (m := 1) (by decide)).differentiable one_ne_zero)
   have hsymm := (hf.contDiffAt (x := (x, t))).isSymmSndFDerivAt
     (by rw [minSmoothness_of_isRCLikeNormedField])
-  simp only [spacePartial]
-  rw [fderiv_eval_clm hf x t (Pi.single j 1, (0 : ℝ)),
+  rw [spacePartial_eq_fderiv (hdiff j) i x t, spacePartial_eq_fderiv (hdiff i) j x t,
+    hfun j, hfun i, fderiv_eval_clm hf x t (Pi.single j 1, (0 : ℝ)),
     fderiv_eval_clm hf x t (Pi.single i 1, (0 : ℝ))]
   exact hsymm.eq (Pi.single i 1, (0 : ℝ)) (Pi.single j 1, (0 : ℝ))
 
@@ -282,10 +527,25 @@ private lemma symm_spaceTimePartial {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : C
     (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
     spacePartial (fun p ↦ timePartial f p.1 p.2) i x t =
       timePartial (fun p ↦ spacePartial f i p.1 p.2) x t := by
+  have hfd : Differentiable ℝ f := hf.differentiable (by decide)
+  have hfun_s : (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial f i p.1 p.2) =
+      fun p ↦ fderiv ℝ f p (Pi.single i 1, (0 : ℝ)) :=
+    funext fun p ↦ spacePartial_eq_fderiv hfd i p.1 p.2
+  have hfun_t : (fun p : (Fin 3 → ℝ) × ℝ ↦ timePartial f p.1 p.2) =
+      fun p ↦ fderiv ℝ f p ((0 : Fin 3 → ℝ), (1 : ℝ)) :=
+    funext fun p ↦ timePartial_eq_fderiv hfd p.1 p.2
+  have hdiff_s : Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial f i p.1 p.2) := by
+    rw [hfun_s]
+    exact (ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ), (0 : ℝ))).differentiable.comp
+      ((hf.fderiv_right (m := 1) (by decide)).differentiable one_ne_zero)
+  have hdiff_t : Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ timePartial f p.1 p.2) := by
+    rw [hfun_t]
+    exact (ContinuousLinearMap.apply ℝ ℝ ((0 : Fin 3 → ℝ), (1 : ℝ))).differentiable.comp
+      ((hf.fderiv_right (m := 1) (by decide)).differentiable one_ne_zero)
   have hsymm := (hf.contDiffAt (x := (x, t))).isSymmSndFDerivAt
     (by rw [minSmoothness_of_isRCLikeNormedField])
-  simp only [spacePartial, timePartial]
-  rw [fderiv_eval_clm hf x t ((0 : Fin 3 → ℝ), (1 : ℝ)),
+  rw [spacePartial_eq_fderiv hdiff_t i x t, timePartial_eq_fderiv hdiff_s x t,
+    hfun_t, hfun_s, fderiv_eval_clm hf x t ((0 : Fin 3 → ℝ), (1 : ℝ)),
     fderiv_eval_clm hf x t (Pi.single i 1, (0 : ℝ))]
   exact hsymm.eq (Pi.single i 1, (0 : ℝ)) ((0 : Fin 3 → ℝ), (1 : ℝ))
 
@@ -294,7 +554,8 @@ private lemma symm_spaceTimePartial {f : (Fin 3 → ℝ) × ℝ → ℝ} (hf : C
 /-- The velocity gradient `∂L/∂v` of the electromagnetic Lagrangian equals the canonical momentum
 `m v + e A(x, t)`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7, Eq. (2.107) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3, Eq. (4.22)
+(not read; unverified). -/
 theorem lagrangianVelGrad_eq_canonicalMomentum (m e : ℝ) (φ : (Fin 3 → ℝ) × ℝ → ℝ)
     (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x v : Fin 3 → ℝ) (t : ℝ) :
     lagrangianVelGrad (lagrangian m e φ A) x v t = canonicalMomentum m e A x v t := by
@@ -347,7 +608,8 @@ theorem lagrangianPosGrad_eq (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → ℝ}
 `x : ℝ → ℝ³`, `x` satisfies the Euler–Lagrange equations of the electromagnetic Lagrangian if and
 only if it satisfies the Lorentz force law `m x'' = e (E + x' × B)`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7, Eqs. (2.104)–(2.109) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §2.5.7,
+Eqs. (2.104)–(2.110) (not read; unverified). -/
 theorem eulerLagrange_iff_lorentzForce (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → ℝ}
     {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ} (hφ : ContDiff ℝ 2 φ) (hA : ContDiff ℝ 2 A)
     {x : ℝ → Fin 3 → ℝ} (hx : ContDiff ℝ 2 x) :
@@ -378,8 +640,9 @@ theorem eulerLagrange_iff_lorentzForce (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ 
     simp_rw [lagrangianVelGrad_eq_canonicalMomentum, canonicalMomentum, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul] at hELi
     rw [hvelDeriv t i, lagrangianPosGrad_eq m e hφd hAd (x t) (deriv x t) t i] at hELi
-    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, electricField, magneticField]
-    rw [← cross_curl_identity (deriv x t) A (x t) t i]
+    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+    rw [electricField_apply_eq hAd (x t) t i, magneticField_eq_spaceCurl,
+      ← cross_curl_identity (deriv x t) A (x t) t i]
     have hsum :
         (∑ j : Fin 3, deriv x t j * (spacePartial (fun p ↦ A p j) i (x t) t -
             spacePartial (fun p ↦ A p i) j (x t) t)) =
@@ -393,8 +656,9 @@ theorem eulerLagrange_iff_lorentzForce (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ 
     simp_rw [lagrangianVelGrad_eq_canonicalMomentum, canonicalMomentum, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul]
     rw [hvelDeriv t i, lagrangianPosGrad_eq m e hφd hAd (x t) (deriv x t) t i]
-    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, electricField, magneticField] at hLFi
-    rw [← cross_curl_identity (deriv x t) A (x t) t i] at hLFi
+    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul] at hLFi
+    rw [electricField_apply_eq hAd (x t) t i, magneticField_eq_spaceCurl,
+      ← cross_curl_identity (deriv x t) A (x t) t i] at hLFi
     have hsum :
         (∑ j : Fin 3, deriv x t j * (spacePartial (fun p ↦ A p j) i (x t) t -
             spacePartial (fun p ↦ A p i) j (x t) t)) =
@@ -428,7 +692,8 @@ theorem canonicalMomentum_bijective {m : ℝ} (hm : 0 < m) (e : ℝ)
 /-- The Legendre transform `v · p - L(x, v, t)` evaluated at `v = m⁻¹ (p - e A(x, t))` equals
 `hamiltonian m e φ A x p t`.
 
-Source: D. Tong, *Classical Dynamics*, §4.1.3, Eq. (4.21) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3, Eqs. (4.22)–(4.24)
+(not read; unverified). -/
 theorem legendreTransform_eq_hamiltonian {m : ℝ} (hm : 0 < m) (e : ℝ)
     (φ : (Fin 3 → ℝ) × ℝ → ℝ) (A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ) (x p : Fin 3 → ℝ) (t : ℝ) :
     let v := m⁻¹ • (p - e • A (x, t))
@@ -518,7 +783,8 @@ a `C²` position trajectory `x`, and a `C¹` momentum trajectory `p`, `(x, p)` s
 equations of `hamiltonian m e φ A` if and only if `p = m x' + e A(x, t)` and `x` satisfies the
 Lorentz force law.
 
-Source: D. Tong, *Classical Dynamics*, §4.1.3, Eqs. (4.21)–(4.26) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3,
+Eqs. (4.22)–(4.26) (not read; unverified). -/
 theorem hamiltonEqs_iff_lorentzForce {m : ℝ} (hm : 0 < m) (e : ℝ)
     {φ : (Fin 3 → ℝ) × ℝ → ℝ} {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ}
     (hφ : ContDiff ℝ 2 φ) (hA : ContDiff ℝ 2 A)
@@ -593,7 +859,8 @@ potentials `A' = A + ∇χ` and `φ' = φ - ∂ₜχ` produce the same electric 
 `B`, shift the Lagrangian along any `C²` path by `e d/dt χ(x(t), t)`, leave the Euler–Lagrange
 equations unchanged, and shift the canonical momentum by `e ∇χ`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7, Eqs. (2.110)–(2.112) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §2.5.7,
+Eqs. (2.110)–(2.112) (not read; unverified). -/
 theorem gaugeTransform_invariance (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → ℝ}
     {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ} {χ : (Fin 3 → ℝ) × ℝ → ℝ}
     (hφ : ContDiff ℝ 2 φ) (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 3 χ) :
@@ -614,32 +881,48 @@ theorem gaugeTransform_invariance (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → �
   have hAd : Differentiable ℝ A := hA.differentiable (by decide)
   have hχ2 : ContDiff ℝ 2 χ := hχ.of_le (by decide)
   have hχd : Differentiable ℝ χ := hχ.differentiable (by decide)
+  have hgrad_eq : ∀ i : Fin 3, (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial χ i p.1 p.2) =
+      fun p ↦ fderiv ℝ χ p (Pi.single i 1, (0 : ℝ)) := fun i ↦
+    funext fun p ↦ spacePartial_eq_fderiv hχd i p.1 p.2
+  have htime_eq : (fun p : (Fin 3 → ℝ) × ℝ ↦ timePartial χ p.1 p.2) =
+      fun p ↦ fderiv ℝ χ p ((0 : Fin 3 → ℝ), (1 : ℝ)) :=
+    funext fun p ↦ timePartial_eq_fderiv hχd p.1 p.2
   have hgradC2 : ∀ i : Fin 3, ContDiff ℝ 2 (fun p : (Fin 3 → ℝ) × ℝ ↦ spacePartial χ i p.1 p.2) :=
-    fun i ↦ (ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ), (0 : ℝ))).contDiff.comp
-      (hχ.fderiv_right (by decide))
-  have htimeC2 : ContDiff ℝ 2 (fun p : (Fin 3 → ℝ) × ℝ ↦ timePartial χ p.1 p.2) :=
-    (ContinuousLinearMap.apply ℝ ℝ ((0 : Fin 3 → ℝ), (1 : ℝ))).contDiff.comp
-      (hχ.fderiv_right (by decide))
+    fun i ↦ by
+      rw [hgrad_eq i]
+      exact (ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ), (0 : ℝ))).contDiff.comp
+        (hχ.fderiv_right (m := 2) (by decide))
+  have htimeC2 : ContDiff ℝ 2 (fun p : (Fin 3 → ℝ) × ℝ ↦ timePartial χ p.1 p.2) := by
+    rw [htime_eq]
+    exact (ContinuousLinearMap.apply ℝ ℝ ((0 : Fin 3 → ℝ), (1 : ℝ))).contDiff.comp
+      (hχ.fderiv_right (m := 2) (by decide))
   have hφ'C2 : ContDiff ℝ 2 φ' := hφ.sub htimeC2
   have hA'C2 : ContDiff ℝ 2 A' :=
     hA.add (contDiff_pi.mpr fun i ↦ hgradC2 i)
+  have hφ'd : Differentiable ℝ φ' := hφ'C2.differentiable (by decide)
+  have hA'd : Differentiable ℝ A' := hA'C2.differentiable (by decide)
   have hAi : ∀ i : Fin 3, Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ A p i) :=
     differentiable_coord hAd
+  have hA'i : ∀ i : Fin 3, Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ A' p i) :=
+    differentiable_coord hA'd
   have hE : ∀ x t, electricField φ' A' x t = electricField φ A x t := by
     intro x t
     ext i
+    rw [electricField_apply_eq hA'd x t i, electricField_apply_eq hAd x t i]
     have hd1 : spacePartial φ' i x t =
         spacePartial φ i x t - spacePartial (fun p ↦ timePartial χ p.1 p.2) i x t := by
-      unfold spacePartial
+      rw [spacePartial_eq_fderiv hφ'd i x t, spacePartial_eq_fderiv hφd i x t,
+        spacePartial_eq_fderiv (htimeC2.differentiable (by decide)) i x t]
       change fderiv ℝ (fun p ↦ φ p - timePartial χ p.1 p.2) (x, t) (Pi.single i 1, 0) = _
       rw [fderiv_fun_sub (hφd (x, t)) (htimeC2.differentiable (by decide) (x, t)), sub_apply]
     have hd2 : timePartial (fun p ↦ A' p i) x t =
         timePartial (fun p ↦ A p i) x t +
           timePartial (fun p ↦ spacePartial χ i p.1 p.2) x t := by
-      unfold timePartial
+      rw [timePartial_eq_fderiv (hA'i i) x t, timePartial_eq_fderiv (hAi i) x t,
+        timePartial_eq_fderiv ((hgradC2 i).differentiable (by decide)) x t]
       change fderiv ℝ (fun p ↦ A p i + spacePartial χ i p.1 p.2) (x, t) (0, 1) = _
       rw [fderiv_fun_add (hAi i (x, t)) ((hgradC2 i).differentiable (by decide) (x, t)), add_apply]
-    simp only [electricField, hd1, hd2]
+    rw [hd1, hd2]
     linarith [symm_spaceTimePartial hχ2 x t i]
   have hB : ∀ x t, magneticField A' x t = magneticField A x t := by
     intro x t
@@ -648,11 +931,12 @@ theorem gaugeTransform_invariance (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → �
           spacePartial (fun p ↦ A p j) k x t +
             spacePartial (fun p ↦ spacePartial χ j p.1 p.2) k x t := by
       intro j k
-      unfold spacePartial
+      rw [spacePartial_eq_fderiv (hA'i j) k x t, spacePartial_eq_fderiv (hAi j) k x t,
+        spacePartial_eq_fderiv ((hgradC2 j).differentiable (by decide)) k x t]
       change fderiv ℝ (fun p ↦ A p j + spacePartial χ j p.1 p.2) (x, t) (Pi.single k 1, 0) = _
       rw [fderiv_fun_add (hAi j (x, t)) ((hgradC2 j).differentiable (by decide) (x, t)), add_apply]
-      rfl
     ext i
+    rw [magneticField_eq_spaceCurl, magneticField_eq_spaceCurl]
     fin_cases i
     · change spacePartial (fun p ↦ A' p 2) 1 x t - spacePartial (fun p ↦ A' p 1) 2 x t =
         spacePartial (fun p ↦ A p 2) 1 x t - spacePartial (fun p ↦ A p 1) 2 x t
@@ -670,7 +954,8 @@ theorem gaugeTransform_invariance (m e : ℝ) {φ : (Fin 3 → ℝ) × ℝ → �
   · intro x hx t
     have hxd : Differentiable ℝ x := hx.differentiable (by decide)
     rw [(comp_prod_hasDerivAt hχd hxd t).deriv]
-    simp only [lagrangian, A', φ', dotProduct, Pi.add_apply, spaceGrad, mul_add,
+    have hsg : ∀ i, spaceGrad χ (x t) t i = spacePartial χ i (x t) t := fun _ ↦ rfl
+    simp only [lagrangian, A', φ', dotProduct, Pi.add_apply, hsg, mul_add,
       Finset.sum_add_distrib]
     ring
   · intro x hx
@@ -733,17 +1018,32 @@ theorem symmetricGaugePotential_fields (B₀ : ℝ) :
       simp [symmetricGaugePotential]
     rw [hfun, fderiv_fun_const]
     rfl
+  have hAd : Differentiable ℝ (symmetricGaugePotential B₀) := hC2.differentiable (by decide)
+  have hAi : ∀ i : Fin 3, Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦
+      symmetricGaugePotential B₀ p i) := differentiable_coord hAd
   refine ⟨hC2, fun _ _ _ ↦ rfl, ?_, ?_⟩
   · intro x t
     ext i
-    fin_cases i <;>
-      simp [electricField, spacePartial, timePartial, hcomp0, hcomp1, hcomp2]
+    rw [electricField_apply_eq hAd x t i,
+      spacePartial_eq_fderiv (differentiable_const (0 : ℝ)) i x t,
+      timePartial_eq_fderiv (hAi i) x t]
+    fin_cases i <;> simp [hcomp0, hcomp1, hcomp2]
   · intro x t
     ext i
+    rw [magneticField_eq_spaceCurl]
     fin_cases i
-    · simp [magneticField, spaceCurl, spacePartial, hcomp1, hcomp2]
-    · simp [magneticField, spaceCurl, spacePartial, hcomp0, hcomp2]
-    · simp [magneticField, spaceCurl, spacePartial, hcomp0, hcomp1]
+    · change spacePartial (fun p ↦ symmetricGaugePotential B₀ p 2) 1 x t -
+        spacePartial (fun p ↦ symmetricGaugePotential B₀ p 1) 2 x t = 0
+      rw [spacePartial_eq_fderiv (hAi 2) 1 x t, spacePartial_eq_fderiv (hAi 1) 2 x t]
+      simp [hcomp1, hcomp2]
+    · change spacePartial (fun p ↦ symmetricGaugePotential B₀ p 0) 2 x t -
+        spacePartial (fun p ↦ symmetricGaugePotential B₀ p 2) 0 x t = 0
+      rw [spacePartial_eq_fderiv (hAi 0) 2 x t, spacePartial_eq_fderiv (hAi 2) 0 x t]
+      simp [hcomp0, hcomp2]
+    · change spacePartial (fun p ↦ symmetricGaugePotential B₀ p 1) 0 x t -
+        spacePartial (fun p ↦ symmetricGaugePotential B₀ p 0) 1 x t = B₀
+      rw [spacePartial_eq_fderiv (hAi 1) 0 x t, spacePartial_eq_fderiv (hAi 0) 1 x t]
+      simp [hcomp0, hcomp1]
 
 /-- **Part 4 (Cyclotron motion in a uniform magnetic field).** For `m > 0`, `e ≠ 0`, `B₀ ≠ 0`,
 zero scalar potential, and a time-independent `C²` vector potential `A` with uniform curl
@@ -751,7 +1051,8 @@ zero scalar potential, and a time-independent `C²` vector potential `A` with un
 its `xy`-projection moves along a circle around the guiding center `(c_x, c_y)` at angular
 frequency `|e B₀| / m` (reducing to a stationary point when the transverse velocity vanishes).
 
-Source: D. Tong, *Classical Dynamics*, §4.1.3, Eqs. (4.27)–(4.33) (not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §4.1.3,
+Eqs. (4.27)–(4.33) (not read; unverified). -/
 theorem uniformMagneticField_circularMotion {m e B₀ : ℝ} (hm : 0 < m) (he : e ≠ 0) (hB₀ : B₀ ≠ 0)
     {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ} (hA : ContDiff ℝ 2 A)
     (hAt : ∀ x t₁ t₂, A (x, t₁) = A (x, t₂))
@@ -785,7 +1086,9 @@ theorem uniformMagneticField_circularMotion {m e B₀ : ℝ} (hm : 0 < m) (he : 
         rw [hconst]
         exact hasDerivAt_const t _
       exact hcomp.unique hzero
-    simp [electricField, spacePartial, ht0]
+    rw [electricField_apply_eq hAd q t i,
+      spacePartial_eq_fderiv (differentiable_const (0 : ℝ)) i q t, ht0]
+    simp
   have hLF := (eulerLagrange_iff_lorentzForce m e contDiff_const hA hx).mp hEL
   have hxd : Differentiable ℝ x := hx.differentiable (by decide)
   have hx'd : Differentiable ℝ (deriv x) := differentiable_deriv_of_contDiff2 hx
@@ -954,8 +1257,8 @@ four parts for mass `m > 0`, charge `e`, and `C²` potentials `(φ, A)` on `ℝ�
    (such as `symmetricGaugePotential B₀`), every `C²` solution moves uniformly along `ẑ` and
    circles in the `xy`-plane at angular frequency `|e B₀| / m`.
 
-Source: D. Tong, *Classical Dynamics*, §2.5.7 Eqs. (2.104)–(2.112) and §4.1.3 Eqs. (4.21)–(4.33)
-(not read; unverified). -/
+Source: D. Tong, *Classical Dynamics* (Michaelmas Term 2004 and 2005), §2.5.7
+Eqs. (2.104)–(2.112) and §4.1.3 Eqs. (4.22)–(4.33) (not read; unverified). -/
 theorem chargedParticleEM_mechanics {m : ℝ} (hm : 0 < m) (e : ℝ)
     {φ : (Fin 3 → ℝ) × ℝ → ℝ} {A : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ}
     (hφ : ContDiff ℝ 2 φ) (hA : ContDiff ℝ 2 A) :

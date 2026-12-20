@@ -137,4 +137,27 @@ example (x : ℝ → Fin 3 → ℝ) (hx : ContDiff ℝ 2 x)
   · simpa [hx0, hv0] using hcirc.1 t
   · simpa [hx0, hv0] using hcirc.2.2.2.1 t
 
+/-- Physlib bridge test: for any speed of light `c`, `toPhyslibPotential c` recovers the same
+electric and magnetic fields and intertwines the nonrelativistic gauge shift with Physlib's
+`Electromagnetism.ElectromagneticPotential.gaugeTransform`. -/
+example (c : SpeedOfLight) (x : Fin 3 → ℝ) (t : ℝ) (i : Fin 3) :
+    let A := symmetricGaugePotential 1
+    let χ : (Fin 3 → ℝ) × ℝ → ℝ := fun p ↦ p.1 0 * p.1 1
+    ((toPhyslibPotential c (fun _ ↦ 0) A).electricField c ⟨t⟩ ⟨x⟩) i = 0 ∧
+    ((toPhyslibPotential c (fun _ ↦ 0) A).magneticField c ⟨t⟩ ⟨x⟩) i =
+      (![0, 0, (1 : ℝ)] : Fin 3 → ℝ) i ∧
+    Electromagnetism.ElectromagneticPotential.gaugeTransform
+      ((SpaceTime.timeSlice c).symm (fun s q ↦ -toPhyslibScalar χ s q))
+      (toPhyslibPotential c (fun _ ↦ 0) A) =
+      toPhyslibPotential c (fun p ↦ (0 : ℝ) - timePartial χ p.1 p.2)
+        (fun p ↦ A p + spaceGrad χ p.1 p.2) := by
+  intro A χ
+  have hA := symmetricGaugePotential_fields 1
+  have hχ : Differentiable ℝ χ := by
+    change Differentiable ℝ (fun p : (Fin 3 → ℝ) × ℝ ↦ p.1 0 * p.1 1)
+    fun_prop
+  refine ⟨?_, ?_, toPhyslibPotential_gaugeTransform c (fun _ ↦ 0) A hχ⟩
+  · rw [toPhyslibPotential_electricField, hA.2.2.1]; rfl
+  · rw [toPhyslibPotential_magneticField, hA.2.2.2]
+
 end DomainsTest.Physics.Mechanics.ChargedParticleEM
