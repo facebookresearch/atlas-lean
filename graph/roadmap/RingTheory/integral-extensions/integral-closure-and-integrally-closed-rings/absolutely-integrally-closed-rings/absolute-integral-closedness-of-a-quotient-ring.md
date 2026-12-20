@@ -5,8 +5,8 @@ Let $A$ be an absolutely integrally closed commutative ring with identity. For e
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Absolutely integrally closed ring](definition.md)
 
 ## Proof depends on
@@ -14,7 +14,7 @@ Let $A$ be an absolutely integrally closed commutative ring with identity. For e
 - [A root test for absolute integral closedness](root-test.md), for positive degrees, applied before and after passing to the quotient.
 - [Surjective coefficient maps lift every polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/surjective-coefficients.md), for the quotient map $A\to A/I$.
 - [A monic lift with the same natural degree](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/monic-lift.md), keeping the lifted monic polynomial of positive degree.
-- [Evaluation after mapping the coefficients and the argument](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/evaluating-after-mapping-coefficients.md), to pass a root to its residue class.
+- [Evaluation after mapping the coefficients and the argument](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/evaluating-after-mapping-coefficients.md), to pass a root to its residue class.
 
 ## Related results
 
