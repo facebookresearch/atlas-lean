@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polarization-potential/split-le.md"}], "id": "af_ed33b562442c0dafdf9ae95e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.PolarizationPotential.split_le"}}]}

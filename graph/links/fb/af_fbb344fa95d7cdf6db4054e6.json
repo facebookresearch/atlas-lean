@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-cliques/localized-turan/localized-turan-eq-iff.md"}], "id": "af_fbb344fa95d7cdf6db4054e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.localized_turan_eq_iff"}}]}

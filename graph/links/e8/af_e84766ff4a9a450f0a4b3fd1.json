@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-06/t-heap-of-a-log-bound.md"}], "id": "af_e84766ff4a9a450f0a4b3fd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.Sorting.T_heapOfA_log_bound"}}]}

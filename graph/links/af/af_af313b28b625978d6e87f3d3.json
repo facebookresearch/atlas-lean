@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/formal-models-and-semistable-skeletons/semistable-formal-atlas/stratum.md"}], "id": "af_af313b28b625978d6e87f3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SemistableFormalAtlas.Stratum"}}]}

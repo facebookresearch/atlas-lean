@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md"}], "id": "af_0d2d7c12171f4d9c2142ab38", "object": [{"location": {"declaration": "Matrix.isGreatest_rank_minors"}}]}

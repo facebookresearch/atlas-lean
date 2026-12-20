@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/specific-impulse-eq-of-law.md"}], "id": "af_797ca09f8580b39dc7b087cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PropulsionPorts.specificImpulse_eq_of_law"}}]}

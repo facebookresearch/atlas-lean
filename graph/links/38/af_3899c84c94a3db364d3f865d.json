@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/is-query-bounded-ctxt-sim.md"}], "id": "af_3899c84c94a3db364d3f865d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.isQueryBounded_ctxtSim"}}]}

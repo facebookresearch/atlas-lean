@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/fomite-mediated-transmission-with-vaccination/has-fderiv-at-dfe.md"}], "id": "af_ee5ede6989408194de0148dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SVEIRFomite.hasFDerivAt_dfe"}}]}

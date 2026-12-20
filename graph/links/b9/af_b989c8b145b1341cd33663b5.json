@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/stored-keys-length.md"}], "id": "af_b989c8b145b1341cd33663b5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.storedKeys_length"}}]}

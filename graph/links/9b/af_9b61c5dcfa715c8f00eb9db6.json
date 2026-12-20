@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/short-exact-sequences/short-exact-cokernel-sequence.md"}], "id": "af_9b61c5dcfa715c8f00eb9db6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.shortExact_cokernelSequence"}}]}

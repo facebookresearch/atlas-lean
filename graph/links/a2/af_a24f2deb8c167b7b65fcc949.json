@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/finite-invariant-quotients/action-map.md"}], "id": "af_a24f2deb8c167b7b65fcc949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.AffineInvariantQuotient.actionMap"}}]}

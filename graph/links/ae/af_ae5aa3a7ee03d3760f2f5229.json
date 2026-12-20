@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-coefficient-homology-map-natura.md"}], "id": "af_ae5aa3a7ee03d3760f2f5229", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedCoefficientHomologyMap_naturality"}}]}

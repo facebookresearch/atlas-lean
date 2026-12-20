@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/estimating-admixture-proportions-from-f4-statist/proxy-counterexample.md"}], "id": "af_8ee2a35bb81d0f5ea7ad925c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.proxy_counterexample"}}]}

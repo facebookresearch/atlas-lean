@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/neg-div-mul-deriv-linear-profile.md"}], "id": "af_13fd09d6b40e9f018cd6aa92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.neg_div_mul_deriv_linear_profile"}}]}

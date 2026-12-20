@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/det-eq-one-or-neg-one-of-is-lorentz-map.md"}], "id": "af_45ef4e3db7d19f94db6431bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.det_eq_one_or_neg_one_of_isLorentzMap"}}]}

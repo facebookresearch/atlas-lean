@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/mono-factorization/mk-elements-le-of-mono.md"}], "id": "af_1cf4a93c22d6ec0d1323f1b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mk_elements_le_of_mono"}}]}
