@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/sheaves-on-spaces/flasque-sheaves/flasque-shift-resolution-of-is-flasque.md"}], "id": "af_c176548bed63b5efbcc55471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Sheaves.flasqueShiftResolution_of_isFlasque"}}]}

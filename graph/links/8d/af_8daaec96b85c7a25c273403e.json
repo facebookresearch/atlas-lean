@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/to-functor-direct.md"}], "id": "af_8daaec96b85c7a25c273403e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.NormalFunctorData.toFunctor_direct"}}]}

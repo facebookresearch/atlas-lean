@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/is-path-append-of-is-path.md"}], "id": "af_fb97ba259261039a53221942", "object": [{"location": {"declaration": "SimpleGraph.Walk.isPath_append_of_isPath"}}]}

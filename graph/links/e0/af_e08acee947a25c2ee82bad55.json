@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/is-compact-set-of-invariant-measure-eq-o.md"}], "id": "af_e08acee947a25c2ee82bad55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.isCompact_setOf_invariant_measure_eq_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/mixed-characteristic-polynomial-eq-charp.md"}], "id": "af_60e153ba3dff038c5c2d8542", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.KadisonSinger.mixedCharacteristicPolynomial_eq_charpoly_sum_of_eq_vecMulVec"}}]}

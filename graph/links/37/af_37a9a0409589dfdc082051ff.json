@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/encode-nat-fresh.md"}], "id": "af_37a9a0409589dfdc082051ff", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.Emit3.encodeNat_fresh"}}]}

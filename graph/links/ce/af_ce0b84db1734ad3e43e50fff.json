@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/sentinel-delete-circular.md"}], "id": "af_ce0b84db1734ad3e43e50fff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.sentinelDelete_circular"}}]}

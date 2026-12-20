@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-gauss-manin-outputs/map-source.md"}], "id": "af_ed21afea5948873ccde31c92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeGaussManinOutputs.CanonicalConnection.map_source"}}]}

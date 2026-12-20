@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-finset-smul-bi-union.md"}], "id": "af_2f992ba81115e0be69d7e09d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.exists_finset_smul_biUnion"}}]}

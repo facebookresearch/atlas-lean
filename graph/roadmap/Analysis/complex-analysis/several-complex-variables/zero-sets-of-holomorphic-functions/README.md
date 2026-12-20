@@ -35,3 +35,7 @@
 ## Irreducible germs and plane curve branches
 
 - [Irreducible analytic germs and plane curve branches](irreducible-germs-and-plane-branches/README.md)
+
+## Defining equations at a crossing
+
+- [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)

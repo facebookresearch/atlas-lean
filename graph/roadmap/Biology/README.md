@@ -45,7 +45,6 @@ compatibility class.
 - [Phylogenetics](phylogenetics/README.md)
 - [Quantitative genetics](quantitative-genetics/README.md)
 - [Statistical genetics](statistical-genetics/README.md)
-- [Conservation genetics](conservation-genetics/README.md)
 - [Cancer genomics](cancer-genomics/README.md)
 
 ## Molecular, cellular and organ biology
@@ -64,10 +63,6 @@ compatibility class.
 - [Population and evolutionary dynamics](population-dynamics/README.md)
 - [Mathematical epidemiology](epidemiology/README.md)
 
-## Unclassified
-
-- [Unsorted yet](not-yet-classified/README.md)
-
 ## Field reading routes
 
 These articles explain what is being estimated, computed or proved. Their dependencies are mathematical prerequisites; the presence of a paper in a bibliography is not a proof claim.
@@ -77,7 +72,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Bioinformatics](bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md): Count splitting for inference on latent variables.
 - [Statistical cancer genomics](cancer-genomics/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
 - [Coalescent theory](coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
-- [Conservation genetics](conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
+- [Conservation genetics](population-genetics/conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
 - [Detecting selection](detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md): Selection estimates depend on what the frequency record observes.
 - [Epidemiologic inference](epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/epidemiology-reading-guide.md): Causal estimands with competing events: total effects, elimination effects and doubly robust estimation.
 - [Mathematical neuroscience](mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md): Rates, interval laws and higher-order coordination: goodness of fit for spike-train models.
@@ -86,7 +81,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Pattern formation](pattern-formation/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md): From a Turing band to a pattern: what linear diffusion-driven instability decides.
 - [Statistical pharmacokinetics](pharmacokinetics/pharmacokinetics-reading-guide.md): Identifiability in pharmacokinetic models: structural, population and practical.
 - [Phylogenetics](phylogenetics/principal-loci-of-frechet-means-in-tree-space/phylogenetics-reading-guide.md): Averaging trees depends on the geometry of tree space.
-- [Population dynamics](population-dynamics/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
+- [Population dynamics](population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
 - [Population genetics](population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md): Genealogies conditioned on a pedigree.
 - [Population structure](population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md): What a leading eigenvalue detects in population structure.
 - [Quantitative genetics](quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md): Pedigree expectations, realized sharing and marker covariance.

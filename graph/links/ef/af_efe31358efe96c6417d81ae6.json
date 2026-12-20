@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-ceilings/excess-demand-pos.md"}], "id": "af_efe31358efe96c6417d81ae6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PriceCeiling.excessDemand_pos"}}]}

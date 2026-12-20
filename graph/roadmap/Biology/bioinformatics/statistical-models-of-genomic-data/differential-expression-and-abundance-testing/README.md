@@ -2,9 +2,10 @@
 
 Statistics that detect and rank genes or taxa differing between conditions: differential expression and abundance tests, rank-based statistics, and tissue-specificity scores.
 
+The recursive independence test for multivariate differential expression of R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, "Detecting multivariate differentially expressed genes", BMC Bioinformatics 8 (2007), 150, <https://doi.org/10.1186/1471-2105-8-150>, is under [Recursive independence testing](../../../../Probability/hypothesis-testing/recursive-independence-testing/README.md); its Theorem 1, its Theorem 2, the closure of PCWT laws under marginalization and, given context invariance, conditioning, and its consistency are on this folder's pages [Relevant iff marginal path](relevant-iff-marginal-path.md), [Is PCWT of faithful](is-pcwt-of-faithful.md), [Is PCWT marginal](is-pcwt-marginal.md), [Is PCWT conditional of invariant](is-pcwt-conditional-of-invariant.md) and [Tendsto relevance error](tendsto-relevance-error.md).
+
 - [Jensen–Shannon expression-specificity score](jensen-shannon-expression-specificity-score/README.md)
 - [Binomial thinning of RNA-seq counts](binomial-thinning-of-rna-seq-counts/README.md)
-- [Multivariate differential expression](multivariate-differential-expression/README.md)
 - [Rank product statistic](rank-product-statistic/README.md)
 - [Relevant iff marginal path](relevant-iff-marginal-path.md)
 - [Tendsto relevance error](tendsto-relevance-error.md)
@@ -17,6 +18,11 @@ Statistics that detect and rank genes or taxa differing between conditions: diff
 - [Rank product count](count.md)
 - [Upper integral recursion for the rank product count](upper-bound.md)
 - [Lower integral recursion for the rank product count](lower-bound.md)
+- [Upper Bound eq pow of pow le](upper-bound-eq-pow-of-pow-le.md)
+- [Upper Bound On Band](upper-bound-on-band.md)
+- [Upper Bound On Band eq](upper-bound-on-band-eq.md)
+- [Upper Bound succ eq add band integrals](upper-bound-succ-eq-add-band-integrals.md)
+- [Upper Bound succ eq add bottom band](upper-bound-succ-eq-add-bottom-band.md)
 - [Log-linear mean model of RNA-seq counts](log-mean.md)
 - [Added signal](signal.md)
 - [Signal apply](signal-apply.md)

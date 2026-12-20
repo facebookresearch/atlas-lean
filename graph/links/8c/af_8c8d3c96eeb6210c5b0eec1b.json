@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/augmented-data-reversal/rev-comp-rev-iso.md"}], "id": "af_8c8d3c96eeb6210c5b0eec1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.revCompRevIso"}}]}

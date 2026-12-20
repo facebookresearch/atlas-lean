@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/euler-gamma-function/measurable-gamma.md"}], "id": "af_f29b2653fa24a0c627e7a62f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.measurable_Gamma"}}]}

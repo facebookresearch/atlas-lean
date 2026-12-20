@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/kim-vu-polynomial-concentration/truncated-poly.md"}], "id": "af_b4fa01ed6612715552ee430b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KimVuConcentrationWanted.truncatedPoly"}}]}
