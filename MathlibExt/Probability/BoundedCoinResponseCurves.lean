@@ -218,9 +218,9 @@ theorem padding (n : ℕ) (h : Finset ℕ → ℝ) (p : ℝ) :
 
 /-- **Degree elevation by retaining the old rule.** With one additional unused flip, take the
 new coefficient at $j$ with numerator $\binom nj c_j+\binom n{j-1}c_{j-1}$, omitting the second
-term at zero, and denominator $\binom{n+1}j$. These coefficients give the same degree-$(n+1)$
-curve as $c$ at degree $n$, and for $j\le n+1$ they lie in $[0,1]$ whenever $c_j\in[0,1]$ for
-all $j\le n$.
+term at zero, and denominator $\binom{n+1}j$. If $c_j\in[0,1]$ for all $j\le n$, these
+coefficients give the same degree-$(n+1)$ curve as $c$ at degree $n$, and for $j\le n+1$ they
+lie in $[0,1]$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, pp. 167–168, discusses varying input lengths. This exact coefficient update by
