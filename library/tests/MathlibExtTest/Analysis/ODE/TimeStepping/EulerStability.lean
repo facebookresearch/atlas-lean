@@ -43,8 +43,7 @@ example : ¬ ∀ x0 : ℝ, Tendsto (fun n : ℕ => (1 + (3 : ℝ) * (-1)) ^ n * 
 
 -- Complex instance: `lam = -1`, `h = 1` has amplification factor `0`.
 example : ∀ x0 : ℂ, Tendsto (fun n : ℕ => (1 + ((1 : ℝ) : ℂ) * (-1)) ^ n * x0) atTop (𝓝 0) :=
-  (scalarEuler_complex_tendsto_zero_iff (lam := (-1 : ℂ)) (h := (1 : ℝ))
-    (by norm_num)).mpr (by norm_num)
+  (scalarEuler_complex_tendsto_zero_iff (lam := (-1 : ℂ)) (h := (1 : ℝ))).mpr (by norm_num)
 
 #print axioms scalarEuler_complex_tendsto_zero_iff
 #print axioms scalarEuler_real_tendsto_zero_iff

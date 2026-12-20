@@ -268,7 +268,7 @@ theorem test_risk_identity :
     ∫ z, ℓs z.1 z.2 (fs z.1) ∂(QX ⊗ₘ κQ) =
       ∫ z, ((qX z.1 / pX z.1 : ℝ≥0) : ℝ) * ℓs z.1 z.2 (fs z.1) ∂(PX ⊗ₘ κP) :=
   Cslib.MachineLearning.Sampling.integral_loss_eq_integral_density_ratio_mul
-    PX QX pX qX hpXm hqXm rfl rfl hacT κP κQ hcovT fs hfs ℓs hLs hL0s hLfs
+    PX QX pX qX hpXm hqXm rfl rfl hacT κP κQ hcovT fs ℓs
 
 /-- On the test instance, the importance weights integrate to one under the source joint
 law. -/
@@ -276,7 +276,7 @@ theorem test_weights_integrate_to_one :
     ∫ z, ((qX z.1 / pX z.1 : ℝ≥0) : ℝ) ∂(PX ⊗ₘ κP) = 1 := by
   have h := Cslib.MachineLearning.Sampling.integral_loss_eq_integral_density_ratio_mul
     PX QX pX qX hpXm hqXm rfl rfl hacT κP κP Filter.EventuallyEq.rfl
-    fs hfs (fun _ _ _ ↦ 1) measurable_const (fun _ ↦ zero_le_one) (integrable_const 1)
+    fs (fun _ _ _ ↦ 1)
   simp only [mul_one] at h
   rw [integral_const, Measure.real_def, Measure.compProd_apply_univ, measure_univ,
     ENNReal.toReal_one, one_smul] at h
