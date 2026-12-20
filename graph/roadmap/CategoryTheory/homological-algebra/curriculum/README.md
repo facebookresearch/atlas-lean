@@ -78,57 +78,21 @@ states no result of its own and counts toward no total.
 
 ## Development programme
 
-These work blocks organize source-led expansion of the existing homological algebra
-chapters. Start from their current pages and planned nodes, preserving statement and
-proof prerequisites. Coefficient maps, indexing and comparison maps are part of each
-construction; identity, composition and naturality laws make the resulting APIs reusable.
+Coefficient functors, resolution models and filtrations connect homological algebra with
+inverse systems and homology theories. The following map groups their reading nodes by
+mathematical topic; each page gives its own hypotheses, conventions and sources.
 
-| Work block | Reading entry | Next mathematical scope |
-| --- | --- | --- |
-| Coefficient and homology comparisons | [Complexes and homology](../complexes-and-homology/README.md) | Distinguish homology-preserving, lowest-degree and right-exact cokernel comparisons; track composition, coefficient naturality and the kernel or cokernel obstructions of the actual maps. |
-| Resolution models and derived comparisons | [Homotopy and derived categories](../homotopy-and-derived-categories/README.md) | Separate bounded injective/projective computations from unbounded K-injective, K-projective and K-flat existence. Construct units, shifts and model comparisons with their ambient-category hypotheses. |
-| Bounded spectral sequences | [Spectral sequences](../spectral-sequences/README.md) | Use finite-diagonal support to identify stable pages, the induced homology filtration and actual edge maps, keeping signs and filtration degrees explicit. |
-| Complete towers and derived limits | [Inverse limits and Mittag–Leffler sequences](../inverse-limits-and-mittag-leffler-sequences/README.md) | Separate arbitrary small diagrams from countable towers; construct comparisons with derived-limit obstructions, completeness and separation conditions stated. |
-| Hochschild coefficients and derived models | [Complexes and homology](../complexes-and-homology/README.md) | Build bar-to-derived comparisons for genuine bimodules, then model independence, bimodule Morita maps and relative excision under their stated hypotheses. |
-| Mixed complexes and cyclic homology | [Complexes and homology](../complexes-and-homology/README.md) | Connect the explicit Hochschild boundary, Connes operator, mixed structure and SBI maps, with the coefficient data each cyclic construction requires. |
-| Harrison and André–Quillen comparison | [Complexes and homology](../complexes-and-homology/README.md) | Separate integral shuffle identities from rational Eulerian splitting; construct the coefficient-aware cotangent comparison with its homological shift and ordinary-computation hypotheses. |
-| Concrete coefficient computations | [Split and zero-differential complexes](../split-and-zero-differential-complexes/README.md) | Use nonidentity maps, positive-degree exterior classes, integer torsion and nonflat tensor behavior to distinguish the actual comparison maps. |
+| Topic | Reading nodes |
+| --- | --- |
+| Functorial homology comparisons | [Map Homological Complex Homology Iso](../complexes-and-homology/homology-sequences-and-functoriality/functors-preserving-homology/map-homological-complex-homology-iso.md) |
+| Resolution models and derived comparisons | [Unbounded resolution methods and total derivation](../homotopy-and-derived-categories/derived-category-of-an-abelian-category/unbounded-resolution-methods.md); [Coherent homotopy and derived comparisons](../homotopy-and-derived-categories/coherent-derived-comparisons.md) |
+| Bounded spectral sequences | [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md) |
+| Inverse systems and complete towers | [Derived inverse systems and completion](../resolutions-and-derived-functors/derived-limits-and-cohomology-of-diagrams/derived-inverse-systems-and-completion.md) |
+| Derived Hochschild homology | [Derived Hochschild homology, Morita invariance, and excision](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/derived-hochschild-morita-excision.md) |
+| Mixed complexes and cyclic homology | [Mixed complexes, Connes maps, and cyclic totalizations](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/mixed-complexes/cyclic-totalization-methods.md) |
+| Harrison and André–Quillen comparison | [Shuffle operations, Hodge pieces, and Harrison comparison](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/shuffle-hodge-harrison-methods.md) |
 
-Coefficient comparisons and resolution models supply different inputs to derived
-comparisons. Finite-support spectral sequences retain their bounded route; complete
-convergence uses the additional inverse-system conditions of its source pages. Hochschild
-and cyclic constructions share bar and mixed-complex inputs. The Harrison branch also
-uses cotangent and commutative-algebra constructions, preserving that field's ownership.
-
-### Turning a work block into tasks
-
-1. Search the current graph and pinned Mathlib for the objects, main result and
-   intermediate comparisons; reuse their pages and canonical declarations.
-2. Read the planned node's `Expansion` and its sources, then separate precise results
-   with explicit hypotheses. Keep chain maps, homotopies and derived-category equalities
-   distinct, and include coefficient naturality in the appropriate result.
-3. Keep every real statement and proof prerequisite. Construct replacement and abutment
-   comparisons from the specified maps and model properties.
-4. Give computations enough data to distinguish the maps: a nonzero class, a nonidentity
-   coefficient transformation or a sign-sensitive tensor expression, including the
-   degenerate cases permitted by the quantifiers.
-5. Follow the [graph task and claiming workflow](https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/picking-work.md#graph-tasks).
-   Expansions remain graph work until their results and prerequisites support the
-   formalization tasks produced by the existing job-list pipeline.
-
-### Published source entry points
-
-Source-publication snapshot, 20 December 2026: these extensions are published as Draft
-pull requests at the indicated commits. Native verification has not been performed.
-
-| Extension | Fixed source entry point | Publication scope |
-| --- | --- | --- |
-| [Right-exact homology and cokernel comparisons](https://github.com/facebookresearch/atlas-lean/pull/61356) | [Homology comparison map](https://github.com/facebookresearch/atlas-lean/blob/3b42cdffdd57233bf0bd03d3444ad2e3ef2f27e5/library/MathlibExt/Algebra/Homology/HomologyCokernelComparison.lean) | Homological-complex and short-complex comparisons with integral tensor controls; sixteen source modules, 1,941 lines. |
-| [Positive exterior disk-pair homology](https://github.com/facebookresearch/atlas-lean/pull/61371) | [Positive-degree homology](https://github.com/facebookresearch/atlas-lean/blob/db89aa3a4bea584c63728e7790fc65ab9fbeb241/library/MathlibExt/Algebra/Homology/PositiveDiskPairHomology.lean) | Interior projections, deformation and homology, with cubic and integer coefficient clients; twelve source modules, 1,830 lines. |
-
-These entry points connect functor comparison maps with concrete coefficient behavior.
-Further derived exterior, Hochschild and cotangent comparisons keep their own model,
-algebra and coefficient hypotheses.
+For graph expansions, see the [documented graph task workflow](https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/picking-work.md#graph-tasks).
 
 ## Examples and exercises
 
