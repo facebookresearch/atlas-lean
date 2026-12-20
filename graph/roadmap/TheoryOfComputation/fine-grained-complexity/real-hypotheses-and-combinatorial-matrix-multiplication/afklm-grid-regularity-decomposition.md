@@ -8,7 +8,10 @@ A density-increment argument: if a piece is not grid-regular, then its large gri
 
 ## Depends on
 
-- [Grid norms and grid regularity of Boolean matrices (Kelley–Lovett–Meka)](grid-norms-and-grid-regularity.md)
+- [Density of a Boolean matrix](density.md)
+- [The $(k,\ell)$-grid norm](grid-norm.md)
+- [Grid-regular matrices](is-grid-regular.md)
+- [Left-lower-bounded matrices](is-left-lower-bounded.md)
 
 ## Proof depends on
 
