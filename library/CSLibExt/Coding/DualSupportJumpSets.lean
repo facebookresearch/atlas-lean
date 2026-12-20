@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Coding.ErasureListWeights
 public import CSLibExt.Coding.LinearCode
 import Mathlib.Data.Finset.Powerset
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -16,10 +17,10 @@ import Mathlib.Tactic
 /-!
 # Complementary jumps of the support hierarchies of dual codes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161.
-The exercise asks about ordinary minimum weight, code dimension and systematic encoding. The
-shortened-dimension profiles and complementary jump theorem are established here; generalized
-weight duality is not stated in the exercise. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]. The exercise asks about ordinary minimum weight, code
+dimension and systematic encoding. The shortened-dimension profiles and complementary jump theorem
+are established here; generalized weight duality is not stated in the exercise. -/
 
 @[expose] public section
 
@@ -33,7 +34,9 @@ For a field $F$ and coordinates $I$, take functions zero outside the specified f
 set $S$. This is the ambient coordinate subspace; intersect it with a particular code
 to shorten that code. Zero coordinates are retained, preserving the ambient word type.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(3), p. 161; this support subspace is defined here to study complementary restrictions. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(3),
+p. 161)][vadhan2012pseudorandomness]; this support subspace is defined here to study complementary
+restrictions. -/
 def box (F : Type*) [Field F] (S : Finset I) : LinearCode F I where
   carrier := {x | ∀ i ∉ S, x i = 0}
   zero_mem' := fun _ _ ↦ rfl
@@ -77,9 +80,9 @@ Over any field on $n$ finite coordinates, the dimension supported by $S$ in $C$ 
 equals $\dim C+|S|$ plus the dimension supported by its complement in $C^\perp$. This is
 a fixed-set equality, before taking either a maximum or a minimum over coordinate sets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
-the source concerns ordinary weight and projections. This complementary dimension identity is
-established here for the dot-product dual. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; the source concerns ordinary weight and projections. This
+complementary dimension identity is established here for the dot-product dual. -/
 theorem complementary [DecidableEq I] (C : LinearCode F I) (S : Finset I) :
     finrank F ↥(C ⊓ box F S) + Fintype.card I =
       finrank F C + S.card + finrank F ↥(dual C ⊓ box F Sᶜ) := by
@@ -92,7 +95,9 @@ For a field and a finite set of $n$ coordinates, maximize the dimension supporte
 $s$-element coordinate set. Only $0\le s\le n$ is used for the hierarchy; an empty family
 has supremum zero in the natural numbers. The field itself need not be finite.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(3), p. 161; this maximum over support subspaces is introduced for the derived hierarchy. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(3),
+p. 161)][vadhan2012pseudorandomness]; this maximum over support subspaces is introduced for the
+derived hierarchy. -/
 noncomputable def profile (C : LinearCode F I) (s : ℕ) := (univ.powersetCard s).sup
   (fun S : Finset I ↦ finrank F ↥(C ⊓ box F S))
 
@@ -116,8 +121,9 @@ private lemma mono (C : LinearCode F I) {s t : ℕ} (h : s ≤ t) (ht : t ≤ Fi
 For a code in $F^I$, with $n=|I|$ and $0\le s\le n$, the profile values (`profile`) of the
 code and of its dual satisfy $h_C(s)+n=\dim C+s+h_{C^\perp}(n-s)$. The field may be infinite.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
-the relationship between the two maximal dimensions is a local result. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; the relationship between the two maximal dimensions is a
+local result. -/
 theorem reflect (C : LinearCode F I) (s : ℕ) (hs : s ≤ Fintype.card I) :
     profile C s + Fintype.card I = finrank F C + s + profile (dual C) (Fintype.card I - s) := by
   classical
@@ -134,7 +140,9 @@ On a finite coordinate type over any field, a mask of a given size maximizes the
 of the shortening precisely when its complement maximizes it for the dual code at the
 complementary size. This includes ties, not just one chosen maximizer at each size.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(3), p. 161; this optimizer correspondence is derived here for the higher support profiles. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(3),
+p. 161)][vadhan2012pseudorandomness]; this optimizer correspondence is derived here for the higher
+support profiles. -/
 theorem maximizers [DecidableEq I] (C : LinearCode F I) (S : Finset I) :
     finrank F ↥(C ⊓ box F S) = profile C S.card ↔
       finrank F ↥(dual C ⊓ box F Sᶜ) = profile (dual C) Sᶜ.card := by
@@ -144,8 +152,9 @@ theorem maximizers [DecidableEq I] (C : LinearCode F I) (S : Finset I) :
 For a linear code over a field on a finite coordinate set, the profile starts at zero and
 ends at the code dimension. Each additional coordinate raises the profile by zero or one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
-this staircase property follows here from shortening duality, not from systematic encoding alone.
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; this staircase property follows here from shortening
+duality, not from systematic encoding alone.
 -/
 theorem staircase (C : LinearCode F I) :
     profile C 0 = 0 ∧ profile C (Fintype.card I) = finrank F C ∧
@@ -166,8 +175,9 @@ For a subspace $D$ of words on finite $I$ over a field, take the union of the su
 of its words: membership means that at least one word is nonzero there. This is not the
 weight of an arbitrary generator, nor a requirement that one word use the entire set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2), p. 160;
-the exercise uses the support of one word. This is the subcode-level extension used here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2),
+p. 160)][vadhan2012pseudorandomness]; the exercise uses the support of one word. This is the
+subcode-level extension used here. -/
 noncomputable def support (D : LinearCode F I) : Finset I := by
   classical exact univ.filter fun i ↦ ∃ x ∈ D, x i ≠ 0
 private lemma fits (D : LinearCode F I) (S : Finset I) : support D ⊆ S ↔ D ≤ box F S := by
@@ -182,9 +192,9 @@ For a code of dimension $k$ on $n$ finite coordinates over any field, the index 
 from zero through $k-1$. The returned value is the usual weight $d_{r+1}$: the first size
 at which more than $r$ dimensions fit. The zero-dimensional code has no legal indices.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(3), pp. 160–161;
-the source asks about ordinary minimum weight and projections. Higher absolute weights and their
-indexing are defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(3),
+pp. 160–161)][vadhan2012pseudorandomness]; the source asks about ordinary minimum weight and
+projections. Higher absolute weights and their indexing are defined here. -/
 noncomputable def weight (C : LinearCode F I) (r : Fin (finrank F C)) := Nat.find
   (show ∃ s, s ≤ Fintype.card I ∧ r.val < profile C s from
     ⟨_, le_rfl, (staircase C).2.1.symm ▸ r.isLt⟩)
@@ -209,9 +219,9 @@ $r+1$ has support of size exactly the indexed weight, and every subcode of $C$ o
 dimension $r+1$ has support of at least that size. The minimum is an absolute coordinate
 count.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2), p. 160;
-the rank-one motivation is ordinary minimum weight. Attainment and minimality for all subcode
-ranks are derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2),
+p. 160)][vadhan2012pseudorandomness]; the rank-one motivation is ordinary minimum weight. Attainment
+and minimality for all subcode ranks are derived here. -/
 theorem minimum_support (C : LinearCode F I) (r : Fin (finrank F C)) :
     (∃ D ≤ C, finrank F D = r.val + 1 ∧ (support D).card = weight C r) ∧
       ∀ D ≤ C, finrank F D = r.val + 1 → weight C r ≤ (support D).card := by
@@ -226,11 +236,46 @@ theorem minimum_support (C : LinearCode F I) (r : Fin (finrank F C)) :
   refine ⟨⟨D, inf_le_left, d, le_antisymm ?_ (lower D inf_le_left d)⟩, lower⟩
   exact (card_le_card ((fits D S).mpr inf_le_right)).trans_eq hs
 
+private lemma support_map (C : LinearCode F I) (D : Submodule F C) :
+    support (D.map C.subtype) = subcodeSupport D := by
+  classical
+  ext i
+  simp only [support, subcodeSupport, mem_filter, mem_univ, true_and, Submodule.mem_map]
+  constructor
+  · rintro ⟨_, ⟨y, hy, rfl⟩, ne⟩; exact ⟨y, hy, ne⟩
+  · rintro ⟨y, hy, ne⟩; exact ⟨_, ⟨y, hy, rfl⟩, ne⟩
+
+/-- **The indexed weight is the generalized Hamming weight.**
+For a linear code $C$ over any field on finite coordinates and an index $r<\dim C$, the
+indexed weight `weight C r`, viewed in `ℕ∞`, equals `generalizedHammingWeight C (r + 1)`: the
+least support size of a subcode of $C$ of dimension $r+1$.
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2),
+p. 160)][vadhan2012pseudorandomness]; the exercise concerns ordinary minimum weight. This
+identification is proved here. -/
+theorem weight_eq_generalizedHammingWeight (C : LinearCode F I) (r : Fin (finrank F C)) :
+    (weight C r : ℕ∞) = generalizedHammingWeight C (r.val + 1) := by
+  obtain ⟨⟨D, sub, dim, card⟩, lower⟩ := minimum_support C r
+  apply le_antisymm
+  · refine le_iInf₂ fun E hE ↦ ?_
+    rw [← support_map]
+    exact ENat.natCast_le_natCast.mpr (lower _ (Submodule.map_subtype_le C E)
+      ((Submodule.finrank_map_subtype_eq C E).trans hE))
+  · let E := D.comap C.subtype
+    have hmap : E.map C.subtype = D := by
+      rw [Submodule.map_comap_subtype, inf_eq_right.mpr sub]
+    have hE : finrank F E = r.val + 1 := by
+      rw [← Submodule.finrank_map_subtype_eq C E, hmap, dim]
+    refine (iInf₂_le E hE).trans_eq ?_
+    rw [← support_map, hmap, card]
+
 /-- **Set of the code's generalized weights.**
 Over any field on a finite coordinate set, collect the absolute minima for all nonzero
 subcode dimensions. The zero subcode and a fictitious weight zero are not included.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2), p. 160; this finite set extends the ordinary support question to all ranks. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2),
+p. 160)][vadhan2012pseudorandomness]; this finite set extends the ordinary support question to all
+ranks. -/
 noncomputable def weights (C : LinearCode F I) : Finset ℕ := univ.image (weight C)
 
 /-- **The weights are precisely the unit jumps.**
@@ -239,9 +284,9 @@ $\dim C$ elements. A natural number $s$ belongs to it exactly when $1\le s\le n$
 maximum shortened dimension increases between $s-1$ and $s$. Thus each subcode rank has
 a distinct weight, including at the full-space and zero-code boundaries.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
-the unit-jump characterization and cardinality are established here rather than attributed to the
-exercises. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; the unit-jump characterization and cardinality are
+established here rather than attributed to the exercises. -/
 theorem jumps (C : LinearCode F I) : (weights C).card = finrank F C ∧ ∀ s,
     s ∈ weights C ↔ 0 < s ∧ s ≤ Fintype.card I ∧ profile C (s - 1) < profile C s := by
   have inj : Function.Injective (weight C) := by
@@ -265,9 +310,9 @@ dual. Reflect every dual weight $d$ to $n+1-d$. The resulting set is disjoint fr
 primal weights and their union is the entire integer interval $[1,n]$, empty if $n=0$.
 The claim is about weight sets, not a pairing of primal and dual subcodes.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
-the exercises motivate ordinary support and coordinate projections. The reflected dual hierarchy
-is proved here and is not asserted in the source. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; the exercises motivate ordinary support and coordinate
+projections. The reflected dual hierarchy is proved here and is not asserted in the source. -/
 theorem partition (C : LinearCode F I) : let n := Fintype.card I
     let R := (weights (dual C)).image (fun d ↦ n + 1 - d)
     Disjoint (weights C) R ∧ weights C ∪ R = Icc 1 n := by
@@ -300,10 +345,10 @@ $\dim C>0$, the weight of the first rank is the library's absolute minimum Hammi
 The tag of positive dimension matters: the zero code has no first rank. Decidable equality
 of field elements is used only to state the library distance and Hamming norm.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2), p. 160;
-the exercise asks for equality with ordinary minimum weight using a fraction of coordinates. This
-identifies the first absolute support size with unnormalized distance and proves strictness for
-higher ranks here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2),
+p. 160)][vadhan2012pseudorandomness]; the exercise asks for equality with ordinary minimum weight
+using a fraction of coordinates. This identifies the first absolute support size with unnormalized
+distance and proves strictness for higher ranks here. -/
 theorem ordered (C : LinearCode F I) [DecidableEq F] : StrictMono (weight C) ∧
     ∀ h : 0 < finrank F C, C.minDist = weight C ⟨0, h⟩ := by
   classical

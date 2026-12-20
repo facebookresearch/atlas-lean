@@ -14,7 +14,9 @@ import Mathlib.Tactic
 
 /-! # Independent repetition blocks of unequal lengths
 
-Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161; the code, its higher weights and reflected dual example below test the local hierarchy, not a worked example in the exercises.
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.5, Problem 5.4(2)–(4),
+pp. 160–161)][vadhan2012pseudorandomness]; the code, its higher weights and reflected dual example
+below test the local hierarchy, not a worked example in the exercises.
 -/
 
 open Finset Module Cslib.CodingTheory LinearCode.SupportJumps
