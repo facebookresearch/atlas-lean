@@ -1,3 +1,3 @@
 # Success
 
-Angular-success mass for a fixed unit signal, with independent seed and Gaussian rows.
+Statement withdrawn pending an independent re-statement from the literature.

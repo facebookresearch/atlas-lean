@@ -1,3 +1,3 @@
 # Admissible
 
-Completed-rule measurability and the two separate noiseless-experiment conditions.
+Statement withdrawn pending an independent re-statement from the literature.
