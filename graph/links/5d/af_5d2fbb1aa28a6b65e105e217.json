@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/snapshot-model-list-sort-impl/list-sort-scan.md"}], "id": "af_5d2fbb1aa28a6b65e105e217", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortScan?"}}]}

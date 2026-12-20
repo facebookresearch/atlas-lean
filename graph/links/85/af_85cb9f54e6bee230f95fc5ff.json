@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction/coefficient-transformation-comp.md"}], "id": "af_85cb9f54e6bee230f95fc5ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.coefficientTransformation_comp"}}]}

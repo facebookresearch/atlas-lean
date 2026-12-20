@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/capacity-of-the-scalar-additive-gaussian-noise-channel.md"}], "id": "af_5407b349f0dd38a0da9209b5", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.awgnCapacity_eq_ofReal_log"}}]}

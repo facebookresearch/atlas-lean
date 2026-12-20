@@ -13,7 +13,7 @@ Then the curvature bound $\ge \kappa$ holds **globally** on $X$:
 ## Depends on
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
-- [Four Point Comparison](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/four-point-comparison.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
 
 ## Proof depends on
 

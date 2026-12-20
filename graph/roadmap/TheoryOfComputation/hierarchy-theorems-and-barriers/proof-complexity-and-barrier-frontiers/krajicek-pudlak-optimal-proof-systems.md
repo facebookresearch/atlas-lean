@@ -15,12 +15,12 @@ Consider the binary-encoded soundness language $S$ of pairs $\langle M, t_{\math
 
 ## Depends on
 
-- [Optimal and p-optimal propositional proof systems](../../../Logic/proof-theory/extended-frege-and-bounded-arithmetic/optimal-proof-systems-and-incompleteness/optimal-and-p-optimal-proof-systems.md)
+- [Optimal and p-optimal propositional proof systems](../../../Logic/proof-theory/proof-complexity/extended-frege-and-bounded-arithmetic/optimal-proof-systems-and-incompleteness/optimal-and-p-optimal-proof-systems.md)
 - [Cook–Reckhow theorem](../../../Logic/propositional-logic/propositional-proof-complexity/cookreckhow-theorem.md)
 
 ## Proof depends on
 
-- [Optimal and p-optimal propositional proof systems](../../../Logic/proof-theory/extended-frege-and-bounded-arithmetic/optimal-proof-systems-and-incompleteness/optimal-and-p-optimal-proof-systems.md)
+- [Optimal and p-optimal propositional proof systems](../../../Logic/proof-theory/proof-complexity/extended-frege-and-bounded-arithmetic/optimal-proof-systems-and-incompleteness/optimal-and-p-optimal-proof-systems.md)
 - [Cook–Reckhow theorem](../../../Logic/propositional-logic/propositional-proof-complexity/cookreckhow-theorem.md)
 
 ## Sources

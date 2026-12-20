@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/block-pair.md"}], "id": "af_d382c3b7d8d973c272e680c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD.blockPair"}}]}

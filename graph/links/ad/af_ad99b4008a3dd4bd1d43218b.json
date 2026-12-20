@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/exists-align-weight-eq-max-dp.md"}], "id": "af_ad99b4008a3dd4bd1d43218b", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.exists_alignWeight_eq_maxDP"}}]}

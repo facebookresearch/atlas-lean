@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/ext-w-length-eq-inf.md"}], "id": "af_0f1402916f3ebe5342638bfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseZuker.extW_length_eq_inf"}}]}

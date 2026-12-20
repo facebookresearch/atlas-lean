@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/shuffle-model-and-privacy-amplification/shuffle-model-2.md"}], "id": "af_83b6b2f4be2d5ce3b8b98211", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.shuffleModel"}}]}

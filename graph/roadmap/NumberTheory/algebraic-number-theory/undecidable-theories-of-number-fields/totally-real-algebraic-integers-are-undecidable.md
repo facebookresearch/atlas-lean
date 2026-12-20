@@ -16,7 +16,7 @@ The contrast with the field is part of the picture but not of the theorem: Fried
 
 ## Proof depends on
 
-- [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 

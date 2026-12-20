@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/exists-side-iff-even.md"}], "id": "af_2aa81740ab3f48b7a6a44718", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.IsCycle.exists_side_iff_even"}}]}

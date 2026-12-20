@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/poly-functional-moment-curve.md"}], "id": "af_da38c2edefbf01417546f696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.polyFunctional_momentCurve"}}]}

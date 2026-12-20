@@ -4,7 +4,7 @@ Take two strategies $s_1, s_2$ drawn independently and uniformly from the unit s
 
 $$\mathbb{E}\big[C(s_1, s_2)\big] = \frac12 .$$
 
-Consequently, in a population of $N$ players updating by a pairwise comparison (imitation) process with mutation probability $u$, the average cooperation rate equals $1/2$ when $u = 1$: every player then holds a uniformly random reactive strategy, and the population average is the average of pairwise cooperation rates.
+Consider $N \ge 2$ players updating by pairwise comparison with mutation probability $u = 1$. At each update, either one uniformly chosen player revises or all players revise, depending on the update scheme. Each revising player draws a new reactive strategy independently and uniformly from the unit square. In the stationary law, the players' strategies are independent uniform draws. Under this law, the expected average of $C$ over ordered pairs of distinct players is $1/2$.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ using $1 - p_1 + \varrho_1 = 1 - q_1$ and $p_2 = q_2 + \varrho_2$. Hence $C(s_1,
 
 ## Sources
 
-- J. Tkadlec, C. Hilbe, M. A. Nowak, "Mutation enhances cooperation in direct reciprocity", Proceedings of the National Academy of Sciences of the USA (2023), <https://doi.org/10.1073/pnas.2221080120> (PMC10193978).
+- J. Tkadlec, C. Hilbe, M. A. Nowak, "Mutation enhances cooperation in direct reciprocity", Proceedings of the National Academy of Sciences of the USA (2023), <https://doi.org/10.1073/pnas.2221080120> (PMC10193978): main text, Results, *Model Framework* (the two update schemes), and Materials and Methods, *Case u = 1 (No Selection)*; SI Appendix, Supplementary Note 2, Theorem 1 and its proof (the strategies of two players are independent draws) and Lemma 2.

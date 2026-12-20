@@ -1,20 +1,19 @@
 # Fault attack on RSA-CRT signing
 
-Let $N = pq$ with odd primes, $ed \equiv 1 \pmod{\varphi(N)}$, and let RSA-CRT compute $x_p = h^{d \bmod (p-1)} \bmod p$, $x_q = h^{d \bmod (q-1)} \bmod q$ and recombine $\sigma = x_q + q\,\bigl(q^{-1}(x_p - x_q) \bmod p\bigr)$, which equals $h^d \bmod N$. If a fault corrupts only the mod-$p$ half, so that $x_q \equiv h^d \pmod q$ but $x_p \not\equiv h^d \pmod p$, then the faulty output $\sigma$ satisfies
+**Setting.** Let $(p, q, e, d)$ be an RSA key with modulus $N = pq$: $p$ and $q$ are distinct primes and $e$ and $d$ are natural numbers with $ed \equiv 1$ modulo $p - 1$ and modulo $q - 1$, as when $ed \equiv 1 \pmod{\varphi(N)}$. Suppose that $p$ and $q$ are odd, and let $u$ be an integer with $qu \equiv 1 \pmod p$, an inverse of $q$ modulo $p$. For integers $x_p$ and $x_q$ let
 
-$$\gcd(\sigma^{e} - h,\ N) = q.$$
+$$\sigma(x_p, x_q) = x_q + q\,\bigl(u\,(x_p - x_q) \bmod p\bigr),$$
 
-## Proof sketch
+where $a \bmod m$ is the least nonnegative residue of $a$ modulo $m$; this is Garner's recombination of a residue modulo $p$ and a residue modulo $q$. RSA-CRT signs an integer $h$ by computing the halves $x_p = h^{d \bmod (p-1)} \bmod p$ and $x_q = h^{d \bmod (q-1)} \bmod q$ and recombining them as $\sigma(x_p, x_q)$.
 
-The recombined $\sigma$ is congruent to $x_q$ modulo $q$, so $\sigma^e \equiv h \pmod q$; modulo $p$ it is congruent to the faulty $x_p$, and since raising to $e$ is a bijection on $\mathbb{Z}_p$, $\sigma^e \not\equiv h \pmod p$.
+**Theorem.** Let $h$ be an integer and let $x_p$ and $x_q$ be the two halves above. Then:
 
-## Depends on
+1. the residue of $\sigma(x_p, x_q)$ modulo $N$ is the [RSA-CRT decryption](../crt-decrypt.md) of the residue of $h$ modulo $N$ with the exponents $d \bmod (p-1)$ and $d \bmod (q-1)$ (it is [correct](../crt-decrypt-eq.md) for the reduced exponents), and $\sigma(x_p, x_q) = h^{d} \bmod N$;
+2. for all integers $x_p'$ and $x_q'$ with $x_q' \equiv h^{d} \pmod q$ and $x_p' \not\equiv h^{d} \pmod p$, that is, a fault that corrupts only the half modulo $p$, the faulty output $\sigma' = \sigma(x_p', x_q')$ satisfies
 
-- [RSA-CRT decryption](../crt-decrypt.md)
+    $$\gcd\bigl(\sigma'^{\,e} - h,\ N\bigr) = q.$$
 
-## Proof depends on
-
-- [RSA-CRT decryption is correct](../crt-decrypt-eq.md)
+The message $h$ need not be coprime to $N$. So one faulty signature of a known message factors the modulus.
 
 ## Sources
 

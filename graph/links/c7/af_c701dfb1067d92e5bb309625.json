@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/dot-product-stiffness-mul-vec.md"}], "id": "af_c701dfb1067d92e5bb309625", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.dotProduct_stiffness_mulVec"}}]}

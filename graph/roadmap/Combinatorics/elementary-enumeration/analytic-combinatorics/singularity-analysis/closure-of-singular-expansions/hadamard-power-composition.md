@@ -23,14 +23,10 @@ $$
 
 The two exponent sequences are to be read together: at any real cutoff $T$, retaining all exponents strictly less than $T$ leaves an error of order $O(|1-z|^T)$. No formula for integral $a$, $b$ or $a+b$ is asserted here.
 
-## Expansion
-
-Two prerequisites belong in Analysis: continuation of the Gauss function ${}_2F_1(-a,-b;1;z)$ from the unit disc to the plane slit along $[1,\infty)$, and its connection formula at $1$ for lower parameter $1$ and nonintegral $a+b$.
-
 ## Depends on
 
-- [Hadamard product of power series](../../../../../Analysis/complex-analysis/geometric-function-theory/classical-problems-on-univalent-functions/hadamard-product.md)
-- [Delta domains](../transfer-theorems/delta-domain.md)
+- [Hadamard product of power series](../../../../../Analysis/complex-analysis/geometric-function-theory/univalent-functions/classical-problems-on-univalent-functions/hadamard-product.md)
+- [Delta domains](../transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Algebraic and logarithmic model functions](../transfer-theorems/algebraic-logarithmic-models.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
@@ -38,6 +34,8 @@ Two prerequisites belong in Analysis: continuation of the Gauss function ${}_2F_
 
 - [Generalized hypergeometric function](../../../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-value.md)
 - [Generalized hypergeometric coefficient](../../../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-coefficient.md)
+- [Continuation of the Gauss hypergeometric function to the slit plane](../../../../../Analysis/special-functions/hypergeometric-functions/gauss-hypergeometric-continuation-to-the-slit-plane.md)
+- [Connection formula of the Gauss hypergeometric function at 1](../../../../../Analysis/special-functions/hypergeometric-functions/gauss-hypergeometric-connection-formula-at-one.md)
 
 ## Sources
 

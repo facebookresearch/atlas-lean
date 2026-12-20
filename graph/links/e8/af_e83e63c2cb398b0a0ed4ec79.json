@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/delta-method-of-has-strict-fderiv-at.md"}], "id": "af_e83e63c2cb398b0a0ed4ec79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.TendstoInDistribution.delta_method_of_hasStrictFDerivAt"}}]}

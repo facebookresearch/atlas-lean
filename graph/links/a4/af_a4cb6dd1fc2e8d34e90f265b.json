@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/time-deriv.md"}], "id": "af_a4cb6dd1fc2e8d34e90f265b", "object": [{"location": {"declaration": "MathlibExt.Analysis.FiniteTimeSingularityWanted.FiniteTimeSingularity.timeDeriv"}}]}

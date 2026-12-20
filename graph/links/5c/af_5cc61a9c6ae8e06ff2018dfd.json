@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-modules/homology-quotients-of-topological-module-complex/discrete-topology-homology.md"}], "id": "af_5cc61a9c6ae8e06ff2018dfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.discreteTopology_homology"}}]}

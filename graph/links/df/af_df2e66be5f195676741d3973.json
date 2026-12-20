@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/bottom-up-heap-construction-takes-linear-time.md"}], "id": "af_df2e66be5f195676741d3973", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.buildHeap_linear"}}]}

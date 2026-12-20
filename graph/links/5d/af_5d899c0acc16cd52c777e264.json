@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/monomial-model-retractions/divisorial-discrepancy.md"}], "id": "af_5d899c0acc16cd52c777e264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MonomialModelRetractions.divisorial_discrepancy"}}]}

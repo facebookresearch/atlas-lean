@@ -1,29 +1,22 @@
 # Redox threshold model of the Great Oxidation Event
 
-Two primary producers compete for a limiting nutrient: anoxygenic photosynthetic bacteria with density $x_1$, which need ferrous iron, and cyanobacteria with density $x_2$, which split water and release oxygen. With total density $x = x_1 + x_2$, reproductive rates $r_1, r_2 > 0$, competition coefficient $c > 0$ and small immigration rates $u_1, u_2 > 0$ from refuge niches,
+Two primary producers compete for a limiting nutrient: anoxygenic photosynthetic bacteria with density $x_1$, which need ferrous iron, and cyanobacteria with density $x_2$, which split water and release oxygen. The redox threshold is the iron availability at which their per-capita growth rates agree.
 
-$$\dot x_1 = x_1(r_1 z_1 - c x) + u_1, \qquad \dot x_2 = x_2(r_2 - c x) + u_2,$$
+**Setting.** The [parameters](params.md) are the reproductive rates $r_1, r_2 > 0$, the competition coefficient $c > 0$, the immigration rates $u_1, u_2 \ge 0$ from refuge niches, the oxygen production rate $a > 0$, the oxygen removal rate $b > 0$ and the iron-depletion coefficient $\alpha > 0$. With total density $x = x_1 + x_2$ and iron availability $z_1$, a pair $(x_1, x_2)$ [solves the competition dynamics](is-solution.md) if for every $t \ge 0$
 
-where $z_1$ is the availability of ferrous iron. Oxygen $z_2$ is produced by cyanobacteria and removed at rate $b$ by respiration and geophysical sinks,
+$$\dot x_1 = x_1(r_1 z_1 - c x) + u_1, \qquad \dot x_2 = x_2(r_2 - c x) + u_2 .$$
 
-$$\dot z_2 = a x_2 - b z_2, \qquad \text{with steady state } z_2 = \frac{a x_2}{b},$$
+The [redox threshold](threshold.md) is the iron availability $z_1^* = r_2/r_1$. The [steady-state oxygen](oxygen.md) at cyanobacterial density $x_2$ is $z_2 = a x_2/b$, the steady state of $\dot z_2 = a x_2 - b z_2$, and the [steady-state iron availability](iron.md) at oxygen level $z_2$ is $z_1 = 1/(1 + \alpha z_2)$.
 
-and oxygen depletes iron, $z_1 = 1/(1 + \alpha z_2)$ at steady state.
+**Theorem.** Assume $r_2 < r_1$. Then:
 
-Here $a, b, \alpha > 0$. For $r_1 > r_2$, the **redox threshold** of the model is the iron availability
-
-$$z_1^* = \frac{r_2}{r_1},$$
-
-at which the per-capita growth rate $r_1 z_1$ of anoxygenic phototrophs equals the rate $r_2$ of cyanobacteria. Both producers share the density-dependent death rate $c x$, so without immigration ($u_1 = u_2 = 0$)
-
-$$\frac{d}{dt}\ln\frac{x_1}{x_2} = r_1 z_1 - r_2 ,$$
-
-and the ratio $x_1/x_2$ increases while $z_1 > z_1^*$ and decreases while $z_1 < z_1^*$. Under the steady-state relations, $z_1 < z_1^*$ exactly when $z_2 > (r_1 - r_2)/(\alpha r_2)$, that is, when $x_2 > b\,(r_1 - r_2)/(a\,\alpha\, r_2)$. Box 1 of the source gives the equations, the steady states and the transition at $r_1 z_1 < r_2$; the log-ratio law, the monotonicity of $x_1/x_2$ and the explicit thresholds for $z_2$ and $x_2$ are derived here from those equations (see the Expansion).
-
-## Expansion
-
-In the source's scenario $z_1 \approx 1$ before oxygenation, so anoxygenic phototrophs dominate, and the removal rate $b$ then declines slowly (over millions of years): oxygen rises and $z_1$ falls until it crosses $z_1^*$, after which cyanobacteria take over, oxygen increases sharply and iron availability collapses, locking in the oxic state. A gradual change in a physical parameter thus produces an abrupt ecological transition. The oxygen equation alone gives $z_2 = a x_2/b$: steady-state oxygen is proportional to cyanobacterial biomass, so an increase in oxygen can come either from more cyanobacteria (with $z_2/x_2 = a/b$ fixed) or from a smaller removal rate $b$ (raising $z_2/x_2$). In the competition equations, with negligible immigration, the producer with the larger per-capita growth rate dominates, since both share the density-dependent death rate $c x$; the dominant type switches when $r_1 z_1$ crosses $r_2$. Because cyanobacterial takeover raises $z_2$, which further lowers $z_1$, the switch is self-reinforcing, giving the sharp transition. The derivations are short: subtracting $\frac{d}{dt}\ln x_2 = r_2 - c x$ from $\frac{d}{dt}\ln x_1 = r_1 z_1 - c x$ gives the log-ratio law, and $1/(1 + \alpha z_2) < r_2/r_1$ rearranges to $z_2 > (r_1 - r_2)/(\alpha r_2)$, into which $z_2 = a x_2/b$ is substituted. The model is deliberately oversimplified to illustrate how geochemical change in sinks, rather than the origin of oxygenic photosynthesis, could time the transition.
+1. $r_1 z_1^* = r_2$.
+2. For a solution without immigration ($u_1 = u_2 = 0$), at every time $t \ge 0$ at which $x_1, x_2 > 0$, the function $\ln(x_1/x_2)$ is differentiable with derivative $r_1 z_1 - r_2$.
+3. For a solution without immigration and $0 \le s$, if $x_1, x_2 > 0$ on $[s, t]$, then $x_1/x_2$ is strictly increasing on $[s, t]$ if $z_1 > z_1^*$ throughout $[s, t]$, and strictly decreasing on $[s, t]$ if $z_1 < z_1^*$ throughout $[s, t]$.
+4. For every real $x_2$, $a x_2 - b z_2 = 0$ for the steady-state oxygen $z_2 = a x_2 / b$.
+5. For $z_2 \ge 0$, the steady-state iron availability $1/(1 + \alpha z_2)$ is below $z_1^*$ if and only if $z_2 > (r_1 - r_2)/(\alpha r_2)$.
+6. For $x_2 \ge 0$, the steady-state iron availability at the steady-state oxygen of $x_2$ is below $z_1^*$ if and only if $x_2 > b\,(r_1 - r_2)/(a\,\alpha\,r_2)$.
 
 ## Sources
 
-- A. H. Knoll and M. A. Nowak, "The timetable of evolution", Science Advances 3(5) (2017), e1603076, section "The GOE and its biological consequences" and Box 1 ("A simple model for the GOE"), <https://doi.org/10.1126/sciadv.1603076>, PMCID: PMC5435417.
+- A. H. Knoll and M. A. Nowak, "The timetable of evolution", Science Advances 3(5) (2017), e1603076, section "The GOE and its biological consequences" and Box 1 ("A simple model for the GOE"), <https://doi.org/10.1126/sciadv.1603076>, PMCID: PMC5435417. Box 1 gives the equations, the steady states and the transition at $r_1 z_1 < r_2$; the log-ratio law, the monotonicity of $x_1/x_2$ and the explicit thresholds for $z_2$ and $x_2$ are derived in the Lean proof, not stated in the source.

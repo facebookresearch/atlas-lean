@@ -2,7 +2,7 @@
 
 Stasheff associahedra, $A_\infty$-algebras and $A_\infty$-categories, the bar construction, $A_\infty$-functors and quasi-equivalences, the homological perturbation lemma, Kadeishvili's minimal-model theorem and tree formula, Massey products, $A_\infty$-modules and the Yoneda embedding, twisted complexes $\operatorname{Tw}(\mathcal A)$, and idempotent completion $\Pi\operatorname{Tw}(\mathcal A)$.
 
-Connects with [Homotopy and derived categories](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/README.md) and [Splittings transferred through homotopy retracts](../../../../../../CategoryTheory/homological-algebra/splittings-transferred-through-homotopy-retracts/README.md).
+Connects with [Homotopy and derived categories](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/README.md) and [Splittings transferred through homotopy retracts](../../../../../../CategoryTheory/homological-algebra/split-and-zero-differential-complexes/splittings-transferred-through-homotopy-retracts/README.md).
 
 - [Stasheff associahedra](stasheff-associahedra.md)
 - [$A_\infty$-algebras and the Stasheff quadratic relations](a-infinity-algebra-and-stasheff-relations.md)
