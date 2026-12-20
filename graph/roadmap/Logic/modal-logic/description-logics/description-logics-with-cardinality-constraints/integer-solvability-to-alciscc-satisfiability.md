@@ -20,7 +20,7 @@ So [Hilbert's tenth problem over $\mathbb Z$](../../../../TheoryOfComputation/un
 
 - [Integer zeros of a polynomial as solutions of a system of products in positive integers](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/integer-zeros-as-products-of-positive-integers.md)
 - [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
-- [The inverse-role constraints force a product of cardinalities](alciscc-product-constraints-force-cardinality.md)
+- [Inverse-role multiplication constraints force the product cardinality](alciscc-product-constraints-cardinality.md)
 - [Realizing the inverse-role product constraints for given concept extensions](realizing-the-product-constraints.md)
 - [Concept inclusions as constraint expressions in ALCSCC++](concept-inclusions-as-constraint-expressions.md)
 

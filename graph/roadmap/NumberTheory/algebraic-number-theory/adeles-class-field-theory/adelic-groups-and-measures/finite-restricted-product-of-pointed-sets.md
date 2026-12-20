@@ -25,7 +25,7 @@ possible value.
 
 - [The range of a function on a finite type is finite](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-range.md)
 - [The union of two finite sets is finite](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-union-product-finite.md)
-- [The Cartesian product of two finite sets is finite](../../../../SetTheory/finite-sets/finite-product-finite.md)
+- [The Cartesian product of two finite sets is finite](../../../../SetTheory/finite-sets/cartesian-products-of-finite-families/finite-product-finite.md)
 
 ## Sources
 
