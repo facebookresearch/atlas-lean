@@ -25,15 +25,16 @@ namespace MetaMathlibExt
 
 -- The bounds on `a`, `b`, `m` and `n` are not needed for the implication: raising the
 -- congruence to `b ^ (n - t)` only uses `t < n`.
-set_option linter.unusedVariables false in
-/-- **Smaller iterated powers are not congruent to one.** Let $a, b, m \ge 2$ and $n \ge 1$ be
-natural numbers with $a^{b^n} \not\equiv 1 \pmod m$. Then $a^{b^t} \not\equiv 1 \pmod m$ for every
+/-- **Smaller iterated powers are not congruent to one.** Let $a, b, m, n$ be natural numbers
+with $a^{b^n} \not\equiv 1 \pmod m$. Then $a^{b^t} \not\equiv 1 \pmod m$ for every
 natural number $t < n$.
 
 Source: Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*,
-INTEGERS 26 (2026), Article A77, Lemma 2 (`integers-2026-A77-lem-2`). -/
-public theorem not_pow_pow_modEq_one_of_lt {a b m n t : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (hm : 2 ≤ m) (hn : 1 ≤ n) (h : ¬ a ^ b ^ n ≡ 1 [MOD m]) (ht : t < n) :
+INTEGERS 26 (2026), Article A77, Lemma 2 (`integers-2026-A77-lem-2`).
+The source states this for $a, b, m \ge 2$ and $n \ge 1$; the case of arbitrary natural
+numbers is derived here. -/
+public theorem not_pow_pow_modEq_one_of_lt {a b m n t : ℕ}
+    (h : ¬ a ^ b ^ n ≡ 1 [MOD m]) (ht : t < n) :
     ¬ a ^ b ^ t ≡ 1 [MOD m] := by
   intro hcon
   apply h
