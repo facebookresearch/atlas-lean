@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/cantilever-freq-length-scaling.md"}], "id": "af_757422500295a3d4f5107492", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.cantileverFreq_length_scaling"}}]}

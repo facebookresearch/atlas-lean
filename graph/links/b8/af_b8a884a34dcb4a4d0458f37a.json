@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/urm-decidable-to-tm2-decidable.md"}], "id": "af_b8a884a34dcb4a4d0458f37a", "object": [{"location": {"declaration": "Cslib.Decidability.urmDecidable_to_tm2Decidable"}}]}

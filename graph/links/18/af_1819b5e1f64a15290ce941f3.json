@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-03/rd-k-some.md"}], "id": "af_1819b5e1f64a15290ce941f3", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.rdK_some"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/min-cost-flow-transcript-expression-cover/is-node-of.md"}], "id": "af_ca2689c7f1d5a1b91738d94b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.EdgeMultisetWalk.IsNodeOf"}}]}

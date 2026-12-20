@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/of-norm-le-const-mul.md"}], "id": "af_6fc312de626732e37292e4db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.VanishesAtCofinite.of_norm_le_const_mul"}}]}

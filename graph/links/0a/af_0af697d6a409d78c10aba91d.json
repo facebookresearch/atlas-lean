@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/pointwise-operator/pointwise-source-map-apply.md"}], "id": "af_0af697d6a409d78c10aba91d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.pointwiseSourceMap_apply"}}]}

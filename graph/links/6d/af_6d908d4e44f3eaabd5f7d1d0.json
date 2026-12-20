@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/wright-fisher-markov-chain/wright-fisher-kernels/update-zero.md"}], "id": "af_6d908d4e44f3eaabd5f7d1d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.WrightFisherKernel.updateZero"}}]}

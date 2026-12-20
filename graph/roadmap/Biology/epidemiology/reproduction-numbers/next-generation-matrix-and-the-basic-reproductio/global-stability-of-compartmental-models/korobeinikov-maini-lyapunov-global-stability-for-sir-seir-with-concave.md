@@ -8,11 +8,11 @@ with birth and death rate $\mu$, recovery rate $\delta$ and loss-of-immunity rat
 
 ## Expansion
 
-1. The incidence hypotheses (2.1)–(2.3) and $R_0$ from the linearization at the infection-free state.
-2. Lemma 3.1 (the slope inequality $\partial f/\partial I \le \delta + \mu$ at an endemic equilibrium, with equality for mass-action incidence) and Lemma 3.3 (existence and uniqueness of the endemic equilibrium for $R_0 > 1$, its absence for $R_0 \le 1$).
-3. Theorem 3.4: the Jacobian of (3.1) at each equilibrium and the resulting asymptotic stability.
-4. The SEIRS analogue: Lemmas 3.7 and 3.8 and Theorem 3.9.
-5. As a separate statement, Theorem 4.1 of the source under its own conditions (2.1)–(2.3) with a finite slope $g'(0)$, which differ from the adapted hypotheses of the [SIR endemic case](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-endemic-globally-stable.md) in both directions.
+The Section 3 results are on their own pages: [Basic reproduction number for SIRS with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md), [Incidence slope at a SIRS endemic equilibrium](sirs-endemic-incidence-slope-bound.md), [Equilibrium threshold for SIRS with concave incidence](sirs-equilibrium-threshold-with-concave-incidence.md), [Local stability for SIRS with concave incidence](sirs-local-stability-with-concave-incidence.md), [Basic reproduction number for SEIRS with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), [Incidence slope at a SEIRS endemic equilibrium](seirs-endemic-incidence-slope-bound.md), [Equilibrium threshold for SEIRS with concave incidence](seirs-equilibrium-threshold-with-concave-incidence.md), [Local stability for SEIRS with concave incidence](seirs-local-stability-with-concave-incidence.md).
+
+Remaining:
+
+1. As a separate statement, Theorem 4.1 of the source under its own conditions (2.1)–(2.3) with a finite slope $g'(0)$, which differ from the adapted hypotheses of the [SIR endemic case](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-endemic-globally-stable.md) in both directions.
 
 ## Sources
 

@@ -32,7 +32,7 @@ In that case, unlike $D_{\mathrm{std}}$ computed on the pooled sample, $D_{\math
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
+- [Tower property of conditional expectation](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
 - [L² weak law of large numbers](../../../Probability/laws-of-large-numbers/l2-weak-law-of-large-numbers/l2-weak-law.md)
 
 ## Expansion

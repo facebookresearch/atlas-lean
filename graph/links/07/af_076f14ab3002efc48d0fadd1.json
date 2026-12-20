@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/circuit-matrices-and-register-pair-layouts/qubit-split.md"}], "id": "af_076f14ab3002efc48d0fadd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.qubitSplit"}}]}

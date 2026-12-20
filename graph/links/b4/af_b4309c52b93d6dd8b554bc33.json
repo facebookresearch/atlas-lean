@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-min-on-energy-iff.md"}], "id": "af_b4309c52b93d6dd8b554bc33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.WeakSolutions.isMinOn_energy_iff"}}]}

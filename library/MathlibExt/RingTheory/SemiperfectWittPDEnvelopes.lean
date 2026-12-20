@@ -24,8 +24,8 @@ ring and its kernel. Every divided power is required to preserve the
 canonical divided powers on (p) in Z_p. Neither p-torsionfreeness nor a
 finitely generated kernel is assumed.
 
-The initial-object type records the universal PD hull; its construction
-is deferred separately. Completion and B_cris⁺ use this hull literally.
+`MathlibExt.RingTheory.UniversalWittPDEnvelope` constructs this initial object and identifies
+its residue. Completion and B_cris⁺ use this hull literally.
 
 Source: Scholze--Weinstein, arXiv:1211.6357v2, Proposition 4.1.3,
 pp. 29--30. The integral and rational full-faithfulness scopes in

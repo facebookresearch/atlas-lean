@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/expectations-augmented-phillips-curve/phillips-acceleration.md"}], "id": "af_547b5bd108f1ad4172cb3b44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PhillipsCurve.phillips_acceleration"}}]}

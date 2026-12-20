@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/shift-mem.md"}], "id": "af_917acf8b4f842e2bbec98db1", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.shift_mem"}}]}

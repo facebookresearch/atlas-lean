@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lift-connected-under-cocone.md"}], "id": "af_31f3714f5314681affa8ab14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.liftConnectedUnderCocone"}}]}

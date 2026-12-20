@@ -54,7 +54,6 @@ theorem isLargeZsigmondyPrime_two_one_three_seven : IsLargeZsigmondyPrime 2 1 3 
   intro s hs hs3
   interval_cases s <;> norm_num
 
-
 /-- **A size criterion for a large Zsigmondy prime.** Let $a$ and $b$ be distinct coprime
 positive integers and let $n \ge 3$. If $(n + 1) q < \Phi_n(a, b)$ for every prime factor $q$ of
 $n$, where $\Phi_n(a, b)$ is the homogenized cyclotomic value, then there is a large Zsigmondy
@@ -67,15 +66,6 @@ Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, 
 theorem_wanted exists_isLargeZsigmondyPrime_of_lt {a b n : ℕ} (ha : 0 < a) (hb : 0 < b)
     (hab : a ≠ b) (hcop : a.Coprime b) (hn : 3 ≤ n)
     (hlt : ∀ q ∈ n.primeFactors, ((n + 1) * q : ℤ) < homogenizedCyclotomic n a b) :
-    ∃ p, IsLargeZsigmondyPrime a b n p
-
-/-- **Large Zsigmondy primes for exponents $n > 1$ outside six values.** Let $a > b$ be coprime
-positive integers and let $n > 1$ with $n \notin \{2, 4, 6, 10, 12, 18\}$. Then there is a
-large Zsigmondy prime for $(a, b, n)$.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 8. -/
-theorem_wanted exists_isLargeZsigmondyPrime_of_not_mem {a b n : ℕ} (hb : 0 < b) (hba : b < a)
-    (hcop : a.Coprime b) (hn : 1 < n) (hn' : n ∉ ({2, 4, 6, 10, 12, 18} : Finset ℕ)) :
     ∃ p, IsLargeZsigmondyPrime a b n p
 
 /-- **Avcı's classification of large Zsigmondy primes.** Let $a > b$ be coprime positive
