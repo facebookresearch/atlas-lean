@@ -92,9 +92,9 @@ lemma exercise_efficiency_integral {Pbase Pmech : ℝ → ℝ} {eta a b : ℝ}
 
 /-! ## C. Energy budget identity. -/
 
-set_option linter.unusedVariables false in
-/-- **Energy budget identity.** With fixed energy densities `rhoF`,
-`rhoL` (positive), stores `F`, `L` and component fluxes `qF`, `qL`
+/-- **Energy budget identity.** With fixed real energy densities `rhoF`,
+`rhoL` (physically positive, though the integral identity holds for all real densities), stores
+`F`, `L` and component fluxes `qF`, `qL`
 satisfying the separate component balances in derivative form on
 the integration window (`rhoF * F` has derivative `qF` and
 `rhoL * L` has derivative `qL` at every `s ∈ [0, t]`), and the net
@@ -104,7 +104,7 @@ energy `E = rhoF * F + rhoL * L` satisfies
 integrable on `[0, t]`. No variable-density or hydration term is present in this declared
 model. -/
 lemma energy_budget {rhoF rhoL : ℝ} {F L qF qL intake expenditure : ℝ → ℝ}
-    {t : ℝ} (hrhoF : 0 < rhoF) (hrhoL : 0 < rhoL) (ht : 0 ≤ t)
+    {t : ℝ} (ht : 0 ≤ t)
     (hF : ∀ s ∈ Set.Icc 0 t, HasDerivAt (fun u => rhoF * F u) (qF s) s)
     (hL : ∀ s ∈ Set.Icc 0 t, HasDerivAt (fun u => rhoL * L u) (qL s) s)
     (hbal : ∀ s ∈ Set.Icc 0 t, qF s + qL s = intake s - expenditure s)
