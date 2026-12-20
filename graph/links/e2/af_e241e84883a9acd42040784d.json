@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/distributed-automata/is-exclusive.md"}], "id": "af_e241e84883a9acd42040784d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DistributedAutomataSchedulersWanted.IsExclusive"}}]}

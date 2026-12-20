@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/tannery-s-theorem/tendsto-sum-range-of-le-geometric.md"}], "id": "af_3df39a306dcb8436e4788b12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.tendsto_sum_range_of_le_geometric"}}]}

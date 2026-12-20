@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-05/has-discrete-residue-formula-2.md"}], "id": "af_9c812b8fe74faccb582c1ef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.hasDiscreteResidueFormula"}}]}

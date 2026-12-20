@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/michaelis-menten-ratio-eq.md"}], "id": "af_5e57635c7fa07f09462a9326", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.michaelisMenten_ratio_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-halts-regular-domain.md"}], "id": "af_e1e0d91a635693701f594d84", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_halts_regularDomain"}}]}

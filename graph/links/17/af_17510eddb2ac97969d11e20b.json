@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/double-digest/double-digest-instance.md"}], "id": "af_17510eddb2ac97969d11e20b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DoubleDigest.DoubleDigestInstance"}}]}

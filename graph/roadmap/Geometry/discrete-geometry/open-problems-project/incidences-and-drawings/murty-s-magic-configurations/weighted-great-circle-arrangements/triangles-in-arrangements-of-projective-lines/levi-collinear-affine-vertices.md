@@ -15,7 +15,7 @@ three of which have a boundary edge contained in $L$.
 
 ## Proof depends on
 
-- [Two distinct lines meet in their cross product](../../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/eq-cross-iff.md)
+- [Two distinct lines meet in their cross product](../../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/line-arrangements-in-the-projective-plane/eq-cross-iff.md)
 
 ## Expansion
 

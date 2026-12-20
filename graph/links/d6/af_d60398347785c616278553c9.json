@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/blum-mansour-swap-regret-decomposition/exists-is-stationary-play.md"}], "id": "af_d60398347785c616278553c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.exists_isStationaryPlay"}}]}

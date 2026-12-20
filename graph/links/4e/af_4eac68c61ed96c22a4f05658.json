@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel-group-maps/singular-fiber.md"}], "id": "af_4eac68c61ed96c22a4f05658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorelGroupMaps.singularFiber"}}]}

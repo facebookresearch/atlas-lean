@@ -25,7 +25,7 @@ the share of consumers with income $y$ who buy quality $L$ at the numbers $(m_L,
 - [Convexity of the high-quality share in income](convexity-of-the-high-quality-share.md)
 - [Trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md)
 - [Richer country exports high quality in the two-quality trade equilibrium](richer-country-exports-high-quality.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-valid-dec.md"}], "id": "af_4fff95e84c7b707561f45ee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.LTLPSPACEComplete.ltlValidDec"}}]}

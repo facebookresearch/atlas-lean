@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/value-iteration/eq-policy-value-of-policy-bellman-eq.md"}], "id": "af_41d81289a71e76bc558dc42a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.eq_policyValue_of_policyBellman_eq"}}]}

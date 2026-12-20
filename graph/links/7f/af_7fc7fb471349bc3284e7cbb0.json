@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/flat-closure/flat-closure-finite.md"}], "id": "af_7fc7fb471349bc3284e7cbb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "flatClosure_finite"}}]}

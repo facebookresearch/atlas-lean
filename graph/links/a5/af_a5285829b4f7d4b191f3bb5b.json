@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/adjacent-nim-cycle-outcomes/wins-cons.md"}], "id": "af_a5285829b4f7d4b191f3bb5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AdjacentNim.wins_cons"}}]}

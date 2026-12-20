@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/apply-vickrey-winner-eq-order-statistic.md"}], "id": "af_bdeabcbcaeab15e0e291870a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.apply_vickreyWinner_eq_orderStatistic"}}]}
