@@ -13,6 +13,7 @@
 - [Recovering a domain from two conformal-radius traces](recovering-a-domain-from-two-conformal-radius-traces.md)
 - [Conformal radius of a radially perturbed disk](conformal-radius-of-a-radially-perturbed-disk.md)
 - [Existence of an extremal injective map into the unit disc](exists-mem-admissible-family-norm-deriv.md)
+- [Conformal-radius deficit for two disjoint plane domains](conformal-radius-deficit-for-two-disjoint-domains.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
 - [Boundary regularity of a Riemann map for smooth and real-analytic boundaries](boundary-regularity-of-a-riemann-map-for-smooth-and-real-analytic-boundaries.md)
 - [Which plane domains admit the complex plane as a universal cover?](which-plane-domains-admit-the-complex-plane-as-a-universal-cover.md)
