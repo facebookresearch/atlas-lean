@@ -1,5 +1,6 @@
 # Polynomial automorphisms of the plane
 
+- [Normal forms for involutory reversal](involutory-reversal-normal-forms/README.md)
 - [Mazur–Orlicz claim on polynomial automorphisms of the plane](scottish-book-problem79-claim.md)
 - [Polydegree stratum degenerations](polydegree-stratum-degenerations/README.md)
 - [Recognizing a retract of the polynomial plane](recognizing-plane-polynomial-retracts/README.md)
