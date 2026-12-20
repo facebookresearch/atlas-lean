@@ -18,7 +18,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace LeidenShells
 /-- **The two primes.** The flag selects the prime: `p false` is $29$ and `p true` is $61$. -/
-public def p (b : Bool) : ℕ := if b then 61 else 29
+@[expose] public def p (b : Bool) : ℕ := if b then 61 else 29
 /-- **Both selected numbers are prime.** `p b` is prime for either value of the flag. -/
 public instance primeP (b : Bool) : Fact (p b).Prime := ⟨by cases b <;> decide⟩
 /-- **The residue field.** `K b` is the integers modulo `p b`. -/
@@ -27,7 +27,7 @@ public abbrev K (b : Bool) := ZMod (p b)
 public abbrev V := Fin 4 → ℤ
 /-- **Squared Euclidean norm.** For $x\in\mathbb Z^4$, `normSq x` is
 $x_0^2+x_1^2+x_2^2+x_3^2$. -/
-public def normSq (x : V) := x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2
+@[expose] public def normSq (x : V) := x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2
 /-- **Admissible parameters.** A pair $u,v$ of residues modulo `p b` is admissible when
 $u^2+v^2=-1$. -/
 public abbrev admissible {b : Bool} (u v : K b) := u^2 + v^2 = -1
@@ -70,7 +70,7 @@ private lemma minimum {b : Bool} {u v : K b} (h : admissible u v) (x : V) (hx : 
                                     sq_nonneg (x 3)]
   exact Int.le_of_dvd pos (divisible h x hx)
 /-- **Shell sizes used for indexing.** `total false` is $240$ and `total true` is $496$. -/
-public def total (b : Bool) := if b then 496 else 240
+@[expose] public def total (b : Bool) := if b then 496 else 240
 /-- **Index type of the shell table.** `I b` is `Fin (total b)`. -/
 public abbrev I (b : Bool) := Fin (total b)
 private instance nzI (b : Bool) : NeZero (total b) := ⟨by cases b <;> decide⟩
