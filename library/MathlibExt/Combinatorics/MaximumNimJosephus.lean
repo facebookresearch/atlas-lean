@@ -71,9 +71,9 @@ above proves the case needed here directly.
 ## Implementation notes
 
 The definitions `maximumNimMex` and `maximumNimGrundy`, their completed results and the theorems
-`maximumNim_sub_div_sub_one_eq` and `maximumNimGrundy_div_eq_of_dvd` keep the full names,
-statements, definition bodies and docstrings they had in
-`WantedExt.Combinatorics.MaximumNimJosephusWanted`, which imports this module. Natural-number
+`maximumNim_sub_div_sub_one_eq`, `maximumNimGrundy_div_eq_of_dvd`, `maximumNimH_three_zero` and
+`maximumNimH_three_two` keep the full names, statements, definition bodies and docstrings they had
+in the former wanted module `WantedExt.Combinatorics.MaximumNimJosephusWanted`. Natural-number
 division is the floor, and `¬k ∣ x` says that $x$ is not a multiple of $k$. In the floor identity,
 $x \ge 1$, $\lfloor x/k \rfloor + 1 \le x$ and $k - 1 \ge 1$, so every truncated subtraction in the
 statement is an ordinary difference. `maximumNimGrundy` allows the moves
@@ -608,6 +608,22 @@ public theorem maximumNimH_succ_le (k x : ℕ) (hk : 2 ≤ k) :
   unfold maximumNimH
   generalize x / (k - 1) = q
   omega
+
+/-- **The value $h_3(0) = 1$ of the Maximum Nim map.** For the map
+$h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ on the natural numbers, we have $h_3(0) = 1$.
+
+Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
+        INTEGERS 24 (2024), Article G5, Definition 3.1. -/
+public theorem maximumNimH_three_zero : maximumNimH 3 0 = 1 := by
+  decide
+
+/-- **The value $h_3(2) = 4$ of the Maximum Nim map.** For the map
+$h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ on the natural numbers, we have $h_3(2) = 4$.
+
+Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
+        INTEGERS 24 (2024), Article G5, Definition 3.1. -/
+public theorem maximumNimH_three_two : maximumNimH 3 2 = 4 := by
+  decide
 
 /-- **Linear bounds on h_k and their iterates.** Let $k \ge 2$ be a natural number, let
 $h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ on natural numbers, and define the real maps
