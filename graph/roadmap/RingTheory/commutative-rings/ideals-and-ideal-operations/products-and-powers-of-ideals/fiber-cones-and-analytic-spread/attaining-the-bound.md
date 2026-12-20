@@ -8,7 +8,7 @@ It is the fiber cone of $J$, not necessarily the fiber cone of $I$, that is poly
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Every reduction needs at least the analytic spread in generators](generator-bound.md)
 - [The fiber cone of an ideal](fiber-cone.md)
@@ -18,7 +18,7 @@ It is the fiber cone of $J$, not necessarily the fiber cone of $I$, that is poly
 ## Proof depends on
 
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
-- [Injective integral maps preserve Krull dimension](../../../local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
+- [Injective integral maps preserve Krull dimension](../../../../local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
 - [Generators of a minimal reduction extend to intermediate ideals](generators-of-a-minimal-reduction.md)
 - [Every reduction contains a minimal reduction in a Noetherian local ring](existence.md)
 - [Every reduction needs at least the analytic spread in generators](generator-bound.md)

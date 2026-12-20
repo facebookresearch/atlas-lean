@@ -8,13 +8,13 @@ Here $I^0=R$, so the component of degree zero is $k$. In every degree the quotie
 
 ## Depends on
 
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../../../local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Residue field of a local ring](../../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Ideal of a ring](../../ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
-- [Quotient module](../../../../Algebra/modules/quotient-module.md)
-- [Graded Algebra](../../homogeneous-ideals-and-their-radicals/graded-algebra.md)
+- [Quotient module](../../../../../Algebra/modules/quotient-module.md)
+- [Graded Algebra](../../../homogeneous-ideals-and-their-radicals/graded-algebra.md)
 
 ## Proof depends on
 

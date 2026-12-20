@@ -8,15 +8,15 @@ The bound is on generators of the reduction, and does not require that the resid
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Finitely generated module](../../../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
-- [Injective integral maps preserve Krull dimension](../../../local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
+- [Injective integral maps preserve Krull dimension](../../../../local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
 
 ## Expansion
 

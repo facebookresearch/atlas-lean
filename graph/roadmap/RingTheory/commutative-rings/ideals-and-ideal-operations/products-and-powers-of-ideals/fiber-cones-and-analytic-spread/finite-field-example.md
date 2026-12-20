@@ -4,13 +4,13 @@ Let $k=\mathbb F_2$ and $R=k[[X,Y]]/(XY(X+Y))$. Write $x,y$ for the images of th
 
 ## Depends on
 
-- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Ideal of a ring](../../ideal.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
