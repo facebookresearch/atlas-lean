@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-zero-polynomials-and-amalgamation/zero-second-block.md"}], "id": "af_a78babec098bba2aaf2420a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealZeroAmalgamation.zeroSecondBlock"}}]}

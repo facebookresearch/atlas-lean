@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/holds-in-iff-forall-hom.md"}], "id": "af_0e1f9d51189e3737a50bc4e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresentedSemigroup.QuasiIdentity.holdsIn_iff_forall_hom"}}]}

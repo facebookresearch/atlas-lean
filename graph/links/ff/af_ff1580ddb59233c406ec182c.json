@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/eav-secure-stream-cipher-of-prg-secure.md"}], "id": "af_ff1580ddb59233c406ec182c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.eavSecure_streamCipher_of_prgSecure"}}]}

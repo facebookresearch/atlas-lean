@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/hecke-characters/local-unit.md"}], "id": "af_1a0eae2ebc3db785f4f3ad42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.localUnit"}}]}

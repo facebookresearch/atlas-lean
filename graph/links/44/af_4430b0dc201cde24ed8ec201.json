@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayesian-inverse-problems/hellinger-dist-posterior-le-mul-dist.md"}], "id": "af_4430b0dc201cde24ed8ec201", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.hellingerDist_posterior_le_mul_dist"}}]}

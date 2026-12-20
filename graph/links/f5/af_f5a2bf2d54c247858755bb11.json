@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/finite-bayesian-games-and-the-agent-normal-form/agent-form.md"}], "id": "af_f5a2bf2d54c247858755bb11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianGame.agentForm"}}]}

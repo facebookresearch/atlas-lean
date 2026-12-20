@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/conductor-ideal-order-of-conductor.md"}], "id": "af_352ab81399526da05d3d01a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.conductorIdeal_orderOfConductor"}}]}

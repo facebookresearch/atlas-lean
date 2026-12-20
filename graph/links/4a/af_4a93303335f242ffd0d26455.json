@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/target-weight-singleton.md"}], "id": "af_4a93303335f242ffd0d26455", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Genomics.TargetAssociatedKSet.targetWeight_singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-annihilator-colimit/annihilator-coefficient-naturality.md"}], "id": "af_01c00475b52ccd4b2101f2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.annihilator_coefficient_naturality"}}]}

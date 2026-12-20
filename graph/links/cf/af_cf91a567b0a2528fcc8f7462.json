@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/prefix-sum-zero.md"}], "id": "af_cf91a567b0a2528fcc8f7462", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.prefixSum_zero"}}]}

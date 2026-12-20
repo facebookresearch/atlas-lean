@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/map-ring-equiv-mem-maximal-ideal-pow-iff.md"}], "id": "af_b444bcec649f44b00e382a5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.map_ringEquiv_mem_maximalIdeal_pow_iff"}}]}
