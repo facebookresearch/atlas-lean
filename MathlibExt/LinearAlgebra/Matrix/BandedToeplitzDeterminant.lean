@@ -42,10 +42,10 @@ coefficient $a_{i-j}$ of $a(t)=c\,t^{p-w}\prod_{k=1}^w(t-z_k)$, with zero outsid
 band $p-w\le i-j\le p$. The coefficient at exponent $p$ is $c$; roots may coincide.
 
 Source: E. A. Maximenko and M. A. Moctezuma-Salazar, *Cofactors and eigenvectors of banded
-Toeplitz matrices: Trench formulas via skew Schur polynomials*, Operators and Matrices 11
-(2017), no. 4, 1149–1169,
-[DOI](https://doi.org/10.7153/oam-2017-11-79), read in
-[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2), (2.1)–(2.2), p. 3.
+Toeplitz matrices: Trench formulas via skew Schur polynomials*,
+[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2) (2017; published in
+Operators and Matrices 11 (2017), no. 4, [DOI](https://doi.org/10.7153/oam-2017-11-79)),
+(2.1)–(2.2), p. 3.
 The definition here also allows empty sizes and a zero coefficient $c$. -/
 @[expose] def sectionMatrix {w : ℕ} (z : Fin w → ℂ) (c : ℂ) (p n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   of fun i j ↦
@@ -297,11 +297,12 @@ $(-1)^{pn}c^n\det[h_{n-i+j}(z)]_{i,j=1}^p$. Here $h_k$ is complete homogeneous o
 $k$, and zero for $k<0$. The roots may coincide or be zero.
 
 Source: E. A. Maximenko and M. A. Moctezuma-Salazar, *Cofactors and eigenvectors of banded
-Toeplitz matrices: Trench formulas via skew Schur polynomials*, Operators and Matrices 11
-(2017), no. 4, 1149–1169,
-[DOI](https://doi.org/10.7153/oam-2017-11-79), read in
-[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2), (2.7), p. 4 and Remark 4.9,
-(4.13), p. 15. They attribute (4.13) to Baxter and Schmidt [3] (not read separately).
+Toeplitz matrices: Trench formulas via skew Schur polynomials*,
+[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2) (2017; published in
+Operators and Matrices 11 (2017), no. 4, [DOI](https://doi.org/10.7153/oam-2017-11-79)),
+(2.7), p. 4 and Remark 4.9,
+(4.13), p. 15. They attribute (4.13) to G. Baxter and P. Schmidt, *Determinants of a certain
+class of non-Hermitian Toeplitz matrices*, Math. Scand. 9 (1961), 122–128 (not read; unverified).
 The cases of an empty root list, empty matrix sizes or zero top coefficient are proved here. -/
 theorem det_sectionMatrix {w} (z : Fin w → ℂ) (c : ℂ) (p n : ℕ) :
     (sectionMatrix z c p n).det = (-1 : ℂ) ^ (p * n) * c ^ n * (of fun (i j : Fin p) ↦
@@ -430,11 +431,12 @@ their alternant with ascending exponents $0,\ldots,w-p-1,n+w-p,\ldots,n+w-1$.
 No division by root differences occurs in this identity.
 
 Source: E. A. Maximenko and M. A. Moctezuma-Salazar, *Cofactors and eigenvectors of banded
-Toeplitz matrices: Trench formulas via skew Schur polynomials*, Operators and Matrices 11
-(2017), no. 4, 1149–1169,
-[DOI](https://doi.org/10.7153/oam-2017-11-79), read in
-[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2), Remark 4.9, (4.14), p. 15,
-attributed there to Trench [30, Theorem 2] (not read separately). The cross-multiplied
+Toeplitz matrices: Trench formulas via skew Schur polynomials*,
+[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2) (2017; published in
+Operators and Matrices 11 (2017), no. 4, [DOI](https://doi.org/10.7153/oam-2017-11-79)),
+Remark 4.9, (4.14), p. 15,
+attributed there to W. F. Trench, *On the eigenvalue problem for Toeplitz band matrices*,
+Linear Algebra Appl. 64 (1985), 199–214, Theorem 2 (not read; unverified). The cross-multiplied
 version, including coincident roots, empty sizes and a zero top coefficient, is proved here. -/
 theorem det_mul_vandermonde {w} (z : Fin w → ℂ) (c : ℂ) (p n : ℕ) (hp : p ≤ w) :
     (sectionMatrix z c p n).det * (vandermonde z).det = (-1 : ℂ) ^ (p * n) * c ^ n *
@@ -452,11 +454,12 @@ and $p\le w$, divide the alternant with exponents $0,\ldots,w-p-1,n+w-p,\ldots,n
 by the ordinary Vandermonde determinant and multiply by $(-1)^{pn}c^n$ to obtain $\det T_n$.
 
 Source: E. A. Maximenko and M. A. Moctezuma-Salazar, *Cofactors and eigenvectors of banded
-Toeplitz matrices: Trench formulas via skew Schur polynomials*, Operators and Matrices 11
-(2017), no. 4, 1149–1169,
-[DOI](https://doi.org/10.7153/oam-2017-11-79), read in
-[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2), Remark 4.9, (4.14), p. 15,
-attributed there to Trench [30, Theorem 2] (not read separately). The empty-size,
+Toeplitz matrices: Trench formulas via skew Schur polynomials*,
+[arXiv:1705.08067v2](https://arxiv.org/pdf/1705.08067v2) (2017; published in
+Operators and Matrices 11 (2017), no. 4, [DOI](https://doi.org/10.7153/oam-2017-11-79)),
+Remark 4.9, (4.14), p. 15,
+attributed there to W. F. Trench, *On the eigenvalue problem for Toeplitz band matrices*,
+Linear Algebra Appl. 64 (1985), 199–214, Theorem 2 (not read; unverified). The empty-size,
 empty-root-list and zero-top-coefficient cases are proved here. -/
 theorem det_eq_alternant_div {w} (z : Fin w → ℂ) (distinct : Function.Injective z)
     (c : ℂ) (p n : ℕ) (hp : p ≤ w) :
