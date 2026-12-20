@@ -24,15 +24,18 @@ open scoped ENNReal NNReal
 Give the nonnegative intensity an exponential prior of rate $r>0$ and observe one Poisson
 count $k$. The joint slice at $k$ equals the gamma probability measure of shape $k+1$ and
 rate $r+1$, scaled by $r/(r+1)^{k+1}$. In particular this scalar is the count probability.
-Conditionally on the count, the best real squared-error estimate is $(k+1)/(r+1)$ and every
-other report pays its squared displacement in addition to variance $(k+1)/(r+1)^2$.
+Conditionally on the count, the posterior squared risk of a real report $a$ is the variance
+$(k+1)/(r+1)^2$ plus $(a-(k+1)/(r+1))^2$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.12, p. 177, specifies a Poisson observation with a unit-rate
-exponential intensity and asks for mutual information. The posterior measure, evidence and
-conditional squared risk for any positive prior rate are derived here; the mutual information
-itself is not asserted.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+exponential intensity and asks for mutual information; the mutual information itself is not
+asserted here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+The gamma posterior is the classical Poisson–gamma conjugacy, and the geometric
+evidence is the gamma–Poisson (negative binomial) mixture of Greenwood and Yule (1920)
+(not read; unverified), both taken at shape one with prior rate $r$. Compare
+`ProbabilityTheory.gammaPDFReal_posterior` and `ProbabilityTheory.poissonMixtureReal_gammaMeasure`.
+The risk identity is the bias–variance decomposition for this gamma law. -/
 public theorem poisson_exponential_posterior (r : ℝ) (hr : 0 < r) (k : ℕ) :
     let L := fun x : ℝ => if 0 ≤ x then ENNReal.ofReal (exp (-x) * x^k / k.factorial) else 0
     let z := ENNReal.ofReal (r / (r+1)^(k+1))
