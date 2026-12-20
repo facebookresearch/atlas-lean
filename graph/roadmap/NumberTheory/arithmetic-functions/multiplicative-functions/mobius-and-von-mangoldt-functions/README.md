@@ -7,7 +7,7 @@ The Möbius function, Mertens function and Möbius inversion, the von Mangoldt f
 - [Vaughan's identity](vaughan-s-identity/README.md)
 - [Möbius inversion for arithmetic functions](m-bius-inversion-for-arithmetic-functions/README.md)
 - [Explicit bounds for the summatory function of $\mu(n)/n$](summatory-moebius-div-bound.md)
-- [Von Mangoldt function](von-mangoldt-function.md)
+- [The von Mangoldt function](the-von-mangoldt-function/README.md)
 - [The von Mangoldt function summed over the divisors of a positive integer n gives log n](von-mangoldt-divisor-sum.md)
 - [Higher von Mangoldt functions](higher-mangoldt-support/README.md)
 - [Möbius counts of coprime elements](moebius-coprime-count/README.md)
