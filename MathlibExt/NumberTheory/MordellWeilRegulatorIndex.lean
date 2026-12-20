@@ -131,13 +131,20 @@ private lemma ratio {r : ℕ} [Module.Finite ℤ M] (B : M →ₗ[ℤ] M →ₗ[
   field_simp [tn,show ((b.det u:ℤ):ℝ)≠0 by exact_mod_cast nz]; ring
 
 /-- **The normalized Mordell–Weil Gram determinant is independent of the generators.**
-For any full-rank independent family of rational points, the normalized Gram determinant is the
-basis-modulo-torsion Gram determinant divided by the square of the torsion cardinality. This
-includes rank zero. The pairing is supplied, so the statement applies to the Néron–Tate pairing
-without needing to construct it or assume the Birch–Swinnerton-Dyer conjecture.
+Let $E$ be an elliptic curve over $\mathbb Q$, $A=E(\mathbb Q)$ its group of rational points,
+$T=A_{\rm tors}$ its torsion subgroup, $(b_1,\dots,b_r)$ a basis of $A/T$ (any rank $r$,
+including $r=0$) and $B$ any real-valued biadditive pairing on $A$. Then the basis lifts to
+points $w_1,\dots,w_r$ of $A$, and for every such lift $w$ and every linearly independent family
+$v_1,\dots,v_r$ in $A$,
+$$
+\frac{\det(B(v_i,v_j))}{[A:\sum_i\mathbb Z v_i]^2}=\frac{\det(B(w_i,w_j))}{|T|^2},
+$$
+where the index on the left is taken in the full group $A$, not in $A/T$ (for $r=0$ the
+determinants are $1$, and the right side is $1/|T|^2$).
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
-edition, IV §10, Remark 10.6(b), p. 166. -/
+edition, IV §10, Remark 10.6(b), p. 166. Milne uses the Néron–Tate pairing; the version for an
+arbitrary pairing is derived here. -/
 public theorem mordell_weil_regulator_index_torsion_normalization (E : WeierstrassCurve ℚ)
     [E.IsElliptic] : let A := WeierstrassCurve.Projective.Point E
     let T := Submodule.torsion ℤ A
