@@ -18,8 +18,8 @@ import Mathlib.Tactic.Ring
 
 Rooth's three-box model of the interhemispheric thermohaline circulation: southern polar
 box 1, equatorial box 2 and northern polar box 3, with fixed positive volumes `V1, V2, V3`,
-fixed polar temperatures `T1, T3`, positive reference salinity `S0`, equation-of-state
-coefficients `alpha, beta > 0` and hydraulic constant `k > 0`. The density-driven transport
+fixed polar temperatures `T1, T3`, and real parameters `S0, alpha, beta, k` (all positive in
+the physical ocean-circulation model, though the salinity equations require only `V1, V2, V3 > 0`). The density-driven transport
 `q = k * (alpha * (T1 - T3) + beta * (S3 - S1))` is positive for northern sinking (surface
 flow `1 → 2 → 3`, deep return `3 → 1`) and negative for southern sinking (surface flow
 `3 → 2 → 1`, deep return `1 → 3`); with upwind (donor-box) salinities each box receives
@@ -63,8 +63,8 @@ namespace EarthScience
 
 /-- **Rooth three-box salinity equations in both overturning regimes.**
 Rooth's three-box interhemispheric thermohaline model, with southern polar box 1,
-equatorial box 2, and northern polar box 3. All parameters are real; the volumes, reference
-salinity, equation-of-state coefficients, and hydraulic constant are positive. Polar temperatures
+equatorial box 2, and northern polar box 3. All parameters are real, and only the three box volumes `V1, V2, V3` are assumed positive
+(in the physical model `S0, alpha, beta, k` are also taken positive). Polar temperatures
 are fixed. The freshwater fluxes are unrestricted, and the signed equatorial freshwater flux
 balances the two polar fluxes: `F2 = -(F1 + F3)`.
 
@@ -86,7 +86,6 @@ https://doi.org/10.1017/9781107588417. -/
 theorem rooth_three_box_salinity_equations
     (V1 V2 V3 T1 T3 S0 alpha beta k F1 F2 F3 q t : ℝ) (S1 S2 S3 : ℝ → ℝ)
     (hV1 : 0 < V1) (hV2 : 0 < V2) (hV3 : 0 < V3)
-    (hS0 : 0 < S0) (halpha : 0 < alpha) (hbeta : 0 < beta) (hk : 0 < k)
     (hF2 : F2 = -(F1 + F3))
     (hq : q = k * (alpha * (T1 - T3) + beta * (S3 t - S1 t)))
     (h1 : HasDerivAt S1
@@ -107,10 +106,6 @@ theorem rooth_three_box_salinity_equations
       HasDerivAt S2 ((|q| * (S3 t - S2 t) + S0 * (F1 + F3)) / V2) t ∧
       HasDerivAt S3 ((|q| * (S1 t - S3 t) - S0 * F3) / V3) t) ∧
     HasDerivAt (fun s => V1 * S1 s + V2 * S2 s + V3 * S3 s) 0 t := by
-  have _ := hS0
-  have _ := halpha
-  have _ := hbeta
-  have _ := hk
   have hsplit : q = k * alpha * (T1 - T3) + k * beta * (S3 t - S1 t) := by
     rw [hq]
     ring
