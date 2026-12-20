@@ -25,11 +25,7 @@ public def yMin : I → ℤ := ![244,244,18,18,2797,1,1]
 public def xMin (other : Bool) : I → ℤ := ![3999,-4243,295,-313,if other then 45841 else -48638,
     -17,16]
 public def elem (x y : ℤ) : O := ⟨x,y⟩
-public def norm (z : O) := z.re^2+z.re*z.im-285*z.im^2
 public def idealAt (i : I) := Ideal.span ({elem (p i) 0,elem (-(r i)) 1}:Set O)
-private lemma mulN (a b : O) : norm (a*b)=norm a*norm b := by
-  change (a.re*b.re+285*a.im*b.im)^2+_ - _=_
-  dsimp [norm]; ring
 private lemma prodN (x y u v : ℤ) : elem x y*elem u v=elem (x*u+285*y*v) (x*v+y*u+y*v) := by
   ext <;> dsimp [elem]; ring
 private lemma addE (x y u v : ℤ) : elem x y+elem u v=elem (x+u) (y+v) := rfl
@@ -56,17 +52,17 @@ private lemma gives (i : I) (other : Bool) :
       refine ⟨elem ((t*(x+y)+285*y)/q) (-(x+t*y)/q),?_⟩
       rw [prodN,emb]; exact ⟨h.2.2.1.symm,h.2.2.2.symm⟩
 private lemma normOf (i : I) (x y : ℤ) (h : Ideal.span {elem x y} = idealAt i) :
-    norm (elem x y)=p i ∨ norm (elem x y)= -p i := by
+    (elem x y).norm=p i ∨ (elem x y).norm= -p i := by
   have h1:=gives i false
   have eq:Ideal.span {elem x y}=Ideal.span {elem (xMin false i) (yMin i)} := h.trans h1.symm
   have dvd1:elem x y∣elem (xMin false i) (yMin i) := Ideal.mem_span_singleton.mp
     (eq ▸ Ideal.subset_span rfl)
   have dvd2:elem (xMin false i) (yMin i)∣elem x y := Ideal.mem_span_singleton.mp
     (eq.symm ▸ Ideal.subset_span rfl)
-  have mulD {a b:O} (h:a∣b) : norm a∣norm b := by obtain ⟨c,rfl⟩:=h; exact ⟨_,mulN a c⟩
-  have z:Int.natAbs (norm (elem x y))=Int.natAbs (norm (elem (xMin false i) (yMin i))) :=
+  have mulD {a b:O} (h:a∣b) : a.norm∣b.norm := map_dvd QuadraticAlgebra.norm h
+  have z:Int.natAbs ((elem x y).norm)=Int.natAbs ((elem (xMin false i) (yMin i)).norm) :=
     Nat.dvd_antisymm (Int.natAbs_dvd_natAbs.mpr (mulD dvd1)) (Int.natAbs_dvd_natAbs.mpr (mulD dvd2))
-  have a:=(by decide +kernel : ∀ i:I,norm (elem (xMin false i) (yMin i))= -p i) i
+  have a:=(by decide +kernel : ∀ i:I,(elem (xMin false i) (yMin i)).norm= -p i) i
   rw [a,Int.natAbs_neg,Int.natAbs_eq_natAbs_iff] at z; exact z
 private lemma residue (i : I) (x y : ℤ) (h : Ideal.span {elem x y} = idealAt i)
     : (x+r i*y)%(p i)=0 := by
@@ -79,7 +75,7 @@ private lemma residue (i : I) (x y : ℤ) (h : Ideal.span {elem x y} = idealAt i
   rw [←e.1,←e.2]; linear_combination -t*root
 private def work (i : I) (y : ℤ) (neg : Bool) := let q:=if neg then -(p i) else p i
   let d:=1141*y^2+4*q; let a:=d.sqrt
-  [((a-y)/2),((-a-y)/2)].all (fun x => decide ((norm (elem x y)=q ∧ (x+r i*y)%p i=0) →
+  [((a-y)/2),((-a-y)/2)].all (fun x => decide (((elem x y).norm=q ∧ (x+r i*y)%p i=0) →
     y=yMin i ∧ (x=xMin false i ∨ x=xMin true i)))
 private lemma allY (i : I) (y : ℤ) (lo : 0 ≤ y) (hi : y ≤ yMin i)
     (neg : Bool) : work i y neg = true := by
@@ -92,14 +88,14 @@ private lemma allY (i : I) (y : ℤ) (lo : 0 ≤ y) (hi : y ≤ yMin i)
 private lemma minProof (i : I) (x y : ℤ) (lo : 0 ≤ y) (h : Ideal.span {elem x y} = idealAt i) :
     yMin i≤y ∧ (y=yMin i → x=xMin false i ∨ x=xMin true i) := by
   by_cases hi:y≤yMin i
-  · let neg : Bool := decide (norm (elem x y)= -p i)
+  · let neg : Bool := decide ((elem x y).norm= -p i)
     let q:=if neg then -(p i) else p i
-    have eq:norm (elem x y)=q := by
-      by_cases negN:norm (elem x y)= -p i
+    have eq:(elem x y).norm=q := by
+      by_cases negN:(elem x y).norm= -p i
       · simpa only [q,neg,decide_eq_true negN,ite_true] using negN
       · simpa only [q,neg,decide_eq_false negN,Bool.false_eq_true,ite_false] using
           (normOf i x y h).resolve_right negN
-    have sq:1141*y^2+4*q=(2*x+y)^2 := by change x^2+x*y-285*y^2=q at eq; linear_combination -4*eq
+    have sq:1141*y^2+4*q=(2*x+y)^2 := by have e:x*x+1*x*y-285*y*y=q := eq; linear_combination -4*e
     have xs:x∈[((1141*y^2+4*q).sqrt-y)/2,(-(1141*y^2+4*q).sqrt-y)/2] := by
       rw [sq,pow_two,Int.sqrt_eq,Int.natCast_natAbs]; rcases le_total 0 (2*x+y) with z|z
       · simp [abs_of_nonneg z]
@@ -123,12 +119,12 @@ Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Nu
 public theorem least_coefficient_generators_for_the_small_primes_at_discriminant_1141 :
     (∀ (j:Fin 6) (a:ℕ),a<primes j → ((a^2)%primes j=(a+285)%primes j ↔ ∃ i:I,p i=primes j ∧
       r i=a)) ∧
-    (∀ (i:I) (o:Bool),Ideal.span {elem (xMin o i) (yMin i)}=idealAt i ∧ norm (elem (xMin o i)
-      (yMin i))= -p i) ∧
+    (∀ (i:I) (o:Bool),Ideal.span {elem (xMin o i) (yMin i)}=idealAt i ∧ (elem (xMin o i)
+      (yMin i)).norm= -p i) ∧
     (∀ (i:I) (x y:ℤ),0≤y → Ideal.span {elem x y}=idealAt i → yMin i≤y ∧ (y=yMin i →
       x=xMin false i ∨ x=xMin true i)) := by
-  refine ⟨?_,fun i o => ⟨gives i o,(by decide +kernel : ∀ i o,norm (elem (xMin o i)
-    (yMin i))= -p i) i o⟩,minProof⟩
+  refine ⟨?_,fun i o => ⟨gives i o,(by decide +kernel : ∀ i o,(elem (xMin o i)
+    (yMin i)).norm= -p i) i o⟩,minProof⟩
   intro j a h; have b:=(by decide : ∀ j:Fin 6,primes j≤13) j
   exact (by decide +kernel : ∀ (j:Fin 6) (a:Fin 13),a.val<primes j →
     (a.val^2%primes j=(a.val+285)%primes j ↔ ∃ i:I,p i=primes j ∧ r i=a.val)) j ⟨a,by omega⟩ h
