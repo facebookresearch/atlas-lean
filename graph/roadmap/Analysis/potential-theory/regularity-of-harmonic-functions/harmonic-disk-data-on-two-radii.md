@@ -27,6 +27,21 @@ When $\alpha/\pi=p/q$ in lowest terms, the kernel of the linear map sending $u$ 
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that the homogeneous terms of the Taylor expansion at the center of a harmonic function on the disk are unique and equal $\operatorname{Re}(c_nz^n)$, where $f=\sum_nc_nz^n$ is holomorphic with real part $u$;
+- a page stating that the radial restriction $t\mapsto u(te^{i\beta})$ has Taylor coefficients $u(0)$ and $a_n\cos(n\beta)+b_n\sin(n\beta)$ for $n\ge1$;
+- a page stating that a real power series converging on $(-R,R)$ and vanishing along a sequence of positive points tending to $0$ has all coefficients zero;
+- a page stating that a harmonic function on the disk whose expansion has only terms $r^{jq}\sin(jq\theta)$ vanishes on the rays with arguments $0$ and $p\pi/q$;
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md);
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md);
+- [Harmonic functions on simply connected domains are real parts](../exists-differentiable-on-re-eq-of-harmon.md);
+- [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md);
+- [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md);
+- [The Taylor series of a holomorphic map converges to it](../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/has-fpower-series-on-ball-of-differentia.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.6)–(6.4.10), printed p. 227, for the angular modes $\cos(n\theta)$ and $\sin(n\theta)$. The main result is derived here.
