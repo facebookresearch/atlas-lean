@@ -20,9 +20,10 @@ open Real
 
 /-- **Two-sided Bayes boundary for a Gaussian shift of unknown sign.**
 Compare a standard normal observation with an equal mixture of its translates by $a$ and
-$-a$, for $a>0$ and equal hypothesis priors. Common density constants cancel. The optimal
-decision chooses the mixture precisely beyond the absolute threshold
-$\operatorname{arcosh}(\exp(a^2/2))/a$, with either choice allowed at the threshold.
+$-a$, for $a>0$ and equal hypothesis priors. Common density constants cancel. The standard
+density is at most the mixture density exactly when $|x|\ge c$, where
+$c=\operatorname{arcosh}(\exp(a^2/2))/a$, and the rule that chooses the mixture exactly when
+$|x|\ge c$ attains the pointwise minimum of the two densities.
 For every randomized decision the pointwise excess risk density equals the difference in
 the two likelihoods in absolute value times the probability of departing from the chosen
 Bayes action. The displayed risk omits the common prior and Gaussian normalizing factors.
