@@ -32,6 +32,18 @@ In particular the displayed correction may vanish; there is no assumption that $
 - [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 - [The heat solution at positive times](../../heat-equation/heat-kernel-initial-value-construction-in-one-di/heat-solution-of-pos.md)
 
+## Expansion
+
+A good expansion links:
+
+- The splitting $\theta(t,x)=\Phi(\xi_s)+d(t,\xi_s)$ of the Cole–Hopf heat solution into the diffusion-wave profile and the heat evolution of $R_s$, with the resulting exact formula for $u-U_s$ (no page yet).
+- The moment expansion of the heat evolution of $R_s$ in powers of $t^{-1/2}$, with coefficients $\int R_s$ and $\int(y-s)R_s$ (no page yet).
+- The leading term $-2\nu\,t^{-1}\big(\int R_s\big)(g/\Phi)'(\xi_s)$ of $u-U_s$, which vanishes exactly when $s=b$ (no page yet).
+- [The Cole–Hopf field of an exponentially growing positive profile solves Burgers](burgers-from-heat-burgers-of-exp-growth.md)
+- [The heat kernel has total mass one](../../heat-equation/integral-heat-kernel.md)
+- [The heat solution at positive times](../../heat-equation/heat-kernel-initial-value-construction-in-one-di/heat-solution-of-pos.md)
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=127), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.B, Example 3.B.4, (3.B.7)–(3.B.9), printed pp. 117–118, for the unit-viscosity similarity setting. The main result is derived here.
