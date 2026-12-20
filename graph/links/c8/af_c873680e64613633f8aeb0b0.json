@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/cotensor-ordinary-comparison/representable-map.md"}], "id": "af_c873680e64613633f8aeb0b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.CotensorOrdinaryComparison.representable_map"}}]}

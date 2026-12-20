@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-change/bar-change-hom-naturality.md"}], "id": "af_7aa2fafe9db4f3428004b5b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barChangeHom_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-weighted-game.md"}], "id": "af_6d68679994c245af5f4c1f68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.shapleyFormula_weightedGame"}}]}

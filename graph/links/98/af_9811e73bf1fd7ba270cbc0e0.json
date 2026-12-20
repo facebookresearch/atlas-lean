@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-global-tensor-models/dual-triangle.md"}], "id": "af_9811e73bf1fd7ba270cbc0e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalTensorModels.dualTriangle"}}]}

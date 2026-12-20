@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-energy.md"}], "id": "af_d793bed6da6f7c43db12702d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Chemistry.AngularMomentumRotorHydrogen.hydrogenEnergy"}}]}

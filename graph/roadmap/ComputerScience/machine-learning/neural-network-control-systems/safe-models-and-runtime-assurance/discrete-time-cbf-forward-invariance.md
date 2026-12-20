@@ -15,12 +15,12 @@ with the convention $0^0 = 1$ when $\gamma = 1$ and $k = 0$. In particular, $x_k
 ## Depends on
 
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
-- [Reachable sets, forward invariants and safety for discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
+- [Reachable sets, forward invariants and safety for discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
 
 ## Proof depends on
 
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
-- [Reachable sets, forward invariants and safety for discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
+- [Reachable sets, forward invariants and safety for discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
 
 ## Sources
 

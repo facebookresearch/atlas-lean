@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/autonomous-experiment-planning/route-score-pos-iff.md"}], "id": "af_2514ba0c411b4ef778bf787d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SyntheticRouteScore.routeScore_pos_iff"}}]}

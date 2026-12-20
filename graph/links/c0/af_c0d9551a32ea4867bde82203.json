@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/persistent-whole-entry-input-snapshot/preserve-local.md"}], "id": "af_c0d9551a32ea4867bde82203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.EntrySnapshotPermutation.preserve_local"}}]}

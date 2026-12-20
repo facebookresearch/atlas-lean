@@ -24,12 +24,12 @@ For $\sigma > 0$ and $0 < \lambda_2 \le \cdots \le \lambda_N$, the simultaneous 
 ## Depends on
 
 - [Pecora–Carroll master stability function](master-stability-function.md)
-- [Algebraic connectivity](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity.md)
+- [Algebraic connectivity](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity.md)
 
 ## Proof depends on
 
 - [Pecora–Carroll master stability function](master-stability-function.md)
-- [$\lambda_2 > 0$ exactly for connected multigraphs](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-pos-iff.md)
+- [$\lambda_2 > 0$ exactly for connected multigraphs](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-pos-iff.md)
 
 ## Sources
 

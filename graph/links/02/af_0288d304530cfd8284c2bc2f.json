@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/cov-lower-bound/cov-lower-bound.md"}], "id": "af_0288d304530cfd8284c2bc2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.CovLowerBound.cov_lower_bound"}}]}

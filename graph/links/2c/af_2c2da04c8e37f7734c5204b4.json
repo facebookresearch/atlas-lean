@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/solow-growth-model/solow-map-lt-self-iff.md"}], "id": "af_2c2da04c8e37f7734c5204b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowSteadyState.solow_map_lt_self_iff"}}]}

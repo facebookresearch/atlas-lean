@@ -22,8 +22,8 @@ The source's claims beyond the statement above. The full version, an unrefereed 
 - [The simpler Hilbert's tenth problem SHTP is undecidable](simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [An input of SHTP has a solution exactly when its reduction sentence has a finite model](reduction-from-shtp/solvable-iff-reduction-sentence-finitely-satisfiable.md)
 - [The local translation of the reduction sentence has a finite model exactly when the reduction sentence does](reduction-from-shtp/local-translation-of-the-reduction-sentence.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

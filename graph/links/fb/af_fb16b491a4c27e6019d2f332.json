@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-03/fg-risk-set-eq-risk-set.md"}], "id": "af_fb16b491a4c27e6019d2f332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.fgRiskSet_eq_riskSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/smooth-maps-between-manifolds/cont-mdiff-iff-forall-cont-mdiff-comp.md"}], "id": "af_93f6c3d972443d81d49430c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "contMDiff_iff_forall_contMDiff_comp"}}]}

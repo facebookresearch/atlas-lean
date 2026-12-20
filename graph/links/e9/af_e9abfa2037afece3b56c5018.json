@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computable-winning-strategies/some-three-move-game-has-no-computable-winning.md"}], "id": "af_e9abfa2037afece3b56c5018", "object": [{"location": {"declaration": "Cslib.Decidability.exists_three_move_winning_not_computable"}}]}

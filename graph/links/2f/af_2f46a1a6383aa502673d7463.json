@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/marked-curve-stabilization/is-nodal.md"}], "id": "af_2f46a1a6383aa502673d7463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedCurveStabilization.IsNodal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/vote-agreement-maximizers.md"}], "id": "af_2638f3fd2f20997becdecfd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.vote_agreement_maximizers"}}]}

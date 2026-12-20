@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-placement-games/tak-adjacent-iff-dist-eq-one.md"}], "id": "af_967ba8e81551dc9d22fc34b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.takAdjacent_iff_dist_eq_one"}}]}

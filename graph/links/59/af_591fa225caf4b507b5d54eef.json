@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/student-two-sided-pvalue-unit.md"}], "id": "af_591fa225caf4b507b5d54eef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.studentTwoSidedPValue_unit"}}]}

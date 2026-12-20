@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/eq-initial-iff.md"}], "id": "af_5f63f833b7dea73cd26324ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ParityGame.WinRecord.eq_initial_iff"}}]}

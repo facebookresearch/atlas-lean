@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/card-pow-eq-prime.md"}], "id": "af_cfe8c953fa24c60f3f987688", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ZMod.card_pow_eq_prime"}}]}

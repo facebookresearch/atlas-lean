@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/upwind-scheme/upwind-nonneg.md"}], "id": "af_a40ef5c2dbd66a63aec16b64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.upwind_nonneg"}}]}

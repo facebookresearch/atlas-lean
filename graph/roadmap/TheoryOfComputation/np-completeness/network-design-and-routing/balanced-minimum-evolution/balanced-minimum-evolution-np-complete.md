@@ -15,8 +15,8 @@ The proof has two independent parts: [BALANCED MINIMUM EVOLUTION belongs to NP](
 
 - [BALANCED MINIMUM EVOLUTION belongs to NP](balanced-minimum-evolution-mem-np.md)
 - [3-COLOR reduces to BALANCED MINIMUM EVOLUTION](col3-dec-poly-many-one-red-balanced-mini.md)
-- [3-COLOR is NP-complete](../../graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3-COLOR is NP-complete](../../graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-09/col3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
