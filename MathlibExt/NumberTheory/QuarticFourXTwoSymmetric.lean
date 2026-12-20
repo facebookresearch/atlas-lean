@@ -19,7 +19,7 @@ import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.Tactic
 
 /-!
-# The symmetric Galois group of a quartic and its cubic resolvent
+# The Galois group of $X^4-4X+2$ over $\mathbb{Q}$ is $S_4$
 
 ## References
 
@@ -122,11 +122,14 @@ private lemma twoReal : Fintype.card ((four ℚ).rootSet ℝ)=2 := by
   change Fintype.card (f.rootSet ℝ)=2; omega
 
 /-- **The quartic $X^4-4X+2$ has the full symmetric Galois group on its four roots.**
-Its cubic resolvent splits in its splitting field and has discriminant $-4864$.
+The quartic $X^4-4X+2$ and the cubic $X^3-8X-16$ are irreducible over $\mathbb{Q}$, this cubic
+splits in the quartic's splitting field, the cubic with coefficients $1, 0, -8, -16$ has
+discriminant $-4864$, and the Galois group acts on the four complex roots by every permutation.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf),
-v5.10, Example 4.10, p. 51. The proof realizes the three resolvent roots as sums of paired
-products and uses complex conjugation on the two nonreal roots. -/
+v5.10, Example 4.10, p. 51, where $X^3-8X-16$ is the resolvent cubic of the quartic.
+The proof realizes the three resolvent roots as sums of paired products and uses complex
+conjugation on the two nonreal roots. -/
 public theorem quartic_four_x_two_full_symmetric_group :
     let f := (X^4-4*X+2 : ℚ[X]); let r := (X^3-8*X-16 : ℚ[X])
     letI : Fact ((f.map (algebraMap ℚ ℂ)).Splits) := Gal.splits_ℚ_ℂ
