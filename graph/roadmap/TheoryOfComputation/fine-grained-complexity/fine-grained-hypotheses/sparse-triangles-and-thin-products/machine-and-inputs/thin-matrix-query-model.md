@@ -10,7 +10,13 @@ The source is an unrefereed preprint; a Lean formalization states these definiti
 
 ## Depends on
 
-- [Restricted integer word RAM](restricted-integer-word-ram.md)
+- [Bounded execution of a restricted word-RAM program](bounded-word-ram-execution.md)
+- [Initial memory for a list of input words](word-ram-input-memory.md)
+- [Admissible word widths](admissible-word-width.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

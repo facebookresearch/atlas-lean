@@ -8,7 +8,7 @@ The source is an unrefereed preprint; a Lean formalization states these results 
 
 ## Depends on
 
-- [The restricted integer word RAM](../machine-and-inputs/restricted-integer-word-ram.md)
+- [Admissible word widths](../machine-and-inputs/admissible-word-width.md)
 - [Phased Boolean products](../machine-and-inputs/three-hinted-boolean-products.md)
 - [Decay and entropy parameters](../machine-and-inputs/thin-product-decay-parameters.md)
 
