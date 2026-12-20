@@ -19,6 +19,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Whole-line wave driven by an exponentially decaying cosine profile](wave-response-to-an-exponentially-decaying-drive.md)
 - [A speed-three wave with rational forcing and local Cauchy data](rational-forcing-and-local-data-for-a-speed-three-wave.md)
+- [A forced line wave with data on two characteristic rays](forcing-in-a-characteristic-rectangle-for-the-line-wave.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
 ## Nonlinear waves
