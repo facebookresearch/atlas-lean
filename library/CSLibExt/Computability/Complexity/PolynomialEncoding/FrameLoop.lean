@@ -54,7 +54,7 @@ input is exposed, which bounds the length of each loop step.
 * `polyHead`, `polyTail`, `polyIsEmpty`, `polyNotB`, `polyIte`, `polyIteB` and `polyPack`: the
   polynomial-time maps on raw bit strings that the loop steps are built from.
   `decodeNat_eq_zero_iff`, `bool_eq_of_decode`, `decode_pair_fields`, `sum_le_of_decode`,
-  `length_encode_nat_pairs_le` and `size_decodeNat_le` read and bound decoded naturals, Booleans,
+  `length_encode_nat_pairs_le` and `decodeNat_size_le` read and bound decoded naturals, Booleans,
   pairs and lists on their encodings.
 -/
 
@@ -1332,7 +1332,7 @@ theorem length_encode_nat_pairs_le (T : List (ℕ × ℕ)) (a b : ℕ)
     omega
 
 -- Bit-size bound for the natural number decoded from a raw payload, canonical or not.
-theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem decodeNat_size_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p

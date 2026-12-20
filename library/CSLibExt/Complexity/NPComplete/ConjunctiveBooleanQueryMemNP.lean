@@ -533,8 +533,8 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     have hv := ((hw.2 a ha).2.2 _ hu).1 rfl
     exact ⟨Nat.size_le_size hv.le, hp₂ ▸ Nat.size_le_size (hσ _ hv).le⟩
   have hl := length_encode_nat_pairs_le _ _ _ hsize
-  have hsl := size_decodeNat_le Lp
-  have hsn := size_decodeNat_le Np
+  have hsl := decodeNat_size_le Lp
+  have hsn := decodeNat_size_le Np
   rw [el] at hsl
   rw [en] at hsn
   have h₁ : (certificateOf atoms σ).length * (4 * l.size + 2 * n.size + 3) ≤

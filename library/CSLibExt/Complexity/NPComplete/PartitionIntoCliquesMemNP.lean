@@ -39,7 +39,7 @@ coordinate are adjacent; and `n - |T| ≤ K`.
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance, and
   a well-formed feasible instance has a passing certificate of bit length at most `18 (|x| + 1)²`
   on an encoding `x` (`length_certificate_le_of_decode`, reusing
-  `FrameLoop.length_encode_nat_pairs_le` and `FrameLoop.size_decodeNat_le`).
+  `FrameLoop.length_encode_nat_pairs_le` and `FrameLoop.decodeNat_size_le`).
 * `partitionIntoCliquesVerify`: the check on bit strings, implemented on raw frames with the loops,
   comparisons and frame-count subtraction (`frameSub`) of
   `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the finite-state scans of
@@ -706,7 +706,7 @@ private theorem length_certificate_le_of_decode {x : List Bool}
   have hElen : es.length ≤ Ep.length :=
     Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
   have hTlen : T.length ≤ 2 * Ep.length := by omega
-  have hsn : n.size ≤ Np.length + 1 := en ▸ size_decodeNat_le Np
+  have hsn : n.size ≤ Np.length + 1 := en ▸ decodeNat_size_le Np
   have hsize : ∀ p ∈ T, p.1.size ≤ n.size ∧ p.2.size ≤ n.size := fun p hp =>
     ⟨Nat.size_le_size (hbounds p hp).1.le, Nat.size_le_size (hbounds p hp).2.le⟩
   have hl := length_encode_nat_pairs_le T n.size n.size hsize
