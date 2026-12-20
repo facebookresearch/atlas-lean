@@ -59,8 +59,8 @@ noncomputable def assess (P : I → I → ℝ) (g : ℕ → I → ℝ) (s : ℕ 
 /-- **Exact loss and simultaneous optimality.** For finite states with a nonnegative
 transition table, the policy's payoff shortfall at every initial state and horizon equals
 its accumulated nonnegative slack. Thus a policy attains the bound exactly when this charge
-is zero. There is one deterministic stopping rule attaining it for every horizon: stop on
-ties and whenever continuation is worse. Stochastic unit rows are needed for the probability
+is zero. Some state- and time-dependent stopping rule attains the value with zero slack at
+every horizon and state. Stochastic unit rows are needed for the probability
 reading, but nonnegativity alone suffices for the recursion and optimality identities.
 
 Source: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
