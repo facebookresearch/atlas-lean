@@ -11,7 +11,7 @@ module
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-/-! # A destructive binary product by addition and predecessor subroutines -/
+/-! # Multiplication of little-endian bit lists by repeated decrement and addition -/
 
 @[expose] public section
 namespace TapeProduct
@@ -50,17 +50,19 @@ private theorem dec_ok (x : List Bool) (h : 0 < val x) : val (dec x)+1 = val x :
   | nil => simp [val] at h
   | cons b x ih => cases b <;> simp [val,dec] at * <;> omega
 
-/-- **Run the three binary-tape subroutines with bounded fuel.**
-Words are little-endian: the first list entry is at the rightmost physical digit. At zero
-multiplier erase the two inputs and normalize the output, writing a single zero when its
-value is zero. Otherwise decrement the second word and add the first word to the third.
-Fuel bounds the number of additions, not the individual head actions. Missing fuel fails.
+/-- **Repeated decrement and addition on bit lists, with bounded fuel.**
+Bit lists are little-endian: the first entry is the least significant bit. Given fuel `n` and
+bit lists `x`, `y`, `z`: if `y` has value zero, the result is `some` of two empty lists and
+`z` with its trailing `false` entries removed, or `[false]` if `z` has value zero. Otherwise,
+with fuel zero the result is `none`, and with fuel `m + 1` the result is that for fuel `m` on
+`x`, `y` decremented by one, and the binary sum of `x` and `z`.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 4, Exercise 4.8, pp. 154–155, with Exercises 4.5 and 4.7, p. 154,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The exercise suggests
-binary addition and decrement. Their carry and borrow operations are implemented here on
-finite tape words. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Exercise 4.8 asks for
+a three-tape Turing machine that multiplies by repeated decrement and addition (hint: Exercises
+4.5 and 4.7); this definition is that algorithm on little-endian bit lists, not a Turing
+machine. -/
 @[no_expose] def run : Nat → List Bool → List Bool → List Bool →
     Option (List Bool × List Bool × List Bool)
   | n,x,y,z => if (strip y).isEmpty then
@@ -89,26 +91,30 @@ private theorem spec (n : Nat) (x y z : List Bool) :
         rw [plus_ok,←step]; ring
       simpa [run,e,List.isEmpty_iff,same,value] using recIH
 
-/-- **Sufficient and necessary fuel, erased inputs, and the value of the final output.**
-For any finite little-endian operands and initially empty output, success with budget $n$
-is equivalent to the second operand having value at most $n$. On success both input tapes
-are empty and the third tape has product value; a zero product is represented by one zero
-bit rather than by a blank tape. The first output entry represents the rightmost digit.
+/-- **Fuel and value of repeated decrement and addition.**
+For all little-endian bit lists `x` and `y`, a fuel `n` and an empty third list, `run`
+succeeds exactly when the value of `y` is at most `n`. On success with third output `c`, the
+value of `c` is the product of the values of `x` and `y`, and if that value is zero then
+`c = [false]`.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 4, Exercise 4.8, pp. 154–155, with Exercises 4.5 and 4.7, p. 154,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These word-level
-postconditions refine the exercise's initial and final layouts. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Exercise 4.8 asks for
+a three-tape Turing machine that multiplies by repeated decrement and addition (hint: Exercises
+4.5 and 4.7); this declaration states the correctness of that algorithm on little-endian bit
+lists, not a Turing machine. -/
 theorem product (n : Nat) (x y : List Bool) :
     let value := fun w : List Bool => w.foldr (fun b k => b.toNat+2*k) 0
     ((run n x y []).isSome = true ↔ value y ≤ n) ∧
-    ∀ a b c, run n x y [] = some (a,b,c) → a=[] ∧ b=[] ∧ value c=value x*value y ∧
+    ∀ a b c, run n x y [] = some (a,b,c) → value c=value x*value y ∧
       (value c=0 → c=[false]) := by
   intro value
   have e (w : List Bool) : value w = val w := by
     induction w with | nil => rfl | cons b w ih => change b.toNat+2*value w = _; rw [ih]; rfl
   obtain ⟨budget,ok⟩ := spec n x y []
   refine ⟨by rw [budget,e,decide_eq_true_eq],?_⟩
-  simpa [e,val] using ok
+  intro a b c h
+  have := ok a b c h
+  simp only [e]; simpa [val] using this.2.2
 
 end TapeProduct
