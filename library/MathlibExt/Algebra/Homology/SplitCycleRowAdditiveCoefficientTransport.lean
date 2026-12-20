@@ -210,8 +210,15 @@ lemma coefficientModelMap_modelMap_naturality (f : K ⟶ L) (θ : F ⟶ G) :
         ((G.mapHomologicalComplex c).map f) := by
   apply HomologicalComplex.hom_ext
   intro i
-  rw [HomologicalComplex.comp_f, mapCoefficient_modelMap_f, coefficientModelMap_f,
-    HomologicalComplex.comp_f, coefficientModelMap_f, mapCoefficient_modelMap_f]
+  change
+    (((R.mapCoefficient F).modelMap (S.mapCoefficient F)
+        ((F.mapHomologicalComplex c).map f)).f i : F.obj (R.H i) ⟶ F.obj (S.H i)) ≫
+      ((coefficientModelMap (c := c) S.H θ).f i : F.obj (S.H i) ⟶ G.obj (S.H i)) =
+    ((coefficientModelMap (c := c) R.H θ).f i : F.obj (R.H i) ⟶ G.obj (R.H i)) ≫
+      (((R.mapCoefficient G).modelMap (S.mapCoefficient G)
+        ((G.mapHomologicalComplex c).map f)).f i : G.obj (R.H i) ⟶ G.obj (S.H i))
+  rw [mapCoefficient_modelMap_f, coefficientModelMap_f,
+    coefficientModelMap_f, mapCoefficient_modelMap_f]
   exact θ.naturality ((R.modelMap S f).f i)
 
 end HomologicalComplex.SplitCycleRows
