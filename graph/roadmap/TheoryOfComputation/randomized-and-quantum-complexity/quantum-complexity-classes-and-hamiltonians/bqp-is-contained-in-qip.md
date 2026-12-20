@@ -1,16 +1,18 @@
 # BQP is contained in QIP
 
-Every language in BQP has a quantum interactive proof with zero messages and the same completeness and soundness: the
-verifier runs the BQP circuit on its private register and accepts on its output, ignoring the prover. Hence $\mathrm{BQP} \subseteq \mathrm{QIP}$. If the definition of QIP requires at least one message, the same holds with one prover message that the verifier discards.
+In the uniform circuit model with the finite gate set used to define $\mathsf{QIP}$,
+every language in $\mathsf{BQP}$ has a quantum interactive proof with zero messages:
+$\mathsf{BQP} \subseteq \mathsf{QIP}$.
 
-## Proof
+## Expansion
 
-With zero messages there are no prover channels, so the acceptance probability of every prover equals the probability that the
-verifier's own circuit accepts, which is at least $2/3$ on inputs in the language and at most $1/3$ otherwise.
+Relate the input-dependent lists of exact two-qubit gates in the linked BQP definition to
+circuits over the verifier's finite gate set, generated uniformly from the input length.
+The simulation must preserve the $2/3$ completeness and $1/3$ soundness bounds.
 
 ## Depends on
 
-- [Quantum interactive proofs (QIP) and IP subset QIP](quantum-interactive-proofs-and-ip-subset-qip.md)
+- [QIP for decision problems](qip-for-decision-problems.md)
 - [BQP](../../complexity-classes/time-and-space-complexity-classes/bqp.md)
 
 ## Proof depends on
@@ -19,4 +21,7 @@ verifier's own circuit accepts, which is at least $2/3$ on inputs in the languag
 
 ## Sources
 
-- J. Watrous, *Quantum computational complexity*, arXiv:0804.3401, Section VI.1 (definition of quantum interactive proofs and the classes QIP(m, a, b)). <https://arxiv.org/abs/0804.3401>
+- John Watrous, [*Quantum Computational Complexity*](https://arxiv.org/abs/0804.3401v1),
+  arXiv:0804.3401v1 (2008), §III.2, p. 8 (gate set), §IV.1, pp. 12–13 (BQP), §VI.1,
+  pp. 25–26 (QIP), and §VI.2, p. 27, paragraph after Theorem 12 (zero messages in the
+  survey's common circuit model).
