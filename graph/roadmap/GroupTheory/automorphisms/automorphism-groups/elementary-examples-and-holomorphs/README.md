@@ -21,6 +21,9 @@ The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subg
 - [The colored link of a vertex in a triangle division](colored-link-of-a-triangle-division.md) — color an edge by the part containing the triangle it forms with the chosen vertex.
 - [Each pair of vertices lies in two triangles of each part](triangle-division-pair-balance.md) — the four triangles through any given pair split evenly.
 - [The 3-cycle $(123)$ moves an admissible triangle division](three-cycle-moves-triangle-division.md) — the relabeling witnesses nontriviality on the alternating subgroup.
+- [There are fifteen triple transpositions on six letters](triple-transpositions-on-six-letters.md) — count the matchings into three unordered pairs.
+- [Swapping labels 1 and 2 on triangle divisions](swapping-labels-1-and-2-on-triangle-divisions.md) — the relabeling pairs the six divisions with no fixed division.
+- [Swapping labels 1 and 2 on opposite icosahedral pairs](swapping-labels-1-and-2-on-opposite-icosahedral-pairs.md) — face triples containing label 6 rule out a fixed pair.
 
 The holomorph puts a group and all its automorphisms into a single semidirect product.
 
