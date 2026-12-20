@@ -8,7 +8,7 @@ be the hypergeometric upper tail. The **minimum hypergeometric (mHG) score** of 
 
 $$\mathrm{mHG}(\lambda) = \min_{1 \le n < N} \mathrm{HGT}\big(b_n(\lambda); N, B, n\big),$$
 
-the enrichment at the most favourable cutoff of the ranked list.
+the enrichment at the most favourable cutoff of the ranked list. For $N = 1$ there is no cutoff, and this minimum over an empty range is $+\infty$.
 
 **Proposition (lattice-path p-value).** Let $\lambda$ be uniform on $\Lambda$ and fix $p \in [0,1]$. Call a grid point $(n, b)$ with $1 \le n < N$ *rejecting* if $\mathrm{HGT}(b; N, B, n) \le p$, and let $R = R(p)$ be the set of rejecting points. Let $\Pi_R(n, b)$ be the number of monotone lattice paths from $(0,0)$ to $(n,b)$, with steps $(1,0)$ and $(1,1)$, that visit no point of $R$. Then
 
@@ -18,11 +18,13 @@ and $\Pi_R$ satisfies the recursion $\Pi_R(0,0) = 1$, $\Pi_R(n, b) = 0$ if $b < 
 
 $$\Pi_R(n, b) = \Pi_R(n - 1, b) + \Pi_R(n - 1, b - 1).$$
 
-Hence the exact p-value is computed with $O(NB)$ additions, with no simulation and no multiple-testing correction over cutoffs.
-
 ## Expansion
 
 Map $\lambda$ to the path whose $i$-th step is $(1, \lambda_i)$; this is a bijection between $\Lambda$ and the $\binom{N}{B}$ paths from $(0,0)$ to $(N,B)$, and the path visits $(n, b_n(\lambda))$ after $n$ steps. By definition $\mathrm{mHG}(\lambda) \le p$ exactly when some visited point with $n < N$ is rejecting, so the complementary event is that the path avoids $R$. Counting avoiding paths by the last step gives the recursion, since a path reaching a non-rejecting $(n,b)$ arrives from $(n-1,b)$ or $(n-1,b-1)$ and every prefix of an avoiding path is avoiding. Because the cutoff is chosen to maximize enrichment, $\mathrm{mHG}(\lambda)$ itself is not a p-value; the recursion calibrates it exactly under the null that all label configurations with $B$ ones are equally likely. The source extends the score to occurrence counts (several motif copies per sequence) with a multidimensional hypergeometric model and uses the exact p-value to filter motif seeds.
+
+## Remarks
+
+The source's claims beyond the statement above. Eden, Lipson, Yogev and Yakhini compute $\Pi_R(N, B)$ for a given $p$ by dynamic programming with this recursion, in $O(N^2)$ operations (Materials and Methods, "Calculating the p-value of the mHG score"), and they present the exact p-value as a way to account for the choice of cutoff without multiple-testing corrections or simulations (Results, "Statistics and Algorithms in a Nutshell").
 
 ## Sources
 
