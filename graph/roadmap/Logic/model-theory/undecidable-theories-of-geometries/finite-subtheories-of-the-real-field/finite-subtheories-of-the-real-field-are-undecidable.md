@@ -7,7 +7,7 @@ Let $\mathcal{L}_r = \{+, -, \times, 0, 1\}$ be the first-order language of ring
 
 ## Remarks
 
-The source's claims beyond the statement above. Ziegler's Corollary 1 (Beeson translation, §1, pp. 1-2) and Tyrrell's Corollary 2.2 (JSL 90(2), 2025, p. 512; DPhil thesis, Corollary 3.1.3, pp. 41-42) establish finite undecidability in $\mathcal{L}_r$ also for $\mathbb{C}$ ($\mathrm{ACF}_0$), $\widetilde{\mathbb{F}_p(t)}$ ($\mathrm{ACF}_p$), and $\mathbb{Q}_p$ ($p\mathrm{CF}$). As consequences of the real case, the first-order theory of Euclidean fields, and the theories of Pythagorean fields and of Pythagorean fields of characteristic $0$, are undecidable (Ziegler, Beeson translation, Introduction, p. 1; Beklemishev, Dmitrieva and Makowsky, arXiv:2012.03250v2, §6, Corollary 1, p. 17, and §9, Proposition 5, p. 25).
+The source's claims beyond the statement above. Ziegler's Corollary 1 (Beeson translation, §1, pp. 1-2) and Tyrrell's Corollary 2.2 (JSL 90(2), 2025, p. 512; DPhil thesis, Corollary 3.1.3, pp. 41-42) establish finite undecidability in $\mathcal{L}_r$ also for $\mathbb{C}$ ($\mathrm{ACF}_0$), $\widetilde{\mathbb{F}_p(t)}$ ($\mathrm{ACF}_p$), and $\mathbb{Q}_p$ ($p\mathrm{CF}$). As consequences of the real case, the first-order theory of Euclidean fields, and the theories of Pythagorean fields and of Pythagorean fields of characteristic $0$, are undecidable (Ziegler, Beeson translation, Introduction, p. 1; Beklemishev, Dmitrieva and Makowsky, arXiv:2012.03250v2, §6, Corollary 1, p. 17, and §9, Proposition 5, p. 25). The characteristic-$0$ case is stated only in the preprint, which is unrefereed.
 
 ## Depends on
 
