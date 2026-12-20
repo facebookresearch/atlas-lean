@@ -12,7 +12,7 @@ The bound $k=0$ is allowed. The comparison concerns the weighted languages, not 
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

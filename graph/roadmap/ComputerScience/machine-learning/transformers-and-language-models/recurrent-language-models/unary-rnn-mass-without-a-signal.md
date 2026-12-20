@@ -13,7 +13,7 @@ where $(-1;q)_\infty$ is the infinite $q$-Pochhammer symbol at $-1$.
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [A unary recurrent network with a termination signal](unary-rnn-with-a-termination-signal.md)
-- [Infinite $q$-Pochhammer symbol](../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/q-pochhammer-symbol/q-pochhammer-inf.md)
+- [Infinite $q$-Pochhammer symbol](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/q-pochhammer-symbol/q-pochhammer-inf.md)
 
 ## Proof depends on
 

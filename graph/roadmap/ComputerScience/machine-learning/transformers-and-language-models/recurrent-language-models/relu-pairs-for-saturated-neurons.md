@@ -18,7 +18,7 @@ $$
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
-- [Rectified linear unit](../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
+- [Rectified linear unit](../../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 
 ## Proof depends on
 

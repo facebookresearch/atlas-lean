@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Infinite $q$-Pochhammer symbol](../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/q-pochhammer-symbol/q-pochhammer-inf.md)
+- [Infinite $q$-Pochhammer symbol](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/q-pochhammer-symbol/q-pochhammer-inf.md)
 
 ## Proof depends on
 

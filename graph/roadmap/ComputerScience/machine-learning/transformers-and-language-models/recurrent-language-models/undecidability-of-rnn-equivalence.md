@@ -12,7 +12,7 @@ The equality is of real word weights, including the weight of the empty word. Th
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
