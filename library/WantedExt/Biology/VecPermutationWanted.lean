@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Matrix.Vec
 public import Domains.Biology.Ecology.Leslie
+public import MathlibExt.LinearAlgebra.Matrix.AgeStageMarginals
 
 @[expose] public section
 
@@ -91,24 +92,5 @@ public theorem_wanted ageStageProjection_blockLeslie
         MathlibExt.Biology.Ecology.Leslie.leslieMatrix
           (fun j => F j i k) (fun j => U j i k) a b +
             (if a.val + 1 = ω ∧ b = a then U b i k else 0)
-
-/-- **Age and stage marginals of the population vector.** For every `s × ω` population matrix
-`N`, `(I_ω ⊗ 1_sᵀ) vec N` is the marginal age distribution `j ↦ ∑_i N_ij`, and
-`(1_ωᵀ ⊗ I_s) vec N` is the marginal stage distribution `i ↦ ∑_j N_ij`. Both are instances of
-Roth's identity `vec (R N C) = (Cᵀ ⊗ R) vec N` (Mathlib's `Matrix.kronecker_mulVec_vec`).
-
-Source: H. Caswell, C. de Vries, N. Hartemink, G. Roth and S. F. van Daalen,
-"Age × stage-classified demographic analysis: a comprehensive approach",
-Ecological Monographs 88(4) (2018), 560–584, Box 1, Eqs. (26)–(27),
-https://doi.org/10.1002/ecm.1306. -/
-public theorem_wanted ageStage_marginals (s ω : ℕ) :
-    (∀ N : Matrix (Fin s) (Fin ω) ℝ,
-      ((1 : Matrix (Fin ω) (Fin ω) ℝ) ⊗ₖ
-        (fun (_ : Fin 1) (_ : Fin s) => (1 : ℝ))) *ᵥ vec N =
-          fun p => ∑ i, N i p.1) ∧
-    (∀ N : Matrix (Fin s) (Fin ω) ℝ,
-      ((fun (_ : Fin 1) (_ : Fin ω) => (1 : ℝ)) ⊗ₖ
-        (1 : Matrix (Fin s) (Fin s) ℝ)) *ᵥ vec N =
-          fun p => ∑ j, N p.2 j)
 
 end WantedExt.Biology.VecPermutationWanted
