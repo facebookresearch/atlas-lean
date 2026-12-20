@@ -16,7 +16,8 @@ Construction: since $\sum_{m \ge 2} 1/\binom{m}{2} = 2 < \infty$, the Müntz–S
 
 - [Partial sums of the reciprocals of $\binom{m}{2}$](../../kingman-s-coalescent-and-watterson-s-estimator/sum-inv-choose-two.md)
 - [Change of variables in the Lebesgue integral on the line](../../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
-- [Müntz–Szász theorem in $L^1[0,1]$: non-density for a convergent reciprocal series](../../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/muntz-szasz-non-density-in-l1.md)
+- [Non-density of positive powers in $L^1[0,1]$](../../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/non-density-of-positive-powers-in-l1.md)
+- [Bounded annihilators of powers in $L^1[0,1]$](../../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/bounded-annihilators-of-powers-in-l1.md)
 - [Hahn–Banach characterisation of density by the vanishing of the continuous annihilator](../../../../Analysis/banach-spaces/duality-and-weak-topologies/annihilators-and-the-bipolar-theorem/topological-annihilator-eq-bot-iff-dense.md)
 - [Representation of the dual of $L^1$ by $L^\infty$ on a σ-finite measure space](../../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 - [Change of variables for the Bochner integral under an injective differentiable map](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)

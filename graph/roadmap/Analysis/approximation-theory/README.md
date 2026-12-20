@@ -25,6 +25,6 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 ## Related topics
 
 - [Two-layer neural networks and Barron space](../../ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/README.md): the quantitative counterpart of the universal approximation theorem; on the Barron space two-layer ReLU networks of width $m$ approximate at the dimension-free rate $m^{-1/2}$ in $L^2$, with controlled path norm.
-- [Müntz–Szász theorem in $L^1[0,1]$: non-density for a convergent reciprocal series](polynomial-approximation-and-interpolation/muntz-szasz-non-density-in-l1.md)
+- [Non-density of positive powers in $L^1[0,1]$](polynomial-approximation-and-interpolation/non-density-of-positive-powers-in-l1.md)
 
 - [Sparse Energy Bound](norm-to-euclidean-lin-le-of-sparse.md)
