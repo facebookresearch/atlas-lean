@@ -2,7 +2,7 @@
 
 Two-variable logic over finite structures with two linear orders, their successor relations and arbitrarily many unary relations, and no other binary relations, has an undecidable finite satisfiability problem.
 
-**Theorem (Manuel).** Let $<_1$, $+1_1$, $<_2$, $+1_2$ be distinct binary predicate symbols. For a finite structure in which $<_i$ is a [strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), the successor relation of $<_i$ is the set of pairs $(a, b)$ with $a <_i b$ such that no element $c$ satisfies $a <_i c$ and $c <_i b$. Let $L$ be the set of [FO²](two-variable-logic-and-its-counting-extension.md) sentences whose symbols are $<_1$, $+1_1$, $<_2$, $+1_2$ and unary predicate symbols, the sentences of $\mathrm{FO}^2(*, 0, \{<_1, +1_1, <_2, +1_2\})$, and let $S \subseteq L$ be the set of those that have a finite model in which, for $i = 1, 2$, $<_i$ is a strict total order and $+1_i$ is its successor relation. Then $S$ is not decidable.
+**Theorem (Manuel).** Let $<_1$, $+1_1$, $<_2$, $+1_2$ be distinct binary predicate symbols. For a finite structure in which $<_i$ is a [strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), the successor relation of $<_i$ is the set of pairs $(a, b)$ with $a <_i b$ such that no element $c$ satisfies $a <_i c$ and $c <_i b$. Let $L$ be the set of [FO²](two-variable-logic-and-its-counting-extension.md) sentences whose symbols are $<_1$, $+1_1$, $<_2$, $+1_2$ and unary predicate symbols, the sentences of $\mathrm{FO}^2(*, 0, \{<_1, +1_1, <_2, +1_2\})$, and let $S \subseteq L$ be the set of those that have a finite model in which, for $i = 1, 2$, $<_i$ is a strict total order and $+1_i$ is its successor relation. Then $S$ is not decidable.
 
 The page assumes that the unary predicate symbols are taken from a fixed set $\{U_0, U_1, \dots\}$, one for each natural number, and that sentences are coded by natural numbers through a standard Gödel numbering, primitive recursive in both directions. A set of sentences is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
@@ -15,7 +15,7 @@ The page states the result for strict linear orders and arbitrary unary predicat
 ## Depends on
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

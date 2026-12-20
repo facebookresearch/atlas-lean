@@ -9,8 +9,8 @@ The result adapts to every class of finite modular lattices that contains the pa
 ## Depends on
 
 - [Modular lattice](../modular-lattice.md)
-- [Group](../../../GroupTheory/group-basics/group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Group](../../../../GroupTheory/group-basics/group.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
