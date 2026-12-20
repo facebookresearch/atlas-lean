@@ -2,6 +2,7 @@
 
 - [Normalizing the two Green-kernel solutions at a limit-circle endpoint](green-kernel-normalization-at-a-limit-circle-end.md)
 - [Left branch of the Green kernel](kernel-of-le.md)
+- [Dirichlet resolvent trace from the logarithmic derivative of an endpoint value](dirichlet-characteristic-function-and-resolvent-trace.md)
 - [The free half-line Robin resolvent and its negative eigenvalue](robin-half-line-green-kernel-and-its-negative-pole.md)
 - [Right branch of the Green kernel](kernel-of-lt.md)
 - [Critical point-interaction strengths determine a Robin interval problem](critical-point-strengths-determine-a-robin-interval.md)
