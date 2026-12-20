@@ -318,9 +318,12 @@ to the diagonal of the unit-edge Laplacian. The determinant sums one term per ro
 spanning forest, the product of the weights of its roots. No positivity or invertibility
 of the weights is required.
 
-Source: P. Chebotarev and E. Shamis, *Matrix-Forest Theorems*, [Theorem 5, p. 5, and Appendix, Lemmas 3–4, p. 7](https://arxiv.org/pdf/math/0602575#page=5),
+Sources: P. Chebotarev and E. Shamis, *Matrix-Forest Theorems*, [Theorem 5, p. 5, and Appendix, Lemmas 3–4, p. 7](https://arxiv.org/pdf/math/0602575#page=5),
 for the total forest determinant and the scalar characteristic-polynomial coefficients.
-Independent vertex weights over a commutative ring are obtained here. -/
+L. Avena and A. Gaudillière, *Random spanning forests, Markov matrix spectra and well
+distributed points*, arXiv:1310.1723v4, Theorem 3.1, (3.1), p. 13, with the weights (1.12),
+p. 4 (not read; unverified). Avena and Gaudillière state the identity for killing rates in
+$[0,\infty]$; this declaration states it for weights in any commutative ring. -/
 public theorem matrixForest_det {R : Type*} [CommRing R] (z : V → R) :
     (G.lapMatrix R + diagonal z).det =
       ∑ S : Finset V, (G.rootedForestCount S : R) * ∏ v ∈ S, z v := by
@@ -328,8 +331,7 @@ public theorem matrixForest_det {R : Type*} [CommRing R] (z : V → R) :
 
 /-- **Counting all rooted spanning forests by a single determinant.** In a finite simple
 graph, the determinant of the identity plus the integer Laplacian counts all pairs of a
-spanning forest and a root set meeting every component once. The empty graph on any vertex
-set contributes its unique forest, rooted at all vertices.
+spanning forest and a root set meeting every component once.
 
 Source: P. Chebotarev and E. Shamis, *Matrix-Forest Theorems*,
 [Theorem 5, p. 5](https://arxiv.org/pdf/math/0602575#page=5), specialized to unit edges. -/
