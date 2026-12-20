@@ -37,6 +37,8 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [A polynomial sum of rational squares has a polynomial representation of the same length](fixed-length-polynomial-representation.md) — the Cassels–Pfister representation result for a fixed number of squares.
 - [A variable square plus a nonzero constant is not a square](variable-square-plus-constant.md) — the one-square obstruction, including for fields of level one.
 - [Adding the variable square raises the square count by one in the anisotropic range](variable-square-shift.md) — the fixed-length comparison behind the rational-function lower bounds.
+- [Anisotropic sums of squares descend from rational functions to polynomials](anisotropic-square-descent.md) — remove denominators without increasing the number of squares.
+- [An isotropic sum of squares represents every polynomial](isotropic-polynomial-squares.md) — a nonzero zero of the sum-of-squares form over the coefficient field gives a uniform representation over the polynomial ring.
 
 ## Related results
 
