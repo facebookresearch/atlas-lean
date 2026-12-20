@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Best agreement when positions are shuffled
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan counts coordinate mismatches without shuffling. The exact optimization over position permutations is derived here, not over alphabet relabelings. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan's distance is relative (the fraction of differing coordinates, with no shuffling); here we count matching sites after permuting positions, without dividing by the length. The exact optimization over position permutations is derived here, not over alphabet relabelings. -/
 
 open MathlibExt.InformationTheory.ShuffledWordHistogramAgreement Finset
 namespace ShuffledWordHistogramAgreementTest

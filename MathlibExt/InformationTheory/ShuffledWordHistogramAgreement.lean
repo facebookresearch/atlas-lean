@@ -16,7 +16,9 @@ import Mathlib.Tactic
 # Best agreement when positions are shuffled
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan counts coordinate mismatches without shuffling.
+§5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan's distance is relative: the fraction of
+coordinates where two words differ, with no shuffling. This development instead counts matching
+sites after permuting positions, without dividing by the length (so it also covers empty words).
 The exact optimization over position permutations is derived here, not over alphabet relabelings.
 -/
 
@@ -34,15 +36,18 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 coordinates. This set permits a position permutation. -/
 def hits (x y : I → A) (σ : Equiv.Perm I) := univ.filter fun i ↦ x i=y (σ i)
 
-/-- **All optimal position matchings.** For two words on a finite index set with a finite
-alphabet, the maximum number of agreeing positions after permuting one word is the sum of
-the smaller multiplicities of every symbol. A matching is optimal iff it realizes that
-many matches for each symbol separately. If not, there are two unmatched positions whose
-partners can be swapped to gain at least one match without losing any current one. Ordinary
-Hamming loss is word length minus this agreement count.
+/-- **All optimal position matchings.** Let $x,y : I\to A$ be two words on a finite index set
+$I$ over a finite alphabet $A$ with decidable equality, and for each symbol $a$ let $m_a$ be the
+smaller of the numbers of positions where $x$ equals $a$ and where $y$ equals $a$. For a
+permutation $\sigma$ of $I$, count the agreement sites $i$ with $x_i=y_{\sigma(i)}$ (an integer
+count, not divided by the length of the words). Then some $\sigma$ has exactly $\sum_a m_a$
+agreement sites; every $\sigma$ has at most $\sum_a m_a$; and $\sigma$ attains $\sum_a m_a$ if and
+only if, for every symbol $a$, the number of agreement sites $i$ with $x_i=a$ equals $m_a$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan measures ordinary coordinate distance. The free
+§5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan's distance is relative: the fraction of
+coordinates where two words differ, with no shuffling. This theorem counts matching sites after
+permuting positions, without dividing by the length (so it also covers empty words). The free
 position-shuffle optimization, including ties, is derived here. -/
 theorem optimum [Fintype A] (x y : I → A) :
     let m := fun a ↦ min (#{i | x i=a}) (#{i | y i=a})
@@ -61,6 +66,8 @@ theorem optimum [Fintype A] (x y : I → A) :
     dsimp [c,m]; rw [part,← sizeY σ]
     exact le_min (card_le_card inter_subset_left) (card_le_card inter_subset_right)
   obtain ⟨σ,_,mx⟩ := univ.exists_max_image (fun τ : Equiv.Perm I ↦ (hits x y τ).card) univ_nonempty
+  -- At a maximizing `σ`, if some symbol fell short of its bound, two unmatched positions could
+  -- swap partners to gain a match without losing any current one, contradicting maximality.
   have tight (a : A) : c σ a=m a := by
     by_contra! ne; have small := lt_of_le_of_ne (le σ a) ne
     let X := univ.filter (fun i ↦ x i=a); let Y := univ.filter (fun i ↦ y (σ i)=a)
