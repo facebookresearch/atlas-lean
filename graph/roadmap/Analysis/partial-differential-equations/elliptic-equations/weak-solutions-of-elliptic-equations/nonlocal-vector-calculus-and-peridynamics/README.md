@@ -19,4 +19,4 @@ Abstract Hilbert-space coercivity and variational existence build on the Lax–M
 
 ## Related topics
 
-- [Asymptotically compatible nonlocal schemes](../../../numerical-analysis/numerical-boundary-value-problems/asymptotically-compatible-nonlocal-schemes/README.md)
+- [Asymptotically compatible nonlocal schemes](../../../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/asymptotically-compatible-nonlocal-schemes/README.md)

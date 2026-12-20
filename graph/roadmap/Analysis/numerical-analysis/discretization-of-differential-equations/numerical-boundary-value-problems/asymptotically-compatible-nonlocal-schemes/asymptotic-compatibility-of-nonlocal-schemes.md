@@ -16,8 +16,8 @@ In particular, an AC scheme converges to the correct local limit $u_0$ along eve
 
 ## Depends on
 
-- [Well-posedness of nonlocal volume-constrained boundary-value problems](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-volume-constrained-bvp-well-posedness.md)
-- [Local limit of nonlocal volume-constrained diffusion](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/bbm-local-limit-of-nonlocal-diffusion-solutions.md)
+- [Well-posedness of nonlocal volume-constrained boundary-value problems](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-volume-constrained-bvp-well-posedness.md)
+- [Local limit of nonlocal volume-constrained diffusion](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/bbm-local-limit-of-nonlocal-diffusion-solutions.md)
 
 ## Proof depends on
 

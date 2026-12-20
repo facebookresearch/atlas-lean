@@ -47,7 +47,7 @@ $$
 - [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 - [Existence and uniqueness of weak solutions of the abstract Poisson problem](../exists-unique-weak-solution.md)
 - [Dirichlet's principle](../is-min-on-energy-iff.md)
-- [Coercive bounded operators on a real Hilbert space are surjective](../../../convex-analysis-and-variations/stampacchia-s-theorem/exists-eq-of-coercive.md)
+- [Coercive bounded operators on a real Hilbert space are surjective](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/stampacchia-s-theorem/exists-eq-of-coercive.md)
 
 ## Sources
 

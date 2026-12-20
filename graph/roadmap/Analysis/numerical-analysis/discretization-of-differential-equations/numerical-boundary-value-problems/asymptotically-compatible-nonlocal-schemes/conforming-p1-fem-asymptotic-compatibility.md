@@ -2,7 +2,7 @@
 
 Continuous piecewise-linear ($P_1$) and higher-order ($P_k$, $k \ge 1$) conforming Lagrange finite-element Galerkin discretizations of nonlocal volume-constrained diffusion are unconditionally asymptotically compatible as $(h, \delta) \to (0, 0)$ along every refinement path.
 
-Let $d \ge 1$, let $\Omega \subset \mathbb{R}^d$ be a bounded polyhedral open domain, and let $\gamma_\delta(x, y) = \delta^{-(d+2)}\gamma(|x - y| / \delta)$ be a radial nonnegative kernel supported on $[0, 1]$ (radially nonincreasing if $d = 1$) with second moment $\int_{\mathbb{R}^d} |z|^2 \gamma(|z|)\,dz = d$. Let $\{\mathcal{T}_h\}_{h > 0}$ be a shape-regular family of simplicial triangulations of $\Omega$ of mesh size $h \to 0$, and let $V_h^k \subset H^1_0(\Omega)$ ($k \ge 1$) denote the continuous piecewise-polynomial Lagrange finite-element space of degree $k$ extended by zero on $\Omega_{\mathcal{I}}$ (generalizing the 1D space of [P1 finite elements](../../finite-element-method-in-one-dimension/p1-space.md)).
+Let $d \ge 1$, let $\Omega \subset \mathbb{R}^d$ be a bounded polyhedral open domain, and let $\gamma_\delta(x, y) = \delta^{-(d+2)}\gamma(|x - y| / \delta)$ be a radial nonnegative kernel supported on $[0, 1]$ (radially nonincreasing if $d = 1$) with second moment $\int_{\mathbb{R}^d} |z|^2 \gamma(|z|)\,dz = d$. Let $\{\mathcal{T}_h\}_{h > 0}$ be a shape-regular family of simplicial triangulations of $\Omega$ of mesh size $h \to 0$, and let $V_h^k \subset H^1_0(\Omega)$ ($k \ge 1$) denote the continuous piecewise-polynomial Lagrange finite-element space of degree $k$ extended by zero on $\Omega_{\mathcal{I}}$ (generalizing the 1D space of [P1 finite elements](../../finite-element-methods/finite-element-method-in-one-dimension/p1-space.md)).
 
 Because $V_h^k \subset H^1_0(\Omega) \subset V_{\delta, c}(\widehat{\Omega})$ for every $\delta > 0$, each $V_h^k$ is conforming for both the nonlocal problem and the classical Dirichlet Poisson problem, and standard $H^1$ nodal interpolation satisfies
 
@@ -21,12 +21,12 @@ where $u_0 \in H^1_0(\Omega)$ solves $-\Delta u_0 = f$.
 ## Depends on
 
 - [Tian–Du abstract Galerkin theorem for asymptotic compatibility](tian-du-abstract-ac-galerkin-theorem.md)
-- [Sobolev space $H^1_0(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
+- [Sobolev space $H^1_0(U)$](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 
 ## Proof depends on
 
 - [Tian–Du abstract Galerkin theorem for asymptotic compatibility](tian-du-abstract-ac-galerkin-theorem.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
 
 ## Sources
 

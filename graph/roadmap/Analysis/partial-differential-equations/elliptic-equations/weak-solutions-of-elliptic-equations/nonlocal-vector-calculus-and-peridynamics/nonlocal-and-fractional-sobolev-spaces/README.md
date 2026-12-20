@@ -15,6 +15,6 @@ For $p = 2$ on $\mathbb{R}^d$, the Fourier-defined fractional Sobolev space $H^s
 
 ## Related topics
 
-- [Sobolev embedding theorem](../../../../function-spaces/sobolev-embedding-theorem/README.md)
-- [Rellich–Kondrachov theorem](../../../../function-spaces/rellich-kondrachov-theorem/README.md)
+- [Sobolev embedding theorem](../../../../../function-spaces/sobolev-embedding-theorem/README.md)
+- [Rellich–Kondrachov theorem](../../../../../function-spaces/rellich-kondrachov-theorem/README.md)
 - [Nonlocal vector calculus and peridynamics](../README.md)

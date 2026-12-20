@@ -16,6 +16,6 @@ Taylor remainder bounds and Fourier identities connect to Mathlib's [`taylor_mea
 
 ## Related topics
 
-- [Nonlocal vector calculus and peridynamics](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/README.md)
-- [Finite element method in one dimension](../../finite-element-method-in-one-dimension/README.md)
-- [Céa's lemma](../../c-a-s-lemma/README.md)
+- [Nonlocal vector calculus and peridynamics](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/README.md)
+- [Finite element method in one dimension](../../finite-element-methods/finite-element-method-in-one-dimension/README.md)
+- [Céa's lemma](../../finite-element-methods/c-a-s-lemma/README.md)

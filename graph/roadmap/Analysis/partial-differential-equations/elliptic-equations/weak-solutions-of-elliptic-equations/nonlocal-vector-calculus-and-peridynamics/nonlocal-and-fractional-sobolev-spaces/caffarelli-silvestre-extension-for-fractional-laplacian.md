@@ -41,7 +41,7 @@ in the distributional sense (and pointwise for $u \in \mathcal{S}(\mathbb{R}^d)$
 ## Proof depends on
 
 - [Equivalence of integral and Fourier fractional Laplacians](fractional-laplacian-integral-and-fourier-equivalence.md)
-- [Fourier inversion formula](../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+- [Fourier inversion formula](../../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
 ## Expansion
 

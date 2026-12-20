@@ -55,13 +55,13 @@ $$
 ## Depends on
 
 - [Fractional Sobolev–Slobodeckij spaces](fractional-sobolev-slobodeckij-spaces.md)
-- [Fourier transform on the Schwartz space](../../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
+- [Fourier transform on the Schwartz space](../../../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 
 ## Proof depends on
 
 - [Fractional Sobolev–Slobodeckij spaces](fractional-sobolev-slobodeckij-spaces.md)
-- [Fourier transform on the Schwartz space](../../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
-- [Fourier inversion formula](../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+- [Fourier transform on the Schwartz space](../../../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
+- [Fourier inversion formula](../../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
 ## Sources
 

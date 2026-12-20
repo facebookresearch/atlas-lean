@@ -36,13 +36,13 @@ $$
 
 - [One-dimensional uniform-grid nonlocal diffusion discretizations](nonlocal-1d-uniform-grid-p0-and-p1-discretizations.md)
 - [Fourth-order Taylor local limit of one-dimensional nonlocal diffusion](nonlocal-1d-diffusion-c4-taylor-local-limit.md)
-- [Poisson summation formula for functions with power decay](../../../harmonic-analysis/fourier-series/poisson-summation-formula.md)
+- [Poisson summation formula for functions with power decay](../../../../harmonic-analysis/fourier-series/poisson-summation-formula.md)
 
 ## Proof depends on
 
 - [One-dimensional uniform-grid nonlocal diffusion discretizations](nonlocal-1d-uniform-grid-p0-and-p1-discretizations.md)
 - [Fourth-order Taylor local limit of one-dimensional nonlocal diffusion](nonlocal-1d-diffusion-c4-taylor-local-limit.md)
-- [Poisson summation formula for functions with power decay](../../../harmonic-analysis/fourier-series/poisson-summation-formula.md)
+- [Poisson summation formula for functions with power decay](../../../../harmonic-analysis/fourier-series/poisson-summation-formula.md)
 
 ## Sources
 

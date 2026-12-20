@@ -12,7 +12,7 @@ Let $d \in \{2, 3\}$, let $\Omega \subset \mathbb{R}^d$ be a bounded Lipschitz d
 
 - [Asymptotic compatibility of conforming piecewise-linear finite elements](conforming-p1-fem-asymptotic-compatibility.md)
 - [Asymptotically compatible quadrature and meshfree nonlocal schemes](quadrature-and-meshfree-ac-nonlocal-schemes.md)
-- [Local Navier-elasticity limit and brittle fracture energy in peridynamics](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/peridynamic-navier-limit-and-fracture-energy.md)
+- [Local Navier-elasticity limit and brittle fracture energy in peridynamics](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/peridynamic-navier-limit-and-fracture-energy.md)
 
 ## Proof depends on
 

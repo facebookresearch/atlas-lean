@@ -19,14 +19,14 @@ $$
 ## Depends on
 
 - [Asymptotic compatibility of nonlocal discretizations](asymptotic-compatibility-of-nonlocal-schemes.md)
-- [Céa's lemma](../../c-a-s-lemma/norm-sub-galerkin-solution-le.md)
+- [Céa's lemma](../../finite-element-methods/c-a-s-lemma/norm-sub-galerkin-solution-le.md)
 
 ## Proof depends on
 
 - [Asymptotic compatibility of nonlocal discretizations](asymptotic-compatibility-of-nonlocal-schemes.md)
-- [Céa's lemma](../../c-a-s-lemma/norm-sub-galerkin-solution-le.md)
-- [Existence of a Galerkin solution](../../c-a-s-lemma/exists-galerkin-solution.md)
-- [Local limit of nonlocal volume-constrained diffusion](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/bbm-local-limit-of-nonlocal-diffusion-solutions.md)
+- [Céa's lemma](../../finite-element-methods/c-a-s-lemma/norm-sub-galerkin-solution-le.md)
+- [Existence of a Galerkin solution](../../finite-element-methods/c-a-s-lemma/exists-galerkin-solution.md)
+- [Local limit of nonlocal volume-constrained diffusion](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/bbm-local-limit-of-nonlocal-diffusion-solutions.md)
 
 ## Sources
 

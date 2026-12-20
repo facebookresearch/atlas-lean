@@ -29,7 +29,7 @@ $$
 ## Proof depends on
 
 - [Fractional Sobolev–Slobodeckij spaces](fractional-sobolev-slobodeckij-spaces.md)
-- [Rellich–Kondrachov, compactness form](../../../../function-spaces/rellich-kondrachov-theorem/is-compact-rellich-ball.md)
+- [Rellich–Kondrachov, compactness form](../../../../../function-spaces/rellich-kondrachov-theorem/is-compact-rellich-ball.md)
 
 ## Sources
 

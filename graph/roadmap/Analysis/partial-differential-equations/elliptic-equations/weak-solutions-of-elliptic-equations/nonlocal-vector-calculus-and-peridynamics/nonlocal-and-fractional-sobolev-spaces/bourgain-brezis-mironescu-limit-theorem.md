@@ -45,12 +45,12 @@ $$
 ## Depends on
 
 - [Fractional Sobolev–Slobodeckij spaces](fractional-sobolev-slobodeckij-spaces.md)
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 
 ## Proof depends on
 
 - [Fractional Sobolev–Slobodeckij spaces](fractional-sobolev-slobodeckij-spaces.md)
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak partial derivative on an open set](../../is-weak-partial-deriv-on.md)
 
 ## Sources

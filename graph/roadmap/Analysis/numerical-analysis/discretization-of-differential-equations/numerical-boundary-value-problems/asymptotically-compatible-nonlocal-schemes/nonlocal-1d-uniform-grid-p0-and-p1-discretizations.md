@@ -26,7 +26,7 @@ $$
 \sigma_\delta(k) = \frac{1}{\delta^2} \int_{-1}^{1} \bigl(1 - \cos(k \delta t)\bigr)\,c(t)\,dt \ge 0.
 $$
 
-**(2) Uniform-grid $P_1$ and $P_0$ discretizations.** Given mesh size $h > 0$ and ratio $r = \delta / h > 0$ on nodes $x_j = j h$ ($j \in \mathbb{Z}$), define three discretizations (building on the hat-function idea of [1D finite elements](../../finite-element-method-in-one-dimension/hat.md)):
+**(2) Uniform-grid $P_1$ and $P_0$ discretizations.** Given mesh size $h > 0$ and ratio $r = \delta / h > 0$ on nodes $x_j = j h$ ($j \in \mathbb{Z}$), define three discretizations (building on the hat-function idea of [1D finite elements](../../finite-element-methods/finite-element-method-in-one-dimension/hat.md)):
 
 - The **piecewise-linear ($P_1$) Galerkin FEM** uses the continuous hat basis $\phi_j^{(1)}(x) = \max(0, 1 - |x - j h| / h)$, yielding stiffness entries $A^{(1)}_{m,j} = B_\delta(\phi_j^{(1)}, \phi_m^{(1)})$ and mass entries $M^{(1)}_{m,j} = \int_{\mathbb{R}} \phi_j^{(1)}(x)\phi_m^{(1)}(x)\,dx$.
 - For $c \in L^1([-1, 1])$, the **piecewise-constant ($P_0$) Galerkin FEM** uses the cell indicator basis $\phi_j^{(0)}(x) = \mathbf{1}_{[(j - 1/2)h,\, (j + 1/2)h]}(x)$, yielding $A^{(0)}_{m,j} = B_\delta(\phi_j^{(0)}, \phi_m^{(0)})$ and diagonal mass $M^{(0)}_{m,j} = h\,\delta_{m,j}$.
@@ -38,7 +38,7 @@ $$
 
 ## Depends on
 
-- [Nonlocal diffusion operator and energy bilinear form](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-diffusion-operator-and-bilinear-form.md)
+- [Nonlocal diffusion operator and energy bilinear form](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-diffusion-operator-and-bilinear-form.md)
 
 ## Proof depends on
 
