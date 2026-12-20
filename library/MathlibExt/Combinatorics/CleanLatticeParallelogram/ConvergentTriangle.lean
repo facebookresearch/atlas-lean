@@ -19,11 +19,11 @@ import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentVectors
 /-!
 # Lattice points in a convergent triangle
 
-For natural numbers $1 \le a < n$, let $m$ be the first termination index of the regular
+For natural numbers $a \ge 1$ and $n$, let $m$ be the first termination index of the regular
 continued fraction of $n/a$. For $0 \le i \le m$, use $v_{i-2}$ and $v_{i-1}$ as a lattice
-basis. The triangle on $0$, $v_{i-2}$ and $v_i$ becomes the triangle on $(0,0)$, $(1,0)$ and
-$(1,q_i)$. Its lattice points are the origin and the $q_i+1$ points on the vertical edge,
-all outside the interior.
+basis. The convex hull in the plane of $0$, $v_{i-2}$ and $v_i$ (which may be degenerate when
+$q_i = 0$) becomes the convex hull of $(0,0)$, $(1,0)$ and $(1,q_i)$. Its lattice points are the
+origin and the $q_i+1$ points on the segment $[(1,0), (1,q_i)]$, all outside the planar interior.
 
 ## References
 
@@ -202,19 +202,21 @@ private theorem coordinate_triangle (q : ℤ) (hq : 0 ≤ q) :
     · have hpz : z = ((↑(1 : ℤ) : ℝ), (y : ℝ)) := by simpa [ht] using hp
       simpa only [← hpz] using hz
 
-/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $1 \le a < n$ be
-integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
-$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
-integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
-and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
-interior of $T_i$ contains no lattice point, and every lattice point of $T_i$ other than its
-vertices lies on the segment $[v_{i-2}, v_i]$.
+/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $a \ge 1$ and $n$
+be natural numbers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
+$n / a$, where $m$ is the least index at which it terminates, and let $v_j$ be its convergent
+vectors. For every integer $i$ with $0 \le i \le m$, let $T_i$ be the convex hull in the real
+plane of $0$, $v_{i-2}$ and $v_i$ (allowing those points to coincide when $q_i = 0$). Then the
+segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the interior of $T_i$ in the
+plane contains no lattice point, and every lattice point of $T_i$ other than these defining points
+lies on the segment $[v_{i-2}, v_i]$.
 
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 9 (`integers-2026-A10-lem-9`). -/
+Lemma 9 (`integers-2026-A10-lem-9`).
+The source assumes $0 < a < n$ and $\gcd(a, n) = 1$; the other cases are derived here. -/
 public theorem convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
+    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
     {i : ℕ} (him : i ≤ m) :
     let v' := convergentVec ((n : ℚ) / a) ((i : ℤ) - 2)
     let v := convergentVec ((n : ℚ) / a) i
@@ -235,7 +237,7 @@ public theorem convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
   have hcols : latticeParallelogram v' w ∩ latticePoints = {0, v', w, v' + w} ∧
       ∀ p ∈ latticePoints, ∃ s t : ℤ, p = (s : ℝ) • v' + (t : ℝ) • w := by
     simpa only [v', w, x, show (i : ℤ) - 2 + 1 = (i : ℤ) - 1 by omega] using
-      (convergentVec_parallelogram_latticePoints ha han hm (i := (i : ℤ) - 2) (by omega) (by omega))
+      (convergentVec_parallelogram_latticePoints ha hm (i := (i : ℤ) - 2) (by omega) (by omega))
   have hlattice : f '' latticePoints = latticePoints := by
     have hu : v' ∈ latticeParallelogram v' w ∩ latticePoints := by rw [hcols.1]; simp
     have hw : w ∈ latticeParallelogram v' w ∩ latticePoints := by rw [hcols.1]; simp
