@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/pebbling-contradictions-of-directed-acyclic-grap/card-maxterm-le.md"}], "id": "af_b598c7f1ad1cdbb789f6a5df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.Block.card_maxterm_le"}}]}

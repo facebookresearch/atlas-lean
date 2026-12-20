@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/exists-unique-is-left-cast-succ-and-is-r.md"}], "id": "af_3ceb62bedd8d0f32dd2f418f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.existsUnique_isLeft_castSucc_and_isRight_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/additive-lower-bound-uniform-of-opt-cost.md"}], "id": "af_3d94ebc4e9e1816b7913cc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.additiveLowerBound_uniform_of_optCost_le_misses"}}]}

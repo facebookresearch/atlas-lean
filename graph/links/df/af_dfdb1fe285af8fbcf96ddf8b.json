@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/feedback-even-kernel/into-kernel.md"}], "id": "af_dfdb1fe285af8fbcf96ddf8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FeedbackEvenKernel.intoKernel"}}]}

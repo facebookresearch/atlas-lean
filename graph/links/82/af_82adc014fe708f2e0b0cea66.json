@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/exists-equal-price.md"}], "id": "af_82adc014fe708f2e0b0cea66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedDilworth.exists_equal_price"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/successor/successor-transition-nat-trans-app-app.md"}], "id": "af_8d2e50e4db1480219d0c82dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Successor.successorTransitionNatTrans_app_app"}}]}

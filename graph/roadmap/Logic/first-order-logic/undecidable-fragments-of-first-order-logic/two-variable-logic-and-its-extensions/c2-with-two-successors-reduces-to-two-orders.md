@@ -2,7 +2,7 @@
 
 Finite satisfiability of two-variable logic with counting over two linear orders and their successor relations, with no other binary symbols, many-one reduces to finite satisfiability over two linear orders with at most two further binary symbols.
 
-**Lemma (Charatonik and Witkowski).** Let $<_1$, $+1_1$, $<_2$, $+1_2$ be distinct binary predicate symbols. For a finite structure in which $<_i$ is a [strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), the successor relation of $<_i$ is the set of pairs $(a, b)$ with $a <_i b$ such that no element $c$ satisfies $a <_i c$ and $c <_i b$.
+**Lemma (Charatonik and Witkowski).** Let $<_1$, $+1_1$, $<_2$, $+1_2$ be distinct binary predicate symbols. For a finite structure in which $<_i$ is a [strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), the successor relation of $<_i$ is the set of pairs $(a, b)$ with $a <_i b$ such that no element $c$ satisfies $a <_i c$ and $c <_i b$.
 
 - Let $L_1$ be the set of [C²](two-variable-logic-and-its-counting-extension.md) sentences whose symbols are $<_1$, $+1_1$, $<_2$, $+1_2$ and unary predicate symbols, the sentences of $\mathrm{C}^2(*, 0, \{<_1, +1_1, <_2, +1_2\})$, and let $S_1 \subseteq L_1$ be the set of those that have a finite model in which, for $i = 1, 2$, $<_i$ is a strict total order and $+1_i$ is its successor relation.
 - Let $L_2$ be the set of C² sentences whose symbols are $<_1$, $<_2$, unary predicate symbols and at most two further binary predicate symbols, the sentences of $\mathrm{C}^2(*, 2, \{<_1, <_2\})$, and let $S_2 \subseteq L_2$ be the set of those that have a finite model in which $<_1$ and $<_2$ are strict total orders and the other symbols are interpreted arbitrarily.
@@ -20,7 +20,7 @@ The page states the second sentence of the corollary as a many-one reduction com
 ## Depends on
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on

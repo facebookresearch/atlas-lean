@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/has-deriv-at-log-ergm-normalizer.md"}], "id": "af_1bee6eed56f14afba2b5b873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.hasDerivAt_log_ergmNormalizer"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/tensorization-of-the-two-point-hypercontractive/pbiased-hclib.md"}], "id": "af_61600e095d9c993dda522137", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.PBiasedHCLib"}}]}

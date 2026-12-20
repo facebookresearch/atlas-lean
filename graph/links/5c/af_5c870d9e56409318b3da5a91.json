@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/mem-affine-pullback-compact.md"}], "id": "af_5c870d9e56409318b3da5a91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.mem_affinePullbackCompact"}}]}

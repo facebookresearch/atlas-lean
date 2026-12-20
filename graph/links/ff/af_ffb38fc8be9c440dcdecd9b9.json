@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/stage-membership-iff-rank-lt.md"}], "id": "af_ffb38fc8be9c440dcdecd9b9", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "ZFSet.mem_vonNeumann", "relation": "variant"}]}}}

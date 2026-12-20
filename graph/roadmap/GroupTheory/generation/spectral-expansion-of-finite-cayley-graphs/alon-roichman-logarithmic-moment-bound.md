@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
 - [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md)
 - [Free group](../../free-groups/free-group.md)
