@@ -17411,7 +17411,7 @@
   "Mathlib/RingTheory/Finiteness/Basic": {"to": "RingTheory/modules", "title": "Finitely generated modules and submodules"},
   "Mathlib/RingTheory/Finiteness/Bilinear": {"to": "RingTheory/modules", "title": "Finitely generated modules and submodules"},
   "Mathlib/RingTheory/Finiteness/Cardinality": {"to": "RingTheory/modules", "title": "Finitely generated modules and submodules"},
-  "Mathlib/RingTheory/Finiteness/Cofinite": {"to": "RingTheory/modules", "title": "Cofinitely generated submodules"},
+  "Mathlib/RingTheory/Finiteness/Cofinite": {"to": "RingTheory/modules", "title": "Submodules with finitely generated quotient"},
   "Mathlib/RingTheory/Finiteness/Defs": {"to": "RingTheory/modules", "title": "Finitely generated modules and submodules"},
   "Mathlib/RingTheory/Finiteness/Descent": {"to": "RingTheory/modules", "title": "Descent of finiteness conditions"},
   "Mathlib/RingTheory/Finiteness/FinitePresentationLocal": {"to": "RingTheory/algebras-and-differentials", "title": "Finitely presented algebras"},

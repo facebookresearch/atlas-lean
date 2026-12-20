@@ -2,6 +2,9 @@
 
 Projective, free and finitely generated modules over commutative rings and module-finite extensions: Kaplansky's theorem, the Quillen–Suslin theorem, descent of Noetherianness (Eakin–Nagata) and the direct summand theorem.
 
+- [Reduction of a module modulo an element](reduction-of-a-module-modulo-an-element/README.md)
+- [Submodules with finitely generated quotient](submodules-with-finitely-generated-quotient/README.md)
+- [Stably free modules](stably-free-modules/README.md)
 - [Nakayama’s lemma and finite modules](nakayama-and-finite-modules/README.md)
 - [Direct summand theorem](direct-summand-theorem/README.md)
 - [Euler identities for finite exact module chains](euler-identities-for-finite-exact-module-chains/README.md)
