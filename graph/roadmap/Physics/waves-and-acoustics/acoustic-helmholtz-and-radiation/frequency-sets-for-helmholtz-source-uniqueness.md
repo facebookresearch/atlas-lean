@@ -24,6 +24,15 @@ uniformly in direction for each fixed $k$. For $S\subset(0,\infty)$, the far-fie
 
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that, for $f\in C_c^\infty(\mathbb R^3;\mathbb C)$, $u_k=G_k*f$ is smooth and solves $(\Delta+k^2)u_k=-f$.
+- A page stating that $re^{-ikr}u_k(r\theta)\to\frac1{4\pi}\widehat f(k\theta)$ as $r\to\infty$, uniformly in $|\theta|=1$, for compactly supported $f$.
+- A page stating that, for compactly supported integrable $g$ and a unit vector $\theta$, $t\mapsto\widehat g(t\theta)$ extends to an entire function.
+- A page stating that $\widehat{(\Delta+k^2)\psi}(\xi)=(k^2-|\xi|^2)\,\widehat\psi(\xi)$ for $\psi\in C_c^\infty(\mathbb R^3;\mathbb C)$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=297), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.5, (9.1.18)–(9.1.23), printed pp. 286–287, for the setting: the Helmholtz equation with Sommerfeld radiation conditions and its oscillatory free-space Green's functions, under sign conventions that differ from the ones fixed here. The main result is derived here.
