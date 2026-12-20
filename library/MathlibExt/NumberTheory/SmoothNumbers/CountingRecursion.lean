@@ -84,14 +84,15 @@ private lemma smooth_count_rec (N Y : ℕ) (hN : 1 ≤ N) :
   change #S = 1 + ∑ p ∈ P, #(C p)
   rw [heq, add_comm, card_erase_add_one hone]
 
-/-- **Smooth-number counting recursion.** For real $x,y\ge1$, let $\Psi(x,y)$ count the positive
-integers at most $x$ all of whose prime factors are at most $y$, including $1$. Then
-$\Psi(x,y)=1+\sum_{p\le\min(x,y)}\Psi(x/p,p)$, with the sum over primes. The bound $y\ge1$
-is the source's domain convention.
+/-- **Smooth-number counting recursion.** For real $x \ge 1$ and $y \in \mathbb{R}$, let
+$\Psi(x,y)$ count the positive integers at most $x$ all of whose prime factors are at most $y$,
+including $1$. Then $\Psi(x,y)=1+\sum_{p\le\min(x,y)}\Psi(x/p,p)$, with the sum over primes.
+Granville's equation (3.10) assumes $y \ge 1$; the statement for arbitrary $y \in \mathbb{R}$ is
+proved here.
 
 Source: A. Granville, *Smooth numbers: computational number theory and beyond*, §3.5, p. 285,
 equation (3.10). -/
-public theorem card_smoothNumbersUpTo_eq_one_add_sum (x y : ℝ) (hx : 1 ≤ x) (_hy : 1 ≤ y) :
+public theorem card_smoothNumbersUpTo_eq_one_add_sum (x y : ℝ) (hx : 1 ≤ x) :
     #(smoothNumbersUpTo ⌊x⌋₊ (⌊y⌋₊ + 1)) = 1 + ∑ p ∈ (min ⌊x⌋₊ ⌊y⌋₊).primesLE,
       #(smoothNumbersUpTo ⌊x / p⌋₊ (p + 1)) := by
   simpa only [floor_div_natCast] using smooth_count_rec ⌊x⌋₊ ⌊y⌋₊ (by simpa)
