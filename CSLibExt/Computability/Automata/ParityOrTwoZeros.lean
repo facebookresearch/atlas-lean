@@ -77,13 +77,14 @@ private theorem counts (w : List Bool) :
 
 /-- **The machines agree, and every product state has a different right language.**
 Both machines accept precisely when the input has an odd number of ones or exactly two
-zeros. Every product state is reachable. Equality of all continuation answers forces the
-same capped count and parity, so no equivalent DFA can identify two of the eight states.
+zeros. Every product state is reachable from the start, and distinct product states have
+distinct right languages (`dfa.acceptsFrom` is injective).
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 2, Exercises 2.1(6) and 2.2(3), p. 82,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The equivalence and
-the deterministic residual count are proved here. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The equivalence, the
+reachability of every product state and the distinctness of their right languages are proved
+here. -/
 theorem classification : nfa.accepts = dfa.accepts ∧
     (∀ w : List Bool, w ∈ dfa.accepts ↔ w.count true % 2 = 1 ∨ w.count false = 2) ∧
     (∀ p, ∃ w, dfa.eval w = p) ∧ Function.Injective dfa.acceptsFrom := by
