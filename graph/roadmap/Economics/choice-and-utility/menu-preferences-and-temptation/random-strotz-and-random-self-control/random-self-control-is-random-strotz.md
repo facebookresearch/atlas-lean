@@ -20,11 +20,13 @@ represents $\succsim$.
 
 **Theorem.** Every preference on $X$ with a random GP representation also has a random Strotz representation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. The source's proof (Section 3, proof of Theorem 1, pp. 1275–1277):
 
