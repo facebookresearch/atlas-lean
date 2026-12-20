@@ -37,10 +37,10 @@ accept a shorter word. Thus the number of states exceeds the minimum accepted le
 The argument allows multiple initial and final states and assumes no determinism.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 2, Exercise 2.2(1), p. 82; §2.4, Definition 2.4.2, p. 40,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source defines
-NFA acceptance by a path. The cut-state lower bound below certifies optimality in the exercise
-rather than being assumed by its state specification. -/
+Chapter 2, Exercise 2.24, p. 88; proof of Theorem 2.9.1, pp. 69–70; §2.4, Definition 2.4.2,
+p. 40, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book states
+this bound for DFAs (Exercise 2.24); the pigeonhole argument in the proof of Theorem 2.9.1,
+applied to an accepting sequence of states as in Definition 2.4.2, gives it for NFAs. -/
 theorem lower {A S : Type*} [Fintype S] (M : NFA A S) (w : List A) (accept : w ∈ M.accepts)
     (short : ∀ v ∈ M.accepts, w.length ≤ v.length) : w.length+1 ≤ Fintype.card S := by
   classical
@@ -73,10 +73,11 @@ Its shortest accepted word has length two. Therefore every equivalent finite NFA
 at least three states, and the construction attains that bound.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 2, Exercise 2.2(1), p. 82; §2.4, Definition 2.4.2, p. 40,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The exercise asks for
-three states. Language correctness and the matching lower bound are proved here for the
-symbol-transition model. -/
+Chapter 2, Exercise 2.2(1), p. 82; Exercise 2.24, p. 88; proof of Theorem 2.9.1, pp. 69–70,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Exercise 2.2(1) asks for
+a three-state NFA accepting the binary words ending in 10. The matching lower bound is the
+book's DFA bound of Exercise 2.24, carried over to NFAs by the pigeonhole argument in the
+proof of Theorem 2.9.1, as in `lower`. -/
 theorem optimal : (∀ w, w ∈ ten.accepts ↔ ∃ u, w=u++[true,false]) ∧
     ∀ {S : Type} [Fintype S] (M : NFA Bool S), M.accepts=ten.accepts → 3 ≤ Fintype.card S := by
   have inv (w : List Bool) : 0 ∈ ten.eval w ∧
