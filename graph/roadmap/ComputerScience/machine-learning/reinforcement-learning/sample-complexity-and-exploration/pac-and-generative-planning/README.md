@@ -14,6 +14,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [General-sum stochastic game](general-sum-stochastic-game.md)
 - [Finite-horizon maximin policies in stochastic games](finite-horizon-maximin-policies.md)
 - [Induced game of unknown entries](induced-game-of-unknown-entries.md)
+- [R-max algorithm](r-max-algorithm.md)
 - [R-max algorithm](r-max-optimistic-model-algorithm.md)
 - [Simulation lemma for T-step average returns](simulation-lemma-for-t-step-average-returns.md)
 - [Implicit Explore or Exploit Lemma](implicit-explore-or-exploit-lemma.md)
@@ -27,7 +28,16 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 ## Planning with a generative model
 
-- [Planning with a generative model](planning-with-a-generative-model/README.md)
+- [Generative model of an MDP](generative-model-of-an-mdp.md)
+- [Bellman equation for the return variance](bellman-equation-for-the-return-variance.md)
+- [Total-variance bound](total-variance-bound.md)
+- [Sample bound for model-based Q-value iteration](model-based-q-value-iteration-sample-bound.md)
+- [Lower bound for estimating optimal action values](generative-model-lower-bound-for-optimal-q.md)
+- [Variance-reduced Q-value iteration](variance-reduced-q-value-iteration.md)
+- [Absorbing-state MDP lemma](absorbing-state-mdp-lemma.md)
+- [Decoupled Bernstein bound for empirical optimal values](decoupled-bernstein-bound-for-empirical-values.md)
+- [Plug-in planning with a generative model is minimax optimal](plug-in-planning-is-minimax-optimal.md)
+- [Perturbed model-based planning attains the minimax rate for every accuracy](perturbed-model-based-planning.md)
 
 ## Related topics
 
