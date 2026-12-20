@@ -7,7 +7,7 @@ There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) s
 - [Unbounded rectangle tiling systems](unbounded-rectangle-tiling-system.md)
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on

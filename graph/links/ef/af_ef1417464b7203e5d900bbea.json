@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/one-compartment-linear-pharmacokinetics/floor-penalty-eq-zero-iff.md"}], "id": "af_ef1417464b7203e5d900bbea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DrugWindowConcentration.floorPenalty_eq_zero_iff"}}]}

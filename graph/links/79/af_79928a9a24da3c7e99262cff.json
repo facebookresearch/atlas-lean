@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/busy-beaver/running-one-machine-after-another.md"}], "id": "af_79928a9a24da3c7e99262cff", "object": [{"location": {"declaration": "Cslib.BusyBeaverWanted.sequentialComposition_wanted"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/unitary-between/mul-star.md"}], "id": "af_8da931d97a013dd3ee087c33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsUnitaryBetween.mul_star"}}]}

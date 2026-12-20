@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/temperature-adiabatic.md"}], "id": "af_3ed1fc11be64539e9aa5e7bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.IsFinSteadyState.temperature_adiabatic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/rat-path-weight.md"}], "id": "af_7d5e9b5510015bcd92af4f6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DifferenceLogicWanted.ratPathWeight"}}]}

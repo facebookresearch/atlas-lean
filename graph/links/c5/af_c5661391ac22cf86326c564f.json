@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-05/not-mem-fg-risk-set-of-cause.md"}], "id": "af_c5661391ac22cf86326c564f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.notMem_fgRiskSet_of_cause"}}]}

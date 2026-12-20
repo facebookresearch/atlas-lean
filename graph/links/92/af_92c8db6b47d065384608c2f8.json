@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-law/photon-rate-agree-iff.md"}], "id": "af_92c8db6b47d065384608c2f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonObservation.photon_rate_agree_iff"}}]}

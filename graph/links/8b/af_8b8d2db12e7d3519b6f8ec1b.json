@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/transpose-mul-vec-eq-gram-diag-mul-vec.md"}], "id": "af_8b8d2db12e7d3519b6f8ec1b", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GenomicPrediction.transpose_mulVec_eq_gramDiag_mulVec"}}]}

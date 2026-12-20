@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/vertex-cover-finsets.md"}], "id": "af_7f7a13b5c9688bc28855b7f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.vertexCoverFinsets"}}]}

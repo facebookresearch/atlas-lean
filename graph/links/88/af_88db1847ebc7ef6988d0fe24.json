@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/min-le-card-restricted-sumset.md"}], "id": "af_88db1847ebc7ef6988d0fe24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.ErdosHeilbronn.min_le_card_restrictedSumset"}}]}

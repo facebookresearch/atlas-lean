@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/total-search-problems/is-search-problem.md"}], "id": "af_9e0ba1b72eec7e08c67fd656", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SearchProblemsWanted.IsSearchProblem"}}]}

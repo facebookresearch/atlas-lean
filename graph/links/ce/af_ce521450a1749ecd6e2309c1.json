@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-approximation/brownian-dyadic-approx-index-succ-lt.md"}], "id": "af_ce521450a1749ecd6e2309c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicApproxIndex_succ_lt"}}]}

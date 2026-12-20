@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/exists-root-curve-affine.md"}], "id": "af_a21dec0a3ffc65dcd30be05c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CubicHopf.exists_root_curve_affine"}}]}

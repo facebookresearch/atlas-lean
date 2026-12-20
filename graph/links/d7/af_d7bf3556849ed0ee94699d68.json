@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/self-organized-criticality-and-emergence/kernel-extend-past-eq.md"}], "id": "af_d7bf3556849ed0ee94699d68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.ComputationalMechanics.kernel_extendPast_eq"}}]}

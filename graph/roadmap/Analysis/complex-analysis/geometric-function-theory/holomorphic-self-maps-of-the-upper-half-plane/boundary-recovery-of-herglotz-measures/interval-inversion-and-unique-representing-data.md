@@ -24,7 +24,7 @@ The endpoints need not be continuity points of the measure.
 
 ## Related topics
 
-- [Stieltjes inversion formula](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): the finite-measure case on intervals whose endpoints are not atoms.
+- [Stieltjes inversion formula](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): the finite-measure case on intervals whose endpoints are not atoms.
 
 ## Sources
 

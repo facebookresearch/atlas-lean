@@ -16,9 +16,9 @@ A finite set of tensors involves only finitely many elements of the original mod
 ## Background
 
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Finite type descends along faithfully flat, finitely presented algebras](../../../not-yet-classified/of-faithfully-flat-of-finite-presentatio-2.md)
-- [Finite presentation descends along faithfully flat, finitely presented algebras](../../../not-yet-classified/of-faithfully-flat-of-finite-presentatio.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [Finite type descends along faithfully flat, finitely presented algebras](../../flatness-and-faithfully-flat-descent/of-faithfully-flat-of-finite-presentatio-2.md)
+- [Finite presentation descends along faithfully flat, finitely presented algebras](../../flatness-and-faithfully-flat-descent/of-faithfully-flat-of-finite-presentatio.md)
 
 ## Sources
 

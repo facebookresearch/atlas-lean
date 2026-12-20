@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/init-cfg.md"}], "id": "af_4161f5a9b0d9beaa22afe939", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.initCfg"}}]}

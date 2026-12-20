@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/sensitivity-and-uncertainty-propagation-covarian/covariance-linear-map.md"}], "id": "af_a80ae784060218c7bfc903a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.covariance_linear_map"}}]}
