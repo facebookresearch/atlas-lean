@@ -31,6 +31,9 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [The leading term of a Laurent series](laurent-leading-term.md) — names the first nonzero coefficient and its exponent.
 - [The leading term of a short sum of squares](short-sum-of-squares-leading-term.md) — at lengths up to the residue-field level, the order is even and the leading coefficient is a sum of the same length.
 - [Power series with constant term one have a unique square root with constant term one](power-series-principal-unit-square-root.md) — lifts the root of the constant term by determining one coefficient at a time.
+- [A polynomial sum of rational squares has a polynomial representation of the same length](fixed-length-polynomial-representation.md) — the Cassels–Pfister representation result for a fixed number of squares.
+- [A variable square plus a nonzero constant is not a square](variable-square-plus-constant.md) — the one-square obstruction, including for fields of level one.
+- [Adding the variable square raises the square count by one in the anisotropic range](variable-square-shift.md) — the fixed-length comparison behind the rational-function lower bounds.
 
 ## Related results
 
