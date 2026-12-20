@@ -22,15 +22,15 @@ Here $V_1^*$ is the optimal value. The failure event tests every stage and every
 
 - [Linear action-value classes for finite-horizon exploration](linear-action-value-classes.md)
 - [Inherent Bellman error of linear action-value classes](inherent-bellman-error.md)
-- [Sub-Gaussian moment-generating function](../../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/has-subgaussian-mgf.md)
+- [Sub-Gaussian moment-generating function](../../../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/has-subgaussian-mgf.md)
 - [Gram matrix of the actions](../../multi-armed-bandits/linear-bandits/elliptical-gram.md)
-- [Ridge estimate](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
+- [Ridge estimate](../../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
 ## Proof depends on
 
-- [Volumetric covering bound for Euclidean balls](../../../../../Analysis/banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md)
+- [Volumetric covering bound for Euclidean balls](../../../../../../Analysis/banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md)
 - [Self-normalized bound for vector-valued martingales](../../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
-- [Azuma's inequality](../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
+- [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
 ## Sources

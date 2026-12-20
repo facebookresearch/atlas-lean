@@ -24,7 +24,7 @@ A single $\theta$ approximates the backup at all admissible pairs for that $t$ a
 ## Depends on
 
 - [Linear action-value classes for finite-horizon exploration](linear-action-value-classes.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

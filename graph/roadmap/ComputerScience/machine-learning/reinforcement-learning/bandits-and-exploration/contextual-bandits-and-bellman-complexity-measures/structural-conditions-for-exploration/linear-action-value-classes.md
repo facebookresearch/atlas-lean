@@ -21,10 +21,10 @@ At stage $H+1$ the only parameter is zero and both functions are identically zer
 
 ## Depends on
 
-- [σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [σ-algebra](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 

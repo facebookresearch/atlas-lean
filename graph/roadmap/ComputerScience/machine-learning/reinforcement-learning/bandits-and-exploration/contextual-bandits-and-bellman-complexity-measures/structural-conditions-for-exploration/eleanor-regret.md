@@ -48,16 +48,16 @@ The notation hides logarithmic factors in the dimensions, $H$, $K$ and $1/\delta
 
 - [Linear action-value classes for finite-horizon exploration](linear-action-value-classes.md)
 - [Inherent Bellman error of linear action-value classes](inherent-bellman-error.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Sub-Gaussian moment-generating function](../../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/has-subgaussian-mgf.md)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Sub-Gaussian moment-generating function](../../../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/has-subgaussian-mgf.md)
 - [Gram matrix of the actions](../../multi-armed-bandits/linear-bandits/elliptical-gram.md)
-- [Ridge estimate](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
+- [Ridge estimate](../../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
 ## Proof depends on
 
 - [Uniform confidence, feasibility and regret decomposition for ELEANOR](eleanor-confidence-and-optimism.md)
-- [Azuma's inequality](../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
+- [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
 ## Sources
