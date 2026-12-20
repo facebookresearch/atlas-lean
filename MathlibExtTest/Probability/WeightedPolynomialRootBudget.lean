@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Biased sampling in polynomial identity tests
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.1, Lemma 2.4 and its univariate case, p. 14. Vadhan gives the root-count bound and the uniform sampling estimate. The weighted optimization and exact attainment by a root product are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.1, Lemma 2.4 and its univariate case, p. 14. Vadhan gives the root-count bound and the uniform sampling estimate. The weighted optimization and its exact attainment are derived here. -/
 
 open MathlibExt.Probability.WeightedPolynomialRootBudget Polynomial Finset
 namespace WeightedPolynomialRootBudgetTest

@@ -18,8 +18,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4 and its univariate case, p. 14. Vadhan gives the root-count bound and the uniform
-sampling estimate. The weighted optimization and exact attainment by a root product are derived
-here.
+sampling estimate. The weighted optimization and its exact attainment are derived here.
 -/
 
 @[expose] public section
@@ -28,7 +27,7 @@ open Finset Polynomial
 variable {F : Type*} [Field F] [DecidableEq F]
 
 /-- **Failure mass on an evaluation grid.** Sum the sampling weights at all grid points
-where the polynomial vanishes. Weights summing to one give the failure probability of a
+where the polynomial vanishes. Nonnegative weights summing to one give the failure probability of a
 one-point identity test against this candidate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -36,16 +35,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 This score allows unequal point probabilities. -/
 noncomputable def fail (S : Finset F) (w : F → ℝ) (p : F[X]) := ∑ x ∈ S with p.eval x=0,w x
 
-/-- **Exact worst weighted root mass.** Given a finite grid in a field and a degree ceiling $d$,
-a nonzero polynomial in one variable can vanish on any chosen subset of at most $d$ grid points,
-and on no larger one. Thus the optimum equals the heaviest admissible subset, including an
-empty one. An optimal subset never contains a lighter atom while omitting a heavier one.
-With nonnegative unit-mass weights this is a sharp false-accept probability, not just a
-union bound. The algebraic maximization does not need normalized or positive weights.
+/-- **Exact worst weighted root mass.** Given a finite grid $S$ in a field, real weights $w$
+(of any sign) and a degree bound $d$, there are a subset $T \subseteq S$ of at most $d$ points
+and a nonzero polynomial $p$ of degree at most $d$ whose failure mass equals the total weight
+of $T$, such that no nonzero polynomial of degree at most $d$ has larger failure mass, and
+every point of $T$ weighs at least as much as every point of $S \setminus T$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4 and its univariate case, p. 14. Vadhan invokes the degree bound for distinct
-roots. The weighted maximization and its attaining polynomial are derived here. -/
+roots. The weighted maximization is derived here. -/
 theorem worst (S : Finset F) (w : F → ℝ) (d : ℕ) :
     ∃ T ⊆ S, T.card ≤ d ∧ ∃ p : F[X], p ≠ 0 ∧ p.natDegree ≤ d ∧ fail S w p = ∑ x ∈ T,w x ∧
       (∀ g : F[X], g ≠ 0 → g.natDegree ≤ d → fail S w g ≤ fail S w p) ∧
