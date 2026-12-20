@@ -1,6 +1,6 @@
 # Sampling in two stages with probability mass functions
 
-Given a probability mass function $p$ on a type $A$ and a probability mass function $f(a)$ on $B$ for each $a∈A$, their bind assigns $b∈B$ the sum over $a$ of $p(a)f(a)(b)$. The masses are extended nonnegative reals and the sum is the unordered sum over all of $A$.
+Given a probability mass function $p$ on a type $A$ and a probability mass function $f(a)$ on $B$ for each $a∈A$, their bind assigns $b∈B$ the sum over $a$ of $p(a)f(a)(b)$. The masses are extended nonnegative reals and the sum is the unordered sum over all of $A$. The result is a probability mass function on $B$: its masses sum to one.
 
 ## Idea
 
