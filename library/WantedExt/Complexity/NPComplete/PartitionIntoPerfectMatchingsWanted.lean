@@ -60,14 +60,6 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 -- The membership `partitionIntoPerfectMatchings_mem_NP` is proved in
 -- `CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsMemNP`.
 
-/-- **SAT reduces to PARTITION INTO PERFECT MATCHINGS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT16]; Schaefer (1978). -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoPerfectMatchings :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoPerfectMatchingsDec
-
 -- Regression examples for `PartitionIntoPerfectMatchingsFeasible`: every vertex must have
 -- exactly one neighbour in its own block.
 
