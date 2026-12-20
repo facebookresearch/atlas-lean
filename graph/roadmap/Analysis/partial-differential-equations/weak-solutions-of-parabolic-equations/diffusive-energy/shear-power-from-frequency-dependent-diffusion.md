@@ -29,6 +29,18 @@ Exact values of $D$ at any sequence of distinct positive frequencies tending to 
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
 - [Identity theorem for agreement on a sequence](../../../complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that a weak probability solution in the stated class exists, given by the law of the diffusion with drift $(v(y)\cos(\Omega t),0)$ and diffusion matrix $\sqrt{2\kappa}\,I_2$ started from the product law.
+- A page stating that the weak identity extends to test functions $p(x)e(y)$ with $p$ a polynomial of degree at most two, for solutions whose second longitudinal moment is bounded on compact time intervals.
+- A page stating that, for such solutions, the transverse marginal stays uniform and the longitudinal mean stays constant; [Fejér's theorem](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fejer.md) gives the density of trigonometric polynomials this uses.
+- A page stating that the mixed moments $\int(x-\bar x)e^{-iny}\,du_t$ equal $v_n\int_0^te^{-a_{|n|}(t-s)}\cos(\Omega s)\,ds$.
+- A page stating the variance identity $V(t)-V_0-2\kappa t=2\sum_{n\ge1}S_n\int_0^t\cos(\Omega s)\int_0^se^{-a_n(s-r)}\cos(\Omega r)\,dr\,ds$.
+- A page stating that the Fourier coefficients of a smooth function on the circle satisfy $|v_n|\le\|v''\|_\infty/n^2$.
+- A page stating that $z\mapsto\sum_{n\ge1}S_na_n/(a_n^2+z)$ is holomorphic off the points $-a_n^2$, with residue $S_ja_j$ at $-a_j^2$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=219), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.4) and (6.1.6), printed pp. 209–210, for the heat equation and its separated modes, and §6.1.3(c), printed p. 212, for periodic boundary conditions. The main result is derived here.
