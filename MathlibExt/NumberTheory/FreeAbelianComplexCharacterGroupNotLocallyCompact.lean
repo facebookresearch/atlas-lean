@@ -46,10 +46,10 @@ private lemma nocpt : ¬WeaklyLocallyCompactSpace (ℕ → ℂˣ) := by
   simpa [z,u] using (not_le_of_gt ((le_max_left b 1).trans_lt hn)) (by simpa [z,u] using L)
 
 /-- **The complex character group of a discrete free abelian group need not be locally compact.**
-For the countable direct sum of copies of $\mathbb Z$, evaluation on the free generators
-identifies its group of continuous $\mathbb C^\times$-valued characters in the compact-open
-topology with the product of countably many copies of $\mathbb C^\times$. The latter has
-no compact neighborhood of the identity. This differs from the circle-valued dual.
+For the countable direct sum of copies of $\mathbb Z$ with the discrete topology, evaluation
+on the free generators is a multiplicative homeomorphism from its group of continuous
+$\mathbb C^\times$-valued characters in the compact-open topology onto the product of
+countably many copies of $\mathbb C^\times$, and this character group is not locally compact.
 
 Source: K. Conrad, [*Local compactness of character groups by Ascoli*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/loccptascoli.pdf),
 Remark 2.6, p. 4. -/
