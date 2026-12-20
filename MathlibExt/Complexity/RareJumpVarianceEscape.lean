@@ -52,8 +52,8 @@ the standard normal one by at least $1/2-1/n$.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Remark 11.56, p. 351, which gives this family as an example in the
 setting of the Berry–Esseen Theorem (independent summands with mean zero and variances summing to
-one) and states that the sum is zero except with probability at most $1/n$, quite unlike a
-Gaussian. The remark does not state the explicit lower bound $1/2-1/n$ on the
+one) and states that the sum is zero except with probability at most $1/n$, so that it is far
+from Gaussian. The remark does not state the explicit lower bound $1/2-1/n$ on the
 distribution-function gap at zero. -/
 theorem rare_jump_variance_escape (n : ℕ) (hn : 0 < n) :
     let p : Fin 3 → ℝ := ![1-1/(n:ℝ)^2,1/(2*(n:ℝ)^2),1/(2*(n:ℝ)^2)]
