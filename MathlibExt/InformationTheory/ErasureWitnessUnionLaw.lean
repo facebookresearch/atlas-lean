@@ -40,7 +40,6 @@ noncomputable def mass (p : I → ℝ) (x : I → Bool) := ∏ i,if x i then p i
 
 /-- **A competitor survives.** Its discrepancy positions must all be erased. For a
 transmitted word and one distinct candidate use the set of their unequal coordinates.
-Duplicated witness sets do not create additional events.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 relates decoding to
@@ -48,18 +47,23 @@ compatible codewords. This witness predicate is the erasure-only variant. -/
 def covered (x : I → Bool) (S : Finset I) := ∀ i ∈ S,x i=true
 
 open Classical in
-/-- **Exact ambiguity under heterogeneous independent erasures.** Given a finite list
-of competing supports on a finite coordinate set, the total mass with at least one covered
-support is an alternating sum. Each nonempty subfamily contributes the product of erasure
-probabilities on its union, with the usual inclusion–exclusion sign. The complementary
-success probability below includes the empty-subfamily term one. A witness containing
-another is redundant, so removing such competitors preserves ambiguity whenever every old
-witness contains a retained one. Independence applies to coordinates, not to competitors.
+/-- **Mass of the erasure patterns that cover no witness support.** Let $p$ be any real
+function on a finite coordinate set $I$, let $W$ assign a finite support $W_r\subseteq I$ to each
+index $r$, and let $G$ be a finite set of indices. The sum of `mass p x` over the Boolean patterns
+$x$ on $I$ for which no support $W_r$ with $r\in G$ is covered (all its coordinates true) equals
+$\sum_{T\subseteq G}(-1)^{|T|}\prod_{i\in\bigcup_{r\in T}W_r}p_i$, the sum running over all
+subfamilies $T$ of $G$, the empty one (whose term is $1$) included. Only when every $p_i$ lies in
+$[0,1]$, so that `mass p` is the law of independent erasures of the coordinates with rates $p_i$,
+is this the probability that no support is entirely erased. Moreover, if $H\subseteq G$ and every
+$W_r$ with $r\in G$ contains some $W_h$ with $h\in H$, then for every pattern $x$, some $W_r$
+with $r\in G$ is covered by $x$ if and only if some $W_h$ with $h\in H$ is.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan gives a fixed-word ambiguity
-condition under substitutions. The exact union-of-erasure-witness law and pruning rule are
-derived here. -/
+condition under substitutions. The alternating sum is the inclusion–exclusion principle (compare
+Mathlib's `Finset.inclusion_exclusion_sum_inf_compl`) applied to the events that every coordinate
+of a support is erased; the mass of such an event is the product of `p i` over the union of the
+supports. The pruning rule is derived here. -/
 theorem reliability (p : I → ℝ) (W : R → Finset I) (G : Finset R) :
     (∑ x : I → Bool, if ¬∃ r ∈ G,covered x (W r) then mass p x else 0) =
         ∑ T ∈ G.powerset,(-1:ℝ)^T.card*∏ i ∈ T.biUnion W,p i ∧
