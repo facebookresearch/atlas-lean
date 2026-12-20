@@ -493,8 +493,10 @@ theorem targetNatTrans_comp_projectionNatTrans
     targetNatTrans H ≫ projectionNatTrans H =
       𝟙 (Arrow.rightFunc :
         Arrow (HomologicalComplex C c) ⥤ _) := by
-  ext f
-  simp [targetNatTrans, projectionNatTrans]
+  apply NatTrans.ext
+  funext f
+  change target f.hom ≫ projection f.hom = 𝟙 f.right
+  exact target_projection f.hom
 
 /-!
 ## The signed deformation retraction
