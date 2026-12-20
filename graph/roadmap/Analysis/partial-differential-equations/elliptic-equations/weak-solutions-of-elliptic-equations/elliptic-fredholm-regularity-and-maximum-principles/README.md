@@ -22,6 +22,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Krylov–Safonov Harnack inequality on balls](krylov-safonov-harnack-inequality-on-balls.md)
 - [Decay of the oscillation of weak solutions on shrinking balls](oscillation-decay-from-the-harnack-inequality.md)
 - [Boundary H² regularity for divergence-form elliptic Dirichlet problems](boundary-h2-regularity-for-elliptic-dirichlet.md)
+- [An $H^2$ compatibility condition for Poisson data on a reentrant sector](h2-compatibility-for-poisson-data-on-a-reentrant-sector.md)
 - [Higher interior and boundary Sobolev regularity for elliptic equations](higher-elliptic-sobolev-regularity.md)
 - [Interpolation inequality for second-order Hölder norms on balls](interpolation-inequality-for-hoelder-norms-on-balls.md)
 - [Hölder estimate for the second derivatives by a constant-coefficient elliptic operator](hoelder-estimate-for-second-derivatives-constant-coefficients.md)
