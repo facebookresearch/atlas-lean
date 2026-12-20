@@ -19,11 +19,12 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.VolunteerContingentPayroll
 open Finset
 
-/-- **Payoff from an independent volunteering decision.** Helping costs $c$; a
-service worth $b$ to each person is supplied if at least one helps. A lone helper
-gets a bonus $A$; if several help, each gets $D$. Against rivals who all abstain
-with joint probability $t$, a player may volunteer with any probability $x$.
-Nonvolunteers receive no bonus. The sponsor pays only the realized helpers.
+/-- **Expected payoff from an independent volunteering decision.** For real $b,c,A,D,t,x$,
+`payoff b c A D t x` $=x(b-c+tA+(1-t)D)+(1-x)(1-t)b$. For $t,x\in[0,1]$ this is the expected
+payoff of a player who volunteers with probability $x$ against rivals who all abstain with
+joint probability $t$, when helping costs $c$, a service worth $b$ to each person is supplied
+if at least one helps, a lone helper gets a bonus $A$, each of several helpers gets $D$, and
+nonvolunteers get no bonus.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.7, p. 95, describes volunteering
@@ -31,13 +32,17 @@ for a shared benefit. The two contingent bonuses are specified here. -/
 def payoff (b c A D t x : ℝ) := x * (b - c + t * A + (1 - t) * D) + (1 - x) * b * (1 - t)
 
 /-- **The cheapest cash ceiling equalizes the lone and full-team bonus bills.**
-There are $N=n+2$ players, $0<c<b$, and target individual abstention $0<s<1$.
-Write $t=s^{N-1}$ and assume $g=c-bt>0$. Among nonnegative bonus pairs making
-independent volunteering with probability $1-s$ an equilibrium, the least possible
-worst realized payroll is $K=Ng/(1+(N-1)t)$. Only $A=K,D=K/N$ attains it. For
-this contract every equilibrium, symmetric or not, has failure probability at most
-$s^N$, and the symmetric target attains that maximum. Pure unilateral alternatives
-and independent mixed deviations both enter the payoff comparison.
+There are $N=n+2$ players, $0<c<b$, and target individual abstention $0<s<1$. Players
+volunteer independently, player $i$ with probability $x_i\in[0,1]$, and player $i$ gets
+`payoff` at joint rival abstention $\prod_{j\ne i}(1-x_j)$ and own probability $x_i$; in an
+equilibrium no player gains by switching to any probability in $[0,1]$. Write $t=s^{N-1}$ and
+assume $g=c-bt>0$. For every real pair $(A,D)$, everyone volunteering with probability $1-s$
+is an equilibrium exactly when $tA+(1-t)D=g$. With $k$ helpers the sponsor pays $0$ if $k=0$,
+$A$ if $k=1$ and $kD$ if $k\ge 2$. Among all real pairs making that profile an equilibrium
+(in particular the nonnegative ones), the least possible largest payroll over $k=0,\dots,N$ is
+$K=Ng/(1+(N-1)t)$, and only $A=K$, $D=K/N$ attains it. For this contract every equilibrium,
+symmetric or not, has failure probability $\prod_i(1-x_i)$ at most $s^N$, and the symmetric
+target attains that maximum.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.7, p. 95, asks for symmetric mixed
@@ -51,7 +56,7 @@ theorem contract (n : ℕ) (b c s : ℝ) (cheap : 0 < c ∧ c < b) (sr : s ∈ S
     let target := fun _ : Fin (n + 2) => 1 - s
     let bill := fun (A D : ℝ) (k : ℕ) => if k=0 then 0 else if k=1 then A else k * D
     (∀ A D : ℝ, eq A D target ↔ T * A + (1 - T) * D=g) ∧ eq K d target ∧
-      (∀ A D : ℝ, 0≤A → 0≤D → eq A D target → ∀ M : ℝ,
+      (∀ A D : ℝ, eq A D target → ∀ M : ℝ,
         (∀ k≤n + 2, bill A D k≤M) → K≤M ∧ (M=K → A=K ∧ D=d)) ∧
       (∀ k≤n + 2, bill K d k≤K) ∧
       IsGreatest {v : ℝ | ∃ x, eq K d x ∧ v=∏ i, (1 - x i)} (s ^ (n + 2)) := by
@@ -86,7 +91,7 @@ theorem contract (n : ℕ) (b c s : ℝ) (cheap : 0 < c ∧ c < b) (sr : s ∈ S
   have slope : 0<b + K - d := by
     dsimp [K]; nlinarith only [cheap.1, cheap.2, mul_pos (sub_pos.mpr np) dp]
   refine ⟨tests, good, ?_, ?_,⟨?_, ?_⟩⟩
-  · intro A D _ _ h M cap
+  · intro A D h M cap
     have ca : A≤M := by simpa [bill] using cap 1 (by omega)
     have cd : N * D≤M := by simpa [bill, N, Nat.add_assoc] using cap (n + 2) le_rfl
     have e := (tests A D).1 h
