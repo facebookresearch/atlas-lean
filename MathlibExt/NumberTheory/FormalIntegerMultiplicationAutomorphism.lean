@@ -57,7 +57,7 @@ private lemma pairComp {a b : V → P (R := R) V} (ha : ∀ i, (a i).constantCoe
 private lemma pairX : pair (X : V → P (R := R) V)=X := by
   funext i; rcases i with i|i <;> apply subst_X <;>
     exact hasSubst_of_constantCoeff_zero (fun _ ↦ constantCoeff_X _)
-private lemma inverseHom {F : MvFormalGroup 1 R} [F.IsComm] (u : End F)
+private lemma inverseHom {F : MvFormalGroup 1 R} (u : End F)
     (v : V → P (R := R) V) (vz : ∀ i, (v i).constantCoeff = 0)
     (vu : comp v u.toPowerSeries = X) (uv : comp u.toPowerSeries v = X) : IsUnit u := by
   let f := u.toPowerSeries; let L := F.toPowerSeries
@@ -108,7 +108,8 @@ coefficient is a unit.
 
 Source: Andrew V. Sutherland, MIT 18.786 *Number Theory II*, Spring 2018, Lecture 32,
 Example 32.8, p. 5, <https://math.mit.edu/classes/18.786/2018/LectureNotes32.pdf>.
-This uses the dimension-one model of multivariate formal groups. The proof is derived here. -/
+This uses the dimension-one model of multivariate formal groups. The proof follows Lemma 32.5
+(with Lemma 32.3) of the same lecture (not read; unverified), applied to `[n]_F`. -/
 public theorem formal_integer_multiplication_automorphism (R : Type*) [CommRing R]
     (F : MvFormalGroup 1 R) [F.IsComm] (n : ℤ) :
     (((n : End F).toPowerSeries 0).coeff (Finsupp.single 0 1) = (n:R)) ∧
