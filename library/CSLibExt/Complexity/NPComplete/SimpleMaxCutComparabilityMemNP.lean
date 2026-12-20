@@ -23,10 +23,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 /-!
 # SIMPLE MAX CUT on comparability graphs belongs to NP
 
-The vertex count is binary. Rather than enumerate the vertices, list a transitive orientation,
-`K` distinct crossing edges and the endpoints on one side of the cut. The verifier checks
-transitivity by looking for a shortcut for each composable pair of arcs. Isolated vertices
-need no entries in any of the lists.
+Every yes-instance has a polynomial-time verifiable certificate of at most
+`64 * (x.length + 1) ^ 2` bits for input `x`.
 
 The definitions come from `SimpleMaxCutComparabilityWanted`. In `WellFormed` the comparability
 predicate is unfolded at `Fin i.1`, since the general predicate lives in `WantedExt`.
@@ -80,6 +78,10 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Cert := Edges × Edges × List ℕ
 
+-- The vertex count is binary. Rather than enumerate the vertices, list a transitive orientation,
+-- `K` distinct crossing edges and the endpoints on one side of the cut. The verifier checks
+-- transitivity by looking for a shortcut for each composable pair of arcs. Isolated vertices
+-- need no entries in any of the lists.
 private def check (n : ℕ) (E : Edges) (K : ℕ) (R T : Edges) (S : List ℕ) : Bool :=
   decide (0 < K) && decide E.Nodup && decide T.Nodup && decide (T.length = K) &&
   E.all (fun e => arcOk n e && !decide (e.swap ∈ E) &&
@@ -127,7 +129,7 @@ private theorem check_sound {n K : ℕ} {E R T : Edges} {S : List ℕ}
     rw [Ne, Bool.eq_iff_iff, List.contains_iff_mem, List.contains_iff_mem] at diff
     tauto
 
-/-- Enumerate both directions of each edge and retain exactly the ordered pairs of `r`. -/
+-- Enumerate both directions of each edge and retain exactly the ordered pairs of `r`.
 private theorem orientation {n : ℕ} {E : Edges}
     {r : Fin n → Fin n → Prop} (ho : IsStrictOrder (Fin n) r)
     (h : ∀ u v, (edgeGraph n E).Adj u v ↔ r u v ∨ r v u) :
@@ -159,8 +161,9 @@ private theorem orientation {n : ℕ} {E : Edges}
     obtain rfl : v = x := Fin.ext eq
     exact (spec _).mpr ⟨u, y, rfl, ho.trans u v y huv hxy⟩
 
-/-- All three lists have at most twice as many entries as the input edge list. Their
-entries are bounded in *bit length* by the encoding of the vertex count. -/
+/-- If `x` decodes to `(n, E, K)`, all vertex labels in `R`, `T` and `S` are below `n`,
+`R` and `S` each have length at most `2 * E.length` and `T` has length at most `E.length`,
+then the encoding of `(R, T, S)` uses at most `64 * (x.length + 1) ^ 2` bits. -/
 private theorem cert_bound {x : List Bool} {n K : ℕ} {E R T : Edges} {S : List ℕ}
     (hx : bitDecode x = some (n, E, K)) (hr : R.length ≤ 2 * E.length)
     (ht : T.length ≤ E.length) (hs : S.length ≤ 2 * E.length)
