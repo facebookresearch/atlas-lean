@@ -22,6 +22,7 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
 - [Worst-Case and Meta-Complexity Characterizations of One-Way Functions](worst-case-characterizations-of-one-way-functions/README.md)
 - [Cryptographic and Quantum Meta-Complexity](cryptographic-meta-complexity/README.md)
 - [Expander Derandomization and Trevisan Extractors](expander-derandomization-and-trevisan-extractors/README.md)
+- [Open conjectures](open-conjectures/README.md)
 
 ## Related topics
 

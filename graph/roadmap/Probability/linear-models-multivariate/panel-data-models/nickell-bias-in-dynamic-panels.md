@@ -8,7 +8,7 @@ For finite $N$ the denominator can be $0$ with positive probability: $2^{-N}$ fo
 
 ## Informally uses
 
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): cross-sectional averages of the i.i.d. unit-level sums.
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): cross-sectional averages of the i.i.d. unit-level sums.
 
 ## Sources
 
