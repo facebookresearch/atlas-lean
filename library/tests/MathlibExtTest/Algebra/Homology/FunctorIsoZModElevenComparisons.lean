@@ -221,19 +221,22 @@ theorem lastComparison_term :
 theorem firstComparison_unit : homologyChart.hom (firstComparison.hom.app point
   coefficientUnit) = 2 := by
   have hm :
-      (coefficientHomologyChart.hom ≫ firstComparison.hom.app point) ≫
-          homologyChart.hom =
-        homologyMap termTwoIso.hom 0 ≫ homologyChart.hom :=
+      ((coefficientHomologyChart.hom ≫ firstComparison.{0}.hom.app point.{0}) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termTwoIso.hom 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) firstComparison_term
+      u ≫ homologyChart.hom) firstComparison_term.{0}
   have hn :
       homologyMap termTwoIso.hom 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 2 M := by
     simp only [termTwoIso, Functor.mapIso_hom, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (firstComparison.hom.app point coefficientUnit) =
-    scalarHom 2 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (firstComparison.{0}.hom.app point.{0} coefficientUnit) =
+        scalarHom 2 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
@@ -252,19 +255,22 @@ theorem firstComparison_unit : homologyChart.hom (firstComparison.hom.app point
 theorem middleComparison_unit : homologyChart.hom (middleComparison.hom.app point
   coefficientUnit) = 3 := by
   have hm :
-      (coefficientHomologyChart.hom ≫ middleComparison.hom.app point) ≫
-          homologyChart.hom =
-        homologyMap termThreeIso.hom 0 ≫ homologyChart.hom :=
+      ((coefficientHomologyChart.hom ≫ middleComparison.{0}.hom.app point.{0}) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termThreeIso.hom 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) middleComparison_term
+      u ≫ homologyChart.hom) middleComparison_term.{0}
   have hn :
       homologyMap termThreeIso.hom 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 3 M := by
     simp only [termThreeIso, Functor.mapIso_hom, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (middleComparison.hom.app point coefficientUnit) =
-    scalarHom 3 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (middleComparison.{0}.hom.app point.{0} coefficientUnit) =
+        scalarHom 3 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
@@ -283,19 +289,22 @@ theorem middleComparison_unit : homologyChart.hom (middleComparison.hom.app poin
 theorem lastComparison_unit : homologyChart.hom (lastComparison.hom.app point coefficientUnit)
   = 5 := by
   have hm :
-      (coefficientHomologyChart.hom ≫ lastComparison.hom.app point) ≫
-          homologyChart.hom =
-        homologyMap termFiveIso.hom 0 ≫ homologyChart.hom :=
+      ((coefficientHomologyChart.hom ≫ lastComparison.{0}.hom.app point.{0}) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termFiveIso.hom 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) lastComparison_term
+      u ≫ homologyChart.hom) lastComparison_term.{0}
   have hn :
       homologyMap termFiveIso.hom 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 5 M := by
     simp only [termFiveIso, Functor.mapIso_hom, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (lastComparison.hom.app point coefficientUnit) =
-    scalarHom 5 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (lastComparison.{0}.hom.app point.{0} coefficientUnit) =
+        scalarHom 5 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
@@ -339,20 +348,22 @@ theorem firstComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (firstComparison.inv.app point unitClass))
       = 6 := by
   have hm :
-      (firstComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
-          homologyChart.hom =
-        homologyMap termTwoIso.inv 0 ≫ homologyChart.hom :=
+      ((firstComparison.{0}.inv.app point.{0} ≫ coefficientHomologyChart.inv) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termTwoIso.inv 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) firstComparison_inverse_term
+      u ≫ homologyChart.hom) firstComparison_inverse_term.{0}
   have hn :
       homologyMap termTwoIso.inv 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 6 M := by
     simp only [termTwoIso, Functor.mapIso_inv, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (coefficientHomologyChart.inv
-      (firstComparison.inv.app point unitClass)) =
-    scalarHom 6 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (coefficientHomologyChart.inv (firstComparison.{0}.inv.app point.{0} unitClass)) =
+        scalarHom 6 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
@@ -373,20 +384,22 @@ theorem middleComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (middleComparison.inv.app point unitClass))
       = 4 := by
   have hm :
-      (middleComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
-          homologyChart.hom =
-        homologyMap termThreeIso.inv 0 ≫ homologyChart.hom :=
+      ((middleComparison.{0}.inv.app point.{0} ≫ coefficientHomologyChart.inv) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termThreeIso.inv 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) middleComparison_inverse_term
+      u ≫ homologyChart.hom) middleComparison_inverse_term.{0}
   have hn :
       homologyMap termThreeIso.inv 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 4 M := by
     simp only [termThreeIso, Functor.mapIso_inv, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (coefficientHomologyChart.inv
-      (middleComparison.inv.app point unitClass)) =
-    scalarHom 4 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (coefficientHomologyChart.inv (middleComparison.{0}.inv.app point.{0} unitClass)) =
+        scalarHom 4 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
@@ -407,20 +420,22 @@ theorem lastComparison_inverse_unit :
     homologyChart.hom (coefficientHomologyChart.inv (lastComparison.inv.app point unitClass)) =
       9 := by
   have hm :
-      (lastComparison.inv.app point ≫ coefficientHomologyChart.inv) ≫
-          homologyChart.hom =
-        homologyMap termFiveIso.inv 0 ≫ homologyChart.hom :=
+      ((lastComparison.{0}.inv.app point.{0} ≫ coefficientHomologyChart.inv) ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) =
+      (homologyMap termFiveIso.inv 0 ≫ homologyChart.hom :
+        K.homology 0 ⟶ (M : ModuleCat.{0} R)) :=
     congrArg (fun u : K.homology 0 ⟶ K.homology 0 =>
-      u ≫ homologyChart.hom) lastComparison_inverse_term
+      u ≫ homologyChart.hom) lastComparison_inverse_term.{0}
   have hn :
       homologyMap termFiveIso.inv 0 ≫ homologyChart.hom =
         homologyChart.hom ≫ scalarHom 9 M := by
     simp only [termFiveIso, Functor.mapIso_inv, homologyChart, scalarIso,
       singleObjHomologySelfIso_hom_naturality]
-  have hv := ConcreteCategory.congr_hom (hm.trans hn) unitClass
-  change homologyChart.hom (coefficientHomologyChart.inv
-      (lastComparison.inv.app point unitClass)) =
-    scalarHom 9 M (homologyChart.hom unitClass) at hv
+  have hv :
+      homologyChart.hom (coefficientHomologyChart.inv (lastComparison.{0}.inv.app point.{0} unitClass)) =
+        scalarHom 9 M (homologyChart.hom unitClass) := by
+    simpa only [ConcreteCategory.comp_apply, coefficientUnit] using
+      (ConcreteCategory.congr_hom (hm.trans hn) unitClass)
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
