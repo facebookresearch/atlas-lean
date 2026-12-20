@@ -14,6 +14,10 @@ The pages below state all three criteria for time-invariant systems on finite-di
 - [Kalman condition and Hautus test for real matrices](kalman-matrix-iff-hautus.md)
 - [Hautus test for controllability](is-controllable-on-iff-hautus.md)
 
+## Distributed control for an interval wave
+
+- [Reachable states and least control cost for an interval wave in one period](one-period-control-cost-for-an-interval-wave.md)
+
 ## Time-varying and discrete-time systems
 
 - [Gramian criterion for controllability of time-varying linear systems](gramian-criterion-time-varying.md)
