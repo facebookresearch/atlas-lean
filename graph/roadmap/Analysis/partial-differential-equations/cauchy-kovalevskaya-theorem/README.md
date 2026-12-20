@@ -15,3 +15,7 @@
 - [Change of type across the Tricomi line](change-of-type-across-the-tricomi-line.md)
 - [Inertia of the principal part of a second-order plane equation](inertia-of-the-principal-part-of-a-plane-equation.md)
 - [No hyperbolic time direction for an ultrahyperbolic principal form](no-hyperbolic-direction-for-an-ultrahyperbolic-form.md)
+
+## Forced Cauchy problems
+
+- [Duhamel data for a PDE of higher order in time](duhamel-data-for-a-higher-time-order-pde.md)
