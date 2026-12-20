@@ -17,7 +17,7 @@ The successor need not be unique. The definition does not require $S$ to be fini
 ## Depends on
 
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Power set of a subset of a fixed set](../../../../SetTheory/sets-functions-relations/power-set.md)
 
 ## Proof depends on

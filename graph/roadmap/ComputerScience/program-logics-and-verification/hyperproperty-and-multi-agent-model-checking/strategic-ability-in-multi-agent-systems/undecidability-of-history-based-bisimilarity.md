@@ -15,7 +15,7 @@ The reduction still needs the results below.
 
 ## Expansion
 
-- Supply undecidability of nonhalting for deterministic Turing machines started on a blank tape, the source problem in §6.
+- Supply undecidability of nonhalting for deterministic Turing machines started on a blank tape, the source problem in §6. The existing page [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md), for codes of partial recursive functions on given inputs, is the starting point for this step.
 - State the machine game $G_M$ of §6 and the encoding of tape cells and cell boundaries by runs. Section 6 credits the underlying construction to Dima and Tiplea (2011, reference 12 there). Show that players $1,2$ can avoid the error state exactly for a nonhalting computation.
 - Give the comparison game $G_S$ of Figure 3, including the choices of player $3$. For Lemma 3, show that always playing $(\mathrm{ok},\mathrm{ok})$ avoids the error state and that any strategy avoiding it must play that pair at every history reachable from the initial state under that strategy. This asks for agreement on reachable histories, not uniqueness as a total strategy.
 - For a nonhalting computation, construct a relation $R$ from histories of $G_M$ to histories of $G_S$ containing the initial pair. Check labels and the alternatives of players $1$ and $2$ separately in both directions. For each pair of common knowledge neighbourhoods, verify both directions of Definition 6, uniformly over all related histories in the pair:
