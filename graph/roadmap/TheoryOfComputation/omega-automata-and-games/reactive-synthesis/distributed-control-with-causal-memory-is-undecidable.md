@@ -16,11 +16,16 @@ Four processes do not suffice for this construction: the distributed control pro
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The bipartite coloring problem is undecidable](the-bipartite-coloring-problem-is-undecidable.md)
 
 ## Expansion
 
-The proof passes through the *bipartite coloring problem*: given finite sets of colors and of initial, final, square and triangle patterns, decide whether some finite grid coloring $f \colon [n] \times [m] \to C$ realizes only allowed patterns. The Post correspondence problem reduces effectively to it, so it is undecidable. A second effective reduction turns an instance of the coloring problem into a six-process distributed game that has a winning strategy if and only if the instance has a solution: its six processes form a top pool and a bottom pool of three processes each, controllable increment actions synchronize neighboring processes of the same pool, and the game checks that the colors the processes choose form only allowed patterns.
+The proof passes through the [bipartite coloring problem](the-bipartite-coloring-problem-is-undecidable.md), whether a coloring constraint has a finite bipartite coloring satisfying it. The Post correspondence problem reduces effectively to it, so it is undecidable. A second effective reduction turns an instance of the coloring problem into a six-process distributed game that has a winning strategy if and only if the instance has a solution: its six processes form a top pool and a bottom pool of three processes each, controllable increment actions synchronize neighboring processes of the same pool, and the game checks that the colors the processes choose form only allowed patterns.
+
+A good expansion adds and links pages for what remains:
+
+- the effective reduction from the bipartite coloring problem to the distributed control problem with six processes (Gimbert, Theorem 3.1, with Lemma 3.2 and all of Section 3);
+- definition pages for asynchronous automata, distributed games and winning distributed strategies (Gimbert, Section 1), on which this statement and the reduction page depend.
 
 ## Sources
 
