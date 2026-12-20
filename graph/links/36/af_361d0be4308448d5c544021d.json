@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polarization-potential/tree-bounds.md"}], "id": "af_361d0be4308448d5c544021d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.PolarizationPotential.tree_bounds"}}]}

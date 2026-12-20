@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/periodic-task-model/produce-schedule.md"}], "id": "af_24cab49de3f2d7ebf902daf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.produceSchedule"}}]}

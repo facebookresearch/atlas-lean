@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/dyadic-truncation-of-finite-distributions/dyadic-trunc.md"}], "id": "af_d742883158c5a2d4230d5e37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicTruncation.dyadicTrunc"}}]}

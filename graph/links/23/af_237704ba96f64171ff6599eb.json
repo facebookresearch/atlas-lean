@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/computing-clarke-payments-with-two-outcomes/welfare-choice.md"}], "id": "af_237704ba96f64171ff6599eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.welfareChoice"}}]}

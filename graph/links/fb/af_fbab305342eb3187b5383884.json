@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/shamir-trick.md"}], "id": "af_fbab305342eb3187b5383884", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.shamir_trick"}}]}

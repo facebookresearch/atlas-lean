@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/syndrome-decode-add-of-min-dist-eq.md"}], "id": "af_6f85d84f66f0250e4d55811d", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.syndromeDecode_add_of_minDist_eq"}}]}

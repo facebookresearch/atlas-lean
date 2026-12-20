@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-source-type-colimit/source-type-colimit-iso-hom.md"}], "id": "af_67e552bbb7fa8ae9510cd03d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.sourceTypeColimitIso_ι_hom"}}]}

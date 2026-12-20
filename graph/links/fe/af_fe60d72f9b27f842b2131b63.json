@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/is-full-iff-nonempty-or-subsingleton.md"}], "id": "af_fe60d72f9b27f842b2131b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.isFull_iff_nonempty_or_subsingleton"}}]}

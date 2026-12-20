@@ -41,4 +41,11 @@ example : ∃ c : ℝ, ∀ (X : Type) [Finite X] (ℱ : Set (Set X)), Set.IsSyst
   obtain ⟨c, hc⟩ := ImprovedBoundsSunflowerLemma.theorem_1_4.{0}
   exact ⟨c, fun X _ ℱ => hc 3 2 le_rfl le_rfl X ℱ⟩
 
+-- The Bell–Chueluecha–Warnke form with an unspecified constant, for three petals and sets of size
+-- two over `ℕ`.
+example : ∃ C : ℝ, ∀ ℱ : Set (Set ℕ), (∀ A ∈ ℱ, A.ncard = 2) →
+    (C * 3 * Real.log 2) ^ 2 ≤ ℱ.ncard → ∃ S ⊆ ℱ, Set.IsSunflower 3 S := by
+  obtain ⟨C, hC⟩ := ImprovedBoundsSunflowerLemma.exists_isSunflower_of_log_pow_le_ncard.{0}
+  exact ⟨C, fun ℱ h hcard => hC 3 2 (by norm_num) le_rfl ℕ ℱ h (by exact_mod_cast hcard)⟩
+
 end MathlibExtTest.Combinatorics.SetFamily.ImprovedBoundsSunflowerLemma

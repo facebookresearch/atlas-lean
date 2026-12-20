@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-coherent-squares/coherent-vertex.md"}], "id": "af_6e52fc0392d3b4745ca24fbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumCoherentSquares.coherentVertex"}}]}

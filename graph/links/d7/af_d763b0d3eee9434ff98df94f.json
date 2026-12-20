@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/exists-matroid-base-vectors-eq.md"}], "id": "af_d763b0d3eee9434ff98df94f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.MConvex.exists_matroid_baseVectors_eq"}}]}

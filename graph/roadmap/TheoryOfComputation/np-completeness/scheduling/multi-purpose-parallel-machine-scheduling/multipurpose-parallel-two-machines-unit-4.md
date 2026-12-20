@@ -16,7 +16,7 @@ The proof has two independent parts: [MPM PARALLEL MACHINES `PMPM2|chains; pᵢ 
 - [MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ` belongs to NP](multipurpose-parallel-two-machines-unit-4-2.md)
 - [SAT reduces to MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ`](sat-dec-poly-many-one-red-multipurpose-p-7.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

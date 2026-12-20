@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/primes-of-the-form-6k-1/exists-prime-mod-eq-five-between.md"}], "id": "af_d1b78d1eedf33828f4579aeb", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted.exists_prime_modEq_five_between"}}]}

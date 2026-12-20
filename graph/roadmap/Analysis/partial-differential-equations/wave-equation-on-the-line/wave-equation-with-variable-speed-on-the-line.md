@@ -20,7 +20,7 @@ $$
 
 ## Depends on
 
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solutions $\varphi_\cdot(x)$ and their intervals $J_x$.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solutions $\varphi_\cdot(x)$ and their intervals $J_x$.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/partial-correctness-and-loop-invariants-for-pdl/seq.md"}], "id": "af_33c604a6996ea7dfffb90df9", "object": [{"location": {"declaration": "Cslib.PDL.Hoare.seq"}}]}

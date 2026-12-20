@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/mayer-roepstorff-lower-bound-wanted.md"}], "id": "af_30b4db4e8194c71db92176e6", "object": [{"location": {"declaration": "MathlibExt.Analysis.WirsingConstantWanted.mayerRoepstorffLowerBound_wanted"}}]}
