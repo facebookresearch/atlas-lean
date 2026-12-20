@@ -73,7 +73,8 @@ about all points of $A$ and does not specify the slopes at points outside $A$.
 
 Source: proved here, using weighted indicators and a constant density for strict increase; the
 converse follows from almost-everywhere differentiability of monotone functions. See also R. F.
-Bass, *Real Analysis for Graduate Students*, v5.0, §14.6, Exercise 14.13, p. 139, hint p. 440. -/
+Bass, *Real Analysis for Graduate Students*, v5.0, §14.6, Exercise 14.13, p. 139, hint p. 440
+(not read; unverified). -/
 theorem volume_eq_zero_iff_exists_strictMono_infinite_slope (A : Set ℝ) :
     volume A = 0 ↔ ∃ F : ℝ → ℝ, StrictMono F ∧ (∀ a b, AbsolutelyContinuousOnInterval F a b) ∧
       ∀ x ∈ A, Tendsto (slope F x) (𝓝[≠] x) atTop := by

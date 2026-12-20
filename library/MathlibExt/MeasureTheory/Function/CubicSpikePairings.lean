@@ -51,7 +51,7 @@ $f\in L^2([0,1])$, the Lebesgue integral of $f g_k$ over $[0,1]$ tends to zero a
 to infinity. Here $k=n+1$ so that the index starts at one.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.9(1), p. 156. -/
+Exercise 15.9(1), p. 156 (not read; unverified). -/
 theorem tendsto_pairing_cubic_spikes_of_memLp_two {𝕜 : Type*} [RCLike 𝕜] {f : ℝ → 𝕜}
     (hf : MemLp f 2 (volume.restrict unitSeg)) :
     Tendsto (fun n : ℕ ↦ ∫ x in unitSeg, f x * (spike ((n : ℝ) + 1) x : 𝕜)) atTop (𝓝 0) := by
@@ -79,7 +79,7 @@ origin immaterial. For each positive integer $k$, the integral of $f$ times
 $k\mathbf 1_{[0,k^{-3}]}$ on $[0,1]$ equals three.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.9(2), p. 156, hint p. 441. -/
+Exercise 15.9(2), p. 156, hint p. 441 (not read; unverified). -/
 theorem integrable_power_pairing_cubic_spikes :
     IntegrableOn (fun x : ℝ ↦ x ^ (-2 / 3 : ℝ)) unitSeg ∧
       ∀ n : ℕ, (∫ x in unitSeg, x ^ (-2 / 3 : ℝ) * spike ((n : ℝ) + 1) x) = 3 := by
@@ -112,7 +112,7 @@ There is a real $f\in L^1([0,1])$ for which the integrals of $f$ times the heigh
 indicator of $[0,k^{-3}]$ fail to tend to zero, as $k$ runs over the positive integers.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.9(2), p. 156, hint p. 441. -/
+Exercise 15.9(2), p. 156, hint p. 441 (not read; unverified). -/
 theorem exists_integrable_not_tendsto_pairing_cubic_spikes :
     ∃ f : ℝ → ℝ, IntegrableOn f unitSeg ∧
       ¬Tendsto (fun n : ℕ ↦ ∫ x in unitSeg, f x * spike ((n : ℝ) + 1) x) atTop (𝓝 0) := by
