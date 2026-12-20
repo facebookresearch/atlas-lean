@@ -1,6 +1,6 @@
 # Local, generalized and true martingales in discrete time
 
-Let $(\Omega, \mathcal F, P)$ be a probability space with a [filtration](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal F_t)_{t = 0, \dots, T}$. For a random variable $X$ with values in $[-\infty, \infty]$, the generalized [conditional expectation](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) is
+Let $(\Omega, \mathcal F, P)$ be a probability space with a [filtration](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal F_t)_{t = 0, \dots, T}$. For a random variable $X$ with values in $[-\infty, \infty]$, the generalized [conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) is
 
 $$E[X \mid \mathcal F_t] := \lim_n E[X^+ \wedge n \mid \mathcal F_t] - \lim_n E[X^- \wedge n \mid \mathcal F_t]$$
 
@@ -17,7 +17,7 @@ If $E[M_T^-] < \infty$, these are also equivalent to: $M$ is a martingale.
 ## Depends on
 
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Conditional expectation](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Martingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Predictable sequences](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/predictable-sequence.md)
 

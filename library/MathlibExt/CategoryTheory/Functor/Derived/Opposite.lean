@@ -49,48 +49,32 @@ map β = (Functor.opComp L RF).inv ≫ NatTrans.op α is universal. Opposites tu
 unique extension morphisms into unique maps to this terminal right extension. -/
 def isUniversalOpOfIsLeftKanExtension [RF.IsLeftKanExtension α] :
     (RightExtension.mk RF.op ((Functor.opComp L RF).inv ≫ NatTrans.op α)).IsUniversal := by
-  let original (E : RightExtension L.op F.op) : F ⟶ L ⋙ E.left.unop :=
-    { app X := (E.hom.app (op X)).unop
-      naturality {X Y} f := by
-        exact (congrArg Quiver.Hom.unop (E.hom.naturality f.op)).symm }
+  -- For a right extension `E` of `F.op` along `L.op`, with `α : F ⟶ L ⋙ RF`, and
+  -- `m : E.left ⟶ RF.op`, the triangle `whiskerLeft L.op m ≫ (opComp L RF).inv ≫ α.op = E.hom`
+  -- holds if and only if its unopposite `α ≫ whiskerLeft L m.unop = E.hom.unop` holds.
+  have triangle_iff (E : RightExtension L.op F.op) (m : E.left ⟶ RF.op) :
+      whiskerLeft L.op m ≫ ((Functor.opComp L RF).inv ≫ NatTrans.op α) = E.hom ↔
+        α ≫ whiskerLeft L (NatTrans.unop m) = NatTrans.unop E.hom := by
+    rw [← (Functor.opUnopEquiv C H).inverse.map_injective.eq_iff, ← Quiver.Hom.unop_inj.eq_iff]
+    change NatTrans.unop (whiskerLeft L.op m ≫ ((Functor.opComp L RF).inv ≫ NatTrans.op α)) =
+      NatTrans.unop E.hom ↔ _
+    simp [NatTrans.unop_whiskerLeft, Functor.opComp, Functor.unopComp]
+    erw [Category.id_comp, Category.comp_id]
+    rfl
   let lift (E : RightExtension L.op F.op) :
       E ⟶ RightExtension.mk RF.op ((Functor.opComp L RF).inv ≫ NatTrans.op α) :=
-    CostructuredArrow.homMk
-      (NatTrans.op (RF.descOfIsLeftKanExtension α E.left.unop (original E))) (by
-        apply NatTrans.ext
-        funext X
-        simp only [NatTrans.comp_app]
-        dsimp only [RightExtension.mk, CostructuredArrow.mk, whiskeringLeft, Functor.opComp,
-          NatTrans.op, whiskerLeft, Functor.op, CostructuredArrow.hom, Comma.hom, Iso.refl]
-        simp only [NatTrans.comp_app, NatTrans.id_app]
-        apply Quiver.Hom.unop_inj
-        simp only [unop_comp, Quiver.Hom.unop_op, unop_id_op, Category.comp_id]
-        change α.app (unop X) ≫
-            (RF.descOfIsLeftKanExtension α E.left.unop (original E)).app (L.obj (unop X)) =
-          (E.hom.app X).unop
-        exact RF.descOfIsLeftKanExtension_fac_app α E.left.unop (original E) (unop X))
+    let δ := RF.descOfIsLeftKanExtension α E.left.unop (NatTrans.unop E.hom)
+    CostructuredArrow.homMk (NatTrans.op δ) ((triangle_iff E (NatTrans.op δ)).2
+      (RF.descOfIsLeftKanExtension_fac α E.left.unop (NatTrans.unop E.hom)))
   refine IsTerminal.ofUniqueHom lift ?_
   intro E m
   apply CostructuredArrow.hom_ext
-  let γ : RF ⟶ E.left.unop :=
-    { app X := (m.left.app (op X)).unop
-      naturality {X Y} f := by
-        exact (congrArg Quiver.Hom.unop (m.left.naturality f.op)).symm }
-  let δ := RF.descOfIsLeftKanExtension α E.left.unop (original E)
-  have hm : α ≫ whiskerLeft L γ = original E := by
-    apply NatTrans.ext
-    funext X
-    have h := congrArg Quiver.Hom.unop
-      (NatTrans.congr_app (CostructuredArrow.w m) (op X))
-    simp only [NatTrans.comp_app] at h
-    dsimp only [RightExtension.mk, CostructuredArrow.mk, whiskeringLeft, Functor.opComp,
-      NatTrans.op, whiskerLeft, Functor.op, CostructuredArrow.hom, Comma.hom, Iso.refl] at h
-    simp only [NatTrans.comp_app, NatTrans.id_app, unop_comp,
-      Quiver.Hom.unop_op, unop_id_op, Category.comp_id] at h
-    change α.app X ≫ γ.app (L.obj X) = (original E).app X at h
-    exact h
-  have hδ : α ≫ whiskerLeft L δ = original E :=
-    RF.descOfIsLeftKanExtension_fac α E.left.unop (original E)
+  let γ : RF ⟶ E.left.unop := NatTrans.unop m.left
+  let δ := RF.descOfIsLeftKanExtension α E.left.unop (NatTrans.unop E.hom)
+  have hm : α ≫ whiskerLeft L γ = NatTrans.unop E.hom :=
+    (triangle_iff E m.left).1 (CostructuredArrow.w m)
+  have hδ : α ≫ whiskerLeft L δ = NatTrans.unop E.hom :=
+    RF.descOfIsLeftKanExtension_fac α E.left.unop (NatTrans.unop E.hom)
   have h : γ = δ := RF.hom_ext_of_isLeftKanExtension α γ δ (hm.trans hδ.symm)
   apply NatTrans.ext
   funext X

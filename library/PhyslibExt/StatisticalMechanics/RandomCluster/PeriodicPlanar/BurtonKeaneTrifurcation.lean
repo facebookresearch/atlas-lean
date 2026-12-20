@@ -400,7 +400,7 @@ lemma PeriodicPlaneEmbedding.orbitBox_card_ge_quadratic
     intro x hx
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hx
     rw [P.mem_orbitBox_iff]
-    exact ⟨z, by simpa [Z] using hz, u, P.root_mem_fundamentalDomain, rfl⟩
+    exact ⟨z, by simpa [Z] using hz, u, P.fundamentalDomain_nonempty.choose_spec, rfl⟩
   calc
     (2 * n + 1) ^ 2 = Z.card := by
       rw [show Z = (box_finite 2 n).toFinset from rfl,

@@ -8,7 +8,7 @@ Powering the random-walk matrix is reduced to inverting Eulerian Laplacians of c
 
 ## Depends on
 
-- [Probability of an event for a random walk on a regular graph](../../../GraphTheory/graph-families-and-operations/expander-graphs/walk-prob.md)
+- [Probability of an event for a random walk on a regular graph](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/walk-prob.md)
 
 ## Proof depends on
 

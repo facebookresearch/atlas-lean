@@ -24,7 +24,7 @@ The page writes $<$ for the atom $a$ and $>$ for $\breve a$, and its table is th
 ## Depends on
 
 - [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
-- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Proof depends on
 

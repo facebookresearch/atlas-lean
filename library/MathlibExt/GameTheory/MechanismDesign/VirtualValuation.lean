@@ -296,8 +296,11 @@ increasing and `r = φ⁻¹(0)`, or `r = a` when `φ ≥ 0` throughout, or `r = 
 throughout). Then the posted price `r` earns at least as much as every
 incentive-compatible, individually rational mechanism with allocation probabilities in `[0, 1]`
 (Myerson 1981, §5, for one bidder and seller value `t₀ = 0`: the optimal auction sells exactly to
-the types with nonnegative virtual valuation, at the lowest winning bid `r`). -/
-theorem integral_payment_mul_density_le_postedPrice (hab : a < b)
+the types with nonnegative virtual valuation, at the lowest winning bid `r`).
+
+The hypotheses force `a < b`, which the source assumes: `r ∈ [a, b]` gives `a ≤ b`, and
+`∫_a^b f = 1` rules out `a = b`. This is derived here. -/
+theorem integral_payment_mul_density_le_postedPrice
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) {r : ℝ} (hr : r ∈ Icc a b)
     (hneg : ∀ t ∈ Icc a b, t < r → virtualValue f a b hf1 t ≤ 0)
@@ -305,7 +308,11 @@ theorem integral_payment_mul_density_le_postedPrice (hab : a < b)
     (h : IsIncentiveCompatibleOn Q P a b) (hQ : ∀ t ∈ Icc a b, Q t ∈ Icc (0 : ℝ) 1)
     (hU : 0 ≤ truthfulUtility Q P a) :
     ∫ t in a..b, P t * f t ≤ ∫ t in a..b, postedPricePayment r t * f t := by
-  have hle := hab.le
+  -- `a < b`: `r ∈ [a, b]` gives `a ≤ b`, and `a = b` would make `∫_a^b f = 0`.
+  have hle : a ≤ b := hr.1.trans hr.2
+  have hab : a < b := lt_of_le_of_ne hle fun h => by
+    rw [h, intervalIntegral.integral_same] at hf1
+    exact zero_ne_one hf1
   refine (integral_payment_mul_density_le hab hfc hfpos hf1 h hQ hU).trans_eq ?_
   rw [integral_postedPricePayment_mul_density hr hfc hf1]
   set F : ℝ → ℝ := fun x => ∫ s in a..x, f s with hF

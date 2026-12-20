@@ -21,13 +21,13 @@ In the implicational fragment the types use only $\to$, and the terms use only v
 ## Depends on
 
 - [Derivability in the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-- [Intrinsically typed terms of the simply typed lambda calculus](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus/tm.md)
+- [Intrinsically typed terms of the simply typed lambda calculus](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/tm.md)
 
 ## Proof depends on
 
-- [Curry–Howard correspondence for implicational logic](../../../../ComputerScience/type-systems-and-lambda-calculi/curry-howard-correspondence-for-implicational-logic.md)
+- [Curry–Howard correspondence for implicational logic](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-implicational-logic.md)
 - [Derivability in the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-- [Intrinsically typed terms of the simply typed lambda calculus](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus/tm.md)
+- [Intrinsically typed terms of the simply typed lambda calculus](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/tm.md)
 
 ## Expansion
 

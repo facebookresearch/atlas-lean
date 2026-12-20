@@ -781,8 +781,8 @@ Source: A. Gibbard, Econometrica 41 (1973), 587-601, DOI 10.2307/1914083; M. A. 
 Econom. Theory 10 (1975), 187-217, DOI 10.1016/0022-0531(75)90050-2.
 -/
 theorem gibbard_satterthwaite
-    {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter] [Nonempty Voter]
+    {Alt Voter : Type*} [Fintype Alt]
+    [Fintype Voter] [Nonempty Voter]
     (hAlt : ∃ a b c : Alt, a ≠ b ∧ a ≠ c ∧ b ≠ c)
     (F : SocialChoiceFunction Alt Voter)
     (hOnto : IsOnto F) (hSP : IsStrategyProof F) :

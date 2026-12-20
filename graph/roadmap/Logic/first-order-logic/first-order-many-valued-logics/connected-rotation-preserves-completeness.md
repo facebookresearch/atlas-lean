@@ -1,6 +1,6 @@
 # A Gödel chain is complete if and only if its connected rotation is
 
-Let $\mathcal{A}$ be a [Gödel chain](goedel-chains.md) and $\mathcal{A}_{\mathrm{NM}}$ its [connected rotation](connected-rotation-of-a-goedel-chain.md). Then $\mathcal{A}$, with its order, is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md) if and only if $\mathcal{A}_{\mathrm{NM}}$, with its order, is a complete lattice.
+Let $\mathcal{A}$ be a [Gödel chain](goedel-chains.md) and $\mathcal{A}_{\mathrm{NM}}$ its [connected rotation](connected-rotation-of-a-goedel-chain.md). Then $\mathcal{A}$, with its order, is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) if and only if $\mathcal{A}_{\mathrm{NM}}$, with its order, is a complete lattice.
 
 ## Remarks
 
@@ -10,7 +10,7 @@ The source's claims beyond the statement above. The source derives the equivalen
 
 - [Gödel chains](goedel-chains.md)
 - [Connected rotation of a Gödel chain](connected-rotation-of-a-goedel-chain.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Proof depends on
 

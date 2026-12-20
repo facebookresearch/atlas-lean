@@ -12,13 +12,13 @@ For a BFZ seed $\Sigma$ over $D=\mathbb Z[\mathbb P]$, the standard monomials, e
 
 ## Proof depends on
 
+
 - [Standard monomials span the lower bound](straightening.md)
-- [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
+- [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
-
-## Expansion
-
-In §5 the acyclic direction orders the vertices and distinguishes first Laurent monomials. For the opposite direction Proposition 5.1 supplies a cycle relation, which is then straightened.
+- [Least Laurent exponents preserve the order of standard monomial labels](lex-order-of-first-laurent-terms.md)
+- [The exchange product around a cycle reduces to proper subsets](cycle-product-relation.md)
+- [The cycle relation straightens without the full cycle product](straightened-cycle-relation.md)
 
 ## Sources
 

@@ -61,7 +61,7 @@ example (R : Type) [CommRing R] (e : ℕ) (c : CartierTrace R p e) (I : Ideal R)
 
 example (R : Type) [CommRing R] (e : ℕ) (c : CartierTrace R p e) :
     IsCompatible c ⊥ ∧ IsCompatible c ⊤ :=
-  ⟨isCompatible_bot c, isCompatible_top c⟩
+  ⟨isCompatible_bot c, fun _ _ ↦ Submodule.mem_top⟩
 
 /-- A nonzero infimum is the least nonzero compatible ideal; in a field it is the unit ideal. -/
 example : IsLeast {I : Ideal (ZMod p) | I ≠ ⊥ ∧ ∀ e, IsCompatible (idTrace p e) I}
