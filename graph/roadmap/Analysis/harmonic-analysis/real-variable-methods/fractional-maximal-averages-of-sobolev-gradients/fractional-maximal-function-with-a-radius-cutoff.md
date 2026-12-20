@@ -6,15 +6,11 @@ $$
 M_{\alpha,R}f(x)=\sup_{0<r<R}\frac{r^\alpha}{|B(x,r)|}\int_{B(x,r)}|f(z)|\,dz.
 $$
 
-The balls are open Euclidean balls centered at $x$, and $|B(x,r)|$ is their Lebesgue volume. The supremum may be infinite. Write $M_\alpha=M_{\alpha,\infty}$ for the operator over all positive radii. In particular $M_0$ is the centered Hardy–Littlewood maximal function. The integrand is the magnitude of $f$ itself, with no ball mean subtracted.
+The balls are open Euclidean balls centered at $x$, and $|B(x,r)|$ is their Lebesgue volume.
 
-## Depends on
+## Remarks
 
-- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md): take the Lebesgue mean of $|f|$ on each positive-radius ball before multiplying by $r^\alpha$.
+The source's claims beyond the statement above. The source writes $M_\alpha=M_{\alpha,\infty}$ for $R=\infty$, and notes that $\alpha=0$ gives the Hardy–Littlewood maximal function, written $M_0=M$ (Section 5.5, Definition 5.51, p. 150).
 
 ## Sources
 
