@@ -25,13 +25,12 @@ proved here.
 namespace MathlibExt.Probability.AnchorAgreementItineraries
 open Finset
 
-/-- **A hidden-anchor agreement history with uniform interior survival.**
-The fair anchor is a hidden sign. Each independent report has signed bias in $(-1,1)$;
-retain only if it matches the anchor. Write the newest report first. The oldest comparison
-survives with probability one half and its report bias becomes the posterior anchor bias.
-Every further comparison must have the same survival probability $(1-d)/2$. From a
-posterior $x$ this requires report bias $b$ with $xb=-d$, and the new posterior is
-$(x+b)/(1-d)$. The last argument is the terminal posterior. The empty history is excluded.
+/-- **The agreement recursion on lists of biases.**
+For a real parameter $d$, `accepts d w y` says that the list `w`, written newest entry
+first, ends at the terminal value $y$ under the following recursion. A one-entry list $[a]$
+is accepted exactly when $a=y$ and $a\in(-1,1)$. A longer list $b :: w'$ is accepted exactly
+when $b\in(-1,1)$ and there is $x\in(-1,1)$ such that $w'$ is accepted with terminal value
+$x$, $xb=-d$ and $(1-d)y=x+b$. The empty list is never accepted.
 
 Source: defined here. -/
 def accepts (d : ℝ) : List ℝ → ℝ → Prop
@@ -76,14 +75,10 @@ private theorem branch (d y : ℝ) (hd : d ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 
     · exact ⟨left,right,prod,sum.symm⟩
     · exact ⟨right,left,by rwa [mul_comm],by rwa [add_comm,eq_comm]⟩
 
-/-- **Each extra sub-half survival depth doubles the number of compatible bias schedules.**
-Fix $0<d<1$ and any terminal posterior bias strictly between minus one and one. In the
-hidden fair-anchor experiment, require first-step survival one half and survival
-$(1-d)/2$ at each later step. Among lists of $n+1$ independent report biases there are
-exactly $2^n$ with these observations and this same terminal posterior. List positions
-are named: reflecting all signs is not identified with the original schedule. A zero
-terminal posterior restores the fair anchor, so repeating such a schedule introduces
-no new dependence on the choice among its compatible histories.
+/-- **Each extra step of the agreement recursion doubles the number of bias lists.**
+Fix $0<d<1$ and a terminal value $y$ strictly between minus one and one. Exactly $2^n$ lists
+of length $n+1$ are accepted by `accepts d` with terminal value $y$. List positions are
+named: reflecting all signs is not identified with the original list.
 
 Source: proved here. -/
 theorem histories (d : ℝ) (hd : d ∈ Set.Ioo 0 1) (n : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (-1) 1) :
