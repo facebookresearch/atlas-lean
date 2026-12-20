@@ -2,6 +2,7 @@
 
 Combinatorial group theory: presentations, one-relator groups, HNN extensions and embeddings, SQ-universality, finitely presented simple groups, the word and conjugacy problems (Novikov–Boone, Boone–Higman), Andrews–Curtis moves, generic properties of presentations and torsion quotients.
 
+- [Products, extensions and words in presented groups](products-extensions-and-words-in-presented-group/README.md)
 - [Braid and Artin groups](braid-and-artin/README.md)
 - [Andrews–Curtis moves](andrews-curtis-moves/README.md)
 - [Baumslag–Gersten group](baumslag-gersten-group/README.md)
@@ -29,3 +30,5 @@ Combinatorial group theory: presentations, one-relator groups, HNN extensions an
 - [Membership and equation problems](membership-and-equation-problems/README.md)
 - [Presentations of standard groups](presentations-of-standard-groups/README.md)
 - [Finite generation and finite presentation](finite-generation-and-presentation/README.md)
+- [Kervaire's conjecture](kervaire-conjecture/README.md)
+- [Kourovka 20.33: a relativized Higman embedding theorem](kourovka20-problem33/README.md)

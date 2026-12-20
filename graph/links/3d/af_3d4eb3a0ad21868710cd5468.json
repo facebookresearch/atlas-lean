@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-eq-of-lp-dot-product.md"}], "id": "af_3d4eb3a0ad21868710cd5468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanSpace.inner_eq_ofLp_dotProduct"}}]}

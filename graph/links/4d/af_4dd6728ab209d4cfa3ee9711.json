@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/is-open-sheet.md"}], "id": "af_4dd6728ab209d4cfa3ee9711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalCover.isOpen_sheet"}}]}

@@ -9,12 +9,15 @@ import React, { useEffect } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useSections from '@site/src/sections';
 import Band from '@site/src/components/Band';
 import Buttons from '@site/src/components/Buttons';
 import Columns from '@site/src/components/Columns';
 import { isOldMapHash } from '@site/src/redirects';
 
-// The ATLAS logo and two short lines on one picture; scrolling down explains the vision.
+// The ATLAS logo and two short lines on one picture; scrolling down explains the vision. A build whose home page is
+// the `cover` alone (docusaurus.config.js) has the picture without the bands.
 // The text below follows the Vision section of the atlas-lean README and the opening of its
 // CONTRIBUTING.md (where people help): keep them in step.
 const NAME = 'ATLAS';
@@ -52,6 +55,8 @@ export default function Home() {
   const image = useBaseUrl('/img/home-hero.jpg');
   const mark = useBaseUrl('/img/atlas-mark-dark.svg');
   const explorer = useBaseUrl('/explorer');
+  const story = useDocusaurusContext().siteConfig.customFields.home === 'story';
+  const contribute = useSections().link('contribute', '/contribute');
   useEffect(() => {
     if (isOldMapHash(window.location.hash)) window.location.replace(`${explorer}${window.location.hash}`);
   }, [explorer]);
@@ -68,15 +73,21 @@ export default function Home() {
             <p className="atlas-cover__lines">
               {LINES.map((line) => <span key={line}>{line} </span>)}
             </p>
-            <Buttons links={[['Explore', '/explorer'], ['Contribute', '/contribute']]} />
+            <Buttons links={[['Explore', '/explorer'], ...(contribute ? [['Contribute', contribute]] : [])]} />
           </div>
-          <Link className="atlas-cover__more" to="/#vision" aria-label="Read our mission">
-            <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 .8v18.4M2 15.2l4 4 4-4" /></svg>
-          </Link>
+          {story && (
+            <Link className="atlas-cover__more" to="/#vision" aria-label="Read our mission">
+              <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 .8v18.4M2 15.2l4 4 4-4" /></svg>
+            </Link>
+          )}
         </section>
-        <Band id="vision" title="Our Mission"><Columns items={GOALS} /></Band>
-        <Band title="Where people help"><Columns items={PEOPLE} /></Band>
-        <Band title="Where AIs help" lead={AGENTS} />
+        {story && (
+          <>
+            <Band id="vision" title="Our Mission"><Columns items={GOALS} /></Band>
+            <Band title="Where people help"><Columns items={PEOPLE} /></Band>
+            <Band title="Where AIs help" lead={AGENTS} />
+          </>
+        )}
       </main>
     </Layout>
   );

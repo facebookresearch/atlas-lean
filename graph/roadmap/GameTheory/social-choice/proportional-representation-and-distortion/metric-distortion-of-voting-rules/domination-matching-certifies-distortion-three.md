@@ -13,7 +13,8 @@ Let $\pi$ be the matching. For each voter $v$, consistency and $a \succeq_v \mat
 ## Depends on
 
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Ranking profile consistent with a pseudometric](is-consistent.md)
+- [Social cost of a candidate](social-cost.md)
 
 ## Sources
 

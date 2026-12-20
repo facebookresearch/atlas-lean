@@ -8,7 +8,7 @@ Distinct nonces give disjoint sets of PRF inputs, so with a random function ever
 
 ## Depends on
 
-- [Nonce-based symmetric encryption and nonce CPA security](nonce-based-encryption.md)
+- [Nonce CPA security](nonce-based-encryption.md)
 - [PRF advantage](../pseudorandom-functions/prf-advantage.md)
 
 ## Sources

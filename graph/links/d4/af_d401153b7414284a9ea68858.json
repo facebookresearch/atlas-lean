@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/projecting-and-normalizing-a-pair-of-binary-natu/run-delimit.md"}], "id": "af_d401153b7414284a9ea68858", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.NatPair.run_delimit"}}]}

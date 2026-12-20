@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/is-fully-probabilistic-ite-iff.md"}], "id": "af_d58b2bb5cc42ae5a5e92df70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_ite_iff"}}]}

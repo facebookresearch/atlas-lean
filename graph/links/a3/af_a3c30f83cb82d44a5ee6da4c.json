@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/finite-sat-codes.md"}], "id": "af_a3c30f83cb82d44a5ee6da4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolyadicCounting.finiteSatCodes"}}]}

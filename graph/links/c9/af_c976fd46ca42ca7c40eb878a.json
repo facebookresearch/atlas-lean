@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/observable-temporary-storage-transitions/merge-getmem-result.md"}], "id": "af_c976fd46ca42ca7c40eb878a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeGetmemResult"}}]}

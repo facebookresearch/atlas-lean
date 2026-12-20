@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-03/complex-box-point-mem-cell-box-iff.md"}], "id": "af_2d0db3a316e2bb353e959e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.complexBoxPoint_mem_cellBox_iff"}}]}

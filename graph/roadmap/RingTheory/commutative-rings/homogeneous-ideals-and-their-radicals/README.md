@@ -22,7 +22,7 @@
 ## The grading on a quotient
 
 - [Quotient Grading](quotient-grading.md)
-- [Mk mem quotient Grading](mk-mem-quotient-grading.md)
+- [Image of an element of a submodule lies in the mapped submodule](mk-mem-quotient-grading.md)
 - [Quotient Grading Mk](quotient-grading-mk.md)
 - [Quotient Decompose Aux](quotient-decompose-aux.md)
 - [Quotient Decompose](quotient-decompose.md)

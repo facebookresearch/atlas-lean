@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/tendsto-neg-one-div-mul-log-mean-exp.md"}], "id": "af_ac71c8bc67c955c137475ee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_neg_one_div_mul_log_mean_exp"}}]}

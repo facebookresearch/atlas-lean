@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-range-drop/eq-div-sum-range.md"}], "id": "af_5daaf1d39a36b8946ed99199", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.eq_div_sum_range"}}]}

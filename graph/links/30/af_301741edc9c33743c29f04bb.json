@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78-compression/length-lt-div-of-forall-mul-le.md"}], "id": "af_301741edc9c33743c29f04bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DistinctParsing.length_lt_div_of_forall_mul_le"}}]}

@@ -12,7 +12,7 @@ $\Delta u = 0$ on $\Omega$.
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
@@ -23,7 +23,7 @@ $\Delta u = 0$ on $\Omega$.
 
 - [Standard Friedrichs mollifier on Euclidean space](../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): $u$ equals its convolution with a radial mollifier near each point.
 - [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): the local convolution with the rescaled kernel.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): Hunter uses the ball flux identity (2.4) after establishing smoothness.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): Hunter uses the ball flux identity (2.4) after establishing smoothness.
 
 ## Related topics
 

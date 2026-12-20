@@ -16,6 +16,7 @@ from bisect import bisect_right
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from . import map_levels
 from . import status
 from ._fs import directory_path as _directory_path
 from ._fs import file_or_unexaminable
@@ -438,6 +439,7 @@ def audit_graph(
         for path, warning in _coverage_site_reading(graph.blueprint_dir, graph.unpublished)
     )
     warnings.extend(_duplicate_target_warnings(graph))
+    warnings.extend(_map_overwide_warnings(graph))
     for issue in () if coverage is None else validate_coverage_roles(graph, coverage):
         reason = f"{issue.reason}{f' (line {issue.line})' if issue.line else ''}"
         if issue.code == "decomposed-without-declaration":
@@ -974,6 +976,33 @@ def _source_spans(index: SourceIndex) -> dict[Declaration, int]:
         end = lines[following] - 1 if following < len(lines) else tails[declaration.path]
         spans[declaration] = max(1, end - declaration.line + 1)
     return spans
+
+
+def _map_overwide_warnings(graph: Graph) -> list[AuditWarning]:
+    """Warn at each folder article with more parts directly below it than the project map shows at one level
+    (``map-overwide``), counted from the folder articles as autoform_cli.map_levels counts them: the map shows those
+    parts in generated groups, titled as pages of it, and render reports the level too. A folder in an unpublished
+    folder is left out, as the site leaves it out."""
+
+    folders = {
+        node_id: node
+        for node_id, node in graph.nodes.items()
+        if node.path.name == "README.md" and not any(node.path.is_relative_to(folder) for folder in graph.unpublished)
+    }
+    wide = map_levels.overwide(
+        {node_id: node.parent if node.parent in folders else None for node_id, node in folders.items()},
+        {node_id: node.navigation for node_id, node in folders.items()},
+    )
+    return [
+        AuditWarning(
+            _relative_path(folders[node_id].path, graph.blueprint_dir),
+            "map-overwide",
+            f"{count} parts directly below it, more than the {map_levels.GROUP_LIMIT} the project map shows at one "
+            "level, so the map shows them in groups titled as pages of it; nest some of them in new folders",
+            (),
+        )
+        for node_id, count in sorted(wide.items())
+    ]
 
 
 def _duplicate_target_warnings(graph: Graph) -> list[AuditWarning]:

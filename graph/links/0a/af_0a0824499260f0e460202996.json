@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/symmetric-exponential-time-circuit-lower-bounds/eval-state.md"}], "id": "af_0a0824499260f0e460202996", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GGMTreeEvaluationWanted.EvalState"}}]}

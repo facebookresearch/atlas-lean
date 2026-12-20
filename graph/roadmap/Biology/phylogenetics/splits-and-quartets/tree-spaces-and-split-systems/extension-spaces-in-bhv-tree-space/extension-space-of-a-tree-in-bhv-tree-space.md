@@ -6,8 +6,8 @@ For $T\in\mathcal T^{\mathcal L}$ with splits $P_1,\dots,P_{2n-3}$ and weights $
 
 **Results.**
 
-1. *(Single leaf.)* For a leaf $g\notin\mathcal L$, the space $\Psi_{\bar g}^{-1}(T)$ of $g$-graftings of $T$ is the direct product of $\mathbb R_{\ge0}$ (the new leaf edge) and a piecewise-linear connected curve that is graph-isomorphic to $T$ and meets a strict subset of orthants, each in a one-dimensional linear piece.
-2. *(Orthant support.)* An orthant $\mathcal O\subset\mathcal T^N$ contains a tree of $\Psi_{\mathcal L}^{-1}(T)$ if and only if $\Psi_{\mathcal L}(S(\mathcal O))=S(T)$, that is, deleting the labels outside $\mathcal L$ from the splits of $\mathcal O$ yields exactly the split set of $T$, with multiplicity.
+1. *(Single leaf.)* For a leaf $g\notin\mathcal L$, the space $\Psi_{\bar g}^{-1}(T)$ of $g$-graftings of $T$ is the direct product of $\mathbb R_{\ge0}$ (the new leaf edge) and a piecewise-linear connected curve that is graph-isomorphic to $T$ and, for $n\ge4$, meets a strict subset of orthants (for $n\le3$, every orthant of $\mathcal T^N$), each in a one-dimensional linear piece.
+2. *(Orthant support.)* An orthant $\mathcal O\subset\mathcal T^N$ contains a tree of $\Psi_{\mathcal L}^{-1}(T)$ if and only if every split of $T$ is $\Psi_{\mathcal L}(Q)$ for some split $Q$ of $\mathcal O$.
 3. *(Extension space equals preimage.)* $E_T^N=\Psi_{\mathcal L}^{-1}(T)\subset\mathcal T^N$.
 4. *(Connectivity and dimension.)* If $T$ is binary, $E_T^N$ is connected, and for adjacent orthants $\mathcal O_1,\mathcal O_2\subset S_T^N$ one has $E_T^{\mathcal O_1\cap\mathcal O_2}=E_T^{\mathcal O_1}\cap\mathcal O_2=\mathcal O_1\cap E_T^{\mathcal O_2}$. In each orthant the solution set has dimension $(2N-3)-(2n-3)=2\ell$.
 5. *(Complexity.)* The connection space has $\frac{(2(n+\ell)-5)!!}{(2n-5)!!}\in O(N^{\ell})$ topologies, all projection matrices are computed in $O(N^{\ell+2})$ time, and membership of a given $\bar x\in\mathcal T^N$ in $E_T^N$ is decided in $O(N)$ by checking $\Psi_{\mathcal L}(\bar x)=T$.
@@ -15,7 +15,7 @@ For $T\in\mathcal T^{\mathcal L}$ with splits $P_1,\dots,P_{2n-3}$ and weights $
 
 ## Expansion
 
-Each column of $M_T^{\mathcal O}$ has a single $1$ because every split of the larger tree restricts to exactly one split of $T$, so the linear system says that the lengths of the edges of the big tree that concatenate into an edge $e_i$ of $T$ sum to $w_i$. Since the restriction is a partition of the $2N-3$ splits into $2n-3$ classes and every $w_i>0$, each orthant contributes a product of simplices of total dimension $2\ell$. On a shared face of two orthants the zero coordinates drop out and the two systems coincide, which gives the gluing identity and connectivity. The analysis makes it possible to compare trees with different leaf sets inside one BHV space: a tree on fewer taxa is replaced by the set of all trees on the full taxon set that restrict to it.
+Each column of $M_T^{\mathcal O}$ has at most one $1$: a split of the larger tree restricts to at most one split of $T$, and one whose side meets $\mathcal L$ in nothing (such as a new pendant edge) restricts to none, so the linear system says that the lengths of the edges of the big tree that concatenate into an edge $e_i$ of $T$ sum to $w_i$. Since the restriction sends each of the $2N-3$ splits to at most one of the $2n-3$ classes and every $w_i>0$, each orthant contributes a product of simplices and half-lines (one free coordinate per zero column) of total dimension $2\ell$. On a shared face of two orthants the zero coordinates drop out and the two systems coincide, which gives the gluing identity and connectivity. The analysis makes it possible to compare trees with different leaf sets inside one BHV space: a tree on fewer taxa is replaced by the set of all trees on the full taxon set that restrict to it.
 
 ## Sources
 

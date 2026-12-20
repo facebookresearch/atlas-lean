@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/classical-loop-coefficient-tests/positive-test.md"}], "id": "af_ed21669c2831383d4d762350", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ClassicalLoopCoefficientTests.positiveTest"}}]}

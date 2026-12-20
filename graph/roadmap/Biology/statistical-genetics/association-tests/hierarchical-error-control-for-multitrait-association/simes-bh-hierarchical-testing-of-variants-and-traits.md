@@ -5,7 +5,7 @@
 **Testing Procedure 1.** Fix levels $q_1, q_2 \in (0, 1)$.
 
 - *Stage 0.* Compute the Simes P-value of each family, $p_{i\bullet} = \min_{t = 1, \dots, P} \dfrac{P\, p_{i(t)}}{t}$ (Eq. (1)).
-- *Stage 1.* Apply the [Benjamini–Hochberg (BH) procedure](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) to $\{p_{i\bullet} : i = 1, \dots, M\}$ at level $q_1$; let $\mathcal S(\mathbf p)$ be the indices of the rejected $H_{i\bullet}$.
+- *Stage 1.* Apply the [Benjamini–Hochberg (BH) procedure](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md) to $\{p_{i\bullet} : i = 1, \dots, M\}$ at level $q_1$; let $\mathcal S(\mathbf p)$ be the indices of the rejected $H_{i\bullet}$.
 - *Stage 2.* In each family $F_i$ with $i \in \mathcal S(\mathbf p)$, apply BH to $p_{i1}, \dots, p_{iP}$ at the selection-adjusted level $q_2 |\mathcal S(\mathbf p)|/M$. No hypothesis outside the selected families is rejected.
 
 **Guarantees.**
@@ -17,13 +17,13 @@
 ## Depends on
 
 - [Error rates for variant families of trait hypotheses](error-rates-for-variant-families-of-trait-hypotheses.md)
-- [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
-- [False discovery proportion](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md)
-- [Valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [False discovery proportion](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md)
+- [Valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
 ## Proof depends on
 
-- [Benjamini–Hochberg FDR control](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md)
+- [Benjamini–Hochberg FDR control](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md)
 - [TreeBH controls the selective false discovery rate at every level](../../multiple-testing/hierarchical-fdr-control-on-trees/treebh-controls-selective-fdr.md)
 
 ## Expansion
