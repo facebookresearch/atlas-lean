@@ -64,10 +64,10 @@ only the non-isolated vertices of `G`, at most `2 |E|` of them. An edge of `H` i
 to its two endpoints, so the isolated vertices of `T(H)` are exactly the isolated vertices of `H`,
 and the subgraph of `T(H)` induced by its non-isolated vertices is `T` of `H` without its isolated
 vertices; adding isolated vertices to `H` adds them to `T(H)` and keeps `H` bipartite. Hence `G` is
-the total graph of a bipartite graph iff the subgraph induced by its non-isolated vertices is. The
-certificate is a bipartite `H` for that subgraph, a 2-colouring, the isomorphism, and the part `S`
-of `V'` among the non-isolated vertices, checked against `|S| + (n - c) ≥ K` with `c` the number of
-non-isolated vertices (isolated vertices can always join an independent set).
+the total graph of a bipartite graph iff the subgraph induced by its non-isolated vertices is. One
+possible certificate gives a bipartite `H` for that subgraph, a 2-colouring, the isomorphism, and
+the part `S` of `V'` among the non-isolated vertices. The size check is `|S| + (n - c) ≥ K`,
+where `c` counts non-isolated vertices, since isolated vertices can always join an independent set.
 
 The instance, the graph and the question follow
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`: a vertex count `n`
@@ -78,19 +78,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `independentSetTotalGraphBipartiteDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `independentSetTotalGraphBipartiteDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
+Only the polynomial-time many-one reduction from SAT remains to be proved here.
+`CSLibExt.Complexity.NPComplete.IndependentSetTotalGraphBipartiteMemNP` proves membership of
+`independentSetTotalGraphBipartiteDec` in `Cslib.Complexity.NP`. Its certificate marks the root
+and edge vertices among the endpoints and gives a vertex cover with distinct labels in `[K,n)`.
+Since `Cslib.CookLevin.satDec` is already proved NP-complete,
+`Cslib.Complexity.NPHard.of_polyManyOneRed` turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- **INDEPENDENT SET on total graphs of bipartite graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted independentSetTotalGraphBipartite_mem_NP :
-    independentSetTotalGraphBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INDEPENDENT SET on total graphs of bipartite graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

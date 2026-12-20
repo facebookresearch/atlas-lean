@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/slope-le-right-slope.md"}], "id": "af_5f568249e0137d522ceedc33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.slope_le_rightSlope"}}]}

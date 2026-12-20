@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-nat-homology/positive-restriction-cycles-iso-naturali.md"}], "id": "af_fc74390981ca466380c02cca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.positiveRestrictionCyclesIso_naturality"}}]}

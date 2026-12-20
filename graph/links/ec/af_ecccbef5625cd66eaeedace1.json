@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/simulation-verification-and-validation/validation-interval-coverage-tendsto.md"}], "id": "af_ecccbef5625cd66eaeedace1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.ValidationConfidenceInterval.validationInterval_coverage_tendsto"}}]}

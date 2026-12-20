@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/expected-revenue-of-eq.md"}], "id": "af_eca0bce4b3ca3fd166f84118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RandomSampling.expectedRevenue_of_eq"}}]}

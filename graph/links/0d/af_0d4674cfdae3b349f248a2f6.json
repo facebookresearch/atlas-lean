@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/ker-augmentation-le-nilradical.md"}], "id": "af_0d4674cfdae3b349f248a2f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.ker_augmentation_le_nilradical"}}]}

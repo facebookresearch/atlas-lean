@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/ping-pong-and-free-subgroups/generators.md"}], "id": "af_238bf2fb3b4b0a65a0dac397", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.SL2ZFreeSubgroup.generators"}}]}

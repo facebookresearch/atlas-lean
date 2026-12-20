@@ -12,7 +12,7 @@ Translation $X\mapsto X-j$ gives the corresponding description for the component
 - [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
 - [Ordinary ideal powers always give a lower bound](ordinary-power-containments.md)
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

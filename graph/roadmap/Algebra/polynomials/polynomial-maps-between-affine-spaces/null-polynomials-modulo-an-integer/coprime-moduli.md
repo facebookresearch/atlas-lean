@@ -9,7 +9,7 @@ and hence $\Psi(mn)=\Psi(m)\Psi(n)$. The coprimality assumption is on the two mo
 ## Depends on
 
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

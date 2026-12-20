@@ -14,7 +14,7 @@ a binary string $B$ is mapped to $M_B = M_{b_1}M_{b_2}\cdots M_{b_l}$, and to th
 
 ## Remarks
 
-Hence binning reads by distinct quadruplets reproduces exact $k$-mer counting ($k = l$), while nearby quadruplets correspond to similar reads, so histogram estimates of the four-dimensional quadruplet distribution and the [Hellinger distance](../../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md) between samples interpolate between exact matching and similarity.
+Hence binning reads by distinct quadruplets reproduces exact $k$-mer counting ($k = l$), while nearby quadruplets correspond to similar reads, so histogram estimates of the four-dimensional quadruplet distribution and the [Hellinger distance](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md) between samples interpolate between exact matching and similarity.
 
 ## Expansion
 

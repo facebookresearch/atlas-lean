@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/growth-type-le-iff.md"}], "id": "af_7c83b2e9a629d172c806c02e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrowthComparison.growthType_le_iff"}}]}

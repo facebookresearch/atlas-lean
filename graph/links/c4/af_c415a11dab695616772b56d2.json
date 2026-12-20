@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-ext-scalars/scalar-end-ring-hom.md"}], "id": "af_c415a11dab695616772b56d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalExtScalars.scalarEndRingHom"}}]}

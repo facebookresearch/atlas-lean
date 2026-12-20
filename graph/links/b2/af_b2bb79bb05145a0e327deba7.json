@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/canonical-top-pair-root-span-len.md"}], "id": "af_b2bb79bb05145a0e327deba7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.canonicalTopPairRoot_span_len"}}]}

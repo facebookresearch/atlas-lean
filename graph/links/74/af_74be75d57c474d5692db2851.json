@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/star-rules.md"}], "id": "af_74be75d57c474d5692db2851", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.starRules"}}]}

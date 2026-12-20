@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/is-lub-is-glb-tangent-quadratic-coeffici.md"}], "id": "af_95dac3a78d6ff03de9109317", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.isLUB_isGLB_tangent_quadratic_coefficients"}}]}

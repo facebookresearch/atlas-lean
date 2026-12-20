@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/part-02/nat-card-hom-exists-eq-sum-contract-outs.md"}], "id": "af_831ba87a03a03da87db62921", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.natCard_hom_exists_eq_sum_contractOutside"}}]}

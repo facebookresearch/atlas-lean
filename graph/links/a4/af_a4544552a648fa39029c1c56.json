@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/edge-graph.md"}], "id": "af_a4544552a648fa39029c1c56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ChromosomeConformationMetricFiltering.CPInstance.edgeGraph"}}]}

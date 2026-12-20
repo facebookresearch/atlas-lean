@@ -26,12 +26,12 @@ Precisely, if $p,q\in k^5$ satisfy $f_i(p)=f_i(q)$ for $1\le i\le6$, then $a(p)=
 ## Depends on
 
 - In [Multivariate polynomials and their coefficients](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), take five indeterminates; the weight of a monomial is the sum of the weights of its factors, counted with multiplicity.
-- The operators in $D$ are the formal partial derivatives of [Partial derivatives are the coordinates of a polynomial differential](../../algebras-and-differentials/k-hler-differentials/partial-derivative-coordinates.md); local nilpotence means that each polynomial is killed by some iterate, so the exponential in §2, (1), p. 2 is finite on each input.
+- The operators in $D$ are the formal partial derivatives of [Partial derivatives are the coordinates of a polynomial differential](../../algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/partial-derivative-coordinates.md); local nilpotence means that each polynomial is killed by some iterate, so the exponential in §2, (1), p. 2 is finite on each input.
 - [Evaluation at a point of an affine set](../../../AlgebraicGeometry/varieties-and-projective-geometry/affine-varieties-and-polynomial-maps/regular-functions-on-algebraic-sets/eval-at.md) supplies the comparison at two $k$-points: a pair distinguishable by any invariant must already differ on at least one of the six values.
 
 ## Proof depends on
 
-- Lemma 3.1 (p. 3) uses [Localization away from an element and prime avoidance](../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/README.md) at $x$: the slice $s/x^3$ gives $A\subseteq k[f_1,f_2,f_3,f_4,1/x]$.
+- Lemma 3.1 (p. 3) uses [Localization away from an element and prime avoidance](../../ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/README.md) at $x$: the slice $s/x^3$ gives $A\subseteq k[f_1,f_2,f_3,f_4,1/x]$.
 - On setting $x=0$, equation (2) (p. 3) gives $\ker(s\partial_t+t\partial_u)=k[s,2us-t^2,v]$ in $k[s,t,u,v]$, the kernel used on the stratum $s\ne0$.
 - Proposition 3.2 (p. 4) puts $A$ inside $k+(x,s)R$, so the restriction of any invariant to $x=s=0$ is constant.
 

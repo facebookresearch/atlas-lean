@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/tate-curve/laurent-of-int.md"}], "id": "af_2c9e889348e1b8386a101c86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TateCurve.laurentOfInt"}}]}

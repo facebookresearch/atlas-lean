@@ -7,7 +7,7 @@ $s=1-w\in[0,1)$, with $s\le nu$.
 Adopt a Wright–Fisher **diffusion approximation**, with an integer copy
 scale $M\ge1$, initial frequency $1/M$, and scaled coefficient $\sigma=-Ms$.
 This choice of scaling is part of the model, not an exact finite-population
-fixation formula. Write $U_\sigma$ for [Kimura's fixation function](../population-genetics/diffusion-theory/wright-fisher-diffusion/kimura-fixation.md).
+fixation formula. Write $U_\sigma$ for [Kimura's fixation function](../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md).
 The fixation probability relative to a neutral single copy is, for $s>0$,
 
 $$R_M(s)=M U_{-Ms}(1/M)
@@ -31,7 +31,7 @@ With $M=1$ the initial copy is already fixed and $R_1(s)=1$.
 
 ## Depends on
 
-- [Kimura's fixation probability](../population-genetics/diffusion-theory/wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Expansion
 

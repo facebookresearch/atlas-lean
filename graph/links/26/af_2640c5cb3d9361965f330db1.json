@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/universal-mixed-sums/oeis-a271026/is-a271026-w-term.md"}], "id": "af_2640c5cb3d9361965f330db1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA271026Wanted.is_A271026_w_term"}}]}
