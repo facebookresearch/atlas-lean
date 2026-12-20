@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/local-var-finset.md"}], "id": "af_824a6586f2c3ffd6d361a5ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.BoundedFormula.localVarFinset"}}]}

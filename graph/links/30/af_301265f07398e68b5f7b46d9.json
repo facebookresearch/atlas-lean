@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/mul-mul-inv-eq-inv.md"}], "id": "af_301265f07398e68b5f7b46d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.mul_mul_inv_eq_inv"}}]}

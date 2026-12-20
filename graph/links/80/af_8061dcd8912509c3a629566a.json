@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/evaluation-of-products-and-reciprocals-under-geo/geometric-sum-c-mul.md"}], "id": "af_8061dcd8912509c3a629566a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.geometricSum_C_mul"}}]}

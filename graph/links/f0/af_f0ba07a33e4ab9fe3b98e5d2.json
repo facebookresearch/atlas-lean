@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/update-trace.md"}], "id": "af_f0ba07a33e4ab9fe3b98e5d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.updateTrace"}}]}

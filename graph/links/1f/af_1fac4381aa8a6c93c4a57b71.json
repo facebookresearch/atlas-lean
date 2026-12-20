@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/prefix/factor-2.md"}], "id": "af_1fac4381aa8a6c93c4a57b71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PrefixGluing.CompleteFamily.factor"}}]}

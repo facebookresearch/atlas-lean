@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/eq-of-sum-powerset-eq.md"}], "id": "af_2d0530a4343eeaba323b340b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.eq_of_sum_powerset_eq"}}]}

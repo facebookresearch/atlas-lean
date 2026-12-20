@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficient-l1-norm-of-multivariate-polynomials/coeff-l1-norm-nonneg.md"}], "id": "af_408fbea01ac0a7430f1533c7", "object": [{"location": {"declaration": "MvPolynomial.coeffL1Norm_nonneg"}}]}

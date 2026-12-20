@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/total-steps.md"}], "id": "af_2fb2b2362d2a006bbd7521a3", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Verifier.totalSteps"}}]}

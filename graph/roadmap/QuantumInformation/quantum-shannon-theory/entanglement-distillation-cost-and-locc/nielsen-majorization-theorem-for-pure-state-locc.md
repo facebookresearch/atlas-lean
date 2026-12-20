@@ -20,14 +20,14 @@ For necessity, by Lo–Popescu's reduction every pure-to-pure LOCC transformatio
 
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
 - [Schmidt decomposition](../../quantum-foundations/schmidt-decomposition.md)
-- [Majorization is mixing of permutations](../../../LinearAlgebra/not-yet-classified/majorization/majorize-iff-exists-sum-perm.md)
+- [Majorization is mixing of permutations](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/majorization/majorize-iff-exists-sum-perm.md)
 
 ## Proof depends on
 
-- [Uhlmann's majorization theorem](../../../LinearAlgebra/not-yet-classified/majorization/majorize-iff-exists-sum-smul-unitary-con.md)
+- [Uhlmann's majorization theorem](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/majorization/majorize-iff-exists-sum-smul-unitary-con.md)
 - [Schmidt decomposition](../../quantum-foundations/schmidt-decomposition.md)
 - [Purification and unitary equivalence of purifications](../../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md)
-- [Majorization is mixing of permutations](../../../LinearAlgebra/not-yet-classified/majorization/majorize-iff-exists-sum-perm.md)
+- [Majorization is mixing of permutations](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/majorization/majorize-iff-exists-sum-perm.md)
 
 ## Sources
 

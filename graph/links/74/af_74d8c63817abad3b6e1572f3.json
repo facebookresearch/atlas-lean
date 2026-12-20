@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/ring-inverse-smul-one.md"}], "id": "af_74d8c63817abad3b6e1572f3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.ringInverse_smul_one"}}]}

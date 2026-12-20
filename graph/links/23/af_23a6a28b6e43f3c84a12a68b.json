@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/is-lm-model/islm-fiscal-expansion.md"}], "id": "af_23a6a28b6e43f3c84a12a68b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ISLM.islm_fiscal_expansion"}}]}

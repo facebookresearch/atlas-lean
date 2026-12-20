@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/master-theorem-for-divide-and-conquer-recurrence/of-floor.md"}], "id": "af_11b72eaeac191efe8e3bcbc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AkraBazziRecurrence.ofFloor"}}]}
