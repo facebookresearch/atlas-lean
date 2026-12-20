@@ -81,8 +81,7 @@ termination_by w.length
 
 /-- **The ordered-double expression.**
 Take any number of blocks 0 or 10. End there, append one final 1, or append 11 followed by
-any number of blocks 1 or 01 and an optional final 0. In the last alternative the first 11
-has fixed the cut; the remaining suffix cannot contain a double zero.
+any number of blocks 1 or 01 and an optional final 0.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 Exercise 4(i), p. 10,
