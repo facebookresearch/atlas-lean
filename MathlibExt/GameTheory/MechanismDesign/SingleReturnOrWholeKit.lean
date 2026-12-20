@@ -30,13 +30,13 @@ def gain (kit : Bool) (s r x y : ℝ) := if kit then
   (if x + y≤2 * r then 2 * s - x - y else 0) else (if min x y≤r then s - min x y else 0)
 
 /-- **One return authorization switches from individual to bundled recovery only once.**
-Both use values are independent and uniform on $[0,1]$. Salvage and the posted
-per-item refund lie in the same interval. In either design only a refund equal to
-salvage maximizes gains at every realized pair. At those refunds the individual
-mean gain is $s²-s³/3$ and the kit mean is $4s³/3$ up to one half, then
-$2s-1+4(1-s)³/3$. Apart from zero, the means tie only at the root of
-$1-6s+9s²-3s³=0$ between $3/5$ and $5/8$. Individual returns strictly dominate
-below the switch and kit returns strictly dominate above it.
+In either design a refund equal to salvage maximizes the gain at every pair of use
+values. For salvage and refund in $[0,1]$, it is the only refund that does so at every
+pair of use values in $[0,1]$. Compare $\mathrm{single}(s)=s²-s³/3$ with
+$\mathrm{kit}(s)$, equal to $4s³/3$ up to one half and to $2s-1+4(1-s)³/3$ above.
+On $[0,1]$ they tie only at zero and at the root $c$ of $1-6s+9s²-3s³=0$ between
+$3/5$ and $5/8$; $\mathrm{single}$ is strictly larger on $(0,c)$ and $\mathrm{kit}$
+on $(c,1]$. The theorem does not relate these two formulas to average gains.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the payoff
