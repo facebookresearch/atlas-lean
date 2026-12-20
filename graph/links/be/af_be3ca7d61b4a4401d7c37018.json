@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/large-tree-limit-of-phylogenetic-mixtures/model.md"}], "id": "af_be3ca7d61b4a4401d7c37018", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.GTRMixture.Model"}}]}

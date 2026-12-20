@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/large-tree-limit-of-phylogenetic-mixtures/quartet-word.md"}], "id": "af_8803e7e7efa89a9efeef5cd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.GTRMixture.quartetWord"}}]}
