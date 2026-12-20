@@ -75,9 +75,8 @@ One source is uniform. In the other, one specified symbol has mass $1-3v$ and ea
 symbol has mass $v$, with $0<v<1/5$. The oracle optima are respectively $2$ and $1+5v$ bits.
 A code designer must pick the same random Kraft-feasible binary lengths before learning the
 source. Writing $B=1-5v$, the least worst excess above the appropriate oracle is
-$B/(1+4B)$. Randomizing between the balanced profile and the comb favoring the heavy symbol
-attains it. The converse covers every finitely supported distribution over length profiles
-and every labeling, not only mixtures of these two profiles.
+$B/(1+4B)$. The converse covers every finitely supported distribution over length profiles
+and every labeling.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §10.3, (10.12) and Theorem 10.11, pp. 209–210, give a single-source binary
@@ -140,7 +139,9 @@ public theorem four_symbol_minimax_prefix_regret (v : ℝ) (hv : 0 < v) (hv' : v
     dsimp only [a]; field_simp [den.ne']; dsimp only [B]; ring
   let comb : Fin 4 → ℕ := ![1,2,3,3]
   constructor
-  · let w := fun i : Fin 2 => if i=0 then a else 1-a
+  · -- Attained by randomizing between the comb favoring the heavy symbol and the balanced
+    -- profile.
+    let w := fun i : Fin 2 => if i=0 then a else 1-a
     let l := fun i : Fin 2 => if i=0 then comb else (fun _ => 2)
     refine ⟨2,w,l,fun _ => Equiv.refl _,?_,?_,?_,?_⟩
     · intro i; dsimp only [w]; split <;> linarith
