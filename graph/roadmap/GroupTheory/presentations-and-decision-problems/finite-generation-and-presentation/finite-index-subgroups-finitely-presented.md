@@ -9,11 +9,8 @@ Let $G$ be a finitely presented group and $H\le G$ have finite index. Then $H$ i
 
 ## Proof depends on
 
-The prerequisites to separate are described under Expansion.
-
-## Expansion
-
-Separate the Schreier transversal and rewriting process, then bound both the generator set and the relator set using the finite index. The conclusion is finite presentation, not merely finite generation.
+- [Reidemeister–Schreier presentation of a finite-index subgroup](../../free-groups/subgroups-of-free-groups/schreier-bases-and-subgroup-presentations/reidemeister-schreier-presentation.md)
+- [Counting the generator positions outside the coset tree](../../free-groups/subgroups-of-free-groups/schreier-bases-and-subgroup-presentations/count-of-schreier-generator-positions.md)
 
 ## Sources
 
