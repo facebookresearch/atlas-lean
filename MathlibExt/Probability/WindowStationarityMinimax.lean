@@ -36,17 +36,6 @@ observation times. -/
 noncomputable def defect {n : ℕ} (w : Fin n → ℝ) (a : Fin (n + 1) → ℝ) :=
   ∑ k,w k*(a k.succ-a k.castSucc)
 
-/-- **Realizing a bounded profile.** On a deterministic finite path ending in an
-absorbing last state, read a bounded score at the visited position. After $n$ or fewer
-steps its value is exactly the corresponding profile entry. When the profile is Boolean
-this is an ordinary event indicator, so the sharp tests below require no randomized scores.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. The book
-permits directed walks. This path realizes extremal event-time profiles for the window problem.
--/
-def next {n : ℕ} (k : Fin (n + 1)) : Fin (n + 1) := ⟨min (k.val+1) n,by omega⟩
-
 /-- **Uniform weights are the unique minimax weights.** For a positive window length,
 uniform time weights give a one-step defect at most $1/n$ on every bounded score profile.
 Conversely, any normalized nonnegative weights satisfying this guarantee on all zero–one
