@@ -112,7 +112,10 @@ private lemma odd_zero (L : PeriodPair) {f : ℂ → ℂ} (hf : L.IsEllipticFunc
 A pole of smaller order, or no pole at all, is allowed. Values assigned at a lattice point
 are immaterial: the normal form holds off the lattice and on every punctured germ.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, §3, pp. 44–45, after Lemma 3.7 (and Corollary 3.2, p. 42). The two-coefficient form including constants is derived here from the stated characterization of the normalized Weierstrass function. -/
+Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf),
+v1.31, §3: Corollary 3.2 (p. 42) and the discussion after Lemma 3.7 (pp. 44–45), where such a
+function is shown to be even and determined by the normalization $f(z) = z^{-2} + O(z^2)$; see
+also the proof of Proposition 3.11 (p. 46). -/
 public theorem elliptic_single_double_pole_normal_form (L : PeriodPair) {f : ℂ → ℂ}
     (hf : L.IsEllipticFunction f) (ha : ∀ z ∉ L.lattice, AnalyticAt ℂ f z)
     (hp : ∀ z ∈ L.lattice, -2 ≤ meromorphicOrderAt f z) :
