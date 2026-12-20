@@ -18,7 +18,7 @@ namespace FramedBranches
 
 /-- **Words built from an empty leaf or a framed pair of subwords.**
 A branch with words $x$ and $y$ emits 0, then $x$, then 1, then $y$, then 0. Membership
-means a finite construction from these rules; a mere count constraint is not sufficient.
+means a finite construction from these rules.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Recursively Defined Sets, Exercise 20(a–c), p. 13,
@@ -100,8 +100,7 @@ private theorem enough {w : List Bool} (h : Generates w) : ∀ k ≥ w.length, p
 
 /-- **Length fuel decides the framed language and every success has twice as many zeros.**
 For every input, using its length as the recursion budget succeeds exactly on generated
-words. Any generated word has two zeros per one, but this necessary condition alone does
-not imply membership.
+words. Any generated word has two zeros per one.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Recursively Defined Sets, Exercise 20(a–c), p. 13,
