@@ -1,10 +1,23 @@
 # Supersingular elliptic curves
 
+The [embedding-degree bound](supersingular-embedding-degree-bound.md) concerns
+all prime divisors of the rational point count at once. In the MOV and
+Frey–Rück reductions, a small embedding degree limits the extension degree
+of the target finite field. It does not, on its own, give the cost of a
+discrete logarithm in that field. This application is from ATLAS,
+*Supersingular curves have small embedding degree* (`af_2b9579a8f8d1a1b35d87e9d0`),
+Expansion, which cites S. D. Galbraith, *Mathematics of Public Key Cryptography*,
+Cambridge University Press, 2012, extended and corrected version 2.0,
+Theorem 26.4.2 (not read; unverified).
+
 - [Supersingular elliptic curves](is-supersingular.md)
 - [Supersingularity from trivial prime-power torsion](of-pow-torsion.md)
 - [Supersingular curves have trivial prime-power torsion](pow-torsion.md)
 - [Supersingular `j`-invariants lie in the field with `q ^ 2` elements](j-pow-q-sq-eq-j-of-forall-q-zsmul-eq-zer.md)
-- [Supersingular curves have small embedding degree](supersingular-curves-have-embedding-degree-at-most-six.md)
+- [The quadratic relation for Frobenius on an elliptic curve](frobenius-quadratic-relation.md)
+- [Common powers of the roots of a supersingular Frobenius polynomial](powers-of-supersingular-frobenius-roots.md)
+- [A scalar power of supersingular Frobenius](scalar-power-of-supersingular-frobenius.md)
+- [Embedding degree at most six for supersingular elliptic curves](supersingular-embedding-degree-bound.md)
 - [Finitely many supersingular `j`-invariants](ss-jset-finite.md)
 
 - [Number of supersingular j-invariants](number-of-supersingular-j-invariants.md)
