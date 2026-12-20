@@ -2,7 +2,7 @@
 
 For a bounded operator $T$ on a nonzero complex Hilbert space with inner product linear in its second entry, define the reading $I_T(\rho)=|\operatorname{tr}(\rho T)|^2$. The probes used below are only pure states $P_x$ (orthogonal projections onto unit vectors) and equal binary mixtures $(P_x+P_y)/2$. Thus their unsquared complex expectations are respectively $z_x=\langle x,Tx\rangle$ and $(z_x+z_y)/2$. The labels of the probes are known. A common unimodular factor on $T$, and replacement of $T$ by its adjoint, are invisible.
 
-- **Finite reconstruction.** On $\mathbb C^d$, the intensities of $m=d^2$ prescribed pure probes and at most two adaptive rounds of equal binary mixtures of those probes determine $T$ up to exactly these alternatives. At most $m-1$ additional readings are needed in the first round and $\max(0,m-2)$ in the second. No randomness, normality, or rank assumption is needed.
+- **Finite reconstruction.** On $\mathbb C^d$, the intensities of $m=d^2$ prescribed pure probes, the pure states at the standard basis vectors $e_j$ and at $(e_j+e_k)/\sqrt2$ and $(e_j+ie_k)/\sqrt2$ for $j<k$, and at most two adaptive rounds of equal binary mixtures of those probes determine $T$ up to exactly these alternatives. At most $m-1$ additional readings are needed in the first round and $\max(0,m-2)$ in the second. No randomness, normality, or rank assumption is needed.
 - **Exact pure data.** In arbitrary dimension, $I_T(P_x)=I_S(P_x)$ for every unit $x$ if and only if $S=\eta T$ or $S=\eta T^*$ for some $|\eta|=1$. This does **not** say that the finite prescribed pure probes suffice without their mixtures.
 - **Uniform stability.** If $|I_T(\rho)-I_S(\rho)|\le\epsilon$ for all pure probes and all equal binary mixtures of pure probes, then
 
@@ -12,41 +12,29 @@ The constant is independent of the dimension and operator norms. The power $1/2$
 
 ## Depends on
 
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md): a pure probe is the trace-one rank-one operator $P_x v=x\langle x,v\rangle$, and an equal mixture averages two such operators. Even on an infinite-dimensional space all probes here have finite rank. Computing the trace in an orthonormal basis starting with $x$ gives the stated reading on $P_x$; linearity gives the mixture formula.
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): the expectation of $T^*$ is the complex conjugate of that of $T$ on every pure state, hence on their real mixtures. Orthogonal maps of the real plane $\mathbb C$ have exactly the forms $z\mapsto\eta z$ or $z\mapsto\eta\bar z$: the image of $1$ is a unit vector, and the image of $i$ is one of its two perpendicular unit vectors.
+- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 
-- [Aronszajn's theorem](../../hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-iff-exists-feature-map.md): the numerical values $z_i$ of a list of pure probes form real two-dimensional feature vectors. Their real Gram entries are available by polarization **of the readings**:
-
-$$G_{ij}=\operatorname{Re}(z_i\bar z_j)=2I_T((P_i+P_j)/2)-(I_T(P_i)+I_T(P_j))/2.$$
-
-Use the pure probes at the standard basis vectors $e_j$ and at $(e_j+e_k)/\sqrt2$, $(e_j+i e_k)/\sqrt2$ for $j<k$. Start with all $m$ squared lengths $a_i=I_T(P_i)$. If all vanish, set all $z_i=0$. Otherwise take an anchor $h$ maximizing $a_h$ and choose its value to be positive real. Reading mixtures with $h$ gives all real coordinates $u_i=G_{hi}/\sqrt{a_h}$, with the diagonal already known. The squared perpendicular coordinates are $a_i-u_i^2$. If they all vanish the problem is one-dimensional. Otherwise choose $l$ maximizing them and orient its imaginary coordinate positively, $v_l=\sqrt{a_l-u_l^2}$. The mixtures with $l$ give $v_i=(G_{li}-u_lu_i)/v_l$ for all $i$; $h,l$ need no new readings. This fixes the entire list up to one common orthogonal map, not independent signs.
-
-For matrix recovery set $t_{jj}=z_{e_j}$. For $j<k$ the two further complex values give the sum and difference of entries: $2z_{(e_j+e_k)/\sqrt2}-t_{jj}-t_{kk}=t_{jk}+t_{kj}$ and $2z_{(e_j+i e_k)/\sqrt2}-t_{jj}-t_{kk}=i(t_{jk}-t_{kj})$. These determine both entries, including in the zero-data case. Existence follows from the given operator; applying a common rotation or reflection to its expectation values changes the operator by exactly the stated ambiguity. This explains why two anchor rows of the Gram matrix, rather than all pairs, suffice.
-- [Gauss's lemma: a product of primitive polynomials is primitive](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/product-of-primitive-polynomials.md): to see why *all* pure states suffice even without mixtures, first work in finite dimension. Let $P_T(Y,X)=\sum_{j,k}Y_jt_{jk}X_k$ in independent variables. On $Y=\bar X$ this is the quadratic form, and $P_{T^*}(\bar X,X)$ is its complex conjugate. Equality of the intensities on unit vectors gives it on all vectors by homogeneity. Thus
-
-$$P_T P_{T^*}=P_S P_{S^*}.$$
-
-Indeed the difference vanishes after the substitution $X_j=u_j+iv_j$, $Y_j=u_j-iv_j$ for all real $u_j,v_j$, so all coefficients vanish by univariate polynomial uniqueness in each variable. The substitution is invertible over $\mathbb C$. Use unique factorization in this polynomial ring: adjoining one variable preserves unique factorization by separating coefficient content and primitive parts, using Gauss's lemma and factorization over the fraction field; induction starts at $\mathbb C$.
-
-A nonzero form of bidegree $(1,1)$ is reducible exactly when its matrix has rank one. In a factorization, the highest and lowest degrees in each variable group add, so bihomogeneity makes each factor bihomogeneous. A nontrivial split must have factors of degrees $(1,0)$ and $(0,1)$, i.e. an outer product. Thus for rank at least two both left factors are irreducible, and the bidegree of $P_S$ forces it to be a scalar multiple of one of them. For rank one write $P_T=a(Y)b(X)$; then $P_{T^*}=\bar b(Y)\bar a(X)$ where the bar conjugates coefficients, not variables. $P_S$ must take one linear factor from each group. If it takes $a(Y)$ and $b(X)$, or their adjoint pair, the conclusion holds. If it takes $a(Y)$ and $\bar a(X)$, its adjoint has the same factors, forcing $a(Y)$ proportional to $\bar b(Y)$ by multiplicities in the $Y$ group. This reduces to the previous choices. The cross choice $\bar b(Y)b(X)$ is identical with $a,b$ interchanged. In every nonzero case the product identity forces the scalar modulus to be one. For $T=0$ the product is zero in an integral domain, giving $S=0$.
-
-In arbitrary dimension, compress both operators to any finite-dimensional subspace $E$. Their pure-state readings there agree, so the set of admissible parameters $(\eta,j)\in\mathbb T\times\{0,1\}$ identifying the two compressions (where $j=1$ means adjoint) is nonempty and closed. Adjoint commutes with orthogonal compression. Any finite family of subspaces lies in its finite-dimensional span; the parameters admissible on that span work for the family. Compactness therefore gives a common parameter for all subspaces. Taking the span of any two vectors proves equality of every matrix coefficient, so the same parameter identifies the original operators.
-- [Operator norm at most twice the numerical radius](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/norm-le-two-mul-numerical-radius.md): for the error estimate write $z_x=\langle x,Tx\rangle$, $w_x=\langle x,Sx\rangle$ and $\delta=3\epsilon$. The mixture formula gives an error at most $\delta$ in **every** real pairwise inner product, including squared lengths. It suffices to consider $\delta>0$ by exact uniqueness. The paired cloud $(z_x,w_x)$ has compact closure in $\mathbb C^2$ since both operators are bounded. All pairwise bounds persist on the closure, which permits maxima even without a norm-attaining vector.
-
-Let $R=\max |z_x|$ on the closure. If $R\le2\sqrt\delta$, then $|w_x|\le\sqrt{5\delta}$, so any common alignment bounds every difference by $5\sqrt\delta$. Otherwise select a pair with $|z_h|=R$ and rotate the two clouds separately to place its two entries on the nonnegative real axis. Write the resulting coordinates as $z_i=u_i+iv_i$, $w_i=u_i'+iv_i'$ (the index now ranges over the closure). Put $R'=|w_h|$. We have $|R-R'|\le\delta/R$, $R'>0$ and $|w_i|\le\sqrt{R^2+\delta}\le(\sqrt5/2)R$. The $h$ row of the Gram bound gives $|Ru_i-R'u_i'|\le\delta$, hence $|u_i-u_i'|\le3\delta/R$. Subtracting products of these real coordinates from the Gram entries gives
-
-$$ |v_i v_j-v_i' v_j'|\le \delta+(3\delta/R)(R+(\sqrt5/2)R)<8\delta=:E.$$
-
-If $M=\max |v_i|\le2\sqrt E$, then $|v_i-v_i'|\le(2+\sqrt5)\sqrt E<5\sqrt E$. Otherwise choose an anchor with $|v_l|=M$ and apply one reflection to the second cloud if needed so that the two anchor coordinates have the same sign. Their absolute difference is at most $E/M$ and $|v_i'|\le(\sqrt5/2)M$. Comparing the $l$ row gives $|v_i-v_i'|\le 3E/M< 3\sqrt E/2$. Thus a single orthogonal transformation aligns the two original clouds with pointwise error at most $(3/2)\sqrt\delta+5\sqrt{8\delta}<16\sqrt\delta$, including the small-$R$ case. For the aligned difference operator the numerical radius is at most this bound. Complex polarization of the quadratic form gives $\|D\|\le 2\sup_{\|x\|=1}|\langle x,Dx\rangle|$: for unit $x,y$, the four polarized terms are bounded by the numerical radius times their squared vector norms, which sum to eight before division by four. This yields $32\sqrt{3\epsilon}<60\sqrt\epsilon$ for positive $\epsilon$. Aligning the second cloud to the first or the first to the second gives the same minimum since the orthogonal map is invertible.
-
-For sharpness take $T=I_2$, $S=\operatorname{diag}(e^{i\theta},e^{-i\theta})$ for $0<\theta<\pi/2$. For any density matrix the two diagonal weights $a,1-a$ give discrepancy $4a(1-a)\sin^2\theta$, maximized already by a pure vector of equal coordinate moduli. The error is at most $\epsilon=\sin^2\theta$. The two diagonal values of $S$ are $2\sin\theta$ apart, so every phase multiple of $I_2$ is at operator distance at least $\sin\theta$ from $S$ by the triangle inequality. Taking the adjoint does not remove this lower bound. Therefore no dimension-free or even two-dimensional bound with larger exponent can hold near zero.
+- [Aronszajn's theorem](../../hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-iff-exists-feature-map.md)
+- [Gauss's lemma: a product of primitive polynomials is primitive](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/product-of-primitive-polynomials.md)
+- [Operator norm at most twice the numerical radius](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/norm-le-two-mul-numerical-radius.md)
 
 ## Related topics
 
 - [Phase retrieval problem and quotient metric](../phase-retrieval/phase-retrieval-problem-and-quotient-metric.md): standard vector phase retrieval identifies only a global scalar phase; expectation intensities of an operator also admit the adjoint alternative.
 
+## Expansion
+
+A good expansion links:
+
+- the polarization identity for a sesquilinear form on a complex vector space, so that a bounded operator $D$ with $\langle x,Dx\rangle=0$ for every $x$ is zero (Teschl, §2.2, (2.16)–(2.17), printed p. 67);
+- the real-orthogonal maps of the plane $\mathbb C$ are exactly $z\mapsto\eta z$ and $z\mapsto\eta\bar z$ with $|\eta|=1$;
+- a complex polynomial in several variables that vanishes on all real points is zero;
+- [Polynomial rings in any set of variables over a unique factorization domain are unique factorization domains](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomials-in-several-variables-over-a-field.md);
+- a family of closed subsets of a compact space whose finite intersections are nonempty has nonempty intersection.
+
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=79), §2.2, (2.16)–(2.17), printed p. 67, for the complex quadratic form and polarization. Proving the polarization identity for a sesquilinear form is posed as an exercise in Problem 0.22, (0.55), printed p. 25. The two-anchor measurement design, exact phase/adjoint characterization and dimension-free stability and sharpness bounds are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=79), §2.2, (2.16)–(2.17), printed p. 67, for the quadratic form $x\mapsto\langle x,Tx\rangle$ of an operator. The main result is derived here.
