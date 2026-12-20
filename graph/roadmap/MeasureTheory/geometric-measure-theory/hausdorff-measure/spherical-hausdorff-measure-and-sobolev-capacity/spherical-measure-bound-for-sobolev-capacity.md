@@ -24,7 +24,7 @@ over real $u\in W^{1,p}(\mathbb R^n)$ such that $u\ge1$ Lebesgue-almost everywhe
 ## Proof depends on
 
 - [Sobolev capacity at a fixed covering scale](sobolev-capacity-at-a-fixed-covering-scale.md): the comparison with the covering infimum holds, in particular, at scale one.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): the supremum defining the spherical measure bounds the value at any positive scale.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): the supremum defining the spherical measure bounds the value at any positive scale.
 
 ## Sources
 

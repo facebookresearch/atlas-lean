@@ -21,7 +21,7 @@ The capacity is the infimum of $\int_{\mathbb R^n} (|u|^p+|\nabla u|^p)\,dx$ ove
 - [Monotonicity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-mono.md): compare the covered set with the union of the balls.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): bound the capacity of the union without assuming disjointness.
 - [Power bound for the Sobolev capacity of a ball](../../../../Analysis/potential-theory/capacity-and-asymmetry/inhomogeneous-sobolev-capacity-balls-and-points/power-bound-for-the-sobolev-capacity-of-a-ball.md): the same constant applies to all centers and all radii up to one.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): take the infimum of the covering costs in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): take the infimum of the covering costs in the extended nonnegative reals.
 
 ## Sources
 
