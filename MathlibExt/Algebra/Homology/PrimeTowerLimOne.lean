@@ -246,8 +246,8 @@ Let $p$ be a natural number other than one. The inverse limit in abelian groups 
 of integers with all transition maps multiplication by $p$ is a zero object.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=323),
-online edition, §3.F, Example 3F.7, p. 314, for a prime multiplier. The extension to zero
-and composite multipliers is derived here. -/
+online edition, §3.F, Example 3F.7, p. 314, for a prime multiplier, and the observations on
+p. 313 for zero maps (multiplier zero). The case of a composite multiplier is derived here. -/
 public theorem isZero_limit (hp : p ≠ 1) : IsZero (limit (tower p)) := by
   have trivialKer {x : ℕ → ℤ} (hx : δ p x = 0) : x = 0 := by
     have step (j : ℕ) : x j = (p : ℤ) * x (j + 1) := sub_eq_zero.mp (congrFun hx j)
