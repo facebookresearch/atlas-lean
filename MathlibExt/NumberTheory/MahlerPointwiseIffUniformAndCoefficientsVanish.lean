@@ -25,13 +25,14 @@ namespace MathlibExt.NumberTheory
 open Finset Filter Topology PadicInt
 
 /-- **Pointwise convergence, uniform convergence and decay are equivalent for a Mahler series.**
-Uniform convergence is convergence in the uniform norm on continuous maps on the compact
-$p$-adic integers. Pointwise convergence refers only to the ordered finite partial sums; no
-continuity of their pointwise limit is assumed.
+For a prime $p$ and an arbitrary sequence $a_k\in\mathbb C_p$, consider the partial sums
+$S_N(x)=\sum_{k<N}\binom{x}{k}a_k$ on $\mathbb Z_p$. They converge at every point if and only
+if they converge uniformly (in the uniform norm on continuous maps on the compact $p$-adic
+integers), if and only if $a_k\to0$. In that case the pointwise sum
+$x\mapsto\sum_k\binom{x}{k}a_k$ is continuous.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
-Lemma 4.3(a,b), p. 129,
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf>. -/
+Lemma 4.3(a,b), p. 129 (not read; unverified). -/
 public theorem mahler_pointwise_iff_uniform_and_coefficients_vanish (p : ℕ) [Fact p.Prime]
     (a : ℕ → ℂ_[p]) :
     let sums (N : ℕ) := ∑ k ∈ range N, (⟨fun x ↦ ((mahler k x : ℚ_[p]) : ℂ_[p]) * a k,
