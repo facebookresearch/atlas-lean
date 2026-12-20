@@ -24,6 +24,18 @@ The time bound is uniform on each bounded observation set, not on all of space. 
 - [Green's second identity](../green-s-identities-and-green-s-functions/second-green-identity.md)
 - [The function 1/|x| is harmonic on ℝ³ away from the origin](laplacian-inv-norm-eq-zero.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the spherical-mean form of the ball integral: $u(t,x)=\int_0^tW(r,x)\,dr$ with $W(r,x)=\frac r{4\pi}\int_{S^2}f(x-r\omega)\,d\omega$, smooth up to $t=0$;
+- a page for the ball integral of $\Delta g$ against $1/(4\pi|z|)$: for smooth compactly supported $g$ and $t>0$, it equals the sphere terms at $|z|=t$ minus $g(0)$;
+- a page stating that the Newton potential of a smooth compactly supported $f$ on $\mathbb R^3$ is smooth and satisfies $-\Delta U=f$;
+- a page for uniqueness of the classical solution of the forced wave Cauchy problem with zero data on $\mathbb R^3$;
+- [Finite speed of propagation and domain of dependence for the wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md) and [Wave Energy](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-energy.md), for the energy argument behind uniqueness;
+- [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md), for the kernel and its sign convention;
+- [Retarded potential for the forced three-dimensional wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/retarded-potential-for-the-forced-wave.md), the operator form of the same forced solution.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.2.3, (7.2.10)–(7.2.13), p. 255, for the Laplacian convention.
