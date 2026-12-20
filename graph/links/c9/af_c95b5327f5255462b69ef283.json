@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/within-insert.md"}], "id": "af_c95b5327f5255462b69ef283", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.within_insert"}}]}

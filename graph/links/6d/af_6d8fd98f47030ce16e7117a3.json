@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-matching-terminal/relative-matching-map-terminal-arrow-iso-4.md"}], "id": "af_6d8fd98f47030ce16e7117a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeMatchingMapTerminalArrowIso_inv_left"}}]}

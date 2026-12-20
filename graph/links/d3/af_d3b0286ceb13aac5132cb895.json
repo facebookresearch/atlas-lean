@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/is-compact-operator.md"}], "id": "af_d3b0286ceb13aac5132cb895", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.HasFiniteRange.isCompactOperator"}}]}

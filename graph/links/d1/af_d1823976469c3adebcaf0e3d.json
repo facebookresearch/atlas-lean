@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/gene-regulatory-network-dynamics/decomposable-multilayer-network-centralities/query-indicator.md"}], "id": "af_d1823976469c3adebcaf0e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MultilayerPageRankWanted.queryIndicator"}}]}

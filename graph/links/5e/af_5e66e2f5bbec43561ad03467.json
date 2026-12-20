@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-slice-lin-map.md"}], "id": "af_5e66e2f5bbec43561ad03467", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankelSliceLinMap"}}]}

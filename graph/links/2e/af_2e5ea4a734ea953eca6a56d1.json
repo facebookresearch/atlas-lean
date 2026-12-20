@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/mem-tilde-pc-set-of-le.md"}], "id": "af_2e5ea4a734ea953eca6a56d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.mem_tildePcSet_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/depot-amount-eq-amount.md"}], "id": "af_edf1376a5461f67eaa9ea756", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.depotAmount_eq_amount"}}]}

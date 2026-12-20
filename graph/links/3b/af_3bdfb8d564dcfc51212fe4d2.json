@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measures/regularity-inherited-from-finite-measure-dominat/of-le-nnreal-smul.md"}], "id": "af_3bdfb8d564dcfc51212fe4d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.Regular.of_le_nnreal_smul"}}]}

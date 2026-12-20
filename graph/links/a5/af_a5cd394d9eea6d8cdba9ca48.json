@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/mem-best-responses-iff-is-best-response.md"}], "id": "af_a5cd394d9eea6d8cdba9ca48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.mem_bestResponses₁_iff_isBestResponse"}}]}

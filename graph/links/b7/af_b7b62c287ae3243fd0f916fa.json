@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/full-extraction-high-deviation.md"}], "id": "af_b7b62c287ae3243fd0f916fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyer.fullExtraction_high_deviation"}}]}

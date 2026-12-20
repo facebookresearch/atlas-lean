@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/hochschild-cochains/hochschild-cochain-complex.md"}], "id": "af_5b6a10ccba0933f6e1f71f59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCochainComplex"}}]}

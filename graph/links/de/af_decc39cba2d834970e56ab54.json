@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/akra-bazzi-theorem/of-floor-ceil-family.md"}], "id": "af_decc39cba2d834970e56ab54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AkraBazziRecurrence.ofFloorCeilFamily"}}]}

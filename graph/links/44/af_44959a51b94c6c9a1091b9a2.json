@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/thomas-rule/jacobian.md"}], "id": "af_44959a51b94c6c9a1091b9a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.ThomasRuleWanted.jacobian"}}]}

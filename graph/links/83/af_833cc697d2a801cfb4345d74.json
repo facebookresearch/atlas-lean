@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/kotzig-bridge/component-equiv.md"}], "id": "af_833cc697d2a801cfb4345d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Kotzig.componentEquiv"}}]}

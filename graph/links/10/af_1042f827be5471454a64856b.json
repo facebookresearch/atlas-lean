@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/fermat-numbers/two-pow-mul-odd-inj.md"}], "id": "af_1042f827be5471454a64856b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Nat.two_pow_mul_odd_inj"}}]}

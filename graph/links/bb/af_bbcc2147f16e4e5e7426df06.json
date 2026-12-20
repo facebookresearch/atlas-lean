@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/sharpness/osss-monotone-sharp.md"}], "id": "af_bbcc2147f16e4e5e7426df06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.AdaptDisintegration.osss_monotone_sharp"}}]}

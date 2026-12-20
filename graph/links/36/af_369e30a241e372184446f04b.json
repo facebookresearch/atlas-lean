@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/pop-zero-rate.md"}], "id": "af_369e30a241e372184446f04b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.PharmacokineticObservation.Population.pop_zero_rate"}}]}

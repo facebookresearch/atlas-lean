@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/kakeya-sets/higher-dimensional-kakeya-dimension/is-kakeya.md"}], "id": "af_43d679b11bdb04eca12e3a74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem32.IsKakeya"}}]}

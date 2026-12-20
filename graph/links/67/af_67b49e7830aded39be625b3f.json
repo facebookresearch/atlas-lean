@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/logical-merge-replay-and-final-collapse-cost-dom/merge-2.md"}], "id": "af_67b49e7830aded39be625b3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SpannedMergeTree.merge"}}]}
