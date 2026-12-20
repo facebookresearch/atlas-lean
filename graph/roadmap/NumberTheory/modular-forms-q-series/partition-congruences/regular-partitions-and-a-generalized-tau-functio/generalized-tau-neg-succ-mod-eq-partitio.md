@@ -18,3 +18,5 @@ Corollary 6 uses this shifted form, $\omega(t) = \tau_1(t + 1)$.
 ## Sources
 
 - S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024), Article A39, Theorem 21.
+
+The source assumes $l$ is an odd prime and $2 \le k < l$; the cases $l = 2$ and $k \in \{0, 1\}$ (with empty-tuple sum $1$ at $k = n = 0$ and $0$ at $k = 0, n > 0$) are derived here.

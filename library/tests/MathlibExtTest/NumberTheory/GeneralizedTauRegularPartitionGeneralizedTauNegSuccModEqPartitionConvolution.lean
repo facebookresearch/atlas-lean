@@ -91,4 +91,47 @@ example : (∑ a ∈ Finset.Nat.antidiagonalTuple 2 2,
     mul_one, tau_one_three]
   decide
 
+
+-- Extended range `l = 2`, `k = 0` (empty tuple), `n = 0`: both congruences hold modulo `2`.
+example : generalizedTau (-(0 : ℕ) : ℤ) 1 ≡
+      ∑ s ∈ Finset.range (0 / 2 + 1),
+        generalizedTau ((2 : ℕ) - 0) (0 - 2 * s + 1) * (Fintype.card (Nat.Partition s) : ℤ)
+        [ZMOD 2] ∧
+    (∑ a ∈ Finset.Nat.antidiagonalTuple 0 0,
+      ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡
+      ∑ s ∈ Finset.range (0 / 2 + 1),
+        generalizedTau ((2 : ℕ) - 0) (0 - 2 * s + 1) * (Fintype.card (Nat.Partition s) : ℤ)
+        [ZMOD 2] :=
+  generalizedTau_neg_succ_modEq_partition_convolution 0 2 Nat.prime_two (by decide) 0
+
+-- Extended range `l = 2`, `k = 0` (empty tuple), `n = 2`: both congruences hold modulo `2`
+-- (the empty-tuple composition sum is `0`, matching `τ₂(3) p(0) + τ₂(1) p(1) ≡ 0 (mod 2)`).
+example : generalizedTau (-(0 : ℕ) : ℤ) 3 ≡
+      ∑ s ∈ Finset.range (2 / 2 + 1),
+        generalizedTau ((2 : ℕ) - 0) (2 - 2 * s + 1) * (Fintype.card (Nat.Partition s) : ℤ)
+        [ZMOD 2] ∧
+    (∑ a ∈ Finset.Nat.antidiagonalTuple 0 2,
+      ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡
+      ∑ s ∈ Finset.range (2 / 2 + 1),
+        generalizedTau ((2 : ℕ) - 0) (2 - 2 * s + 1) * (Fintype.card (Nat.Partition s) : ℤ)
+        [ZMOD 2] :=
+  generalizedTau_neg_succ_modEq_partition_convolution 0 2 Nat.prime_two (by decide) 2
+
+-- Extended range `l = 2`, `k = 1`, `n = 2`: both congruences hold modulo `2`.
+example : generalizedTau (-1 : ℤ) 3 ≡ 0 [ZMOD 2] ∧
+    (∑ a ∈ Finset.Nat.antidiagonalTuple 1 2,
+      ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡ 0 [ZMOD 2] := by
+  have h := generalizedTau_neg_succ_modEq_partition_convolution 1 2 Nat.prime_two (by decide) 2
+  have hsum : (∑ s ∈ Finset.range (2 / 2 + 1),
+      generalizedTau ((2 : ℤ) - 1) (2 - 2 * s + 1) * (Fintype.card (Nat.Partition s) : ℤ)) ≡
+      0 [ZMOD 2] := by
+    rw [show (2 : ℕ) / 2 + 1 = 2 from by decide, Finset.sum_range_succ, Finset.sum_range_succ]
+    have h21 : ((2 : ℤ) - 1) = 1 := by norm_num
+    simp only [Finset.sum_range_zero, zero_add, h21, mul_zero, mul_one, Nat.sub_zero,
+      Nat.sub_self, Nat.reduceAdd, Fintype.card_unique, Nat.cast_one, tau_one_three,
+      generalizedTau_one]
+    decide
+  exact ⟨h.1.trans hsum, h.2.trans hsum⟩
+
+
 end MathlibExtTest.NumberTheory.GeneralizedTauRegularPartitionGeneralizedTauNegSuccModEqPartitionConvolution

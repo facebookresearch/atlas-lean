@@ -39,3 +39,16 @@ example (T : ℕ) (hT : 0 < T) :
     (n₀ := 1) (by decide) (by decide) hmin).2 even_two
   intro hper
   exact Nat.not_succ_le_self 1 (h.2 ⟨T, hT, hper⟩)
+
+-- Extended range `b = 0` (even): `3 ^ 0 ^ k + 1` gives `4, 2, 2, …`, so residues mod `4` are
+-- `0, 2, 2, …`, periodic starting at `n₀ + 1 = 1`.
+example : IsLeast {m : ℕ | ∃ T, 0 < T ∧
+    Function.Periodic (fun k => (3 ^ 0 ^ (m + k) + 1) % 4) T} 1 :=
+  (isLeast_periodic_start_pow_pow_add_one_mod_sq (a := 3) (b := 0) (p := 2) (n₀ := 0)
+    (by decide) (by decide) (by omega)).2 ⟨0, rfl⟩
+
+-- Extended range `b = 1` (odd): `3 ^ 1 ^ k + 1 = 4` is identically `0 (mod 4)`, periodic from `0`.
+example : IsLeast {m : ℕ | ∃ T, 0 < T ∧
+    Function.Periodic (fun k => (3 ^ 1 ^ (m + k) + 1) % 4) T} 0 :=
+  (isLeast_periodic_start_pow_pow_add_one_mod_sq (a := 3) (b := 1) (p := 2) (n₀ := 0)
+    (by decide) (by decide) (by omega)).1 ⟨0, rfl⟩

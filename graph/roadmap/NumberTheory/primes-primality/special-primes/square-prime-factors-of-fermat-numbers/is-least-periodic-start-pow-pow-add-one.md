@@ -13,3 +13,5 @@ the index of the last term of the pre-period when $b$ is even.
 ## Sources
 
 - Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*, INTEGERS 26 (2026), Article A77, Corollary 2.
+
+The source assumes $a, b \ge 2$; the cases with $a < 2$ or $b < 2$ (still assuming a first divisible term $n_0$ exists) are derived here.
