@@ -34,10 +34,12 @@ private lemma second (a b : ℝ) (ha : 0 < a) : iteratedDeriv 2 (phiLine a b) 0 
   convert d using 1; dsimp [g]; ring
 
 /-- **Finite entropy curvature vanishes exactly in the radial directions.**
-For positive atom masses $p_i$ summing to one, positive $x_i$ and arbitrary $v_i$, write
-$A=\sum p_i x_i$ and $B=\sum p_i v_i$. The second derivative at zero of the entropy of
-$x+tv$ equals $\sum p_i v_i^2/x_i-B^2/A$. It is also the weighted sum of
-$(v_i/x_i-B/A)^2$ with weights $p_i x_i$, and is zero exactly when $v$ is proportional to $x$.
+Let $I$ be a nonempty finite set with strictly positive weights $p_i$ (of any total mass),
+strictly positive $x_i$ and arbitrary real $v_i$. Write $A=\sum p_i x_i$, $B=\sum p_i v_i$,
+$\phi(s)=s\ln s$ and $H(t)=\sum_i p_i\phi(x_i+tv_i)-\phi(A+tB)$. Then the second derivative
+$H''(0)$ equals $\sum p_i v_i^2/x_i-B^2/A$; it also equals the sum of $p_i x_i(v_i/x_i-B/A)^2$;
+and it is zero exactly when $v=cx$ for some real $c$. When the weights sum to one, $H(t)$ is the
+normalized entropy of the score $x+tv$ on the probability space with masses $p_i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 10.49 in Exercise 10.22(b), p. 320, defines normalized
