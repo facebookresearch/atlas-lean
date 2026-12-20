@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/card-proposal.md"}], "id": "af_c9bb712e3c2deb8fb217168a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LazySwitchChain.card_proposal"}}]}

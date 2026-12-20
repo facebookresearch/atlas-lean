@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/tree-regularized-log-determinant-objectives/fixed-interior-eq-sum.md"}], "id": "af_a8f9d0a4d1c5c2da2e8696f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TreeLogDet.fixedInterior_eq_sum"}}]}

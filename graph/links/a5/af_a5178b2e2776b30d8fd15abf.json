@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/deterministic-public-key-encryption/eav-adversary.md"}], "id": "af_a5178b2e2776b30d8fd15abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.EavAdversary"}}]}

@@ -12,6 +12,7 @@ public import MathlibExt.Probability.Distributions.ChiSquare
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # Tail bounds for normalized chi-square mass
@@ -260,26 +261,6 @@ private theorem log_one_sub_le_quadratic {ε : ℝ} (hε₀ : 0 ≤ ε) (hε₁ 
   norm_num at h
   linarith
 
-private theorem log_one_add_le_cubic_for_chiSquareRatio {ε : ℝ} (hε : 0 ≤ ε) :
-    Real.log (1 + ε) ≤ ε - ε ^ 2 / 2 + ε ^ 3 / 3 := by
-  let f : ℝ → ℝ := fun x => x - x ^ 2 / 2 + x ^ 3 / 3 - Real.log (1 + x)
-  have hD (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) : HasDerivAt f (x ^ 3 / (1 + x)) x := by
-    have hx' : 0 < (1 : ℝ) + x := add_pos_of_pos_of_nonneg one_pos hx
-    have hlog := ((hasDerivAt_id x).const_add (1 : ℝ)).log (by simpa using hx'.ne')
-    have hpoly := ((hasDerivAt_id x).sub ((hasDerivAt_pow 2 x).div_const 2)).add
-      ((hasDerivAt_pow 3 x).div_const 3)
-    convert hpoly.sub hlog using 1
-    · rfl
-    · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one]
-      field_simp [hx'.ne']
-      ring
-  have hmono := monotoneOn_of_hasDerivAt_nonneg (convex_Ici 0) hD
-    (fun x (hx : 0 ≤ x) => by positivity)
-  have h := hmono (by norm_num : (0 : ℝ) ∈ Ici 0) hε hε
-  dsimp [f] at h
-  norm_num at h
-  linarith
-
 /-- Let `X` and `Y` be independent chi-square variables with positive integer degrees `k` and `l`,
 respectively, and put `R = X / (X + Y)`. For `0 < ε < 1`, the probability of
 `R ≤ (1 - ε) * k / (k + l)` is at most `exp (-k * ε² / 4)`.
@@ -318,7 +299,7 @@ theorem chiSquareRatio_measure_ge_one_add {k l : ℕ} (hk : 0 < k) (hl : 0 < l)
   calc
     _ ≤ (k : ℝ) / 2 * (1 - (1 + ε) + (ε - ε ^ 2 / 2 + ε ^ 3 / 3)) := by
       gcongr
-      exact log_one_add_le_cubic_for_chiSquareRatio hε.le
+      exact Real.log_one_add_le_cubic hε.le
     _ = _ := by ring
 
 end

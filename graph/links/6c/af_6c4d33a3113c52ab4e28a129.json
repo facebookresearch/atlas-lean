@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/transitive-models-and-absoluteness/countable-elementary-submodel.md"}], "id": "af_6c4d33a3113c52ab4e28a129", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "FirstOrder.Language.exists_elementarySubstructure_card_eq", "relation": "variant"}]}}}

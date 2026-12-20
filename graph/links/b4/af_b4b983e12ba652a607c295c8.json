@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma-base-change/costructured-base-change-left-factor.md"}], "id": "af_b4b983e12ba652a607c295c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.costructuredBaseChange_left_factor"}}]}

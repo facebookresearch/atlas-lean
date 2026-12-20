@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/choosing-sequence-cost/choosing-sequence.md"}], "id": "af_8fad1e5348a5bea4d4a6c34b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FairDivision.choosingSequence"}}]}

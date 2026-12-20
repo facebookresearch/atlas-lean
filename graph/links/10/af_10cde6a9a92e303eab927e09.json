@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/derandomization/encode-design.md"}], "id": "af_10cde6a9a92e303eab927e09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.NisanWigdersonDesign.encodeDesign"}}]}

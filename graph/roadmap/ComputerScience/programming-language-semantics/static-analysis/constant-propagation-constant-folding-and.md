@@ -11,7 +11,7 @@ Constant propagation is the monotone framework over the flat lattice $\mathbb{Z}
 
 - [Soundness of definite initialization for IMP](definite-initialization-soundness.md)
 - [Monotone frameworks and the worklist algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
-- [Simulation diagrams for compiler correctness](../compiler-correctness/simulation-diagrams-for-compiler-correctness.md)
+- [Simulation diagrams for compiler correctness](../compilers-parsing-translation-and-code-generation/compiler-correctness/simulation-diagrams-for-compiler-correctness.md)
 
 ## Expansion
 

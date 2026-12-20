@@ -237,22 +237,12 @@ theorem emd_eq_rectangleSum (C D : Clustering) :
   · exact fun t ht => (mem_sort _).mpr (mem_union_left _ ht)
   · exact fun t ht => (mem_sort _).mpr (mem_union_right _ ht)
 
-private theorem orderStatistic_le_iff {n : ℕ} (v : Fin n → ℝ) (j : Fin n) (a : ℝ) :
-    orderStatistic v j ≤ a ↔ j.val < (Finset.univ.filter fun i => v i ≤ a).card := by
-  have hc : (Finset.univ.filter fun i => orderStatistic v i ≤ a).card =
-      (Finset.univ.filter fun i => v i ≤ a).card :=
-    card_equiv (Tuple.sort v) fun i =>
-      ⟨fun hi => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩,
-        fun hi => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩⟩
-  rw [← hc]
-  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic v)).symm
-
 private theorem lowerMedian_mono {n : ℕ} {u v : Fin (n + 1) → ℝ} (h : u ≤ v) :
     lowerMedian u ≤ lowerMedian v := by
   let j : Fin (n + 1) := ⟨n / 2, by omega⟩
   apply (orderStatistic_le_iff u j _).mpr
   have hv := (orderStatistic_le_iff v j (lowerMedian v)).mp le_rfl
-  exact hv.trans_le (card_le_card (univ.monotone_filter_right fun i _ hi => (h i).trans hi))
+  exact hv.trans (card_le_card (univ.monotone_filter_right fun i _ hi => (h i).trans hi))
 
 /-- For `H = n + 1` finitely supported probability distributions on `ℝ` with CDFs `Fᵢ`,
 `medianCDF C x` is the `⌈H/2⌉`-th smallest of the `Fᵢ(x)` at each real `x`: index `n / 2`

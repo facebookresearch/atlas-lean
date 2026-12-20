@@ -14,7 +14,7 @@ Taking any basis of this left null space and converting its rows back to polynom
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [The Berlekamp subalgebra](fixed-subalgebra.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [First isomorphism theorem for modules](../../../Algebra/modules/first-isomorphism-theorem-modules.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)

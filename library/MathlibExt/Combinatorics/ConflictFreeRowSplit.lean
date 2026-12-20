@@ -207,12 +207,6 @@ noncomputable def minConflictFreeSplitRows (M : Matrix ι κ Bool) : ℕ :=
   sInf {m' | ∃ (M' : Matrix (Fin m') κ Bool) (p : Fin m' → ι),
     M'.IsRowSplit M p ∧ M'.IsConflictFree}
 
--- `γ(M)` is at most the number of rows of every conflict-free row split of `M`.
-theorem minConflictFreeSplitRows_le {M : Matrix ι κ Bool} {m' : ℕ} {M' : Matrix (Fin m') κ Bool}
-    {p : Fin m' → ι} (hs : M'.IsRowSplit M p) (hcf : M'.IsConflictFree) :
-    M.minConflictFreeSplitRows ≤ m' :=
-  Nat.sInf_le ⟨M', p, hs, hcf⟩
-
 end RowSplit
 
 section DistinctRows
@@ -695,7 +689,7 @@ theorem conflictFreeRowSplit_branching_correspondence :
     · obtain ⟨B, hB, hBu⟩ := M.exists_minUncoveredPairs
       obtain ⟨M', p, hs, hcf, -⟩ := M.exists_rowSplit_of_isBranching hB
       rw [← hBu]
-      exact minConflictFreeSplitRows_le hs hcf
+      exact Nat.sInf_le ⟨M', p, hs, hcf⟩
     · obtain ⟨M', p, hs, hcf⟩ := M.exists_minConflictFreeSplitRows
       obtain ⟨B, hB, hU, -⟩ := part₂ _ M' p hs hcf
       exact (M.minUncoveredPairs_le hB).trans hU

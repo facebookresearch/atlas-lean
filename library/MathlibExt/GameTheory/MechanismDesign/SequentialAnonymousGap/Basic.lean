@@ -135,10 +135,6 @@ lemma IsValueLaw.refuseProb_of_nonpos (h : IsValueLaw μ) {p : ℝ} (hp : p ≤ 
   rw [refuseProb, SingleItemPricing.real_Iio_eq_one_sub_acceptProb, h.acceptProb_of_nonpos hp]
   ring
 
-lemma le_quantilePrice [IsProbabilityMeasure μ] {u x : ℝ} (hu : 0 < u)
-    (hx : u ≤ acceptProb μ x) : x ≤ quantilePrice μ u :=
-  le_csSup (SingleItemPricing.bddAbove_setOf_le_acceptProb hu) hx
-
 end Laws
 
 /-- **Triangular dominance.** If `μ` is regular and `q = Pr[b ≥ v]` is its acceptance
@@ -192,11 +188,14 @@ theorem IsRegularLaw.refuseProb_le_triRefuse {μ : Measure ℝ} (h : IsRegularLa
       (SingleItemPricing.quantilePrice_le_of_acceptProb_lt h.nonneg hu1 hsu) hu0.le
   -- the revenue curve at `q` is at least `q * v` and at `1` it is nonnegative
   have hqv : q * v ≤ revenueCurve μ q :=
-    mul_le_mul_of_nonneg_left (le_quantilePrice hq0' le_rfl) hq0
+    mul_le_mul_of_nonneg_left
+      (le_csSup (SingleItemPricing.bddAbove_setOf_le_acceptProb hq0')
+        (le_rfl : q ≤ acceptProb μ v)) hq0
   have h1 : 0 ≤ revenueCurve μ 1 := by
     unfold revenueCurve
     rw [one_mul]
-    exact le_quantilePrice one_pos (by rw [h.acceptProb_of_nonpos le_rfl])
+    exact le_csSup (SingleItemPricing.bddAbove_setOf_le_acceptProb one_pos)
+      (by simp [h.acceptProb_of_nonpos le_rfl])
   -- concavity between `q` and `1`
   set θ := (1 - u) / (1 - q) with hθ
   have hθ0 : 0 ≤ θ := div_nonneg (by linarith) (by linarith)

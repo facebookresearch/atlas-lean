@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/frequency-sketch-confidence/block.md"}], "id": "af_9a1008cb409f396b70b34334", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Streaming.AMS.Confidence.block"}}]}

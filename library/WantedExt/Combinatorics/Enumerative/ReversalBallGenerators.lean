@@ -13,7 +13,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Minimal
 public import MathlibExt.Combinatorics.Enumerative.PegReversals
 public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
-public import WantedExt.Complexity.NPComplete.PancakeFlippingWanted
+public import MathlibExt.Combinatorics.Enumerative.ReversalBallGeneratorsPrefixGenerators
 
 /-!
 # Generators of ordinary reversal balls
@@ -32,7 +32,6 @@ Theorem 2.7 and Corollary 2.9 (intervals), Proposition 3.1 and Theorems 3.2–3.
 namespace ReversalPattern
 
 open Cslib.Bioinformatics.Rearrangement.SortingByReversals (USortableIn)
-open MetaMathlibExt.Complexity.NPComplete.PancakeFlipping (PancakeFlippingFeasible)
 
 /-- **Interval-reversal generators.** For positive `k` the clean compact maximal elements of the
 oriented ball form a finite generating family for ordinary permutations sortable in at most `k`
@@ -44,14 +43,5 @@ public theorem_wanted interval_generators (k : ℕ) (hk : 0 < k) :
       ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
         (∃ j ≤ k, USortableIn j n (List.ofFn fun i => Int.ofNat ((σ i).val + 1))) ↔
           ∃ p ∈ G, p.InGrid σ
-
-/-- **Prefix-reversal generators.** There are exactly `k!` maximal clean compact pegs in the
-oriented prefix ball of radius `k`. Their ordinary monotone inflations are precisely the
-permutations sortable in at most `k` prefix reversals. -/
-public theorem_wanted prefix_generators (k : ℕ) :
-    ∃ G : Finset Peg, G.card = k.factorial ∧
-      (∀ p, p ∈ G ↔ Maximal (fun q : Peg => q.Clean ∧ q.InBall .initial k) p) ∧
-      ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
-        PancakeFlippingFeasible (List.ofFn (fun i => (σ i).val + 1), k) ↔ ∃ p ∈ G, p.InGrid σ
 
 end ReversalPattern

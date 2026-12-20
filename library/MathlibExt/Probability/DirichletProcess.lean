@@ -270,13 +270,9 @@ theorem measurable_weight (k : ℕ) : Measurable (P.weight k) :=
   (P.measurable_β k).mul
     (Finset.measurable_prod _ fun j _ ↦ measurable_const.sub (P.measurable_β j))
 
-/-- Almost surely every proportion is in `[0, 1]`. -/
-theorem ae_forall_mem_Icc : ∀ᵐ ω ∂μ, ∀ k, P.β k ω ∈ Set.Icc 0 1 :=
-  ae_all_iff.2 P.ae_mem_Icc
-
 /-- Almost surely every piece is in `[0, 1]`. -/
 theorem ae_weight_mem_Icc : ∀ᵐ ω ∂μ, ∀ k, P.weight k ω ∈ Set.Icc 0 1 := by
-  filter_upwards [P.ae_forall_mem_Icc] with ω h k
+  filter_upwards [ae_all_iff.2 P.ae_mem_Icc] with ω h k
   have h1 := h k
   have h2 := stickRemainder_mem_Icc h k
   refine ⟨stickWeight_nonneg h k, ?_⟩
@@ -370,20 +366,20 @@ theorem ae_hasSum_weight [IsProbabilityMeasure μ]
   set L : Ω → ℝ := fun ω ↦ ⨅ k, P.remainder k ω
   have hLm : Measurable L := Measurable.iInf hRm
   have hL0 : ∀ᵐ ω ∂μ, 0 ≤ L ω := by
-    filter_upwards [P.ae_forall_mem_Icc] with ω hω
+    filter_upwards [ae_all_iff.2 P.ae_mem_Icc] with ω hω
     exact le_ciInf fun k ↦ (stickRemainder_mem_Icc hω k).1
   have hLle : ∀ k, ∀ᵐ ω ∂μ, L ω ≤ P.remainder k ω := fun k ↦ by
-    filter_upwards [P.ae_forall_mem_Icc] with ω hω
+    filter_upwards [ae_all_iff.2 P.ae_mem_Icc] with ω hω
     exact ciInf_le (hbdd ω hω) k
   have hint_R : ∀ k, Integrable (P.remainder k) μ := fun k ↦ by
     refine Integrable.of_bound (hRm k).aestronglyMeasurable 1 ?_
-    filter_upwards [P.ae_forall_mem_Icc] with ω hω
+    filter_upwards [ae_all_iff.2 P.ae_mem_Icc] with ω hω
     have : P.remainder k ω ∈ Set.Icc 0 1 := stickRemainder_mem_Icc hω k
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> linarith [this.1, this.2]
   have hint_L : Integrable L μ := by
     refine Integrable.of_bound hLm.aestronglyMeasurable 1 ?_
-    filter_upwards [P.ae_forall_mem_Icc, hL0, hLle 0] with ω hω h0 h1
+    filter_upwards [ae_all_iff.2 P.ae_mem_Icc, hL0, hLle 0] with ω hω h0 h1
     have : P.remainder 0 ω = 1 := by simp [remainder, stickRemainder]
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> linarith
@@ -391,7 +387,7 @@ theorem ae_hasSum_weight [IsProbabilityMeasure μ]
     (integral_mono_ae hint_L (hint_R k) (hLle k)).trans_eq (P.integral_remainder k)
   have hLint : μ[L] = 0 := le_antisymm (ge_of_tendsto' h hEL) (integral_nonneg_of_ae hL0)
   have hLz : L =ᵐ[μ] 0 := (integral_eq_zero_iff_of_nonneg_ae hL0 hint_L).1 hLint
-  filter_upwards [P.ae_forall_mem_Icc, hLz] with ω hω hz
+  filter_upwards [ae_all_iff.2 P.ae_mem_Icc, hLz] with ω hω hz
   refine (hasSum_stickWeight_iff hω).2 ?_
   have ht : Tendsto (fun k ↦ P.remainder k ω) atTop (𝓝 (L ω)) :=
     tendsto_atTop_ciInf (antitone_stickRemainder hω) (hbdd ω hω)
@@ -427,7 +423,7 @@ private theorem tsum_lintegral_weight [IsProbabilityMeasure μ]
 /-- When the pieces sum to `1` almost surely, `G` is almost surely a probability measure. -/
 theorem ae_isProbabilityMeasure_G_of_hasSum (h : ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1) :
     ∀ᵐ ω ∂μ, IsProbabilityMeasure (P.G ω) := by
-  filter_upwards [h, P.ae_forall_mem_Icc] with ω h1 h2
+  filter_upwards [h, ae_all_iff.2 P.ae_mem_Icc] with ω h1 h2
   exact isProbabilityMeasure_stickBreakingMeasure h2 h1 _
 
 /-- For each atom index `k` and measurable set `C`, the lower integral of the indicator of `C`
@@ -694,7 +690,7 @@ theorem ae_hasSum_weight [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
 /-- A Dirichlet process is almost surely a probability measure. -/
 theorem ae_isProbabilityMeasure_G [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
     ∀ᵐ ω ∂μ, IsProbabilityMeasure (P.G ω) := by
-  filter_upwards [hP.ae_hasSum_weight, P.ae_forall_mem_Icc] with ω h1 h2
+  filter_upwards [hP.ae_hasSum_weight, ae_all_iff.2 P.ae_mem_Icc] with ω h1 h2
   exact isProbabilityMeasure_stickBreakingMeasure h2 h1 _
 
 /-- **Mean of the Dirichlet process** (Ferguson 1973): `E[G(A)] = H(A)`. -/
@@ -793,7 +789,7 @@ theorem variance_G_apply [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) {A : 
   have := P.isProbabilityMeasure_H
   have hYm : Measurable fun ω ↦ P.G ω A := (Measure.measurable_coe hA).comp P.measurable_G
   have hY1 : ∀ᵐ ω ∂μ, P.G ω A ≤ 1 := by
-    filter_upwards [P.ae_forall_mem_Icc] with ω h
+    filter_upwards [ae_all_iff.2 P.ae_mem_Icc] with ω h
     exact stickBreakingMeasure_apply_le_one h _ _
   have hYfin : ∀ᵐ ω ∂μ, P.G ω A < ∞ := hY1.mono fun ω h ↦ h.trans_lt ENNReal.one_lt_top
   have hmem : MemLp (fun ω ↦ (P.G ω A).toReal) 2 μ := by

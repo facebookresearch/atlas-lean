@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/online-mechanism-design/next-kernel.md"}], "id": "af_cb4655962bd4f3630f0e4d3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicPivotWanted.nextKernel"}}]}

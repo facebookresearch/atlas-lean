@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/state-resolved-distributions-of-path-integrals/joint-rate-flow.md"}], "id": "af_3a731f2340c5f42d6191e0e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteStatePath.jointRateFlow"}}]}

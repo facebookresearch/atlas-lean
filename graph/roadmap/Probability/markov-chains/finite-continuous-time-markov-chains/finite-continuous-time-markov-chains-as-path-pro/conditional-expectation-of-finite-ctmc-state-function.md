@@ -2,7 +2,7 @@
 
 Let $Q$ be a [rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md) on a finite nonempty state set $S$, and let $(X_t)_{t\ge 0}$ be its canonical [path process](ctmc-path.md) with arbitrary initial probability law $\mu$. Set $\mathcal F_s=\sigma(X_u:0\le u\le s)$ and let $P_t=e^{tQ}$ be the [transition matrix](../the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md), acting on functions by $(P_t f)(x)=\sum_{y\in S}P_t(x,y)f(y)$.
 
-For every $f:S\to\mathbb R$ and deterministic times $0\le s\le t$, the [conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) satisfies
+For every $f:S\to\mathbb R$ and deterministic times $0\le s\le t$, the [conditional expectation](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) satisfies
 
 $$\mathbb E_\mu[f(X_t)\mid\mathcal F_s]=(P_{t-s}f)(X_s)\qquad\text{almost surely}.$$
 
@@ -12,16 +12,16 @@ For $s=t$ this is the conditional expectation of an $\mathcal F_s$-measurable va
 
 - [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Canonical finite-chain path](ctmc-path.md)
-- [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
+- [Natural filtration of a process](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/blumenthal-zero-one-law/natural-filtration.md)
 - [Transition matrix](../the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
-- [Conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
 - [Joint measurability of the path](measurable-ctmc-path-uncurry.md), in particular measurability at each fixed time.
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
 - [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
-- [Uniqueness of the conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
+- [Uniqueness of the conditional expectation](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
 
 ## Sources
 

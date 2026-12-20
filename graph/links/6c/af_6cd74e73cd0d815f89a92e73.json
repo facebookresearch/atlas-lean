@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-compact-cylinder-intersection/cylinder-prefix-base.md"}], "id": "af_6cd74e73cd0d815f89a92e73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.cylinderPrefixBase"}}]}
