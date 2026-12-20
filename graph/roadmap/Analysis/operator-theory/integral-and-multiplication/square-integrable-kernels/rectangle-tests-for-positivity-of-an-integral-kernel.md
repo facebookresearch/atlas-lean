@@ -19,6 +19,18 @@ This applies in particular to square-integrable kernels. Positivity here means p
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
 
+## Expansion
+
+A good expansion links:
+
+- the implication from (1) to (2), by applying $T$ to indicators of bounded sets;
+- the implication from (2) to (3), by the Lebesgue differentiation theorem along products of cubes;
+- the implication from (3) to (1), by truncating a nonnegative input and passing to an $L^2$ limit;
+- the fact that a square-integrable kernel defines a bounded operator on $L^2(\mathbb R^n)$ with norm at most $\|K\|_{L^2}$, represented by its kernel on bounded compactly supported inputs;
+- [Operators determined by square-integrable kernels](operators-and-kernel-norms.md);
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md);
+- [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=286), AMS Graduate Studies in Mathematics 157 (2014), §10.5, printed p. 272, for the definition of a positivity-preserving operator.
