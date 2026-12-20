@@ -24,6 +24,18 @@ The mixed family is a Riesz basis with respect to $(e_j)$ except precisely when 
 
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
+## Expansion
+
+A good expansion links:
+
+- Expansion of a vector in an orthonormal basis and Parseval's relation (Teschl, §1.2, Theorem 1.3, (1.21)–(1.22), printed p. 47); no page yet.
+- The rank-one phase $U=I+(\lambda-1)v\langle v,\cdot\rangle$ with $|\lambda|=1$ preserves norms; no page yet.
+- The coordinate projection $x\mapsto\sum_{j\in E}\langle e_j,x\rangle e_j$ is an orthogonal projection: [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md).
+- [Orthogonal projection onto the line of a unit vector](../hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md), for the operator $v\langle v,\cdot\rangle$.
+- Inverse of a rank-one perturbation $I+\alpha v\langle w,\cdot\rangle$ of the identity when $1+\alpha\langle w,v\rangle\ne0$, and its kernel and range when $1+\alpha\langle w,v\rangle=0$; no page yet.
+- The infimum of $|p_E-1/2|$ over all subsets $E$ is attained (the set of subset masses of a summable nonnegative sequence is closed); no page yet.
+- [Synthesis operator of a square-summable family](synthesis-clm.md) and [Riesz basis of a Hilbert space](is-riesz-basis.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=59), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.2, Theorem 1.3, (1.21)–(1.22), printed p. 47, for the setting: orthonormal bases of a Hilbert space and the expansion of vectors in them.
