@@ -42,10 +42,11 @@ lemma LeftHomologyData.unopOp_homologyIso {S : ShortComplex Cᵒᵖ} [S.HasHomol
         Quiver.Hom.op_unop, id_τ₁, Category.id_comp, Category.comp_id]
       commπ := by simp [LeftHomologyData.unop, RightHomologyData.op] }
   have hh : h.leftHomologyIso.hom = h.unop.op.leftHomologyIso.hom := by
-    simpa only [leftHomologyMap_id, Category.id_comp, Category.comp_id] using
+    simpa only [γ, leftHomologyMap_id, Category.id_comp, Category.comp_id] using
       γ.leftHomologyMap_comm
   apply Iso.ext
-  dsimp only [LeftHomologyData.homologyIso, Iso.trans_hom, Iso.symm_hom]
+  change S.leftHomologyIso.inv ≫ h.unop.op.leftHomologyIso.hom =
+    S.leftHomologyIso.inv ≫ h.leftHomologyIso.hom
   rw [hh]
 
 /-- Returning chosen left data through op and unop preserves its homology chart. -/
@@ -59,16 +60,26 @@ lemma LeftHomologyData.opUnop_homologyIso {S : ShortComplex C} [S.HasHomology]
         Quiver.Hom.unop_op, id_τ₁, Category.id_comp, Category.comp_id]
       commπ := by simp [LeftHomologyData.op, RightHomologyData.unop] }
   have hh : h.leftHomologyIso.hom = h.op.unop.leftHomologyIso.hom := by
-    simpa only [leftHomologyMap_id, Category.id_comp, Category.comp_id] using
+    simpa only [γ, leftHomologyMap_id, Category.id_comp, Category.comp_id] using
       γ.leftHomologyMap_comm
   apply Iso.ext
-  dsimp only [LeftHomologyData.homologyIso, Iso.trans_hom, Iso.symm_hom]
+  change S.leftHomologyIso.inv ≫ h.op.unop.leftHomologyIso.hom =
+    S.leftHomologyIso.inv ≫ h.leftHomologyIso.hom
   rw [hh]
 
 /-- Right homology data transported through op retain the canonical native homology factor. -/
 lemma RightHomologyData.op_homologyIso {S : ShortComplex C} [S.HasHomology]
     (h : S.RightHomologyData) :
     h.op.homologyIso = S.homologyOpIso ≪≫ h.homologyIso.symm.op := by
+  have hh : h.op.leftHomologyIso.hom =
+      S.leftHomologyOpIso.hom ≫ h.rightHomologyIso.inv.op := by
+    let γ := rightHomologyMapData (𝟙 S) h S.rightHomologyData
+    have hc := γ.op.leftHomologyMap_comm
+    change leftHomologyMap (opMap (𝟙 S)) ≫ h.op.leftHomologyIso.hom =
+      S.rightHomologyData.op.leftHomologyIso.hom ≫ γ.φH.op at hc
+    rw [opMap_id, leftHomologyMap_id, Category.id_comp] at hc
+    rw [← γ.rightHomologyMap'_eq] at hc
+    exact hc
   apply Iso.ext
   apply (cancel_epi S.op.leftHomologyIso.hom).1
   dsimp only [LeftHomologyData.homologyIso, RightHomologyData.homologyIso,
@@ -79,11 +90,9 @@ lemma RightHomologyData.op_homologyIso {S : ShortComplex C} [S.HasHomology]
     (S.rightHomologyIso.op).inv ≫ (S.rightHomologyIso.op).hom ≫
       (h.rightHomologyIso.op).inv
   rw [(S.rightHomologyIso.op).inv_hom_id_assoc]
-  dsimp only [leftHomologyOpIso, LeftHomologyData.leftHomologyIso,
-    RightHomologyData.rightHomologyIso, leftHomologyMapIso', rightHomologyMapIso',
-    Iso.refl_hom, Iso.refl_inv, Iso.op_hom]
-  rw [rightHomologyMap'_op]
-  simp only [← leftHomologyMap'_comp, opMap_id, Category.id_comp]
+  change h.op.leftHomologyIso.hom =
+    S.leftHomologyOpIso.hom ≫ h.rightHomologyIso.inv.op
+  exact hh
 
 /-- The unop right chart of full homology data retains the native unop homology factor. -/
 lemma HomologyData.unop_right_homologyIso {S : ShortComplex Cᵒᵖ} [S.HasHomology]
@@ -121,7 +130,7 @@ lemma HomologyData.unop_left_homologyIso {S : ShortComplex Cᵒᵖ} [S.HasHomolo
     h.unop_right_homologyIso, h.right_homologyIso_eq_left_homologyIso_trans_iso]
   apply Iso.ext
   simp only [Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
-    Iso.unop_hom, unop_comp, Category.assoc]
+    Iso.unop_hom, unop_comp, Category.assoc, HomologyData.unop, Iso.unop_inv]
 
 /-- The op/unop full-data formula calibrates a left chart against its actual opposite
 right chart. -/
