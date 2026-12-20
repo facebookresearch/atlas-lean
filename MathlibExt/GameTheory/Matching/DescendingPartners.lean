@@ -277,10 +277,10 @@ theorem metric_partner [Fintype A] [Fintype B] {X : Type*} [MetricSpace X]
 
 /-- **An incident distance tie can defeat every response.**
 Put red points at real coordinates $0, 4$ and blue points at $-1, 1$, labeled `false, true`
-in each color. These four points may equally be placed on a line in the plane. Pairing
-equal labels gives no strictly blocking pair. Nevertheless, if the first player opens at
-$4$, after either blue reply it can move to $0$. Both blue points are then exactly one
-unit away, so no strict blue response exists, regardless of the strategy.
+in each color. Pairing equal labels gives no strictly blocking pair. Nevertheless, if the
+first player opens at $4$, after either blue reply it can move to $0$. Both blue points
+are then exactly one unit away, so no strict blue response exists, regardless of the
+strategy.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.9, p. 190, uses strictly closer moves and
