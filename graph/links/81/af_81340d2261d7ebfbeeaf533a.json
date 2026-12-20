@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/cyclotomic-frobenius-fixed-residues.md"}], "id": "af_81340d2261d7ebfbeeaf533a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.cyclotomic_frobenius_fixed_residues"}}]}

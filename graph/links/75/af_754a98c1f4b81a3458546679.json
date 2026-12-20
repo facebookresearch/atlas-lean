@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/shop-scheduling-and-dedicated-processors/flow-shop-hard.md"}], "id": "af_754a98c1f4b81a3458546679", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FlowShop.flowShop_hard"}}]}

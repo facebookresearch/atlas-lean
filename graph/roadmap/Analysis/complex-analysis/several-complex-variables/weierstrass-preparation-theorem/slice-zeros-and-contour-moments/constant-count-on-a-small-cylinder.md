@@ -9,14 +9,14 @@ where the circle is oriented counterclockwise.
 ## Depends on
 
 - [Geometrically distinct zeros on a vertical slice](zeros-on-a-vertical-slice.md)
-- [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
+- [Multiplicity of a root of $f = w$](../../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
 - [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md): $D=a+r\mathbb D$ with $r>0$; a polydisc is a Cartesian product of such discs.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../cauchy-theory/finite-zeros-in-ball-of-not-identically.md): shrink the initial circle around the finite-order zero to avoid other zeros.
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the contour integral counts the zeros of each holomorphic slice, with no poles inside.
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md): shrink the initial circle around the finite-order zero to avoid other zeros.
+- [Argument principle on a closed disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-closed-ball-general.md): the contour integral counts the zeros of each holomorphic slice, with no poles inside.
 
 ## Expansion
 

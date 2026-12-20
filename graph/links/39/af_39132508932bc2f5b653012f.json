@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/length-scale-cubed-mul-density.md"}], "id": "af_39132508932bc2f5b653012f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.lengthScale_cubed_mul_density"}}]}

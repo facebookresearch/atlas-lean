@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/stack-with-multipop/pop-eq.md"}], "id": "af_6074f987ead816f99cc97c31", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Stack.pop_eq"}}]}

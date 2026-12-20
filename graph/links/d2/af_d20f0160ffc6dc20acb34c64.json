@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/taxonomic-classifier-evaluation/mem-training-fold.md"}], "id": "af_d20f0160ffc6dc20acb34c64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Bioinformatics.TaxonomicEvaluation.mem_trainingFold"}}]}

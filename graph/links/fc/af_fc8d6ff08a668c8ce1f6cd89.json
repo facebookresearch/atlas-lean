@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/multi-species-cahn-hilliard-keller-segel-model/mem-w-const.md"}], "id": "af_fc8d6ff08a668c8ce1f6cd89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultispeciesCHKS.memW_const"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-image-quasi-iso/projective-image-homotopy-equiv.md"}], "id": "af_00a125c6330ac1b7b537cc58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.projectiveImageHomotopyEquiv"}}]}

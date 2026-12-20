@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/strict-surjections.md"}], "id": "af_e27e1fd303a7e8a531944333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.strictSurjections"}}]}

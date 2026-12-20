@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/products-of-factors-1-z-a-on-the-unit-circle/set-max-values.md"}], "id": "af_0caa9c1167d91dc88dadfd03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem256Wanted.setMaxValues"}}]}

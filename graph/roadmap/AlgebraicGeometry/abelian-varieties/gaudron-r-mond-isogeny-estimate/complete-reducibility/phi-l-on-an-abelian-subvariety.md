@@ -1,10 +1,10 @@
 # $\phi_L$ on an abelian subvariety
 
 Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
-field $k$, $B$ an [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$ with
+field $k$, $B$ an [abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) of $A$ with
 inclusion $\imath \colon B \hookrightarrow A$, and $L$ an invertible sheaf on $A$. With $\phi_L \colon
 A \to A^\vee$, $\phi_{\imath^* L} \colon B \to B^\vee$ and the dual homomorphism $\imath^\vee \colon
-A^\vee \to B^\vee$ of the [dual abelian variety](../../dual-abelian-variety.md) (its items 2 and 3):
+A^\vee \to B^\vee$ of the [dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md) (its items 2 and 3):
 
 1. $\phi_{\imath^* L} = \imath^\vee \circ \phi_L \circ \imath$;
 2. if $L$ is ample, then $\imath^* L = L|_B$ is ample on $B$, and the kernel of $\imath^\vee \circ
@@ -31,14 +31,14 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
-- [Dual abelian variety](../../dual-abelian-variety.md), for $\phi_L$, $\phi_{\imath^* L}$ and
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\phi_L$, $\phi_{\imath^* L}$ and
   $\imath^\vee$
 
 ## Proof depends on
 
-- [Dual abelian variety](../../dual-abelian-variety.md), for the universal property of the Poincaré
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for the universal property of the Poincaré
   bundle (item 1), the finiteness of the kernel of $\phi_M$ for ample $M$ (item 2) and the defining
   property of dual homomorphisms (item 3)
 - [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for

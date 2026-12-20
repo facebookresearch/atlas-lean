@@ -2,7 +2,7 @@
 
 Every abstract pre-fixed point over-approximates the concrete least fixed point whenever a monotone concretization map satisfies local transfer soundness, without requiring an abstraction function or Galois connection.
 
-Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md) and let $(A, \le)$ be a preordered set. Let $\gamma : A \to C$ be a monotone map (so $a_1 \le a_2 \implies \gamma(a_1) \sqsubseteq \gamma(a_2)$), let $F : C \to C$ be monotone, and let $F^\sharp : A \to A$ be any function (not necessarily monotone) satisfying the local soundness condition
+Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) and let $(A, \le)$ be a preordered set. Let $\gamma : A \to C$ be a monotone map (so $a_1 \le a_2 \implies \gamma(a_1) \sqsubseteq \gamma(a_2)$), let $F : C \to C$ be monotone, and let $F^\sharp : A \to A$ be any function (not necessarily monotone) satisfying the local soundness condition
 
 $$
 \forall a \in A, \qquad F(\gamma(a)) \sqsubseteq \gamma(F^\sharp(a)).
@@ -28,7 +28,7 @@ Hence $\gamma(a)$ is a pre-fixed point of $F$ in $C$. Since $\operatorname{lfp}(
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on

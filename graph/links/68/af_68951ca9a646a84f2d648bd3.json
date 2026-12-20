@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/has-deriv-at-shock-entropy-jump.md"}], "id": "af_68951ca9a646a84f2d648bd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.hasDerivAt_shockEntropyJump"}}]}

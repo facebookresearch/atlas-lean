@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/jacobi-char-nat-cast.md"}], "id": "af_14ebaee8d289ba750c019bf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "jacobiChar_natCast"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/degree-zero-augmentation-of-a-koszul-complex/augmentation.md"}], "id": "af_2a2614bd88293617a0cb0a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.augmentation"}}]}

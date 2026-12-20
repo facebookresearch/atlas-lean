@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/offline-policy-evaluation-and-learning/bellman-consistent-distribution-shift.md"}], "id": "af_6fc0da46d1caecc6c3f66e22", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.bellmanConsistentDistributionShift"}}]}

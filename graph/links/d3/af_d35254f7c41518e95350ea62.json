@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/uniqueness-of-fourier-coefficients/fourier-coeff-injective.md"}], "id": "af_d35254f7c41518e95350ea62", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.FourierUniqueness.fourierCoeff_injective"}}]}

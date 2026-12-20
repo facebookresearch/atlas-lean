@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/spaces-of-test-functions/of-is-test-function-on.md"}], "id": "af_a18532cbec0a1ee32e19079b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.VariableOrderNeighbourhoodsWanted.ofIsTestFunctionOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/abs-wheel-command-le.md"}], "id": "af_03cd988e6591c15df72d52b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.GuidanceTracking.abs_wheelCommand_le"}}]}

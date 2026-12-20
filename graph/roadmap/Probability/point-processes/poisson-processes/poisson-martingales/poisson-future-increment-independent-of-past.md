@@ -5,13 +5,13 @@ Let $N=(N_t)_{t\ge0}$ be a Poisson process of rate $r>0$ on a probability space,
 ## Depends on
 
 - [Poisson process](../is-poisson-process.md)
-- [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
-- [Independence of σ-fields and random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Natural filtration of a process](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/blumenthal-zero-one-law/natural-filtration.md)
+- [Independence of σ-fields and random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
-- [Functions of disjoint blocks of independent random variables](../../../foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md)
-- [Independent π-systems generate independent σ-algebras](../../../foundations/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md)
+- [Functions of disjoint blocks of independent random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md)
+- [Independent π-systems generate independent σ-algebras](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md)
 
 ## Proof
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/continuous-ell-adic-cyclotomic-character.md"}], "id": "af_65dd4dfabe7d60ebfdc52a92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Field.continuous_ellAdicCyclotomicCharacter"}}]}

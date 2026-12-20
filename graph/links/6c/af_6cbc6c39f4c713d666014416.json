@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-exponential-commutative-iff-of-de.md"}], "id": "af_6cbc6c39f4c713d666014416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.matrixExponentialCommutative_iff_of_denotes"}}]}

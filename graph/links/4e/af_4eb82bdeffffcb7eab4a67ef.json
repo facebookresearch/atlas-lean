@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/augmented-data-to-augmented-simplicial-objects/to-simplicial-augmented.md"}], "id": "af_4eb82bdeffffcb7eab4a67ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.toSimplicialAugmented"}}]}
