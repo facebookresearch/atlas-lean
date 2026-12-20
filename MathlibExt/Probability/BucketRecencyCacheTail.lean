@@ -40,13 +40,14 @@ def rivals (f : K → B) (a : K) : List K → Finset K
   | [] => ∅
   | j::js => if j=a then ∅ else if f j=f a then insert j (rivals f a js) else rivals f a js
 
-/-- **Exact eviction counts at fixed capacity.** Fix a target's bucket in a uniform
-full hash table, and take a newest-first history since its last access, containing no target.
-If $S$ is the set of distinct intervening keys, each candidate subset $T$ of $S$ occurs as
-the complete more-recent rival set in exactly $(q-1)^{|S|-|T|}q^{N-|S|-1}$ tables, for $q$
-buckets and $N$ keys. The target is absent from a bucket of capacity $c$ precisely when
-at least $c$ distinct rivals precede it. Summing these disjoint fibers over such subsets gives
-the upper tail; this holds also at capacity zero and with a singleton bucket alphabet.
+/-- **Exact eviction counts at fixed capacity.** Let $K$ be a finite set of $N$ keys and $B$ a
+finite set of $q$ buckets. Fix a target key $a$, a bucket $b$, a natural number $c$ and a
+newest-first history of keys that does not contain $a$; let $S$ be its set of distinct keys. In
+this model the target counts as evicted from a bucket of capacity $c$ when it has at least $c$
+rivals (the set `rivals f a` of the history). The number of functions $f\colon K\to B$ with
+$f(a)=b$ and at least $c$ rivals is
+$\sum_{T\subseteq S,\ |T|\ge c}(q-1)^{|S|-|T|}\,q^{N-|S|-1}$. This holds for every $c$,
+including $c=0$, and for $q=1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. Vadhan estimates
@@ -72,6 +73,8 @@ theorem counts (a : K) (b : B) (js : List K) (absent : a ∉ js) (cap : ℕ) :
   have maps : Set.MapsTo (fun f : K → B ↦ rivals f a js) (tables : Set (K → B))
       (dest : Set (Finset K)) := by
     intro f hf; exact mem_filter.mpr ⟨mem_powerset.mpr (sub f),(mem_filter.mp hf).2.2⟩
+  -- Each subset `T` of `S` is the exact rival set in `(q-1)^(|S|-|T|) * q^(N-|S|-1)` tables
+  -- (`q` buckets, `N` keys); summing these disjoint fibres over `|T| ≥ cap` gives the count.
   rw [card_eq_sum_card_fiberwise maps]; apply sum_congr rfl; intro T ht
   have ⟨ts,th⟩ := mem_filter.mp ht; have inc := mem_powerset.mp ts
   let U := insert a S; let V := insert a T
