@@ -4,7 +4,7 @@ Let $V$ be a representation of a finite quiver over a field $k$. If $i$ is a sin
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
 - [Reflection at a sink](sink-reflection.md)
 - [Reflection at a source](source-reflection.md)

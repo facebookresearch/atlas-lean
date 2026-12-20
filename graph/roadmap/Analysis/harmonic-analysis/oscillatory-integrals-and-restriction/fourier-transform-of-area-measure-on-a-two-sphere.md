@@ -10,13 +10,13 @@ $$
 
 - [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Dot product on $\mathbb{R}^3$](../../../Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/dot.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the sphere of radius $R$ about the same centre.
+- [Unit Sphere](../sphere-restriction-exponent/unit-sphere.md): $S_R$ is the sphere of radius $R$ about the same centre.
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): here the boundary is that of the ball of radius $R$.
 
 ## Proof depends on
 
 - [Unsigned area on one patch and across charts](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/unsigned-area.md): take an orthonormal frame with polar axis $\xi/|\xi|$. The sphere chart $R(\sin\phi\cos\theta,\sin\phi\sin\theta,\cos\phi)$ has perpendicular coordinate velocities of lengths $R$ and $R\sin\phi$, so its area density is $R^2\sin\phi$. The poles and the meridian omitted by the open chart have zero surface area. In this frame $x\cdot\xi=R|\xi|\cos\phi$.
-- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): the azimuth gives $2\pi$; with $u=\cos\phi$ the remaining integral is $R^2\int_{-1}^1 e^{iR|\xi|u}\,du$. In the linked convention take $T=1/2$ and $s=R|\xi|/(2\pi)$.
+- [Band integral of a complex exponential is a sinc kernel](../../control-theory/transfer-functions-and-feedback/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): the azimuth gives $2\pi$; with $u=\cos\phi$ the remaining integral is $R^2\int_{-1}^1 e^{iR|\xi|u}\,du$. In the linked convention take $T=1/2$ and $s=R|\xi|/(2\pi)$.
 
 ## Sources
 
