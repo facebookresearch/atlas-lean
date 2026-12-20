@@ -25,9 +25,10 @@ import Mathlib.Tactic
 namespace WeierstrassCurve.Affine
 open WeierstrassCurve
 
-/-- **The equianharmonic rotation fixes exactly three points of the cubic.**
-On $y^2=x^3+b$ with $b\ne0$, multiplication of the abscissa by a primitive cube root
-acts as an additive automorphism of exact order three. Its fixed subgroup is cyclic,
+/-- **The equianharmonic rotation of a complex cubic fixes exactly three points.**
+On the complex curve $y^2=x^3+b$ with $b\ne0$, multiplication of the abscissa by a primitive
+cube root of unity $\rho$ acts on the group of complex points as an additive automorphism of
+exact order three. Its fixed subgroup is cyclic of order three,
 consisting of infinity and the points $(0,\pm s)$ for $s^2=b$.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), III, Example 3.18(b), p. 100. The rotation and its order are stated there; its fixed subgroup and its generators are derived here. -/
