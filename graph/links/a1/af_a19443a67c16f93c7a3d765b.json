@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/mem-delete.md"}], "id": "af_a19443a67c16f93c7a3d765b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.mem_delete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-visits-rows/amo-overlap-comp-visits-row.md"}], "id": "af_0d46e640ae4e21cde6b9d15e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.amo_overlapComp_visits_row"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-ne-zero-forall-smul-eq-alg-hom.md"}], "id": "af_38a64269d737ba9d3642699b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.exists_ne_zero_forall_smul_eq_algHom"}}]}

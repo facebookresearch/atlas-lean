@@ -41,7 +41,7 @@ No coverage assumption is made: the bound depends on the data only through how w
 ## Proof depends on
 
 - [Suboptimality bound for pessimistic value iteration](pessimistic-value-iteration-suboptimality.md)
-- [Self-normalized bound for vector-valued martingales](../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
+- [Self-normalized bound for vector-valued martingales](../bandits-and-exploration/sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
 
 The self-normalized bound is Lemma E.2 of arXiv:2012.15085v3 (Abbasi-Yadkori, Pál and Szepesvári, Theorem 1). Part (i) also needs an external prerequisite, as cited by the source: the covering-number bound for truncated linear value functions (C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with Linear Function Approximation*, COLT 2020, Lemma D.6; Lemma B.3 of arXiv:2012.15085v3).
 

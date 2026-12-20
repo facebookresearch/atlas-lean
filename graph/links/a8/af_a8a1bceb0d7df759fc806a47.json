@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/pumping-pump-bound.md"}], "id": "af_a8a1bceb0d7df759fc806a47", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.pumping_pumpBound"}}]}

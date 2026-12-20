@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/logical-not-commute.md"}], "id": "af_5cb5f61107e328e083b43d6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PlanarSurfaceCode.logical_not_commute"}}]}

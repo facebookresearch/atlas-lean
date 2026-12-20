@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/spectrum-re-nonneg-of-re-apply-inner-sel.md"}], "id": "af_0d83b5f7bd4375138eb6e231", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SelfAdjointPositiveSpectrum.spectrum_re_nonneg_of_reApplyInnerSelf_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polynomial-qdegree/q-degree-linear-combination-le.md"}], "id": "af_313e2e952361589cfc929335", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.qDegree_linearCombination_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/sard-s-theorem/i-union.md"}], "id": "af_cac32d116695a81cb598f125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.MeasureZero.iUnion"}}]}

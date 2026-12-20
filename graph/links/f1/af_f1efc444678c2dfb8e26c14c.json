@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/locally-decodable-codes/locally-decodable-codes-and-smooth-decoders.md"}], "id": "af_f1efc444678c2dfb8e26c14c", "object": [{"location": {"declaration": "Cslib.CodingTheory.locallyDecodableCode"}}]}

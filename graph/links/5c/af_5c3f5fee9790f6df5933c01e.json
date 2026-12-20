@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/lovo-min-neg.md"}], "id": "af_5c3f5fee9790f6df5933c01e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.LowOrderValue.lovoMin_neg"}}]}

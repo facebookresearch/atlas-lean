@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/reversal-distances/greedy-sorting-by-reversals/framed.md"}], "id": "af_917f7fdc78cdcbd4b69059ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.GreedyReversal.framed"}}]}

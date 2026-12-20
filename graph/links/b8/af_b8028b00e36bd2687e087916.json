@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/exists-is-fixed-pt-of-is-locally-attract.md"}], "id": "af_b8028b00e36bd2687e087916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.exists_isFixedPt_of_isLocallyAttractingOn_iff"}}]}

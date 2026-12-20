@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-shortfall/is-least-range-threshold-cost.md"}], "id": "af_0bb04023080b4712a36c64cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedShortfall.isLeast_range_thresholdCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/turing-patterns-of-the-brusselator/brusselator-admissible-iff.md"}], "id": "af_6ac7eac434a19bac3065f9b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBrusselator.brusselator_admissible_iff"}}]}

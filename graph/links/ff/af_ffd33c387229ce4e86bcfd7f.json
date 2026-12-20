@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/crash-hoare-logic.md"}], "id": "af_ffd33c387229ce4e86bcfd7f", "object": [{"location": {"declaration": "Cslib.Hoare.CrashHoareLogicWanted.crashHoareLogic"}}]}

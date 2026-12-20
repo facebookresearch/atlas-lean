@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/compactly-supported-restriction-apply.md"}], "id": "af_65c5560832756f1b8f59b07a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.compactlySupportedRestriction_apply"}}]}

@@ -18,15 +18,15 @@ $$
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
-- [Reflection principle](../../../strong-markov-property-and-reflection-principle/reflection-principle.md)
-- [Law of the hitting time of a level](../../../strong-markov-property-and-reflection-principle/measure-hitting-le.md)
+- [Multidimensional Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Reflection principle](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md)
+- [Law of the hitting time of a level](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
 
 ## Proof depends on
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
 - [Williams's description of Itô's Brownian excursion measure](../../brownian-local-time-and-excursions/williams-path-decomposition-of-brownian-excursions.md)
-- [Brownian transition density killed at a barrier](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
+- [Brownian transition density killed at a barrier](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Sources
 

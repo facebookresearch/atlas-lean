@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-lower.md"}], "id": "af_9f94cbf56be375e85fd8f35a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_lower"}}]}

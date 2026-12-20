@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/slack-eq-zero-total-float-eq-one.md"}], "id": "af_73e67ea258ef25c98de49aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.ProjectNetwork.slack_eq_zero_totalFloat_eq_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/naive-string-matching/mem-naive-matches-iff.md"}], "id": "af_18b6f097fc623b5e15189ec5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.mem_naiveMatches_iff"}}]}

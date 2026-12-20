@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/of-totient.md"}], "id": "af_54c608779353cfc7cb552f7b", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.ofTotient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/independence-and-zero-one-laws/longest-head-run/longest-head-run.md"}], "id": "af_ce169aac0aaa04d32604f36c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.HeadRuns.longestHeadRun"}}]}
