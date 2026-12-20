@@ -25,6 +25,10 @@ infinitely often.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
 - [Perfect powers](goldbach-euler-sum-over-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
 - [The Goldbach–Euler sum over perfect powers: the steps](goldbach-euler-perfect-powers-proof/README.md): the proof by convergent series, through the double series of reciprocal powers.
+- [Amicable pairs and their members](amicable-pair-data.md) — the divisor-sum definition and the weight of an unordered pair.
+- [Exceptional and residual classes of amicable pairs](amicable-proof-classes.md) — the filters and cutoff conventions for the reciprocal-sum proof.
+- [Reciprocal bound for the earlier amicable cases](amicable-prior-cases-bound.md) — bounds the weight outside the residual class by $204.267$.
+- [Reciprocal bound for the final amicable congruence class](amicable-final-congruence-class.md) — bounds the residual pair weight by $9.879$ using prime congruences.
 
 ## Digit restrictions
 
