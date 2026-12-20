@@ -369,34 +369,15 @@ private lemma cond_time {N : ℕ} (hN : 0 < N) {r : ℝ} (hr : 0 < r) (i : I N) 
   congr 1; unfold weightedFormula; field_simp [hr.ne', show (N : ℝ) ≠ 0 by exact_mod_cast hN.ne',
     show (i.val : ℝ) ≠ 0 by exact_mod_cast hi.ne']
 
-/-- For `N ≥ 2` and `r > 0`, the clone-size walk on `{0,…,N}` jumps to each neighbour at rate `r` in
-the interior and is absorbed at `0` or `N`.
-The CTMC starts deterministically at `k₀`, so conditioning on the initial size is built into
-its path. For `0 < k₀ < N`, fixation has probability `k₀ / N`, absorption is almost surely
-finite, the mean absorption time is `k₀ * (N - k₀) / (2 * r)`, and the conditional mean
-fixation time is `(N² - k₀²) / (6 * r)`. Starting from one labelled cell gives
-`(N² - 1) / (6 * r)`. Expectations use nonnegative extended integrals, and fixation uses
-normalized event conditioning, retaining infinite times until finiteness is asserted.
-
-The upper-exit probability solves the discrete harmonic equation with boundary values zero
-and one. The mean time solves the backward equation with constant forcing; the mean time
-weighted by upper exit solves it with forcing equal to the exit probability. Equal second
-differences and agreement at both endpoints give uniqueness for all three problems.
-The strict upper bound on the starting size is retained from the interior statement. The proof
-also covers a start at fixation: the event is certain and absorption time is zero. In contrast,
-a positive start is needed to divide by the fixation probability in the conditional mean.
-
-Sources: C. Lopez-Garcia, A. M. Klein, B. D. Simons, and D. J. Winton,
-"Intestinal Stem Cell Replacement Follows a Pattern of Neutral Drift", Science 330(6005)
-(2010), 822–825, Supporting Online Material, https://doi.org/10.1126/science.1196236;
-H. J. Snippert et al., "Intestinal Crypt Homeostasis Results from Neutral Competition
-between Symmetrically Dividing Lgr5 Stem Cells", Cell 143(1) (2010), 134–144,
-https://doi.org/10.1016/j.cell.2010.09.016; W. J. Ewens, Mathematical Population Genetics:
-I. Theoretical Introduction, 2nd ed., Springer (2004), Ch. 2, §2.11,
-https://doi.org/10.1007/978-0-387-21822-9. -/
-@[deprecated_arg hkN _hkN (since := "2026-12-14")]
-public theorem neutral_clonal_drift (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (hr : 0 < r)
-    (k₀ : Fin (N + 1)) (hk₀ : 0 < k₀.val) (_hkN : k₀.val < N) :
+/-- For `N ≥ 2`, `r > 0` and `0 < k₀` (so `0 < k₀ ≤ N`, as `k₀ : Fin (N + 1)`), the clone-size
+walk started at `k₀` (rate `r` to each neighbour in the interior, absorbed at `0` and `N`) has
+fixation probability `k₀ / N`, almost surely finite absorption time with mean
+`k₀ * (N - k₀) / (2 * r)`, and conditional mean fixation time `(N² - k₀²) / (6 * r)`; started
+from one cell the conditional mean is `(N² - 1) / (6 * r)`. Expectations are nonnegative
+extended integrals, and fixation uses normalized event conditioning. At `k₀ = N` the values are
+`1`, `0` and `0`. -/
+public theorem neutral_clonal_drift_of_pos (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (hr : 0 < r)
+    (k₀ : Fin (N + 1)) (hk₀ : 0 < k₀.val) :
     cloneLaw N r hr (fixationEvent N r k₀) = ENNReal.ofReal ((k₀.val : ℝ) / N) ∧
     cloneLaw N r hr {ω | absorptionTime N r k₀ ω < ∞} = 1 ∧
     (∫⁻ ω, absorptionTime N r k₀ ω ∂cloneLaw N r hr) =
@@ -421,5 +402,41 @@ public theorem neutral_clonal_drift (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (hr : 0 <
   · let one : I N := ⟨1,by omega⟩
     change (∫⁻ ω, tau N r one ω ∂ProbabilityTheory.cond _ (fixes N r one)) = _
     simpa [one] using cond_time npos hr one (Nat.zero_lt_one)
+
+
+/-- For `N ≥ 2` and `r > 0`, the clone-size walk on `{0,…,N}` jumps to each neighbour at rate `r` in
+the interior and is absorbed at `0` or `N`.
+The CTMC starts deterministically at `k₀`, so conditioning on the initial size is built into
+its path. For `0 < k₀ < N`, fixation has probability `k₀ / N`, absorption is almost surely
+finite, the mean absorption time is `k₀ * (N - k₀) / (2 * r)`, and the conditional mean
+fixation time is `(N² - k₀²) / (6 * r)`. Starting from one labelled cell gives
+`(N² - 1) / (6 * r)`. Expectations use nonnegative extended integrals, and fixation uses
+normalized event conditioning, retaining infinite times until finiteness is asserted.
+
+Sources: C. Lopez-Garcia, A. M. Klein, B. D. Simons, and D. J. Winton,
+"Intestinal Stem Cell Replacement Follows a Pattern of Neutral Drift", Science 330(6005)
+(2010), 822–825, Supporting Online Material, https://doi.org/10.1126/science.1196236;
+H. J. Snippert et al., "Intestinal Crypt Homeostasis Results from Neutral Competition
+between Symmetrically Dividing Lgr5 Stem Cells", Cell 143(1) (2010), 134–144,
+https://doi.org/10.1016/j.cell.2010.09.016; W. J. Ewens, Mathematical Population Genetics:
+I. Theoretical Introduction, 2nd ed., Springer (2004), Ch. 2, §2.11,
+https://doi.org/10.1007/978-0-387-21822-9. -/
+-- The proof does not use `_hkN`; it is kept so that the type matches the wanted statement.
+-- `neutral_clonal_drift_of_pos` is the version without it.
+@[deprecated_arg hkN _hkN (since := "2026-12-14")]
+public theorem neutral_clonal_drift (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (hr : 0 < r)
+    (k₀ : Fin (N + 1)) (hk₀ : 0 < k₀.val) (_hkN : k₀.val < N) :
+    cloneLaw N r hr (fixationEvent N r k₀) = ENNReal.ofReal ((k₀.val : ℝ) / N) ∧
+    cloneLaw N r hr {ω | absorptionTime N r k₀ ω < ∞} = 1 ∧
+    (∫⁻ ω, absorptionTime N r k₀ ω ∂cloneLaw N r hr) =
+      ENNReal.ofReal ((k₀.val : ℝ) * ((N : ℝ) - k₀.val) / (2 * r)) ∧
+    (∫⁻ ω, absorptionTime N r k₀ ω
+      ∂cond (cloneLaw N r hr) (fixationEvent N r k₀)) =
+      ENNReal.ofReal (((N : ℝ) ^ 2 - (k₀.val : ℝ) ^ 2) / (6 * r)) ∧
+    (let one : Fin (N + 1) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_of_lt hN)⟩
+     (∫⁻ ω, absorptionTime N r one ω
+       ∂cond (cloneLaw N r hr) (fixationEvent N r one)) =
+       ENNReal.ofReal (((N : ℝ) ^ 2 - 1) / (6 * r))) :=
+  neutral_clonal_drift_of_pos N hN r hr k₀ hk₀
 
 end WantedExt.Biology.NeutralClonalDriftWanted
