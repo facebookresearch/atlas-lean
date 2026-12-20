@@ -8,6 +8,7 @@ In a deterministic state-observed machine, an action can transmit its domain's v
 - [The TO-security decision problem](to-security-decision-problem.md)
 - [The four-domain machine for a Post correspondence instance](pcp-machine-for-to-security.md)
 - [Undecidability of TO-security for a fixed four-domain policy](undecidability-of-to-security-for-four-domains.md)
+- [Checking TO-security of finite-state systems is undecidable](to-security-is-undecidable.md)
 
 ## Related topics
 
