@@ -107,6 +107,7 @@ theorem cycleCoefficientComparison_naturality (f : K ⟶ L) :
   simp only [Category.assoc, cycleCoefficientComparison_iCycles,
     HomologicalComplex.cyclesMap_i, cycleCoefficientComparison_iCycles_assoc]
   rw [← F.map_comp, HomologicalComplex.cyclesMap_i, F.map_comp]
+  all_goals rfl
 
 variable (G : C ⥤ D) [G.Additive] (K)
 

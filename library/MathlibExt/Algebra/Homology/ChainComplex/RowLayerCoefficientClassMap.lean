@@ -37,11 +37,15 @@ variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
 variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
-/-- The coefficient class map sends the image of original row cycles to mapped-layer homology.
+/-- The actual coefficient class map sends original row cycles to mapped-layer homology.
 
-It is \(FZ_p(Q_k)\xrightarrow{\kappa_p}Z_p(FQ_k)
+Define `c` to be `rowLayerCycleMap (mapBicomplex F Q) k p`, induced by the
+surviving-summand inclusion `rowLayerInclusion (mapBicomplex F Q) k p`.
+The native kernel comparison \(\kappa_p:FZ_p(Q_k)\to Z_p(FQ_k)\) is followed
+by this actual `c` and the native projection of cycles to homology:
+\(FZ_p(Q_k)\xrightarrow{\kappa_p}Z_p(FQ_k)
 \xrightarrow{c}Z_{p+k}(\operatorname{Tot}L_k(FQ))\xrightarrow{\pi}H_{p+k}\).
-The target is the homology of the mapped row layer, not \(F(H_{p+k})\). -/
+The target is the actual mapped-layer homology, rather than \(F(H_{p+k})\). -/
 noncomputable def rowLayerCoefficientClassMap (p : ℤ) :
     F.obj ((Q.X k).cycles p) ⟶
       ((rowLayerBicomplex (mapBicomplex F Q) k).total

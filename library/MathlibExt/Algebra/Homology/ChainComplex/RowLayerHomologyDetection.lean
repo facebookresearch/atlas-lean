@@ -112,7 +112,8 @@ suppose the mapped layer has its total and `F` preserves the kernel of
 \(Q_{k,p}\to Q_{k,p-1}\). The kernel comparison followed by the inclusion-induced
 class map is \(e_F:FZ_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_k(FQ))\).
 It is epi, so \(e_F\gg a=e_F\gg b\) detects equality of maps from this homology.
-The target is the mapped layer total, rather than \(F(H_{p+k}(\operatorname{Tot}L_kQ))\). -/
+The target is degree-\(p+k\) homology of the mapped layer total,
+rather than \(F(H_{p+k}(\operatorname{Tot}L_kQ))\). -/
 theorem rowLayerCoefficientClass_hom_ext (p : ℤ)
     [PreservesLimit (parallelPair ((Q.X k).d p (p - 1)) 0) F] {X : D}
     (a b : ((rowLayerBicomplex (mapBicomplex F Q) k).total

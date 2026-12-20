@@ -60,11 +60,15 @@ noncomputable abbrev rowLayerOriginalCyclesFunctor :
     (ComplexShape.down ℕ) k ⋙
       HomologicalComplex.cyclesFunctor C (ComplexShape.down ℤ) p
 
-/-- The original row-cycle class maps assemble into a natural transformation.
+/-- The actual surviving-row cycle-class maps assemble into a natural transformation.
 
-Its component is \(Z_p(Q_k)\xrightarrow{c_Q}Z_{p+k}(\operatorname{Tot}L_k(Q))
-\xrightarrow{\pi}H_{p+k}(\operatorname{Tot}L_k(Q))\). Naturality uses the earned homology
-functor, with no given isomorphism on homology. -/
+At a double chain complex `Q`, define \(c_Q\) to be `rowLayerCycleMap Q k p`,
+the map on cycles induced by the surviving-summand inclusion
+`rowLayerInclusion Q k p`. With the native total cycle-class projection
+\(\pi:Z_{p+k}(\operatorname{Tot}L_kQ)\to H_{p+k}(\operatorname{Tot}L_kQ)\),
+the component is \(Z_p(Q_k)\xrightarrow{c_Q}Z_{p+k}(\operatorname{Tot}L_kQ)
+\xrightarrow{\pi}H_{p+k}(\operatorname{Tot}L_kQ)\).
+Naturality uses the earned homology functor, with no given homology isomorphism. -/
 noncomputable def rowLayerCycleClassNatTrans :
     rowLayerOriginalCyclesFunctor C k p ⟶ rowLayerHomologyFunctor C k p where
   app Q := by

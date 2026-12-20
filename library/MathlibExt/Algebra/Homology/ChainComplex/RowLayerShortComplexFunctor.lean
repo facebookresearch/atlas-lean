@@ -63,34 +63,46 @@ noncomputable def rowLayerShortComplexIso (p : ℤ) :
 variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
 
-/-- A row map induces the canonical map between the two total-layer short complexes.
+/-- A row map induces the canonical map between actual total-layer short complexes.
 
-It is the conjugate \(e_Q^{-1}\,\operatorname{sc}(f)\,e_R\) of the native
-short-complex map by the three degree charts. -/
+For row `k`, degree `p` and a map \(f:Q_k\to R_k\), put
+\(S_Q=\operatorname{sc}_{p+k}(\operatorname{Tot}L_kQ)\) and similarly for `R`.
+The actual charts \(e_Q=\mathrm{rowLayerShortComplexIso}\ Q\ k\ p\) and
+\(e_R=\mathrm{rowLayerShortComplexIso}\ R\ k\ p\) are isomorphisms from the
+row short complexes in degrees \(p+1,p,p-1\) to `S_Q` and `S_R`.
+Their three forward components are the surviving-summand inclusions into
+total degrees \(p+1+k,p+k,p-1+k\). The transported map is
+\(e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\). -/
 noncomputable def rowLayerShortComplexMap (f : Q.X k ⟶ R.X k) (p : ℤ) :
     rowLayerTotalShortComplex Q k p ⟶ rowLayerTotalShortComplex R k p :=
   (rowLayerShortComplexIso Q k p).inv ≫
     (HomologicalComplex.shortComplexFunctor' C (ComplexShape.down ℤ)
       (p + 1) p (p - 1)).map f ≫ (rowLayerShortComplexIso R k p).hom
 
-/-- For a row map \(f:Q_k\to R_k\), write \(T_Q=\operatorname{Tot}L_kQ\)
-and \(T_R=\operatorname{Tot}L_kR\). The inclusions
-\(j_Q:Q_{k,p}\to(T_Q)_{p+k}\) and \(j_R:R_{k,p}\to(T_R)_{p+k}\)
-are the middle degree charts.
+/-- The transported row map has its actual middle-component formula.
 
-The transported short-complex map \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\)
-has middle component \(s_2=j_Q^{-1}\gg f_p\gg j_R\). -/
+For \(f:Q_k\to R_k\), let \(T_Q=\operatorname{Tot}L_kQ\) and similarly `T_R`.
+Define \(e_Q=\mathrm{rowLayerShortComplexIso}\ Q\ k\ p\) and likewise `e_R`:
+their three forward components include the row terms of degrees
+\(p+1,p,p-1\) into total-layer terms of degrees \(p+1+k,p+k,p-1+k\).
+Write \(j_Q=(e_Q)_2\) and \(j_R=(e_R)_2\); these are the actual inclusions
+\(Q_{k,p}\to(T_Q)_{p+k}\) and \(R_{k,p}\to(T_R)_{p+k}\).
+Then \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\) has middle component
+\(s_2=j_Q^{-1}\gg f_p\gg j_R\). -/
 @[simp]
 theorem rowLayerShortComplexMap_τ₂ (f : Q.X k ⟶ R.X k) (p : ℤ) :
     (rowLayerShortComplexMap (k := k) f p).τ₂ =
       rowLayerProjection Q k p ≫ f.f p ≫ rowLayerInclusion R k p := rfl
 
-/-- For a row map \(f:Q_k\to R_k\), let \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\)
-be its transported map between the total-layer short complexes.
+/-- The actual surviving-row inclusions intertwine the transported row map.
 
-The degree-chart inclusions \(j_Q:Q_{k,p}\to(\operatorname{Tot}L_kQ)_{p+k}\)
-and \(j_R:R_{k,p}\to(\operatorname{Tot}L_kR)_{p+k}\) satisfy
-\(j_Q\gg s_2=f_p\gg j_R\). -/
+For \(f:Q_k\to R_k\), define `e_Q` and `e_R` to be
+`rowLayerShortComplexIso Q k p` and `rowLayerShortComplexIso R k p`.
+Each isomorphism includes the three row terms in degrees \(p+1,p,p-1\)
+into the total-layer short complex in degrees \(p+1+k,p+k,p-1+k\).
+Let \(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R\), and let `j_Q`,`j_R` be
+the middle inclusion components, namely `rowLayerInclusion Q k p` and
+`rowLayerInclusion R k p`. Then \(j_Q\gg s_2=f_p\gg j_R\). -/
 @[reassoc]
 theorem rowLayerInclusion_shortComplexMap (f : Q.X k ⟶ R.X k) (p : ℤ) :
     rowLayerInclusion Q k p ≫ (rowLayerShortComplexMap (k := k) f p).τ₂ =

@@ -35,7 +35,7 @@ The short complex is \(\mathbb Z\xrightarrow{0}\mathbb Z
 \xrightarrow{3}\mathbb Z\). -/
 def integralRow : ShortComplex (ModuleCat ℤ) :=
   ShortComplex.moduleCatMk (0 : ℤ →ₗ[ℤ] ℤ)
-    (LinearMap.mulLeft ℤ (3 : ℤ)) (by ext x; simp)
+    (LinearMap.mulLeft ℤ (3 : ℤ)) (by exact LinearMap.comp_zero _)
 
 /-- The reduced row has the same literal differential modulo nine.
 
@@ -67,9 +67,8 @@ def reductionSquare : integralRow ⟶ reducedRow :=
   ShortComplex.homMk (ModuleCat.ofHom reductionLinear) (ModuleCat.ofHom reductionLinear)
     (ModuleCat.ofHom reductionLinear)
     (by
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext_ring
-      simp [integralRow, reducedRow])
+      change ModuleCat.ofHom reductionLinear ≫ 0 = 0 ≫ ModuleCat.ofHom reductionLinear
+      simp only [comp_zero, zero_comp])
     (by
       apply ModuleCat.hom_ext
       apply LinearMap.ext_ring

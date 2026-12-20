@@ -40,20 +40,23 @@ def firstInclusion : A →ₗ[A] A × A :=
 
 It is \(A\xrightarrow{(1,0)}A^2\xrightarrow0 A\). -/
 def pairRow : ShortComplex (ModuleCat A) :=
-  ShortComplex.moduleCatMk firstInclusion (0 : A × A →ₗ[A] A) (by ext x; simp)
+  ShortComplex.moduleCatMk firstInclusion (0 : A × A →ₗ[A] A)
+    (by exact LinearMap.zero_comp _)
 
 /-- The second-coordinate section gives a map into the actual native cycle object.
 
 It sends \(y\) to the cycle represented by \((0,y)\). -/
 noncomputable def secondCycleMap : ModuleCat.of A A ⟶ pairRow.cycles :=
-  pairRow.liftCycles (ModuleCat.ofHom (LinearMap.inr A A A)) (by ext x; rfl)
+  pairRow.liftCycles (ModuleCat.ofHom (LinearMap.inr A A A)) (by
+    change _ ≫ 0 = 0
+    simp only [comp_zero])
 
 /-- The cycle inclusion records the literal second-coordinate map.
 
 Thus \(\iota\,s(y)=(0,y)\). -/
 theorem secondCycleMap_value (y : A) : pairRow.iCycles (secondCycleMap y) = (0, y) := by
   have h := pairRow.liftCycles_i
-    (ModuleCat.ofHom (LinearMap.inr A A A)) (by ext x; rfl)
+    (ModuleCat.ofHom (LinearMap.inr A A A)) (by change _ ≫ 0 = 0; simp only [comp_zero])
   exact congrArg (fun f : ModuleCat.of A A ⟶ pairRow.X₂ => f y) h
 
 /-- The second-coordinate map is not an epimorphism onto all cycles.
@@ -69,6 +72,7 @@ theorem secondCycleMap_not_epi : ¬ Epi secondCycleMap := by
   have hv := (secondCycleMap_value y).symm.trans ((congrArg pairRow.iCycles hy).trans hz)
   have hn : (0 : A) = 1 := congrArg Prod.fst hv
   norm_num at hn
+  all_goals exact absurd hn (by decide)
 
 /-- Every cycle differs from a second-coordinate representative by an actual boundary.
 
@@ -88,7 +92,11 @@ theorem every_cycle_second_representative (z : pairRow.cycles) :
     change pairRow.iCycles (pairRow.toCycles (pairRow.iCycles z).1) =
       ((pairRow.iCycles z).1, 0) at hv
     rw [hv]
-    apply Prod.ext <;> simp
+    apply Prod.ext
+    · change (pairRow.iCycles z).1 - 0 = (pairRow.iCycles z).1
+      simp only [sub_zero]
+    · change (pairRow.iCycles z).2 - (pairRow.iCycles z).2 = 0
+      simp only [sub_self]
   rw [hz]
   exact congrArg (fun f : pairRow.X₁ ⟶ pairRow.homology => f (pairRow.iCycles z).1)
     pairRow.toCycles_comp_homologyπ

@@ -111,7 +111,8 @@ noncomputable def rowPrefixι (Q : ChainComplex D ℕ) (N : ℕ) : rowPrefix Q N
             (rfl : Q.X (q + 1) = Q.X (q + 1))
             (rfl : Q.X q = Q.X q) (Q.d (q + 1) q))
       · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+          Limits.zero_comp]
+        all_goals exact Limits.zero_comp)
 
 /-- The inclusion obtained by retaining one further row. -/
 noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
@@ -136,11 +137,13 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
           (rowPrefixX_of_le Q (N + 1) (q + 1) h₁')
           (rowPrefixX_of_le Q (N + 1) q h₀') (Q.d (q + 1) q)
       · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+          Limits.zero_comp]
+        all_goals exact Limits.zero_comp)
 
 lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by
   simp only [rowPrefixι, h, ↓reduceDIte]
+  all_goals simp
 
 lemma rowPrefixι_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixι Q N).f q = 0 := by
@@ -152,6 +155,7 @@ lemma rowPrefixStep_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
         eqToHom (rowPrefixX_of_le Q (N + 1) q
           (Nat.le_trans h (Nat.le_succ N))).symm := by
   simp only [rowPrefixStep, h, ↓reduceDIte]
+  all_goals simp
 
 lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixStep Q N).f q = 0 := by
@@ -164,7 +168,9 @@ lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q �
     (rowPrefixι Q N).f q
   by_cases h : q ≤ N
   · have h' : q ≤ N + 1 := Nat.le_trans h (Nat.le_succ N)
-    simp only [rowPrefixStep, rowPrefixι, h, h', ↓reduceDIte, eqToHom_trans]
+    simp only [rowPrefixStep, rowPrefixι, h, h', ↓reduceDIte, Category.assoc,
+      eqToHom_trans]
+    all_goals simp
   · rw [rowPrefixStep_f_of_not_le Q N q h, rowPrefixι_f_of_not_le Q N q h]
     simp only [Limits.zero_comp]
 
@@ -213,7 +219,8 @@ lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
         (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
           (i := i) rfl).inv) ≫
         (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
-          ((ComplexShape.embeddingDownNatInitialSegment N).f i) = _
+          ((ComplexShape.embeddingDownNatInitialSegment N).f i) =
+      (rowPrefixι Q N).f (i : ℕ)
     rw [hι, rowPrefixι_f_of_le Q N (i : ℕ) hq]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · have hzero : IsZero ((rowPrefix Q N).X q) := by

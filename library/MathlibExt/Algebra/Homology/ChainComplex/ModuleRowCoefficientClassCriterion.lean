@@ -92,24 +92,10 @@ theorem rowLayerCoefficientClass_epi_iff (p : ℤ) :
   have h : Epi (rowLayerCoefficientClassMap F Q k p) ↔
       Epi ((rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycleClassMap
         (rowLayerCoefficientShortCycles F Q k p)) := by
-    constructor
-    · intro h
-      letI := h
-      rw [← rowLayerCoefficientClass_homologyChart]
-      infer_instance
-    · intro h
-      letI := h
-      haveI : Epi (CategoryTheory.ShortComplex.cycleClassMap
-          (rowLayerTotalShortComplex (mapBicomplex F Q) k p)
-          (rowLayerCoefficientShortCycles F Q k p) ≫
-        (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).inv) :=
-        inferInstance
-      simpa only [← rowLayerCoefficientClass_homologyChart,
-        Category.assoc, Iso.hom_inv_id, Category.comp_id] using
-        (inferInstance : Epi (((rowLayerTotalShortComplex
-          (mapBicomplex F Q) k p).cycleClassMap
-          (rowLayerCoefficientShortCycles F Q k p)) ≫
-          (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).inv))
+    rw [CategoryTheory.ShortComplex.cycleClassMap,
+      ← rowLayerCoefficientClass_homologyChart]
+    exact (epi_comp_iff_of_isIso (rowLayerCoefficientClassMap F Q k p)
+      (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).hom).symm
   exact h.trans (CategoryTheory.ShortComplex.cycleClassMap_epi_iff
     (rowLayerTotalShortComplex (mapBicomplex F Q) k p)
     (rowLayerCoefficientShortCycles F Q k p))

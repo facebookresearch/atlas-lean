@@ -37,10 +37,14 @@ It is \(a\pi:A\to H(S)\), where \(\pi:Z(S)\to H(S)\) is the native
 homology class map of the short complex. -/
 noncomputable abbrev cycleClassMap : A ⟶ S.homology := a ≫ S.homologyπ
 
-/-- Surjectivity of the class map means every cycle is represented modulo its class kernel.
+/-- Surjectivity of the actual class map is representation modulo the class kernel.
 
-For every \(z\in Z(S)\), there is \(x\in A\) such that
-\(z-a(x)\in\ker\pi\). This permits additional cycles in the target. -/
+Let `R` be a ring, `S` a short complex of `R`-modules, `A` an `R`-module,
+and \(a:A\to Z(S)\) a module morphism. Put
+\(\pi=S.\mathrm{homology\pi}:Z(S)\to H(S)\), the native cycle-class projection.
+The actual composite \(a\gg\pi:A\to H(S)\) is epic exactly when every
+\(z\in Z(S)\) has \(x\in A\) with \(z-a(x)\in\ker\pi\).
+Additional cycles in `S` are allowed; the criterion concerns their classes. -/
 theorem cycleClassMap_epi_iff :
     Epi (cycleClassMap S a) ↔
       ∀ z : S.cycles, ∃ x : A, S.homologyπ (z - a x) = 0 := by
@@ -63,12 +67,14 @@ theorem cycleClassMap_epi_iff :
     rw [map_sub, sub_eq_zero] at hx
     exact hx.symm.trans hz
 
-/-- A factorization enlarges the available cycle representatives.
+/-- An actual source factorization enlarges the available cycle representatives.
 
-For \(b:A\to B\) and \(a':B\to Z(S)\) with \(b\gg a'=a\),
-epimorphism of \(a\gg\pi\) implies epimorphism of \(a'\gg\pi\).
-A representative through \(a\) is carried by \(b\) to a representative
-through \(a'\) with the same homology class. -/
+For a short complex `S` of modules over a ring `R`, let `A`,`B` be modules,
+\(a:A\to Z(S)\), \(b:A\to B\), and \(a':B\to Z(S)\) satisfy \(b\gg a'=a\).
+Here \(\pi=S.\mathrm{homology\pi}:Z(S)\to H(S)\) is the native projection.
+Epimorphism of \(a\gg\pi\) implies epimorphism of \(a'\gg\pi\): the same
+homology class of a representative through `a` is represented through `a'`
+after applying the actual map `b`. -/
 theorem cycleClassMap_epi_of_source_factor
     {B : ModuleCat.{v} R} (b : A ⟶ B) (a' : B ⟶ S.cycles)
     (h : b ≫ a' = a) [Epi (cycleClassMap S a)] : Epi (cycleClassMap S a') := by

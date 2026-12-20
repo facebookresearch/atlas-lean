@@ -57,7 +57,8 @@ theorem rowLayerCoefficientClassMap_functorial (f : Q.X k ⟶ R.X k) (p : ℤ) :
   dsimp only [rowLayerCoefficientClassMap]
   rw [← Category.assoc,
     HomologicalComplex.cycleCoefficientComparison_naturality, Category.assoc,
-    ← rowLayerCycleClass_naturality (k := k)
+    ← rowLayerCycleClass_naturality (Q := mapBicomplex F Q)
+      (R := mapBicomplex F R) (k := k)
       ((F.mapHomologicalComplex (ComplexShape.down ℤ)).map f) p]
   simp only [Category.assoc]
 
@@ -85,7 +86,8 @@ theorem rowLayerCoefficientClassMap_coefficient_naturality (α : F ⟶ G) (p : �
         ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℤ)).app (Q.X k)) p := by
   dsimp only [rowLayerCoefficientClassMap]
   rw [← Category.assoc, HomologicalComplex.cycleCoefficientComparison_natTrans,
-    Category.assoc, ← rowLayerCycleClass_naturality (k := k)
+    Category.assoc, ← rowLayerCycleClass_naturality (Q := mapBicomplex F Q)
+      (R := mapBicomplex G Q) (k := k)
       ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℤ)).app (Q.X k)) p]
   simp only [Category.assoc]
 

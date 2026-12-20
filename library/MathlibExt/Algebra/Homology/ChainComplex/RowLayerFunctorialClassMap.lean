@@ -69,11 +69,15 @@ theorem rowLayerShortComplexCycleMap_iCycles (p : ℤ) :
 variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
 
-/-- For a row map \(f:Q_k\to R_k\), let \(S_Q,S_R\) be the total-layer
-short complexes in degrees \(p+1+k,p+k,p-1+k\), and let
-\(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R:S_Q\to S_R\) be the transported map.
+/-- The inclusion-induced cycle maps commute with the actual transported row map.
 
-The inclusion-induced cycle maps \(c'_Q:Z_p(Q_k)\to Z(S_Q)\) and
+For \(f:Q_k\to R_k\), let `S_Q`,`S_R` be the total-layer short complexes in
+degrees \(p+1+k,p+k,p-1+k\). Define `e_Q`,`e_R` to be the actual
+`rowLayerShortComplexIso Q k p` and `rowLayerShortComplexIso R k p`.
+Their forward components are the three surviving-summand inclusions from
+the row short complexes in degrees \(p+1,p,p-1\). Thus
+\(s=e_Q^{-1}\gg\operatorname{sc}(f)\gg e_R:S_Q\to S_R\).
+The induced maps \(c'_Q:Z_p(Q_k)\to Z(S_Q)\) and
 \(c'_R:Z_p(R_k)\to Z(S_R)\) satisfy
 \(c'_Q\gg Z(s)=Z_p(f)\gg c'_R\). -/
 @[reassoc]
