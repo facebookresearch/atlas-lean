@@ -38,7 +38,7 @@ INSTANCE: a planar graph `G = (V, E)` with `|V| = 3q` for some integer `q`. QUES
 vertices of `G` be partitioned into `q` disjoint sets `V₁, ..., V_q`, each containing exactly
 three vertices, such that each `Vᵢ` induces a triangle in `G`?
 
-This is the restriction of PARTITION INTO TRIANGLES ([GT11], `PartitionIntoTrianglesWanted`)
+This is the restriction of PARTITION INTO TRIANGLES ([GT11], `PartitionIntoTrianglesDefs`)
 to planar graphs. The instance type, `PartitionIntoTriangles.Graph` (the edge list as a
 `SimpleGraph (Fin n)`) and `PartitionIntoTriangles.PartitionIntoTrianglesFeasible` (a list of
 vertex triples whose concatenation is a permutation of all vertices, each triple without
