@@ -163,8 +163,9 @@ Divisibility at an index forces divisibility at its quotient by the prime. At th
 three positive indices and zero have no further qualifying children, so the finite tests
 exhaust all indices.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=5),
-§2.2, pp. 5–6, for the harmonic partial sums. The prime and prime-square classifications
+Source: Jeffrey C. Lagarias, *Euler’s constant: Euler’s work and modern developments*,
+[arXiv:1303.1856v6](https://arxiv.org/pdf/1303.1856v6#page=5) (2013), §2.2, pp. 5–6, for the
+harmonic partial sums. The prime and prime-square classifications
 are derived here. -/
 public theorem squared_prime_divisibility_in_two_harmonic_numerator_trees :
     let seven : Finset ℕ := { 6, 42, 48, 295, 299, 337, 341, 2096, 2390 }
