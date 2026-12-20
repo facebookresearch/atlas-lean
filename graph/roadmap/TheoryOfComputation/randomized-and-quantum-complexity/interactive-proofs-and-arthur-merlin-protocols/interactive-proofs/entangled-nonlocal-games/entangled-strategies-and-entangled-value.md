@@ -8,7 +8,7 @@ None.
 
 ## Proof depends on
 
-- [Two-prover one-round game and its value](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [Two-prover one-round game and its value](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 
 ## Sources
 

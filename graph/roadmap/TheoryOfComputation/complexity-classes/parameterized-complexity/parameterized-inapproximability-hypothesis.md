@@ -19,7 +19,7 @@ This is the reformulation by Feldmann, Karthik, Lee and Manurangsi of the hypoth
 Statement prerequisites:
 
 - [Fixed-parameter tractable problems](fpt.md)
-- [2CSP instances](../../pcp-and-inapproximability/dinur-s-gap-amplification/cspinstance.md)
+- [2CSP instances](../../computational-complexity/pcp-and-inapproximability/dinur-s-gap-amplification/cspinstance.md)
 
 ## Sources
 

@@ -30,7 +30,7 @@ The equality $\omega^*=1$ refers to the supremum and does not assert that a stra
 
 ## Depends on
 
-- [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [Two-prover one-round game and its value](../../../../TheoryOfComputation/computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Game graph of a synchronous game](game-graph-of-a-synchronous-game.md)
 - [Independent set games](independent-set-games.md)
 - [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)

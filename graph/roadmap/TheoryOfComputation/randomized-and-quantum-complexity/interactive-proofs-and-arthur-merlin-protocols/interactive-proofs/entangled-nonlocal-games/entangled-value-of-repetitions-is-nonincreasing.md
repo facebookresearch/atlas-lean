@@ -9,7 +9,7 @@ Restriction: questions of the extra coordinate are sampled locally with shared r
 ## Depends on
 
 - [Entangled strategies and the entangled value of a game](entangled-strategies-and-entangled-value.md)
-- [Parallel repetition of a two-prover game](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
+- [Parallel repetition of a two-prover game](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
 
 ## Sources
 

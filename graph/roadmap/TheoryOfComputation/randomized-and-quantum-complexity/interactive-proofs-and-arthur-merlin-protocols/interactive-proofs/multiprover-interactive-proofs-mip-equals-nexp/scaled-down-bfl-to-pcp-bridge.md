@@ -22,20 +22,20 @@ Decompose the BFLS / FGLSS scaled-down $\mathrm{MIP}$-to-$\mathrm{PCP}$ proof in
 
 ## Depends on
 
-- [Promise class PCP(r, q)](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
-- [FGLSS graph of a nonadaptive PCP verifier](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
+- [Promise class PCP(r, q)](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
+- [FGLSS graph of a nonadaptive PCP verifier](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
 
 ## Proof depends on
 
-- [Promise class PCP(r, q)](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
+- [Promise class PCP(r, q)](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
 - [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
-- [FGLSS graph of a nonadaptive PCP verifier](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
-- [Independence number of the FGLSS graph equals the best acceptance count](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-independence-number-equals-acceptance-count.md)
+- [FGLSS graph of a nonadaptive PCP verifier](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
+- [Independence number of the FGLSS graph equals the best acceptance count](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-independence-number-equals-acceptance-count.md)
 
 ## Background
 
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../pcp-and-inapproximability/pcp-theorem.md): The optimal PCP theorem sharpens randomness and queries to $O(\log n)$ and $O(1)$.
+- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../computational-complexity/pcp-and-inapproximability/pcp-theorem.md): The optimal PCP theorem sharpens randomness and queries to $O(\log n)$ and $O(1)$.
 
 ## Sources
 

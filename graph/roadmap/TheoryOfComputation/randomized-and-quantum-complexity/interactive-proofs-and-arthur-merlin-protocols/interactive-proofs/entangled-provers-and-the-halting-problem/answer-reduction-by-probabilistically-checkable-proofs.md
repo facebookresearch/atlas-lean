@@ -14,7 +14,7 @@ Oracularization lets one prover receive both questions and return both answers, 
 ## Proof depends on
 
 - [Question reduction by introspection](question-reduction-by-introspection.md)
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../pcp-and-inapproximability/pcp-theorem.md)
+- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../computational-complexity/pcp-and-inapproximability/pcp-theorem.md)
 
 ## Sources
 

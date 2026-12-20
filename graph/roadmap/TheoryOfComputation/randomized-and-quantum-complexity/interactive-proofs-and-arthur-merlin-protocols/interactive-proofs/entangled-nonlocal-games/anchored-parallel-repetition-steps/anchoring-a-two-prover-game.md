@@ -6,7 +6,7 @@ Let $G = (X, Y, A, B, \mu, V)$ be a two-prover game with finite question sets $X
 
 Statement prerequisites:
 
-- [Two-prover one-round game and its value](../../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [Two-prover one-round game and its value](../../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 
 ## Sources
 

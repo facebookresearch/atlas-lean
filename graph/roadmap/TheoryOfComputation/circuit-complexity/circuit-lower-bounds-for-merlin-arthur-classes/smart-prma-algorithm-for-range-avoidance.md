@@ -20,7 +20,7 @@ The proof runs the iterative win-win paradigm. Brute force solves the instance $
 
 - [Korten: solving Avoid yields hard truth tables](../range-avoidance-and-near-maximum-lower-bounds/korten-avoid-to-hard-truth-table.md)
 - [Korten: constructing a hard truth table is APEPP-complete under P^NP reductions](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/korten-hard-truth-table-apepp-complete.md)
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../../pcp-and-inapproximability/pcp-theorem.md)
+- [The PCP theorem: NP = PCP(O(log n), O(1))](../../computational-complexity/pcp-and-inapproximability/pcp-theorem.md)
 
 ## Sources
 

@@ -19,7 +19,7 @@ The first reduction maps 3SAT to an ETH-hard vector-valued CSP with $k$ variable
 
 ## Proof depends on
 
-- [Hadamard tester for systems of quadratic equations](../../pcp-and-inapproximability/dinur-proof-components/hadamard-tester-for-quadratic-equations.md)
+- [Hadamard tester for systems of quadratic equations](../../computational-complexity/pcp-and-inapproximability/dinur-proof-components/hadamard-tester-for-quadratic-equations.md)
 - [FPT-reductions](fptreduces.md)
 
 ## Sources

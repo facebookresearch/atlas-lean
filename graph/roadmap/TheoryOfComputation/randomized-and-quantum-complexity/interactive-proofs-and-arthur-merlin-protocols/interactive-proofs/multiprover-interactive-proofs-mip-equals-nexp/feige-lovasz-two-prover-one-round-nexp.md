@@ -17,12 +17,12 @@ Decompose the Feige–Lovász parallelization into three modules:
 ## Depends on
 
 - [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
-- [Parallel repetition theorem (Raz, Holenstein)](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
+- [Parallel repetition theorem (Raz, Holenstein)](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
 
 ## Proof depends on
 
 - [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
-- [Parallel repetition theorem (Raz, Holenstein)](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
+- [Parallel repetition theorem (Raz, Holenstein)](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
 
 ## Sources
 

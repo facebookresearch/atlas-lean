@@ -6,7 +6,7 @@ Write $\omega^*(G)$ for the supremum in $\mathbb R$ of the $\mu$-weighted total 
 
 ## Depends on
 
-- [Parallel repetition of a two-prover game](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
+- [Parallel repetition of a two-prover game](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
 
 ## Expansion
 

@@ -14,8 +14,8 @@ Boundary cases: if $\operatorname{val}(G) = 1$ then $\operatorname{val}(G^{\otim
 
 ## Depends on
 
-- [Two-prover one-round games](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
-- [Parallel repetition of a two-prover game](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
+- [Two-prover one-round games](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [Parallel repetition of a two-prover game](../../../../computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
 
 ## Proof depends on
 

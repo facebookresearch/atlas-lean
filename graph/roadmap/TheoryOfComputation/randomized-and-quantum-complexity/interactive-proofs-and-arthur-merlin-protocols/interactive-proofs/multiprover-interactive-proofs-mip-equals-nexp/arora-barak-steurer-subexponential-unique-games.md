@@ -20,19 +20,19 @@ Decompose the Arora–Barak–Steurer algorithm into four modular components:
 
 ## Depends on
 
-- [The Unique Games Conjecture](../../../../pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
-- [The small-set expansion hypothesis](../../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
+- [The Unique Games Conjecture](../../../../computational-complexity/pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
+- [The small-set expansion hypothesis](../../../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
 - [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on
 
-- [The Unique Games Conjecture](../../../../pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
-- [The small-set expansion hypothesis](../../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
+- [The Unique Games Conjecture](../../../../computational-complexity/pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
+- [The small-set expansion hypothesis](../../../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
 - [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Background
 
-- [Raghavendra–Steurer: small-set expansion hypothesis implies the Unique Games Conjecture](../../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/sse-implies-ugc.md): Raghavendra–Steurer reduction from Small-Set Expansion to Unique Games.
+- [Raghavendra–Steurer: small-set expansion hypothesis implies the Unique Games Conjecture](../../../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/sse-implies-ugc.md): Raghavendra–Steurer reduction from Small-Set Expansion to Unique Games.
 
 ## Sources
 

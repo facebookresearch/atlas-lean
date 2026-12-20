@@ -17,12 +17,12 @@ Because optimal prover strategies may be taken deterministic by convexity, any f
 
 ## Depends on
 
-- [Promise class PCP(r, q)](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
+- [Promise class PCP(r, q)](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
 
 ## Proof depends on
 
-- [Promise class PCP(r, q)](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
-- [Independent repetition multiplies acceptance probabilities](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/independent-repetition-of-local-tests.md)
+- [Promise class PCP(r, q)](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
+- [Independent repetition multiplies acceptance probabilities](../../../../computational-complexity/pcp-and-inapproximability/pcp-verifiers-and-local-tests/independent-repetition-of-local-tests.md)
 
 ## Background
 
