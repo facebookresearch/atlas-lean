@@ -21,8 +21,8 @@ that is, an infinite sequence of moves from the initial configuration?
 
 ## Depends on
 
-- [Lossy counter machines](../../../../distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md) (only the reliable steps under “Counter machines”)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [Lossy counter machines](../../../../../distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md) (only the reliable steps under “Counter machines”)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
 

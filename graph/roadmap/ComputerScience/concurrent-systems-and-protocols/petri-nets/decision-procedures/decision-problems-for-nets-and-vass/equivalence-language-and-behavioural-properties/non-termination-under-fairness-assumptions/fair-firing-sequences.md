@@ -23,7 +23,7 @@ input also specifies $\mathcal F$.
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 
 ## Proof depends on
 

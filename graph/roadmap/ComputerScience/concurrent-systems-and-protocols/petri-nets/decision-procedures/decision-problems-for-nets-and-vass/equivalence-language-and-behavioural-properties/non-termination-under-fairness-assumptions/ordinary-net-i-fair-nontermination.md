@@ -6,9 +6,9 @@ $i$-fair firing sequence from the initial marking.
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Lookahead fairness of Petri net firing sequences](i-fair-firing-sequences.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

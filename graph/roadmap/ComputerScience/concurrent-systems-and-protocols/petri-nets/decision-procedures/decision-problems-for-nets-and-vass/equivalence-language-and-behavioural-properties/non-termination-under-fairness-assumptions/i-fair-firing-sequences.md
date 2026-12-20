@@ -16,7 +16,7 @@ such an infinite $i$-fair sequence.
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
 
 ## Proof depends on

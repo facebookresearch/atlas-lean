@@ -6,10 +6,10 @@ $\Sigma^1_1$-complete. In particular this problem is undecidable.
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

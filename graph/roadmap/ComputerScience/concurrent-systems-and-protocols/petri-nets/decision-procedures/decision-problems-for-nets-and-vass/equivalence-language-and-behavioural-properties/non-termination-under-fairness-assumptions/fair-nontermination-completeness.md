@@ -8,9 +8,9 @@ fair with respect to $\mathcal F$ instead.
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
 
