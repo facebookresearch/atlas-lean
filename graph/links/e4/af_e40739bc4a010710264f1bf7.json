@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/correlated-sampling/continuous-sample.md"}], "id": "af_e40739bc4a010710264f1bf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CorrelatedSampling.continuousSample"}}]}

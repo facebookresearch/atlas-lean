@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/flux-cone.md"}], "id": "af_1a8084483aa6b2d3598b6027", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxCouplingWanted.fluxCone"}}]}

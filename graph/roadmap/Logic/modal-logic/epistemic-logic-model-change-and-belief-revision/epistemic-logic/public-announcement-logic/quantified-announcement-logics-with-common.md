@@ -19,7 +19,7 @@ Without the common knowledge modalities these are the logics APAL, GAL and CAL. 
 Statement prerequisites:
 
 - [Arbitrary, group and coalition announcement logics](../quantified-public-announcement-logics.md)
-- [Equivalence relation](../../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Sources
 

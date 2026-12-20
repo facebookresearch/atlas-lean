@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/finite-binary-sessions/multiparty/multiparty-session-types-guarded-recursive-globa/node-count.md"}], "id": "af_cbe231b1ee0c46aae5ba46ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.RecType.nodeCount"}}]}

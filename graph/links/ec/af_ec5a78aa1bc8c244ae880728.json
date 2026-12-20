@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/muskingum-flood-routing/muskingum-denominator.md"}], "id": "af_ec5a78aa1bc8c244ae880728", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.muskingumDenominator"}}]}

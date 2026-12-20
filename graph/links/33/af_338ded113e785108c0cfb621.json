@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/hockey-stick-identity/lattice-omega.md"}], "id": "af_338ded113e785108c0cfb621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.latticeOmega"}}]}

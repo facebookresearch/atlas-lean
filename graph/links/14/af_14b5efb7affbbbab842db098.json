@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/hamming-dist-decode-le-one.md"}], "id": "af_14b5efb7affbbbab842db098", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.hammingDist_decode_le_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/stabilization-map-ring-hom.md"}], "id": "af_c0f5355be2b744fefcfa5b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.ElementarySubgroup.stabilization_mapRingHom"}}]}

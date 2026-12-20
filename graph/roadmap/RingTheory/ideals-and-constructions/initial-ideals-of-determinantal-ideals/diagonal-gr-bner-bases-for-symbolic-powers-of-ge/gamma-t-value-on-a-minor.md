@@ -11,12 +11,12 @@ $$\gamma_t(\delta)=0\quad\text{if }|\delta|<t,\qquad \gamma_t(\delta)=|\delta|-t
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Associated Graded](../../../not-yet-classified/associated-graded/associated-graded.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Associated Graded](../../../../Algebra/graded-structures/associated-graded/associated-graded.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 
 ## Proof depends on
@@ -26,8 +26,8 @@ $$\gamma_t(\delta)=0\quad\text{if }|\delta|<t,\qquad \gamma_t(\delta)=|\delta|-t
 ## Expansion
 
 - Define a discrete valuation on $P$ as a map $v$ from the nonzero elements of $P$ to the nonnegative integers, extended by $v(0)=\infty$, satisfying $v(xy)=v(x)+v(y)$ and $v(x+y)\ge\min(v(x),v(y))$ (used without proof in Bruns and Conca, 2003, §2, p. 11).
-- Prove that $I_t$ is a [prime ideal](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md) of $R$ (Bruns and Conca, 2003, §1, Theorem 1.10).
-- Prove that the [associated graded ring](../../../not-yet-classified/associated-graded/associated-graded.md) $\bigoplus_{i\ge0}Q^i/Q^{i+1}$ is an [integral domain](../../../../Algebra/rings-and-fields/domain.md) (stated without proof in Bruns and Conca, 2003, §2, p. 11).
+- Prove that $I_t$ is a [prime ideal](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md) of $R$ (Bruns and Conca, 2003, §1, Theorem 1.10).
+- Prove that the [associated graded ring](../../../../Algebra/graded-structures/associated-graded/associated-graded.md) $\bigoplus_{i\ge0}Q^i/Q^{i+1}$ is an [integral domain](../../../../Algebra/rings-and-fields/domain.md) (stated without proof in Bruns and Conca, 2003, §2, p. 11).
 - Prove that $\gamma_t$ is a discrete valuation on $P$ (Bruns and Conca, 2003, §2, p. 11).
 - Prove that any two minors of $X$ of the same size are conjugate under an automorphism of $K[X]$ that leaves $I_t$ invariant (stated without proof in Bruns and Conca, 2003, §2).
 

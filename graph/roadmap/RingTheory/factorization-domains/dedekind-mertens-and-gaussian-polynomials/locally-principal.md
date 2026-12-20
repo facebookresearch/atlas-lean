@@ -9,11 +9,11 @@ nonzero element is nilpotent.
 
 ## Depends on
 
-- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Gaussian polynomials and Gaussian rings](gaussian.md)
 - [The content ideal of a polynomial](content-ideal.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Sources

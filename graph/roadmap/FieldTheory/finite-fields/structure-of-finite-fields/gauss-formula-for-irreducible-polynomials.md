@@ -1,6 +1,6 @@
 # Gauss's formula for the number of monic irreducible polynomials over $\mathbb{F}_q$
 
-Let $\mathbb{F}_q$ be a finite field with $q$ elements, let $n \ge 1$ be an integer and let $\mu$ be the [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md). Then the number of monic irreducible polynomials of degree $n$ in $\mathbb{F}_q[X]$ is
+Let $\mathbb{F}_q$ be a finite field with $q$ elements, let $n \ge 1$ be an integer and let $\mu$ be the [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md). Then the number of monic irreducible polynomials of degree $n$ in $\mathbb{F}_q[X]$ is
 
 $$
 \frac{1}{n} \sum_{d \mid n} \mu\!\left(\frac{n}{d}\right) q^{d},
@@ -16,7 +16,7 @@ Chebolu and Mináč attribute the formula to Gauss in the case where $q$ is prim
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 

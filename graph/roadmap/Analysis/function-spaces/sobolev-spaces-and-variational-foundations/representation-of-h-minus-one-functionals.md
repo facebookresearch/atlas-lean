@@ -19,8 +19,8 @@ and the infimum is attained by taking $f^0 = u$ and $f^i = \partial_i u$, where 
 ## Depends on
 
 - [Dual Sobolev space H^{-1}(U)](dual-sobolev-space-h-minus-one.md)
-- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
-- [Weak partial derivative on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
+- [Weak partial derivative on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 
 ## Proof depends on
 

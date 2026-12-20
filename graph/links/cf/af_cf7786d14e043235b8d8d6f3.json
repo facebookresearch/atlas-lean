@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/cone-point-to-upper.md"}], "id": "af_cf7786d14e043235b8d8d6f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.conePointToUpper"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentzian-inequalities-and-angles/eq-zero-of-orthogonal.md"}], "id": "af_2ee6122aaaa606ae0e7d9792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsTimelike.eq_zero_of_orthogonal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/map-inter-set-bernoulli.md"}], "id": "af_530906d77cdb2f59c1af2e90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.map_inter_setBernoulli"}}]}

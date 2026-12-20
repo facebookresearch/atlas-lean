@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/partial-hilbert-operators/nonzero-spectrum-and-eigenvectors-of-a-partial-inverse.md"}], "id": "af_f3f85e1dae6d28ae3210350b", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "spectrum.inv_mem_iff", "relation": "variant"}]}}}

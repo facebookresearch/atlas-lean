@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/adelic-height/fin-local-height-eq-of-norm-eq.md"}], "id": "af_c4cb7b95234b47607a6cc12e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicHeight.finLocalHeight_eq_of_norm_eq"}}]}

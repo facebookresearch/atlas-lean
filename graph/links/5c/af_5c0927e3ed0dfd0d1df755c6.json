@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgone-sided/is-one-sided-iff.md"}], "id": "af_5c0927e3ed0dfd0d1df755c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.isOneSided_iff"}}]}

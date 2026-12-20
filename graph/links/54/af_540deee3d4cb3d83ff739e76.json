@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/gap-cdh-experiment/win-prob-gap-cdh-game.md"}], "id": "af_540deee3d4cb3d83ff739e76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.winProb_gapCdhGame"}}]}

@@ -14,7 +14,7 @@ $$
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

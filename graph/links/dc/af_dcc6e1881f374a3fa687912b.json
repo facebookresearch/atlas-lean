@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/laplace-uniform-mixture-kurtosis-tail-ri.md"}], "id": "af_dcc6e1881f374a3fa687912b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.laplace_uniform_mixture_kurtosis_tail_risk"}}]}

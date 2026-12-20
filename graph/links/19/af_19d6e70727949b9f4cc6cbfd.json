@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/triangular-dvd-odd-power-sum.md"}], "id": "af_19d6e70727949b9f4cc6cbfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.triangular_dvd_odd_power_sum"}}]}

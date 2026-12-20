@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/exists-pos-mul-eq-of-le-abs-im-div.md"}], "id": "af_d86d186c161db6c3c2d73282", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.exists_pos_mul_eq_of_le_abs_im_div"}}]}

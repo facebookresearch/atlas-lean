@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/alarm-run-length/bernoulli-count-stream.md"}], "id": "af_9edd63a898d59c14d3b4dd85", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.bernoulliCountStream"}}]}

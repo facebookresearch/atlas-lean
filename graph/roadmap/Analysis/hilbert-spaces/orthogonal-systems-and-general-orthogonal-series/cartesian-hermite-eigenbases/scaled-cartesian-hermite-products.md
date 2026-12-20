@@ -13,7 +13,7 @@ Here $H_m$ is the polynomial in the physicists’ convention.
 
 - [Hermite polynomials in the oscillator convention](physicists-hermite-polynomials.md)
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

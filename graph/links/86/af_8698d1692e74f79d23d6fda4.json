@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/backward-search-iff-prefix.md"}], "id": "af_8698d1692e74f79d23d6fda4", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.backwardSearch_iff_prefix"}}]}

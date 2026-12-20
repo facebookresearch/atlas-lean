@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/hopcroft-s-algorithm/hopcroft-cost-eq-sum-splitter-count.md"}], "id": "af_1833ad32024fc03350b94ecf", "object": [{"location": {"declaration": "DFA.Hopcroft.hopcroftCost_eq_sum_splitterCount"}}]}

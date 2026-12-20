@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/random-access-machines/ram-resolve.md"}], "id": "af_99dd4c4eb1bb1dae64d3b94b", "object": [{"location": {"declaration": "Cslib.Decidability.ramResolve"}}]}

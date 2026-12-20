@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/exp-pi-div-three-mul-i-sq.md"}], "id": "af_0c5c4d3476396ed889384a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exp_pi_div_three_mul_I_sq"}}]}

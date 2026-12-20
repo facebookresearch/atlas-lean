@@ -1,6 +1,6 @@
 # The ancestral selection graph line count as a non-explosive chain
 
-Fix $\sigma\ge0$. Use the [Wright–Fisher convention](../wright-fisher-diffusion/generator.md) $L_\sigma f=\tfrac12x(1-x)f''+\sigma x(1-x)f'$, without mutation. The ancestral selection graph line count is the minimal Markov jump process on $\mathbb N_0$ with birth rate $b_n=\sigma n$, death rate $d_n=\binom n2$, and total exit rate $q_n=b_n+d_n$. The positive integers form a closed class. State zero is an absorbing extension for the zeroth moment; state one is absorbing only when $\sigma=0$.
+Fix $\sigma\ge0$. Use the [Wright–Fisher convention](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md) $L_\sigma f=\tfrac12x(1-x)f''+\sigma x(1-x)f'$, without mutation. The ancestral selection graph line count is the minimal Markov jump process on $\mathbb N_0$ with birth rate $b_n=\sigma n$, death rate $d_n=\binom n2$, and total exit rate $q_n=b_n+d_n$. The positive integers form a closed class. State zero is an absorbing extension for the zeroth moment; state one is absorbing only when $\sigma=0$.
 
 ## Construction and generator
 
