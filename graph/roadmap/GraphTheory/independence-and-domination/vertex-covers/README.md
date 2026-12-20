@@ -1,5 +1,7 @@
 # Vertex covers
 
+- [Vertex cover of a simple graph](is-vertex-cover.md)
+- [The empty set as a vertex cover](is-vertex-cover-empty.md)
 - [Rank of the adjacency matrix of a forest](rank-adj-matrix.md)
 - [Indep Finsets](indep-finsets.md)
 - [Vertex Cover Finsets](vertex-cover-finsets.md)

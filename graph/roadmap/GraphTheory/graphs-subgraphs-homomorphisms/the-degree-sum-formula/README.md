@@ -9,7 +9,5 @@ Count vertex–edge incidences: grouping by vertex gives its degree, while group
 ## Statements
 
 - [Twice the number of edges](twice-the-number-of-edges.md) (`SimpleGraph.sum_degrees_eq_twice_card_edges`)
-
-## In Mathlib
-
-- [Enumerating the edges that appear on the right side (`SimpleGraph.edgeFinset`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Finite.lean#L58 "SimpleGraph.edgeFinset").
+- [Degree at a vertex with finitely many neighbors](degree.md) (`SimpleGraph.degree`)
+- [Edges of a simple graph as a finite set](edge-finset.md) (`SimpleGraph.edgeFinset`)

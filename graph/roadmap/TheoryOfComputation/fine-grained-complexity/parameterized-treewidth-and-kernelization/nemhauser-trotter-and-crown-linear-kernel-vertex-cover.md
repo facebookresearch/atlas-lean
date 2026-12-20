@@ -14,13 +14,13 @@ Solve the Vertex Cover linear program $\min \sum_{v \in V} x_v$ subject to $x_u 
 
 - [Parameterized problems](../../complexity-classes/parameterized-complexity/param-problem.md)
 - [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
-- [Buss's kernel for vertex cover](../../complexity-classes/parameterized-vertex-cover/buss-s-kernel-for-vertex-cover.md)
+- [Buss's kernel for vertex cover](../../complexity-classes/parameterized-vertex-cover/buss-kernel-correctness-and-size.md)
 
 ## Proof depends on
 
 - [Parameterized problems](../../complexity-classes/parameterized-complexity/param-problem.md)
 - [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
-- [Buss's kernel for vertex cover](../../complexity-classes/parameterized-vertex-cover/buss-s-kernel-for-vertex-cover.md)
+- [Buss's kernel for vertex cover](../../complexity-classes/parameterized-vertex-cover/buss-kernel-correctness-and-size.md)
 
 ## Sources
 
