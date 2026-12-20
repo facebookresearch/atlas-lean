@@ -2,7 +2,7 @@
 
 A *logically atomic triple* in Iris 1.0 specifies an expression by what it must do for every client that supplies an atomic shift. The expression need not execute in a single physical step.
 
-Fix an expression $e:\mathrm{Exp}$, a logical type $X$, an atomic precondition $\alpha:X\to\mathrm{Prop}$ and an atomic postcondition $\beta:X\times\mathrm{Val}\to\mathrm{Prop}$. Let $M$ be the module mask and $E$ the shared mask. Write $S(P,Q,R,D)$ for the [atomic shift](iris-1-atomic-shifts.md) with these $\alpha,\beta,M,E$. It takes a client precondition $P:\mathrm{Prop}$, a postcondition $Q:X\times\mathrm{Val}\to\mathrm{Prop}$, a frame $R:X\to\mathrm{Prop}$ and a client mask $D$.
+Fix an expression $e:\mathrm{Exp}$, a logical type $X$, an atomic precondition $\alpha:X\to\mathrm{Prop}$ and an atomic postcondition $\beta:X\times\mathrm{Val}\to\mathrm{Prop}$. Let $M$ be the module mask and $E$ the shared mask. Write $S(P,Q,R,D)$ for the atomic shift defined in [Atomic shifts in Iris 1.0](iris-1-atomic-shifts.md) with these $\alpha,\beta,M,E$. It takes a client precondition $P:\mathrm{Prop}$, a postcondition $Q:X\times\mathrm{Val}\to\mathrm{Prop}$, a frame $R:X\to\mathrm{Prop}$ and a client mask $D$.
 
 The triple is defined by
 

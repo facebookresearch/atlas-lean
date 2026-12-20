@@ -33,3 +33,4 @@ The source's claims beyond the statement above. Nested invariant openings can le
 ## Sources
 
 - R. Jung, D. Swasey, F. Sieczkowski, K. Svendsen, A. Turon, L. Birkedal and D. Dreyer, [*Iris: Monoids and Invariants as an Orthogonal Basis for Concurrent Reasoning*](https://iris-project.org/pdfs/2015-popl-iris1-final.pdf), POPL 2015, authors’ copy, §7.1, pp. 10-11, equations (5)-(8), Figure 13 and the discussions of the three masks and timelessness.
+- R. Jung, D. Swasey, F. Sieczkowski, K. Svendsen, A. Turon, L. Birkedal and D. Dreyer, [*Iris: Monoids and Invariants as an Orthogonal Basis for Concurrent Reasoning (Technical Appendix)*](https://plv.mpi-sws.org/iris/appendix.pdf), 2 February 2015, §6, p. 11 (the bidirectional view shift as the conjunction of the two view shifts).
