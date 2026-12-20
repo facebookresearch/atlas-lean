@@ -30,8 +30,9 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Value of stopping or continuing.** At zero remaining steps collect the terminal
-reward. With $n+1$ steps left, choose the larger of the immediate reward and the next-state
-average of the $n$-step value. Stage numbers count down, so payoffs may depend on the time.
+reward. With $n+1$ steps left, choose the larger of the immediate reward and the $P$-weighted
+sum of the $n$-step value over the next state. Stage numbers count down, so payoffs may depend
+on the time.
 
 Source: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
 opening section, equation (1) and the paragraph after it (not read; unverified), defines this
@@ -43,9 +44,9 @@ noncomputable def value (P : I → I → ℝ) (g : ℕ → I → ℝ) : ℕ → 
 
 /-- **Policy payoff and accumulated slack.** A Boolean decision names stop or continue
 at each stage and state. The first component evaluates the chosen policy. The second charges
-the difference between the optimal value and the chosen one-step action evaluated with an
-optimal continuation, then propagates future charges only on continuing paths. A stopped
-path pays no later slack.
+the difference between the value `value P g (n + 1) i` and the chosen one-step action evaluated
+with the continuation `value P g n`, then propagates future charges only on continuing paths.
+A stopped path pays no later slack.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and row evolution, pp. 35–36. The book evolves finite row laws. The pair
