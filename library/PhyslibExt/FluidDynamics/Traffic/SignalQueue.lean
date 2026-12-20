@@ -75,12 +75,11 @@ theorem queueLen_zero {lam mu R : ℝ} (hR : 0 ≤ R) :
   simp [queueLen, hR]
 
 /-- The queue is empty at the cycle end, under
-`lam * (R + G) ≤ mu * G` with `0 < lam < mu`. -/
+`lam * (R + G) ≤ mu * G` with `0 < lam` and `0 ≤ R, G`. -/
 theorem queueLen_cycle_end {lam mu R G : ℝ} (hlam : 0 < lam)
-    (hmu : lam < mu) (hR : 0 ≤ R) (hG : 0 ≤ G)
+    (hR : 0 ≤ R) (hG : 0 ≤ G)
     (hcap : lam * (R + G) ≤ mu * G) :
     queueLen lam mu R (R + G) = 0 := by
-  have _hpos : 0 < mu - lam := sub_pos.mpr hmu
   unfold queueLen
   split_ifs with h
   · have hG0 : G = 0 := le_antisymm (by linarith) hG
@@ -145,9 +144,8 @@ theorem queueLen_nonneg {lam mu R : ℝ} (hlam : 0 < lam)
 
 /-- Continuity on the cycle interval `[0, R + G]`. -/
 theorem queueLen_continuousOn {lam mu R G : ℝ} (hlam : 0 ≤ lam)
-    (hR : 0 ≤ R) (hG : 0 ≤ G) :
+    (hR : 0 ≤ R) :
     ContinuousOn (queueLen lam mu R) (Set.Icc 0 (R + G)) := by
-  have _ : 0 ≤ G := hG
   have hcont : Continuous (queueLen lam mu R) := by
     show Continuous fun t : ℝ =>
       if t ≤ R then lam * t else max 0 (lam * R - (mu - lam) * (t - R))
@@ -165,9 +163,8 @@ theorem queueLen_continuousOn {lam mu R G : ℝ} (hlam : 0 ≤ lam)
 
 /-- Red-phase rate: inside the red phase the queue derivative is
 the arrival rate. -/
-theorem queueLen_hasDerivAt_red {lam mu R t : ℝ} (ht0 : 0 < t) (ht : t < R) :
+theorem queueLen_hasDerivAt_red {lam mu R t : ℝ} (ht : t < R) :
     HasDerivAt (queueLen lam mu R) lam t := by
-  have _ : 0 < t := ht0
   have hbase : HasDerivAt (fun t' : ℝ => lam * t') lam t := by
     have h := HasDerivAt.const_mul lam (hasDerivAt_id t)
     rwa [mul_one] at h
@@ -179,18 +176,16 @@ theorem queueLen_hasDerivAt_red {lam mu R t : ℝ} (ht0 : 0 < t) (ht : t < R) :
 
 /-- Red-phase rate: inside the red phase the queue derivative is
 the arrival rate. -/
-theorem queueLen_deriv_red {lam mu R t : ℝ} (ht0 : 0 < t) (ht : t < R) :
+theorem queueLen_deriv_red {lam mu R t : ℝ} (ht : t < R) :
     deriv (queueLen lam mu R) t = lam := by
-  exact (queueLen_hasDerivAt_red ht0 ht).deriv
+  exact (queueLen_hasDerivAt_red ht).deriv
 
 /-- Green-phase rate before clearance: the derivative is
 `-(mu - lam)`. -/
-theorem queueLen_hasDerivAt_green {lam mu R G t : ℝ} (hlam : 0 < lam)
+theorem queueLen_hasDerivAt_green {lam mu R t : ℝ}
     (hmu : lam < mu) (htR : R < t)
-    (htc : t < R + lam * R / (mu - lam)) (htG : t < R + G) :
+    (htc : t < R + lam * R / (mu - lam)) :
     HasDerivAt (queueLen lam mu R) (-(mu - lam)) t := by
-  have _ : 0 < lam := hlam
-  have _ : t < R + G := htG
   have hpos : 0 < mu - lam := sub_pos.mpr hmu
   have hmul : HasDerivAt (fun t' : ℝ => (mu - lam) * (t' - R)) ((mu - lam) * 1) t :=
     HasDerivAt.const_mul (mu - lam) (HasDerivAt.sub_const R (hasDerivAt_id t))
@@ -210,19 +205,18 @@ theorem queueLen_hasDerivAt_green {lam mu R G t : ℝ} (hlam : 0 < lam)
 
 /-- Green-phase rate before clearance: the derivative is
 `-(mu - lam)`. -/
-theorem queueLen_deriv_green {lam mu R G t : ℝ} (hlam : 0 < lam)
+theorem queueLen_deriv_green {lam mu R t : ℝ}
     (hmu : lam < mu) (htR : R < t)
-    (htc : t < R + lam * R / (mu - lam)) (htG : t < R + G) :
+    (htc : t < R + lam * R / (mu - lam)) :
     deriv (queueLen lam mu R) t = -(mu - lam) := by
-  exact (queueLen_hasDerivAt_green hlam hmu htR htc htG).deriv
+  exact (queueLen_hasDerivAt_green hmu htR htc).deriv
 
 /-- After clearance the queue stays at zero: derivative `0`. -/
-theorem queueLen_hasDerivAt_after_clearance {lam mu R G t : ℝ}
+theorem queueLen_hasDerivAt_after_clearance {lam mu R t : ℝ}
     (hlam : 0 < lam)
-    (hmu : lam < mu) (hR : 0 ≤ R) (htG : t ≤ R + G)
+    (hmu : lam < mu) (hR : 0 ≤ R)
     (ht : R + lam * R / (mu - lam) < t) :
     HasDerivAt (queueLen lam mu R) 0 t := by
-  have _ : t ≤ R + G := htG
   have hbase := hasDerivAt_const t (0 : ℝ)
   refine hbase.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with t' ht'
@@ -231,10 +225,10 @@ theorem queueLen_hasDerivAt_after_clearance {lam mu R G t : ℝ}
   exact queueLen_eq_zero_of_clearance hlam hmu hR (le_of_lt hc'')
 
 /-- After clearance the queue stays at zero: derivative `0`. -/
-theorem queueLen_deriv_after_clearance {lam mu R G t : ℝ} (hlam : 0 < lam)
-    (hmu : lam < mu) (hR : 0 ≤ R) (htG : t ≤ R + G)
+theorem queueLen_deriv_after_clearance {lam mu R t : ℝ} (hlam : 0 < lam)
+    (hmu : lam < mu) (hR : 0 ≤ R)
     (ht : R + lam * R / (mu - lam) < t) :
     deriv (queueLen lam mu R) t = 0 := by
-  exact (queueLen_hasDerivAt_after_clearance hlam hmu hR htG ht).deriv
+  exact (queueLen_hasDerivAt_after_clearance hlam hmu hR ht).deriv
 
 end FluidDynamics.Traffic.SignalQueue
