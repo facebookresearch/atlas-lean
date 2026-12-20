@@ -41,7 +41,9 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 lemma kernelSequence_shortExact : (ShortComplex.kernelSequence P.f).ShortExact where
   exact := ShortComplex.kernelSequence_exact P.f
   mono_f := inferInstance
-  epi_g := inferInstance
+  epi_g := by
+    change Epi P.f
+    infer_instance
 
 variable (F : C ⥤ D) [F.Additive] [PreservesFiniteColimits F]
 
@@ -49,11 +51,14 @@ variable (F : C ⥤ D) [F.Additive] [PreservesFiniteColimits F]
 lemma mapped_kernelSequence_exact :
     ((ShortComplex.kernelSequence P.f).map F).Exact :=
   (ShortComplex.kernelSequence_exact P.f).map_of_epi_of_preservesCokernel F
-    inferInstance inferInstance
+    (by change Epi P.f; infer_instance) inferInstance
 
 /-- The actual mapped presentation remains epic by its preserved cokernel property. -/
 lemma mapped_presentation_epi : Epi (F.map P.f) := by
   let S := ShortComplex.kernelSequence P.f
+  letI : Epi S.g := by
+    change Epi P.f
+    infer_instance
   change Epi (F.map S.g)
   exact epi_of_isColimit_cofork
     (isColimitCoforkMapOfIsColimit' F S.zero (ShortComplex.kernelSequence_exact P.f).gIsCokernel)
@@ -95,8 +100,9 @@ lemma mapped_kernelSequence_shortExact_iff :
   · intro h
     exact h.mono_f
   · intro h
-    exact { exact := mapped_kernelSequence_exact P F,
-      mono_f := h, epi_g := mapped_presentation_epi P F }
+    exact ShortComplex.ShortExact.mk' (mapped_kernelSequence_exact P F)
+      (by change Mono (F.map (kernel.ι P.f)); exact h)
+      (by change Epi (F.map P.f); exact mapped_presentation_epi P F)
 
 /-- The actual native kernel comparison detects whether the whole mapped row stays short exact. -/
 lemma mapped_kernelSequence_shortExact_iff_kernelComparison_isIso :
@@ -109,7 +115,7 @@ lemma mapped_kernelSequence_shortExact_iff_kernelComparison_isIso :
 lemma comparison_kernelSequence_shortExact :
     (ShortComplex.kernelSequence (kernelComparison P.f F)).ShortExact := by
   letI := kernelComparison_epi P F
-  exact { exact := ShortComplex.kernelSequence_exact _,
-    mono_f := inferInstance, epi_g := inferInstance }
+  exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _)
+    inferInstance (by change Epi (kernelComparison P.f F); infer_instance)
 
 end CategoryTheory.ProjectivePresentation
