@@ -29,7 +29,10 @@ Bayes action. The displayed risk omits the common prior and Gaussian normalizing
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise III.5, p. 330, asks about testing a normal mean against one fixed
-shift. The symmetric sign-mixture boundary and pointwise randomized regret are derived here.
+shift. Their §14.4, pp. 283–284, minimizes the Bayes error over randomized tests point by point
+and shows that the likelihood-ratio indicator is optimal; this gives the pointwise optimality
+and the excess-risk form here (see also Theorem 7.7, (7.19), p. 122, and Exercise III.7(b)–(d),
+pp. 330–331). The symmetric sign-mixture boundary is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem unknown_sign_gaussian_test (a : ℝ) (ha : 0 < a) :
     let f := fun x : ℝ => exp (-(x^2)/2)
