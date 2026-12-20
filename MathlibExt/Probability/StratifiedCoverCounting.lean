@@ -201,7 +201,7 @@ cover estimator the numerator is the product of the owned and unowned counts in 
 Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, address randomized counting.
 T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
-Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 2.2,
 equations (7)–(13) and Exact Optimal Allocation Algorithm I, for minimizing this objective over
 integer allocations (not read; unverified). -/
 noncomputable def cost {I : Type*} [Fintype I] (v : I → ℝ) (n : I → ℕ) := ∑ i, v i / n i
@@ -251,9 +251,9 @@ parameters; those are not asserted to be available to a DNF counting algorithm.
 Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Algorithm 2.35, p. 30, samples from the entire tagged population, for context.
 T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
-Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
-equations (7)–(13) and Exact Optimal Allocation Algorithm I, gives this greedy allocation,
-including any choice among tied rows (not read; unverified). -/
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 2.2,
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, gives this greedy allocation, including
+any choice among tied rows (not read; unverified). -/
 noncomputable def allocation {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I]
     (v : I → ℝ) : ℕ → I → ℕ
   | 0 => fun _ ↦ 1
@@ -270,10 +270,10 @@ that same sum has smaller total variance. Ties need no special treatment.
 Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34, p. 29, concerns approximate DNF counting, for context.
 T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
-Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 2.2,
 equations (7)–(13) and Exact Optimal Allocation Algorithm I, gives this greedy allocation and its
-optimality among allocations with at least one unit in every stratum, for any choice among tied
-rows (not read; unverified). -/
+optimality among allocations with at least one unit in every stratum, for any choice among tied rows
+(not read; unverified). -/
 theorem optimal {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I] (v : I → ℝ)
     (hv : ∀ i, 0 ≤ v i) (t : ℕ) : let n := allocation v t
     (∀ i, 0 < n i) ∧ (∑ i, n i) = Fintype.card I + t ∧
