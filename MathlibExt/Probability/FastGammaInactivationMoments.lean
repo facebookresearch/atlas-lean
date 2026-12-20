@@ -437,6 +437,11 @@ private lemma moment_limit (hc : 0 < C) (hb : 0 < β) (h : Short μ C) {m : ℝ}
   change condMoment μ β ((√(C * r)) ^ 2 / C) m / (C/√(C * r)) ^ m = _
   rw [hsq, scale, mul_div_cancel_left₀ _ hc.ne']
 
+-- Proof idea: in units of the scale `sqrt(C/r)`, the exponential cost of successful passage at
+-- `x` is controlled by `x + 1/x`, whose unique minimum is at one. A strict gap off any
+-- neighborhood of one absorbs all fixed polynomial moments, even if the unconditioned law has
+-- mass at infinity. The proof uses only the short-time law, independence, and gamma tail
+-- estimates.
 /-- **Conditional moments under fast gamma inactivation.** Let `μ` be a passage-time
 probability law satisfying `t log P(τ ≤ t) → -C` as `t → 0+`, where `C > 0`. For independent
 inactivation of any fixed real shape `β > 0` and rate `λ > 0`, the success-conditioned law is
@@ -451,14 +456,11 @@ order is independent of the fixed shape: `β = 1` gives exponential inactivation
 integer shapes give sums of independent exponential clocks with the same rate. This is an
 asymptotic statement, without an assertion of equality at finite rates.
 
-In units of the scale `sqrt(C/r)`, the exponential cost of successful passage at `x` is
-controlled by `x + 1/x`. Its unique minimum is at one. A strict gap off any neighborhood
-of one absorbs all fixed polynomial moments, even if the unconditioned law has mass at
-infinity. The proof uses only the short-time law, independence, and gamma tail estimates.
-
-Source: Sean D. Lawley, "The Effects of Fast Inactivation on Conditional First Passage Times
-of Mortal Diffusive Searchers", [arXiv:2003.05515](https://arxiv.org/abs/2003.05515),
-§3, Theorem 1, Remark 1 and Corollary 2. -/
+Sources: Sean D. Lawley, "The Effects of Fast Inactivation on Conditional First Passage Times
+of Mortal Diffusive Searchers", SIAM Journal on Applied Mathematics 81 (2021), 1–24,
+https://doi.org/10.1137/20m1324818; arXiv:2003.05515 (2020), Sections 2–3 (main theorem,
+shape independence remark, and conditional variance and coefficient of variation corollary),
+https://doi.org/10.48550/arXiv.2003.05515. -/
 public theorem condMoments_gamma_inactivation
     (μ : Measure ℝ≥0∞) [IsProbabilityMeasure μ] (C β : ℝ) (hC : 0 < C) (hβ : 0 < β)
     (hshort : Tendsto (fun t : ℝ => t * Real.log (μ (Iic (ENNReal.ofReal t))).toReal)

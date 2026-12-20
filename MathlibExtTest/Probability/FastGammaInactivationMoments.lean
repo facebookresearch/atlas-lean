@@ -27,11 +27,11 @@ private noncomputable def defective : Measure ℝ≥0∞ :=
 
 private lemma passage_meas : Measurable passage := ENNReal.measurable_ofReal.inv
 
-private instance : IsProbabilityMeasure clock :=
+private instance instIsProbabilityMeasureClock : IsProbabilityMeasure clock :=
   isProbabilityMeasure_gammaMeasure (by norm_num) (by norm_num)
-private instance : IsProbabilityMeasure hits := ⟨by
+private instance instIsProbabilityMeasureHits : IsProbabilityMeasure hits := ⟨by
   rw [hits, Measure.map_apply passage_meas MeasurableSet.univ]; simp⟩
-private instance : IsProbabilityMeasure defective := ⟨by
+private instance instIsProbabilityMeasureDefective : IsProbabilityMeasure defective := ⟨by
   simp [defective, add_apply, smul_apply, smul_eq_mul, ENNReal.inv_two_add_inv_two]⟩
 
 private lemma hit_cdf {t : ℝ} (ht : 0 < t) : hits.real (Iic (ENNReal.ofReal t)) = exp (-1 / t) := by
