@@ -8,3 +8,4 @@
 - [Zero–one valued measures](zero-one-valued-measures/README.md)
 - [Symmetric difference distance on measurable sets](symmetric-difference-distance-on-measurable-sets/README.md)
 - [Almost everywhere disjoint sets](almost-everywhere-disjoint-sets/README.md)
+- [Pullback of a measure along a function](pullback-of-a-measure-along-a-function/README.md)
