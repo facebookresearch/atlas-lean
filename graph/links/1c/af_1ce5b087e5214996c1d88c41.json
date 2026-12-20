@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-structure-sheaf/presheaf.md"}], "id": "af_1ce5b087e5214996c1d88c41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BerkovichStructureSheaf.presheaf"}}]}

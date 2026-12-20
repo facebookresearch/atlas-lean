@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/colliding-pairs.md"}], "id": "af_d83a05fe0450490a102997a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ThreeSum.collidingPairs"}}]}

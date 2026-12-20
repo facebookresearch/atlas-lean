@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/phase-kickback.md"}], "id": "af_35a596d74949ee95af29a803", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.phase_kickback"}}]}

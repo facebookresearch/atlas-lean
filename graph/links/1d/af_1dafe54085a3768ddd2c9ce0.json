@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/is-minimax-strategy-add-const-iff.md"}], "id": "af_1dafe54085a3768ddd2c9ce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.isMinimaxStrategy_add_const_iff"}}]}

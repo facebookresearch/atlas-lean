@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/forget.md"}], "id": "af_c3357de5fb61b4a5747afd44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicEffects.forget"}}]}

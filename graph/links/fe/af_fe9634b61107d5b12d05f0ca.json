@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/comp.md"}], "id": "af_fe9634b61107d5b12d05f0ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ReversibleTuringMachine.IsLocal.comp"}}]}

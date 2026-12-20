@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/quasi-steady.md"}], "id": "af_f608ff3362e4620bb2e45ed9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EpistasisPropagationWanted.quasiSteady"}}]}

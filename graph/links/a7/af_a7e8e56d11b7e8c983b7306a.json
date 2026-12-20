@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/line-bundle-task-contracts/power-functor.md"}], "id": "af_a7e8e56d11b7e8c983b7306a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LineBundleTaskContracts.powerFunctor"}}]}

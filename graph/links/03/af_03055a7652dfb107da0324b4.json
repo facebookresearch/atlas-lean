@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-resolution-tensor-homology/relative-tensor-functor.md"}], "id": "af_03055a7652dfb107da0324b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.relativeTensorFunctor"}}]}

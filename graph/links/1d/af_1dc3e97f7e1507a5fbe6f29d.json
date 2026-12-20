@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/tendsto-mm-rate.md"}], "id": "af_1dc3e97f7e1507a5fbe6f29d", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.tendsto_mmRate"}}]}

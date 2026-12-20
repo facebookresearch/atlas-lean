@@ -13,7 +13,7 @@ By the [isomorphism with the cokernel of the reduced Laplacian](sandpile-group-i
 ## Depends on
 
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
-- [Reduced Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md)
+- [Reduced Laplacian](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/surjective-scalar-base-change/surjective-scalar-restriction-map-apply.md"}], "id": "af_5b33d5acceb9e53759895885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.surjectiveScalarRestrictionMap_apply"}}]}

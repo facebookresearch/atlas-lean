@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/cyclic-subgroups-z-mod-square/nat-card-is-add-cyclic-add-subgroup-prod.md"}], "id": "af_94c880323e0e7addbc11dd2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZMod.natCard_isAddCyclic_addSubgroup_prod_eq_dedekindPsi"}}]}

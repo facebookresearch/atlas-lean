@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/structural-de-rham-period-sources/absolute-to-positive.md"}], "id": "af_61a22b946edd869233ef329e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.StructuralDeRhamPeriodSources.WittScalarSource.absoluteToPositive"}}]}

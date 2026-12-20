@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/exists-int-max-tropical-dot-product-iff.md"}], "id": "af_1f09db1644d9c3d82591cda5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_int_maxTropical_dotProduct_iff_of_lastRow_eq_zero"}}]}
