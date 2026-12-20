@@ -1,1 +1,1 @@
-{"module": "Mathlib/AlgebraicGeometry/Sites/Pretopology", "title": "Sites defined by classes of scheme morphisms", "to": "AlgebraicGeometry/grothendieck-topologies"}
+{"module": "Mathlib/AlgebraicGeometry/Sites/Pretopology", "title": "Scheme covers defined by a morphism property", "to": "AlgebraicGeometry/grothendieck-topologies/zariski-flat-and-quasi-compact-topologies"}
