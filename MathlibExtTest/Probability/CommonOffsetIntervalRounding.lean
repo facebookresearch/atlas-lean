@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Joint interval rounding by a uniform offset
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan estimates an oracle average from independent samples. Here one correlated offset yields simultaneous interval balance and unbiased counts. -/
+Context: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24, estimates an oracle average from independent samples; that passage does not treat this rounding. -/
 
 open MathlibExt.Probability.CommonOffsetIntervalRounding Finset
 namespace CommonOffsetIntervalRoundingTest

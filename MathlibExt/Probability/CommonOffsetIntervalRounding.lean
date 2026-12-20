@@ -15,10 +15,10 @@ import Mathlib.Tactic
 /-!
 # Joint interval rounding by a uniform offset
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan estimates an oracle average
-from independent samples. Here one correlated offset yields simultaneous interval balance and
-unbiased counts.
+Context: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24, estimates an oracle average
+from independent samples; that passage does not treat this rounding. The results here are
+derived in this file, except the total-mass clause of `law`, which comes from Hermite's identity.
 -/
 
 @[expose] public section
@@ -30,9 +30,10 @@ $0,\ldots,D-1$ and apply integer division to each endpoint after translation. Su
 rounded lower endpoint from the rounded upper one. Using the same offset across intervals
 ensures adjacent counts add without gaps or double counting.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. The source estimates averages by
-independent samples. This quota rounding instead introduces one shared discrete shift. -/
+Source: the definition is introduced here. For context only:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24, estimates averages by independent
+samples and does not treat this rounding. -/
 def blocks (D a n t : ℕ) := (a+n+t)/D-(a+t)/D
 
 private lemma floorSum (D : ℕ) (pos : 0 < D) (x : ℕ) : (∑ t ∈ range D,(x+t)/D)=x := by
@@ -49,15 +50,17 @@ private lemma floorSum (D : ℕ) (pos : 0 < D) (x : ℕ) : (∑ t ∈ range D,(x
 /-- **Simultaneous consistency and exact interval error.**
 On any contiguous interval of numerator length $n$ and denominator $D>0$, the shared-offset
 count equals its lower quotient or that quotient plus one. Exactly $n$ modulo $D$ offsets give
-the larger result; all $D$ counts sum to $n$. Thus with a uniform offset the count is unbiased,
-with variance $r(D-r)/D^2$ for remainder $r$. Adjacent intervals add exactly at every offset. No
+the larger result; all $D$ counts sum to $n$. Adjacent intervals add exactly at every offset. No
 independence between their errors is asserted, and the starting numerator can be arbitrarily
 large.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan discusses unbiased
-averaging. The quotient law, simultaneous additivity and exact error frequencies are derived
-here. -/
+Source: the total-mass clause, $\sum_{t<D}\mathrm{blocks} = n$, is the difference of two
+instances of the discrete form of Hermite's identity (not read; unverified),
+$\sum_{t<D}\lfloor (x+t)/D\rfloor = x$, stated in Mathlib as `Int.sum_range_add_ediv`. The
+two-value law, the frequency count and the additivity are derived here. For context only:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24, discusses averaging by independent
+samples and does not treat this rounding. -/
 theorem law (D a n : ℕ) (pos : 0 < D) :
     (∀ t < D, blocks D a n t=n/D ∨ blocks D a n t=n/D+1) ∧
       (∑ t ∈ range D,blocks D a n t)=n ∧ #{t ∈ range D | n/D < blocks D a n t}=n%D ∧
@@ -83,13 +86,13 @@ theorem law (D a n : ℕ) (pos : 0 < D) :
     rw [Nat.add_assoc a n m] at r; omega
 
 /-- **Scaled squared interval error.** With integer numerator length $n$ and denominator
-$D>0$, let $r$ be the remainder. Summed over all $D$ offsets, the squared error in numerator
-units is $D r (D-r)$. Division by $D^3$ therefore gives the variance in count units. This
-is zero exactly for an integral quota, not for every interval of a balanced allocation.
+$D>0$, summed over all $D$ offsets, the squared error in numerator
+units, $(D\cdot\mathrm{blocks}-n)^2$, equals $D r (D-r)$, where $r = n \bmod D$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. The source does not analyze this
-shared shift. The exact error follows from the two adjacent counts and their frequencies. -/
+Source: derived here, from the two adjacent counts and their frequencies in `law`. For context
+only: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24, estimates averages by independent
+samples and does not treat this rounding. -/
 theorem squared (D a n : ℕ) (pos : 0 < D) :
     let r := n%D
     (∑ t ∈ range D, ((D:ℤ)*(blocks D a n t : ℤ)-n)^2) = (D:ℤ)*r*(D-r) := by
