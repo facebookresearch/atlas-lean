@@ -8,4 +8,4 @@ $\Sigma(n)>f(n)$ and $S(n)>f(n)$ for every $n\ge N$. Neither function is computa
 
 ## Sources
 
-- P. Michel, *The Busy Beaver Competition: a historical survey*, version 7 (2022), [arXiv:0906.3749v7](https://arxiv.org/abs/0906.3749v7), §§1.1–1.2, p. 2 (both functions); S. Aaronson, [*The Busy Beaver Frontier*](https://www.scottaaronson.com/papers/bb.pdf), ACM SIGACT News 51(3) (2020), §1, Proposition 2 (the shift function).
+- P. Michel, *The Busy Beaver Competition: a historical survey*, version 7 (2022), [arXiv:0906.3749v7](https://arxiv.org/abs/0906.3749v7), §§1.1–1.2, p. 2 (not read; unverified) (both functions); S. Aaronson, [*The Busy Beaver Frontier*](https://www.scottaaronson.com/papers/bb.pdf), ACM SIGACT News 51(3) (2020), §1, Proposition 2 (not read; unverified) (the shift function).
