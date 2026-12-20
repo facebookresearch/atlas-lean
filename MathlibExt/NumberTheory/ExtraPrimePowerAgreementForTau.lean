@@ -277,7 +277,8 @@ $2,2,6,2,8,4,12,9$. All three improve at $7,31,61,71,151,157,181,193,199$ and no
 else in range. The largest valuations are 14 at 113; 6 at $19,37,73,109,127,163,181,199$;
 and 4 at $11,43$, respectively.
 
-Source: M. Ram Murty, *Some Reflections on the Partition Function*,
+Source: M. Ram Murty, *Some Reflections on the Partition Function*, in *Some Contributions to
+Number Theory and Beyond*, Fields Institute Communications 90, Springer (2026),
 [§2, eq. (5), p. 36](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/Partitions.pdf#page=4). -/
 public theorem extra_prime_power_agreement_in_three_ramanujan_tau_congruences :
     (∀ p:Fin 200, (p.val.Prime ∧ 3≤p.val) ↔ ∃ i,primeAt i=p.val) ∧
