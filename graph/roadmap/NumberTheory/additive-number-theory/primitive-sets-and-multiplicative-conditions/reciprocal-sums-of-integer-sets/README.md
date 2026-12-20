@@ -31,6 +31,9 @@ infinitely often.
 - [Exceptional and residual classes of amicable pairs](amicable-proof-classes.md) — the filters and cutoff conventions for the reciprocal-sum proof.
 - [Reciprocal bound for the earlier amicable cases](amicable-prior-cases-bound.md) — bounds the weight outside the residual class by $204.267$.
 - [Reciprocal bound for the final amicable congruence class](amicable-final-congruence-class.md) — bounds the residual pair weight by $9.879$ using prime congruences.
+- [Unique square–cube factorization of powerful numbers](powerful-square-cube-factorization.md) — a squarefree cube factor makes the representation unique.
+- [The squarefree Dirichlet series at 3](squarefree-dirichlet-series-at-three.md) — evaluates the inverse-cube sum over squarefree integers.
+- [Reindexing the powerful-number reciprocal series](powerful-reciprocal-sum-reindexing.md) — separates the sum into the square and squarefree cube factors.
 
 ## Digit restrictions
 
