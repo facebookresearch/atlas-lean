@@ -14,7 +14,12 @@ Changing adjacency uniformly between a few vertex parts can undo dense connectio
 - [Passing to induced subgraphs](hereditary-closure.md)
 - [Recovering adjacency from a colored flip](recovering-adjacency.md)
 - [Monadic dependence implies flip-breakability](dependence-implies-breakability.md)
-- [Flip-breakability implies monadic dependence](breakability-implies-dependence.md)
+- [Shattering a vertex set by a formula](monadic-shattering.md)
+- [Flip-breakable vertex sets](flip-breakable-vertex-sets.md)
+- [Monadic dependence through bounded monadic shattering](monadic-dependence-via-bounded-shattering.md)
+- [A bounded colouring decides a formula on distant pairs](gaifman-colouring-of-distant-pairs.md)
+- [Large flip-breakable sets are not monadically shattered](flip-breakable-sets-are-not-shattered.md)
+- [Flip-breakability implies monadic dependence](flip-breakable-classes-are-monadically-dependent.md)
 
 ## Sources
 
