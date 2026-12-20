@@ -1,17 +1,20 @@
 # The total function class TFΣ2P and the explicit-construction class APEPP
 
-A search problem $\Pi$ is in **$\mathrm{TF}\Sigma_2\mathrm{P}$** if it is total ($\Pi_x\neq\emptyset$ for every $x$), solutions have length polynomial in $|x|$, and the relation $(x,y)\in\Pi$ is decidable in $\mathrm{coNP}$, so that a solution is verified with one universal quantifier.
+Let $R(x,y)$ be a relation on bitstrings. It belongs to [the total search class $\mathrm{TF}\Sigma_2\mathrm{P}$](../tfsigma2-p.md) if there are a polynomial $p$ with natural coefficients and a polynomial-time Boolean test $V$ on triples $(x,(y,z))$ in the canonical encoding such that:
 
-**$\mathrm{APEPP}$** (Abundant Empty Pigeonhole Principle) is the class of total search problems polynomial-time reducible to Avoid with stretch $m=n+1$: a problem belongs to $\mathrm{APEPP}$ if there are polynomial-time maps $x\mapsto C_x$ and $(x,y)\mapsto g(x,y)$ such that $g(x,y)\in\Pi_x$ whenever $y\notin\mathrm{Im}(C_x)$. Its totality is the dual weak pigeonhole principle: a map $\{0,1\}^n\to\{0,1\}^{n+1}$ is not surjective. Since checking $y\notin\mathrm{Im}(C)$ is a $\mathrm{coNP}$ question, $\mathrm{APEPP}\subseteq\mathrm{TF}\Sigma_2\mathrm{P}$. The larger class $\mathrm{PEPP}$ of Kleinberg, Korten, Mitropolsky and Papadimitriou is based on the empty pigeonhole principle with a single extra hole.
+- For every $x$ there is some $y$ with $|y|\le p(|x|)$ and $R(x,y)$.
+- For every $x,y$, even when $|y|>p(|x|)$, $R(x,y)$ holds exactly when $V(x,y,z)$ accepts for all $z$ of length $p(|x|)$. If this length is zero, the sole challenge is the empty string.
 
-## Depends on
+**APEPP** is the subclass of $\mathrm{TF}\Sigma_2\mathrm{P}$ admitting a [search reduction](../../total-search-problems/search-red.md) to [Avoid on encoded gate lists](total-avoid.md). Membership requires the two conditions above as well as the reduction; in particular $\mathrm{APEPP}\subseteq\mathrm{TF}\Sigma_2\mathrm{P}$ by definition.
 
-- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [The universal levels of the polynomial hierarchy](../../time-and-space-complexity-classes/pi-k.md)
-- [Search relations](../../total-search-problems/search-rel.md)
-- [Search reductions](../../total-search-problems/search-red.md)
+Specifically, two polynomial-time maps $A,B$ must work for every $x$. Interpret $A(x)$ as a canonically encoded gate list describing a Boolean circuit $C$ with $n$ inputs and $m>n$ outputs, including the case $m=n+1$. Gates are constants, negations, binary conjunctions or binary disjunctions. For each $m$-bit $y$ different from $C(u)$ for every $n$-bit $u$, $B(x,y)$ must return a string $w$ with $R(x,w)$, not the no-answer marker. This includes $n=0$, when the circuit has just the empty input. A malformed code or a circuit with $m\le n$ stands for the zero-input circuit producing the single bit $0$, so the reduction must then work for $y=1$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Korten (§2, p. 8) relates the guarantee of a missing output to the dual weak pigeonhole principle. The contrasting PEPP problem omits the all-zero input from an $n$-bit domain while retaining the entire $n$-bit output space.
 
 ## Sources
 
-- Robert Kleinberg, Oliver Korten, Daniel Mitropolsky and Christos Papadimitriou, "Total Functions in the Polynomial Hierarchy", ITCS (2021), LIPIcs 185.
-- Oliver Korten, "The Hardest Explicit Construction", FOCS (2021), arXiv:2106.00875.
+- Oliver Korten, [*The Hardest Explicit Construction*](https://arxiv.org/abs/2106.00875v3), arXiv:2106.00875v3 (2022), §1, p. 2 and §2, Definition 1, p. 7, Definition 3 and discussion after Observation 2, p. 8. Korten calls Avoid Empty. The encoding and invalid-input convention are fixed here.
