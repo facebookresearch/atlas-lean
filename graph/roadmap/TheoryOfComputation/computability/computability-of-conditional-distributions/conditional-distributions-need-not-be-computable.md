@@ -11,7 +11,7 @@ So the joint distribution of $(\mathsf{W}, \mathsf{Y})$ is computable while no v
 ## Depends on
 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Regular conditional distribution (kernel form)](../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

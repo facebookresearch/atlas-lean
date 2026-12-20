@@ -6,7 +6,7 @@ For a commutative Artinian ring $R$ with identity, the vertices of $\mathbb{AG}(
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
 - [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ The third condition is finiteness of each neighbor **set**, not a common numeric
 ## Depends on
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

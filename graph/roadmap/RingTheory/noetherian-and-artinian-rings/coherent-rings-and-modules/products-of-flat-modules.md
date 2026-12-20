@@ -12,14 +12,14 @@ These are unrestricted direct products, not direct sums indexed by $A$.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
 
 ## Proof depends on
 
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
@@ -31,8 +31,8 @@ The proof tests flatness on finitely generated ideals and uses the tensor-to-pro
 
 - [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 - [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
-- [Projective semimodules are flat](../../modules/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md)
-- [Flatness of a direct sum is tested on its summands](../../modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md)
+- [Projective semimodules are flat](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md)
+- [Flatness of a direct sum is tested on its summands](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md)
 
 ## Sources
 

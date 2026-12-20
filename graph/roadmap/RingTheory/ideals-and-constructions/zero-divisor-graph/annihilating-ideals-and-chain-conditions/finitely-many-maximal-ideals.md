@@ -6,13 +6,13 @@ Let $R$ be a Noetherian commutative ring with identity. If each nonzero proper i
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Proof depends on
 
 - [A maximal ideal vertex is an element annihilator](maximal-vertex-witness.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

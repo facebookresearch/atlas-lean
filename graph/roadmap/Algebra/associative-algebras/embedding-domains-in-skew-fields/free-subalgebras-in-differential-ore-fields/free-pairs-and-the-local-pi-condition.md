@@ -9,10 +9,10 @@ A $k$-algebra satisfies a **polynomial identity** (is **PI**) if some nonzero po
 ## Depends on
 
 
-- Regard the base [Field](../../../rings-and-fields/field.md) $k$ as a subfield of $K$. The map $\delta$ is a [Linear map](../../../modules/linear-map.md) over $k$ and satisfies $\delta(ab)=a\delta(b)+\delta(a)b$, the first-iterate case of [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md).
+- Regard the base [Field](../../../rings-and-fields/field.md) $k$ as a subfield of $K$. The map $\delta$ is a [Linear map](../../../modules/linear-map.md) over $k$ and satisfies $\delta(ab)=a\delta(b)+\delta(a)b$, the first-iterate case of [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md).
 - The [Right Ore ring](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-ore-ring.md) convention writes elements of $Q$ as $fg^{-1}$ with $f,g\in K[x;\delta]$ and $g\ne0$. The denominators need not be central.
 - In the free algebra, finite words in $u,v$ form a basis, the empty word is $1$, and multiplication concatenates words. A chosen pair in $Q$ defines an evaluation map (`FreeAlgebra.lift`); it is injective exactly when the evaluations of the words form a [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) over $k$.
-- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md) means generation using scalars, sums and products. For local PI one tests those ordinary subalgebras of $Q$, without closing their generators under inversion.
+- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) means generation using scalars, sums and products. For local PI one tests those ordinary subalgebras of $Q$, without closing their generators under inversion.
 - [Locally PI algebra](locally-pi-algebra.md)
 
 ## Proof depends on

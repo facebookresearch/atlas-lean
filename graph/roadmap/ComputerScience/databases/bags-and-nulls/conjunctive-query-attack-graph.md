@@ -6,7 +6,7 @@ The attack graph has vertex set $q$. For distinct atoms $F,G\in q$, there is an 
 
 ## Depends on
 
-- [Schema](../conjunctive-queries/schema.md)
+- [Schema](../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
 
 ## Proof depends on
 
