@@ -15,7 +15,10 @@ Apply continuous functional calculus to $\rho$ with the function $z\mapsto -(\op
 
 ## Depends on
 
-- [Bosonic Fock states and the passive beam-splitter output condition](beam-splitter-fock-model.md)
+- [Bosonic state](bosonic-fock-states-and-passive-beam-splitters/state.md)
+- [Finite energy](bosonic-fock-states-and-passive-beam-splitters/finite-energy.md)
+- [The passive beam-splitter output condition](beam-splitter-fock-model.md)
+- [Spectral entropy](bosonic-fock-states-and-passive-beam-splitters/entropy.md)
 
 ## Expansion
 

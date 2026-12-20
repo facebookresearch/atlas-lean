@@ -18,7 +18,7 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [I-projections](i-projections/README.md)
 - [Rényi divergence](r-nyi-divergence/README.md)
 - [f-divergences](f-divergences/README.md)
-- [Bosonic Fock states and the passive beam-splitter output condition](beam-splitter-fock-model.md)
+- [The passive beam-splitter output condition](beam-splitter-fock-model.md)
 
 ## Related topics
 
