@@ -14,6 +14,10 @@ The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subg
 - [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
 - [An exceptional automorphism of the symmetric group on six letters](exceptional-automorphism-of-the-symmetric-group-on-six-letters.md)
 - [The outer automorphism groups of finite symmetric groups](outer-automorphism-groups-of-finite-symmetric-groups.md)
+- [A cyclic vertex model of the regular icosahedron](icosahedral-cyclic-vertex-model.md) — gives the inner products and face incidences around a vertex.
+- [Neighbor cycles classify antipodally labeled icosahedra](icosahedral-neighbor-cycle-bijection.md) — identifies labeling classes with undirected five-cycles on the labels other than six.
+- [Orbits of antipodal icosahedron labelings have size sixty](icosahedral-labeling-orbit-size.md) — counts the labelings equivalent under symmetries of a fixed solid.
+- [Face-label triples are determined by the neighbor cycle](icosahedral-complementary-face-triples.md) — gives the face criterion for triples containing six and for triples avoiding six.
 
 The holomorph puts a group and all its automorphisms into a single semidirect product.
 
