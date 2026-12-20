@@ -13,6 +13,9 @@ where $\odot$ is the binomial product.
 
 Here $\deg 0 = -\infty$, so $T = 0$ when $mn = 0$.
 
+The cited theorem in Gessel and Kar is stated over a field of characteristic $0$; the general
+case over an arbitrary field is proved here.
+
 ## Sources
 
 - Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*, Journal of Integer Sequences 27 (2024), Article 24.1.3, Theorem 6 (`jis-2024-24.1.3-thm-6`).

@@ -14,6 +14,10 @@ $$(A \odot B)(x) \Big(\prod_{i=1}^m (1 - \alpha_i x)\Big)^{v}
 
 where $\odot$ is the binomial product.
 
+The cited corollary in Gessel and Kar is stated over a field of characteristic $0$ with nonzero
+$\alpha_i, \beta_j$; the general case over an arbitrary field with unrestricted
+$\alpha_i, \beta_j$ is proved here.
+
 ## Sources
 
 - Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*, Journal of Integer Sequences 27 (2024), Article 24.1.3, Corollary 7 (`jis-2024-24.1.3-cor-7`).
