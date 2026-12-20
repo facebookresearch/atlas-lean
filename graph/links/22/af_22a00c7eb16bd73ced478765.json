@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/iterate-level-ne-nil.md"}], "id": "af_22a00c7eb16bd73ced478765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.iterate_level_ne_nil"}}]}

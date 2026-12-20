@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/diagonal-properties/is-star-projection-of-matrix-diagonal.md"}], "id": "af_531eb2b8e17f5a634bb34106", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.isStarProjection_ofMatrix_diagonal"}}]}

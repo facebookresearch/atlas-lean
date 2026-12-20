@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/systematic-mdsminors/full-support-of-mds.md"}], "id": "af_d62bce6f90cee407caa81167", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SystematicMinors.full_support_of_mds"}}]}

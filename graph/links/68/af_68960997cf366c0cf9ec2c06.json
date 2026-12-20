@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/dual-games-and-group-proportionality/shapley-formula-intersection-game.md"}], "id": "af_68960997cf366c0cf9ec2c06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.shapleyFormula_intersectionGame"}}]}

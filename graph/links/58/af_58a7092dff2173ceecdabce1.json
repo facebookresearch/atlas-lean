@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/logarithmic-market-scoring-rule-lmsr-cost-functi/lmsr-cost.md"}], "id": "af_58a7092dff2173ceecdabce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.lmsrCost"}}]}

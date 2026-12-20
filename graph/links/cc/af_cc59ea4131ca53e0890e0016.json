@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-head-fixing/head-fixing-permutation-sign.md"}], "id": "af_cc59ea4131ca53e0890e0016", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.headFixingPermutation_sign"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/power-preservation-across-a-top-stack-merge/increasing-of-eq-snoc.md"}], "id": "af_0a7fceebf37ecba7d6a519a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PoweredPrefix.increasing_of_eq_snoc"}}]}

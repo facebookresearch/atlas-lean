@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/joint-cov-eq-add.md"}], "id": "af_3fdbe3133a9948b1c621b18b", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.jointCov_eq_add"}}]}

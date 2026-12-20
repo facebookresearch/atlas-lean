@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-transport/conjugate-map.md"}], "id": "af_20614374a1bcaaacd2b22858", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NativeMappingSourceFrame.Primitive.conjugate_map"}}]}

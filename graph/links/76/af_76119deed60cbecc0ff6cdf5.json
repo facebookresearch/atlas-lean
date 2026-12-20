@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/shift-pmf-apply.md"}], "id": "af_76119deed60cbecc0ff6cdf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SitewiseLuriaDelbruck.shiftPMF_apply"}}]}

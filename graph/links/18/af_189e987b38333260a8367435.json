@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/quaternion-signed-discriminant/det-trd-triple.md"}], "id": "af_189e987b38333260a8367435", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.det_trd_triple"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-server-scheduling/well-formed-3.md"}], "id": "af_95ba503f7c15cb131af1adde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMakespan.WellFormed"}}]}

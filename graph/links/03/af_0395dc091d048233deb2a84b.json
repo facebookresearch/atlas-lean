@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-amortized.md"}], "id": "af_0395dc091d048233deb2a84b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_amortized"}}]}

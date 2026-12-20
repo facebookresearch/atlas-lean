@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/dominance-and-iterated-deletion/strict-weak-and-strict-dominance-by-mixed-strategies.md"}], "id": "af_bfdf033fcf0090d92df56eba", "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsStrictlyDominatedByMixed"}}]}

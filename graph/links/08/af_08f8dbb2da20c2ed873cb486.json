@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/u-statistics/tendsto-mul-integral-sq-u-statistic-sub.md"}], "id": "af_08f8dbb2da20c2ed873cb486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_mul_integral_sq_uStatistic_sub_hajekProjection"}}]}

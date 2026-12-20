@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/delta-at-pos-op.md"}], "id": "af_5c9cc0082b05b5b0d7a27ccb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.deltaAtPos_op"}}]}

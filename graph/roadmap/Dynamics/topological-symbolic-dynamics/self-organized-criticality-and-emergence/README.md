@@ -36,7 +36,7 @@ Combinatorial and algebraic theory of the finite-graph Abelian sandpile model (c
 
 ## Related topics
 
-- [Kirchhoff's matrix-tree theorem](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/README.md)
+- [Kirchhoff's matrix-tree theorem](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/README.md)
 - [Halting problems for abelian sandpiles](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/README.md) and [Cellular automata](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/README.md)
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md) and [Conditional mutual information](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/README.md)
 - [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
