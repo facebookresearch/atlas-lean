@@ -2616,9 +2616,10 @@ only at $4,9,15$; when one is forbidden, only at $3,5,8,10,12,14,16$. From 8 thr
 the absolute signed total divided by the ordinary total has unique minimum at 93 and
 maximum at 12 when one is allowed. Without one the corresponding indices are 92 and 8.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=56),
-§3.10, Theorem 3.10.3 and its proof, p. 56. The sign comparisons and extrema are derived
-here from the distinct-part weights. -/
+Source: Jeffrey C. Lagarias,
+[Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856v6#page=56),
+arXiv:1303.1856v6 (25 Oct 2013), §3.10, Theorem 3.10.3 and its proof, p. 56. The sign
+comparisons and extrema are derived here from the distinct-part weights. -/
 public theorem sign_changes_in_distinct_part_cycle_weights_with_and_without_singletons :
     let weight (signed : Bool) (j : ℕ) : ℚ := (if signed then (-1 : ℚ) ^ (j - 1) else 1) / j
     let poly (signed : Bool) : Polynomial ℚ :=
