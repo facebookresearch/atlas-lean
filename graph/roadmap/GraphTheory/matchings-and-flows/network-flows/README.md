@@ -13,3 +13,4 @@ Flows in directed and undirected networks: max-flow min-cut, flows on arc networ
 - [Demand balance on arc networks](arc-network-demand/README.md)
 - [Nonnegativity of a transfer step](nonneg-transfer-step.md)
 - [Parity and existence of terminal joins](t-join-cut-parity-and-existence.md)
+- [Multicommodity flows and metric duality](multicommodity-metric-duality/README.md)
