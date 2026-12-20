@@ -13,7 +13,7 @@ public meta import CSLibExt.Computability.Automata.AcceptedLayerWordUnranking
 
 open WordUnrank
 private def lastBit : DFA Bool Bool := ⟨fun _ b => b,false,{true}⟩
-private instance : DecidablePred (· ∈ lastBit.accept) :=
+private instance instLastBitAccept : DecidablePred (· ∈ lastBit.accept) :=
   fun b => inferInstanceAs (Decidable (b=true))
 #guard selectWord lastBit 3 false 2 == some [true,false,true]
 #guard selectWord lastBit 3 false 4 == none

@@ -29,8 +29,12 @@ def total {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] : Nat �
   | n+1,q => total M n (M.step q false)+total M n (M.step q true)
 
 /-- **Return the accepted word at a zero-based index, or none on an out-of-range index.**
-All false-prefixed suffixes precede the true-prefixed suffixes. Skip the whole first
-block by subtracting its size; no rejected words need be examined individually.
+At length zero, return the empty word if the state is accepting and the index is $0$, and
+`none` otherwise. At length $n+1$ from state $q$, let $m$ be `total M n` at the false-successor
+of $q$: if $i<m$, select index $i$ at length $n$ from the false-successor and prepend false;
+otherwise select index $i-m$ at length $n$ from the true-successor and prepend true. So all
+false-prefixed words precede the true-prefixed ones, and the selector skips the first block
+once its count is known, without materialising its words.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.8.2, suffix-language equations (2.2)–(2.3), pp. 64–65,
