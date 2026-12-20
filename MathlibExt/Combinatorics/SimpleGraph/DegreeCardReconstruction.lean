@@ -128,7 +128,7 @@ public theorem degreeCompletable_iff (v : V) : G.IsDegreeCompletable v ↔
 
 /-- **Steane's criterion for every card to be degree-sequence-completable.** All cards of a
 finite simple graph are degree-sequence-completable if and only if no two original degrees
-differ by one. In particular, regular graphs satisfy the criterion.
+differ by one.
 
 Source: A. M. Steane, *Graph reconstruction and generation from one card and the degree
 sequence*, [Theorem 5, p. 7](https://arxiv.org/pdf/1810.02602#page=7). -/
