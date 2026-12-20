@@ -235,7 +235,7 @@ private lemma log_cut {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs :
 For a positive-length linear code of dimension $k$ over $F_q$, fix $r\ge1$ and take
 $s=\max(r,\lceil\log_q n\rceil)\le k$. Suppose $d\le d_r(C)$, the $r$th generalized Hamming
 weight of $C$ (`generalizedHammingWeight C r`). Then $k/n$ is at most
-$1-(d/n)q^r/(q^r-1)+(s+2)/n$. For fixed $q,r$ the displayed overhead tends to zero.
+$1-(d/n)q^r/(q^r-1)+(s+2)/n$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -273,13 +273,11 @@ theorem rate_bound (C : LinearCode F (Fin n)) {r d : ℕ} (hn : 0 < n) (hr : 0 <
   field_simp
   nlinarith only [H, hu]
 
-/-- **Finite erasure list obstruction for positive-rate codes.**
+/-- **Finite erasure list obstruction for codes of at least logarithmic dimension.**
 Let $q\le m\le n$ with $q$ the field size and let $k\ge\lceil\log_q n\rceil+2$. Suppose that
 after erasing any $E$ of size at most $n(1-1/m)$ there are at most $L$ codewords agreeing with
-zero on all unerased coordinates. Then $L\ge q^{\lfloor\log_q m\rfloor}$ and $m<qL$. In particular
-any list bound valid for all messages must be of order at least $1/\varepsilon$ for fixed $q$
-and $\varepsilon=1/m$. Positive-rate
-families satisfy the logarithmic dimension hypothesis at sufficiently large lengths.
+zero on all unerased coordinates. Then $L\ge q^{\lfloor\log_q m\rfloor}$ and $m<qL$. With
+$\varepsilon=1/m$, the second conclusion reads $L>1/(q\varepsilon)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
