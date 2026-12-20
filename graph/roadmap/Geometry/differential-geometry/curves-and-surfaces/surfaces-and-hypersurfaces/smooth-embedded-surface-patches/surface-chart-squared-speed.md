@@ -6,16 +6,6 @@ $$
 \|DX(p)w\|^2=w^Tg_X(p)w=Ea^2+2Fab+Gb^2.
 $$
 
-## Depends on
-
-- [Smooth regular surface chart](is-surface-chart.md)
-- [First partial derivative of a surface chart](chart-partial-u.md)
-- [Second partial derivative of a surface chart](chart-partial-v.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. W. Robbin and D. A. Salamon, "Introduction to Differential Geometry", ETH Zürich lecture notes, 12 January 2011 version, §2.1, derivation of (2.6) using (2.5), p. 86, https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf#page=94.
