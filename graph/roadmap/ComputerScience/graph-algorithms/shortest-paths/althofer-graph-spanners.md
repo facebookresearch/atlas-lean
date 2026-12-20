@@ -10,7 +10,7 @@ Every connected undirected graph on $n \ge 2$ vertices with positive edge weight
 
 ## Depends on
 
-- [Weighted Dist](../../../Combinatorics/not-yet-classified/weighted-distance/weighted-dist.md)
+- [Weighted Dist](../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/weighted-dist.md)
 - [Prim's tree is a minimum spanning tree](../../approximation-algorithms/double-tree-approximation-for-metric-tsp/prim-tree-is-minimum-spanning-tree.md)
 
 ## Proof depends on

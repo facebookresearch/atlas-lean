@@ -18,7 +18,7 @@ Assuming the Erdős girth conjecture, every distance oracle with stretch strictl
 
 ## Depends on
 
-- [Weighted Dist](../../../Combinatorics/not-yet-classified/weighted-distance/weighted-dist.md)
+- [Weighted Dist](../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/weighted-dist.md)
 
 ## Proof depends on
 

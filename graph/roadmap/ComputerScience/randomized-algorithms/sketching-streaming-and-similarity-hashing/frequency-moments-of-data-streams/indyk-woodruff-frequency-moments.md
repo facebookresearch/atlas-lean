@@ -23,7 +23,7 @@ bits.
 
 ## Proof depends on
 
-- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 
 ## Expansion
 
@@ -31,7 +31,7 @@ Add a planned prerequisite page for the Count-Sketch / $\ell_2$ heavy-hitters st
 
 ## Background
 
-- [Universal hash family](../../data-structures/hashing/universal-hashing/is-universal.md): gives a pairwise collision bound; Indyk–Woodruff's Count-Sketch and level subsampling require pairwise/limited-independence hash families.
+- [Universal hash family](../../../data-structures/hashing/universal-hashing/is-universal.md): gives a pairwise collision bound; Indyk–Woodruff's Count-Sketch and level subsampling require pairwise/limited-independence hash families.
 
 ## Sources
 
