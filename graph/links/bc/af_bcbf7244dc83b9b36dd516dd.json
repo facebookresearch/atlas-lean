@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/is-median-chi-square-measure-one-iff.md"}], "id": "af_bcbf7244dc83b9b36dd516dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isMedian_chiSquareMeasure_one_iff"}}]}

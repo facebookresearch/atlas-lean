@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/accessibility-space.md"}], "id": "af_450472d2f18e7716f4e57907", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.accessibilitySpace"}}]}

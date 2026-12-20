@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md"}], "id": "af_1650be02efe822ef86a601b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EllipsoidMethod.ellipsoid"}}]}

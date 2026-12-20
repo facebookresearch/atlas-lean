@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/map-const.md"}], "id": "af_3d82dffb0360e9b03bccf9b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SublinearExpectation.IsCoherentRiskMeasure.map_const"}}]}

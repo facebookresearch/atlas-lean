@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/connectivity-threshold-of-random-graphs/measure-real-isolated.md"}], "id": "af_2d5da0af7c44338ca203bccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.RandomGraphIsolatedVertices.measureReal_isolated"}}]}

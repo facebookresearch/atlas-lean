@@ -239,6 +239,16 @@ private lemma summable_logDirichletCorrectionTerm {s : ℂ} (hs : 1 / 2 < s.re) 
   obtain ⟨p, k⟩ := x
   exact norm_correctionTerm_le p k s s.re le_rfl
 
+/-- The prime-power correction is uniformly bounded on each half-plane `Re s ≥ σ` with
+`σ > 1/2`. -/
+theorem logDirichletCorrection_bounded {σ : ℝ} (hσ : 1 / 2 < σ) :
+    ∃ C : ℝ, ∀ s : ℂ, σ ≤ s.re → ‖logDirichletCorrection s‖ ≤ C := by
+  have hsum := summable_correctionMajorant hσ
+  refine ⟨_, fun s hs => (norm_tsum_le_tsum_norm
+    (summable_logDirichletCorrectionTerm (hσ.trans_le hs)).norm).trans
+      (((summable_logDirichletCorrectionTerm (hσ.trans_le hs)).norm).tsum_le_tsum ?_ hsum)⟩
+  exact fun x => norm_correctionTerm_le x.1 x.2 s σ hs
+
 /-- **Analyticity of the prime-power correction series.** The prime-power correction series
 $C(s) = \sum_{(p, k)} \frac{\log p}{(p^{k+2})^s}$, summed over all primes $p$ and natural
 numbers $k \ge 0$, is analytic at every point of the open half-plane

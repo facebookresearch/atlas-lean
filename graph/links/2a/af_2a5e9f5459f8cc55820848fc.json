@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/impredicative-binary-interpretation-of-system-f/interpret-instantiate.md"}], "id": "af_2a5e9f5459f8cc55820848fc", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.interpret_instantiate"}}]}

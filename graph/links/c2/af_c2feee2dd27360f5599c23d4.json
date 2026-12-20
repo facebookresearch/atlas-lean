@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/differential-maps/diagonal-boundary-map-positive-eq-map.md"}], "id": "af_c2feee2dd27360f5599c23d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialEilenbergZilber.diagonalBoundaryMapPositive_eq_map"}}]}

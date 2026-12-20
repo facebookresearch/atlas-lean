@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-preservation/coefficient-latching-object-legs.md"}], "id": "af_cbd337a8f68e38afc12fdc43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.coefficientLatchingObject_legs"}}]}

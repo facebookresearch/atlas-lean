@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/sum-allocation-of-total-bid-pos.md"}], "id": "af_cfba52df724ddc701d7fc5fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.Model.sum_allocation_of_totalBid_pos"}}]}

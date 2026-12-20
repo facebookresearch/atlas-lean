@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/rectangle-dag-model.md"}], "id": "af_ca73122cd1b7e8d7c83dd24f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TheoryOfComputation.RectangleDAGWanted.rectangleDAG_model"}}]}

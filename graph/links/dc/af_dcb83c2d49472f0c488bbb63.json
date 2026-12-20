@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/transport-of-affine-weierstrass-points/neg-variable-change-smul.md"}], "id": "af_dcb83c2d49472f0c488bbb63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.negVariableChange_smul"}}]}

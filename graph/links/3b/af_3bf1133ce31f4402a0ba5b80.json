@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rational-discounted-payoff/path-term.md"}], "id": "af_3bf1133ce31f4402a0ba5b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DiscountedPolicy.pathTerm"}}]}

@@ -16,7 +16,7 @@ Expand the Bessel function, $I_{\nu}(z) = \sum_{k \ge 0} (z/2)^{2k+\nu}/(k!\,\Ga
 
 Proof prerequisites:
 
-- [Real moments of the gamma density](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-gamma-pdf-mul-rpow.md)
+- [Real moments of the gamma density](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-gamma-pdf-mul-rpow.md)
 
 ## Sources
 

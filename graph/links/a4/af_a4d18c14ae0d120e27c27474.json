@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/not-yet-classified/identification-soundness/do-marginal-eq-marginal-q-factor.md"}], "id": "af_a4d18c14ae0d120e27c27474", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.doMarginal_eq_marginal_qFactor"}}]}

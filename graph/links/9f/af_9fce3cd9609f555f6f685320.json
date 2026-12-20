@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/is-ordered-metric-wu-plane.md"}], "id": "af_9fce3cd9609f555f6f685320", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.OrderedWuStructure.IsOrderedMetricWuPlane"}}]}
