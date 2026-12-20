@@ -7,7 +7,7 @@ In two space dimensions the kernel of the same initial-velocity problem has supp
 ## Depends on
 
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
-- [Test function on an open set](../../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Compactly supported distributions and finite order](../../../../distributions/oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
 - [Unit sphere in Euclidean space](../../../../../Topology/manifolds-geometric-topology/annulus-theorem/sph.md)
 - [The Euclidean plane](../../../../potential-theory/harmonic-extension-to-a-half-space/r2.md)

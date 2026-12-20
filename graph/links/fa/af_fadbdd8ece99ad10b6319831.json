@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-cohomology/mk-surjective.md"}], "id": "af_fadbdd8ece99ad10b6319831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicCohomology.mk_surjective"}}]}

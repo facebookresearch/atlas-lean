@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/steady-profile.md"}], "id": "af_261b339d54c69fb55e89dc26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.steadyProfile"}}]}

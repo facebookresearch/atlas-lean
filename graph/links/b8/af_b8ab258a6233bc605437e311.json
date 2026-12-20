@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md"}], "id": "af_b8ab258a6233bc605437e311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.WangTile.exists_valid_iff_squares"}}]}

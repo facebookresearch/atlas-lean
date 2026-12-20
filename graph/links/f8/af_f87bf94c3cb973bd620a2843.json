@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/performance-difference-lemma/policy-kernel-mix.md"}], "id": "af_f87bf94c3cb973bd620a2843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyKernel_mix"}}]}

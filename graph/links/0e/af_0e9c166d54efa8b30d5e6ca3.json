@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/stable-interval-graded/stable-interval-cokernel-sequence.md"}], "id": "af_0e9c166d54efa8b30d5e6ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.stableIntervalCokernelSequence"}}]}

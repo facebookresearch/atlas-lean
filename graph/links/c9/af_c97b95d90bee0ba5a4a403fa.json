@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/thermodynamic-loop-law-in-constraint-based-models/sign-pattern-alternative.md"}], "id": "af_c97b95d90bee0ba5a4a403fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LooplessFluxWanted.signPattern_alternative"}}]}

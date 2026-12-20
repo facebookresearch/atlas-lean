@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/drift-and-hitting-bounds-for-iterated-random-map/lintegral-run-eq-geom.md"}], "id": "af_e36cb3deff57020f78f731c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IteratedRandomMap.lintegral_run_eq_geom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/unitization-map.md"}], "id": "af_b3c7c2485ccee3afc4b04e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.Hom.unitizationMap"}}]}

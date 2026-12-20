@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/elementary-flux-modes/is-lpoptimal.md"}], "id": "af_edaae4415b6d5392a99674cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EnzymeConstraintsWanted.IsLPOptimal"}}]}

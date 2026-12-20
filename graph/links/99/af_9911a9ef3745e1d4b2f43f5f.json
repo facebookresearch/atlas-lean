@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/coupled-oscillators/signed-incidence-matrix.md"}], "id": "af_9911a9ef3745e1d4b2f43f5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.KuramotoPositiveCoupling.signedIncidenceMatrix"}}]}

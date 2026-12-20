@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/not-has-at-most-orbits-of-infinite-image.md"}], "id": "af_ffe8828cba72e28cc148f48e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.not_hasAtMostOrbits_of_infinite_image"}}]}

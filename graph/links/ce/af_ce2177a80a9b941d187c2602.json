@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/preimages-of-regular-curves-under-conformal-maps/is-regular.md"}], "id": "af_ce2177a80a9b941d187c2602", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ConformalPreimageFiniteLengthWanted.IsRegular"}}]}

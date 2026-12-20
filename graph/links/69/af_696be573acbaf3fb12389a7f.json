@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-unit-cell-encloses-cell.md"}], "id": "af_696be573acbaf3fb12389a7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_unitCell_enclosesCell"}}]}

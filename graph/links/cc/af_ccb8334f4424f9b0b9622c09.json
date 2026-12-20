@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/aggregative-games/is-equilibrium-aggregate.md"}], "id": "af_ccb8334f4424f9b0b9622c09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AggregativeGame.IsEquilibriumAggregate"}}]}

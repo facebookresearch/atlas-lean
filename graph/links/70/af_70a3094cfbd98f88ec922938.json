@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/has-edge-equiv-digraph-symm.md"}], "id": "af_70a3094cfbd98f88ec922938", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.hasEdge_equivDigraph_symm"}}]}

@@ -15,7 +15,7 @@ Let $S$ be a scheme contained in $\mathrm{Sch}_{\mathrm{fppf}}$, and let $(U, R,
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md)
 - [Equivalence of the group quotient stack with the stack of equivariant torsors](../fibered-categories-and-stacks/group-quotient-stack-and-torsor-description.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 

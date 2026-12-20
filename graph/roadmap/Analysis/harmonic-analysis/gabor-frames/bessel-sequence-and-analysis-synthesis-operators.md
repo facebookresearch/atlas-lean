@@ -19,13 +19,13 @@ with $\|D\| = \|C\| \le \sqrt{B}$. Conversely, if $\sum_{i \in I} c_i e_i$ conve
 ## Depends on
 
 - [Synthesis operator of a square-summable family](../../hilbert-spaces/riesz-bases/synthesis-clm.md)
-- [Adjoint of a bounded operator on a Hilbert space](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator on a Hilbert space](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Cauchy–Schwarz inequality](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Proof depends on
 
 - [Synthesis operator of a square-summable family](../../hilbert-spaces/riesz-bases/synthesis-clm.md)
-- [Adjoint of a bounded operator on a Hilbert space](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator on a Hilbert space](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Cauchy–Schwarz inequality](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Riesz representation theorem for Hilbert spaces](../../hilbert-spaces/riesz-representation-hilbert.md)
 

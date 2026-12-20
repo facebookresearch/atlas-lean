@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md"}], "id": "af_3d2008d94b88239cb71bc7fd", "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.mem_answers_of_databaseHom"}}]}

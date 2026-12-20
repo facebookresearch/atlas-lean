@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/whisker-left-comp-whisker-right.md"}], "id": "af_96c729bff3b8bbb3952a4a89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.whiskerLeft_comp_whiskerRight"}}]}

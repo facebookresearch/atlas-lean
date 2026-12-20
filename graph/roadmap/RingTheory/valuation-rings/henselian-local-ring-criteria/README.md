@@ -5,6 +5,8 @@ These pages distinguish existence of a lift, uniqueness once a lift exists, and 
 - [Henselian local ring](henselian-local-ring.md)
 - [Uniqueness of a lift of a simple root over a local ring](uniqueness-of-a-simple-root-lift.md)
 - [Simple roots and coprime factorizations as tests for Henselianity](polynomial-lifting-criteria.md)
+- [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
+- [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 - [The finite algebra criterion for a Henselian local ring](finite-algebra-criterion.md)
 - [Strictly Henselian local ring](strictly-henselian-local-ring.md)
 - [One digit of a simple-root lift over the p-adic integers](one-digit-hensel-lift.md)

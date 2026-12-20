@@ -45,4 +45,4 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 - [Mean-field variational inference](../mean-field-variational-inference/README.md): the same evidence lower bound, maximized over a restricted family of distributions when the exact posterior of the E-step is intractable.
 - [Mixture models](../mixture-models/README.md): mixture models, the basic latent-variable models fitted by EM.
 - [Baum–Welch algorithm](../../probabilistic-graphical-models/baum-welch-algorithm/README.md): EM for hidden Markov models, with the E-step computed by forward–backward.
-- [Exponential families](../../../../Probability/statistical-estimation/exponential-families/README.md): when the complete-data model is an exponential family, the M-step is moment matching: $\nabla A(\theta')$ equals the posterior expectation of the sufficient statistic.
+- [Exponential families](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/README.md): when the complete-data model is an exponential family, the M-step is moment matching: $\nabla A(\theta')$ equals the posterior expectation of the sufficient statistic.
