@@ -16,7 +16,8 @@ import Mathlib.Tactic
 @[expose] public section
 namespace StackTraceNF
 
-/-- **A trace either pushes a return label or checks and pops the expected label.**
+/-- **Each event in a trace is either a push of a return label or a checked pop of an expected
+label.**
 The stack top is at the left. A pop fails on an empty stack or a different stored label.
 Specifying the expected label records the return destination of the proposed trace.
 
