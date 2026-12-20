@@ -313,7 +313,7 @@ discrimination of quantum states with a fixed rate of inconclusive outcomes*, Ph
 A 86 (2012), 040303, [DOI](https://doi.org/10.1103/PhysRevA.86.040303), read in
 [arXiv:1206.4145v1, (5), p. 2](https://arxiv.org/pdf/1206.4145v1#page=2) and
 [(16) and Fig. 2, p. 4](https://arxiv.org/pdf/1206.4145v1#page=4). For the transformed
-trine's minimum error the authors refer to Croke et al. [4] (as attributed, not read).
+trine's minimum error the authors refer to Croke et al. [4].
 The direct bound using the two diagonal contributions is proved here. -/
 public theorem minimum_error (θ Q : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ Real.pi / 4)
     (hQ : 0 ≤ Q) (hQ' : Q ≤ 1) : IsLeast (errors θ Q)
