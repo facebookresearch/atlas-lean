@@ -22,7 +22,7 @@ Fix $1\le k\le r$ and let $\boldsymbol e_k$ be the $k$-th unit vector. Write $x_
 - Haneczok–Van Assche, discussion before Theorem 2.1 (v1, p. 6), for the reality and simplicity of the zeros in an AT system.
 - The sign-change property of the Chebyshev evaluation determinant (Kershaw's Property (P), as used on v1, pp. 6–7): together with orthogonality it excludes a double real zero of any nonzero linear combination of the two neighbors.
 - [Wronskian of a finite family of polynomials](../../polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/polynomial-wronskian.md), for the determinant of the two neighbors and their derivatives in (9). Its sign gives alternating nonzero values of the larger-degree polynomial at the smaller one's zeros (v1, pp. 7–8).
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) and [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md), for locating the zeros between sign changes and on the two outer intervals (v1, p. 8).
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md) and [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md), for locating the zeros between sign changes and on the two outer intervals (v1, p. 8).
 
 ## Expansion
 

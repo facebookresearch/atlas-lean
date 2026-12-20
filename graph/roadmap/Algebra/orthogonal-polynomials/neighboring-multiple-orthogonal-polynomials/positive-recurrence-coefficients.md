@@ -24,7 +24,7 @@ Suppose $a_{\boldsymbol n,j}>0$ for every $\boldsymbol n$ and every $j$ with $n_
 ## Proof depends on
 
 - Haneczok–Van Assche, proof of Theorem 2.2 (v1, pp. 10–11): at a zero of $P_{\boldsymbol n}$ the term containing $b_{\boldsymbol n,k}$ vanishes. By induction, the active backward neighbors have the same nonzero sign there; their positive coefficients preserve that sign in the sum.
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md), applied to the alternating signs at successive zeros and the end signs of the monic polynomial (v1, pp. 10–11).
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), applied to the alternating signs at successive zeros and the end signs of the monic polynomial (v1, pp. 10–11).
 - [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md), for exhausting the degree after locating a zero in each inner and outer interval.
 
 ## Expansion
