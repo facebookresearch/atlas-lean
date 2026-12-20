@@ -4,7 +4,7 @@ A topological space is Polish when it is second countable and its topology comes
 
 ## Idea
 
-Polish spaces are the setting of classical descriptive set theory: the reals, the Cantor and Baire spaces and all their closed subsets are Polish, and every Polish space is a nice image of the Baire space.
+Polish spaces are the setting of classical descriptive set theory: the reals, the Cantor and Baire spaces and all their closed subsets are Polish, and every nonempty Polish space is a nice image of the Baire space.
 
 ## Statements
 
