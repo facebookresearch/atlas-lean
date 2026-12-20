@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/covariance-propagation-and-lipschitz-error-bound/cov-matrix-affine.md"}], "id": "af_81978e79f1204194546dd1e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.UncertaintyPropagation.covMatrix_affine"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/q-lower.md"}], "id": "af_ff80fd9161279657ef894adb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EpidemicPopulationGameEDM.Data.qLower"}}]}

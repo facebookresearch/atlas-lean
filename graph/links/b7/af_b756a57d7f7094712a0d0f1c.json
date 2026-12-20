@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-interval-insertion/restrict.md"}], "id": "af_b756a57d7f7094712a0d0f1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityIntervalInsertion.IntervalInsertion.restrict"}}]}

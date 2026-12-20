@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/adjoint-triples-and-quadruples/infinitesimal-shape.md"}], "id": "af_51098d64b53ddf12ff334a68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Quadruple.infinitesimalShape"}}]}

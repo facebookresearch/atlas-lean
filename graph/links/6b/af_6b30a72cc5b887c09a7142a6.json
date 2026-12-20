@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/partial-sums-of-the-harmonic-series/block-overshoot.md"}], "id": "af_6b30a72cc5b887c09a7142a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.HarmonicBlockOvershootErdosProblem314Wanted.blockOvershoot"}}]}

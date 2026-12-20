@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/eval-mem-gamma-aeval.md"}], "id": "af_8c75b88f89e31b17a12a8c92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Abstract.ValueDomain.eval_mem_gamma_aeval"}}]}

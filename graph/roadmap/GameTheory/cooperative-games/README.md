@@ -42,3 +42,5 @@ Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Coun
 - [Voting games and pivotal power](voting-games-and-pivotal-power/README.md)
 
 - [Dual games and group proportionality](dual-games-and-group-proportionality/README.md)
+
+- [Cost of choosing sequences in fair division](choosing-sequence-cost/README.md)

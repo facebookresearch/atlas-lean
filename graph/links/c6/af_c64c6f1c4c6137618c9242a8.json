@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/error-rate-eq-zero-iff.md"}], "id": "af_c64c6f1c4c6137618c9242a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.errorRate_eq_zero_iff"}}]}

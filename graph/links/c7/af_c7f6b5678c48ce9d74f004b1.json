@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/mean-ibdshared-fraction.md"}], "id": "af_c7f6b5678c48ce9d74f004b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.RecentEffectiveSizeIBD.meanIBDSharedFraction"}}]}

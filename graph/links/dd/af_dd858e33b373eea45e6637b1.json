@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erdos-problem1026/weighted-erdos-szekeres-holds.md"}], "id": "af_dd858e33b373eea45e6637b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1026Wanted.weightedErdosSzekeres_holds"}}]}

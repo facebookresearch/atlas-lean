@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/branch-and-bound-global-alignment/is-nearest.md"}], "id": "af_075f976814b22e3b1121defc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ProteinStructuralAlignment.IsNearest"}}]}

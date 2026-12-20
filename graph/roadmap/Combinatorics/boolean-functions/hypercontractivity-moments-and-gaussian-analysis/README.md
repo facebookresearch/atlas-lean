@@ -1,0 +1,28 @@
+# Hypercontractivity, moments and Gaussian analysis
+
+Hypercontractive and moment bounds for low-degree functions, global hypercontractivity and sharp thresholds, replacement and invariance arguments with smooth tests, Hermite expansions and Gaussian tails.
+
+- [Global Hypercontractivity and Sharp Thresholds](global-hypercontractivity-and-sharp-thresholds/README.md)
+- [The global quadratic tangent remainder for an absolute power has best coefficient q/2](absolute-power-tangent-remainder.md)
+- [The second-order response of cube entropy is twice the variance](entropy-curvature-variance.md)
+- [Exact fourth-moment change along a multilinear replacement sequence](fourth-moment-replacement.md)
+- [Two tail bounds for a score with controlled fourth moment](fourth-moment-test-tails.md)
+- [Equal-threshold Gaussian quadrant mass has a two-sided bound on the same scale](gaussian-diagonal-tail-bounds.md)
+- [Subadditivity of rejection in a Gaussian rotation test](gaussian-rotation-test.md)
+- [Gaussian smoothing of a density improves the Markov tail by a logarithmic factor](gaussian-smoothing-tail.md)
+- [The Gaussian differential generator gives a symmetric gradient pairing](gaussian-test-dirichlet-form.md)
+- [The Euclidean distortion of the Hamming cube is the square root of its dimension](hamming-input-distortion.md)
+- [Products of Hermite scores split into lower orders with explicit contraction counts](hermite-raising-product-expansion.md)
+- [Hermite scores expand explicitly after a shift or a variance-preserving mixture](hermite-score-addition.md)
+- [Subtracting an independent copy increases the norm of a shifted centered test](independent-copy-symmetrization.md)
+- [Squaring a weighted sum of fair signs gives a sharp variance formula](linear-sign-square-variance.md)
+- [Norm bounds on both sides of two for Fourier degree truncation](low-degree-projection-norm.md)
+- [Moment growth of a bounded-degree multilinear score](low-degree-score-moments.md)
+- [A noisy cube score interpolates between its two second norms](noisy-norm-interpolation.md)
+- [Fourth moment of a predictor truncated to low-order parities](noisy-projection-moment.md)
+- [Single-symbol correlation bounds extend to independent products](product-test-tensorization.md)
+- [A discriminant characterizes the scalar bound for quartic sign symmetrization](quartic-sign-symmetrization.md)
+- [Smooth tests can realize any finite derivative data at the edge of a transition](smooth-endpoint-test-jets.md)
+- [A bound for smooth tests yields a shifted threshold bound](smooth-test-threshold-transfer.md)
+- [Two-test hypercontractive bound for correlated Boolean queries](two-function-cube-bound.md)
+- [The norm of a vector sign sum has a sharp second-moment bound](vector-sign-sum-moments.md)

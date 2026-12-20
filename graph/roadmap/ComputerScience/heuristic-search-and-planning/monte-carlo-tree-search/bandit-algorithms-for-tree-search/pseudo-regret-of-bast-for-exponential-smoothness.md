@@ -2,7 +2,7 @@
 
 Let $D \ge 1$ and $0 < \beta < 1$, let $N = 2^{D+1} - 1$, let $\delta > 0$ and $0 < \gamma < 1$, let
 $c = \log 2 / \log(1/\gamma)$, write $x^c$ for the
-[real power](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md) of
+[real power](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md) of
 $x > 0$, and run [BAST](bast.md) on the binary tree of depth $D$ with the smoothness coefficients
 $\delta_d = \delta \gamma^d$ and any rule among tied children. Let $\eta > 0$ satisfy
 $\delta \gamma^D \le \eta / 3$, and assume that every node $i$ of depth $d < D$ with $\Delta_i \le \eta$ has
@@ -20,8 +20,8 @@ $$
 - [BAST, the bandit algorithm for smooth trees](bast.md)
 - [Bandit tree search on a binary tree](bandit-tree-search.md)
 - [Visit counts of BAST](visit-counts-of-bast.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 

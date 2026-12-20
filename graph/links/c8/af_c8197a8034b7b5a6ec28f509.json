@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-at-a-fixed-central-box/zfk-pair-error-union.md"}], "id": "af_c8197a8034b7b5a6ec28f509", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zfk_pairErrorUnion"}}]}

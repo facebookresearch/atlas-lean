@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-04/chain-out.md"}], "id": "af_9566cd78e299979884f23c3f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.chainOut"}}]}

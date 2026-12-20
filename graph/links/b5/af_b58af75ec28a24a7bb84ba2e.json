@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/hw-deviation-female-genotype-law.md"}], "id": "af_b58af75ec28a24a7bb84ba2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.XChromosomalHWE.hwDeviation_femaleGenotypeLaw"}}]}

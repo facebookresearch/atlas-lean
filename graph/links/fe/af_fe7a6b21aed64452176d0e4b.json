@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-learning/integral-risk-average-le.md"}], "id": "af_fe7a6b21aed64452176d0e4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineToBatch.integral_risk_average_le"}}]}

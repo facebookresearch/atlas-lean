@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/tensor-value-eq-eval.md"}], "id": "af_b2c0eb2521ddf6f1f478c6d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.tensorValue_eq_eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/greedy-set-cover/greedy-set-cover-time-le.md"}], "id": "af_08039b220d0b4f53585fbddb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.greedySetCover_time_le"}}]}
