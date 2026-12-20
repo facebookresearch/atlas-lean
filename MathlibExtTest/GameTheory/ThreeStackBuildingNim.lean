@@ -16,8 +16,7 @@ open MathlibExt.GameTheory.BuildingNim
 
 namespace MathlibExtTest.GameTheory.ThreeStackBuildingNim
 
--- Exhaustive minimax on legal placements; only the zero-placement base uses the
--- imported Lean lemma.
+-- Exhaustive minimax on legal placements; only the zero-placement base uses Bouton's result.
 -- In particular the tests below do not evaluate the classification of token counts.
 @[instance_reducible] private def decideWin : (r a b c : ℕ) → Decidable (Wins r a b c)
   | 0, a, b, c => decidable_of_iff _ (wins_zero_iff a b c).symm

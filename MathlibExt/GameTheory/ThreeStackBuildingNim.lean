@@ -19,10 +19,6 @@ import Batteries.Data.Nat.Bitwise.Lemmas
 
 Players first add tokens one at a time. After the last addition the next player starts normal
 Nim on the stacks just built. The two stages share the same alternating turn order.
-
-Source: The model is defined here; the results in this module are proved here.
-Bibliography only: Duchêne et al., *Building Nim*,
-arXiv:1502.04068.
 -/
 
 @[expose] public section
@@ -43,9 +39,8 @@ private lemma sum_set_lt (p : List ℕ) (i : Fin p.length) (y : ℕ) (h : y < p.
 move wins for the opponent. A legal move replaces the size of a single heap by a smaller
 natural number; if no such replacement exists the player loses.
 
-Source: This implementation is defined here.
-Bibliography only: Duchêne et al., *Building Nim*,
-arXiv:1502.04068. -/
+Source: Duchêne, Dufour, Heubach and Larsson, [*Building Nim*](https://arxiv.org/pdf/1502.04068v2),
+arXiv:1502.04068v2, 27 August 2015, §1, removal stage and Theorem 1.1. -/
 def NimLoses (p : List ℕ) : Prop :=
   ∀ (i : Fin p.length) (y : ℕ), (h : y < p.get i) → ¬ NimLoses (p.set i.val y)
 termination_by p.sum
@@ -68,9 +63,8 @@ $(a,b,c)$, `Wins` means the player on turn can force a win. When $r>0$, that pla
 one height and gives the turn to the opponent. At $r=0$ the player on turn plays ordinary
 Nim on exactly these heaps. There is no extra pass between stages.
 
-Source: This implementation is defined here.
-Bibliography only: Duchêne et al., *Building Nim*,
-arXiv:1502.04068. -/
+Source: Duchêne, Dufour, Heubach and Larsson, [*Building Nim*](https://arxiv.org/pdf/1502.04068v2),
+arXiv:1502.04068v2, 27 August 2015, §1, rules, and §3, Theorem 3.1. -/
 def Wins : ℕ → ℕ → ℕ → ℕ → Prop
   | 0, a, b, c => ¬ NimLoses [a, b, c]
   | r + 1, a, b, c => ¬ Wins r (a + 1) b c ∨ ¬ Wins r a (b + 1) c ∨ ¬ Wins r a b (c + 1)
@@ -78,9 +72,9 @@ def Wins : ℕ → ℕ → ℕ → ℕ → Prop
 /-- **Winner at the change of stage.** With no tokens left to place, the player on turn wins
 from heights $(a,b,c)$ precisely when their bitwise exclusive or is nonzero.
 
-Source: This statement is proved here.
-Bibliography only: Duchêne et al., *Building Nim*,
-arXiv:1502.04068. -/
+Source: Duchêne, Dufour, Heubach and Larsson, [*Building Nim*](https://arxiv.org/pdf/1502.04068v2),
+arXiv:1502.04068v2, 27 August 2015, §1, Theorem 1.1 (Bouton's theorem for three heaps,
+credited there to Bouton) and the two-stage rule. -/
 theorem wins_zero_iff (a b c : ℕ) : Wins 0 a b c ↔ (a ^^^ b ^^^ c) ≠ 0 := by
   simp only [Wins, nim_iff, List.foldl_cons, List.foldl_nil]
   change (0 ^^^ a ^^^ b ^^^ c ≠ 0) ↔ _
@@ -197,9 +191,9 @@ place $n$ counters, one per move, before continuing with normal Nim. For positiv
 the first player can force a win exactly when $n+2$ is not a power of two. The additive
 condition avoids any convention about truncated natural subtraction.
 
-Source: This statement is proved here.
-Bibliography only: Duchêne et al., *Building Nim*,
-arXiv:1502.04068. -/
+Source: Duchêne, Dufour, Heubach and Larsson, [*Building Nim*](https://arxiv.org/pdf/1502.04068v2),
+arXiv:1502.04068v2, 27 August 2015, §3, Theorem 3.1, with the placement invariants of
+Lemma 2.1 and the binary endpoint conditions of Lemma 2.2. -/
 theorem wins_three_iff (n : ℕ) (hn : 0 < n) (heven : Even n) :
     Wins n 0 0 0 ↔ ∀ e : ℕ, n + 2 ≠ 2 ^ e := by
   obtain ⟨m, hm⟩ := heven

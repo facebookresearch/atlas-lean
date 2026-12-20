@@ -16,14 +16,10 @@ import Mathlib.Data.LawfulXor.Basic
 import Mathlib.Data.Nat.Bitwise
 
 /-!
-# Strategy for misère Nim
+# Bouton's strategy for misère Nim
 
 A move shortens exactly one heap, possibly to zero. Taking the final counter loses, so the
 player facing no legal move wins. Heaps of size zero may remain in the list.
-
-Source: The model is defined here; the results in this module are proved here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631.
 -/
 
 @[expose] public section
@@ -33,9 +29,8 @@ namespace MetaMathlibExt.BoutonNim.Misere
 /-- **Legal heap reduction.** For lists $p,q$ of natural heap sizes, $p\to q$ means that one
 entry is replaced by a strictly smaller natural number, with all other entries unchanged.
 
-Source: This implementation is defined here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §§1, 5–6, pp. 35, 38–39; list representation. -/
 def Move (p q : List ℕ) : Prop :=
   ∃ l r : List ℕ, ∃ a b : ℕ, b < a ∧ p = l ++ a :: r ∧ q = l ++ b :: r
 
@@ -47,9 +42,9 @@ private lemma sum_lt_of_move {p q : List ℕ} (h : Move p q) : q.sum < p.sum := 
 when a move is available and every allowed successor is winning for the opponent. With no
 legal move the player to act wins, including at the empty list.
 
-Source: This implementation is defined here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §6, p. 39; recursive normal form for the last-taker-loses
+rule, not the normal-play terminal convention. -/
 def Losing (p : List ℕ) : Prop :=
   (∃ q, Move p q) ∧ ∀ q, (h : Move p q) → ¬ Losing q
 termination_by p.sum
@@ -178,14 +173,13 @@ private lemma classify (p : List ℕ) : Losing p ↔ Safe p := by
 termination_by p.sum
 decreasing_by all_goals exact sum_lt_of_move hq
 
-/-- **Misère criterion.** A finite list $p$ of heap sizes is losing for the player
+/-- **Bouton's misère criterion.** A finite list $p$ of heap sizes is losing for the player
 to act exactly in the following cases: with every heap at most one, the number of ones is
 odd; with some heap larger than one, the bitwise XOR over all sizes is zero. Removing the
 last counter loses, so an empty board is winning for the player to act.
 
-Source: This statement is proved here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §§5–6, pp. 38–39, especially §6 on p. 39. -/
 theorem losing_iff (p : List ℕ) : Losing p ↔
     (if ∀ a ∈ p, a ≤ 1 then Odd (p.count 1) else p.foldl Nat.xor 0 = 0) := by
   rw [classify]
@@ -195,9 +189,8 @@ theorem losing_iff (p : List ℕ) : Losing p ↔
 removing a displayed single counter leaves a losing position. The displayed heap excludes
 the terminal case, in which no move exists.
 
-Source: This statement is proved here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §6, p. 39; the move on an even unit count. -/
 theorem unit_reply (l r : List ℕ) (h : ∀ v ∈ l ++ r, v ≤ 1)
     (he : (l ++ 1 :: r).count 1 % 2 = 0) :
     Move (l ++ 1 :: r) (l ++ 0 :: r) ∧ Losing (l ++ 0 :: r) := by
@@ -210,9 +203,8 @@ theorem unit_reply (l r : List ℕ) (h : ∀ v ∈ l ++ r, v ≤ 1)
 $l\mathbin{++}[a]\mathbin{++}r$. Leave one counter in it when the other heaps contain an even
 number of ones, and zero otherwise. This is legal and leaves the opponent a losing position.
 
-Source: This statement is proved here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §6, p. 39, parity choice for finite heap lists. -/
 theorem last_large_reply (l r : List ℕ) (a : ℕ) (ha : 1 < a) (h : ∀ v ∈ l ++ r, v ≤ 1) :
     let b := if (l ++ r).count 1 % 2 = 0 then 1 else 0
     Move (l ++ a :: r) (l ++ b :: r) ∧ Losing (l ++ b :: r) := by
@@ -223,9 +215,9 @@ theorem last_large_reply (l r : List ℕ) (a : ℕ) (ha : 1 < a) (h : ∀ v ∈ 
 $z$ of the list is nonzero, there is a heap $a$ on which the replacement $a\mapsto z\oplus a$
 is legal and leaves a losing misère position.
 
-Source: This statement is proved here.
-Bibliography only: C. L. Bouton, *Nim, a game with a complete mathematical theory*,
-DOI 10.2307/1967631. -/
+Source: Charles L. Bouton, [*Nim, A Game with a Complete Mathematical Theory*](https://doi.org/10.2307/1967631),
+*Annals of Mathematics* 3 (1901–1902), §§2, 5–6, pp. 36–39, normal move with the misère endgame
+excluded. -/
 theorem xor_reply {p : List ℕ} (h : 2 ≤ p.countP (fun a => decide (1 < a)))
     (hz : p.foldl Nat.xor 0 ≠ 0) : ∃ l r a, p = l ++ a :: r ∧
       Move p (l ++ (p.foldl Nat.xor 0 ^^^ a) :: r) ∧
