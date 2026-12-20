@@ -123,9 +123,9 @@ irreducible factors X⁴−c with c equal to 5, 83, 78, 92, 14 and 19. Adjoining
 splits them all. Its 24 roots are 43ʲt; Frobenius adds 6 to the exponent modulo 24, so the six
 quartics give six orbits of length four. Frobenius generates the Galois group of order four.
 
-Source: I. Kiming, [Comment on Proposition 6.8.2, p. 1](https://web.math.ku.dk/~kiming/lecture_notes/2003-2004-algebraic_number_theory_koch/6.8.2.pdf#page=1).
-The note treats common root exponents and conjugate factors. The finite field and its orbits
-are calculated here. -/
+Source: I. Kiming, [Comment on Proposition 6.8.2, p. 1](https://web.math.ku.dk/~kiming/lecture_notes/2003-2004-algebraic_number_theory_koch/6.8.2.pdf#page=1)
+(not read; unverified). The note treats common root exponents and conjugate factors.
+The finite field and its orbits are calculated here. -/
 public theorem six_quartic_frobenius_orbits_of_the_twenty_fourth_roots_of_eight_modulo_ninety_seven
     : let F := ZMod 97; let E := AdjoinRoot modulus
     orderOf (5 : F) = 96 ∧ (5 : F)^6 = 8 ∧
