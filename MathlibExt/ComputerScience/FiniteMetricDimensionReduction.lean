@@ -18,9 +18,11 @@ import MathlibExt.Geometry.Euclidean.JohnsonLindenstrauss
 /-!
 # Dimension reduction for finite metric data
 
-The least dimension is attained for a fixed finite set, and its maximum over all sets of
-any feasible cardinality is attained. The affine-span and Johnson-Lindenstrauss bounds apply
-to that maximum. The squared-distance criterion also yields a scaled bi-Lipschitz embedding.
+For a tolerance $\varepsilon\ge0$, the least dimension of a fixed finite set is attained by an
+admissible map (not necessarily injective), and its maximum over all sets of any feasible
+cardinality is attained. The affine-span and Johnson-Lindenstrauss bounds apply to that maximum.
+For $0\le\varepsilon<1$, the squared-distance criterion also yields an injective map with a
+scaled bi-Lipschitz distortion bound.
 -/
 
 @[expose] public section
@@ -59,17 +61,19 @@ private theorem ambient_mem {d : ℕ} (S : Finset (Space d)) {ε : ℝ} (hε : 0
   constructor <;> nlinarith
 
 /-- **Least dimension of a squared-distance embedding.**
-For a finite point set, minimize over the natural dimensions admitting a squared-distance
-embedding. At nonnegative tolerance the set of admissible dimensions contains the ambient
-dimension, so the minimum exists. The natural infimum is totalized to zero on an empty set.
+For a finite point set, minimize over the natural dimensions admitting a map that preserves
+squared distances within the tolerance. At nonnegative tolerance the set of admissible
+dimensions contains the ambient dimension, so the minimum exists. The natural infimum is
+totalized to zero on an empty set.
 
 Source: Larsen and Nelson, [equation (1) and discussion of dimension bounds, pp. 1–2](https://arxiv.org/pdf/1609.02094v2#page=1). -/
 noncomputable def leastDimension {d : ℕ} (S : Finset (EuclideanSpace ℝ (Fin d))) (ε : ℝ) : ℕ :=
   sInf (admissibleDimensions S ε)
 
 /-- **The least target dimension is attained.**
-At nonnegative tolerance there is an embedding into the least dimension, and every admissible
-map uses at least that many coordinates.
+For $\varepsilon\ge0$, the least dimension is itself admissible: some map (an admissible map,
+not necessarily injective) into that dimension preserves squared distances within factors
+$1\pm\varepsilon$, and every admissible dimension is at least the least one.
 
 Source: Larsen and Nelson, [equation (1), p. 1](https://arxiv.org/pdf/1609.02094v2#page=1),
 for the distance criterion. Attainment follows here by well-ordering and the identity map. -/
