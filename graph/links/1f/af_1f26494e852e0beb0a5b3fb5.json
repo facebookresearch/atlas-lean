@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/universal-mixed-sums/oeis-a300667/count-restricted-two-squares.md"}], "id": "af_1f26494e852e0beb0a5b3fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA300667Wanted.count_restricted_two_squares"}}]}

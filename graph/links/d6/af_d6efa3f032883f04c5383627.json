@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/robertson-schr-dinger-uncertainty-relation/mean-value.md"}], "id": "af_d6efa3f032883f04c5383627", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RobertsonUncertainty.meanValue"}}]}

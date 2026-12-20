@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/homotopy-extension/of-is-pushout.md"}], "id": "af_cd472756e2dcdd2e9abd159b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntervalHomotopyExtension.of_isPushout"}}]}

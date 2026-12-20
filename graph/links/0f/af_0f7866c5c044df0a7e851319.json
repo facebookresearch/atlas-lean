@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/immediate-2.md"}], "id": "af_0f7866c5c044df0a7e851319", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.X86TSO.SC.immediate"}}]}

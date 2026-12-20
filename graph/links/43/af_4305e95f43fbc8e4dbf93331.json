@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/period-lattice-plucker-bounds/is-bounded-by.md"}], "id": "af_4305e95f43fbc8e4dbf93331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PeriodLatticePluckerBounds.IsBoundedBy"}}]}

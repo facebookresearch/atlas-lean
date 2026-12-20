@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/labor-leisure-choice/labor-supply-has-deriv-at.md"}], "id": "af_46c66423c8bdcc205289b3e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LaborLeisure.laborSupply_hasDerivAt"}}]}

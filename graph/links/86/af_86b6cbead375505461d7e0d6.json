@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-groups-in-the-lower-numbering/mul-mem-maximal-ideal-pow-succ-iff.md"}], "id": "af_86b6cbead375505461d7e0d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.mul_mem_maximalIdeal_pow_succ_iff"}}]}

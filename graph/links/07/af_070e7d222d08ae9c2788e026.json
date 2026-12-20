@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue-delay/arrival-average-delay.md"}], "id": "af_070e7d222d08ae9c2788e026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.arrivalAverage_delay"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/singularities-of-pairs/pairs-discrepancies-and-multiplier-ideals/log-pairs/is-qfactorial.md"}], "id": "af_aaa2960a5d09e9a00a31a329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogPairs.IsQFactorial"}}]}

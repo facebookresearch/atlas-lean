@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/min-is-some-iff.md"}], "id": "af_5d459ea4f776c0810b1785cf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.min?_isSome_iff"}}]}

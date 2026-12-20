@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/lucas-critique/reduced-form-coeff.md"}], "id": "af_13d029bf4f65553a3bcd00ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PolicyInvariance.reducedFormCoeff"}}]}

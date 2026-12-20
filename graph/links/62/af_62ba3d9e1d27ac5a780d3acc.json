@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/geometric-topological-and-algebraic-problems/tensor.md"}], "id": "af_62ba3d9e1d27ac5a780d3acc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TensorRankPrimeField.tensor"}}]}

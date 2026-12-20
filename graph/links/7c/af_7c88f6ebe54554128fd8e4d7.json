@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/lintegral-path-law-succ.md"}], "id": "af_7c88f6ebe54554128fd8e4d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.RewardPathLaw.lintegral_pathLaw_succ"}}]}

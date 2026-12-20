@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/tendsto-one-sub-tsum.md"}], "id": "af_c99653de16327bb0d5ee8c70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KilledLinearBirthDeath.IsForwardSolution.tendsto_one_sub_tsum"}}]}

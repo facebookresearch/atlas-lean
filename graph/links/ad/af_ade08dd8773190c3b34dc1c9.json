@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-ffcurve-models/torsor-restriction.md"}], "id": "af_ade08dd8773190c3b34dc1c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.AnalyticBundlePrestack.torsorRestriction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/kato-chart-coefficient-models/ring-map-generator.md"}], "id": "af_834706ab55a1e77c5269407d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.KatoChartCoefficientModels.ringMap_generator"}}]}
