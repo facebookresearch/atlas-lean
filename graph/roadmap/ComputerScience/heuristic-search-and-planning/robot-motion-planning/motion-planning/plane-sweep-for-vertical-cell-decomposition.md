@@ -36,7 +36,7 @@ height and support neighbour searches, insertions and deletions in $O(\log n)$ t
 - [Half-edge records for polygonal obstacles](half-edge-records-for-polygonal-obstacles.md)
 - [Sweep status for vertical cell decomposition](sweep-status-for-vertical-cell-decomposition.md)
 - [Ordered binary trees](../../../data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/ordered.md)
-- [Vertex Walls](../../../not-yet-classified/vertical-decomposition-walls/vertex-walls.md)
+- [Vertex Walls](../vertical-decomposition-walls/vertex-walls.md)
 - [Wall of a trapezoidal decomposition](../trapezoidal-decompositions-of-planar-free-space/vseg.md)
 - [Vertical trapezoid](../trapezoidal-decompositions-of-planar-free-space/vtrap.md)
 - [Trapezoidal decomposition of a planar set](../trapezoidal-decompositions-of-planar-free-space/trap-decomp.md)
@@ -46,9 +46,9 @@ height and support neighbour searches, insertions and deletions in $O(\log n)$ t
 
 - [Crossing Edges eq of slab](../trapezoidal-decompositions-of-planar-free-space/crossing-edges-eq-of-slab.md)
 - [Edge Y lt of slab](../trapezoidal-decompositions-of-planar-free-space/edge-y-lt-of-slab.md)
-- [Top mem open Segment](../../../not-yet-classified/vertical-decomposition-walls/top-mem-open-segment.md)
-- [Bot mem open Segment](../../../not-yet-classified/vertical-decomposition-walls/bot-mem-open-segment.md)
-- [Length wall List le](../../../not-yet-classified/vertical-decomposition-walls/length-wall-list-le.md)
+- [Top mem open Segment](../vertical-decomposition-walls/top-mem-open-segment.md)
+- [Bot mem open Segment](../vertical-decomposition-walls/bot-mem-open-segment.md)
+- [Length wall List le](../vertical-decomposition-walls/length-wall-list-le.md)
 
 ## Expansion
 
@@ -87,8 +87,8 @@ For the uniform linear bound on the total number of trapezoids and walls, see
 and [Exists uniform card le](../trapezoidal-decompositions-of-planar-free-space/exists-uniform-card-le.md).
 For a supplied decomposition, see [Cell-graph reachability iff path-connectivity](../incidence-graph-connectivity-for-trapezoidal-dec/reachable-iff-joined-in.md).
 The reduction for a pair of query points in the whole plane is separate:
-[Exists bounded Workspace joined In](../../../not-yet-classified/vertical-query-reduction/exists-bounded-workspace-joined-in.md)
-and [Exists workspace reachable iff](../../../not-yet-classified/vertical-query-reduction/exists-workspace-reachable-iff.md).
+[Exists bounded Workspace joined In](../vertical-query-reduction/exists-bounded-workspace-joined-in.md)
+and [Exists workspace reachable iff](../vertical-query-reduction/exists-workspace-reachable-iff.md).
 
 ## Sources
 

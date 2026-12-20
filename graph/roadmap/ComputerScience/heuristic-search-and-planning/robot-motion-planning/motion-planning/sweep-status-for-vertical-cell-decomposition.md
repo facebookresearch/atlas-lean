@@ -26,7 +26,7 @@ first event and after the last. Starting and ending refer to increasing $x$, not
 - [Bounded polygonal workspace](../bounded-polygonal-workspaces/workspace.md)
 - [All vertices of a polygonal workspace](../bounded-polygonal-workspaces/all-vertices.md)
 - [General position of a polygonal workspace](../bounded-polygonal-workspaces/general-position.md)
-- [Edges](../../../not-yet-classified/vertical-decomposition-walls/edges.md)
+- [Edges](../vertical-decomposition-walls/edges.md)
 - [Crit X](../trapezoidal-decompositions-of-planar-free-space/crit-x.md)
 - [Is Slab](../trapezoidal-decompositions-of-planar-free-space/is-slab.md)
 - [Crossing Edges](../trapezoidal-decompositions-of-planar-free-space/crossing-edges.md)
