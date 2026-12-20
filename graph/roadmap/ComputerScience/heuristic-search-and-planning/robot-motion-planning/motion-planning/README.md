@@ -1,7 +1,10 @@
 # Combinatorial motion planning
 
 - [Construction of the vertical cell decomposition of a polygonal free space](remaining-clauses-of-exact-vertical-cell-decomposition-of-a.md)
-- [PSPACE-hardness of the generalized mover's problem](pspace-hardness-of-the-generalized-mover-s-problem.md)
+- [Legal configurations of linked polyhedra](legal-configurations-of-linked-polyhedra.md)
+- [The generalized mover's decision problem](generalized-mover-decision-problem.md)
+- [PSPACE-hardness of motion planning for linked polyhedra](pspace-hardness-for-linked-polyhedra.md)
+- [Lower bounds for planar motion planning and Sokoban](planar-motion-planning-lower-bounds.md)
 - [Algebraic motion planning is in PSPACE](algebraic-motion-planning-is-in-pspace.md)
 - [Time bound for motion planning by cylindrical algebraic decomposition](time-bound-for-motion-planning-by-cylindrical-algebraic-decomposition.md)
 - [Deterministic time bound for Canny's roadmap algorithm](deterministic-time-bound-for-cannys-roadmap-algorithm.md)
