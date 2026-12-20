@@ -2,6 +2,7 @@
 - [Best scalar approximation and maximal vector variance](operator-variance-and-best-scalar-approximation.md)
 
 - [Best approximation by integer translates of one function](best-approximation-by-integer-translates.md)
+- [The operator-norm distance from a self-adjoint operator to the orthogonal projections](nearest-projections-to-a-self-adjoint-operator.md)
 - [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md)
 - [Nearest-identity unitary completions of a contraction](nearest-identity-unitary-completions-of-a-contraction.md)
 - [Uniqueness of best approximation in strictly convex spaces](eq-of-is-best-approximation-of-strict-co.md)
