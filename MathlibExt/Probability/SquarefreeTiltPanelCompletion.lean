@@ -20,6 +20,7 @@ import Mathlib.Tactic
 # Independent completion of tilted score panels
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent repetitions. The squarefree score test
 separating pairwise information from realizable full independence is local.
 -/
@@ -36,6 +37,7 @@ the selected factors. This uses only the marginal responses, not any presumption
 the observed joint law factors.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent binary repetitions. This
 score-polynomial bookkeeping for a tilted panel is local. -/
 noncomputable def pick {I : Type*} [Fintype I] (N D : I → ℚ[X]) (b : I → Bool) : ℚ[X] :=
@@ -58,6 +60,7 @@ mutually independent bits. The score-mass reading has in mind panels of at least
 and a total with nonnegative coefficients, but the theorem assumes neither.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent samples in randomized algorithms. The
 implication from pairwise tilt audits to this independent-completion test is local. -/
 theorem complete {I : Type*} [Fintype I] [DecidableEq I] (P : ℚ[X]) (pn : P ≠ 0)
