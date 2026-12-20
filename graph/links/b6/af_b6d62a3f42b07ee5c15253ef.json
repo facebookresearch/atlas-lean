@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/realization.md"}], "id": "af_b6d62a3f42b07ee5c15253ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGameWanted.Realization"}}]}

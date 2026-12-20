@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/conormal-module-of-an-ideal/fst-eq-lift.md"}], "id": "af_560d18a7c400a210b58a02f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.CotangentSpaceDualNumber.fst_eq_lift"}}]}

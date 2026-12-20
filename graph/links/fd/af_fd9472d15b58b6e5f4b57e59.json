@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/induction-machine-torque-slip-characteristic/rotor-current-eq-div.md"}], "id": "af_fd9472d15b58b6e5f4b57e59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.InductionTorqueSlip.rotorCurrent_eq_div"}}]}

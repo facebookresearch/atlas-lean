@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/bilinear/forall-eq-one-iff-is-square.md"}], "id": "af_5fc2e7eb26c9f659127ae8b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "padicHilbertSymbol.forall_eq_one_iff_isSquare"}}]}

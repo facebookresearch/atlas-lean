@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/bipartite-instance.md"}], "id": "af_5cdb16facfbec19b69f55ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.BipartiteInstance"}}]}

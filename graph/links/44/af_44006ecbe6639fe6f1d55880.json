@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-vanishing-filtrations/jacobian-order-unit-mul.md"}], "id": "af_44006ecbe6639fe6f1d55880", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoVanishingFiltrations.jacobianOrder_unit_mul"}}]}

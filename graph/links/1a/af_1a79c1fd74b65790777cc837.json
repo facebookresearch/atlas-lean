@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/is-trace-class-rank-one.md"}], "id": "af_1a79c1fd74b65790777cc837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.isTraceClass_rankOne"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/curve-nonsingular.md"}], "id": "af_79be2c8add5b607f5817baf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.curve_nonsingular"}}]}

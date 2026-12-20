@@ -11,12 +11,12 @@ Apply the tree lemma to the given external-regret learner: it needs only an exte
 - [Correlated equilibrium](../../../../GameTheory/noncooperative-games/correlated-equilibria/is-correlated-eq.md)
 - [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 - [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
-- [The Littlestone dimension is the optimal mistake bound](../the-littlestone-dimension-is-the-optimal-mistake-bound.md)
+- [The Littlestone dimension is the optimal mistake bound](../online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on
 
 - [Swap regret of TreeSwap over a countable set of actions](../swap-and-internal-regret/swap-regret-of-treeswap-over-a-countable-set-of-actions.md)
-- [Agnostic online learnability is characterized by the Littlestone dimension](../agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
+- [Agnostic online learnability is characterized by the Littlestone dimension](../online-classification-mistake-bounds-littlestone-dimension/agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
 - [No-swap-regret dynamics converge to correlated equilibria](../../../../GameTheory/noncooperative-games/no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/square-complement/norm-square-complement-nonneg.md"}], "id": "af_a5014a3e21da0776fe835844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.normSquareComplement_nonneg"}}]}

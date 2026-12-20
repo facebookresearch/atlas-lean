@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/konig-line-coloring.md"}], "id": "af_2a1632221459cb91fcca710e", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.konig_line_coloring"}}]}

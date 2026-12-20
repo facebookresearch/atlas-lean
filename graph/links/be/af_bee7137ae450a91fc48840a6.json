@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/one-le-depth-of-is-domain.md"}], "id": "af_bee7137ae450a91fc48840a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.one_le_depth_of_isDomain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress-plane-strain.md"}], "id": "af_f97a17ffa8edc9c46f49ee89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.EnsembleMomentum.modeledReynoldsStress_planeStrain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/well-formed.md"}], "id": "af_69b6e8dca18e7cd7f86ab01b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution.WellFormed"}}]}

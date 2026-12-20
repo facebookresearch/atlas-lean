@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/tensor-polynomial-is-homogeneous.md"}], "id": "af_a7f6fa2a78ca9675404c1d9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.tensorPolynomial_isHomogeneous"}}]}
