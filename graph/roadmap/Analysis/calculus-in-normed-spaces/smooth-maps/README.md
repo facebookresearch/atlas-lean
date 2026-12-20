@@ -18,6 +18,8 @@ Continuous derivatives of finite order, smooth maps and analytic maps on subsets
 - [Smoothness of affine maps and coordinates](smoothness-of-affine-maps-and-coordinates/README.md)
 - [Taylor jets and iterated Fréchet derivatives](taylor-jets-and-iterated-fr-chet-derivatives/README.md)
 - [Continuous differentiability on a set](continuous-differentiability-on-a-set.md)
+- [Smoothness and analyticity of the real sine](smoothness-of-the-real-sine.md)
+- [Iterated derivatives of a left constant multiple](iterated-derivative-of-a-left-constant-multiple.md)
 - [Composition of continuously differentiable maps on sets](composition-on-sets.md)
 - [The derivative criterion for one more order on an open set](derivative-criterion-on-an-open-set.md)
 - [Regularity of operator inversion at an isomorphism](regularity-of-operator-inversion.md)

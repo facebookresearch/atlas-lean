@@ -13,15 +13,15 @@ converge to zero in the Schwartz space $\mathcal S(\mathbb R)$ and give an examp
 - [Schwartz-class functions on the line](../../../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/schwartz-carrier.md)
 - [Extended supremum norm on a set](../../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [The Gaussian is a Schwartz function](../../../../distributions/schwartz-space/gaussian-mem-schwartz.md): the factor $x\mapsto e^{-x^2}$ on the line.
-- [Instability of sine modes for the backward heat equation](unstable-sine-modes-for-the-backward-heat-equation.md): the unweighted initial data $e^{-m}\sin(mx)$.
 
 ## Proof depends on
 
+- [Uniform decay of the initial sine data in every derivative order](uniform-decay-of-sine-data.md): for the weighted Leibniz estimates at time zero.
 - [The Gaussian is a Schwartz function](../../../../distributions/schwartz-space/gaussian-mem-schwartz.md)
 
 ## Expansion
 
-Attach the initial Schwartz-seminorm bounds and the instability estimates for Gaussian-weighted data. Hunter, §5.1.3, Example 5.6, p. 132; §5.A, (5.72), p. 166.
+Bound the initial Schwartz seminorms using the product rule. Separately construct solutions for the Gaussian-weighted data, specify their time interval and prove the positive-time instability estimate for those solutions. Hunter, §5.1.3, Example 5.6, p. 132; §5.A, (5.72), p. 166.
 
 ## Sources
 
