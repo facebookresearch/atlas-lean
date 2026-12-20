@@ -14,6 +14,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
 - [A product bound for Frobenius roots](products.md)
+- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Comparison with two successive Frobenius roots](successive-roots.md)
 - [An ordinary ideal power inside a higher Frobenius-root bound](ordinary-powers.md)
 
