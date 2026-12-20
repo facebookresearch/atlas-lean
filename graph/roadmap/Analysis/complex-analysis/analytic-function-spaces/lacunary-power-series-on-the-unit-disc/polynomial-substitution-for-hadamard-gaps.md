@@ -14,7 +14,7 @@ $$g(D(0,1+\varepsilon))\subset D(0,1)\cup D(1,\delta).$$
 ## Proof depends on
 
 - [Midpoints of distinct $\ell^p$ unit vectors in $\mathbb{R}^2$ have norm less than one](../../../banach-spaces/sequence-spaces/geometry-of-finite-dimensional-p-spaces/pi-lp-two-strict-convex.md): use the Euclidean norm on the complex plane for the unit vectors $1$ and $w$.
-- [Polynomial Map continuous](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-triviality/polynomial-map-continuous.md): in real coordinates the substitution is a polynomial map, so the preimage of the union of the two discs is open.
+- [Polynomial Map continuous](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-triviality/polynomial-map-continuous.md): in real coordinates the substitution is a polynomial map, so the preimage of the union of the two discs is open.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the closed unit disc in that preimage is compact.
 
 ## Expansion

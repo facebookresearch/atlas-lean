@@ -17,14 +17,14 @@ $$
 ## Depends on
 
 - [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Topological obstruction to global continuous stabilization on non-contractible manifolds](topological-obstruction-to-global-continuous-stabilization-on-manifolds.md)
 
 ## Proof depends on
 
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Topological obstruction to global continuous stabilization on non-contractible manifolds](topological-obstruction-to-global-continuous-stabilization-on-manifolds.md)
 
 ## Background

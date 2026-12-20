@@ -4,7 +4,7 @@ Let $k$ be any field, $n$ a natural number and $P = k[X_1, \dots, X_n]$ the poly
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

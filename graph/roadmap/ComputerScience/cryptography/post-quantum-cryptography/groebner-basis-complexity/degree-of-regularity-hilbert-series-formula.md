@@ -29,13 +29,13 @@ In the field case, for every $d < d_{\mathrm{reg}}(I)$ the semi-regularity injec
 
 - [Semi-regular polynomial sequence](semi-regular-polynomial-sequence.md)
 - [Hilbert series of a graded quotient by a regular sequence](hilbert-series-of-graded-quotient-and-regular-sequence.md)
-- [Hilbert Series](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/hilbert-series.md)
+- [Hilbert Series](../../../../RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/hilbert-series.md)
 
 ## Proof depends on
 
 - [Semi-regular polynomial sequence](semi-regular-polynomial-sequence.md)
 - [Hilbert series of a graded quotient by a regular sequence](hilbert-series-of-graded-quotient-and-regular-sequence.md)
-- [Hilbert Series](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/hilbert-series.md)
+- [Hilbert Series](../../../../RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/hilbert-series.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
 ## Sources
