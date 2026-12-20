@@ -16,7 +16,7 @@ public import CSLibExt.Computability.Complexity.SearchProblems
 Definition of `TFSigma2P` on bitstring search relations.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.SearchProblemsWanted
 
@@ -38,5 +38,11 @@ def TFSigma2P : Set SearchRel :=
   {R | ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool × List Bool → Bool,
     IsPolyTime V ∧ (∀ x : List Bool, ∃ y : List Bool, y.length ≤ p.eval x.length ∧ R x y = true) ∧
       ∀ x y, R x y = true ↔ ∀ z : List Bool, z.length = p.eval x.length → V (x, y, z) = true}
+
+theorem mem_tfSigma2P_iff (R : SearchRel) :
+    R ∈ TFSigma2P ↔ ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool × List Bool → Bool,
+      IsPolyTime V ∧ (∀ x : List Bool, ∃ y : List Bool, y.length ≤ p.eval x.length ∧ R x y = true) ∧
+        ∀ x y, R x y = true ↔ ∀ z : List Bool, z.length = p.eval x.length → V (x, y, z) = true :=
+  Iff.rfl
 
 end Cslib.SearchProblemsWanted
