@@ -120,12 +120,12 @@ $z$ during that window, times $c$, is at most $\Pr(d(S_n,z)\le a+b)$. The chance
 distance at least $a$, times $c$, is at most $\Pr(d(S_n,z)\ge a-b)$.
 
 Sources:
-- A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*,
-  [§2, Proposition 2.7, pp. 5–6](https://arxiv.org/pdf/1506.02605v3#page=6), for both inequalities
-  for a bi-invariant distance.
-- A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids*,
-  [Remark 1.2, p. 2](https://arxiv.org/pdf/2307.03125v1#page=2) and
-  [§4, Propositions 4.3–4.4, p. 9](https://arxiv.org/pdf/2307.03125v1#page=9). Proposition 4.4
+- [A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*
+  (§2, Proposition 2.7, pp. 5–6)][khare2015metric], for both inequalities for a bi-invariant
+  distance.
+- [A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids,
+  including all Lie groups* (Remark 1.2, p. 2; §4, Propositions 4.3–4.4,
+  p. 9)][khare2023leftinvariant]. Proposition 4.4
   gives both window bounds for left-invariant monoids, with nonnegative thresholds, $1\le m\le n$,
   and the minimum remainder probability as factor. Here the initial multiplier is the identity,
   the factor can be any lower bound, and real thresholds and time zero are allowed. -/
@@ -238,11 +238,11 @@ possibly nonmeasurable distance events by outer probability. Neither moments nor
 distributions are required.
 
 Sources:
-- A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*,
-  [§2, Theorem 2.1, p. 4](https://arxiv.org/pdf/1506.02605v3#page=4), for complete separable
-  semigroups with bi-invariant distance.
-- A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids*,
-  [§4, Theorem 4.1, p. 9](https://arxiv.org/pdf/2307.03125v1#page=9), extends the equivalence
+- [A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*
+  (§2, Theorem 2.1, p. 4)][khare2015metric], for complete separable semigroups with bi-invariant
+  distance.
+- [A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids,
+  including all Lie groups* (§4, Theorem 4.1, p. 9)][khare2023leftinvariant] extends the equivalence
   to the complete left-invariant case. Both sources take the limit to be a random element; the
   statement for an arbitrary, possibly nonmeasurable, specified limit $Y$, without completeness,
   is proved here. -/
@@ -269,11 +269,11 @@ Cauchy in probability. A positive probability of pathwise convergence already im
 first case.
 
 Sources:
-- A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*,
-  [§2, Theorem 2.1 and its proof, pp. 4–6](https://arxiv.org/pdf/1506.02605v3#page=4), for the
-  bi-invariant case and the zero–one law for convergence.
-- A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids*,
-  [§4, Theorem 4.1, p. 9](https://arxiv.org/pdf/2307.03125v1#page=9), for the complete
+- [A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*
+  (§2, Theorem 2.1 and its proof, pp. 4–6)][khare2015metric], for the bi-invariant case and the
+  zero–one law for convergence.
+- [A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids,
+  including all Lie groups* (§4, Theorem 4.1, p. 9)][khare2023leftinvariant], for the complete
   left-invariant case and its almost-sure divergence alternative. Here the convergent branch
   supplies a measurable limit on the original space, and the divergent branch explicitly
   negates the two-index Cauchy criterion in probability. -/
