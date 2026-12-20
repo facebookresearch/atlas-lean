@@ -17,8 +17,9 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite graph walks and transitions, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
-describes transition matrices and statistical distance. The pathwise comparison for supplied
-forward and reverse kernels and its growth bound are derived here.
+describes transition matrices and statistical distance. Forgetting the newest state cannot increase
+the distance: this is an instance of Lemma 6.3(5), p. 169, read through Lemma 6.3(7), which relates
+statistical difference to half the $\ell_1$ distance.
 -/
 
 @[expose] public section
@@ -48,8 +49,9 @@ gives total variation. The recursion also applies to unnormalized positive masse
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite graph walks and transitions, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
-defines finite walks and statistical distance. The direction comparison and per-step growth
-certificate are derived here, rather than a spectral mixing bound. -/
+defines finite walks and statistical distance. Forgetting the newest state cannot increase the
+distance: this is an instance of Lemma 6.3(5), p. 169, read through Lemma 6.3(7), which relates
+statistical difference to half the $\ell_1$ distance. -/
 theorem direction (m : V → ℝ) (P Q : V → V → ℝ) (pos : ∀ i, 0 < m i)
     (p : ∀ i j, 0 ≤ P i j) (q : ∀ i j, 0 ≤ Q i j)
     (sp : ∀ i, (∑ j, P i j) = 1) (sq : ∀ i, (∑ j, Q i j) = 1)

@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Direction advantage for a walk trajectory
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite graph walks and transitions, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan describes transition matrices and statistical distance. The pathwise comparison for supplied forward and reverse kernels and its growth bound are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite graph walks and transitions, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan describes transition matrices and statistical distance. Forgetting the newest state cannot increase the distance: this is an instance of Lemma 6.3(5), p. 169, read through Lemma 6.3(7), which relates statistical difference to half the $\ell_1$ distance. -/
 
 open MathlibExt.Probability.WalkArrowPathAdvantage
 namespace WalkArrowPathAdvantageTest
