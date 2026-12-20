@@ -18,16 +18,17 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open ProbabilityTheory MeasureTheory Set Real
 
-/-- **A horizontal tangent fixes a positive solution of the Gaussian profile equation.**
+/-- **First integral and Gaussian law for the Gaussian profile equation at a horizontal tangent.**
 On an open interval let $U>0$, $U'=v$ and $v'=-1/U$. At a point $c$ with $v(c)=0$,
 write $h=U(c)$. Then $U(x)\exp(v(x)^2/2)=h$, and the standard normal distribution
-function at $-v(x)$ equals $1/2+(x-c)\phi(0)/h$. Thus the height and location of the
-horizontal tangent determine both functions throughout the interval.
+function at $-v(x)$ equals $1/2+(x-c)\phi(0)/h$, for every $x$ in the interval, where
+$\phi$ is the standard normal density.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.43, p. 139, asks for the Gaussian isoperimetric profile’s
-second-order equation and concavity. The converse reconstruction of any positive solution on an
-open interval from a horizontal tangent and its height is proved here. -/
+second-order equation and concavity. The first integral $U\exp(v^2/2)$ and the affine law for
+the standard normal distribution function at $-v$, for any positive solution on an open
+interval with a horizontal tangent, are proved here. -/
 theorem gaussian_profile_peak_reconstruction (a b c : ℝ) (hc : c ∈ Ioo a b)
     (U v : ℝ → ℝ) (pos : ∀ x ∈ Ioo a b, 0 < U x)
     (du : ∀ x ∈ Ioo a b, HasDerivAt U (v x) x)
