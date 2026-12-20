@@ -26,10 +26,13 @@ namespace MathlibExt.Combinatorics.PerturbedSetGapIsolation
 open Finset
 variable {I : Type*} [DecidableEq I]
 
-/-- **Near-optimal competitors separated at one coordinate.** Fix every other weight.
-The best set containing the distinguished coordinate has objective $A+z$ when its weight
-is $z$; the best set avoiding it has objective $B$. If both classes contain a solution
-within $g$ of global optimality, their two minima must lie within $g$ of each other.
+/-- **Near-optimal competitors separated at one coordinate.** Let $F$ be a finite family of
+sets, $i$ a coordinate, $c$ integer weights and $z, A, B, g$ integers. Suppose that, after erasing
+$i$, every member of $F$ containing $i$ has cost at least $A$ and every member avoiding $i$ has
+cost at least $B$. If some $U \in F$ containing $i$ has full cost (its cost after erasing $i$,
+plus $z$) at most $\min(A+z, B) + g$, and some $V \in F$ avoiding $i$ has cost at most
+$\min(A+z, B) + g$, then $B - A - g \le z \le B - A + g$. When both bounds are attained, $A + z$
+and $B$ are the two class minima.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7 and its matching-polynomial expansion, p. 16. Vadhan uses distinct matching
@@ -63,14 +66,13 @@ theorem grid (M g : ℕ) (a : ℤ) : #{z : Fin M | a-g ≤ (z.val:ℤ) ∧ (z.va
   rw [Int.card_Icc] at h; omega
 
 open Classical in
-/-- **Independent-grid isolation with a positive gap tolerance.** Let a finite family
-of subsets have integer costs given by summing independent grid coordinates. Call a grid
-assignment bad when two different members are both within $g$ of the global minimum. For
-each coordinate, deleting that coordinate from all objective sums leaves two class minima
-that depend only on the other coordinates. When one class is empty the coordinate cannot
-witness a bad assignment. The count of bad assignments is at most $|I|(2g+1)M^{|I|-1}$
-for grid size $M$. This is an absolute count, allowing zero tolerance (a tied optimum)
-and vacuous bounds when $M$ is small. No determinant or independence of witness events is used.
+/-- **Independent-grid isolation with a gap tolerance.** Let $F$ be a finite family of
+subsets of a finite index set $I$, let $M$ be a natural number and $g \ge 0$ an integer tolerance.
+Give each coordinate $i$ a weight $w(i)$ in the grid $0 \le w(i) < M$, and let the cost of a set
+be the sum of its coordinates' weights. Call an assignment bad when two different members of $F$
+both have cost at most $g$ more than every member of $F$. The number of bad assignments is at
+most $|I|(2g+1)M^{|I|-1}$. Zero tolerance (tied optima) is allowed, and the bound may be vacuous
+when $M$ is small.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7 and its matching-polynomial expansion, p. 16. Vadhan gives a randomized
