@@ -25,20 +25,23 @@ rule here are derived for a different estimand.
 namespace MathlibExt.Probability.ProductMeanBudgetSplit
 open Finset
 
-/-- **Relative risk of a product.** For two independent unbiased estimates normalized to
-mean one, let their variances be $A/m$ and $B/n$ for positive probe counts $m,n$. This is
-the product estimator's relative quadratic risk, including the interaction term that would
-be absent in a first-order approximation.
+/-- **Relative risk of a product.** For real numbers $A,B,m,n$, put $r=A/m$ and $s=B/n$, with
+real division (so a quotient by zero is $0$). The value is $r+s+rs$. When $m,n$ are positive
+probe counts and $r,s$ are the variances of two independent estimates with mean one, this is
+the variance of their product.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
 samples one oracle to estimate its mean. Here two separate mean estimates are multiplied. -/
 noncomputable def risk (A B m n : ℝ) := A/m+B/n+(A/m)*(B/n)
 
-/-- **Independent product risk.** On two finite, independent probability spaces, if the
-normalized outputs each have mean one and the stated sample-mean second moments, their
-product has mean one and the exact risk above. The finite-sum equality also holds for signed
-tables satisfying the moment conditions, though those do not in general describe laws.
+/-- **Independent product risk.** Let $p,f$ be real functions on a finite type $I$ and $q,g$ real
+functions on a finite type $J$, let $A,B,m,n$ be reals, and put $r=A/m$, $s=B/n$. Suppose
+$\sum_i p_i=1$, $\sum_j q_j=1$, $\sum_i p_if_i=1$, $\sum_j q_jg_j=1$, $\sum_i p_if_i^2=1+r$ and
+$\sum_j q_jg_j^2=1+s$. Then, under the product weights $p_iq_j$, the mean
+$\sum_{i,j}p_iq_jf_ig_j$ is $1$ and the weighted squared error
+$\sum_{i,j}p_iq_j(f_ig_j-1)^2$ about one is $r+s+rs$, the value of `risk A B m n`. The weights
+need not be nonnegative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. The
