@@ -25,7 +25,7 @@ where $\Phi_q^+(\xi) = \mathbb{E}[e^{i \xi \overline{X}_{\mathbf{e}_q}}]$ and $\
 - [Law of a Lévy process started at $x$](../../foundations/laws-of-random-variables-and-identical-distribut/levy-process-law.md)
 - [Evaluation events are measurable](../../stochastic-calculus/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Integrals against the exponential law](../../distributions/continuous/exponential-distribution/integral-exp-measure-eq-set-integral.md)
 - [Complex Gamma-type integral](../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/integral-pow-mul-cexp-neg-mul.md)
 - [Splitting a Lévy process at its supremum at an independent exponential time](splitting-at-the-supremum-at-an-exponential-time.md)

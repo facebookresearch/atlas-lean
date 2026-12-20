@@ -70,11 +70,6 @@ cluster representatives. -/
 noncomputable def periodicVertexIndex (V : Type*) [Countable V] : V -> Nat :=
   (Countable.exists_injective_nat V).choose
 
-omit [DecidableEq V] in
-lemma periodicVertexIndex_injective :
-    Function.Injective (periodicVertexIndex V) :=
-  (Countable.exists_injective_nat V).choose_spec
-
 omit [Countable V] in
 lemma PeriodicGraph.self_mem_cluster (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (x : V) : x ∈ P.cluster omega x :=
@@ -187,7 +182,7 @@ lemma PeriodicGraph.injOn_cluster_infiniteClusterRepSet
       rw [hclusters]
       exact P.self_mem_cluster omega y
     exact this
-  exact periodicVertexIndex_injective
+  exact (Countable.exists_injective_nat V).choose_spec
     (le_antisymm (hx.2 y hxy) (hy.2 x hxy.symm))
 
 lemma PeriodicGraph.numInfiniteClusters_eq_repSet_encard

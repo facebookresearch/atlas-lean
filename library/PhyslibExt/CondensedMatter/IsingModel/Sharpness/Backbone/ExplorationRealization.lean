@@ -135,12 +135,6 @@ def shb_explorationAdvance (H : SimpleGraph V) (s : shb_AmbientSegment V) :
     SimpleGraph V :=
   H.deleteEdges s.edgeSet
 
-omit [LinearOrder V] in
-lemma shb_explorationAdvance_mono {H K : SimpleGraph V} (hHK : H ≤ K)
-    (s : shb_AmbientSegment V) :
-    shb_explorationAdvance H s ≤ shb_explorationAdvance K s := by
-  exact SimpleGraph.deleteEdges_mono hHK
-
 /-- The exploration on subgraphs that tries all segments in a fixed order and deletes the edges
 of the explored segment. -/
 noncomputable def shb_randomCurrentExploration :

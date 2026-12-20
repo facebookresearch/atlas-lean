@@ -2,7 +2,7 @@
 
 A pivotal structure on a rigid monoidal category is a monoidal natural isomorphism $j : \mathrm{Id}_{\mathcal{C}} \xrightarrow{\sim} (-)^{**}$; a pivotal fusion category is spherical when the induced left and right categorical traces agree on every endomorphism.
 
-Let $\mathbb{F}$ be a field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) with left duals $(X^*, \mathrm{ev}_X, \mathrm{coev}_X)$, where $\mathrm{ev}_X : X^* \otimes X \to \mathbf{1}$ and $\mathrm{coev}_X : \mathbf{1} \to X \otimes X^*$. A **pivotal structure** on $\mathcal{C}$ is a monoidal natural isomorphism $j : \mathrm{Id}_{\mathcal{C}} \xrightarrow{\sim} (-)^{**}$, meaning a family of isomorphisms $j_X : X \xrightarrow{\sim} X^{**}$ natural in $X$ and compatible with the canonical monoidal isomorphism $(X \otimes Y)^{**} \cong X^{**} \otimes Y^{**}$ and unit $\mathbf{1}^{**} \cong \mathbf{1}$.
+Let $\mathbb{F}$ be a field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) with left duals $(X^*, \mathrm{ev}_X, \mathrm{coev}_X)$, where $\mathrm{ev}_X : X^* \otimes X \to \mathbf{1}$ and $\mathrm{coev}_X : \mathbf{1} \to X \otimes X^*$. A **pivotal structure** on $\mathcal{C}$ is a monoidal natural isomorphism $j : \mathrm{Id}_{\mathcal{C}} \xrightarrow{\sim} (-)^{**}$, meaning a family of isomorphisms $j_X : X \xrightarrow{\sim} X^{**}$ natural in $X$ and compatible with the canonical monoidal isomorphism $(X \otimes Y)^{**} \cong X^{**} \otimes Y^{**}$ and unit $\mathbf{1}^{**} \cong \mathbf{1}$.
 
 Given a pivotal structure $j$, every endomorphism $f \in \operatorname{End}_{\mathcal{C}}(X)$ has a **left categorical trace** and a **right categorical trace** in $\operatorname{End}_{\mathcal{C}}(\mathbf{1}) \cong \mathbb{F}$ (when $\mathbb{F}$ is algebraically closed):
 
@@ -14,11 +14,11 @@ A pivotal fusion category $(\mathcal{C}, j)$ is **spherical** if $\operatorname{
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 
 ## Sources
 

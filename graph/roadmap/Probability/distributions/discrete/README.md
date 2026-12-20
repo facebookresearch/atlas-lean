@@ -85,3 +85,4 @@ Laws on countable sets, with their mass functions, moments and tails: discrete u
 - [Lower bound for a tie of two Poisson counts](le-poisson-tie.md)
 - [Group totals of independent Poisson counts](map-sums-pi-poisson-measure.md)
 - [Poisson sampling splits cell counts](poisson-measure-bind-histogram.md)
+- [Root criterion for a product of normalised linear factors](poisson-binomial-odds-roots.md)

@@ -23,7 +23,7 @@ is an isomorphism of $A_L$-modules. Moreover, $\operatorname{Leaps}_k(A)=\operat
 
 - [Finitely generated algebra](../finitely-generated-algebra.md) specifies the hypothesis on $A$; for $L$ use [Multivariate polynomials and their coefficients](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), with variables indexed by the arbitrary set $J$ and each polynomial involving only finitely many of them.
 - The first components form a [Submodule](../../../Algebra/modules/submodule.md) of the ordinary $k$-derivations: the length-one product rule is $D_1(ab)=aD_1(b)+D_1(a)b$ (Definition 1.13 and Lemma 1.14(3), pp. 4–5).
-- [Linear maps out of an extension of scalars](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md) identifies how the assignment $\delta\mapsto\widetilde\delta$ extends $L$-linearly in the source of $\Phi_m$ (§3.2, p. 10).
+- [Linear maps out of an extension of scalars](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md) identifies how the assignment $\delta\mapsto\widetilde\delta$ extends $L$-linearly in the source of $\Phi_m$ (§3.2, p. 10).
 
 ## Proof depends on
 

@@ -6,6 +6,7 @@
 ## Other irreducibility criteria
 
 - [Irreducibility from one integer value and a gap between root moduli](irreducibility-from-one-value-and-a-root-gap/README.md)
+- [Ringeling’s irreducible prime-indexed quadrinomial](ringeling-prime-indexed-quadrinomial.md)
 - [Cohn's irreducibility criterion](cohn-criterion.md)
 - [An irreducibility test from two integer values and an Apollonius circle](two-value-apollonius-criterion.md)
 - [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
@@ -13,3 +14,4 @@
 - [Quadratics in integer power series](quadratics-in-integer-power-series/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
+- [When squaring the variable makes an irreducible quadratic reducible](square-substitution-for-a-quadratic.md)
