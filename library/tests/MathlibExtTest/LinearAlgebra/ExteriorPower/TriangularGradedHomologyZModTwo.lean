@@ -54,6 +54,8 @@ open scoped TensorProduct ZeroObject
 
 namespace MathlibExtTest.TriangularGradedHomologyZModTwo
 
+attribute [local reducible] exteriorPower.ProductFiltration.index
+
 private def delta : FirstSummandMap (R := ℤ) (M := ℤ) (N := ℤ) (M' := ℤ) (N' := ℤ) where
   map :=
     { toFun := fun p => (2 * p.1 + p.2, 2 * p.2)
@@ -95,16 +97,24 @@ private lemma coordinate₀_mixed (x : ⋀[ℤ]^0 ℤ) (y : ⋀[ℤ]^1 ℤ) :
   change (TensorProduct.lid ℤ ℤ) ((TensorProduct.congr E₀ E₁)
     (associatedGradedEquiv ℤ ℤ ℤ 1 0 (by decide)
       (mixedClass ℤ ℤ ℤ 1 0 (by decide) (x ⊗ₜ[ℤ] y)))) = _
-  rw [associatedGradedEquiv_mixedClass, TensorProduct.congr_tmul, TensorProduct.lid_tmul]
-  rfl
+  have h : associatedGradedEquiv ℤ ℤ ℤ 1 0 (by decide)
+      (mixedClass ℤ ℤ ℤ 1 0 (by decide) (x ⊗ₜ[ℤ] y)) = x ⊗ₜ[ℤ] y :=
+    associatedGradedEquiv_mixedClass ℤ ℤ ℤ 1 0 (by decide) (x ⊗ₜ[ℤ] y)
+  rw [h]
+  exact congrArg (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.congr_tmul E₀ E₁ x y)
 
 private lemma coordinate₁_mixed (x : ⋀[ℤ]^1 ℤ) (y : ⋀[ℤ]^0 ℤ) :
     coordinate₁ (mixedClass ℤ ℤ ℤ 1 1 (by decide) (x ⊗ₜ[ℤ] y)) = E₁ x * E₀ y := by
   change (TensorProduct.lid ℤ ℤ) ((TensorProduct.congr E₁ E₀)
     (associatedGradedEquiv ℤ ℤ ℤ 1 1 (by decide)
       (mixedClass ℤ ℤ ℤ 1 1 (by decide) (x ⊗ₜ[ℤ] y)))) = _
-  rw [associatedGradedEquiv_mixedClass, TensorProduct.congr_tmul, TensorProduct.lid_tmul]
-  rfl
+  have h : associatedGradedEquiv ℤ ℤ ℤ 1 1 (by decide)
+      (mixedClass ℤ ℤ ℤ 1 1 (by decide) (x ⊗ₜ[ℤ] y)) = x ⊗ₜ[ℤ] y :=
+    associatedGradedEquiv_mixedClass ℤ ℤ ℤ 1 1 (by decide) (x ⊗ₜ[ℤ] y)
+  rw [h]
+  exact congrArg (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.congr_tmul E₁ E₀ x y)
 
 private lemma zero_map (f : ℤ →ₗ[ℤ] ℤ) (x : ⋀[ℤ]^0 ℤ) :
     E₀ (exteriorPower.map 0 f x) = E₀ x :=
@@ -120,7 +130,8 @@ private lemma coordinate₀_gradeMap (z : G 0) :
   induction t using TensorProduct.inductionOn with
   | add t u ht hu => simp only [map_add, ht, hu, mul_add]
   | tmul x y =>
-    rw [FirstSummandMap.gradeMap_mixed_tmul]
+    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 0 (by decide) x y
+    rw [h]
     simp only [coordinate₀_mixed, zero_map, one_map, relative_value]
     ring
 
@@ -130,25 +141,34 @@ private lemma coordinate₁_gradeMap (z : G 1) :
   induction t using TensorProduct.inductionOn with
   | add t u ht hu => simp only [map_add, ht, hu, mul_add]
   | tmul x y =>
-    rw [FirstSummandMap.gradeMap_mixed_tmul]
+    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 1 (by decide) x y
+    rw [h]
     simp only [coordinate₁_mixed, one_map, zero_map, first_value]
     ring
 
-private def coordinate (q : Fin 2) : G q ≃ₗ[ℤ] ℤ := by
-  fin_cases q
-  · exact coordinate₀
-  · exact coordinate₁
+@[implicit_reducible]
+private def coordinate (q : Fin 2) : G q ≃ₗ[ℤ] ℤ :=
+  Fin.cases (motive := fun q : Fin 2 => G q ≃ₗ[ℤ] ℤ) coordinate₀ (fun r : Fin 1 =>
+    Fin.cases coordinate₁ (fun s : Fin 0 => Fin.elim0 s) r) q
 
 private lemma coordinate_gradeMap (q : Fin 2) (z : G q) :
     coordinate q (delta.gradeMap 1 q.val z) = 2 * coordinate q z := by
-  fin_cases q
-  · exact coordinate₀_gradeMap z
-  · exact coordinate₁_gradeMap z
+  revert z
+  refine Fin.cases (motive := fun q : Fin 2 => ∀ z : G q,
+    coordinate q (delta.gradeMap 1 q.val z) = 2 * coordinate q z) ?_
+    (fun r : Fin 1 => Fin.cases ?_ (fun s : Fin 0 => Fin.elim0 s) r) q
+  · intro z
+    exact coordinate₀_gradeMap z
+  · intro z
+    exact coordinate₁_gradeMap z
 
-private def mixedUnit (q : Fin 2) : G q := by
-  fin_cases q
-  · exact mixedClass ℤ ℤ ℤ 1 0 (by decide) (E₀.symm 1 ⊗ₜ[ℤ] E₁.symm 1)
-  · exact mixedClass ℤ ℤ ℤ 1 1 (by decide) (E₁.symm 1 ⊗ₜ[ℤ] E₀.symm 1)
+@[implicit_reducible]
+private def mixedUnit (q : Fin 2) : G q :=
+  Fin.cases (motive := fun q : Fin 2 => G q)
+    (mixedClass ℤ ℤ ℤ 1 0 (by decide) (E₀.symm 1 ⊗ₜ[ℤ] E₁.symm 1))
+    (fun r : Fin 1 => Fin.cases
+      (mixedClass ℤ ℤ ℤ 1 1 (by decide) (E₁.symm 1 ⊗ₜ[ℤ] E₀.symm 1))
+      (fun s : Fin 0 => Fin.elim0 s) r) q
 
 private lemma coordinate_mixedUnit (q : Fin 2) : coordinate q (mixedUnit q) = 1 := by
   fin_cases q
@@ -164,7 +184,7 @@ private def integerReduction : ℤ →ₗ[ℤ] ZMod 2 where
   map_add' := Int.cast_add
   map_smul' := by
     intro r z
-    simp only [zsmul_eq_mul, Int.cast_mul]
+    simp only [zsmul_eq_mul, Int.cast_mul, RingHom.id_apply]
 
 private def reduction (q : Fin 2) : G q →ₗ[ℤ] ZMod 2 :=
   integerReduction.comp (coordinate q).toLinearMap
@@ -178,8 +198,7 @@ private lemma grade_exact (q : Fin 2) :
   constructor
   · rintro ⟨x, rfl⟩
     change (coordinate q (delta.gradeMap 1 q.val x) : ZMod 2) = 0
-    rw [coordinate_gradeMap, Int.cast_mul]
-    norm_num
+    rw [coordinate_gradeMap, Int.cast_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
   · intro hz
     have hcast : (coordinate q z : ZMod 2) = 0 := hz
     obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (coordinate q z) 2).mp hcast
@@ -196,6 +215,7 @@ private lemma reduction_surjective (q : Fin 2) : Function.Surjective (reduction 
   rw [LinearEquiv.apply_symm_apply]
   exact hz
 
+@[implicit_reducible]
 private def twoTerm (A : Type) [AddCommGroup A] [Module ℤ A] (d : A →ₗ[ℤ] A) :
     ChainComplex (ModuleCat.{0} ℤ) ℕ :=
   ChainComplex.of (fun n => if n ≤ 1 then ModuleCat.of ℤ A else 0)
@@ -203,9 +223,12 @@ private def twoTerm (A : Type) [AddCommGroup A] [Module ℤ A] (d : A →ₗ[ℤ
     (by intro n; cases n <;> exact zero_comp)
 
 private abbrev V := ⋀[ℤ]^1 (ℤ × ℤ)
+@[implicit_reducible]
 private def totalComplex := twoTerm V (exteriorPower.map 1 delta.map)
+@[implicit_reducible]
 private def stageComplex (q : ℕ) :=
   twoTerm (filtration ℤ ℤ ℤ 1 q) (delta.stageMap 1 q)
+@[implicit_reducible]
 private def gradedComplex (q : Fin 2) := twoTerm (G q) (delta.gradeMap 1 q.val)
 
 private def reductionCofork (q : Fin 2) : CokernelCofork ((gradedComplex q).d 1 0) :=
@@ -223,7 +246,7 @@ private def homologyZModIso (q : Fin 2) :
     (gradedComplex q).homology 0 ≅ ModuleCat.of ℤ (ZMod 2) :=
   ChainComplex.isoHomologyι₀ (gradedComplex q) ≪≫
     IsColimit.coconePointUniqueUpToIso
-      ((gradedComplex q).opcyclesIsCokernel (rfl : (ComplexShape.down ℕ).prev 0 = 1))
+      ((gradedComplex q).opcyclesIsCokernel 1 0 (by simp))
       (reductionIsColimit q)
 
 private lemma homologyZModIso_from_term (q : Fin 2) :
@@ -231,7 +254,7 @@ private lemma homologyZModIso_from_term (q : Fin 2) :
       (homologyZModIso q).hom = ModuleCat.ofHom (reduction q) := by
   simp only [homologyZModIso, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
   exact IsColimit.comp_coconePointUniqueUpToIso_hom
-    ((gradedComplex q).opcyclesIsCokernel (rfl : (ComplexShape.down ℕ).prev 0 = 1))
+    ((gradedComplex q).opcyclesIsCokernel 1 0 (by simp))
     (reductionIsColimit q) WalkingParallelPair.one
 
 /-- This class starts with the actual mixed unit in the native adjacent-stage quotient. -/
@@ -258,7 +281,8 @@ private lemma rawHomologyClass_two (q : Fin 2) : (2 : ℤ) • rawHomologyClass 
   have hi := (ModuleCat.mono_iff_injective (homologyZModIso q).hom).mp (by infer_instance)
   apply hi
   rw [map_zsmul, rawHomologyClass_read, map_zero]
-  norm_num [zsmul_eq_mul]
+  change (2 : ZMod 2) = 0
+  decide
 
 private def rawFirstVector : V :=
   exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => ((1 : ℤ), (0 : ℤ)))
@@ -292,7 +316,8 @@ private lemma mixed_first_section_value : (mixedFirstSection : V) = rawFirstVect
   change (injection ℤ ℤ ℤ 1 (index 1 1 (by decide))
       (E₁.symm 1 ⊗ₜ[ℤ] E₀.symm 1) : ExteriorAlgebra ℤ (ℤ × ℤ)) =
     (rawFirstVector : ExteriorAlgebra ℤ (ℤ × ℤ))
-  rw [injection_tmul_val, zero_exterior_unit, map_one, mul_one]
+  have h := injection_tmul_val ℤ ℤ ℤ 1 (index 1 1 (by decide)) (E₁.symm 1) (E₀.symm 1)
+  rw [h, zero_exterior_unit, map_one, mul_one]
   simpa only [exteriorPower.coe_map] using
     congrArg (fun v : V => (v : ExteriorAlgebra ℤ (ℤ × ℤ))) first_unit_inclusion
 
@@ -372,12 +397,17 @@ example (q : Fin 2) (x : filtration ℤ ℤ ℤ 1 q.val) :
 example : delta.map (0, 1) = (1, 2) ∧ delta.offDiagonal 1 = 1 := by
   constructor
   · norm_num [delta]
-  · change 2 * 0 + 1 = 1
-    norm_num
+  · norm_num [delta, FirstSummandMap.offDiagonal]
 
 example : coordinate 0 (delta.gradeMap 1 0 (mixedUnit 0)) = 2 ∧
     coordinate 1 (delta.gradeMap 1 1 (mixedUnit 1)) = 2 := by
-  constructor <;> rw [coordinate_gradeMap, coordinate_mixedUnit, mul_one]
+  constructor
+  · have h := coordinate_gradeMap (0 : Fin 2) (mixedUnit 0)
+    rw [coordinate_mixedUnit, mul_one] at h
+    exact h
+  · have h := coordinate_gradeMap (1 : Fin 2) (mixedUnit 1)
+    rw [coordinate_mixedUnit, mul_one] at h
+    exact h
 
 /-- Both actual grade complexes have homology ZMod 2, with nonzero mixed unit classes killed by two. -/
 example : rawHomologyClass 0 ≠ 0 ∧ rawHomologyClass 1 ≠ 0 ∧
@@ -391,6 +421,8 @@ end MathlibExtTest.TriangularGradedHomologyZModTwo
 
 
 namespace IntegralOneOneUnshuffle
+
+open scoped Classical
 
 universe uIR uIM
 
@@ -435,7 +467,14 @@ private theorem shuffle_one_one_cases (s : Shuffle 1 1) :
       intro h
       have e := s.perm.injective (h.trans h₀.symm)
       exact (by decide : (1 : Fin 2) ≠ 0) e
-    have h₁ : s.perm 1 = 1 := by omega
+    have h₁ : s.perm 1 = 1 := by
+      have hv := (s.perm 1).isLt
+      have hz : (s.perm 1).val ≠ 0 := by
+        intro h
+        exact hn (Fin.ext h)
+      apply Fin.ext
+      change (s.perm 1).val = 1
+      omega
     left
     apply Shuffle.ext
     apply Equiv.ext
@@ -443,12 +482,26 @@ private theorem shuffle_one_one_cases (s : Shuffle 1 1) :
     fin_cases i
     · simpa [straightShuffle] using h₀
     · simpa [straightShuffle] using h₁
-  · have h₀' : s.perm 0 = 1 := by omega
+  · have h₀' : s.perm 0 = 1 := by
+      have hv := (s.perm 0).isLt
+      have hz : (s.perm 0).val ≠ 0 := by
+        intro h
+        exact h₀ (Fin.ext h)
+      apply Fin.ext
+      change (s.perm 0).val = 1
+      omega
     have hn : s.perm 1 ≠ 1 := by
       intro h
       have e := s.perm.injective (h.trans h₀'.symm)
       exact (by decide : (1 : Fin 2) ≠ 0) e
-    have h₁ : s.perm 1 = 0 := by omega
+    have h₁ : s.perm 1 = 0 := by
+      have hv := (s.perm 1).isLt
+      have ho : (s.perm 1).val ≠ 1 := by
+        intro h
+        exact hn (Fin.ext h)
+      apply Fin.ext
+      change (s.perm 1).val = 0
+      omega
     right
     apply Shuffle.ext
     apply Equiv.ext
@@ -518,11 +571,15 @@ private theorem unshuffle_one_one_ιMulti (v : Fin 2 → M) :
 
 end GenericOneOne
 
-private abbrev IntPair := Fin 2 → ℤ
+/-- The original two-coordinate integer module. -/
+abbrev IntPair := Fin 2 → ℤ
 
-private def firstVector : IntPair := Pi.single (0 : Fin 2) 1
-private def secondVector : IntPair := Pi.single (1 : Fin 2) 1
-private def integralPair : Fin 2 → IntPair := fun i => if i = 0 then firstVector else secondVector
+/-- The original first coordinate vector. -/
+def firstVector : IntPair := Pi.single (0 : Fin 2) 1
+/-- The original second coordinate vector. -/
+def secondVector : IntPair := Pi.single (1 : Fin 2) 1
+/-- The original ordered pair of integer coordinate vectors. -/
+def integralPair : Fin 2 → IntPair := fun i => if i = 0 then firstVector else secondVector
 
 /-- The two independent integer coordinate vectors have the signed and ordered `(1,1)`
 unshuffle image.
