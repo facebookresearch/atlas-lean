@@ -16,7 +16,7 @@ $$
 
 subject to the restriction that no identifier occurs more than once in a bunch. Here $I$ and "," are the multiplicative unit and combination, and $1$ and ";" are the additive unit and combination. Write $\Gamma(\Delta)$ for a bunch with a distinguished sub-bunch occurrence $\Delta$, and $\Gamma(\Delta')$ for the result of replacing that occurrence by $\Delta'$. Write $i(\Gamma)$ for the list of identifiers encountered in an inorder traversal of $\Gamma$, and $\Gamma \cong \Delta$ when $\Gamma$ and $\Delta$ are isomorphic as trees, meaning that one is obtained from the other by a type-preserving renaming of identifiers.
 
-*Coherent equivalence* $\equiv$ is the least [equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md) on typing bunches satisfying:
+*Coherent equivalence* $\equiv$ is the least [equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md) on typing bunches satisfying:
 
 1. the commutative monoid equations for ";" with unit $1$;
 2. the commutative monoid equations for "," with unit $I$;
@@ -56,7 +56,7 @@ closed under term contexts, where $M[N/x]$ denotes capture-avoiding substitution
 
 ## Depends on
 
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Proof depends on
 
