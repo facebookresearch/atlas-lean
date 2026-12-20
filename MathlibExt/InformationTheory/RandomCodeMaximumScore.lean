@@ -34,9 +34,11 @@ $y,k$ of $1-F_y(k)^m$, divided by $mL$. One decoder per book attains the maximum
 unnormalized numerator counts ties without treating all tied messages as failures.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §18.2, pp. 353–354, discusses iid random coding and maximum-likelihood
-decoding before the threshold rule (18.10). The finite threshold-sum identity for the exact
-ensemble mean, rather than a threshold-decoder bound, is derived here.
+of August 16, 2024, §18.2, pp. 353–355, gives the maximum-likelihood decoder (18.8) and the
+i.i.d. codebook ensemble $c_m \sim P_X$ (p. 355); §18.5, pp. 359–360, bounds the
+ensemble-averaged maximum-likelihood error (Theorem 18.8) and discusses ties. The finite
+threshold-sum identity for the exact ensemble mean, rather than a threshold-decoder bound, is
+derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem random_code_maximum_score {X Y : Type*} [Fintype X] [Fintype Y]
     (p : X → ℝ) (pn : ∑ x, p x = 1) (W : X → Y → ℕ) (L m : ℕ) (hm : 0 < m)
