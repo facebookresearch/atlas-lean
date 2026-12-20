@@ -284,7 +284,7 @@ theorem offsets [Nonempty A] (R : J → A → ℝ) (c : J → ℝ) :
     simp only [hm, T, sum_add_distrib, add_sub_add_right_eq_sub]; rfl
 
 omit [DecidableEq A] in
-/-- **Row means minimize the squared reliability norm.**
+/-- **Energy about arbitrary row reference levels.**
 Let $q\ge1$ be the alphabet size. Subtracting arbitrary reference levels $c_j$ gives centered
 energy plus the nonnegative penalty $q\sum_j(\bar R_j-c_j)^2$, where $\bar R_j$ is the mean of
 row $j$.
