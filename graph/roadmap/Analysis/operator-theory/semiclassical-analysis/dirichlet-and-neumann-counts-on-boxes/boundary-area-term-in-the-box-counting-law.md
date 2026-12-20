@@ -18,12 +18,12 @@ $N_D$ uses the Dirichlet spectrum of the open box. For $N_N$ the eigenvalues, wi
 - [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
 - [Semiclassical counting coefficient](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/semiclassical-counting-coefficient.md)
-- [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1(U)$](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 
 - [Strict box eigenvalue counts by orthants](strict-box-eigenvalue-counts-by-orthants.md): let $A$ be the full lattice count and $A_j$ the count in the section $m_j=0$, all with the same strict cutoff. A point with no zero coordinates has $2^d$ sign choices; a point with exactly one zero has $2^{d-1}$. Thus $2^d N_D=A-\sum_j A_j+O(\Lambda^{(d-2)/2})$ and $2^d N_N=A+\sum_j A_j+O(\Lambda^{(d-2)/2})$. The error allows for points with at least two zero coordinates: each remaining coordinate has $O(\sqrt\Lambda)$ possible integer values.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): stretch the open unit ball by the diagonal factors $a_i\sqrt\Lambda/\pi$ to get the full ellipsoid, and omit the $j$th factor for its coordinate section. Their volumes are the appropriate unit-ball volume times the product of the stretch factors.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): stretch the open unit ball by the diagonal factors $a_i\sqrt\Lambda/\pi$ to get the full ellipsoid, and omit the $j$th factor for its coordinate section. Their volumes are the appropriate unit-ball volume times the product of the stretch factors.
 - [Lattice-point count of a dilate with boundary error](../../../../Geometry/discrete-geometry/part-01/lattice-points-in-dilated-regions/lattice-point-count-asymptotics.md): applied in dimension $d-1$ to a fixed ellipsoidal section at scale $\sqrt\Lambda/\pi$, this gives its volume up to $O(\Lambda^{(d-2)/2})$. In dimension two the sections are intervals with $O(1)$ counting errors. The sum of the face products $\sum_j\prod_{i\ne j}a_i$ is $|\partial B|/2$, giving the stated signs and factor $1/4$.
 
 ## Expansion

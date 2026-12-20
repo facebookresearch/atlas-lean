@@ -14,9 +14,9 @@ The functions are smooth on the closed box, vanish on every face, and satisfy $-
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2((0, 1))$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescale the unit-interval sine basis to each side length.
-- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescaling to $(0,a_j)$ gives the eigenvalue $(\pi m_j/a_j)^2$. The coordinate second derivatives add, and each product vanishes on every face.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): expand in each interval sine basis in turn. If a square-integrable function is orthogonal to every product, all its iterated coefficients vanish; one-dimensional completeness in each variable gives that the function is zero almost everywhere. Thus the products exhaust the box modes.
+- [The sine Hilbert basis of $L^2((0, 1))$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescale the unit-interval sine basis to each side length.
+- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescaling to $(0,a_j)$ gives the eigenvalue $(\pi m_j/a_j)^2$. The coordinate second derivatives add, and each product vanishes on every face.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): expand in each interval sine basis in turn. If a square-integrable function is orthogonal to every product, all its iterated coefficients vanish; one-dimensional completeness in each variable gives that the function is zero almost everywhere. Thus the products exhaust the box modes.
 
 ## Sources
 

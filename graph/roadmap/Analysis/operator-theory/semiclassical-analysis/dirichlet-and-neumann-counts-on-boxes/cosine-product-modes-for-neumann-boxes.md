@@ -11,13 +11,13 @@ The functions are smooth on the closed box, have zero normal derivative on each 
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Normal Derivative](../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
-- [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1(U)$](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 
 - [Neumann wavenumber on an interval](../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md): each cosine has second derivative minus its squared wavenumber times itself and first derivative zero at both ends; the zero wavenumber gives the constant factor.
 - [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): even extension to a circle of period twice the side length gives completeness of the interval cosine modes.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): apply the complete interval cosine expansions successively in each variable. Orthogonality to every product forces all iterated coefficients to vanish and hence the function to vanish almost everywhere on the box.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): apply the complete interval cosine expansions successively in each variable. Orthogonality to every product forces all iterated coefficients to vanish and hence the function to vanish almost everywhere on the box.
 
 ## Sources
 
