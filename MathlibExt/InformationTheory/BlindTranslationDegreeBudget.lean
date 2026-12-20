@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Blind translation groups of polynomial readouts
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §5.1, Construction 5.14, p. 139. Vadhan describes univariate evaluation at field sites. The shift
 ambiguity of a pair of polynomial readouts and the budget for realizing it are local.
 -/
@@ -33,6 +34,7 @@ vanishes identically. It is not enough for the determinant to vanish at a single
 sampled site; the test here is the polynomial identity itself, so poles cause no division.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §5.1, Construction 5.14, p. 139. Vadhan evaluates polynomials at field sites. The two-point
 identity is defined here. -/
 def blind (P Q : F[X]) (h : F) : Prop := P*taylor h Q = Q*taylor h P
@@ -102,6 +104,7 @@ $S$ if and only if $|S|$ divides both degrees. No closure of the ambient field o
 primality of the set size is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §5.1, Construction 5.14, p. 139. Vadhan defines evaluation codes over finite fields. The complete
 blind-shift realization and the degree restriction are proved here. -/
 theorem budget (S : Finset F) (zero : 0 ∈ S)
