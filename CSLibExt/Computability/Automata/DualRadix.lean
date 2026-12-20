@@ -61,20 +61,21 @@ theorem criterion (w : List Bool) : w ∈ machine.accepts ↔
   change (machine.eval w).val = 0 ↔ value 2 w % 3 = 0 ∧ value 3 w % 4 = 0
   have bound := (machine.eval w).isLt; omega
 
+-- Repeated copies of `01` reach all twelve residues; for a target residue `q`, appending
+-- `12 - q` copies of that pair gives acceptance from `q` and from no other state.
 private def hops (k : Nat) := (List.replicate k [false,true]).flatten
 private theorem probes :
     (∀ q : Fin 12, machine.eval (hops q.val) = q) ∧
     ∀ p q : Fin 12, machine.evalFrom p (hops (12-q.val)) = 0 ↔ p=q := by decide
 
 /-- **Every residue is reachable and no two have the same right language.**
-Repeated copies of 01 reach all twelve residues. For any target residue $q$, appending
-$12-q$ copies of that pair gives acceptance from $q$ and from no other state. Thus all
-twelve right languages are necessary, and the empty word's residue is included.
+Every state is reachable from the start, and any two distinct states differ on some
+continuation.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 Exercise 1(q), p. 21,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These explicit
-accessibility and distinguishing words are proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Reachability and
+distinguishability of the states are proved here. -/
 theorem separates : (∀ q : Fin 12, ∃ w, machine.eval w = q) ∧
     Function.Injective machine.acceptsFrom := by
   refine ⟨fun q => ⟨_,probes.1 q⟩,?_⟩
