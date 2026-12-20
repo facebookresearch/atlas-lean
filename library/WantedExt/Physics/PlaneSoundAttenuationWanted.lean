@@ -16,15 +16,21 @@ public import Mathlib.Analysis.Real.Sqrt
 
 namespace WantedExt.Physics
 
-/-- **First-order attenuation of the outgoing acoustic mode.** In Lamb's linear model for an
-ideal gas at rest, shear viscosity and heat conduction act without bulk viscosity, radiation,
-body forces or quadratic heating. The acoustic mode driven at angular frequency `ω` at `x = 0`
-has lossless exponent `m₀ = -iω/c` for the convention `exp(iωt + mx)`.
+/-- **First-order attenuation of the outgoing acoustic mode.** Consider an ideal gas at rest
+in `x > 0`, with pressure `p₀ > 0`, density `ρ₀ > 0` and specific heat capacities `0 < Cv < Cp`
+at constant volume and pressure, respectively. Lamb's linear model has shear viscosity
+`μ > 0` and thermal conductivity `k > 0`. It neglects bulk viscosity, radiation, body forces
+and quadratic heating. Set `γ = Cp/Cv`, `c = √(γ p₀/ρ₀)`, `b = c/√γ`, `ν = μ/ρ₀` and
+`χ = k/(ρ₀ Cv)`.
 
-Scale the kinematic viscosity `ν` and thermal diffusivity `χ` by the same real parameter `ε`.
-Substitution of `m₀ + εz` into the dispersion equation makes both the constant and the linear
-terms vanish exactly when `z = -α`. The positive coefficient `α` gives the amplitude decay
-of this first-order acoustic approximation in `x > 0`. The separate thermal mode is excluded.
+Drive the plane `x = 0` at angular frequency `ω > 0`. With the convention `exp(iωt + mx)`,
+the outgoing lossless exponent is `m₀ = -iω/c`. Scale `ν` and `χ` by one real parameter `ε`.
+For a complex correction `z`, substitute `m₀ + εz` into Lamb's dispersion equation. The residual
+and its derivative with respect to `ε` both vanish at zero exactly when `z = -α`, where
+`α = (ω²/c³) (2ν/3 + (1 - b²/c²) χ/2)` is positive.
+
+For all real times `t` and positions `x > 0`, the first-order acoustic mode with exponent
+`m₀ - α` has amplitude `exp(-αx)`. This formula excludes the separate thermal mode.
 Here `ω`, `χ` and `α` correspond to Lamb's `σ`, `ν′` and `1/l`.
 
 Source: [H. Lamb, *Hydrodynamics* (6th ed., Art. 360, pp. 648–650,
