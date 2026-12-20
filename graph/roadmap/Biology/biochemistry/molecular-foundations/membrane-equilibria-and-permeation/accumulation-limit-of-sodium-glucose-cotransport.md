@@ -26,7 +26,7 @@ $$
 
 ## Context
 
-Epithelial and membrane transport. Item 1 is Eq. 3 of the first source (Methods, "Determination of stoichiometry"), where the concentration gradients are balanced by the electrical driving force according to a Gibbs free-energy relation; item 2 regroups that equation; item 3 is its Eq. 4; and item 4 is its Eq. 5 with the Fig. 6 legend, which reads the coupling ratio $n$ off the inverse of the slope. The first source measured sodium-to-glucose coupling ratios of 1 for human SGLT2 (at 37 °C) and 2 for human SGLT1 (at 22 °C, confirmed at 37 °C), and a review gives the same two ratios. The page states only the zero-driving-force relation for a transporter with a given $n$. It gives no concentrations or potentials for a cell, and says nothing about rates, about the kinetic cycle, or about the other transporters that move glucose or sodium across a cell; the concentration ratio a cell actually keeps is not given by this relation alone.
+Epithelial and membrane transport. Item 1 is Eq. 3 of the first source (Methods, "Determination of stoichiometry"), which equates the electrical term and the two concentration terms at the reversal potential; item 2 regroups that equation; item 3 is its Eq. 4; and item 4 is its Eq. 5 with the Fig. 6 legend, which reads the coupling ratio $n$ off the inverse of the slope when plotted against $(RT/F)\ln[\mathrm S]_{\mathrm o}$. The first source measured sodium-to-glucose coupling ratios of 1 for human SGLT2 (at 37 °C) and 2 for human SGLT1 (at 22 °C, confirmed at 37 °C), and a review gives the same two ratios. The page states only the zero-driving-force relation for a transporter with a given $n$. It gives no concentrations or potentials for a cell, and says nothing about rates, about the kinetic cycle, or about the other transporters that move glucose or sodium across a cell; the concentration ratio a cell actually keeps is not given by this relation alone.
 
 ## Depends on
 
@@ -38,7 +38,7 @@ Epithelial and membrane transport. Item 1 is Eq. 3 of the first source (Methods,
 
 ## Expansion
 
-*Source status.* The first source prints $[\mathrm S]_{\mathrm i}/[\mathrm S]_{\mathrm o}=([\mathrm{Na}]_{\mathrm o}/[\mathrm{Na}]_{\mathrm i})^{n}e^{-nV_{\mathrm r}F/(RT)}$ (Eq. 3), with $V_{\mathrm r}$ the reversal potential, at which the sugar-induced current is zero, the equivalent expression for $V_{\mathrm r}$ in item 3 (Eq. 4), and the slope of $V_{\mathrm r}$ against $\ln[\mathrm S]_{\mathrm o}$ used to estimate $n$ as in item 4 (Eq. 5 and Fig. 6). Its $V_{\mathrm r}$ has the sign of $\Delta\phi$ here, the inside potential minus the outside potential. The review's table gives the coupling ratios 2 for SGLT1 and 1 for SGLT2.
+*Source status.* The first source prints $[\mathrm S]_{\mathrm i}/[\mathrm S]_{\mathrm o}=([\mathrm{Na}]_{\mathrm o}/[\mathrm{Na}]_{\mathrm i})^{n}e^{-nV_{\mathrm r}F/(RT)}$ (Eq. 3), with $V_{\mathrm r}$ the reversal potential, at which the sugar-induced current is zero, the equivalent expression for $V_{\mathrm r}$ in item 3 (Eq. 4), and the slope of $V_{\mathrm r}$ against $(RT/F)\ln[\mathrm S]_{\mathrm o}$ used to estimate $n$ as in item 4 (Eq. 5 and Fig. 6). Its $V_{\mathrm r}$ has the sign of $\Delta\phi$ here, the inside potential minus the outside potential. The review's table gives the coupling ratios 2 for SGLT1 and 1 for SGLT2.
 
 ## Sources
 
