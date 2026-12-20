@@ -19,6 +19,7 @@ import Mathlib.GroupTheory.Finiteness
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Order.Filter.Ultrafilter.Basic
+import MathlibExt.GroupTheory.GroupClassesShared
 
 /-!
 # Embedding periodic groups in simple periodic groups
@@ -31,6 +32,15 @@ CC BY 4.0.
 We construct a tower of periodic groups. At each step every nonidentity element of the old
 group normally generates at least the whole old group in the new one. The direct limit is
 therefore simple. The proof here does not require any periodic quotient theorem.
+
+The key is to put different copies of the same translation at different heights. If the group
+is not locally finite, take an infinite finitely generated subgroup `H` of the input itself.
+Index columns by `H` and put the translation in column `i` at twice the height `f i` from
+`descending`. The shifts by `H` have bounded height difference, so they preserve the group of
+bounded-band triangular permutations. Each column has a lower neighbour, allowing a conjugate
+of any nontrivial translation to control that column's output. If the input is locally finite,
+two columns suffice: arbitrary dependence within their finite bands still gives finite orbits
+of uniformly bounded size for each permutation, so the two columns can control each other.
 -/
 
 namespace MathlibExt.GroupTheory.PeriodicGroupSimpleEmbeddingKourovka11Problem106Wanted
@@ -61,8 +71,7 @@ private def InBand (c : H → ℤ) (t : Finset ℤ) (p : Columns H G) : Prop :=
 private def Triangular (p : Columns H G) : Prop :=
   ∀ i z w j, (∀ k < j, z k = w k) → disp p i z j = disp p i w j
 
-private abbrev LocFin (G : Type) [Group G] :=
-  ∀ s : Set G, s.Finite → Finite (Subgroup.closure s)
+open MathlibExt.GroupTheory.GroupClassesShared (IsLocallyFinite)
 
 omit [Group H] [Group G] in
 private theorem band_pow {c : H → ℤ} {t : Finset ℤ} {p : Columns H G} (hp : InBand c t p)
@@ -74,7 +83,7 @@ private theorem band_pow {c : H → ℤ} {t : Finset ℤ} {p : Columns H G} (hp 
 
 private def moves (G : Type) [Group G] (c : H → ℤ) : Submonoid (Columns H G) where
   carrier := {p | (∃ t, InBand c t p) ∧ (∃ s : Set G, s.Finite ∧ ∀ i z j, disp p i z j ∈ s) ∧
-    (¬ LocFin G → Triangular p)}
+    (¬ IsLocallyFinite G → Triangular p)}
   one_mem' := by
     refine ⟨⟨∅, fun _ _ _ _ => rfl⟩, ⟨{1}, finite_singleton _, ?_⟩, ?_⟩ <;> simp [Triangular, disp]
   mul_mem' := by
@@ -105,7 +114,7 @@ private theorem common_power (hG : ∀ g : G, IsOfFinOrder g) {s : Set G} (hs : 
     (Nat.dvd_factorial (hG g).orderOf_pos (hm (mem_image_of_mem _ hg)))⟩
 
 omit [Group H] in
-private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ LocFin G)
+private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ IsLocallyFinite G)
     {c : H → ℤ} {p : Columns H G} (hp : p ∈ moves G c) {t : Finset ℤ} (ht : InBand c t p) :
     IsOfFinOrder p := by
   induction t using Finset.induction_on_min generalizing p with
@@ -143,12 +152,12 @@ private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ LocF
 omit [Group H] in
 /-- In the locally finite case, all orbits have size bounded by the number of possible
 tuples of displacements in the band, independently of the column and the initial state. -/
-private theorem local_torsion (h : LocFin G) {c : H → ℤ} {p : Columns H G}
+private theorem local_torsion (h : IsLocallyFinite G) {c : H → ℤ} {p : Columns H G}
     (hp : p ∈ moves G c) {t : Finset ℤ} (ht : InBand c t p) : IsOfFinOrder p := by
   classical
   obtain ⟨s, hs, hd⟩ := hp.2.1
   let A := Subgroup.closure s
-  let : Finite A := h s hs
+  let : Finite A := by simpa [A] using h hs.toFinset
   let : Fintype A := Fintype.ofFinite _
   let m := Fintype.card (↥t → A)
   refine isOfFinOrder_iff_pow_eq_one.mpr ⟨m.factorial, Nat.factorial_pos _, ?_⟩
@@ -192,7 +201,7 @@ omit [Group H] in
 private theorem moves_torsion (hG : ∀ g : G, IsOfFinOrder g) {c : H → ℤ} {p : Columns H G}
     (hp : p ∈ moves G c) : IsOfFinOrder p := by
   obtain ⟨t, ht⟩ := hp.1
-  by_cases h : LocFin G
+  by_cases h : IsLocallyFinite G
   · exact local_torsion h hp ht
   · exact triangular_torsion hG h hp ht
 
@@ -221,11 +230,15 @@ private structure Layout (G H : Type) [Group G] [Group H] where
   ab : ∀ i, a i ≠ b i
   ac : ∀ i, a i ≠ c i
   bc : ∀ i, b i ≠ c i
-  ordered : ¬ LocFin G → ∀ i, a i < b i ∧ b i < c i
+  ordered : ¬ IsLocallyFinite G → ∀ i, a i < b i ∧ b i < c i
   near : (range fun i => b i - c i).Finite
   bounded : ∀ h, (range fun i => c (h⁻¹ * i) - c i).Finite
   cover : ∃ s : Set H, s.Finite ∧ ∀ i, ∃ h ∈ s, c (h⁻¹ * i) = a i
 
+/-- Take an ultrafilter limit of `|i j| - |j|` as `j` escapes finite sets. At fixed `i` the
+possible differences form a finite set, so the limit is attained on an ultrafilter-large set.
+Dropping the first letter of a shortest word for `i j` gives a descending neighbour: one of
+the finitely many choices of first letter works on an ultrafilter-large set as well. -/
 private theorem descending {ι : Type} [Finite ι] (P : Group.Generators H ι) [Infinite H] :
     ∃ f : H → ℤ, (∀ h, (range fun i => f (h⁻¹ * i) - f i).Finite) ∧
       ∃ s : Set H, s.Finite ∧ ∀ i, ∃ h ∈ s, f (h⁻¹ * i) = f i - 1 := by
@@ -286,7 +299,7 @@ private theorem descending {ι : Type} [Finite ι] (P : Group.Generators H ι) [
 private theorem exists_layout (hG : ∀ g : G, IsOfFinOrder g) :
     ∃ (H : Type) (_ : Group H), (∀ h : H, IsOfFinOrder h) ∧ Nonempty (Layout G H) := by
   classical
-  by_cases h : LocFin G
+  by_cases h : IsLocallyFinite G
   · let c : Perm Bool → ℤ := fun i => if i = 1 then 0 else 2
     refine ⟨Perm Bool, inferInstance, isOfFinOrder_of_finite, ⟨{
       a := fun i => 2 - c i, b := fun _ => 1, c := c
@@ -301,11 +314,12 @@ private theorem exists_layout (hG : ∀ g : G, IsOfFinOrder g) :
     · subst i
       exact ⟨swap true false, mem_univ _, by decide⟩
     · exact ⟨i, mem_univ _, by simp [c, hi]⟩
-  · unfold LocFin at h
+  · unfold IsLocallyFinite at h
     push Not at h
-    obtain ⟨s, hs, hI⟩ := h
-    let K := Subgroup.closure s
-    let : Group.FG K := (Group.fg_iff_subgroup_fg K).mpr ((Subgroup.fg_iff K).mpr ⟨s, rfl, hs⟩)
+    obtain ⟨s, hI⟩ := h
+    let K := Subgroup.closure (s : Set G)
+    let : Group.FG K := (Group.fg_iff_subgroup_fg K).mpr
+      ((Subgroup.fg_iff K).mpr ⟨s, rfl, s.finite_toSet⟩)
     obtain ⟨r, hr, hfin⟩ := Group.fg_iff.mp (inferInstance : Group.FG K)
     let : Finite r := hfin.to_subtype
     let : Infinite K := hI
@@ -379,7 +393,390 @@ private theorem torsion (hH : ∀ h : H, IsOfFinOrder h) (w : L.Extension hG) : 
   exact isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm, by
     rw [← map_pow, show p ^ m = 1 from Subtype.ext em, map_one]⟩
 
+/-! ### Controlled translations
+
+Colour each orbit of left multiplication by `x` equivariantly with values in the finite
+subgroup generated by `x`. In particular, if `x ≠ 1`, adjacent colours differ.
+-/
+
+omit [Group H] in
+private theorem colouring (x : G) (hx : IsOfFinOrder x) :
+    ∃ r : G → G, (range r).Finite ∧ ∀ z, r (x * z) = x * r z := by
+  classical
+  let R := QuotientGroup.rightRel (Subgroup.zpowers x)
+  let rep := fun z : G => (Quotient.mk R z).out
+  refine ⟨fun z => z * (rep z)⁻¹, ?_, ?_⟩
+  · refine (Finset.finite_toSet ((Finset.range (orderOf x)).image (x ^ ·))).subset ?_
+    rintro _ ⟨z, rfl⟩
+    apply hx.mem_zpowers_iff_mem_range_orderOf.mp
+    apply QuotientGroup.rightRel_apply.mp
+    exact Quotient.exact (Quotient.out_eq (Quotient.mk R z))
+  · intro z
+    have e : Quotient.mk R (x * z) = Quotient.mk R z := by
+      symm
+      apply Quotient.sound
+      apply (QuotientGroup.rightRel_apply (s := Subgroup.zpowers x) (x := z) (y := x * z)).mpr
+      rw [mul_inv_cancel_right]
+      exact Subgroup.mem_zpowers x
+    simp only [rep, e, mul_assoc]
+
+private theorem gate (k : H → ℤ) (near : (range fun i => k i - L.c i).Finite)
+    (f : H → (ℤ → G) → G) (fin : ∃ s : Set G, s.Finite ∧ ∀ i z, f i z ∈ s)
+    (ind : ∀ i z w, (∀ j, j ≠ k i → z j = w j) → f i z = f i w)
+    (low : ¬ IsLocallyFinite G → ∀ i z w, (∀ j < k i, z j = w j) → f i z = f i w) :
+    ∃ p : base hG L.c, ∀ i z j, p.val i z j = if j = k i then f i z * z j else z j := by
+  let u (i : H) (z : ℤ → G) (j : ℤ) := if j = k i then f i z * z j else z j
+  let v (i : H) (z : ℤ → G) (j : ℤ) := if j = k i then (f i z)⁻¹ * z j else z j
+  let p : Columns H G := fun i => {
+    toFun := u i
+    invFun := v i
+    left_inv := fun z => by
+      have eq := ind i (u i z) z (fun j hj => ite_eq_right hj)
+      funext j
+      simp only [v, eq, u]
+      split <;> simp
+    right_inv := fun z => by
+      have eq := ind i (v i z) z (fun j hj => ite_eq_right hj)
+      funext j
+      simp only [u, eq, v]
+      split <;> simp }
+  refine ⟨⟨p, ?_⟩, fun _ _ _ => rfl⟩
+  obtain ⟨s, hs, hf⟩ := fin
+  have d (i : H) (z : ℤ → G) (j : ℤ) : disp p i z j = if j = k i then f i z else 1 := by
+    change u i z j * (z j)⁻¹ = _
+    unfold u
+    split <;> simp
+  refine ⟨⟨near.toFinset, ?_⟩, ⟨insert 1 s, hs.insert _, ?_⟩, ?_⟩
+  · intro i z j hj
+    exact ite_eq_right (fun he => hj (by
+      subst j
+      rw [Set.Finite.mem_toFinset]
+      exact mem_range_self i))
+  · intro i z j
+    rw [d]
+    split <;> simp [hf]
+  · intro h i z w j e
+    rw [d, d]
+    split
+    · subst j; rw [low h i z w e]
+    · rfl
+
+open Classical in
+private theorem output_exists (s : Set (H × G)) (r : G → G) (hr : (range r).Finite) :
+    ∃ p : base hG L.c, ∀ i z j, p.val i z j =
+      if j = L.c i ∧ (i, z (L.a i)) ∈ s then r (z (L.b i)) * z j else z j := by
+  obtain ⟨p, hp⟩ := L.gate hG L.c (by simp)
+    (fun i z => if (i, z (L.a i)) ∈ s then r (z (L.b i)) else 1)
+    ⟨insert 1 (range r), hr.insert _, fun i z => by split <;> simp⟩
+    (fun i z w e => by rw [e _ (L.ac i), e _ (L.bc i)])
+    (fun h i z w e => by
+      obtain ⟨ha, hb⟩ := L.ordered h i
+      rw [e _ (ha.trans hb), e _ hb])
+  exact ⟨p, fun i z j => by rw [hp]; split_ifs <;> simp_all⟩
+
+open Classical in
+private theorem middle_exists (s : Set (H × G)) (y : G) :
+    ∃ p : base hG L.c, ∀ i z j, p.val i z j =
+      if j = L.b i ∧ (i, z (L.a i)) ∈ s then y * z j else z j := by
+  obtain ⟨p, hp⟩ := L.gate hG L.b L.near
+    (fun i z => if (i, z (L.a i)) ∈ s then y else 1)
+    ⟨{1, y}, by simp, fun i z => by split <;> simp⟩
+    (fun i z w e => by rw [e _ (L.ab i)])
+    (fun h i z w e => by rw [e _ (L.ordered h i).1])
+  exact ⟨p, fun i z j => by rw [hp]; split_ifs <;> simp_all⟩
+
+private def output (y : G) (s : Set (H × G)) : base hG L.c :=
+  (L.output_exists hG s (fun _ => y) (by simp)).choose
+
+open Classical in
+private theorem output_apply (y : G) (s : Set (H × G)) (i : H) (z : ℤ → G) (j : ℤ) :
+    (L.output hG y s).val i z j = if j = L.c i ∧ (i, z (L.a i)) ∈ s then y * z j else z j :=
+  (L.output_exists hG s (fun _ => y) (by simp)).choose_spec i z j
+
+private def diagonal : G →* base hG L.c where
+  toFun y := L.output hG y univ
+  map_one' := by
+    apply Subtype.ext
+    funext i
+    apply Perm.ext
+    intro z
+    funext j
+    simp [output_apply]
+  map_mul' x y := by
+    apply Subtype.ext
+    funext i
+    apply Perm.ext
+    intro z
+    funext j
+    simp only [Subgroup.coe_mul, Pi.mul_apply, Perm.mul_apply, output_apply, mem_univ, and_true]
+    split <;> simp [mul_assoc]
+
+private theorem diagonal_apply (x : G) (i : H) (z : ℤ → G) (j : ℤ) :
+    (L.diagonal hG x).val i z j = if j = L.c i then x * z j else z j := by
+  change (L.output hG x univ).val i z j = _
+  simp [output_apply]
+
+private theorem injective : Function.Injective (L.diagonal hG) := by
+  intro x y he
+  have eq := congrArg (fun p : base hG L.c => p.val 1 1 (L.c 1)) he
+  simpa [diagonal_apply] using eq
+
+/-! ### Normal generation
+
+Work modulo a normal subgroup killing the diagonal translation by `x`. On a set `s` of
+column/control pairs moved off itself by a translate `X` of that translation, use `U` to
+multiply the intermediate register by `y`, and `V` to multiply the output by its colour.
+Then `X U X⁻¹` commutes with `V`, so `U` commutes with `V` in the quotient. But `V U`
+differs from `U V` by exactly the desired output translation on `s`.
+-/
+
+variable {Q : Type} [Group Q]
+
+private theorem kill_piece (π : base hG L.c →* Q) (x y : G) (h : H)
+    (hk : π (L.action hG h (L.diagonal hG x)) = 1) (s : Set (H × G))
+    (reach : ∀ i z, (i, z) ∈ s → L.c (h⁻¹ * i) = L.a i)
+    (sep : ∀ i z, (i, z) ∈ s → (i, x * z) ∉ s) : π (L.output hG y s) = 1 := by
+  classical
+  let X := L.action hG h (L.diagonal hG x)
+  have hX (i : H) (z : ℤ → G) (j : ℤ) :
+      X.val i z j = if j = L.c (h⁻¹ * i) then x * z j else z j := L.diagonal_apply hG x _ _ _
+  let s' : Set (H × G) := {p | (p.1, x⁻¹ * p.2) ∈ s}
+  obtain ⟨U, hu⟩ := L.middle_exists hG s y
+  obtain ⟨W, hw⟩ := L.middle_exists hG s' y
+  obtain ⟨r, hr, er⟩ := colouring y (hG y)
+  obtain ⟨V, hv⟩ := L.output_exists hG s r hr
+  have conj : X * U = W * X := by
+    apply Subtype.ext
+    funext i
+    apply Perm.ext
+    intro z
+    funext j
+    simp only [Subgroup.coe_mul, Pi.mul_apply, Perm.mul_apply, hX, hu, hw, s', mem_ofPred_eq]
+    by_cases ha : L.c (h⁻¹ * i) = L.a i
+    · by_cases hj : j = L.a i
+      · simp [ha, hj, L.ab i]
+      · simp [ha, hj]
+    · have off (v : G) : (i, v) ∉ s := fun hm => ha (reach i v hm)
+      simp [off]
+  have commute : W * V = V * W := by
+    apply Subtype.ext
+    funext i
+    apply Perm.ext
+    intro z
+    funext j
+    simp only [Subgroup.coe_mul, Pi.mul_apply, Perm.mul_apply, hv, hw, L.ac i, L.ab i,
+      false_and, ite_false]
+    by_cases hs : (i, z (L.a i)) ∈ s
+    · have he : (i, z (L.a i)) ∉ s' := fun hm =>
+        sep i (x⁻¹ * z (L.a i)) hm (by simpa using hs)
+      simp [he]
+    · simp [hs]
+  have diff : V * U = L.output hG y s * (U * V) := by
+    apply Subtype.ext
+    funext i
+    apply Perm.ext
+    intro z
+    funext j
+    simp only [Subgroup.coe_mul, Pi.mul_apply, Perm.mul_apply, output_apply, hu, hv,
+      L.ac i, L.ab i, false_and, ite_false]
+    by_cases hj : j = L.c i
+    · by_cases hs : (i, z (L.a i)) ∈ s <;> simp [hj, hs, (L.bc i).symm, er, mul_assoc]
+    · simp [hj]
+  have eq : π U = π W := by
+    simpa only [map_mul, show π X = 1 from hk, one_mul, mul_one] using congrArg π conj
+  have comm : π (U * V) = π (V * U) := by rw [map_mul, map_mul, eq, ← map_mul, commute, map_mul]
+  apply mul_right_cancel (b := π (U * V))
+  rw [← map_mul, ← diff, one_mul, comm]
+
+private theorem kill_partition {ι : Type} (π : base hG L.c →* Q) (y : G)
+    (f : H × G → ι) (hf : (range f).Finite)
+    (kill : ∀ k, π (L.output hG y {p | f p = k}) = 1) : π (L.diagonal hG y) = 1 := by
+  classical
+  have aux (s : Set ι) (hs : s.Finite) : π (L.output hG y (f ⁻¹' s)) = 1 := by
+    induction s, hs using Set.Finite.induction_on with
+    | empty =>
+      have e : L.output hG y (f ⁻¹' ∅) = 1 := by
+        apply Subtype.ext
+        funext i
+        apply Perm.ext
+        intro z
+        funext j
+        simp [output_apply]
+      rw [e, map_one]
+    | @insert k s hk _ ih =>
+      have e : L.output hG y (f ⁻¹' insert k s) =
+          L.output hG y {p | f p = k} * L.output hG y (f ⁻¹' s) := by
+        apply Subtype.ext
+        funext i
+        apply Perm.ext
+        intro z
+        funext j
+        simp only [Subgroup.coe_mul, Pi.mul_apply, Perm.mul_apply, output_apply, L.ac i,
+          false_and, ite_false, mem_preimage, mem_insert_iff, mem_ofPred_eq]
+        by_cases he : f (i, z (L.a i)) = k <;> simp [he, hk]
+      rw [e, map_mul, kill, ih, one_mul]
+  change π (L.output hG y univ) = 1
+  simpa only [preimage_range] using aux _ hf
+
+private theorem kill (π : L.Extension hG →* Q) (x : G) (hx : x ≠ 1)
+    (hk : π (inl (L.diagonal hG x)) = 1) (y : G) : π (inl (L.diagonal hG y)) = 1 := by
+  obtain ⟨s, hs, hcov⟩ := L.cover
+  choose u hu eu using hcov
+  obtain ⟨r, hr, er⟩ := colouring x (hG x)
+  let f := fun p : H × G => (u p.1, r p.2)
+  apply L.kill_partition hG (π.comp inl) y f ((hs.prod hr).subset ?_)
+  · rintro ⟨h, g⟩
+    apply L.kill_piece hG _ x y h
+    · simp [inl_aut, hk]
+    · intro i z hz
+      have e : u i = h := congrArg Prod.fst (show (u i, r z) = (h, g) from hz)
+      rw [← e, eu]
+    · intro i z hz hz'
+      have eq : r (x * z) = r z := congrArg Prod.snd
+        ((show f (i, x * z) = (h, g) from hz').trans (show f (i, z) = (h, g) from hz).symm)
+      rw [er] at eq
+      exact hx (mul_right_cancel (eq.trans (one_mul _).symm))
+  · rintro _ ⟨p, rfl⟩
+    exact ⟨hu p.1, mem_range_self _⟩
+
 end Layout
+
+/-! ### Iterating the construction -/
+
+private structure Stage where
+  carrier : Type
+  [group : Group carrier]
+  torsion : ∀ x : carrier, IsOfFinOrder x
+
+attribute [local instance] Stage.group
+
+private theorem enlarge (A : Stage) :
+    ∃ B : Stage, ∃ f : A.carrier →* B.carrier, Function.Injective f ∧
+      ∀ (Q : Type) [Group Q] (π : B.carrier →* Q) (x : A.carrier),
+        x ≠ 1 → π (f x) = 1 → ∀ y, π (f y) = 1 := by
+  obtain ⟨H, grp, hH, ⟨L⟩⟩ := exists_layout A.torsion
+  exact ⟨⟨L.Extension A.torsion, L.torsion A.torsion hH⟩,
+    SemidirectProduct.inl.comp (L.diagonal A.torsion),
+    SemidirectProduct.inl_injective.comp (L.injective A.torsion),
+    fun _ _ => L.kill A.torsion⟩
+
+private theorem simple_limit (F : ℕ → Type) [∀ n, Group (F n)] [Nontrivial (F 0)]
+    (torsion : ∀ n, ∀ x : F n, IsOfFinOrder x) (e : ∀ n, F n →* F (n + 1))
+    (inj : ∀ n, Function.Injective (e n))
+    (kill : ∀ n (Q : Type) [Group Q] (π : F (n + 1) →* Q) (x : F n),
+      x ≠ 1 → π (e n x) = 1 → ∀ y, π (e n y) = 1) :
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
+      ∃ f : F 0 →* S, Function.Injective f := by
+  let f (i j : ℕ) (h : i ≤ j) : F i →* F j :=
+    Nat.leRecOn (motive := fun k => F i →* F k) h
+      (fun {k} g => (e k).comp g) (MonoidHom.id _)
+  have self (i : ℕ) (x : F i) : f i i le_rfl x = x := by
+    unfold f
+    rw [Nat.leRecOn_self]
+    rfl
+  have succ (i j : ℕ) (h : i ≤ j) (x : F i) :
+      f i (j + 1) (Nat.le.step h) x = e j (f i j h x) := by
+    unfold f
+    rw [Nat.leRecOn_succ h]
+    rfl
+  have system : DirectedSystem F (fun i j h => ⇑(f i j h)) := by
+    refine ⟨self, ?_⟩
+    intro k j i hij hjk x
+    induction hjk with
+    | refl => exact self _ _
+    | @step k h ih => rw [succ _ _ h, succ _ _ (hij.trans h), ih]
+  have hinj (i j : ℕ) (h : i ≤ j) : Function.Injective (f i j h) := by
+    intro x y he
+    induction h with
+    | refl => simpa only [self] using he
+    | @step k h ih =>
+      rw [succ i k h, succ i k h] at he
+      exact ih (inj k he)
+  let S := DirectLimit F f
+  let g (i : ℕ) : F i →* S := {
+    toFun := fun x => ⟦⟨i, x⟩⟧
+    map_one' := (DirectLimit.one_def i).symm
+    map_mul' := fun x y => (DirectLimit.mul_def i x y).symm }
+  have hg : Function.Injective (g 0) := DirectLimit.mk_injective f hinj 0
+  have : Nontrivial S := hg.nontrivial
+  refine ⟨S, inferInstance, ⟨?_⟩, ?_, g 0, hg⟩
+  · intro N hN
+    by_cases h : N = ⊥
+    · exact Or.inl h
+    right
+    have step (i : ℕ) (x : F i) : g i x = g (i + 1) (e i x) := by
+      have h := DirectLimit.eq_of_le (F := F) (f := f) ⟨i, x⟩ (i + 1) (Nat.le_succ i)
+      change g i x = g (i + 1) (f i (i + 1) _ x) at h
+      rw [succ i i le_rfl, self] at h
+      exact h
+    have all (x y : S) : x ≠ 1 → x ∈ N → y ∈ N := by
+      induction x, y using DirectLimit.induction₂ f with
+      | _ i x y =>
+        change g i x ≠ 1 → g i x ∈ N → g i y ∈ N
+        intro hx hxN
+        have hne : x ≠ 1 := fun he => hx (he ▸ map_one (g i))
+        rw [step] at hxN ⊢
+        exact (QuotientGroup.eq_one_iff _).mp (kill i (S ⧸ N)
+          ((QuotientGroup.mk' N).comp (g (i + 1))) x hne ((QuotientGroup.eq_one_iff _).mpr hxN) y)
+    rw [N.eq_bot_iff_forall] at h
+    push Not at h
+    obtain ⟨x, hx, hne⟩ := h
+    exact N.eq_top_iff'.mpr fun y => all x y hne hx
+  · intro s
+    induction s using DirectLimit.induction f with
+    | _ i x =>
+      obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (torsion i x)
+      change IsOfFinOrder (g i x)
+      exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [← map_pow, he, map_one]⟩
+
+private theorem tower (A : Stage) [Nontrivial A.carrier] :
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
+      ∃ f : A.carrier →* S, Function.Injective f := by
+  choose next emb inj kill using enlarge
+  let B : ℕ → Stage := Nat.rec (motive := fun _ => Stage) A fun _ b => next b
+  exact @simple_limit (fun n => (B n).carrier) (fun n => (B n).group) ‹Nontrivial A.carrier›
+    (fun n => (B n).torsion) (fun n => emb (B n)) (fun n => inj (B n)) (fun n => kill (B n))
+
+end
+
+@[expose] public section
+
+/-- **Kourovka Problem 11.106 (periodic groups in simple periodic groups).** The statement, posed
+by R. Phillips, that every periodic group embeds in a simple periodic group: for every group $G$ in
+which every element has finite order, there are a simple group $S$ in which every element has finite
+order and an injective homomorphism $G \to S$. -/
+def periodicGroupEmbedsInSimplePeriodic : Prop :=
+  ∀ (G : Type) [Group G], (∀ g : G, IsOfFinOrder g) →
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
+      ∃ f : G →* S, Function.Injective f
+
+/--
+**Every periodic group embeds in a simple periodic group.** For every group $G$ in which every
+element has finite order, there are a simple group $S$ in which every element has finite order and
+an injective homomorphism $G \to S$. This answers Kourovka Problem 11.106 (R. Phillips) in the
+affirmative; the result is due to A. Yu. Olshanskii (1992).
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.106 (R.
+Phillips); resolution: A. Yu. Olshanskii, Embedding periodic groups in simple periodic groups, Ukr.
+Mat. Zh. 44 (1992), 845-847 (Russian); English translation: Ukrain. Math. J. 44 (1992), 761-763,
+Kourovka Archive, Problem 11.106 ("Yes").
+-/
+public theorem periodicGroupEmbedsInSimplePeriodic_holds :
+    periodicGroupEmbedsInSimplePeriodic := by
+  intro G grp hG
+  -- Include a nontrivial finite factor so that the limit is nontrivial even for the trivial group.
+  have h (x : G × Perm Bool) : IsOfFinOrder x := by
+    obtain ⟨n, hn, en⟩ := isOfFinOrder_iff_pow_eq_one.mp (hG x.1)
+    obtain ⟨m, hm, em⟩ := isOfFinOrder_iff_pow_eq_one.mp (isOfFinOrder_of_finite x.2)
+    refine isOfFinOrder_iff_pow_eq_one.mpr ⟨n * m, mul_pos hn hm, Prod.ext ?_ ?_⟩
+    · simp [pow_mul, en]
+    · rw [Nat.mul_comm]; simp [pow_mul, em]
+  let A : Stage := ⟨G × Perm Bool, h⟩
+  have : Nontrivial A.carrier := (inferInstance : Nontrivial (G × Perm Bool))
+  obtain ⟨S, groupS, simple, torsion, f, hf⟩ := tower A
+  exact ⟨S, groupS, simple, torsion, f.comp (MonoidHom.inl G (Perm Bool)),
+    hf.comp (fun _ _ e => congrArg Prod.fst e)⟩
 
 end
 
