@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/norm-sub-le-of-deriv.md"}], "id": "af_8ed57eb1a039293e6b20bc3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv"}}]}

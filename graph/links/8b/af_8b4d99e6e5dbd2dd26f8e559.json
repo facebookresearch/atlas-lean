@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-thick-point/kns-fjord-nonvacuous.md"}], "id": "af_8b4d99e6e5dbd2dd26f8e559", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.kns_fjord_nonvacuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/current-limited-ac-optimal-power-flow-and-its-vo/lifted-injection.md"}], "id": "af_154902da9edb9853b1dc62be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.CurrentLimitedACLift.liftedInjection"}}]}

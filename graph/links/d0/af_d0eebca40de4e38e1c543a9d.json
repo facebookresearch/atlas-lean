@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq-hs-diagonal.md"}], "id": "af_d0eebca40de4e38e1c543a9d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.hsNormSq_hsDiagonal"}}]}

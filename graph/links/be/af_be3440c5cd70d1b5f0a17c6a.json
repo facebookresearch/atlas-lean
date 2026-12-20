@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-thick-point/kns-right-mem-interior.md"}], "id": "af_be3440c5cd70d1b5f0a17c6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.kns_right_mem_interior"}}]}

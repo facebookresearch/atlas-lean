@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/quotients-by-finite-locally-free-relations/glue-aux/hom.md"}], "id": "af_bb2bb83d7cfb1bc5db16031a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.GlueData.MkCore.σ_hom_ι_ι"}}]}

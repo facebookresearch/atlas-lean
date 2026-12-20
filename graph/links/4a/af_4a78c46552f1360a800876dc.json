@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/start-mem-generating-of-mem-language.md"}], "id": "af_4a78c46552f1360a800876dc", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.start_mem_generating_of_mem_language"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/specific-security-experiments-as-instances-of-th/prf-mac-game-eq.md"}], "id": "af_b601fd8cde06d36b3a8aa855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.Migration.prf_macGame_eq"}}]}

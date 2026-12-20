@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-filtered-de-rham-outputs/derived-de-rham.md"}], "id": "af_6b6bcd798352775b23062169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeFilteredDeRhamOutputs.derivedDeRham"}}]}

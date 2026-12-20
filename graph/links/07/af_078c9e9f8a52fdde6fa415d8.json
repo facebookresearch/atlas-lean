@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/joint-balance-iff-mul-vec.md"}], "id": "af_078c9e9f8a52fdde6fa415d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussEquilibrium.jointBalance_iff_mulVec"}}]}

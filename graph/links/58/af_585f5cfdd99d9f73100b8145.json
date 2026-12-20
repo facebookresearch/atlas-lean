@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/to-bimod-4.md"}], "id": "af_585f5cfdd99d9f73100b8145", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.toBimod_η"}}]}

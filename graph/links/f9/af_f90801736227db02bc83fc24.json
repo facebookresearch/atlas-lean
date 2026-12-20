@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/free/free-counit-app-hom.md"}], "id": "af_f90801736227db02bc83fc24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.freeCounit_app_hom"}}]}

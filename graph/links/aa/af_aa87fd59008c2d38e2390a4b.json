@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/neighbors.md"}], "id": "af_aa87fd59008c2d38e2390a4b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.neighbors"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/calculus-of-constructions/rename-instantiate.md"}], "id": "af_b103491fe29ea93f1923d61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PTS.Tm.rename_instantiate"}}]}

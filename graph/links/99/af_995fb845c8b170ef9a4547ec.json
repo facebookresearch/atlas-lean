@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/marshallian-demand/strict-quasiconcave-on-of-strict-concave.md"}], "id": "af_995fb845c8b170ef9a4547ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.strictQuasiconcaveOn_of_strictConcaveOn"}}]}

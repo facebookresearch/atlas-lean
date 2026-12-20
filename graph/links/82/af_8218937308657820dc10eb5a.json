@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/pair-layer-graph-zero.md"}], "id": "af_8218937308657820dc10eb5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pairLayerGraph_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/trust-region-methods/pred-ge-of-is-min-on.md"}], "id": "af_d030089b5d270b354d9bbf16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TrustRegion.pred_ge_of_isMinOn"}}]}

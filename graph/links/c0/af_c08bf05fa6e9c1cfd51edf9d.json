@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/permutations-decomposed-by-an-endpoint-value/sign-ordered-first-int.md"}], "id": "af_c08bf05fa6e9c1cfd51edf9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.sign_orderedFirst_int"}}]}

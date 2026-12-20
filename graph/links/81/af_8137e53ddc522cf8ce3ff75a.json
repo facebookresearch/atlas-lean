@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/automaton-semigroups/word-problem.md"}], "id": "af_8137e53ddc522cf8ce3ff75a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AutomatonSemigroupWanted.WordProblem"}}]}

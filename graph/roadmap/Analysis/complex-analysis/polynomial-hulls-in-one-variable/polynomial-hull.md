@@ -10,7 +10,7 @@ Take the supremum in $[0,\infty]$, hence zero for the empty set. The test polyno
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 

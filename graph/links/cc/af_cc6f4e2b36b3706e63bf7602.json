@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/rank-two-hvector/exists-rank-two-h2-iff.md"}], "id": "af_cc6f4e2b36b3706e63bf7602", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.exists_rank_two_h2_iff"}}]}

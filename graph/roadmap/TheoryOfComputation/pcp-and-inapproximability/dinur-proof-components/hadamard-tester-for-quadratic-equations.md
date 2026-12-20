@@ -10,7 +10,7 @@ BLR soundness makes $f$ and $g$ close to linear functions with coefficient vecto
 
 - [Blum–Luby–Rubinfeld linearity test](../property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md)
 - [Relative Hamming distance on the Boolean cube](../property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/bool-dist.md)
-- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md)
+- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/hadamard-code-local-decoding.md)
 
 ## Proof depends on
 

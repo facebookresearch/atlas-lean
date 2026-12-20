@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map/map-domain-mul-equiv-apply.md"}], "id": "af_b67fdb0bd4f95ecaaf4def30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BialgEquiv.mapDomainMulEquiv_apply"}}]}

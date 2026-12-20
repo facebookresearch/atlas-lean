@@ -6,7 +6,7 @@ Let $D$ be a division ring and let $k$ be a subfield of its center, so that ever
 
 - [Field](../../../rings-and-fields/field.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
-- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Locally PI algebra](locally-pi-algebra.md)
 
 ## Proof depends on

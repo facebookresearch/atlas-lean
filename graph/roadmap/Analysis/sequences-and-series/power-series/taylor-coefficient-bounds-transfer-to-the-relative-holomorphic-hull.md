@@ -13,7 +13,7 @@ Consequently the Taylor series of $f$ at $p$ defines a holomorphic function on a
 - [Taylor Coeff](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-coeff.md): translate the center to the origin; each component of the multi-index counts the derivatives in that coordinate.
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the open polydisc is a product of open complex discs with the indicated radii.
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md): relative compactness refers to the closure in the ambient complex space being compact and contained in the domain.
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md): membership in the relative hull compares the modulus of each holomorphic test at the point with its supremum on the original set.
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): membership in the relative hull compares the modulus of each holomorphic test at the point with its supremum on the original set.
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): all the holomorphic test functions are complex differentiable on the open domain.
 
 ## Proof depends on

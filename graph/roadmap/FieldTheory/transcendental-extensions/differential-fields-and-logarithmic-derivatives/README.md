@@ -17,7 +17,7 @@ In a differential field the derivation is part of the algebraic data. Dividing t
 
 - [Differential field and elementary differential extension](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/differential-field-and-elementary-extension.md)
 - [Liouville's structure theorem for elementary antiderivatives](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/liouville-theorem-elementary-antiderivatives.md)
-- [The differential of a polynomial in one variable](../../../RingTheory/algebras-and-differentials/k-hler-differentials/differential-of-a-univariate-polynomial.md)
+- [The differential of a polynomial in one variable](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/differential-of-a-univariate-polynomial.md)
 
 ## Sources
 

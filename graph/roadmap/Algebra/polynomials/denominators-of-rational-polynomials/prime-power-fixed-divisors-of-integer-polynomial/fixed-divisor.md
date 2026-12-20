@@ -9,7 +9,7 @@ It is called image primitive if $d(f)=\mathbb Z$. The fixed divisor is formed fr
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Subring containing the identity](../../../rings-and-fields/subring-with-identity.md)
 
 ## Proof depends on
@@ -22,7 +22,7 @@ Form the subring of rational polynomials taking integer values, then span the se
 
 ## Related results
 
-- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for the ambient ring in any set of variables.
+- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for the ambient ring in any set of variables.
 - [Denominator of a rational polynomial](../polynomial-denominator.md), for denominators of coefficients.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/chart-collapse/is-quotient-map-collapse.md"}], "id": "af_ff91b026e3d831429f94a1f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ChartCollapse.isQuotientMap_collapse"}}]}

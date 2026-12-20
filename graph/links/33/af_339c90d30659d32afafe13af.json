@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-eisenberg-gale-optimal-iff-exists-pri.md"}], "id": "af_339c90d30659d32afafe13af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.isEisenbergGaleOptimal_iff_exists_price_ratio_le"}}]}

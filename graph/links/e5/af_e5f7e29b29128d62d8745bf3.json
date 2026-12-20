@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/blum-shub-smale-machine-execution/computes-unique.md"}], "id": "af_e5f7e29b29128d62d8745bf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BSS.Machine.computes_unique"}}]}

@@ -13,7 +13,7 @@ The elements $h_j$ are polynomials in $w$; in the displayed equality their coeff
 - [Holomorphic Germs At](../rings-of-convergent-power-series/holomorphic-germs-at.md): the two local rings refer to the origin in different dimensions.
 - [Poly Embed](../weierstrass-preparation-theorem/poly-embed.md): view a polynomial with coefficients in the smaller germ ring as a germ in all variables.
 - [Is Weierstrass Polynomial](../weierstrass-preparation-theorem/is-weierstrass-polynomial.md): the chosen divisor is monic, and its lower coefficients vanish at the parameter origin.
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md): generating an ideal means taking finite linear combinations with coefficients from the indicated ring.
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md): generating an ideal means taking finite linear combinations with coefficients from the indicated ring.
 - [Noetherian ring](../../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md): the induction hypothesis is on the coefficient ring, not on the larger ring whose ideal is being generated.
 
 ## Proof depends on

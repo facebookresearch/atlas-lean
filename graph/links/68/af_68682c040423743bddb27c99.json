@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/mem-delete-rebuild.md"}], "id": "af_68682c040423743bddb27c99", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.mem_deleteRebuild"}}]}

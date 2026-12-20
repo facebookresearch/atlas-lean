@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ski-rental-problem/exists-pos-cost-ge.md"}], "id": "af_3c0bdb4734ac6352a1296de4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.SkiRental.exists_pos_cost_ge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/finsum-meromorphic-order-at-eq-zero.md"}], "id": "af_91adc7b3189eb90004765ce6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.IsEllipticFunction.finsum_meromorphicOrderAt_eq_zero"}}]}
