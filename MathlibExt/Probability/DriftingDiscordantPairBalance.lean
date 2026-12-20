@@ -17,7 +17,9 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased coin sources and Definition 6.1, pp. 167–168. Vadhan describes extracting from an
 unknown iid coin. In this nonidentically distributed setting, unequal within-pair biases can
-introduce error; the finite stopping and orientation bounds are derived here.
+introduce error; the finite stopping and orientation bounds are derived here. The probability
+reading of the formulas assumes that all bits are independent, both within and across pairs,
+with one-probabilities in $[0,1]$.
 -/
 
 @[expose] public section
@@ -34,8 +36,10 @@ noncomputable def skipMass (p q : ℝ) := p*q+(1-p)*(1-q)
 
 /-- **Output masses before conditioning on success.** A bit attached to each pair says
 whether its two discordant outcomes are relabeled in reverse order. Stop at the first
-disagreement, and return nothing if every pair is discarded. The components are the two
-raw output masses; their difference divided by their sum is the conditional signed bias.
+disagreement, and return nothing if every pair is discarded. When all bits are independent,
+both within and across pairs, with one-probabilities in $[0,1]$, the components are the two raw
+output masses; when their sum (the return mass) is positive, their difference divided by their
+sum is the conditional signed bias. The empty list gives `(0,0)`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased coin sources and Definition 6.1, pp. 167–168. Vadhan discusses extraction from
@@ -46,7 +50,8 @@ noncomputable def law : List (ℝ × ℝ × Bool) → ℝ × ℝ
     ((if b then q*(1-p) else p*(1-q))+c*u.1,(if b then p*(1-q) else q*(1-p))+c*u.2)
 
 /-- **Survival-weighted oriented drifts.** Store the signed local drift of each pair,
-scaled by the probability of having reached it before returning a bit. Each earlier discarded
+scaled by the probability of having reached it before returning a bit (for bits independent
+both within and across pairs, with one-probabilities in $[0,1]$). Each earlier discarded
 pair multiplies all later contributions by its agreement probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -56,8 +61,9 @@ noncomputable def terms : List (ℝ × ℝ × Bool) → List ℝ
   | [] => []
   | (p,q,b)::xs => (if b then -(p-q) else p-q)::(terms xs).map (skipMass p q*·)
 
-/-- **Exact survival and imbalance.** For independent pairs with both biases in the
-unit interval, the chance of no output is the product of the agreement probabilities.
+/-- **Exact survival and imbalance.** For bits independent both within and across pairs,
+with one-probabilities in the unit interval, the chance of no output is the product of the
+agreement probabilities.
 The signed imbalance is the sum of the local oriented drifts, each multiplied by agreement
 probabilities at all earlier pairs. The algebraic identities remain valid for real parameters;
 the restrictions to probabilities matter for interpreting the masses.
@@ -80,12 +86,13 @@ theorem masses (xs : List (ℝ × ℝ × Bool)) :
         | cons a l ih => simp only [List.map_cons,List.sum_cons,ih]; ring
       simp only [law,terms,List.sum_cons,scale]; rw [← ih.2]; cases b <;> dsimp <;> ring
 
-/-- **Orientations suppress drift without changing the chance of a return.** For a list
-of independent pairs with valid probabilities, there is a fixed orientation per pair such
-that the absolute raw output imbalance is no greater than a common bound on the absolute
-local drift, even after accounting for survival. The orientation does not inspect the
-outcomes. Upon conditioning on nonabort, divide by the positive return probability; this
-is not a claim of exact fairness under arbitrary unknown drift.
+/-- **Orientations suppress drift without changing the chance of a return.** Take a list of
+pairs of one-probabilities in $[0,1]$ (read as bits independent both within and across pairs)
+and a nonnegative bound $M$ on the absolute local drift $|p-q|$ of every pair. Then there is a
+fixed orientation per pair such that the absolute raw output imbalance is at most $M$. The
+orientation does not inspect the outcomes. When the total return mass is positive, dividing by
+it gives the conditional bias; this is not a claim of exact fairness under arbitrary unknown
+drift.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased coin sources and Definition 6.1, pp. 167–168. Vadhan defines approximate
