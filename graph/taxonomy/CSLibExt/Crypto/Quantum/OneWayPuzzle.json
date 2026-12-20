@@ -1,1 +1,1 @@
-{"module": "CSLibExt/Crypto/Quantum/OneWayPuzzle", "title": "Microcrypt and Quantum One-Wayness", "to": "TheoryOfComputation/pseudorandomness-and-one-way-functions"}
+{"module": "CSLibExt/Crypto/Quantum/OneWayPuzzle", "title": "Microcrypt and Quantum One-Wayness", "to": "TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions"}

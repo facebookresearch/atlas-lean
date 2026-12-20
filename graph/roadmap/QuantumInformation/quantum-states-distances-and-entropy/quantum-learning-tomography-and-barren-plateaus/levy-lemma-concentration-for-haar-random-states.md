@@ -24,11 +24,11 @@ By the spherical isoperimetric inequality on $\mathbb{S}^{k-1}$ ($k = 2d \ge 4$,
 
 ## Depends on
 
-- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
+- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
 
 ## Proof depends on
 
-- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
+- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
 
 ## Sources
 

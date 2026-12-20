@@ -18,7 +18,7 @@ The sources leave the constants unspecified. One explicit instantiation, with $K
 
 ## Proof depends on
 
-- [Goldreich-Levin: hardcore predicate from one-way permutations](../../pseudorandomness-and-one-way-functions/goldreich-levin-theorem/goldreich-levin.md)
+- [Goldreich-Levin: hardcore predicate from one-way permutations](../../computational-complexity/pseudorandomness-and-one-way-functions/goldreich-levin-theorem/goldreich-levin.md)
 
 ## Sources
 

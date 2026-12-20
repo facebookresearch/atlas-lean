@@ -13,7 +13,7 @@ The proof is a compress-or-compress-or-random argument. First, runtime compressi
 ## Proof depends on
 
 - [Cook–Li–Mertz–Pyne compress-or-compute: a long-running catalytic computation compresses its own tape](clmp-runtime-compress-or-compute.md)
-- [Pseudorandom generators with logarithmic seed derandomize BPP](../../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-with-logarithmic-seed.md)
+- [Pseudorandom generators with logarithmic seed derandomize BPP](../../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-with-logarithmic-seed.md)
 
 ## Sources
 

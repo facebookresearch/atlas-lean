@@ -26,5 +26,5 @@ Collective and single-copy quantum state tomography complexity, the quantum Cher
 ## Related topics
 
 - [Shadow Tomography and Classical Shadows](../classical-shadows-and-shadow-tomography/README.md): classical shadows, Aaronson and Bădescu–O'Donnell upper bounds, and memoryless lower bounds.
-- [Pseudorandom Quantum States and Unitaries](../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/README.md): Haar-random state moments and t-copy indistinguishability.
+- [Pseudorandom Quantum States and Unitaries](../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/README.md): Haar-random state moments and t-copy indistinguishability.
 - [Gradient rule for fermionic excitation gates](../../quantum-operations/parameterized-quantum-gates/fermionic-excitation-gradient-rule.md): four-point parameter-shift rule for three-eigenvalue fermionic excitation generators.

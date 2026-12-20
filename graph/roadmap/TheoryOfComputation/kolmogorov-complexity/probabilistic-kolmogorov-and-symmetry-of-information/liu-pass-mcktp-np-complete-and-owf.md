@@ -13,7 +13,7 @@ For NP-completeness, the auxiliary input $z$ is used to obfuscate a hard instanc
 
 ## Depends on
 
-- [One-way functions exist](../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../computational-complexity/pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
 
 ## Proof depends on
 
