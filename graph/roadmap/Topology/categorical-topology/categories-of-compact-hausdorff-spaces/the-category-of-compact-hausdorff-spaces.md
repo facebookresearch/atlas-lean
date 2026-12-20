@@ -1,6 +1,6 @@
 # The category of compact Hausdorff spaces
 
-The category of compact Hausdorff spaces is the category of compact Hausdorff spaces with the property that always holds.
+An object of the category of compact Hausdorff spaces is a compact Hausdorff topological space, and a morphism is a continuous map. It is the category of compact Hausdorff spaces with a property $P$ of topological spaces, taking $P$ always true.
 
 ## Sources
 

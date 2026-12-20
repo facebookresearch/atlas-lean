@@ -4,7 +4,7 @@ For a continuous map $\pi:X\to B$ between compact Hausdorff spaces, the followin
 
 ## Idea
 
-A continuous surjection between compact Hausdorff spaces is a quotient map, so $B$ is recovered from $X$ by identifying points with the same image. This makes these categories precoherent sites.
+A continuous surjection between compact Hausdorff spaces is a quotient map, so $B$ is recovered from $X$ by identifying points with the same image. This makes these categories precoherent.
 
 ## Statements
 
