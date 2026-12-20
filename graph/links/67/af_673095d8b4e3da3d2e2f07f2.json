@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/is-integral-base-change-smul.md"}], "id": "af_673095d8b4e3da3d2e2f07f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.isIntegral_baseChange_smul"}}]}

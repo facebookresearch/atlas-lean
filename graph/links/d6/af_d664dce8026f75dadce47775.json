@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/line-bundles/native-line-duals/local-evaluation.md"}], "id": "af_d664dce8026f75dadce47775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeLineDuals.localEvaluation"}}]}

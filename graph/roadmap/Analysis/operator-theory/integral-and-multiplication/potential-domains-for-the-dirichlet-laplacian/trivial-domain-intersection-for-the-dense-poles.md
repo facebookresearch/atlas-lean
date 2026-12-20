@@ -12,7 +12,7 @@ $$D(A)\cap D(M_q)=\{0\}.$$
 
 ## Proof depends on
 
-- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): the nonnegative partial sums increase to a representative of the stated $L^1$ limit, which dominates every individual pole almost everywhere.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): a nonzero value at a pole gives a positive lower bound for the modulus in a neighborhood of that pole; agreement with zero on the dense rationals then gives agreement everywhere.
 

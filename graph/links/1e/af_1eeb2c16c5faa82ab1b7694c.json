@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/clock-regions/region-setoid.md"}], "id": "af_1eeb2c16c5faa82ab1b7694c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Timed.regionSetoid"}}]}

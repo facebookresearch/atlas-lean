@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/asynchronous-extensions-of-hyperltl/finite-model.md"}], "id": "af_0f5fa421f0bb99b79287389a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HMuWanted.FiniteModel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-factor-mul.md"}], "id": "af_8afa85195b04350a85c5eaf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.schreierFactor_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/run-amortized.md"}], "id": "af_7263ff91e8c57bbe45197186", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.Amortized.run_amortized"}}]}

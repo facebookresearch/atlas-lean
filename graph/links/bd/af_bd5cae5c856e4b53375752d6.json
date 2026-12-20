@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/strong-generator/is-iso-of-strong-generator.md"}], "id": "af_bd5cae5c856e4b53375752d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.isIso_of_strongGenerator"}}]}

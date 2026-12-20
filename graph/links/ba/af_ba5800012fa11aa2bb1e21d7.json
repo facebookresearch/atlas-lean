@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/nat-tail/tail-functor-final.md"}], "id": "af_ba5800012fa11aa2bb1e21d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTail.tailFunctor_final"}}]}

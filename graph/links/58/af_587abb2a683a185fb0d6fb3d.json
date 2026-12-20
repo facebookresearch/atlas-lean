@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/is-regular-gallager-matrix.md"}], "id": "af_587abb2a683a185fb0d6fb3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LDPC.isRegular_gallagerMatrix"}}]}

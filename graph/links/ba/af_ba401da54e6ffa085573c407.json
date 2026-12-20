@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/sum-choose-parity-bits-eq-prod-fermat-nu.md"}], "id": "af_ba401da54e6ffa085573c407", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.sum_choose_parity_bits_eq_prod_fermatNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-of-eq-inner.md"}], "id": "af_794de8c6a4f971f0b7d14afd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel.isPosDefKernel_of_eq_inner"}}]}

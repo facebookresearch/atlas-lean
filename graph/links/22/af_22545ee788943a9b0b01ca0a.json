@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-null-player-iff-is-dummy-and.md"}], "id": "af_22545ee788943a9b0b01ca0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isNullPlayer_iff_isDummy_and"}}]}

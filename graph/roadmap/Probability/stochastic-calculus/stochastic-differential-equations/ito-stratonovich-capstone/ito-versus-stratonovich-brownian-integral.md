@@ -18,13 +18,13 @@ differing by the Itô correction $\frac{1}{2}\langle B \rangle_T = \frac{1}{2}T$
 
 ## Depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 - [Fisk–Stratonovich integral of continuous semimartingales](stratonovich-integral-for-continuous-semimartingales.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 - [Exact mean and variance of uniform-mesh Brownian quadratic variation](uniform-mesh-brownian-quadratic-variation-moments.md)
 - [Fisk–Stratonovich integral of continuous semimartingales](stratonovich-integral-for-continuous-semimartingales.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/sat-congr.md"}], "id": "af_385ce657ce60bf695c483530", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.sat_congr"}}]}

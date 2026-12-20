@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-chain-graded-pairing-homology/pair-homology.md"}], "id": "af_8d1b62fc77e98a0edfa25f17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainChainGradedPairing.pairHomology"}}]}

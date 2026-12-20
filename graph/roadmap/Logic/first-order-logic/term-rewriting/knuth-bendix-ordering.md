@@ -23,7 +23,7 @@ The variable condition compares numbers of occurrences, not only sets of variabl
 Statement prerequisites:
 
 - [Terms over a ranked signature](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
-- [Strict order associated with a partial order](../../../Order/ordered-sets/partial-order.md)
+- [Strict order associated with a partial order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 Proof prerequisites:
 

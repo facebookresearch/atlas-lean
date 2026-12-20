@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/rely-guarantee-trace-semantics/parallel-step-2.md"}], "id": "af_de317cdb96308accd67f1767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.RelyGuarantee.parallelStep"}}]}

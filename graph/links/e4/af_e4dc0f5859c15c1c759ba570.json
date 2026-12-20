@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/splitting-step-eq-self-iff-preconditione.md"}], "id": "af_e4dc0f5859c15c1c759ba570", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.splittingStep_eq_self_iff_preconditioned"}}]}
