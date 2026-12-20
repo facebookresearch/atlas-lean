@@ -16,7 +16,8 @@ import Mathlib.Tactic
 /-!
 # Full quota spectrum for guarded word confusions
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The spacing and quota
 restrictions on the two error sets are local.
 -/
@@ -48,7 +49,8 @@ of the same color must be more than $r$ units apart. Colors beyond the recorded 
 are irrelevant. For binary reports this is the common-report test on the disagreements:
 at each such site the report chooses one candidate's bit and charges the other.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The spacing constraint on
 each rival's substitutions is local. -/
 def safe {m : ℕ} (L : Fin m → ℕ) (p : Fin m → ℕ → ℕ) (r : ℕ) (c : Fin m → ℕ → Bool) :=
@@ -64,7 +66,8 @@ the sum of the block half-lengths rounded down and that sum plus the number of o
 In particular the whole quota interval is attained; its endpoints alone do not certify
 a common explanation when a triple is packed too tightly.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan uses fractional Hamming distance for finite words. The
 two-sided guarded error criterion and all attainable integer charges are local. -/
 theorem spectrum {m : ℕ} (L : Fin m → ℕ) (p : Fin m → ℕ → ℕ) (r k : ℕ)

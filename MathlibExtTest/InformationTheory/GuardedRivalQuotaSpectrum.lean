@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Full quota spectrum for guarded word confusions
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The spacing and quota restrictions on the two error sets are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The spacing and quota restrictions on the two error sets are local. -/
 
 namespace GuardedRivalQuotaSpectrumTest
 open MathlibExt.InformationTheory.GuardedRivalQuotaSpectrum Finset
