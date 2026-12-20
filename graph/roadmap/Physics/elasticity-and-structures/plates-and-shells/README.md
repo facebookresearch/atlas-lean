@@ -1,4 +1,5 @@
 # Plates and shells
+- [Four boundary traces determine a rectangular biharmonic plate mode](four-boundary-traces-for-a-rectangular-plate-mode.md)
 
 Layered linear-elastic systems as models of pavements remain an open direction. A Maxwell branch and Miner's damage accumulator are not models of this kind.
 
