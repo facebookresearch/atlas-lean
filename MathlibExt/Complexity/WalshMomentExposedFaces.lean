@@ -24,10 +24,14 @@ attains it exactly when it is $+1$ wherever $P>0$ and $-1$ wherever $P<0$. Value
 zeros of $P$ are free; thus the maximizing table is unique exactly for a tie-free polynomial.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 5.8, p. 116, states uniqueness of a degree-bounded polynomial
-threshold sign function among sign functions with matching low-degree coefficients. For
-arbitrary frequency support and bounded real tables, the support value, complete tie-face
-description and uniqueness criterion for exposing tables are proved here. -/
+May 2021 arXiv edition, §5.1: the proof of Theorem 5.1 (p. 114) bounds
+$g(x)\ell(x)\le|\ell(x)|$ for a $\pm1$-valued $g$, with equality exactly when
+$g(x)=\operatorname{sgn}\ell(x)$ at points where $\ell(x)\ne0$; the proofs of Theorems 5.9 and
+5.10 (p. 116) give $\mathbb E|p| = \mathbb E[\operatorname{sgn}(p)\,p]
+= \sum_S \widehat{\operatorname{sgn}(p)}(S)\,\hat p(S)$, Theorem 5.10 for a polynomial over
+an arbitrary collection of monomials; Theorem 5.8 (p. 116) states the resulting uniqueness for
+degree-bounded polynomial threshold functions. That values on the zeros of $P$ are free, and
+that a unique maximizing table forces $P$ to be nowhere zero, are proved here. -/
 theorem walsh_moment_exposed_faces {n : ℕ} (F : Finset (Finset (Fin n)))
     (w : Finset (Fin n) → ℝ) :
     let P := fun x => ∑ S∈F,w S*cubeChi n S x
