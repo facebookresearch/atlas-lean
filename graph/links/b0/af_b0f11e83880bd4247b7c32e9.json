@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/mach-eq-one-of-choked.md"}], "id": "af_b0f11e83880bd4247b7c32e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.mach_eq_one_of_choked"}}]}

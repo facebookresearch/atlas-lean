@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functoriality/map-comp.md"}], "id": "af_adee49a7f0022121969136ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ConvolutionDual.map_comp"}}]}

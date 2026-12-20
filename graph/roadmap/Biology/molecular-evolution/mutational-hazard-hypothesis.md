@@ -8,6 +8,10 @@ weak-effect scaling limit. The finite expression has an additional
 per-copy factor; it is not universally just a function of target size times
 population size.
 
+## Depends on
+
+- [Mutational target size and fixation in a specified diffusion approximation](fixation-of-a-feature-that-enlarges-the-target-f.md)
+
 ## Expansion
 
 Lynch and Conery argue that population-size reductions allowed many genomic

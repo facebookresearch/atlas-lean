@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/lower-restriction/tree-root.md"}], "id": "af_15260cbc59b2da621fb7d8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeLowerRestriction.tree_root"}}]}

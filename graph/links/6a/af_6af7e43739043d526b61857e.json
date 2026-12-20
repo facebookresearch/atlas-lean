@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/radicand-mem-slit-plane.md"}], "id": "af_6af7e43739043d526b61857e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.JoukowskiBranch.radicand_mem_slitPlane"}}]}

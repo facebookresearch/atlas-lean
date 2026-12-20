@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-learning/transcript.md"}], "id": "af_f6eb6b0db02dfea3e121dc76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.SeededSampleAlgorithm.transcript"}}]}

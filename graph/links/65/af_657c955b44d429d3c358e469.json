@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/causal.md"}], "id": "af_657c955b44d429d3c358e469", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Line.Causal"}}]}

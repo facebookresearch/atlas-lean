@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/evicted-is-least-recent.md"}], "id": "af_ffc50e5378668a57c2f5193a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.evicted_is_least_recent"}}]}

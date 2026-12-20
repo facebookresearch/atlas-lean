@@ -29,7 +29,7 @@ Equations (6)–(7) are the normal–normal conjugate update: the posterior prec
 ## Depends on
 
 - [The mash mixture prior and its marginal likelihood](mash-mixture-prior-and-marginal-likelihood.md)
-- [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
+- [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/dary-sift-down-ordered.md"}], "id": "af_6b39cbc5aa3b99596a2870ca", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.darySiftDown_ordered"}}]}

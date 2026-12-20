@@ -2,7 +2,7 @@
 
 The Grothendieck ring $K_0(\mathcal{C})$ of a fusion category $\mathcal{C}$ over an algebraically closed field $\mathbb{F}$ is a unital based ring whose basis consists of isomorphism classes of simple objects and whose structure constants are the fusion multiplicities $N_{ab}^c \in \mathbb{Z}_{\ge 0}$.
 
-Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) of [rank](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md) $r \ge 1$, with a fixed complete set of pairwise non-isomorphic simple objects $\mathrm{Irr}(\mathcal{C}) = \{X_0, X_1, \dots, X_{r-1}\}$ where $X_0 = \mathbf{1}$ is the monoidal unit. Because $\mathcal{C}$ is abelian, $\mathbb{F}$-linear, semisimple, and has finite-dimensional Hom spaces over an algebraically closed field, Schur's lemma gives $\dim_{\mathbb{F}} \operatorname{Hom}_{\mathcal{C}}(X_a, X_b) = \delta_{ab}$.
+Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) of [rank](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md) $r \ge 1$, with a fixed complete set of pairwise non-isomorphic simple objects $\mathrm{Irr}(\mathcal{C}) = \{X_0, X_1, \dots, X_{r-1}\}$ where $X_0 = \mathbf{1}$ is the monoidal unit. Because $\mathcal{C}$ is abelian, $\mathbb{F}$-linear, semisimple, and has finite-dimensional Hom spaces over an algebraically closed field, Schur's lemma gives $\dim_{\mathbb{F}} \operatorname{Hom}_{\mathcal{C}}(X_a, X_b) = \delta_{ab}$.
 
 For every $a, b, c \in \mathrm{Irr}(\mathcal{C})$, the **fusion multiplicity** (or **fusion rule coefficient**) is the nonnegative integer
 
@@ -26,13 +26,13 @@ For each simple object $a \in \mathrm{Irr}(\mathcal{C})$, the **left fusion matr
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 
 ## Sources
 

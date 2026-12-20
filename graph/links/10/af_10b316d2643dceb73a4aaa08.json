@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/epsilon-at-pos-succ-eq.md"}], "id": "af_10b316d2643dceb73a4aaa08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.epsilonAtPos_succ_eq"}}]}

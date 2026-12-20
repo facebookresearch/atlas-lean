@@ -6,7 +6,7 @@ Let $I=[a,b]$ with $a<b$. On the space of complex-valued continuous functions on
 
 - [Positive-definite real or complex inner product](complex-inner-product-and-its-induced-norm.md)
 - [Parallelogram law for a norm](parallelogram-law-for-a-complex-norm.md)
-- [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
 

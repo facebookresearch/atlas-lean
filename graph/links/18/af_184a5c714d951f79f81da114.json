@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/rota-baxter-operators-on-groups/left-shift.md"}], "id": "af_184a5c714d951f79f81da114", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.SurjectiveRotaBaxterOperatorKourovka20Problem125Wanted.leftShift"}}]}

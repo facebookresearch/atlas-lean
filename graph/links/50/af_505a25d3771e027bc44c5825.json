@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/tendsto-eigenvalue-of-injective.md"}], "id": "af_505a25d3771e027bc44c5825", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.CompactOperatorEigenvalues.tendsto_eigenvalue_of_injective"}}]}

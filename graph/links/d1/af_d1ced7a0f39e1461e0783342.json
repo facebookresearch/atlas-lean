@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/write-ahead-data-journaling.md"}], "id": "af_d1ced7a0f39e1461e0783342", "object": [{"location": {"declaration": "Cslib.Hoare.AsyncDisk.Journaling.writeAheadDataJournaling"}}]}

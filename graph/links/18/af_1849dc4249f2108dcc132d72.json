@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/relative-simplicial-de-rham/coefficients.md"}], "id": "af_1849dc4249f2108dcc132d72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeSimplicialDeRham.coefficients"}}]}

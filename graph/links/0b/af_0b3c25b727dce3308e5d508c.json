@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/state-counts.md"}], "id": "af_0b3c25b727dce3308e5d508c", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.stateCounts"}}]}

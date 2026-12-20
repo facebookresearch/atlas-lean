@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/local-diffeomorphism/cont-mdiff-iff-comp.md"}], "id": "af_26f2d0deb82784ed16954072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalDiffeomorph.contMDiff_iff_comp"}}]}

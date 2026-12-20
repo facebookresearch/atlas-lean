@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/exists-is-best-response-contagious-iff-e.md"}], "id": "af_9c74e27eab080b9bef14ea75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkCoordination.exists_isBestResponseContagious_iff_exists_isContagious"}}]}

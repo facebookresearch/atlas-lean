@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/contact-matrix-eq-one-iff.md"}], "id": "af_8d42d36ff16a6f84922c9c6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HaploidGenomeReconstruction.contactMatrix_eq_one_iff"}}]}

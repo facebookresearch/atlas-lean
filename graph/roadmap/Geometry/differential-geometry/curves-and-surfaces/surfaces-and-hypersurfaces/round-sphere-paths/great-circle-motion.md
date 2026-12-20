@@ -14,7 +14,7 @@ On the unit sphere in Euclidean three-space, free motion at constant speed is de
 
 - [Geodesic velocity curves](../../../differentiable-manifolds/riemannian-geometry/geodesic-flow/is-geodesic-velocity-curve.md)
 - [Has Covariant Deriv Along](../../../differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-covariant-deriv-along.md)
-- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 

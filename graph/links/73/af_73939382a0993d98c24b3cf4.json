@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/preserves-id.md"}], "id": "af_73939382a0993d98c24b3cf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SymmetricTrace.preserves_id"}}]}

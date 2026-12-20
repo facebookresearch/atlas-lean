@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/satisfies-any-of.md"}], "id": "af_e5bb95f39b5ef6a3e6033205", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PositiveFormula.satisfies_anyOf"}}]}
