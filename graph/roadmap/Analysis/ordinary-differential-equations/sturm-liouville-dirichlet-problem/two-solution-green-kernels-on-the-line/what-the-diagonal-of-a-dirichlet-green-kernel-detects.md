@@ -22,6 +22,19 @@ At points where $d\ne0$ the identity recovers $Q$ by division. All zeros of $d$ 
 - [Two-solution formula for the Dirichlet Green function](../green-functions-for-dirichlet-problems/two-solution-dirichlet-green-formula.md)
 - [Abel’s identity for solutions of a scalar linear equation](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/abel-identity-for-scalar-solutions.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page defining the reduced coefficient $Q=q-\tfrac12 p'-\tfrac14 p^2$ of $u''+pu'+qu$.
+- Removal of the first-derivative term: with $F'=p/2$, $L(e^{-F}v)=e^{-F}(v''+Qv)$, so $L$ is nonresonant exactly when $v''+Qv$ is.
+- Uniqueness of the kernel: two continuous kernels that both solve the nonresonant Dirichlet problem for every continuous right-hand side are equal.
+- The diagonal identity: if $l,r$ solve $v''+Qv=0$ with Wronskian $W\ne0$, then $d=lr/W$ satisfies $4Qd^2=(d')^2-2dd''-1$.
+- Simple zeros: a $C^2$ solution $d$ of that identity with continuous $Q$ has $|d'|=1$ at each zero, so $d$ determines $Q$ on $[a,b]$.
+- The full kernel determines both coefficients: two nonresonant problems with the same Green kernel have the same $p$ and $q$.
+- [Diagonal value of a two-solution Green kernel](kernel-self.md)
+- [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=249), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 6.A, (6.A.1)–(6.A.3), printed p. 239, and (6.A.12)–(6.A.17), pp. 240–241, for the setting: the second-order linear equation, the Wronskian of two solutions, and the Dirichlet problem with its Green kernel.
