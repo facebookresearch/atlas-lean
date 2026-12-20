@@ -22,6 +22,19 @@ The coefficients are arbitrary complex numbers in each row. Every nonconstant bo
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
+## Expansion
+
+A good expansion links:
+
+- the profile equations $KF'''+vF'=0$, $iKF''+vF'=0$ and $KF''''+v^2F''=0$ satisfied by $F$ when $u(x,t)=F(x-vt)$ solves the respective equation;
+- the general solution $G(0)e^{\lambda s}$ of $G'=\lambda G$ for complex-valued $G$ on $\mathbb R$;
+- the general solution $ae^{\alpha s}+be^{-\alpha s}$ ($\alpha\ne0$) or $a+bs$ ($\alpha=0$) of $G''=\alpha^2G$;
+- [zero derivative on an interval gives a constant](../../../Analysis/real-functions/differential-calculus/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md), applied to real and imaginary parts;
+- a polynomial bounded on $\mathbb R$ is constant;
+- $A+ae^{\kappa s}+be^{-\kappa s}$ with $\kappa>0$ bounded on $\mathbb R$ forces $a=b=0$;
+- Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$ and the period $2\pi$ of cosine and sine;
+- a periodic function tending to $0$ at $+\infty$ is identically zero.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=62), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.3, Problem 9, for the setting: travelling waves $\varphi(x-vt)$ that are bounded (introduction of Problem 9, p. 51), and the three equations with the signs used here, equations (2.3.19)–(2.3.21) of Problem 9(b), printed p. 52. The restriction to $K>0$ is made here. The main result is derived here.
