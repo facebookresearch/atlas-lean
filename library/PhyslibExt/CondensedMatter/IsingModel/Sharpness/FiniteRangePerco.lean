@@ -236,10 +236,6 @@ lemma mem_frpBoundaryPairs (K : FiniteRangeKernel d) (S : Finset (Site d))
     refine ⟨⟨(x, z), Finset.mem_product.mpr ⟨hxS, hz⟩, ?_⟩, hyS⟩
     simp [hsum]
 
-lemma frp_mem_internalEdges {S : Finset (Site d)} {x y : Site d}
-    (hx : x ∈ S) (hy : y ∈ S) : s(x, y) ∈ StatMech.Percolation.edgesWithinFinset S :=
-  Finset.mem_image.mpr ⟨(x, y), Finset.mem_product.mpr ⟨hx, hy⟩, rfl⟩
-
 lemma frp_connWithin_transfer (K : FiniteRangeKernel d)
     {omega omega' : ConfigSpace (Sym2 (Site d))} {S : Finset (Site d)}
     (hagree : ∀ e ∈ StatMech.Percolation.edgesWithinFinset S, omega e = omega' e)
@@ -253,7 +249,8 @@ lemma frp_connWithin_transfer (K : FiniteRangeKernel d)
       have hopen' : (openSub (frpGraph K) omega').Adj (u : Site d) (v : Site d) := by
         refine ⟨hadj.1, ?_⟩
         rw [← hagree s((u : Site d), (v : Site d))
-          (frp_mem_internalEdges u.2 v.2)]
+          (Finset.mem_image.mpr ⟨((u : Site d), (v : Site d)),
+            Finset.mem_product.mpr ⟨u.2, v.2⟩, rfl⟩)]
         exact hadj.2
       exact (show ((openSub (frpGraph K) omega').induce
         (S : Set (Site d))).Adj u v from hopen').reachable.trans ih
