@@ -16,7 +16,9 @@ import Mathlib.Tactic
 /-!
 # Mirror balance from consecutive-agreement stopping depths
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetition for decision error. The
 finite tests of orientation balance under a shared latent bias are local.
 -/
@@ -31,7 +33,9 @@ at $2k+2$ with final bit one is $p^2[p(1-p)]^k$. For an odd stop at $2k+3$ it is
 $p[p(1-p)]^{k+1}$. Substituting $1-p$ gives the masses for a zero. These are joint
 masses, not conditional winning chances.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses repetitions using independent bits. The
 parity-indexed local readout is defined here. -/
 def joint (odd : Bool) (k : ℕ) (p : ℝ) : ℝ :=
@@ -59,7 +63,9 @@ if $c>1/2$ and strictly decreases if $c<1/2$. The difference is cross-multiplied
 the two total stop masses. Equality at any two successive even stops occurs precisely
 when all latent bands have equal masses on their two orientations, and then $c=1/2$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The trend on the other
 stop parity and its mirror exception are proved here. -/
 theorem drift {n : ℕ} (hn : 2 ≤ n) (x l h : Fin n → ℝ) (inj : Function.Injective x)
