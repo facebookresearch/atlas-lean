@@ -12501,7 +12501,7 @@
   "Mathlib/Algebra/QuadraticAlgebra/BaseChange": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "Quadratic algebras over commutative rings"},
   "Mathlib/Algebra/QuadraticAlgebra/Basic": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "Quadratic algebras over commutative rings"},
   "Mathlib/Algebra/QuadraticAlgebra/Defs": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "Quadratic algebras over commutative rings"},
-  "Mathlib/Algebra/QuadraticAlgebra/Discriminant": {"to": "RingTheory/algebras-and-differentials", "title": "Discriminants of quadratic algebras"},
+  "Mathlib/Algebra/QuadraticAlgebra/Discriminant": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "The discriminant in quadratic coordinates"},
   "Mathlib/Algebra/QuadraticAlgebra/Int": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields", "title": "Quadratic orders over the integers"},
   "Mathlib/Algebra/QuadraticAlgebra/IsQuadraticExtension": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "Quadratic algebras over commutative rings"},
   "Mathlib/Algebra/QuadraticAlgebra/NormDeterminant": {"to": "RingTheory/algebras-and-differentials/norms-traces-and-discriminants", "title": "Norm and trace of algebras"},
