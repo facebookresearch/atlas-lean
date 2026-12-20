@@ -18,10 +18,13 @@ open Finset
 open scoped BigOperators
 
 /-- **Fixed-volume sign rounding assigns its positive labels to the largest scores.**
-For a prescribed number of positive labels, the exact minimal mean squared loss is obtained
-by selecting the highest-scoring inputs. A labeling is optimal precisely when no rejected
-input scores strictly above a selected one. Thus ties at the cutoff allow every split of
-the required size, and the error is explicit in the retained score sum.
+Let $f$ be a real-valued score on the uniform Boolean $n$-cube. For a set $A$ of inputs, put
+$+1$ on $A$ and $-1$ elsewhere, and let $J(A)$ be the mean of $(f(x) - \text{sign}_A(x))^2$
+over the cube. For every set $A$,
+$J(A) = \mathbb E[f^2] + 1 + 2\mathbb E[f] - 4\sum_{x \in A} f(x)/2^n$.
+For every integer $k$ with $0 \le k \le 2^n$, some set of size $k$ minimizes $J$ among sets of
+size $k$, and a set $A$ of size $k$ is such a minimizer if and only if $f(y) \le f(x)$ for
+every $x \in A$ and every $y \notin A$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.34, p. 89, asks about random-threshold rounding of an
