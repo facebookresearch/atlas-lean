@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.Akari.Frames
 public import CSLibExt.Complexity.NPComplete.AkariDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -45,72 +46,13 @@ private abbrev Bits := List Bool
 
 section Frames
 
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
-
--- A polynomial-time map on raw strings taking every code of `a` to a code of `f a`.
-private def Reads (f : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ {s a}, bitDecode s = some a → bitDecode (g s) = some (f a)
-
--- A test on raw strings required to agree with `P` on every successful decode.
-private def Checks (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ {s a}, bitDecode s = some a → (g s = true ↔ P a)
-
-private theorem decodePair {s t : Bits} {a : A} {b : B}
-    (hs : bitDecode s = some a) (ht : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  unfold bitDecode BitstringEncoding.instProd
-  simp [hs, ht]
-
-private theorem Reads.input : Reads (fun a : A => a) :=
-  ⟨id, ⟨Turing.idComputableInPolyTime _⟩, fun h => h⟩
-
-private theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode _⟩
-
-private theorem Reads.fst {f : A → B × D} (h : Reads f) : Reads (fun a => (f a).1) := by
-  obtain ⟨_, hg, h⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun ha => (decode_pair_fields (h ha)).1⟩
-
-private theorem Reads.snd {f : A → B × D} (h : Reads f) : Reads (fun a => (f a).2) := by
-  obtain ⟨_, hg, h⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun ha => (decode_pair_fields (h ha)).2⟩
-
--- Preserve a reference to the outer input when entering a frame loop.
-private theorem Reads.up {f : A → B} (h : Reads f) : Reads (fun p : A × D => f p.1) := by
-  obtain ⟨_, hg, h⟩ := h
-  exact ⟨_, polyFirstFrame.comp hg, fun ha => h (decode_pair_fields ha).1⟩
-
-private theorem Reads.item : Reads (fun p : A × B => p.2) := Reads.input.snd
-
-private theorem Reads.getD {f : A → List B} {j : A → ℕ} (hf : Reads f) (hj : Reads j) (d : B) :
-    Reads (fun a => (f a).getD (j a) d) := by
-  obtain ⟨g, hg, hf⟩ := hf
-  obtain ⟨k, hk, hj⟩ := hj
-  refine ⟨_, polyIte (polyFrameLt hk hg) (polyFrameAt hk hg) (polyConst (bitEncode d)), ?_⟩
-  intro s a ha
-  have he : decodeNat (k s) = j a := Option.some.inj (hj ha)
-  dsimp only
-  rw [frameLt_decode (hf ha), ← he]
-  by_cases h : decodeNat (k s) < (f a).length
-  · simpa only [h, decide_true, ite_true, List.getD_eq_getElem _ _ h] using
-      frameAt_decode (hf ha) h
-  · simp [h]
-
-variable {P Q : A → Prop}
-
-private theorem Checks.and (h : Checks P) (k : Checks Q) : Checks (fun a => P a ∧ Q a) := by
-  obtain ⟨_, hg, h⟩ := h
-  obtain ⟨_, hk, k⟩ := k
-  exact ⟨_, combine Bool.and hg hk, fun ha => by simp only [Bool.and_eq_true, h ha, k ha]⟩
+variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B] {P Q : A → Prop}
 
 private theorem Checks.or (h : Checks P) (k : Checks Q) : Checks (fun a => P a ∨ Q a) := by
-  obtain ⟨_, hg, h⟩ := h
-  obtain ⟨_, hk, k⟩ := k
-  exact ⟨_, combine Bool.or hg hk, fun ha => by simp only [Bool.or_eq_true, h ha, k ha]⟩
-
-private theorem Checks.not (h : Checks P) : Checks (fun a => ¬P a) := by
-  obtain ⟨_, hg, h⟩ := h
-  exact ⟨_, polyNotB hg, fun ha => by simp [← h ha]⟩
+  obtain ⟨_, hg, h⟩ := checks_iff.mp h
+  obtain ⟨_, hk, k⟩ := checks_iff.mp k
+  exact checks_iff.mpr ⟨_, combine Bool.or hg hk, fun ha => by
+    simp only [Bool.or_eq_true, h ha, k ha]⟩
 
 private theorem Checks.imp (h : Checks P) (k : Checks Q) : Checks (fun a => P a → Q a) := by
   simpa only [imp_iff_not_or] using h.not.or k
@@ -118,13 +60,13 @@ private theorem Checks.imp (h : Checks P) (k : Checks Q) : Checks (fun a => P a 
 private theorem Checks.all {f : A → List B} {R : A → B → Prop} (hf : Reads f)
     (h : Checks fun p : A × B => R p.1 p.2) : Checks fun a => ∀ b ∈ f a, R a b := by
   classical
-  obtain ⟨g, hg, hf⟩ := hf
-  obtain ⟨t, ht, h⟩ := h
+  obtain ⟨g, hg, hf⟩ := reads_iff.mp hf
+  obtain ⟨t, ht, h⟩ := checks_iff.mp h
   let test := fun (c b : Bits) => t (delimit c ++ b)
   have hp : IsPolyTime fun s => test (firstFrame s) (afterFrame s) :=
     (polyPack polyFirstFrame polyAfterFrame).comp ht
   have hi : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime _⟩
-  refine ⟨_, polyAllF hp hi hg, ?_⟩
+  refine checks_iff.mpr ⟨_, polyAllF hp hi hg, ?_⟩
   intro s a ha
   rw [allF_decode (Q := fun b => decide (R a b)) (hf ha) (fun b y hb => by
     rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact h (decodePair ha hb))]
@@ -136,37 +78,25 @@ private theorem Checks.any {f : A → List B} {R : A → B → Prop} (hf : Reads
 
 variable {f g : A → ℕ}
 
-private theorem Reads.eq (hf : Reads f) (hg : Reads g) : Checks (fun a => f a = g a) := by
-  obtain ⟨_, hu, hf⟩ := hf
-  obtain ⟨_, hv, hg⟩ := hg
-  exact ⟨_, polyNatEq hu hv, fun ha => by
-    rw [decide_eq_true_eq, Option.some.inj (hf ha), Option.some.inj (hg ha)]⟩
-
-private theorem Reads.lt (hf : Reads f) (hg : Reads g) : Checks (fun a => f a < g a) := by
-  obtain ⟨_, hu, hf⟩ := hf
-  obtain ⟨_, hv, hg⟩ := hg
-  exact ⟨_, polyNatLt hu hv, fun ha => by
-    rw [decide_eq_true_eq, Option.some.inj (hf ha), Option.some.inj (hg ha)]⟩
-
 private theorem Reads.succEq (hf : Reads f) (hg : Reads g) : Checks (fun a => f a + 1 = g a) := by
-  obtain ⟨_, hu, hf⟩ := hf
-  obtain ⟨_, hv, hg⟩ := hg
-  exact ⟨_, MaximumWeightConnectedSubgraph.polyNatAdd hu (polyConst [true]) hv, fun ha => by
-    rw [decide_eq_true_eq, Option.some.inj (hf ha), Option.some.inj (hg ha)]; rfl⟩
+  obtain ⟨_, hu, hf⟩ := reads_iff.mp hf
+  obtain ⟨_, hv, hg⟩ := reads_iff.mp hg
+  exact checks_iff.mpr ⟨_, MaximumWeightConnectedSubgraph.polyNatAdd hu (polyConst [true]) hv,
+    fun ha => by rw [decide_eq_true_eq, Option.some.inj (hf ha), Option.some.inj (hg ha)]; rfl⟩
 
 private theorem Reads.inBounds {l : A → List B} (hf : Reads f) (hl : Reads l) :
     Checks fun a => f a < (l a).length := by
-  obtain ⟨_, hu, hf⟩ := hf
-  obtain ⟨_, hv, hl⟩ := hl
-  exact ⟨_, polyFrameLt hu hv, fun ha => by
+  obtain ⟨_, hu, hf⟩ := reads_iff.mp hf
+  obtain ⟨_, hv, hl⟩ := reads_iff.mp hl
+  exact checks_iff.mpr ⟨_, polyFrameLt hu hv, fun ha => by
     rw [frameLt_decode (hl ha), decide_eq_true_eq, Option.some.inj (hf ha)]⟩
 
 private theorem Reads.sameLength {l r : A → List B} (hl : Reads l) (hr : Reads r) :
     Checks fun a => (l a).length = (r a).length := by
-  obtain ⟨_, hu, hl⟩ := hl
-  obtain ⟨_, hv, hr⟩ := hr
+  obtain ⟨_, hu, hl⟩ := reads_iff.mp hl
+  obtain ⟨_, hv, hr⟩ := reads_iff.mp hr
   have ht : IsPolyTime fun _ : Bits => true := polyHead (polyConst [true])
-  refine ⟨_, polyAll2 (P := fun _ _ _ => true) ht (polyConst []) hu hv, ?_⟩
+  refine checks_iff.mpr ⟨_, polyAll2 (P := fun _ _ _ => true) ht (polyConst []) hu hv, ?_⟩
   intro s a ha
   rw [all2_decode (Q := fun _ _ => true) (hl ha) (hr ha) (fun _ _ _ _ _ _ => rfl)]
   simp
@@ -199,8 +129,8 @@ private theorem Marks.wall {f g : A → ℕ} (hf : Marks f) (hg : Reads g) :
     Checks fun a => 2 + f a = g a := by
   have two : Marks (fun _ : A => 2) := ⟨_, polyConst [false, false], fun _ => rfl⟩
   obtain ⟨_, hu, hf⟩ := two.add hf
-  obtain ⟨_, hv, hg⟩ := hg
-  refine ⟨_, polyFrameCountEq hv hu, ?_⟩
+  obtain ⟨_, hv, hg⟩ := reads_iff.mp hg
+  refine checks_iff.mpr ⟨_, polyFrameCountEq hv hu, ?_⟩
   intro s a ha
   have dec (n : ℕ) : bitDecode (List.replicate n false) = some (List.replicate n (0 : ℕ)) := by
     have e : List.replicate n false = bitEncode (List.replicate n (0 : ℕ)) := by
@@ -218,7 +148,7 @@ private theorem Marks.direction (hl : Reads l)
     (hp : Checks fun u : A × (ℕ × ℕ) => p u.1 u.2 = true)
     (huniq : ∀ a x y, p a x = true → p a y = true → x = y) :
     Marks fun a => ((l a).dedup.filter (p a)).length := by
-  obtain ⟨t, ht, he⟩ := Checks.any (R := fun a b => p a b = true) hl hp
+  obtain ⟨t, ht, he⟩ := checks_iff.mp (Checks.any (R := fun a b => p a b = true) hl hp)
   refine ⟨_, polyIte ht (polyConst [false]) (polyConst []), ?_⟩
   intro s a ha
   dsimp only
@@ -495,7 +425,7 @@ public theorem akari_mem_NP :
     akariDec ∈ Cslib.Complexity.NP := by
   classical
   have input : Reads (fun p : AkariInstance × Certificate => p) := Reads.input
-  obtain ⟨t, ht, spec⟩ := checks_passes input.fst input.snd.fst input.snd.snd
+  obtain ⟨t, ht, spec⟩ := checks_iff.mp (checks_passes input.fst input.snd.fst input.snd.snd)
   refine ⟨Polynomial.C 12 * (Polynomial.X + 1) ^ 3, verify t, polyVerify ht, fun x => ?_⟩
   cases hx : bitDecode (α := AkariInstance) x with
   | none => simp [akariDec, hx, verify]
