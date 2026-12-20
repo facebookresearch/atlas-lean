@@ -30,7 +30,7 @@ The reduction needs the results specified below.
 ## Related topics
 
 - [Undecidability of polynomial-time ability in a single game](undecidability-of-polynomial-time-ability-in-one-game.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 
