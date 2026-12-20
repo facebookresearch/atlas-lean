@@ -145,13 +145,13 @@ This is the efficiency estimate (2.44) of A. Nemirovski, A. Juditsky, G. Lan and
 Section 2.3 (there `x₀ = argmin_X ω` and `D = D_{ω,X}` of (2.43), which gives
 `V_{x₀}(x) ≤ D²` on `X` by (2.42)), under the stronger assumption of a bounded stochastic
 subgradient in place of the second-moment bound (2.40), with i.i.d. noise. -/
-theorem integral_robust_sa_average_sub_le [IsProbabilityMeasure μ]
+theorem integral_robust_sa_average_sub_le
     (ω : E → ℝ) (ω' : E → E →L[ℝ] ℝ) {α : ℝ} (hα : 0 < α) {X Xo : Set E} (hXo : Xo ⊆ X)
     (hXc : IsCompact X) (hsc : ∀ x ∈ Xo, ∀ u ∈ X, α / 2 * ‖u - x‖ ^ 2 ≤ bregman ω ω' x u)
     {P : E → (E →L[ℝ] ℝ) → E} (hPmeas : Measurable (Function.uncurry P))
     (hP : ∀ x ∈ Xo, ∀ ξ, P x ξ ∈ Xo ∧ ∀ u ∈ X, 0 ≤ (ξ - ω' x + ω' (P x ξ)) (u - P x ξ))
     {f : E → ℝ} (hf : ConvexOn ℝ X f) (hfc : ContinuousOn f X)
-    {ν : Measure Ξ} [IsProbabilityMeasure ν] {G : E → Ξ → E →L[ℝ] ℝ}
+    {ν : Measure Ξ} {G : E → Ξ → E →L[ℝ] ℝ}
     (hGmeas : Measurable (Function.uncurry G)) {M : ℝ} (hGbound : ∀ x ∈ X, ∀ ζ, ‖G x ζ‖ ≤ M)
     (hGmean : ∀ x ∈ X, ∀ y ∈ X, f x + (∫ ζ, G x ζ ∂ν) (y - x) ≤ f y)
     {ξ : ℕ → Ω → Ξ} (hξmeas : ∀ t, Measurable (ξ t)) (hξindep : iIndepFun ξ μ)
@@ -162,6 +162,10 @@ theorem integral_robust_sa_average_sub_le [IsProbabilityMeasure μ]
     {N : ℕ} (hN : 0 < N) :
     ∫ s, f ((∑ t ∈ range N, γ t)⁻¹ • ∑ t ∈ range N, γ t • x t s) ∂μ - f xstar ≤
       (D ^ 2 + M ^ 2 * (∑ t ∈ range N, γ t ^ 2) / (2 * α)) / ∑ t ∈ range N, γ t := by
+  -- Independence makes `μ` a probability measure, and then `ν`, the law of `ξ 0`, is one too.
+  have : IsProbabilityMeasure μ := hξindep.isProbabilityMeasure
+  have : IsProbabilityMeasure ν :=
+    hξlaw 0 ▸ (Measure.isProbabilityMeasure_map_iff (hξmeas 0).aemeasurable).mpr inferInstance
   -- The iterates stay in `Xo`.
   have hxXo : ∀ t s, x t s ∈ Xo := by
     intro t s
