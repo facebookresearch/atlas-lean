@@ -97,7 +97,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Clone state after `j` divisions](clone-law.md)
 - [Progenitor counts indexed by clone size](progenitor-prob.md)
 - [Ballot difference](ballot-diff.md)
-- [Clone-size-indexed progenitor counts (Theorem 2.1 of Roshan, Jones and Greenman)](progenitor-prob-eq-sum.md)
 - [Fully differentiated clones (Corollary 2.1 of Roshan, Jones and Greenman)](progenitor-prob-zero-eq-sum.md)
 - [Generating function of fully differentiated clones (Corollary 2.2 of Roshan, Jones and Greenman)](has-sum-absorption-gen-fun.md)
 - [Bivariate generating function (Theorem 2.2 of Roshan, Jones and Greenman)](has-sum-bivariate-gen-fun.md)
