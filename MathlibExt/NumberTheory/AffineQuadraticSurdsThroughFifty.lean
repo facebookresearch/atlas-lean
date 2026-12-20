@@ -18,11 +18,17 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace FriendlySurds
+/-- **Indices of the 43 nonsquares** $D$ with $2\le D\le50$. -/
 public abbrev I := Fin 43
+/-- **The nonsquares** $2\le D\le50$, in increasing order and indexed by `I`. -/
 public def rad : I → ℕ := ![2,3,5,6,7,8,10,11,12,13,14,15,17,18,19,20,21,22,23,24,26,27,28,29,
     30,31,32,33,34,35,37,38,39,40,41,42,43,44,45,46,47,48,50]
+/-- **Stored preperiod** at `rad i`: the index from which the quotients repeat (the theorem
+proves that it is the least such index). -/
 public def first : I → ℕ := ![2,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
     1,1,1,1,1,1,1,1,1,1,1]
+/-- **Stored period** at `rad i` (the theorem proves that it is the least period from
+`first i`). -/
 public def period : I → ℕ := ![2,8,14,4,16,14,18,8,8,6,6,20,6,10,8,14,4,16,6,6,6,6,18,8,16,16,
     20,12,10,20,10,10,6,28,6,6,46,4,20,8,20,16,22]
 private def root : I → ℤ := ![14,17,22,24,26,28,31,33,34,36,37,38,41,42,43,44,45,46,47,48,50,
@@ -286,7 +292,9 @@ private lemma starts (i : I) (r t : ℕ) (ht : 0 < t) (h : periodicAt i r t) : f
     (by decide +kernel : ∀ i:I,0<first i → word i (first i-1)≠word i (first i-1+period i)) i
       (by omega)
   rw [actual,actual] at e; exact neq e.symm
+/-- **The period lengths that occur**, in increasing order. -/
 public def lengths : Fin 13 → ℕ := ![2,4,6,8,10,12,14,16,18,20,22,28,46]
+/-- **How often each length in `lengths` occurs** among the 43 nonsquares. -/
 public def frequencies : Fin 13 → ℕ := ![1,3,10,6,4,1,3,5,2,5,1,1,1]
 end FriendlySurds
 open FriendlySurds
