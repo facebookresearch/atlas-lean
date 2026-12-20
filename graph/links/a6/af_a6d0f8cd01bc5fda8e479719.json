@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-pointwise-generator-const.md"}], "id": "af_a6d0f8cd01bc5fda8e479719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasPointwiseGenerator_const"}}]}

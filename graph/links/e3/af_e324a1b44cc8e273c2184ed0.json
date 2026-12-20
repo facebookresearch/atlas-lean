@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/scalar-extension-of-finite-trivial-square-zero-a/finite-basis-none.md"}], "id": "af_e324a1b44cc8e273c2184ed0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TrivSqZeroExt.finiteBasis_none"}}]}

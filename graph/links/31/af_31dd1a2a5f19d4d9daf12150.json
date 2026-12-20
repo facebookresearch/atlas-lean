@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/pseudo-metric-space-dw.md"}], "id": "af_31dd1a2a5f19d4d9daf12150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.RankedGenealogy.pseudoMetricSpaceDw₁"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-as-contracts/not-lt-of-doctor-choice-union.md"}], "id": "af_4d8f2c87b0f6566e63d79359", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Admissions.not_lt_of_doctorChoice_union"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/lift-graded-alg-hom-apply.md"}], "id": "af_1c54ac7a756037f62a21a758", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorAlgebra.liftGradedAlgHom_apply"}}]}

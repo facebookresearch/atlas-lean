@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-global-closed-forms/affine-drsystem.md"}], "id": "af_1300eb82ee041ca0495ed8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms.AffineDRSystem"}}]}

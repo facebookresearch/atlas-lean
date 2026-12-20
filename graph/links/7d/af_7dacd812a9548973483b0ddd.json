@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/strong-normalization-of-pure-f-type-operators/to-stlc-4.md"}], "id": "af_7dacd812a9548973483b0ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.KRen.toStlc"}}]}

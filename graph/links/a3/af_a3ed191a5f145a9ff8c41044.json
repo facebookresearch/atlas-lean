@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/unshuffling-a-square/shuffle-square-instance.md"}], "id": "af_a3ed191a5f145a9ff8c41044", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ShuffleSquare.ShuffleSquareInstance"}}]}

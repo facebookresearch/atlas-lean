@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/fixed-points-of-automorphisms/twisted-conjugacy-relation/twisted-conjugacy-setoid.md"}], "id": "af_9aee765465a455a54f9be1b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.TwistedConjugacy.twistedConjugacySetoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/test-bit-add-two-pow-eq-update.md"}], "id": "af_88ef249e73c7b07af738cc21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.testBit_add_two_pow_eq_update"}}]}

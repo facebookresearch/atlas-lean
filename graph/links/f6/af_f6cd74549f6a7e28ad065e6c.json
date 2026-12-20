@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-free-span/cone-vertex-free-span-condition.md"}], "id": "af_f6cd74549f6a7e28ad065e6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneVertexFreeSpan_condition"}}]}

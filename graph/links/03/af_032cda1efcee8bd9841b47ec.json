@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-empty.md"}], "id": "af_032cda1efcee8bd9841b47ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_empty"}}]}

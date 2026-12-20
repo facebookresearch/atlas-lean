@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/parametrized-hom-extension/adjunction-hom-equiv.md"}], "id": "af_fd95ce06c5a96c4bdfdafa4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Localization.ParametrizedHomExtension.adjunction_homEquiv"}}]}

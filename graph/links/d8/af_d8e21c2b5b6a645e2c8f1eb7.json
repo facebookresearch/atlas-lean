@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/regev-and-dual-regev-encryption/dual-regev-encryption.md"}], "id": "af_d8e21c2b5b6a645e2c8f1eb7", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DualRegev.exists_scheme"}}]}

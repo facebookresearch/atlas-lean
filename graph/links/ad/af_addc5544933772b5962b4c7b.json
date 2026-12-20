@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/mem-initial-of-formulas-iff.md"}], "id": "af_addc5544933772b5962b4c7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.KripkeStructure.mem_initial_ofFormulas_iff"}}]}
