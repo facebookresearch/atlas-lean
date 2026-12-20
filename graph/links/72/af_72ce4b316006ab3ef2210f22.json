@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/rotor-unicycle/one-turn.md"}], "id": "af_72ce4b316006ab3ef2210f22", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LabeledDigraph.Rotor.one_turn"}}]}

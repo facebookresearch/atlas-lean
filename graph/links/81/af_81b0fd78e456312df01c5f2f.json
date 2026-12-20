@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/gaussian-location-joint.md"}], "id": "af_81b0fd78e456312df01c5f2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gaussianLocationJoint"}}]}

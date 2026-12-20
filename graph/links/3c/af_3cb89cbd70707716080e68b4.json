@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/joint-law-snd-singleton.md"}], "id": "af_3cb89cbd70707716080e68b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.jointLaw_snd_singleton"}}]}

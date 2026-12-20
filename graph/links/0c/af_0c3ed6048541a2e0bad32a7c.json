@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangle/dg-comp-extension-inr-cone-rotate-inv.md"}], "id": "af_0c3ed6048541a2e0bad32a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.dgComp_extensionInr_coneRotateInv"}}]}

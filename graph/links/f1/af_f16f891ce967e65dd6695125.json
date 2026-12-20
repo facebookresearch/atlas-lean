@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/is-etale-at-of-ring-krull-dim-le.md"}], "id": "af_f16f891ce967e65dd6695125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.IsUnramifiedAt.isEtaleAt_of_ringKrullDim_le"}}]}

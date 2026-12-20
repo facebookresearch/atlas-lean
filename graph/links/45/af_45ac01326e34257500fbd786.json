@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/tcr-to-etcr.md"}], "id": "af_45ac01326e34257500fbd786", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.EnhancedTargetCollisionResistanceWanted.tcrToEtcr"}}]}

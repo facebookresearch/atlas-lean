@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/catoni-pac-bayes.md"}], "id": "af_7c3f9b9f7b03c63680e16813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PACBayes.catoni_pacBayes"}}]}

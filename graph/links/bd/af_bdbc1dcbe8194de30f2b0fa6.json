@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/products-sums-and-joins-of-categories/locally-small.md"}], "id": "af_bdbc1dcbe8194de30f2b0fa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Prod.locallySmall"}}]}

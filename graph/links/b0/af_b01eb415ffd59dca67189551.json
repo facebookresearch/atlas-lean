@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/mem-lattice-reciprocal-iff-exp.md"}], "id": "af_b01eb415ffd59dca67189551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.mem_lattice_reciprocal_iff_exp"}}]}

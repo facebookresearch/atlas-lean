@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/realize-rational-weights.md"}], "id": "af_1e7331cedbf1930ec892d466", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.realizeRational_weights"}}]}

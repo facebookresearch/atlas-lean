@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/not-has-at-most-orbits-family-one-2.md"}], "id": "af_c74adf89330154b19f978ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.not_hasAtMostOrbits_family_one"}}]}

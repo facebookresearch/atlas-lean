@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/the-smooth-locus/is-smooth-at-plane-curve-of-pderiv-not-m.md"}], "id": "af_b90715c95fc39991b56d64cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.isSmoothAt_planeCurve_of_pderiv_notMem"}}]}

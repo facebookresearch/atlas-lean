@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/cusp-form-or-eisenstein.md"}], "id": "af_2e2ed312f7242ae443bfb5e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.EisensteinBasis.cuspForm_or_eisenstein"}}]}

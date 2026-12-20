@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo-fraenkel-axioms/model-zf-theory-iff.md"}], "id": "af_ce8a5b13cf66b76c401048cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.model_zfTheory_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/exists-cont-diff-on-bar-deriv-along-sing.md"}], "id": "af_0463e9bec6b0df821c5e4371", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exists_contDiffOn_barDerivAlong_single_eq"}}]}

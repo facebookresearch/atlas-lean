@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/emu-tm.md"}], "id": "af_5e12ab5c80cdfff775b53f29", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.emuTM"}}]}

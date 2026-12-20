@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/has-deriv-at-sum-binomial-mul.md"}], "id": "af_1d5a79349c202dcd175486b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasDerivAt_sum_binomial_mul"}}]}

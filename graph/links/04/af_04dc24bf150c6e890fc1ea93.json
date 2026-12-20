@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/unit-hydrograph/discrete-convolution-volume-eq.md"}], "id": "af_04dc24bf150c6e890fc1ea93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.discreteConvolution_volume_eq"}}]}

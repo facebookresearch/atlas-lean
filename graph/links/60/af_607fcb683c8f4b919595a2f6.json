@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/singular-transfer/chain-transfer.md"}], "id": "af_607fcb683c8f4b919595a2f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsCoveringMap.Transfer.chainTransfer"}}]}
