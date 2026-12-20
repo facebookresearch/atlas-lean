@@ -13,6 +13,7 @@ Thus the separated angular factor $P_\ell^m(\cos\theta)$ has unit norm in $L^2((
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the square norm is the integral of the squared modulus in the specified measure.
+- [Associated Legendre functions on the interval](../../operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/associated-legendre-functions-on-the-interval.md): the convention for $P_\ell$ and $P_\ell^m$ used here.
 
 ## Proof depends on
 
