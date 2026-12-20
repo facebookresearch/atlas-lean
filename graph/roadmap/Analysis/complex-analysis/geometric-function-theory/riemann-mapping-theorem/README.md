@@ -3,7 +3,7 @@
 - [Square roots and extremal disc maps](square-roots-and-extremal-disc-maps/README.md)
 - [Riemann mapping theorem](riemann-mapping-normalized.md)
 - [Exterior winding characterizes simply connected plane domains](exterior-winding-characterizes-simply-connected-plane-domains.md)
-- [Polynomial approximation characterizes simply connected plane domains](polynomial-approximation-characterizes-simply-connected-plane-domains.md)
+- [Polynomial approximation characterizes simply connected plane domains](polynomial-limits-and-hull-containment.md)
 - [Connectedness of the spherical complement and exterior winding of plane cycles](the-spherical-complement-and-exterior-winding-of-plane-cycles.md)
 - [Open unit disc](unit-disk.md)
 - [A punctured-disc coordinate outside two tangent closed discs](a-punctured-disc-coordinate-outside-two-tangent-closed-discs.md)
