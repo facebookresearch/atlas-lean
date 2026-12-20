@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/secure-iff-asymptotically-secure.md"}], "id": "af_45d20519e74b35aa73bc8fd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.Family.secure_iff_asymptoticallySecure"}}]}

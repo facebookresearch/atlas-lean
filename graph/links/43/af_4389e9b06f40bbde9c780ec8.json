@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/markov-properties-and-structure-learning/bayes-ball/bayes-ball-sound.md"}], "id": "af_4389e9b06f40bbde9c780ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.bayesBall_sound"}}]}

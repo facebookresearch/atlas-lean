@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/interim-score-truthful-of-pos.md"}], "id": "af_a6b0e5981053c8abd8ea4308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianTruthSerum.interimScore_truthful_of_pos"}}]}

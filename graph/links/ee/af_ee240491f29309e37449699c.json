@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/grammars-and-regular-expressions/language.md"}], "id": "af_ee240491f29309e37449699c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ETOLLanguageMembershipFixedGrammar.language"}}]}

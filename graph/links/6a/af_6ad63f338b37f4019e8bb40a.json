@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-display-optimal-dual-zero-neg-norm-if.md"}], "id": "af_6ad63f338b37f4019e8bb40a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isDisplayOptimalDual_zeroNegNorm_iff"}}]}

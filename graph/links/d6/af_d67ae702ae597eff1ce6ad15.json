@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/uniform-finiteness-without-vaughtian-pairs/is-strongly-minimal-formula-iff.md"}], "id": "af_d67ae702ae597eff1ce6ad15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.isStronglyMinimalFormula_iff"}}]}

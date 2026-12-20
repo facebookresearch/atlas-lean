@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/is-time-targeted-solution.md"}], "id": "af_95e0d93b2744d3d7039a373b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.AgeStructuredSIRVaccination.IsTimeTargetedSolution"}}]}

@@ -70,8 +70,4 @@ theorem coe_finRotate_pow {n : ℕ} (k : ℕ) (c : Fin n) :
     rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, val_add, ih, val_one',
       ← Nat.add_mod, ← add_assoc]
 
-/-- The cyclic successor of a non-last index `i.castSucc` of `Fin (n + 1)` is `i.succ`. -/
-theorem finRotate_castSucc {n : ℕ} (i : Fin n) : finRotate (n + 1) i.castSucc = i.succ :=
-  finRotate_of_lt i.isLt
-
 end Fin

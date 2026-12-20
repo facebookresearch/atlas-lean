@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/injective-of-placed.md"}], "id": "af_88ea1cfe3db193e82de81f11", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.Valid.injective_of_placed"}}]}

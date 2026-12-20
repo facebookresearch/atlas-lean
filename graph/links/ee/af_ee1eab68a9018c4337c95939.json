@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-has-deriv-at.md"}], "id": "af_ee1eab68a9018c4337c95939", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DirichletSineEigenfunctions.dirichletSine_hasDerivAt"}}]}

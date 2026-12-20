@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/normalize-strictly-equivalent.md"}], "id": "af_cf9678b765bc8402596fdaca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticMorphism.normalize_strictlyEquivalent"}}]}

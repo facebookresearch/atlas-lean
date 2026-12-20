@@ -25,7 +25,7 @@ Without canonicity only "every pole is an eigenvalue" holds. For $A = \operatorn
 
 ## Proof depends on
 
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): over $\mathbb{C}$ it gives the generalized-eigenspace decomposition, the spectral projections $P_\lambda$ and the displayed principal part of $(sI - A)^{-1}$
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): over $\mathbb{C}$ it gives the generalized-eigenspace decomposition, the spectral projections $P_\lambda$ and the displayed principal part of $(sI - A)^{-1}$
 
 ## Background
 

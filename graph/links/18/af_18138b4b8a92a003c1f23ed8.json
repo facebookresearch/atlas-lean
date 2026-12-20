@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-derived-minus/left-derived-functor-minus-obj-iso.md"}], "id": "af_18138b4b8a92a003c1f23ed8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftDerivedFunctorMinusObjIso"}}]}

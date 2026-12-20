@@ -45,6 +45,20 @@ Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 2. -/
 noncomputable def qEulerProduct (k : ℕ) : ℤ⟦X⟧ :=
   ∏' m : ℕ, (1 - X ^ (k * (m + 1)))
 
+/-- **The Euler products as convergent products.** For $k \ne 0$, the product of the factors
+$1 - q^{k(m+1)}$ over $m \in \mathbb{N}$ converges to $f_k$ in the coefficientwise topology. -/
+theorem hasProd_qEulerProduct (k : ℕ) (hk : k ≠ 0) :
+    HasProd (fun m : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (m + 1))) (qEulerProduct k) := by
+  have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk
+  suffices Multipliable (fun m : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (m + 1))) from this.hasProd
+  simp_rw [sub_eq_add_neg]
+  apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
+  refine ENat.tendsto_nhds_top_iff_natCast_lt.mpr fun n => Filter.eventually_atTop.mpr ⟨n, ?_⟩
+  intro m hm
+  rw [order_neg, order_X_pow]
+  norm_cast
+  nlinarith
+
 /-- **Pentagonal series expansion of the first Euler product.** The Euler product
 $f_1 = \prod_{m \ge 1} (1 - q^m)$ equals the pentagonal series
 $\sum_{j \in \mathbb{Z}} (-1)^j q^{j(3j-1)/2}$ as an integer power series.
@@ -110,14 +124,7 @@ Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Se
 Partitions*, Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 2. -/
 theorem constantCoeff_qEulerProduct {k : ℕ} (hk : 1 ≤ k) :
     constantCoeff (qEulerProduct k) = 1 := by
-  have hmul : Multipliable fun m : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (m + 1)) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    refine ENat.tendsto_nhds_top_iff_natCast_lt.mpr fun n => Filter.eventually_atTop.mpr ⟨n, ?_⟩
-    intro m hm
-    rw [order_neg, order_X_pow]
-    norm_cast
-    nlinarith
+  have hmul := (hasProd_qEulerProduct k (by omega)).multipliable
   rw [qEulerProduct, hmul.map_tprod _ (WithPiTopology.continuous_constantCoeff ℤ)]
   have h1 : ∀ m : ℕ, constantCoeff ((1 : ℤ⟦X⟧) - X ^ (k * (m + 1))) = 1 := fun m => by
     have : k * (m + 1) ≠ 0 := Nat.mul_ne_zero (by omega) (Nat.succ_ne_zero m)
