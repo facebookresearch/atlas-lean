@@ -6,28 +6,41 @@ $\mathrm{DB}$. The query $Q$ is true on $\mathrm{DB}$ when some substitution
 $\theta : \mathrm{var}(Q) \to U$ maps every atom $r_i(\mathbf{u}_i)$ of its body to a fact
 $r_i(\mathbf{u}_i)\theta$ of $\mathrm{DB}$; body atoms may contain constants and repeated variables, and
 an atom with no variable then asks for that fact itself. Let $\langle T, \chi, \lambda \rangle$ be a
-hypertree decomposition of $Q$ of width $k$.
+complete hypertree decomposition of $Q$ of width $k$: every atom $A$ of $Q$ has a vertex $p$ with
+$\mathrm{var}(A) \subseteq \chi(p)$ and $A \in \lambda(p)$.
 
-Then there are a Boolean conjunctive query $Q'$, a database $\mathrm{DB}'$ and a tree $\mathrm{JT}$ such
-that:
+Build $Q'$, $\mathrm{DB}'$ and $\mathrm{JT}$ as follows.
 
-1. $Q'$ is acyclic, and $Q'$ is true on $\mathrm{DB}'$ if and only if $Q$ is true on $\mathrm{DB}$;
-2. $\mathrm{JT}$ is a join tree of $Q'$: its vertices are the atoms of $Q'$, and whenever a variable
-   occurs in two atoms, it occurs in every atom on the path of $\mathrm{JT}$ between them;
+- For each vertex $p$ of $T$, take a new relation name $t_p$ of arity $\lvert \chi(p) \rvert$ and a list
+  $\mathbf{x}_p$ of the variables of $\chi(p)$, each once. The query $Q'$ is the Boolean conjunctive query
+  whose body is the conjunction of the atoms $t_p(\mathbf{x}_p)$ over all vertices $p$ of $T$.
+- The database $\mathrm{DB}'$ has universe $U$, and the relation of $t_p$ holds the tuples
+  $\mathbf{x}_p\theta$ for the substitutions $\theta : \mathrm{var}(\lambda(p)) \to U$ that map every
+  atom of $\lambda(p)$ to a fact of $\mathrm{DB}$. This is the join of the relations of the atoms of
+  $\lambda(p)$, projected onto the variables $\chi(p)$, which lie in $\mathrm{var}(\lambda(p))$ by the
+  third condition of a hypertree decomposition.
+- The tree $\mathrm{JT}$ is $T$ with each vertex $p$ labelled by the atom $t_p(\mathbf{x}_p)$.
+
+Then:
+
+1. $\mathrm{JT}$ is a join tree of $Q'$: its vertices are the atoms of $Q'$, and whenever a variable
+   occurs in two atoms, it occurs in every atom on the path of $\mathrm{JT}$ between them; so $Q'$ is
+   acyclic;
+2. $Q'$ is true on $\mathrm{DB}'$ if and only if $Q$ is true on $\mathrm{DB}$;
 3. the encoding of $\langle Q', \mathrm{DB}', \mathrm{JT} \rangle$ has size $O(n^k)$, where $n$ is
    the size of the encoding of $\langle Q, \mathrm{DB}, \langle T, \chi, \lambda \rangle \rangle$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The manuscript of Gottlob, Leone and Scarcello adds that
-$\langle Q', \mathrm{DB}', \mathrm{JT} \rangle$ can be computed from
+The source's claims beyond the statement above. The manuscript of Gottlob, Leone and Scarcello states the
+existence of such $\langle Q', \mathrm{DB}', \mathrm{JT} \rangle$ for any hypertree decomposition of width
+$k$, and adds that it can be computed from
 $\langle Q, \mathrm{DB}, \langle T, \chi, \lambda \rangle \rangle$ in logarithmic space (Lemma 4.5,
-item 4). Its construction first makes the decomposition complete; $\mathrm{JT}$ then has the shape of $T$,
-and each vertex $p$ becomes an atom whose variables are $\chi(p)$, with the relation computed from the
-relations of the atoms in $\lambda(p)$ (proof of Lemma 4.5). The manuscript is unrefereed, and its
-published version was not read. Scarcello's survey describes the same two-step evaluation for generalized
-hypertree decompositions: the join of the relations of $\lambda(p)$ projected onto $\chi(p)$ at each
-vertex gives an acyclic query equivalent to $Q$ with $T$ as a join tree (Scarcello, §3.1).
+item 4). Its proof first makes the decomposition complete and then builds $\mathrm{JT}$ with the shape of
+$T$, one atom over $\chi(p)$ for each vertex $p$ (proof of Lemma 4.5). The manuscript is unrefereed, and
+its published version was not read. Scarcello's survey builds the relation of each vertex $p$ the same
+way, as the join of the relations of the atoms of $\lambda(p)$ projected onto $\chi(p)$ (Scarcello, §3.1,
+step 1).
 
 ## Depends on
 
@@ -39,7 +52,6 @@ vertex gives an acyclic query equivalent to $Q$ with $T$ as a join tree (Scarcel
 
 ## Proof depends on
 
-- [Completing a hypertree decomposition](completing-a-hypertree-decomposition.md)
 - [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
 
 ## Sources

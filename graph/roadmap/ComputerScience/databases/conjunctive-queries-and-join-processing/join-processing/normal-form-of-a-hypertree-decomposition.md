@@ -6,12 +6,11 @@ width $k$ if and only if it has one in normal form of width $k$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The manuscript of Gottlob, Leone and Scarcello bounds the
-number of vertices of a normal-form hypertree decomposition of $Q$ by $\lvert \mathrm{var}(Q) \rvert$
-(Lemma 5.7). Its proof uses, at the root as at every other vertex, that the $\chi$-label meets the set
-of variables the proof assigns to that vertex; the root is assigned all of $\mathrm{var}(Q)$, so there
-this means that the root's $\chi$-label is nonempty. Scarcello's survey repeats the bound for the normal
-form it describes (Scarcello, §3.1). The manuscript is unrefereed, and its published version was not read.
+The source's claims beyond the statement above. The manuscript of Gottlob, Leone and Scarcello also
+bounds the number of vertices of a normal-form hypertree decomposition by $\lvert \mathrm{var}(Q) \rvert$
+(Lemma 5.7); its proof assumes a nonempty $\chi$-label at the root. Scarcello's survey repeats the bound
+for the normal form it describes (Scarcello, §3.1). The manuscript is unrefereed, and its published
+version was not read.
 
 ## Depends on
 
