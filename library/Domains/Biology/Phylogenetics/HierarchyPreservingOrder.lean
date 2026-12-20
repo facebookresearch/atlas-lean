@@ -37,8 +37,9 @@ it contains the refinement order; and the star tree lies below every tree.
   finite sets, hence on rooted phylogenetic trees.
 * `hierarchyPreservingLE_of_subset`: a family is below every family containing it, so a tree is
   below each of its refinements.
-* `hierarchyPreservingLE_star`: the star tree on $X$, whose only clusters are $X$ and the
-  singletons, is a rooted phylogenetic tree on $X$ below every rooted phylogenetic tree on $X$.
+* `hierarchyPreservingLE_star`: for nonempty $X$, the star tree on $X$, whose only clusters are
+  $X$ and the singletons, is a rooted phylogenetic tree on $X$ below every rooted phylogenetic tree
+  on $X$.
 
 ## Implementation notes
 
@@ -90,7 +91,7 @@ private def IsHPMap (H H' : Finset (Finset α)) (δ : Finset α → Finset α) :
 finite sets of leaves. If every member of $H$ is a member of $H'$, then a hierarchy-preserving map
 from $H$ to $H'$ exists (`HierarchyPreservingLE`), that is, a map that sends each member of $H$ to
 a member of $H'$, fixes the singletons of $H$, contains each member of $H$ in its image and keeps
-strict inclusions strict: the identity is one. For the hierarchies of rooted phylogenetic
+strict inclusions strict. For the hierarchies of rooted phylogenetic
 trees $T$ and $T'$ on a common leaf set: if $T'$ is a refinement of $T$, then
 $T \le_{\rm HP} T'$. Neither family needs to be a hierarchy. The source states this for rooted
 phylogenetic trees on a common leaf set; the form for arbitrary finite families is derived here.
@@ -103,8 +104,7 @@ theorem hierarchyPreservingLE_of_subset {H H' : Finset (Finset α)} (h : H ⊆ H
   ⟨id, fun _ hA => h hA, fun _ _ => rfl, fun _ _ => subset_rfl, fun _ _ _ _ hAB => hAB⟩
 
 /-- A self-map of a finite family that contains each member in its image and keeps strict
-inclusions strict fixes every member: a member it moves, of largest size, would be moved to a
-larger member that it moves too. -/
+inclusions strict fixes every member. -/
 private theorem eq_self_of_ssubset_map {H : Finset (Finset α)} {φ : Finset α → Finset α}
     (hmaps : ∀ A ∈ H, φ A ∈ H) (henv : ∀ A ∈ H, A ⊆ φ A)
     (hmono : ∀ A ∈ H, ∀ B ∈ H, A ⊂ B → φ A ⊂ φ B) : ∀ A ∈ H, φ A = A := by
@@ -119,8 +119,7 @@ private theorem eq_self_of_ssubset_map {H : Finset (Finset α)} {φ : Finset α 
   have hle := hmax (φ A) (Finset.mem_filter.mpr ⟨hmaps A hA.1, hlt'.ne'⟩)
   exact (Finset.card_lt_card hlt).not_ge hle
 
-/-- Maps in both directions make every member of the first family a member of the second: their
-composite fixes the first family, so the first map does too. -/
+/-- Maps in both directions make every member of the first family a member of the second. -/
 private theorem subset_of_hierarchyPreservingLE {H H' : Finset (Finset α)}
     (h : HierarchyPreservingLE H H') (h' : HierarchyPreservingLE H' H) : H ⊆ H' := by
   obtain ⟨δ, hδ, -, hδe, hδm⟩ := h
@@ -279,7 +278,7 @@ a rooted phylogenetic tree on $X$: its cluster family is a hierarchy on $X$. The
 lies below every rooted phylogenetic tree $T$ on $X$, that is, $S \le_{\rm HP} T$
 (`HierarchyPreservingLE`) for the hierarchy of every such $T$: some map sends each cluster of $S$
 to a cluster of $T$, fixes the singletons, contains each cluster in its image and keeps strict
-inclusions strict, namely the identity, since every cluster of $S$ is a cluster of $T$.
+inclusions strict.
 
 Source: [M. Hendriksen and A. Francis, *A partial order and cluster-similarity metric on rooted
 phylogenetic trees* (arXiv:1906.02411v2, the remark before Proposition 2.12, p. 7, and the
