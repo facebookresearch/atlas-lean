@@ -14,3 +14,4 @@
 - [Resonant coefficients of Bessel solutions](resonant-coefficients-of-bessel-solutions/README.md)
 - [Bessel kernels of free spectral cutoffs](bessel-kernels-of-free-spectral-cutoffs/README.md)
 - [Spherical Bessel modes in a ball](spherical-bessel-modes-in-a-ball/README.md)
+- [Nodal circles and diameters of a separated Dirichlet disk mode](nodal-circles-and-diameters-of-a-disk-mode.md)
