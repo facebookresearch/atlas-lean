@@ -26,10 +26,14 @@ namespace MathlibExt.Probability.SymmetricOverlapOutputIid
 open Finset
 variable {X A : Type*} [Fintype X] [Fintype A] [DecidableEq A]
 
-/-- **Mass of an output word when adjacent labels reuse an input.** Fix an initial
-symbol and draw a new independent input at each step. Emit the label of the ordered pair
-and use its second symbol as the next starting point. Compute the chance of a given finite
-output word without presuming output independence.
+/-- **Mass of an output word when adjacent labels reuse an input.** For weights `p` on `X`,
+a label table `T`, a word `s` and an initial symbol `x`, `conditional p T s x` is the sum,
+over the input sequences continuing from `x` whose successive pair labels spell `s`, of the
+product of the weights of the new inputs. When `p` is a probability vector on `X`
+(nonnegative, summing to 1), it reads as the probability that the labels emitted from `x`
+spell `s`, when a new independent input is drawn at each step, the label of the ordered pair
+is emitted and its second symbol is the next starting point; no output independence is
+presumed. The definition itself is the weighted sum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, independent-bit sources and Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.7, p.
