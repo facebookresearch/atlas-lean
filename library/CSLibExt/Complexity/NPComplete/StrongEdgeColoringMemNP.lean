@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.EdgeColoring
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -36,7 +36,7 @@ for an edge joining their endpoints. Neither the vertex set nor the palette is e
 
 namespace MetaMathlibExt.Complexity.NPComplete.StrongEdgeColoring
 
-open GraphColoring (GraphColoringInstance WellFormed)
+open MetaMathlibExt.Complexity.NPComplete.EdgeColoring (EdgeColoringInstance WellFormed)
 
 /-- The edges `e` and `f` (vertex pairs) are within distance one in the graph with edge list
 `es`: they share an endpoint, or some edge of `es` joins an endpoint of `e` to an endpoint of
@@ -48,7 +48,7 @@ def Near (es : List (ℕ × ℕ)) (e f : ℕ × ℕ) : Prop :=
 
 /-- A strong edge coloring with at most `K` colors: one color below `K` per listed edge, distinct
 on any two distinct positions whose edges are `Near`. -/
-def StrongEdgeColoringFeasible (i : GraphColoringInstance) : Prop :=
+def StrongEdgeColoringFeasible (i : EdgeColoringInstance) : Prop :=
   ∃ coloring : List ℕ, coloring.length = i.2.1.length ∧ (∀ c ∈ coloring, c < i.2.2) ∧
     ∀ a < i.2.1.length, ∀ b < i.2.1.length, a ≠ b →
       Near i.2.1 (i.2.1.getD a (0, 0)) (i.2.1.getD b (0, 0)) →
@@ -59,7 +59,7 @@ open Classical in
 noncomputable def strongEdgeColoringDec :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoringInstance) x with
+      (α := EdgeColoringInstance) x with
   | some i => decide (WellFormed i ∧ StrongEdgeColoringFeasible i)
   | none => false
 
@@ -102,15 +102,22 @@ private def checkFields (N E K C : List Bool) : Bool :=
     all2 row (delimit E ++ C) E C
 
 /-- The verifier rejects either decoding failure before checking the graph and coloring. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := GraphColoringInstance) q.1).isSome &&
+private def verifyStrong (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := EdgeColoringInstance) q.1).isSome &&
     (bitDecode (α := List ℕ) q.2).isSome &&
     checkFields (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1)) q.2
 
 /-! ### Correctness -/
 
+/-- The bridge to GRAPH COLORING: its well-formedness predicate has the same body as EDGE
+COLORING's, and neither depends on the color bound. -/
+private theorem wellFormed_iff (n K K' : ℕ) (es : List (ℕ × ℕ)) :
+    GraphColoring.WellFormed (n, es, K') ↔ WellFormed (n, es, K) :=
+  Iff.rfl
+
 private theorem identity_iff (n K : ℕ) (es : List (ℕ × ℕ)) :
     ok n n es es = true ↔ WellFormed (n, es, K) := by
+  rw [← wellFormed_iff n K n es]
   refine ⟨fun h => (sound h).1, fun ⟨hnd, hw⟩ => ?_⟩
   have hr := recs_map es id
   rw [List.map_id] at hr
@@ -203,18 +210,18 @@ private theorem rows_iff {E C : List Bool} {es : List (ℕ × ℕ)} {cs : List �
   simp only [List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb, ne_eq,
     hnd.getElem_inj_iff]
 
-private theorem verify_iff {x w : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)} {cs : List ℕ}
+private theorem verifyStrong_iff {x w : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)} {cs : List ℕ}
     (hx : bitDecode x = some (n, es, K)) (hw : bitDecode w = some cs) :
-    verify (x, w) = true ↔ WellFormed (n, es, K) ∧ cs.length = es.length ∧
+    verifyStrong (x, w) = true ↔ WellFormed (n, es, K) ∧ cs.length = es.length ∧
       (∀ c ∈ cs, c < K) ∧ ∀ a < es.length, ∀ b < es.length, a ≠ b →
         Near es (es.getD a (0, 0)) (es.getD b (0, 0)) → cs.getD a 0 ≠ cs.getD b 0 := by
   obtain ⟨hN, hrest⟩ := decode_pair_fields hx
   obtain ⟨hE, hK⟩ := decode_pair_fields hrest
-  have hi : bitDecode (α := GraphColoringInstance) (delimit (firstFrame x) ++
+  have hi : bitDecode (α := GraphColoring.GraphColoringInstance) (delimit (firstFrame x) ++
       (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) = some (n, es, n) := by
     simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
       undelimit_delimit, Option.bind_some, hN, hE, Option.map_some]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkFields, gcCheck, hi, hE,
+  simp only [verifyStrong, hx, hw, Option.isSome_some, Bool.true_and, checkFields, gcCheck, hi, hE,
     Bool.and_eq_true, identity_iff n K, and_assoc]
   refine and_congr_right fun h => ?_
   rw [rows_iff hE hw h.1, allF_decode (Q := fun c => decide (c < K)) hw (fun _ _ hc => by
@@ -267,11 +274,11 @@ private theorem polyCheckFields {N E K C : List Bool → List Bool}
     (polyNatLt hA hF) hK hC
   exact combine Bool.and (combine Bool.and hGraph hColors) (polyAll2 hRow (polyPack hE hC) hE hC)
 
-private theorem polyVerify : IsPolyTime verify := by
+private theorem polyVerifyStrong : IsPolyTime verifyStrong := by
   have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
   have hx := polyFirstFrame.comp hu
   have hw := polyAfterFrame.comp hu
-  have hi : PolyDecodable GraphColoringInstance :=
+  have hi : PolyDecodable EdgeColoringInstance :=
     polyDecodable_prod polyDecodable_nat (polyDecodable_prod
       (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
       polyDecodable_nat)
@@ -282,7 +289,7 @@ private theorem polyVerify : IsPolyTime verify := by
   refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun ⟨x, w⟩ => ?_
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+    StreamScan.unframeBits_encode, verifyStrong]
 
 private theorem color_length_le {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)} {cs : List ℕ}
     (hx : bitDecode x = some (n, es, K)) (hl : cs.length = es.length) (hc : ∀ c ∈ cs, c < K) :
@@ -305,21 +312,21 @@ checkable in polynomial time. -/
 public theorem strongEdgeColoring_mem_NP :
     strongEdgeColoringDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 3 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := GraphColoringInstance) x with
-  | none => simp [strongEdgeColoringDec, hx, verify]
+  refine ⟨Polynomial.C 3 * (Polynomial.X + 1) ^ 2, verifyStrong, polyVerifyStrong, fun x => ?_⟩
+  cases hx : bitDecode (α := EdgeColoringInstance) x with
+  | none => simp [strongEdgeColoringDec, hx, verifyStrong]
   | some i =>
     obtain ⟨n, es, K⟩ := i
     simp only [strongEdgeColoringDec, hx, decide_eq_true_eq]
     constructor
     · rintro ⟨hg, cs, hl, hc, hp⟩
-      refine ⟨bitEncode cs, ?_, (verify_iff hx (bitDecode_bitEncode cs)).mpr ⟨hg, hl, hc, hp⟩⟩
+      refine ⟨bitEncode cs, ?_, (verifyStrong_iff hx (bitDecode_bitEncode cs)).mpr ⟨hg, hl, hc, hp⟩⟩
       simpa using color_length_le hx hl hc
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := List ℕ) w with
-      | none => simp [verify, hw] at hv
+      | none => simp [verifyStrong, hw] at hv
       | some cs =>
-        obtain ⟨hg, hcs⟩ := (verify_iff hx hw).mp hv
+        obtain ⟨hg, hcs⟩ := (verifyStrong_iff hx hw).mp hv
         exact ⟨hg, cs, hcs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.StrongEdgeColoring
