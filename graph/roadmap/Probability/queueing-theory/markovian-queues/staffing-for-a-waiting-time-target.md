@@ -10,13 +10,12 @@ Proof. $C(c, a)$ is strictly decreasing in $c$, and so are $e^{-(c\mu - \lambda)
 
 ## Proof depends on
 
+- [Stationary waiting-time tail in the M/M/c queue](stationary-waiting-time-tail-in-the-mmc-queue.md): the probability of waiting longer than the fixed threshold $t$, including $t=0$.
 - [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md): the Erlang-C delay probability is strictly decreasing in the number of servers.
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Stationary waiting-time tail of the first-come first-served M/M/$c$ queue: $P(W > t) = C(c, a)e^{-(c\mu - \lambda)t}$.
+Link a separate proof of the $\lambda=0$ clause about the stationary system and the wait of a virtual arrival. The customer waiting-time law applies only for $\lambda>0$.
 
 ## Sources
 

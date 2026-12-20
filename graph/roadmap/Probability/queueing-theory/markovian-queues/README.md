@@ -18,6 +18,7 @@ claims, not consequences of normalization alone.
 - [Optimal staffing for a loss system over finitely many server counts](optimal-staffing-for-a-loss-system.md)
 - [Staffing a loss system with a blocking target](staffing-a-loss-system-with-a-blocking-target.md)
 - [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md)
+- [Stationary waiting-time tail in the M/M/c queue](stationary-waiting-time-tail-in-the-mmc-queue.md)
 - [Staffing an M/M/c queue for a waiting-time target](staffing-for-a-waiting-time-target.md)
 - [Laplace limit of the Erlang C integral](erlang-c-integral-laplace-limit.md)
 - [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md)
