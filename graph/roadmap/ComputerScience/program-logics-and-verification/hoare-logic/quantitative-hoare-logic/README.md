@@ -15,6 +15,7 @@ For arbitrary potentials, a quantitative triple is derivable if and only if it i
 - [Closure under the six quantitative rules](rules-closed-2.md)
 - [Quantitative Hoare logic for time bounds](logic.md)
 - [Quantitative Hoare logic](quantitative-hoare-logic.md)
+- [Soundness and completeness of quantitative Hoare logic](soundness-and-completeness-of-quantitative-hoare-logic.md)
 - [Determinism of timed IMP execution](timed-execution-determinism.md)
 - [Validity of sequential composition in quantitative Hoare logic](validity-of-sequential-composition.md)
 - [Soundness of quantitative Hoare logic](quantitative-hoare-soundness.md)
