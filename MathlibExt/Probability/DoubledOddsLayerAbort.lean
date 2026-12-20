@@ -48,11 +48,15 @@ private theorem parts (n : ℕ) (U V : ℚ[X]) (u : nn U) (v : nn V) : ∃ E O :
     · rw [pow_succ,neg]; ring
 
 /-- **A layer-wise abort budget for exact doubling of an unknown coin's odds.**
-Use at most $n$ independent flips. In odds coordinates $z$, the total unnormalized
-mass polynomial is $(1+z)^n$. A nonnegative polynomial $Q$ supplies the zero-output
-mass; the one-output mass must be $2zQ$. The remaining nonnegative polynomial gives
-abort mass. Its coefficient in *every* heads-count layer is bounded by $u$ times
-that layer's binomial capacity. Fractional tickets within a layer are permitted.
+`fits n u` holds when there are rational polynomials $Q,R$ with nonnegative coefficients such
+that $(1+2X)Q+R=(1+X)^n$ and every coefficient of $R$ is at most $u$ times the corresponding
+coefficient of $(1+X)^n$.
+
+Read probabilistically, with at most $n$ independent flips and $X$ the odds coordinate $z$,
+the total unnormalized mass polynomial is $(1+z)^n$: $Q$ is the zero-output mass, $2zQ$ the
+one-output mass and $R$ the abort mass, whose coefficient in every heads-count layer is
+bounded by $u$ times that layer's binomial capacity, with fractional tickets within a layer
+allowed. The definition states the polynomial condition, not this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
@@ -77,11 +81,14 @@ private theorem altBound (u : ℚ) (P R : ℚ[X])
   · rw [e.neg_pow]; nlinarith only [mul_nonneg (h i).1 pos]
 
 /-- **The optimal worst count-layer abort probability for doubling odds is $2/(3^n+1)$.**
-For a cap of $n$ tosses, a randomized layer allocation simulates exactly twice the
-input odds with abort rate at most $u$ in every heads-count layer if and only if
-$u≥2/(3^n+1)$. The guarantee is conditional on the observed count, not averaged over
-a chosen input bias. The positive output weights must work for all input biases at once;
-the same allocation reaches the stated threshold without knowing which layer is tested.
+For every $n$, `fits n u` holds if and only if $u\ge2/(3^n+1)$.
+
+Read probabilistically, for a cap of $n$ tosses, a randomized layer allocation simulates
+exactly twice the input odds with abort rate at most $u$ in every heads-count layer if and
+only if $u\ge2/(3^n+1)$. The guarantee is conditional on the observed count, not averaged
+over a chosen input bias: the output weights work for all input biases at once, and the same
+allocation reaches the threshold without knowing which layer is tested. The theorem proves
+the polynomial statement above, not this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
