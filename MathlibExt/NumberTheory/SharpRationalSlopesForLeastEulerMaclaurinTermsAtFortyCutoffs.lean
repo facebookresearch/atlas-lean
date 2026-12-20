@@ -1104,9 +1104,10 @@ A rational slope $a$ gives $m(x)=\lfloor ax+1/4\rfloor$ at all forty cutoffs exa
 $427/136\le a < 503/160$. The cutoff 34 forces the left endpoint and 40 forces the strict
 right endpoint. This compares terms of a finite expansion, not its error as an approximation.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=19),
-§2.4, formulas (2.4.2)–(2.4.3), p. 19. The least indices and interval of slopes are derived
-here from the Bernoulli coefficients. -/
+Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments,
+arXiv:1303.1856v6 (2013)](https://arxiv.org/pdf/1303.1856v6#page=19), §2.4, formulas
+(2.4.2)–(2.4.3), p. 19. The least indices and interval of slopes are derived here from the
+Bernoulli coefficients. -/
 public theorem sharp_rational_slopes_for_least_euler_maclaurin_terms_at_forty_cutoffs :
     let term (x j : ℕ) : ℚ := |bernoulli (2 * j)| / (x : ℚ) ^ (2 * j + 1)
     let ix (x : ℕ) : ℕ := (4 * 355 * x + 113) / 452
