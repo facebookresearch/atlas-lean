@@ -14,8 +14,8 @@ import MathlibExt.GameTheory.Matching.StableMechanism
 /-!
 # Tests for priority-based matching
 
-One object ranks `true` first, but only `false` wants it. In the first round `true` leaves
-unassigned; `false` must wait for the second round, when the object's priority passes to it.
+One object ranks `true` first, but only `false` wants it. Agent `true` leaves before
+the object points, so `false` receives it in the first round.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.PriorityMatching
@@ -23,7 +23,7 @@ namespace MathlibExtTest.GameTheory.Matching.PriorityMatching
 open MathlibExt.GameTheory.Matching.PriorityMatching
 open MathlibExt.GameTheory.Matching.StableMechanism (rankOrder)
 open MathlibExt.GameTheory.Matching.HouseAllocation
-open ControlRights (favorite_eq_some exists_favorite_eq_some)
+open ControlRights (favorite_spec favorite_eq_some exists_favorite_eq_some)
 open Function
 
 abbrev market : Problem Bool Unit where
@@ -85,46 +85,41 @@ theorem initial_choice (i : Bool) : market.choice vacant i = (give false).val i 
   · intro y _ hne
     cases i <;> cases y <;> simp_all [rankOrder, give]
 
-theorem initial_departure (h : (Set.univ : Set Bool).Nonempty) :
-    market.departing h vacant = {true} := by
-  have ht : market.first h () = true := by
-    apply Option.some.inj
-    refine (exists_favorite_eq_some (market.priority ()) h).choose_spec.symm.trans
-      (favorite_eq_some (Set.mem_univ _) ?_)
-    intro i _ hi
-    cases i <;> first | contradiction | decide
-  have hp : market.pointer h vacant = fun _ => true := by
-    funext i
-    rw [Problem.pointer, initial_choice]
-    cases i
-    · exact ht
-    · rfl
-  rw [Problem.departing, hp, Set.univ_inter]
-  apply Set.Subset.antisymm
-  · exact periodicPts_subset_range.trans (by simp)
-  · exact Set.singleton_subset_iff.mpr (mk_mem_periodicPts (n := 1) (by decide) rfl)
+theorem initial_active : market.active Set.univ vacant = {false} := by
+  ext i
+  cases i <;> simp [Problem.active, initial_choice, give]
 
-theorem second_round_assignment : topTradingCycles market = give false := by
-  have h : (Set.univ : Set Bool).Nonempty := Set.univ_nonempty
-  have hf : ({false} : Set Bool).Nonempty := Set.singleton_nonempty _
-  have hs : market.departing hf vacant = {false} :=
-    Set.Subset.antisymm Set.inter_subset_left (by
-      obtain ⟨i, hi⟩ := market.departing_nonempty hf vacant
-      exact Set.singleton_subset_iff.mpr ((Set.mem_singleton_iff.mp hi.1) ▸ hi))
-  have ht : market.trade h vacant = vacant := by
-    apply Subtype.ext
-    funext i
-    simp only [Problem.trade, initial_departure, initial_choice]
-    cases i <;> simp [give, vacant]
-  have hu : (Set.univ : Set Bool) \ {true} = {false} := by
-    ext i; cases i <;> simp
-  change market.run Set.univ vacant = _
-  rw [Problem.run.eq_def, dite_eq_left h, initial_departure, ht, hu, Problem.run.eq_def,
-    dite_eq_left hf, hs, Set.sdiff_self, Problem.run.eq_def, dite_eq_right (by simp)]
+-- The object points directly to `false`: `true` has already opted out.
+theorem initial_traders (h : (market.active Set.univ vacant).Nonempty) :
+    market.traders vacant h = {false} := by
+  have hp : market.pointer vacant h false = false := by
+    rw [Problem.pointer, initial_choice]
+    have hm := (favorite_spec (exists_favorite_eq_some (market.priority ()) h).choose_spec).1
+    exact Set.mem_singleton_iff.mp (initial_active.subset hm)
+  refine Set.Subset.antisymm (Set.inter_subset_left.trans initial_active.subset) ?_
+  exact Set.singleton_subset_iff.mpr ⟨by rw [initial_active]; simp, mk_mem_periodicPts
+    (n := 1) (by decide) hp⟩
+
+theorem first_round_assignment (h : (market.active Set.univ vacant).Nonempty) :
+    market.trade vacant h = give false := by
   apply Subtype.ext
   funext i
-  simp only [Problem.trade, hs, initial_choice]
+  simp only [Problem.trade, initial_traders, initial_choice]
   cases i <;> simp [give, vacant]
+
+theorem market_outcome : topTradingCycles market = give false := by
+  have h : (market.active Set.univ vacant).Nonempty := by rw [initial_active]; simp
+  change market.run Set.univ vacant = _
+  rw [Problem.run.eq_def, dite_eq_left h, first_round_assignment, initial_traders,
+    initial_active, Set.sdiff_self, Problem.run.eq_def, dite_eq_right (by simp [Problem.active])]
+
+-- Both agents decline the only object, so the mechanism stops without a trade.
+theorem all_opt_out :
+    topTradingCycles { market with pref := fun _ => market.pref true } = vacant := by
+  let p : Problem Bool Unit := { market with pref := fun _ => market.pref true }
+  have hc (i) : p.choice vacant i = none := initial_choice true
+  change p.run Set.univ vacant = _
+  rw [Problem.run.eq_def, dite_eq_right (by simp [Problem.active, hc])]
 
 -- With two objects, each agent prefers its namesake, but each object points to the other
 -- agent. Both agents must trade in the same round, even though neither points to itself.
@@ -135,7 +130,6 @@ abbrev swapMarket : Problem Bool Bool where
 
 theorem two_cycle (i : Bool) : (topTradingCycles swapMarket).val i = some i := by
   let μ : Assignment Bool Bool := ⟨fun _ => none, by simp [IsSubmatching]⟩
-  have h : (Set.univ : Set Bool).Nonempty := Set.univ_nonempty
   have hc (j) : swapMarket.choice μ j = some j := by
     apply Option.some.inj
     refine (exists_favorite_eq_some (swapMarket.pref j) (S := Problem.menu μ)
@@ -143,24 +137,26 @@ theorem two_cycle (i : Bool) : (topTradingCycles swapMarket).val i = some i := b
     · exact fun _ => by simp [μ]
     · intro y _ hy
       cases y <;> simp_all [rankOrder]
-  have hp : swapMarket.pointer h μ = Bool.not := by
+  have ha : swapMarket.active Set.univ μ = Set.univ := by ext; simp [Problem.active, hc]
+  have h : (swapMarket.active Set.univ μ).Nonempty := by rw [ha]; simp
+  have hp : swapMarket.pointer μ h = Bool.not := by
     funext j
     rw [Problem.pointer, hc]
     change swapMarket.first h j = !j
     apply Option.some.inj
     refine (exists_favorite_eq_some (swapMarket.priority j) h).choose_spec.symm.trans
-      (favorite_eq_some (Set.mem_univ _) ?_)
+      (favorite_eq_some (by rw [ha]; simp) ?_)
     intro k _ hk
     cases j <;> cases k <;> first | contradiction | decide
-  have hd : swapMarket.departing h μ = Set.univ := by
-    rw [Problem.departing, hp, Set.univ_inter, ← injective_iff_periodicPts_eq_univ]
+  have hd : swapMarket.traders μ h = Set.univ := by
+    rw [Problem.traders, hp, ha, Set.univ_inter, ← injective_iff_periodicPts_eq_univ]
     decide
   change (swapMarket.run Set.univ μ).val i = _
-  rw [Problem.run.eq_def, dite_eq_left h, hd, Set.sdiff_self, Problem.run.eq_def,
-    dite_eq_right (by simp)]
+  rw [Problem.run.eq_def, dite_eq_left h, hd, ha, Set.sdiff_self, Problem.run.eq_def,
+    dite_eq_right (by simp [Problem.active])]
   classical
-  have hi : i ∈ swapMarket.departing h μ := by rw [hd]; exact Set.mem_univ _
-  change (if i ∈ swapMarket.departing h μ then swapMarket.choice μ i else μ.val i) = some i
+  have hi : i ∈ swapMarket.traders μ h := by rw [hd]; exact Set.mem_univ _
+  change (if i ∈ swapMarket.traders μ h then swapMarket.choice μ i else μ.val i) = some i
   rw [ite_eq_left hi, hc]
 
 end MathlibExtTest.GameTheory.Matching.PriorityMatching
