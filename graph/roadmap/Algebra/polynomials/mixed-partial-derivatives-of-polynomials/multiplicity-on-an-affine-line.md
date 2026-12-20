@@ -12,7 +12,7 @@ Both multiplicities use the least total degree after translation, with value $\i
 
 - [Field](../../rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
+- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
 
 ## Proof depends on
 

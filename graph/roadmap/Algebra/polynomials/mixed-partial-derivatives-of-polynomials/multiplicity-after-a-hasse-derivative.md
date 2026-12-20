@@ -13,7 +13,7 @@ The derivative may be zero, in which case the right side is infinite. No restric
 - [Field](../../rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Multivariate Hasse derivative](hasse-multiplicity-at-a-point.md)
-- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
+- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
 
 ## Proof depends on
 

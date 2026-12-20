@@ -17,7 +17,7 @@ The sum counts orders of vanishing, not just distinct zeros. The field may have 
 - [Field](../../rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Multivariate Hasse derivative](hasse-multiplicity-at-a-point.md)
-- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
+- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 - [Sum over a finite set](../../big-operators/sums-and-products-over-finite-sets/sum.md)
