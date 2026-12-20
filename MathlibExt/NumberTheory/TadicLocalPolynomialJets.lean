@@ -67,14 +67,33 @@ private lemma step {m n : ℕ} (h : m ≤ n) (x : R k n) :
       jets k m (Ideal.Quotient.factorPow (P k) h x) := by
   obtain ⟨f,rfl⟩ := Ideal.Quotient.mk_surjective x; rfl
 
+private lemma truncMul (n : ℕ) (F G : PowerSeries k) :
+    Ideal.Quotient.mk ((P k)^n) ((F * G).trunc n) =
+      Ideal.Quotient.mk _ (F.trunc n) * Ideal.Quotient.mk _ (G.trunc n) := by
+  rw [← map_mul, jetEq, ← PowerSeries.trunc_trunc_mul_trunc]
+  intro i hi
+  simp only [PowerSeries.coeff_trunc, hi, ↓reduceIte, ← Polynomial.coe_mul,
+    Polynomial.coeff_coe]
+private lemma truncOne (n : ℕ) :
+    Ideal.Quotient.mk ((P k)^n) ((1 : PowerSeries k).trunc n) = 1 := by
+  cases n with
+  | zero =>
+    rw [← map_one (Ideal.Quotient.mk _), Ideal.Quotient.eq, pow_zero, Ideal.one_eq_top]
+    exact Submodule.mem_top
+  | succ n => rw [PowerSeries.trunc_one, map_one]
+
 /-- **Compatible finite jets in the t-local polynomial ring are exactly power series.**
-The forward equivalences send a polynomial residue to the same residue in the localization.
-Thus the inverse sends a local fraction to the numerator times the inverse denominator.
-At level $n$ it records precisely the coefficients in degrees strictly less than $n$.
+Let $k$ be a field, $I=(X)$ in $k[X]$, $L$ the localization of $k[X]$ at $I$ and $M=IL$.
+There are ring isomorphisms $e_n : k[X]/I^n \simeq L/M^n$ that send the residue of each
+polynomial to the residue of its image in $L$ and commute with the transition maps. For each
+$n$, the map sending a power series $F$ to $e_n$ of the residue of its truncation
+$\operatorname{trunc}_n F$ is additive and multiplicative and sends $1$ to $1$. A family
+$s_n \in L/M^n$ is compatible with the transition maps iff it is the sequence of residues
+$e_n(\operatorname{trunc}_n F)$ of the truncations of a unique power series $F$.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 8, Example 8.14,
-p. 7, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes8.pdf>. The finite-stage
-proof works over any field, including the finite field of the example. -/
+p. 7, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes8.pdf>. The source states this for
+a finite field $\mathbb{F}_q$; the declaration is stated for an arbitrary field $k$. -/
 public theorem tadic_local_polynomial_jets_and_power_series_limit :
     let I : Ideal k[X] := Ideal.span {X}
     letI _jetLocalPrime : I.IsPrime :=
@@ -84,12 +103,20 @@ public theorem tadic_local_polynomial_jets_and_power_series_limit :
       (∀ n (f : k[X]), e n (Ideal.Quotient.mk _ f) = Ideal.Quotient.mk _ (algebraMap _ L f)) ∧
       (∀ m n (h : m ≤ n) x, Ideal.Quotient.factorPow M h (e n x) =
         e m (Ideal.Quotient.factorPow I h x)) ∧
+      (∀ n (F G : PowerSeries k),
+        e n (Ideal.Quotient.mk _ ((F + G).trunc n)) =
+            e n (Ideal.Quotient.mk _ (F.trunc n)) + e n (Ideal.Quotient.mk _ (G.trunc n)) ∧
+          e n (Ideal.Quotient.mk _ ((F * G).trunc n)) =
+            e n (Ideal.Quotient.mk _ (F.trunc n)) * e n (Ideal.Quotient.mk _ (G.trunc n))) ∧
+      (∀ n, e n (Ideal.Quotient.mk _ ((1 : PowerSeries k).trunc n)) = 1) ∧
       ∀ s : (n : ℕ) → L ⧸ M^n,
         (∀ m n (h : m ≤ n), Ideal.Quotient.factorPow M h (s n) = s m) ↔
           ∃! F : PowerSeries k, ∀ n, e n (Ideal.Quotient.mk _ (F.trunc n)) = s n := by
   classical
   dsimp only
-  refine ⟨jets k,fun _ _ ↦ rfl,fun _ _ h x ↦ step k h x,?_⟩
+  refine ⟨jets k,fun _ _ ↦ rfl,fun _ _ h x ↦ step k h x,
+    fun n F G ↦ ⟨by rw [map_add, map_add, map_add], by rw [truncMul, map_mul]⟩,
+    fun n ↦ by rw [truncOne, map_one],?_⟩
   intro s
   let f (n : ℕ) := ((jets k n).symm (s n)).out
   have repr (n : ℕ) : jets k n (Ideal.Quotient.mk _ (f n)) = s n := by simp [f]
