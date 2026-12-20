@@ -23,10 +23,12 @@ at $r$ is at least $1-r^k$ times the energy at degrees at least $k$. Equality re
 suffices that only degrees zero and $k$ carry energy. No larger universal factor works.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.3, p. 86, asks for a degree-concentration bound from
-stability at correlation one minus a noise parameter. The sharp coefficient for any prescribed
-integer cutoff and interior positive correlation, and all equality cases, are proved here rather
-than attributed to the exercise. -/
+May 2021 arXiv edition. The inequality is the argument of the proof of Proposition 3.3, p. 70,
+which uses that $1-\rho^{d}$ is nonnegative and nondecreasing in $d$; Exercise 3.3, p. 86,
+extends that proposition to real-valued functions with
+$\mathbf{E}[f^2]-\mathrm{Stab}_{1-\delta}[f]$. Proposition 3.3 and Exercise 3.3 do not state
+that $1-r^k$ is the largest admissible factor or which functions attain equality; both are
+proved here. -/
 theorem sharp_degree_tail_price {n : ℕ} (k : ℕ) (hk : 0 < k) (kn : k ≤ n)
     (r : ℝ) (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
     let tail := fun f : BoolCube n → ℝ =>
