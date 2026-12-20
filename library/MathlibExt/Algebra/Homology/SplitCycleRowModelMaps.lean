@@ -175,8 +175,15 @@ private lemma zeroModelHomotopy_eq {A B : ι → C}
     (show A i ⟶ B i from
       h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i)) +
     (show A i ⟶ B i from g.f i) at hi
-  simpa only [CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero,
-    _root_.zero_add, _root_.add_zero] using hi
+  have hleft : (0 : A i ⟶ A (c.next i)) ≫ h.hom (c.next i) i =
+      (0 : A i ⟶ B i) := CategoryTheory.Limits.zero_comp (f := h.hom (c.next i) i)
+  have hright : h.hom i (c.prev i) ≫ (0 : B (c.prev i) ⟶ B i) =
+      (0 : A i ⟶ B i) := CategoryTheory.Limits.comp_zero (f := h.hom i (c.prev i))
+  exact hi.trans <| calc
+    _ = ((0 : A i ⟶ B i) + 0) + g.f i :=
+      congrArg (fun k : A i ⟶ B i => k + g.f i) (congrArg₂ (· + ·) hleft hright)
+    _ = (0 : A i ⟶ B i) + g.f i := congrArg (fun k : A i ⟶ B i => k + g.f i) (zero_add 0)
+    _ = g.f i := zero_add (g.f i)
 
 /-- Composing a homotopy with the homology section and projection gives a homotopy of model maps.
 

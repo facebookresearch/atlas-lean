@@ -114,8 +114,15 @@ lemma lowestDegreeSingleHomologyIso_naturality {M N : C} (f : M ⟶ N) (n : ℤ)
       (F.lowestDegreeSingleHomologyIso N n).hom =
     (F.lowestDegreeSingleHomologyIso M n).hom ≫ F.map f := by
   let e := HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℤ) n
+  have hn : homologyMap ((HomologicalComplex.single C (ComplexShape.up ℤ) n).map f) n ≫
+        ((HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℤ) n).app N).hom =
+      ((HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℤ) n).app M).hom ≫ f := by
+    change ((HomologicalComplex.single C (ComplexShape.up ℤ) n) ⋙
+      homologyFunctor C (ComplexShape.up ℤ) n).map f ≫ e.hom.app N =
+        e.hom.app M ≫ (𝟭 C).map f
+    exact e.hom.naturality f
   dsimp only [lowestDegreeSingleHomologyIso, Iso.trans_hom, Functor.mapIso_hom]
   rw [← Category.assoc, lowestDegreeHomologyIso_naturality, Category.assoc,
-    ← F.map_comp, e.hom.naturality f, F.map_comp, Category.assoc]
+    ← F.map_comp, hn, F.map_comp, Category.assoc]
 
 end CategoryTheory.Functor
