@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.NumberTheory.Divisors
 import Mathlib.Algebra.BigOperators.Associated
@@ -42,8 +43,9 @@ The statement is conditional and does not assert that an odd perfect number exis
 
 /-! Auxiliary parity facts for the Euler-form proof below. These are local helpers
 only; the public API of this module consists of `EulerianForm`, `IsEulerPrime`,
-their projections, `euler_odd_perfect_form`, and the divisor fact
-`two_minFac_le_succ_of_euler` at the end of the file.
+their projections, `euler_odd_perfect_form`, the divisor fact
+`two_minFac_le_succ_of_euler`, and their combination by exponents,
+`euler_odd_perfect_factorization`, at the end of the file.
 Elementary parity steps reuse Mathlib (`Odd.mul`, `Odd.pow`, `Even.add_odd`,
 `Odd.add_odd`, `Even.add_one`, `Odd.add_one`, `Nat.not_even_iff_odd`, `odd_one`); only
 the facts below need local proofs. -/
@@ -541,6 +543,47 @@ public theorem two_minFac_le_succ_of_euler (n q a r : ℕ) (hodd : Odd n)
   have hle : n.minFac ≤ t + 1 := Nat.minFac_le_of_dvd ht2 hdvd3
   have hq1 : q + 1 = 2 * (t + 1) := by omega
   omega
+
+
+/-- **Euler's form of an odd perfect number, by exponents.** Let $n$ be an odd perfect number and
+write $v_p(n)$ for the exponent of a prime $p$ in the prime factorization of $n$. Then $n$ has a
+prime divisor $q$ with $q \equiv 1 \pmod 4$ and $v_q(n) \equiv 1 \pmod 4$ such that $v_p(n)$ is
+even for every other prime divisor $p \ne q$ of $n$, and the least prime factor $p_1$ of $n$
+satisfies $2 p_1 \le q + 1$.
+
+Source: [J. A. B. Dris, *The abundancy index of divisors of odd perfect numbers*
+(§1, p. 1)][dris2012abundancy], which credits Euler with the form $n = q^k m^2$ with $q$ prime,
+$q \equiv k \equiv 1 \pmod 4$ and $\gcd(q, m) = 1$. The restatement by exponents and the bound
+$2 p_1 \le q + 1$ are derived here. -/
+public theorem euler_odd_perfect_factorization (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
+    ∃ q ∈ n.primeFactors, q % 4 = 1 ∧ n.factorization q % 4 = 1 ∧
+      (∀ p ∈ n.primeFactors, p ≠ q → Even (n.factorization p)) ∧ 2 * n.minFac ≤ q + 1 := by
+  obtain ⟨q, k, m, hq, hn, hq4, hk4, hcop⟩ := euler_odd_perfect_form n hodd hperf
+  have hn0 : n ≠ 0 := hperf.2.ne'
+  have hm0 : m ≠ 0 := by rintro rfl; apply hn0; rw [hn]; simp
+  have hqm : ¬ q ∣ m := (Nat.Prime.coprime_iff_not_dvd hq).1 hcop
+  have hk4' : k % 4 = 1 := hk4
+  have hfac : ∀ p, n.factorization p = k * q.factorization p + 2 * m.factorization p := by
+    intro p
+    rw [hn, Nat.factorization_mul (pow_ne_zero _ hq.ne_zero) (pow_ne_zero _ hm0),
+      Finsupp.add_apply, Nat.factorization_pow, Nat.factorization_pow]
+    simp
+  have hvq : n.factorization q = k := by
+    rw [hfac, hq.factorization_self, Nat.factorization_eq_zero_of_not_dvd hqm]
+    simp
+  have hvp : ∀ p, p ≠ q → n.factorization p = 2 * m.factorization p := by
+    intro p hp
+    rw [hfac, hq.factorization]
+    simp [Ne.symm hp]
+  have hqmem : q ∈ n.primeFactors := by
+    refine Nat.mem_primeFactors.2 ⟨hq, ?_, hn0⟩
+    rw [hn]
+    exact dvd_mul_of_dvd_left (dvd_pow_self q (by omega)) _
+  refine ⟨q, hqmem, hq4, by rw [hvq]; exact hk4', fun p _ hp => ?_, ?_⟩
+  · rw [hvp p hp]
+    exact even_two_mul _
+  · exact two_minFac_le_succ_of_euler n q k m hodd hperf hq hqmem hn
+      (Nat.odd_iff.2 (by omega)) hcop
 
 end
 
