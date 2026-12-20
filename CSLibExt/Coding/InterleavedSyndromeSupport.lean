@@ -91,8 +91,9 @@ noncomputable def locate (H : Matrix (Fin r) I F) (Y : Matrix I J F) : Finset I 
 
 omit [Fintype J] in
 /-- **Parity-kernel streams are exactly zero matrix syndrome.**
-For finite coordinates $I$ and streams $J$, a stored matrix belongs stream by stream to
-the given parity-check kernel exactly when multiplying the whole matrix by $H$ gives zero.
+For finite coordinates $I$ and an arbitrary stream index set $J$, a stored matrix belongs
+stream by stream to the given parity-check kernel exactly when multiplying the whole matrix
+by $H$ gives zero.
 No full-spark or independence assumption is needed for this identification.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139;
@@ -134,10 +135,13 @@ theorem factor (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I J F) 
 
 /-- **Exact error localization and its rank requirement.**
 On finite coordinates and streams over a field, let the error matrix be supported on $S$
-with $|S|<r$ and all transmitted streams in the check kernel. No index outside $S$ is
-selected. The syndrome spans the check columns indexed by $S$, equivalently the locator
-returns *all* of $S$, exactly when the restricted error rows have rank $|S|$. This needs
-one extra independent check column for excluding a false positive, hence the strict cutoff.
+with $|S|<r$ and all transmitted streams in the check kernel of $H$.
+Assume $H$ is full spark: every family of at most $r$ of its columns is linearly independent;
+since $|S|<r$, each column outside $S$ is then independent of the columns indexed by $S$.
+No index outside $S$ is selected. The syndrome spans the check columns indexed by $S$,
+equivalently the locator returns *all* of $S$, exactly when the restricted error rows have
+rank $|S|$. This needs one extra independent check column for excluding a false positive,
+hence the strict cutoff.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139 and Proposition 5.15(2), p. 140; exact recovery from the syndrome span and the row-rank criterion are derived here. -/
 theorem localization (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I J F) (S : Finset I)
@@ -243,7 +247,10 @@ theorem boundary (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I J F
 
 /-- **Uniqueness against all explanations using no more error rows.**
 Over a field $F$, suppose one decomposition into valid streams and errors on $S$ satisfies the
-full row rank condition with $|S|<r$. Any other decomposition of the same received matrix into
+full row rank condition with $|S|<r$.
+Assume $H$ is full spark: every family of at most $r$ of its columns is linearly independent;
+since $|S|<r$, each column outside $S$ is then independent of the columns indexed by $S$.
+Any other decomposition of the same received matrix into
 valid streams and errors supported on $T$ with $|T|\le |S|$ is identical, even without assuming
 the competing error rows are independent. Its syndrome rank forces equality of the support sizes
 and then full rank for the competing rows as well.
