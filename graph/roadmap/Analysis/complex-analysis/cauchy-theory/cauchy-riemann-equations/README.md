@@ -16,3 +16,4 @@
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
 - [Holomorphic functions are continuous](holomorphic-implies-continuous.md)
 - [Polar Cauchy–Riemann equations](polar-cauchy-riemann-equations-and-radial-real-parts.md)
+- [Harmonic maps with prescribed signed Jacobian](harmonic-maps-with-prescribed-signed-jacobian.md)
