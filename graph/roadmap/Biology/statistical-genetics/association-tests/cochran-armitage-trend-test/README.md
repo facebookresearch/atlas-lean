@@ -51,7 +51,8 @@
 
 ## The allelic test under inbreeding
 
-- [Allelic-test variance inflation under inbreeding](allelic-test-miscalibration-under-hardy-weinberg.md)
+- [Allele-count moment identities under inbreeding](allele-count-moment-identities-under-inbreeding.md)
+- [Null limit of the allelic test under inbreeding](null-limit-of-the-allelic-test-under-inbreeding.md)
 
 ## Further topics
 

@@ -27,7 +27,7 @@ Within-person independence of the two alleles does not suffice for part 2 withou
 ## Proof depends on
 
 - [The Bonferroni procedure controls the FWER](../../../../Probability/hypothesis-testing/multiple-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md)
-- [Allelic-test variance inflation under inbreeding](../cochran-armitage-trend-test/allelic-test-miscalibration-under-hardy-weinberg.md)
+- [Null limit of the allelic test under inbreeding](../cochran-armitage-trend-test/null-limit-of-the-allelic-test-under-inbreeding.md)
 
 ## Expansion
 
