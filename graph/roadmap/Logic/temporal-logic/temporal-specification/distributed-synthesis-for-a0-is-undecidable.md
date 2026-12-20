@@ -13,8 +13,8 @@ In the source's proof, for every deterministic Turing machine $M$ the constructe
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
@@ -25,6 +25,7 @@ A complete expansion adds pages for:
 - Constructing the CTL and LTL formulas $\psi_M$ and $\varphi_M$ from a deterministic Turing machine $M$ (encoding the tape symbols, states and terminal symbol $\bot$ of $M$ on the variables $c$ and $d$).
 - Showing by induction that $\psi_M$ admits only the canonical implementation outputting the computation of $M$.
 - Concluding that $\varphi_M$ is finite-state realizable (and equivalently unrestrictedly realizable) if and only if $M$ halts on the empty input tape, giving a computable many-one reduction from blank-tape halting.
+- A computable map sending each input word $w$ to a deterministic Turing machine, in the source's machine model, that halts on the empty tape exactly when the fixed machine of [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) halts on $w$ (it first writes $w$, then runs that machine), so that this machine's halting set many-one reduces to blank-tape halting, which is therefore undecidable.
 
 Lemma 5.1 gives the reduction from blank-tape halting to realizability on $A_0$, which implies undecidability. Obtaining a $\Sigma^0_1$-hardness lower bound for $A_0$ additionally requires the completeness bridge from every $\Sigma^0_1$ set to blank-tape halting, via [Σ₁ is the class of recursively enumerable predicates](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), [Every recognizable predicate many-one reduces to the halting set](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md), and a computable many-one reduction from the halting set on input $0$ to blank-tape halting of a deterministic Turing machine.
 
