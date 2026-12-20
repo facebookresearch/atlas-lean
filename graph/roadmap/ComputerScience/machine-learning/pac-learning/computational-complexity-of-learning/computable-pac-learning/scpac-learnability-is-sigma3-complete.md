@@ -13,17 +13,21 @@ In particular, for that family no algorithm decides SCPAC learnability of $\math
 
 ## Depends on
 
+- [Computable families of binary hypothesis classes](pac-learnability-index-sets/computable-family.md)
 - [SCPAC learnability](scpac-learnability.md)
 - [The arithmetical class Σₙ](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [PAC learnability is Σ⁰₂-complete for a computable family](pac-learnability-is-sigma2-complete.md)
+- [The finite VC dimension index set is Σ⁰₂](pac-learnability-index-sets/finite-vc-dimension-index-set.md)
+- [The index set of computable c.e. sets is Σ⁰₃-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/recursiveness-index-set-is-sigma03-complete.md)
 
 ## Expansion
 
-Upper bound: by the characterization of SCPAC learnability, $\mathcal{H}$ is SCPAC learnable if and only if its VC dimension is finite (a $\Sigma^0_2$ condition, by the upper bound for PAC learnability) and empirical risk minimization is computably implementable. The latter holds if and only if the c.e. set $B_{\mathcal{H}}$ of samples realized with zero error by some $h \in \mathcal{H}$ is computable, which is a $\Sigma^0_3$ condition on the index; the conjunction is $\Sigma^0_3$.
+Separate the upper bound from the completeness theorem, with a statement for the empirical-risk minimization criterion and a statement for the threshold-family reduction.
+
+Upper bound: by the characterization of SCPAC learnability, $\mathcal{H}$ is SCPAC learnable if and only if its VC dimension is finite (a $\Sigma^0_2$ condition, by the finite VC dimension index-set bound) and empirical risk minimization is computably implementable. The latter holds if and only if the c.e. set $B_{\mathcal{H}}$ of samples realized with zero error by some $h \in \mathcal{H}$ is computable, which is a $\Sigma^0_3$ condition on the index; the conjunction is $\Sigma^0_3$.
 
 Hardness: let $h_i(x) = 1$ if and only if $x < i$, let $h_\omega \equiv 1$, and put $\mathcal{H}_j = \{ h_i : i \in W_j \} \cup \{ h_\omega \}$, which always contains $h_\omega$, where $(W_j)_j$ is the standard enumeration of c.e. sets. Every $\mathcal{H}_j$ has finite VC dimension, and $B_{\mathcal{H}_j}$ is computable exactly when $W_j$ is computable. Hence the learnability index set equals $\mathrm{Rec} = \{ j : W_j \text{ is computable} \}$, which is $\Sigma^0_3$-complete by a classical theorem of Rogers.
 
