@@ -17,8 +17,9 @@ namespace SamplingSpeedTest
 
 private noncomputable abbrev U := (volume : Measure ℝ).restrict (Icc 0 1)
 private noncomputable abbrev shift (a : ℝ) := U.map (fun t ↦ a + t)
-private instance : IsProbabilityMeasure U := ⟨by simp [U, Real.volume_Icc]⟩
-private instance (a : ℝ) : IsProbabilityMeasure (shift a) :=
+private instance instIsProbabilityMeasureU : IsProbabilityMeasure U :=
+  ⟨by simp [U, Real.volume_Icc]⟩
+private instance instIsProbabilityMeasureShift (a : ℝ) : IsProbabilityMeasure (shift a) :=
   (Measure.isProbabilityMeasure_map_iff (measurable_const_add a).aemeasurable).mpr inferInstance
 
 private lemma cdf_shift (a x : ℝ) : cdf (shift a) x = max (min (x-a) 1) 0 := by

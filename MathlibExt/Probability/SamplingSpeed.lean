@@ -161,7 +161,8 @@ theorem quantile_gap_le (μ ν : Measure ℝ)
   exact abs_le.mpr ⟨by linarith [compare ν μ hd hd' hn hm (fun x ↦ (abs_le.mp (gap x)).2) hu],
     compare μ ν hd hd' hm hn (fun x ↦ by linarith [(abs_le.mp (gap x)).1]) hu⟩
 
-private instance : IsProbabilityMeasure source := ⟨by simp [source, Real.volume_Icc]⟩
+private instance instIsProbabilityMeasureSource : IsProbabilityMeasure source :=
+  ⟨by simp [source, Real.volume_Icc]⟩
 
 private lemma sampler_cdf {f : ℝ → ℝ} (hf : Continuous f) (x : ℝ) :
     cdf (source.map f) x = volume.real (f ⁻¹' Iic x ∩ Icc 0 1) := by
