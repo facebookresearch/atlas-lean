@@ -9,7 +9,7 @@ A classical algorithm's knowledge after $T$ queries is a set of queried points p
 ## Depends on
 
 - [The Yamakawa-Zhandry codeword search problem](yamakawa-zhandry-codeword-search-problem.md)
-- [List-recoverable codes](list-recoverable-codes-for-oracle-hardness.md)
+- [List-recoverable codes](../is-list-recoverable.md)
 
 ## Sources
 

@@ -1,6 +1,5 @@
 # Verifiable Quantum Advantage from Random Oracles
 
-- [List-recoverable codes](list-recoverable-codes-for-oracle-hardness.md)
 - [Search problems relative to a random oracle](search-problems-relative-to-a-random-oracle.md)
 - [The Yamakawa-Zhandry codeword search problem](yamakawa-zhandry-codeword-search-problem.md)
 - [Trapdoor claw-free function family specifications](trapdoor-claw-free-function-family-specifications/README.md)
