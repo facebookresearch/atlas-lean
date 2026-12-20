@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-boundaries-of-replacement-frame-endpoints/matching-vertex-comparison-map.md"}], "id": "af_b29bb84d607cca52b7fe1e2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.matchingVertexComparison_map"}}]}

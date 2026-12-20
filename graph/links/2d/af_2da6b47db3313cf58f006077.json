@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/nat-card-ker-eq-nat-card-ker-of-pairing.md"}], "id": "af_2da6b47db3313cf58f006077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.natCard_ker_eq_natCard_ker_of_pairing_adjoint"}}]}

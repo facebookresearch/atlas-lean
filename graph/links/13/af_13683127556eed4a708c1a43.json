@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/specific-security-experiments-as-instances-of-th/prf-mac-advantage-le.md"}], "id": "af_13683127556eed4a708c1a43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.Migration.prf_macAdvantage_le"}}]}

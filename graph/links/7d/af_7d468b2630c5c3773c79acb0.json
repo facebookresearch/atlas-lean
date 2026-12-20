@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/degree-le-iff.md"}], "id": "af_7d468b2630c5c3773c79acb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SoS.degree_le_iff"}}]}

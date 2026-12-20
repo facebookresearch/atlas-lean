@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-hodge-models/polynomial-cyclic-model.md"}], "id": "af_c0f8832a51e18634015d834b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicHodgeModels.PolynomialCyclicModel"}}]}

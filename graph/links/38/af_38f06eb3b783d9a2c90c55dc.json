@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/is-linearly-unstable.md"}], "id": "af_38f06eb3b783d9a2c90c55dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.IncidenceDrivenVaccinationGame.IsLinearlyUnstable"}}]}

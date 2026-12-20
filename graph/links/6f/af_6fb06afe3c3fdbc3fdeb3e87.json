@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/bivariant-enriched-hom-maps/change.md"}], "id": "af_6fb06afe3c3fdbc3fdeb3e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.BivariantHomChange.change"}}]}

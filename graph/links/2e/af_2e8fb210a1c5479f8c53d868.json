@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/quarantine-and-hospitalization-intervention-models/riccati-matrix.md"}], "id": "af_2e8fb210a1c5479f8c53d868", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RiccatiObserver.riccatiMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/square-of-a-graph/square-of-cyclic-list.md"}], "id": "af_c82d6b196a2168a6e383b311", "object": [{"location": {"declaration": "SimpleGraph.IsHamiltonian.square_of_cyclic_list"}}]}

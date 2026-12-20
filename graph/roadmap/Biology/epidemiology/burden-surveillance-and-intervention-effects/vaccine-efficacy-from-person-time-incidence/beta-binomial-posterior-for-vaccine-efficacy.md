@@ -29,7 +29,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Binomial law of a Poisson count given the total](../../../../Probability/distributions/discrete/multinomial-distribution/has-law-cond-binomial.md)
+- [Binomial law of a Poisson count given the total](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/has-law-cond-binomial.md)
 - [Beta–binomial conjugacy](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-binomial-kernel-beta-measure.md)
 
 ## Proof sketch

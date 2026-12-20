@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md"}], "id": "af_8cfea19e9c46ecef7de1ad1d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Complex.Rouche.rouche_closedBall"}}]}

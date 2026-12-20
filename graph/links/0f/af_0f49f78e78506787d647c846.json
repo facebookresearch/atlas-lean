@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-conditioning-cells-tower-property-and-tot/cell-mean.md"}], "id": "af_0f49f78e78506787d647c846", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteConditioning.cellMean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/fixing-perm-mem-iff.md"}], "id": "af_ef2c8d4c54ffb5d6fce94327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.fixingPerm_mem_iff"}}]}

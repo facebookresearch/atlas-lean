@@ -198,7 +198,7 @@ private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
     exact size_mono ((Sigma.reindex α (fun (_ : I) ↦ U)).symm.hom)
 
 private lemma exists_small_extension (T : ShortComplex C) (hT : T.Exact)
-    {Y Z : C} (d : Y ⟶ Z) (i : Y ⟶ T.X₂) (j : Z ⟶ T.X₃) [Mono i] [Mono j]
+    {Y Z : C} (d : Y ⟶ Z) (i : Y ⟶ T.X₂) (j : Z ⟶ T.X₃) [Mono i]
     (comm : i ≫ T.g = d ≫ j) :
     ∃ (X : C) (δ : X ⟶ Y) (a : X ⟶ T.X₁) (hδ : δ ≫ d = 0),
       Mono a ∧ a ≫ T.f = δ ≫ i ∧ (ShortComplex.mk δ d hδ).Exact ∧
@@ -261,7 +261,7 @@ private noncomputable def extendStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
     (K.exactAt_iff' (n + 2) (n + 1) n (by simp) (by simp)).1 (hK (n + 1))
   obtain ⟨X, d, i, hz, hm, hc, he, hb⟩ :=
     @exists_small_extension C _ _ _ (K.sc' (n + 2) (n + 1) n) hT
-      S.X₁ S.X₀ S.d S.i₁ S.i₀ S.mono_i₁ S.mono_i₀ S.comm
+      S.X₁ S.X₀ S.d S.i₁ S.i₀ S.mono_i₁ S.comm
   refine ⟨{
     X := X
     d := d

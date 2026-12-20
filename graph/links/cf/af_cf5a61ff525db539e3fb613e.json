@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-structure/reedy-right-eq-matching-class.md"}], "id": "af_cf5a61ff525db539e3fb613e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyRight_eq_matchingClass"}}]}

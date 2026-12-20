@@ -19,7 +19,7 @@ For $k\in\mathbb N_0$, the equality $\operatorname{ord}_p f=k$ holds exactly whe
 ## Related topics
 
 - [Is Regular In Z1](../weierstrass-division-theorem/is-regular-in-z1.md): regularity in a fixed coordinate tests the restriction to its axis; total order uses all multi-indices of that degree.
-- [Order of vanishing at a point](../../../../AlgebraicGeometry/varieties-and-projective-geometry/multiplicity-of-a-hypersurface-at-a-point/order-at.md): the polynomial notion uses total degree after translation; here the Taylor expansion may be infinite but converges near the point.
+- [Order of vanishing at a point](../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/order-at.md): the polynomial notion uses total degree after translation; here the Taylor expansion may be infinite but converges near the point.
 
 ## Sources
 

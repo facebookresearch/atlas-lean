@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/copulas/exists-unique-is-copula-measure-real-iic.md"}], "id": "af_85585c6e5a56ed912e553c85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.exists_unique_isCopula_measureReal_Iic_prod"}}]}

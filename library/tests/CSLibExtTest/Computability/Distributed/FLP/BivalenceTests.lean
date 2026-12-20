@@ -185,6 +185,6 @@ example : ∃ inp, Bivalent adopt (adopt.start inp) :=
 
 /-- The impossibility theorem, for two processes and one fault. -/
 example {M S : Type} [DecidableEq M] : ¬ ∃ a : Algorithm (Fin 2) M S, a.Consensus 1 :=
-  flp_impossibility (by simp) le_rfl
+  Cslib.FLP.Consensus.ge_one_not_exists (by simp) le_rfl
 
 end Cslib.Distributed.FLP.Tests

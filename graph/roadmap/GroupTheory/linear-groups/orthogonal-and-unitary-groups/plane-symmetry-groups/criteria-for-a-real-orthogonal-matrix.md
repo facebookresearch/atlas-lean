@@ -15,10 +15,9 @@ Fix a real $n\times n$ matrix $A$, with the usual dot product and norm on $\math
 ## Proof depends on
 
 - [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [The standard basis extracts matrix entries](standard-basis-extracts-matrix-entries.md)
+- [The real polarization identity in $\mathbb R^n$](real-polarization-identity.md)
 
-## Expansion
-
-Inputs to attach from the proof: the entries of the column Gram matrix and the real polarization identity (§12.1, pp. 151–152).
 
 ## Sources
 

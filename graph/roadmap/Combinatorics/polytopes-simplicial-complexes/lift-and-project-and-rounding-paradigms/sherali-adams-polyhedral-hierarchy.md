@@ -22,7 +22,7 @@ $$
 ## Depends on
 
 - [Extended formulations and extension complexity](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/extended-formulation.md)
-- [Sherali-Adams proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/sherali-adams-proof-system.md)
+- [Sherali-Adams proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/sherali-adams-proof-system.md)
 
 ## Proof depends on
 

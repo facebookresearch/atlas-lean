@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/erdos-problem1037/is-trivial-set.md"}], "id": "af_dfeb94b3117851b39271a453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1037Wanted.IsTrivialSet"}}]}
