@@ -56,8 +56,9 @@ marginals and expected savings $s$ from purifying if and only if $-1\le s\le6\mi
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.15, pp. 96–97, asks for a response threshold
-when sampling two firms, using the product probabilities in §4.3. The sharp range over joint
-laws without independence and uniqueness at a specified saving are proved here. -/
+when sampling two firms, using the product probabilities in §4.3. The bounds are the Fréchet
+inequalities $\max(0,2p-1)\le P(\text{both purify})\le p$, rewritten as savings; the
+uniqueness of the joint law at a given saving is proved here. -/
 theorem coupling_range (p s : ℝ) :
     (∃! q : StdSimplex ℝ (Fin 4), q.weights 2 + q.weights 3 = p ∧
       q.weights 1 + q.weights 3 = p ∧ saving q = s) ↔ -1 ≤ s ∧ s ≤ 6 * min p (1 - p) - 1 := by
@@ -93,8 +94,9 @@ savings $-1$, so a common marginal alone never guarantees strict purification.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.15, pp. 96–97, asks about two sampled firms using
-the independent-draw threshold. The existence and worst-case statements across all dependence
-structures with fixed marginals are proved here. -/
+the independent-draw threshold. The bounds behind the existence and worst-case statements are
+the Fréchet inequalities $\max(0,2p-1)\le P(\text{both purify})\le p$ for two events of
+probability $p$, rewritten as savings; their translation into this game is proved here. -/
 theorem possible_strict (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
     let marg := fun q : StdSimplex ℝ (Fin 4) => q.weights 2 + q.weights 3 = p ∧
       q.weights 1 + q.weights 3 = p
