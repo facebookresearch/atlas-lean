@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/is-colimit-shuffle-cofan.md"}], "id": "af_6be08fa18da8a3d0b6aec9e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.LeftExtension.IsPointwiseLeftKanExtensionAt.isColimitShuffleCofan"}}]}

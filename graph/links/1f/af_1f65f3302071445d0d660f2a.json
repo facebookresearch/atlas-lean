@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/the-riemann-stieltjes-integral/common.md"}], "id": "af_1f65f3302071445d0d660f2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.Partition.common"}}]}

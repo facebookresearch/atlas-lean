@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-upper-horn-correction/upper-error-lower-face-one.md"}], "id": "af_1aa1ea41ceadb716c48be687", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.upperError_lower_face_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible-adjunction/common-rank.md"}], "id": "af_4f9c372acdc452f1e034c9be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.AccessibleAdjunction.common_rank"}}]}

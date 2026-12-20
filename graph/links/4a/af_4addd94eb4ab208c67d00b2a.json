@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/cycle-construction-implies-lower-bound.md"}], "id": "af_4addd94eb4ab208c67d00b2a", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleGraphCode.cycleConstruction_implies_lowerBound"}}]}

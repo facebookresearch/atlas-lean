@@ -4,18 +4,26 @@ For a smooth rank-two patch $X$, the induced metric in its parameters is the Gra
 
 ## Expansion
 
-- Write $E=X_u\cdot X_u$, $F=X_u\cdot X_v$, $G=X_v\cdot X_v$. The squared speed for parameter velocity $(a,b)$ is $Ea^2+2Fab+Gb^2$. The matrix $g_X=(DX)^T DX$ of this form is positive definite exactly at parameters of rank two.
-- For a $C^1$ path $q$ on a compact interval in the chart domain, the length of $X\circ q$ is the integral of $\sqrt{q'{}^T g_X(q)q'}$. A patch preserves the Euclidean lengths of **all** such parameter paths exactly when $g_X=I$ everywhere; checking the two coordinate speeds misses the mixed term.
-- For a smooth change of coordinates $\phi$, the matrix for $X\circ\phi$ at $s$ is $D\phi(s)^T g_X(\phi(s))D\phi(s)$. Thus the calculated length belongs to the path, not to its coordinate description.
-- On a unit sphere patch in colatitude $0<\theta<\pi$ and longitude in an open interval of length $2\pi$, the squared line element is $d\theta^2+\sin^2\theta\,d\lambda^2$. The factor vanishes at the excluded poles, not at any point of this chart.
-- In meridian and angle coordinates for a surface of revolution with regular profile $(r(t),z(t))$, $r>0$, the squared line element is $(r'^2+z'^2)\,dt^2+r^2\,d\lambda^2$. Orthogonality does not make the parallel direction a unit vector.
+- Complete the pointwise rank criterion: if $DX(p)^T DX(p)$ is positive definite at a parameter $p$, then $DX(p)$ has rank two.
+- Establish that $X$ preserves the Euclidean lengths of all $C^1$ parameter paths on compact intervals if and only if $g_X=I_2$ everywhere. Unit speeds in the two coordinate directions test the diagonal entries but do not determine $F=X_u\cdot X_v$.
+- For a smooth coordinate change $\phi$, establish $g_{X\circ\phi}(s)=D\phi(s)^Tg_X(\phi(s))D\phi(s)$ and show that the same surface path has the same calculated length in either chart.
+- Compute the unit sphere’s squared line element $d\theta^2+\sin^2\theta\,d\lambda^2$ for colatitude $0<\theta<\pi$ and longitude $\lambda$ in an open interval of length $2\pi$. The longitude coefficient is positive throughout the chart and vanishes at the excluded poles.
+- For a surface of revolution with a regular profile $(r(t),z(t))$ and $r(t)>0$, compute the squared line element $(r'(t)^2+z'(t)^2)\,dt^2+r(t)^2\,d\lambda^2$. The meridian and parallel directions are orthogonal, but the parallel coordinate velocity has norm $r(t)$.
 
 ## Depends on
+
 
 - [Recognising a sheet in a subset of space](recognising-a-sheet.md)
 - [Where surface coordinates break down](coordinates-and-singular-images.md)
 - [Pointwise formula for a metric in coordinates](../../../differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
 - [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Smooth regular surface chart](is-surface-chart.md)
+
+## Proof depends on
+
+- [Squared speed in surface coordinates](surface-chart-squared-speed.md)
+- [A regular surface chart has a positive definite Gram matrix](regular-chart-gram-positive.md)
+- [Curve length in surface coordinates](surface-chart-curve-length.md)
 
 ## Sources
 

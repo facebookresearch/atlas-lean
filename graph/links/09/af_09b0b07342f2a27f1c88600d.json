@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/minkowski-sums/edge-vectors.md"}], "id": "af_09b0b07342f2a27f1c88600d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons.edgeVectors"}}]}

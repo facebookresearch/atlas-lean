@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/complex-tori-as-complex-manifolds/cont-mdiff-on-local-inverse-at.md"}], "id": "af_21dffc092d18fa6f4f8f25c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.contMDiffOn_localInverseAt"}}]}

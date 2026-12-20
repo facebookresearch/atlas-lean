@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/partial-sum-fourier/dft-partial-sum.md"}], "id": "af_71469e6f034904a5ef181367", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.dft_partialSum"}}]}

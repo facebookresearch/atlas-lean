@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/card-powerset-card-filter-subset-disjoin-2.md"}], "id": "af_e4ba79b774bfed7d795352c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_powersetCard_filter_subset_disjoint_eq_ite"}}]}

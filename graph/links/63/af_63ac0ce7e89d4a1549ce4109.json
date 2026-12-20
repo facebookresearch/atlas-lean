@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/ping-pong-and-free-subgroups/shear-subgroup.md"}], "id": "af_63ac0ce7e89d4a1549ce4109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.SL2ZFreeSubgroup.shearSubgroup"}}]}

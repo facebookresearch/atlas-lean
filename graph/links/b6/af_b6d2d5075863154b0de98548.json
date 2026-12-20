@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/interim-utility-nonneg-of-ex-post.md"}], "id": "af_b6d2d5075863154b0de98548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.interimUtility_nonneg_of_exPost"}}]}

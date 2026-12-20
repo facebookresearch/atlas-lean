@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/aerosol-and-particle-transport/escape-probability.md"}], "id": "af_068d1ec40aed2b7ffe8c02e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AirwayDepositionWanted.escapeProbability"}}]}

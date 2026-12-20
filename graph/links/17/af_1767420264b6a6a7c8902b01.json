@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/bdh-win.md"}], "id": "af_1767420264b6a6a7c8902b01", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.bdhWin"}}]}

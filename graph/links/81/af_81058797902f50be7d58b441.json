@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/bounds-and-extrema-of-finite-sets/max.md"}], "id": "af_81058797902f50be7d58b441", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Finset.max'", "module": "Mathlib.Data.Finset.Max"}}]}

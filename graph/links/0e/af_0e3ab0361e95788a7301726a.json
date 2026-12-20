@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/vectors-of-signed-measures/map-vector-apply.md"}], "id": "af_0e3ab0361e95788a7301726a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.SignedMeasure.mapVector_apply"}}]}

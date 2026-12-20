@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-lin-map-apply.md"}], "id": "af_b8f4f433a80d813328186de0", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.diagonalLinMap_apply"}}]}
