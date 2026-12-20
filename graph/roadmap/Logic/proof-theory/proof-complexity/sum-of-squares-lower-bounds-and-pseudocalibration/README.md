@@ -1,6 +1,7 @@
 # Sum-of-Squares Lower Bounds and Pseudocalibration
 
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
+For the relaxation used here, see [The Lasserre sum-of-squares hierarchy over the Boolean cube](../lasserre-hierarchy/README.md).
+
 - [The degree-d SoS relaxation of the clique number](planted-clique-sos-value.md)
 - [Refutation of random constraint satisfaction problems](random-csp-refutation.md)
 - [Pseudocalibration of pseudo-expectations](pseudocalibration.md)

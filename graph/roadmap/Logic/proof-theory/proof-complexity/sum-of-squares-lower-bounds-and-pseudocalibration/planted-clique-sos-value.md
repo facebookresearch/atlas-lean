@@ -10,8 +10,13 @@ over degree-$d$ pseudo-expectations on $\{0,1\}^n$ satisfying $x_i x_j = 0$ for 
 
 ## Depends on
 
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
+- [Degree-$d$ sum-of-squares (Lasserre) relaxation](../lasserre-hierarchy/sos-value.md)
+- [Degree-$d$ pseudo-expectation](../lasserre-hierarchy/pseudo-expectation.md)
 - [Planted clique model, search and detection problems](../../../../GraphTheory/random-graphs/planted-clique/planted-clique-model.md)
+
+## Proof depends on
+
+- [The relaxation value is at least the true maximum](../lasserre-hierarchy/feasible-max-le-sos-value.md)
 
 ## Sources
 
