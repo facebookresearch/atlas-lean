@@ -15,7 +15,7 @@ $\mathbb{Q}$ by the $a_n$ for all $n$.
 
 Then there is a triple $(A, \nu, \theta)$ with the following properties.
 
-- (i) $(A, \nu)$ is a [quotient](../../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md)
+- (i) $(A, \nu)$ is a [quotient](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md)
     of $J$ by an abelian subvariety rational over $\mathbb{Q}$: $A$ is an abelian variety over
     $\mathbb{Q}$ and $\nu \colon J \to A$ is a surjective homomorphism over $\mathbb{Q}$ whose kernel is
     an abelian subvariety of $J$ defined over $\mathbb{Q}$.
@@ -50,13 +50,13 @@ $\prod_\sigma \sum_n a_n^\sigma n^{-s}$ up to finitely many Euler factors; neith
 ## Depends on
 
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
-- [Jacobian of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/jacobian.md), for $J$
+- [Jacobian of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-curves/jacobian.md), for $J$
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
 - [Cusp form](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma)$
 - [Congruence subgroup $\Gamma_0(N)$](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [Congruence subgroup $\Gamma_1(N)$](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Quotient of an abelian variety by an abelian subvariety](../../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md)
+- [Quotient of an abelian variety by an abelian subvariety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md)
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$ and their dimension
 - [Homomorphisms of abelian schemes and commutativity](../../../../AlgebraicGeometry/abelian-varieties/homomorphisms-of-abelian-schemes.md), for $\mathrm{Hom}(J, A)$ and $\mathrm{End}(A)$
 

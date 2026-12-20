@@ -15,8 +15,8 @@ where $\alpha_R$ counts the nonzero elements annihilating $\mathfrak m$. The fir
 ## Proof depends on
 
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
-- [Characterization of $k$-vertex-connectivity by vertex deletion](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected-iff.md)
-- [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
+- [Characterization of $k$-vertex-connectivity by vertex deletion](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected-iff.md)
+- [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)
 - [Minimum degree of a finite graph](../../../../GraphTheory/graph-ramsey-theory/ramsey-graphs-for-the-triangle/has-min-degree.md)
 
 ## Expansion

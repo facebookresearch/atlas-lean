@@ -19,3 +19,5 @@ Bicomplexes and their total complexes, exactness and functoriality of totalizati
 - [Functoriality of bifunctor totalizations of complexes](cochain-bifunctor/README.md)
 - [Differential of the tensor product of complexes with Koszul signs](cochain-tensor-differential/README.md)
 - [Monoidal structure maps of complexes on homogeneous summands](cochain-tensor-summands/README.md)
+- [Applying a bifunctor to two complexes](applying-a-bifunctor-to-two-complexes/README.md)
+- [Total complexes of bicomplexes](total-complexes-of-bicomplexes/README.md)

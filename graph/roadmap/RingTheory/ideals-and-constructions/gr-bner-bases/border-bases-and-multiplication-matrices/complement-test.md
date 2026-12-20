@@ -5,8 +5,8 @@ Let $K$ be a field, $P=K[x_1,\ldots,x_n]$ with $n\geq1$, and $O=\{t_1,\ldots,t_\
 ## Depends on
 
 - [Border relations with tails in the order ideal](prebasis.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
@@ -16,7 +16,7 @@ Let $K$ be a field, $P=K[x_1,\ldots,x_n]$ with $n\geq1$, and $O=\{t_1,\ldots,t_\
 ## Proof depends on
 
 - [Border relations with tails in the order ideal](prebasis.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 

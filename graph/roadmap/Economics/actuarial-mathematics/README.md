@@ -22,3 +22,4 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Ruin and dividend theory](ruin-and-dividend-theory/README.md)
 - [Reinsurance and risk sharing](reinsurance-and-risk-sharing/README.md)
 - [Reserving and mortality models](reserving-and-mortality-models/README.md)
+- [Curtate lifetime as a tail sum, for any measure](lintegral-curtate-eq-tsum.md)

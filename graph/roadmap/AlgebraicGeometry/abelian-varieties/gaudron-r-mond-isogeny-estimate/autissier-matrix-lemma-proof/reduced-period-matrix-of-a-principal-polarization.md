@@ -1,7 +1,7 @@
 # A reduced period matrix of a principally polarized complex abelian variety
 
 Let $A$ be a complex abelian variety of dimension $g \ge 1$ with a principal
-[polarization](../../polarization.md) $L$. Let $\mathfrak{S}_g$ be the
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$. Let $\mathfrak{S}_g$ be the
 [Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md),
 and for $\Omega \in \mathfrak{S}_g$ let
 
@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md)
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md),
   for $T_A$ and $\Gamma_A$

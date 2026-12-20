@@ -3,7 +3,7 @@
 Let $r \ge 2$ be an even integer, $A$ an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$
 over $\overline{\mathbb{Q}}$, and $L$ an ample line bundle on $A$ that is
 [symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
-$[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
+$[-1]^* L \cong L$, and defines a principal [polarization](../rigidity-line-bundles-and-duality/polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Choose a
 [theta embedding of level $r$](theta-embeddings/theta-embedding.md) $\Theta \colon A \to
 \mathbb{P}_{\overline{\mathbb{Q}}}^{r^{2g} - 1}$ attached to $L$, constructed over the algebraically
@@ -36,7 +36,7 @@ them, use instead the coordinates $\theta_{(m, 0)}(r^2 \tau, 0)$, $m \in \frac{1
 - [The theta embedding is determined up to a finite group](theta-embeddings/ambiguity-of-the-theta-embedding.md)
 - [ℓ²-height of a point of projective space](../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md)
 - [Is Symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-- [Polarization](../polarization.md)
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
