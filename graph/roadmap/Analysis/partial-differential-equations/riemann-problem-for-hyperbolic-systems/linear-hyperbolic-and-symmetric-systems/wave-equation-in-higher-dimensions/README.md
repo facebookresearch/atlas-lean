@@ -10,6 +10,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
 - [Exterior energy of a radial wave beyond a moving sphere](exterior-energy-of-a-radial-outgoing-wave.md)
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
+- [Three-dimensional waves with radial cosine data](three-dimensional-waves-with-radial-cosine-data.md)
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
 - [Spatial regularity of the three-dimensional Kirchhoff evolution](kirchhoff-spatial-regularity.md)
 - [Poisson’s formula for the two-dimensional wave equation](poisson-formula-by-descent.md)
