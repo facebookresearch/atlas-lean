@@ -251,8 +251,8 @@ private theorem error_bound (h : ℕ) :
 /-- **Probability of no pivotal leaf tends to one third.**
 Let $q_h$ be the fraction of full fair-sign labelings of a height-$h$ complete ternary
 majority tree in which no individual leaf flip can change the root. Then $q_0=0$,
-$q_{h+1}=(1+3q_h^2)/4$, and $0\le 1/3-q_h\le (1/3)2^{-h}$. In particular the limit is
-$1/3$, not one, even though the influence of every specified leaf tends to zero.
+$q_{h+1}=(1+3q_h^2)/4$, and $0\le 1/3-q_h\le (1/3)2^{-h}$, for every $h$; and $q_h$ tends to
+$1/3$ as $h\to\infty$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
