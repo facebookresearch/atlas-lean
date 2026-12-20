@@ -26,9 +26,10 @@ namespace MathlibExt.Combinatorics.RandomMapFirstRepeatFibers
 open Finset
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
-/-- **Specify one first-repeat orbit.** A nonempty injective prefix lists the first
-$r$ distinct vertices of an orbit. The map must send each listed point to its successor,
-with the last pointing back to a specified position. The initial vertex is held fixed.
+/-- **Specify one first-repeat orbit.** An injective prefix lists $r+1$ distinct vertices
+$v_0, \ldots, v_r$. The map $f$ follows it when $f(v_i) = v_{i+1}$ for $0 \le i < r$ and
+$f(v_r) = v_j$ for the given index $0 \le j \le r$. For $r = 0$ this says that $v_0$ is a fixed
+point of $f$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static table example, pp. 66–67. The source considers
