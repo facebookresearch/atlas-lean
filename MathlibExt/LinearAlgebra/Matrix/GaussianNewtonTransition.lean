@@ -33,7 +33,7 @@ $N_i^a(x)=\prod_{r<i}(x-aq^r)$, with $N_0^a=1$. The nodes need not be distinct.
 
 Source: S. Albeverio and A. Kosyak, *q-Pascal's triangle and irreducible representations of
 the braid group B3 in arbitrary dimension*,
-[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57),
+[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57) (2008),
 Lemma 29 (110)–(112), p. 57, give a $q$-Pascal inverse. The parameterized Newton polynomials
 used to extend that identity are defined here. -/
 @[expose] public noncomputable def geometricNewton (q a : R) (i : ℕ) : R[X] :=
@@ -45,7 +45,7 @@ coefficient times $\prod_{r<i-j}(b-aq^r)$. Entries above the diagonal are zero.
 
 Source: S. Albeverio and A. Kosyak, *q-Pascal's triangle and irreducible representations of
 the braid group B3 in arbitrary dimension*,
-[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57),
+[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57) (2008),
 Lemma 29 (110)–(112), p. 57, give the $q$-Pascal matrix and its inverse in reversed indices.
 The two-parameter matrix over a commutative ring is defined here. -/
 @[expose] public def gaussianNewtonTransition (q a b : R) (n : ℕ) : Matrix (Fin n) (Fin n) R :=
@@ -183,7 +183,7 @@ This polynomial identity also holds at repeated nodes and in positive characteri
 
 Source: S. Albeverio and A. Kosyak, *q-Pascal's triangle and irreducible representations of
 the braid group B3 in arbitrary dimension*,
-[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57),
+[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57) (2008),
 Lemma 29 (110)–(112), p. 57, give the inverse of the $q$-Pascal matrix. The two-grid expansion
 is proved here. -/
 public theorem geometricNewton_eq_sum_transition (q a b : R) {n : ℕ} (i : Fin n) :
@@ -197,8 +197,8 @@ $T(a,b)^{-1}=T(b,a)$. The parameters and $q$ may be arbitrary elements of a comm
 
 Source: S. Albeverio and A. Kosyak, *q-Pascal's triangle and irreducible representations of
 the braid group B3 in arbitrary dimension*,
-[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57), Lemma 29 (110)–(112), p. 57,
-give the Gaussian Pascal inversion. The composition law and inverse for arbitrary parameters
+[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57) (2008), Lemma 29 (110)–(112),
+p. 57, give the Gaussian Pascal inversion. The composition law and inverse for arbitrary parameters
 over a commutative ring are derived here. -/
 public theorem gaussianNewtonTransition_comp (q a b c : R) (n : ℕ) :
     let T := fun x y : R => gaussianNewtonTransition q x y n
@@ -214,8 +214,8 @@ $\binom{i}{j}(b-a)^{i-j}$. No element of the coefficient ring is inverted in the
 
 Source: S. Albeverio and A. Kosyak, *q-Pascal's triangle and irreducible representations of
 the braid group B3 in arbitrary dimension*,
-[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57), Lemma 29 (110)–(112), p. 57,
-give the $q$-Pascal inverse in the reverse index order. The specialization over every
+[arXiv:0803.2778v2](https://arxiv.org/pdf/0803.2778v2#page=57) (2008), Lemma 29 (110)–(112),
+p. 57, give the $q$-Pascal inverse in the reverse index order. The specialization over every
 commutative ring, including $q=0$, and the shift for
 arbitrary $a,b$ at $q=1$ are proved here. -/
 public theorem gaussianNewtonTransition_pascal (q a b : R) {n : ℕ} (i j : Fin n) :
