@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/report-aux-eq-filter-append.md"}], "id": "af_ef1bf2b6a6282cf8069e58cb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.reportAux_eq_filter_append"}}]}

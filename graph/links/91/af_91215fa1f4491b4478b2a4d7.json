@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/norm-sq-fourier-sample-of-affine.md"}], "id": "af_91215fa1f4491b4478b2a4d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.normSq_fourierSample_of_affine"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/approximate-string-matching/myers-matches-eq.md"}], "id": "af_89fd03a1f3c0d6a53b197f99", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.MyersBitVector.myersMatches_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse-singular-expansion-iff.md"}], "id": "af_8291e0b9e49865e0cabb7724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.pseudoinverse_singular_expansion_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/decision-problems-for-invariants-and-programs/invariants-of-loops/realify.md"}], "id": "af_8622e70d8e4cc88a6994fcbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SemilinearInvariant.realify"}}]}

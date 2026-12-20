@@ -27,9 +27,9 @@ as an **extended nonnegative Lebesgue integral**. Thus no finite convolution int
 ## Proof depends on
 
 - [Measurable sets are $G_\delta$ sets up to null sets](../../lebesgue-measure/lebesgue-measurability/null-measurable-set-iff-exists-is-g.md): take a Borel superset of each Lebesgue-measurable sublevel set with null difference. The lifted null error is null in the product, by localization and integration of the translated sections as in Remarks 3.3(1)–(3).
-- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): for each fixed $y$, translation $x\mapsto x-y$ preserves volume. Thus $\int |f(x-y)|\,dx=\|f\|_1$; the same fact for indicator functions controls translated sections of the open null-set covers.
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): for each fixed $y$, translation $x\mapsto x-y$ preserves volume. Thus $\int |f(x-y)|\,dx=\|f\|_1$; the same fact for indicator functions controls translated sections of the open null-set covers.
 - [Integrability of the convolution integrand](integrability-of-the-convolution-integrand/integrable-comp-sub-mul-of-integrable-fi.md): the map $(x,y)\mapsto f(y)f(x-y)$ is integrable on the product for integrable input, also when $f$ is only Lebesgue measurable.
-- [Tonelli's theorem for iterated integrals](../iterated-integrals/lintegral-lintegral-swap.md): apply Tonelli to the magnitude. For fixed $y$, translation invariance gives $\int |f(x-y)|\,dx=\|f\|_1$, so the double integral is $\|f\|_1^2$. The inner integral in $y$ is therefore finite for almost every $x$.
+- [Tonelli's theorem for iterated integrals](../product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): apply Tonelli to the magnitude. For fixed $y$, translation invariance gives $\int |f(x-y)|\,dx=\|f\|_1$, so the double integral is $\|f\|_1^2$. The inner integral in $y$ is therefore finite for almost every $x$.
 
 ## Sources
 

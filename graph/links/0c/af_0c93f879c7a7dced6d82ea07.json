@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/simplicial-algebra-geometry/is-formally-smooth.md"}], "id": "af_0c93f879c7a7dced6d82ea07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry.IsFormallySmooth"}}]}
