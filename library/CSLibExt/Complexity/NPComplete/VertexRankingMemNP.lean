@@ -176,44 +176,54 @@ context and its current row as a pair.
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Bits := List Bool
+/-- Bit strings used for field extraction and testing. -/
+abbrev Bits := List Bool
 
 section Tests
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private def Field (f : α → β) : Prop :=
+/-- A field is extractable in polynomial time on any successfully decoded input. The output
+need only decode to the field value. -/
+def Field (f : α → β) : Prop :=
   ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ x a, bitDecode x = some a → bitDecode (F x) = some (f a)
 
-private def Test (P : α → Prop) : Prop :=
+/-- A predicate has a polynomial-time Boolean test correct on all successful decodings. -/
+def Test (P : α → Prop) : Prop :=
   ∃ T : Bits → Bool, IsPolyTime T ∧ ∀ x a, bitDecode x = some a → (T x = true ↔ P a)
 
-private theorem Field.self : Field (fun a : α => a) :=
+/-- The input itself is an extractable field. -/
+theorem Field.self : Field (fun a : α => a) :=
   ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
 private theorem Field.zero : Field (fun _ : α => (0 : ℕ)) :=
   ⟨_, polyConst [], fun _ _ _ => rfl⟩
 
-private theorem Field.fst {f : α → β × γ} (h : Field f) : Field (fun a => (f a).1) := by
+/-- The first component of an extractable pair is extractable. -/
+theorem Field.fst {f : α → β × γ} (h : Field f) : Field (fun a => (f a).1) := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, hp.comp polyFirstFrame, fun x a hx => (decode_pair_fields (hf x a hx)).1⟩
 
-private theorem Field.snd {f : α → β × γ} (h : Field f) : Field (fun a => (f a).2) := by
+/-- The second component of an extractable pair is extractable. -/
+theorem Field.snd {f : α → β × γ} (h : Field f) : Field (fun a => (f a).2) := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, hp.comp polyAfterFrame, fun x a hx => (decode_pair_fields (hf x a hx)).2⟩
 
-private theorem Field.lift {f : α → β} (h : Field f) : Field (fun a : α × γ => f a.1) := by
+/-- An extractable field stays extractable when a second input is appended. -/
+theorem Field.lift {f : α → β} (h : Field f) : Field (fun a : α × γ => f a.1) := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, polyFirstFrame.comp hp, fun _ _ hx => hf _ _ (decode_pair_fields hx).1⟩
 
-private theorem Field.lt {f g : α → ℕ} (h : Field f) (k : Field g) :
+/-- Strict order on extractable natural numbers is testable. -/
+theorem Field.lt {f g : α → ℕ} (h : Field f) (k : Field g) :
     Test (fun a => f a < g a) := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   refine ⟨_, polyNatLt hp hq, fun x a hx => ?_⟩
   rw [decide_eq_true_eq, Option.some.inj (hf x a hx), Option.some.inj (hg x a hx)]
 
-private theorem Field.eq {f g : α → ℕ} (h : Field f) (k : Field g) :
+/-- Equality of extractable natural numbers is testable. -/
+theorem Field.eq {f g : α → ℕ} (h : Field f) (k : Field g) :
     Test (fun a => f a = g a) := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
@@ -222,28 +232,34 @@ private theorem Field.eq {f g : α → ℕ} (h : Field f) (k : Field g) :
 
 variable {P Q : α → Prop}
 
-private theorem Test.and (h : Test P) (k : Test Q) : Test (fun a => P a ∧ Q a) := by
+/-- Conjunction preserves polynomial-time testability. -/
+theorem Test.and (h : Test P) (k : Test Q) : Test (fun a => P a ∧ Q a) := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   exact ⟨_, combine Bool.and hp hq, fun x a hx => by rw [Bool.and_eq_true, hf x a hx, hg x a hx]⟩
 
-private theorem Test.or (h : Test P) (k : Test Q) : Test (fun a => P a ∨ Q a) := by
+/-- Disjunction preserves polynomial-time testability. -/
+theorem Test.or (h : Test P) (k : Test Q) : Test (fun a => P a ∨ Q a) := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   exact ⟨_, combine Bool.or hp hq, fun x a hx => by rw [Bool.or_eq_true, hf x a hx, hg x a hx]⟩
 
-private theorem Test.not (h : Test P) : Test (fun a => ¬ P a) := by
+/-- Negation preserves polynomial-time testability. -/
+theorem Test.not (h : Test P) : Test (fun a => ¬ P a) := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, polyNotB hp, fun x a hx => by simp [← hf x a hx]⟩
 
-private theorem Test.imp (h : Test P) (k : Test Q) : Test (fun a => P a → Q a) := by
+/-- Implication between testable predicates is testable. -/
+theorem Test.imp (h : Test P) (k : Test Q) : Test (fun a => P a → Q a) := by
   simpa only [imp_iff_not_or] using h.not.or k
 
-private theorem decode_pack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a)
+/-- Framing one successfully decoded input before another yields a decoding of the pair. -/
+theorem decode_pack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a)
     (hb : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
   simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit, ha, hb]
 
-private theorem Field.any {f : α → List β} (h : Field f) {R : α × β → Prop} (k : Test R) :
+/-- Existential quantification of a test over an extractable list is testable. -/
+theorem Field.any {f : α → List β} (h : Field f) {R : α × β → Prop} (k : Test R) :
     Test (fun a => ∃ b ∈ f a, R (a, b)) := by
   classical
   obtain ⟨F, hp, hf⟩ := h
@@ -258,11 +274,13 @@ private theorem Field.any {f : α → List β} (h : Field f) {R : α × β → P
   rw [anyF_decode (hf x a hx) hu, List.any_eq_true]
   simp only [decide_eq_true_eq]
 
-private theorem Field.all {f : α → List β} (h : Field f) {R : α × β → Prop} (k : Test R) :
+/-- Universal quantification of a test over an extractable list is testable. -/
+theorem Field.all {f : α → List β} (h : Field f) {R : α × β → Prop} (k : Test R) :
     Test (fun a => ∀ b ∈ f a, R (a, b)) := by
   simpa only [not_exists, not_and, not_not] using (h.any k.not).not
 
-private theorem Field.mem {v : α → ℕ} {S : α → List ℕ} (hv : Field v) (hs : Field S) :
+/-- Membership of an extractable natural number in an extractable list is testable. -/
+theorem Field.mem {v : α → ℕ} {S : α → List ℕ} (hv : Field v) (hs : Field S) :
     Test (fun a => v a ∈ S a) := by
   have t : Field (fun p : α × ℕ => p) := Field.self
   simpa using hs.any (t.snd.eq hv.lift)

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -41,7 +42,8 @@ open IntervalGraphCompletion (IntervalGraphCompletionInstance Graph IsIntervalGr
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Pair := ℕ × ℕ
+/-- Two natural numbers, in particular the labels of two vertices. -/
+public abbrev Pair := ℕ × ℕ
 
 /-- Vertex label, root edge, and closed interval endpoints. -/
 private abbrev Row := ℕ × Pair × Pair
@@ -165,7 +167,8 @@ private theorem interval_labels {n : ℕ} {H : SimpleGraph (Fin n)} (hh : IsInte
 private def oriented (u v : ℕ) (p : Pair) : Bool :=
   decide (u = p.1) && decide (v = p.2) || decide (v = p.1) && decide (u = p.2)
 
-private def listed (E : List Pair) (u v : ℕ) : Prop := (u, v) ∈ E ∨ (v, u) ∈ E
+/-- The list contains the given pair in at least one orientation. -/
+@[expose] public def listed (E : List Pair) (u v : ℕ) : Prop := (u, v) ∈ E ∨ (v, u) ∈ E
 
 private theorem any_oriented (E : List Pair) (u v : ℕ) :
     E.any (oriented u v) = true ↔ listed E u v := by
@@ -266,8 +269,9 @@ private theorem extend_rows {n : ℕ} {E F : List Pair} {L : List Row}
       simp [validPair, he, f, hu, hv, shares, meets, ne_eq, a]
       omega
 
-/-- Mapping endpoints to naturals injects all new edges into the unordered pairs in `F`. -/
-private theorem fill_bound {n : ℕ} {G H : SimpleGraph (Fin n)} {F : List Pair}
+/-- If the list covers every edge of `H` outside `G` in some orientation, the number of such
+edges is at most the list length. -/
+public theorem fill_bound {n : ℕ} {G H : SimpleGraph (Fin n)} {F : List Pair}
     (hf : ∀ u v, H.Adj u v → ¬G.Adj u v → listed F u v) :
     (H.edgeSet \ G.edgeSet).ncard ≤ F.length := by
   let T := F.toFinset.image (fun p => s(p.1, p.2))
@@ -311,8 +315,9 @@ private theorem sound {n K : ℕ} {E C F : List Pair} {L : List Row}
 
 /-! ### Completeness and certificate length -/
 
-/-- Only the endpoints of input edges need rows. -/
-private theorem support {n : ℕ} {E : List Pair} (hw : GraphColoring.WellFormed (n, E, n)) :
+/-- The endpoints of a well-formed edge list on `Fin n` lie in a set of at most twice the
+list length. -/
+public theorem support {n : ℕ} {E : List Pair} (hw : GraphColoring.WellFormed (n, E, n)) :
     ∃ S : Finset (Fin n), S.card ≤ 2 * E.length ∧
       ∀ e ∈ E, (∃ u ∈ S, e.1 = u.val) ∧ ∃ v ∈ S, e.2 = v.val := by
   let U := (E.map Prod.fst).toFinset ∪ (E.map Prod.snd).toFinset
@@ -330,8 +335,9 @@ private theorem support {n : ℕ} {E : List Pair} (hw : GraphColoring.WellFormed
     · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_union_right _
         (List.mem_toFinset.mpr (List.mem_map_of_mem he))⟩
 
-/-- Choose one orientation for every added edge on the support. -/
-private theorem fills {n : ℕ} (S : Finset (Fin n)) (G H : SimpleGraph (Fin n)) :
+/-- The edges of `H` outside `G` on a vertex set `S` can be listed up to orientation with
+endpoints in range, using at most the total number of new edges and at most `S.card ^ 2` pairs. -/
+public theorem fills {n : ℕ} (S : Finset (Fin n)) (G H : SimpleGraph (Fin n)) :
     ∃ F : List Pair, F.length ≤ (H.edgeSet \ G.edgeSet).ncard ∧ F.length ≤ S.card * S.card ∧
       (∀ e ∈ F, e.1 < n ∧ e.2 < n) ∧
       ∀ u ∈ S, ∀ v ∈ S, H.Adj u v → ¬G.Adj u v → listed F u v := by
