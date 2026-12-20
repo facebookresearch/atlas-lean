@@ -21,7 +21,7 @@ The same key may label several nodes on a path. Its answer is a function of that
 alone, so all such occurrences receive the same answer from a fixed oracle.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §3.5, oracle-machine semantics and Definition 3.7, pp. 70–71,
+draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This models the query and reply part of
 deterministic oracle access. -/
 inductive Tree (K V : Type*) where
@@ -31,7 +31,7 @@ inductive Tree (K V : Type*) where
 The trace keeps duplicates, allowing comparison with a compiler that avoids repeated calls.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §3.5, oracle-machine semantics and Definition 3.7, pp. 70–71,
+draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source's oracle semantics supplies
 one Boolean membership answer per invocation. -/
 def run {K V : Type*} (O : K → Bool) : Tree K V → List K × V
@@ -44,9 +44,9 @@ compile its two branches under their respective enlarged tables. This may rearra
 representation but does not assume any distribution on the answers.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §3.5, oracle-machine semantics and Definition 3.7, pp. 70–71,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is a path-sensitive normalization
-of the fixed-oracle computation. -/
+draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The cited passage gives the oracle
+semantics this construction runs over; it does not define the construction itself. -/
 def specialize {K V : Type*} [DecidableEq K] : Tree K V → (K → Option Bool) → Tree K V
   | .done v,_ => .done v
   | .ask k n y,h => match h k with
@@ -58,9 +58,10 @@ def specialize {K V : Type*} [DecidableEq K] : Tree K V → (K → Option Bool) 
 This operation preserves the order of distinct fresh calls in the original transcript.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §3.5, oracle-machine semantics and Definition 3.7, pp. 70–71,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This describes exactly the trace
-retained by the specialization procedure. -/
+draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The cited passage gives the oracle
+semantics this filter is used with; it does not define the filter itself. The filter describes
+exactly the trace retained by the specialization procedure. -/
 def fresh {K : Type*} [DecidableEq K] (seen : K → Bool) : List K → List K
   | [] => [] | k::s => if seen k then fresh seen s else k::fresh (Function.update seen k true) s
 
@@ -71,7 +72,7 @@ contains no repetitions, and makes no query at a key initially known. Different 
 may still query the same key; the guarantee is within a single execution.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §3.5, oracle-machine semantics and Definition 3.7, pp. 70–71,
+draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The text defines unit-cost oracle
 queries. The normal form and ordered trace equality are additional results for this finite
 tree model. -/
