@@ -36,10 +36,10 @@ noncomputable def line (k : ℕ) (x : ℝ) := (2*k+1-x)/((k:ℝ)*(k+1))
 
 /-- **Exact price of a dispersed independent budget.** Let a positive sample count
 be drawn from a finite law before any observations are seen. Suppose conditional mean
-squared error is $v/N$ (as for an iid mean of variance $v$). If the expected count is
-between the adjacent positive integers $k,k+1$, a lottery on just those sizes attains the
-stated risk. The excess for any other budget has a nonnegative summand at each count and,
-when $v$ is positive, vanishes exactly when only the two adjacent sizes receive mass.
+squared error is $v/N$ with $v>0$ (as for an iid mean of variance $v$). If the expected count
+is between the adjacent positive integers $k,k+1$, a lottery on just those sizes attains the
+stated risk. The excess for any other budget is nonnegative and vanishes exactly when only
+the two adjacent sizes receive mass.
 No assertion is made for stopping based on observed values.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
