@@ -262,7 +262,7 @@ its inverse proper class equals its own. The residue cells and both multipliciti
 assuming a table of representation numbers.
 
 Source: Pete L. Clark, [*Geometry of Numbers with Applications to Number Theory*](http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=84),
-§15.4, Theorems 15.10–15.13 and the idoneal list, pp. 82–86. The four
+§15.4, Theorems 15.10–15.13 and the idoneal list, pp. 82–86 (not read; unverified). The four
 all-index formulas are deductions for the parameter twenty-one. -/
 public theorem minus_eighty_four_full_representation_vector (K : Type) [Field K]
     [NumberField K] (n : ℕ) (hn : 0 < n) (cp : n.Coprime 84) :
