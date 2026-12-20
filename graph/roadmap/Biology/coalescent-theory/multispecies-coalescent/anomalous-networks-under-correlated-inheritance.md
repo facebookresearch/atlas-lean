@@ -7,7 +7,7 @@ present choose parental lineages by a Dirichlet process whose base distribution 
 inheritance probabilities $\gamma(e)$ and whose concentration parameter is $\alpha = (1-\rho)/\rho$.
 The inheritance probabilities into each node sum to $1$, every tree edge has $\gamma(e) = 1$, and,
 as in the source, every hybrid edge has $\gamma(e) \in (0,1)$ strictly; this is stricter than the
-[fixed-network kernel](network-multispecies-coalescent-fixed-network-ge.md), which allows
+[fixed-network kernel](fixed-network-coalescent/lineage-process.md), which allows
 $\gamma \in [0,1]$. Thus
 $\rho = 0$ gives independent parental origins for distinct lineages at a reticulation and $\rho = 1$ gives
 a common parental origin. Write $P_\rho(T \mid \mathcal{N}^+)$ for the probability of the unrooted binary
@@ -36,7 +36,7 @@ hard-anomalous.
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](fixed-network-coalescent/lineage-process.md)
 - [Identifiability of networks under the network multispecies coalescent](network-coalescent-identifiability-questions-spe.md)
 
 ## Expansion

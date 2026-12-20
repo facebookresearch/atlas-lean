@@ -14,7 +14,7 @@ By the [rooted-triple propositions](logdet-distances-on-rooted-triple-networks.m
 
 - [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 - [Log-det distance](../../phylogenetics/gtr-identifiability-and-estimation/log-det-estimation-of-the-gtr-rate-matrix/log-det-distance.md)
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../multispecies-coalescent/fixed-network-coalescent/lineage-process.md)
 
 ## Proof depends on
 

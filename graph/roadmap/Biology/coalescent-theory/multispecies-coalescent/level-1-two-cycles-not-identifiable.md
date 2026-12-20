@@ -22,7 +22,7 @@ with an edge.
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Lineage process under independent inheritance](fixed-network-coalescent/lineage-process.md)
 - [Quartet concordance factors depend only on the unrooted quartet network](quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
 
 ## Proof depends on

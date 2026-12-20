@@ -14,7 +14,7 @@ The proof separates combinatorics from models. Combinatorially, a $C_4$ network 
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](../../../../coalescent-theory/multispecies-coalescent/fixed-network-coalescent/network-gene-tree-weight.md)
 - [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../../coalescent-theory/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Sources
