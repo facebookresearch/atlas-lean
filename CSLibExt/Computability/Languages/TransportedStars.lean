@@ -25,8 +25,8 @@ that number. No regularity, nonemptiness, or unique factorization is assumed.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 Exercise 1(f), p. 9,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the counted
-form of the transport underlying the exercise. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, states the starred
+identity only; this finite-power form with counts $i, j$ is derived here. -/
 theorem counted {α : Type*} (A B C : Language α) (h : A * B = B * C) (i j : Nat) :
     A^i*B*C^j = B*C^(i+j) := by
   have slide (n : Nat) : A^n*B = B*C^n := by
@@ -39,8 +39,7 @@ theorem counted {α : Type*} (A B C : Language α) (h : A * B = B * C) (i j : Na
   rw [slide,mul_assoc,pow_add]
 
 /-- **The one-sided stars and the two-sided sandwich coincide.**
-Under the language equation $AB=BC$, a word can pass arbitrarily many $A$ factors across
-$B$ to become equally many $C$ factors on the right. Consequently $A^*B=BC^*=A^*BC^*$.
+Under the language equation $AB=BC$, we have $A^*B=BC^*=A^*BC^*$.
 The stars include zero factors and the factors themselves may contain the empty word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
