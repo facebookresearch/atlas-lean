@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/ftv-congr.md"}], "id": "af_c22f94760ea7afefc8646f7c", "object": [{"location": {"declaration": "Cslib.HindleyMilner.Ctx.ftv_congr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/is-supermodular-on-const.md"}], "id": "af_a4a99744e5d2ea6e19f62d2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SetFunction.isSupermodularOn_const"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy-functor/linear-homotopy-source-right-op-respects.md"}], "id": "af_e5cfd6f5c431d5f3f81706f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearHomotopySourceRightOp_respects"}}]}

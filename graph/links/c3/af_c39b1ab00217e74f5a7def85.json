@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/inverse-homomorphic-images-of-context-free-langu/preimage-hom.md"}], "id": "af_c39b1ab00217e74f5a7def85", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.preimage_hom"}}]}

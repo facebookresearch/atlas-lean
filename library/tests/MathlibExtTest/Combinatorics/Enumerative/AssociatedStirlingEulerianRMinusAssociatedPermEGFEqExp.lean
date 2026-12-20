@@ -55,5 +55,23 @@ example : permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm 3) (2 : ℚ) 1 =
   norm_num [excedanceCount, smul_eq_mul] at h
   simpa only [add_assoc] using h
 
+-- With singleton cycles, marking any number of points leaves the series unchanged.
+example {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) (s : ℕ) :
+    (PowerSeries.derivative (R := R))^[s]
+        (permExcedanceCycleEGF
+          (fun n σ => IsRMinusAssociatedCyclePerm 1 n σ ∧ FirstPointsInDistinctCycles s n σ)
+          x 1) = permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm 1) x 1 := by
+  simpa using rMinusAssociatedPermEGF_firstPoints_iterate_derivative x 1 s le_rfl
+
+-- Each of the two separated points can be fixed or paired with an unmarked point.
+example : (PowerSeries.derivative (R := ℚ))^[2]
+    (permExcedanceCycleEGF
+      (fun n σ => IsRMinusAssociatedCyclePerm 2 n σ ∧ FirstPointsInDistinctCycles 2 n σ)
+      2 1) = (1 + 2 * PowerSeries.X) ^ 2 *
+        permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm 2) 2 1 := by
+  have h := rMinusAssociatedPermEGF_firstPoints_iterate_derivative (2 : ℚ) 2 2 (by decide)
+  norm_num [excedanceCount, Nat.factorial, smul_eq_mul] at h
+  exact h
+
 end AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 end MathlibExtTest.Combinatorics.Enumerative

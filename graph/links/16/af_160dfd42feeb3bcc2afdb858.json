@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gaussian-observation-laws/integral-gaussian-location-posterior-sq.md"}], "id": "af_160dfd42feeb3bcc2afdb858", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_gaussianLocationPosterior_sq"}}]}

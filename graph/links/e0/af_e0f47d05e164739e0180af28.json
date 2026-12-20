@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/domination-in-rook-graphs/rook-graph-is-dominating-iff.md"}], "id": "af_e0f47d05e164739e0180af28", "extensions": {"org.atlas-wiki": {"duplicates": ["SimpleGraph.rookGraph_isDominating_iff_or"]}}, "object": [{"location": {"declaration": "SimpleGraph.rookGraph_isDominating_iff"}}]}

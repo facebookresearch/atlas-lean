@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/connected-one-skeleton.md"}], "id": "af_8345b81588d0fed761dada27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsNormalPseudomanifold.connected_oneSkeleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/integral-nuisance-deriv-eq-zero.md"}], "id": "af_f7d459dd1e9be45b2a77a7fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.integral_nuisanceDeriv_eq_zero"}}]}

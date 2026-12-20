@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex-coefficient-change/map-monic-complex-diagram-mono.md"}], "id": "af_ac7ca949fa39d84da3b46f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.mapMonicComplexDiagram_mono"}}]}
