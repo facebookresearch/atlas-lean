@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Exact ticket cost of a tangentially calibrated observation clock
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies walks sampled over successive steps. The integral calibration price for random clock schedules is local. -/
+Source: derived here. -/
 
 namespace ClockContactTicketPriceTest
 open Polynomial

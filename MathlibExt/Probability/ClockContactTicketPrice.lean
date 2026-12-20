@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Exact ticket cost of a tangentially calibrated observation clock
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies walks sampled over successive steps. The integral
-calibration price for random clock schedules is local.
+Source: derived here.
 -/
 
 @[expose] public section
@@ -72,9 +70,7 @@ exactly when $2^k(b+1)^2≤N$. No coprimality or symmetry of the clock laws is a
 The scale of the ticket counts matters; the assertion is not just the number of roots
 of a real polynomial.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses walks observed over multiple steps. The exact ticket
-requirement for two calibrated random observation clocks is local. -/
+Source: derived here. -/
 theorem price (b k N : ℕ) (hb : 2 ≤ b) :
     let r : ℚ := 1/b
     (∃ p q : ℕ[X],p.natDegree≤k+3 ∧ q.natDegree≤k+3 ∧ p.eval 1=q.eval 1 ∧ p.eval 1≤N ∧
