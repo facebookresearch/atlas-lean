@@ -17,14 +17,14 @@ and takes at least one failure, so that the source's search above $s/m$ is nonem
 ## Depends on
 
 - [Empirical Bernoulli mean](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/empirical-bernoulli-mean.md)
-- [Beta law with integer parameters as a density](../../../../Probability/distributions/continuous/beta-measure-nat-eq-with-density.md)
+- [Beta law with integer parameters as a density](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-measure-nat-eq-with-density.md)
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Binary Relative Entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
-- [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-measure-nat-real-iic.md)
+- [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-measure-nat-real-iic.md)
 - [Binary relative entropy controls both Poisson-binomial tails](../../../../InformationTheory/not-yet-classified/part-02/poisson-binomial-kl-tails.md)
 - [Convexity of the binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/convexity-of-the-binary-relative-entropy.md)
 - [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)

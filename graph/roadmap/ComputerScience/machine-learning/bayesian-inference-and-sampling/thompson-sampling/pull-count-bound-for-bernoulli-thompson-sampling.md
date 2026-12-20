@@ -29,7 +29,7 @@ $$
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
-- [Mean of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
+- [Mean of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md)
 - [Pull count of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/pull-count.md)
 - [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
@@ -38,13 +38,13 @@ $$
 
 ## Proof depends on
 
-- [Reward-stack model of a stochastic bandit](../../reinforcement-learning/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
-- [Equality in law of the reward-stack and canonical bandit models](../../reinforcement-learning/multi-armed-bandits/equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
+- [Reward-stack model of a stochastic bandit](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+- [Equality in law of the reward-stack and canonical bandit models](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
 - [Independent Beta draws of Bernoulli Thompson sampling](thompson-draw.md)
 - [Conditional allocation of Bernoulli Thompson sampling in the canonical bandit model](cond-distrib-thompson-sampling.md)
 - [The Bayes-UCB quantile is at most the KL-UCB index](bayes-ucb-quantile-le-kl-ucb-index.md)
 - [Quantile inversion under a continuous cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/cdf-cdf-quantile-eq-of-continuous.md)
-- [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-measure-nat-real-iic.md)
+- [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-measure-nat-real-iic.md)
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
 - [Lower-tail Hoeffding inequality for averages](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-le-neg-le.md)
 - [Convexity of the binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/convexity-of-the-binary-relative-entropy.md)
