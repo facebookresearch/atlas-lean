@@ -25,7 +25,7 @@ $h \in H(\mathfrak{o}/\mathfrak{p}^N)$ lifts, and its lifts to $H(\mathfrak{o}/\
 $q^{m^2}$: if $g$ lifts $h$ to a matrix with $g^* G g = G + \pi^N Y$, the lifts $g(1 + \pi^N X)$ lie in $H$ exactly when
 $(GX)^* + GX \equiv -Y \pmod{\pi}$, and $Z \mapsto Z^* + Z$ maps the $m \times m$ matrices over $\mathbb{F}_{q^2}$ onto the
 Hermitian ones, because the trace of $\mathbb{F}_{q^2}/\mathbb{F}_q$ is onto (it is $\mathbb{F}_q$-linear and not zero, as the
-[trace form](../../../RingTheory/algebras-and-differentials/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) of the separable extension $\mathbb{F}_{q^2}/\mathbb{F}_q$ is nondegenerate), with the
+[trace form](../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) of the separable extension $\mathbb{F}_{q^2}/\mathbb{F}_q$ is nondegenerate), with the
 $q^{m^2}$ skew-Hermitian matrices as kernel. So $\# H(\mathfrak{o}/\mathfrak{p}^N) = q^{(N-1) m^2} \# \mathrm{U}_m(\mathbb{F}_q)$ and
 $\beta(L_{\mathfrak{p}}) = q^{-m^2} \# \mathrm{U}_m(\mathbb{F}_q)$, which is $\prod_{j=1}^{m} (1 - (-q)^{-j})$ by the
 [order of the finite unitary group](finite-unitary-group-order.md). In the definition of $\lambda(L_{\mathfrak{p}})$,
@@ -45,7 +45,7 @@ Lemma 4.2.9 with $m_0 = m$, where $\lambda(L_{\mathfrak{p}}) = \bigl|\binom{m}{m
 
 - [Base change of the ring of integers to a finite completion](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/ring-of-integers-completion-tensor-product.md), for $\mathcal{O}_{\mathfrak{p}} = \widehat{\mathcal{O}}_{\mathfrak{P}}$
 - [A finitely generated torsion-free module over a principal ideal domain is free](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), for the freeness of $L_{\mathfrak{p}}$
-- [Trace form criterion for étale algebras](../../../RingTheory/algebras-and-differentials/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md), for the surjectivity of the trace of $\mathbb{F}_{q^2}/\mathbb{F}_q$
+- [Trace form criterion for étale algebras](../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md), for the surjectivity of the trace of $\mathbb{F}_{q^2}/\mathbb{F}_q$
 - [The local degree is the product of ramification index and inertia degree](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/finrank-adic-completion-eq-ramification.md)
 - [Completion preserves the ramification index](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/ramification-index-under-finite-place-completion/ramification-idx-adic-completion-integer.md)
 - [Completion preserves the inertia degree](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/inertia-deg-adic-completion-integers-map.md)

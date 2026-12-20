@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/ddh-advantage.md"}], "id": "af_6721d6523aba8826e14f9394", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.ddhAdvantage"}}]}

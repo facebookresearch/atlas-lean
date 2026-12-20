@@ -14,7 +14,7 @@ Construct a monotone coupling step by step: at time $t$ sample the event using a
 ## Depends on
 
 - [First-order stochastic domination](first-order-stochastic-domination.md)
-- [Poisson-binomial mass function](../../distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md)
+- [Poisson-binomial mass function](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md)
 - [Martingales, submartingales and supermartingales](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on

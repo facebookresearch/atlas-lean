@@ -18,7 +18,7 @@ $$
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

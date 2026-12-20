@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-matrices/mul-stirling-vmatrix-apply.md"}], "id": "af_0e1f5a339d5b5ac58a149aff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mul_stirlingVMatrix_apply"}}]}

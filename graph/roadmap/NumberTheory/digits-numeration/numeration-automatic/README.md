@@ -14,3 +14,7 @@ Zeckendorf, base-φ, negative and signed bases, Cobham's theorem, base-recogniza
 - [Signed binary representations](signed-binary-representations/README.md)
 - [Zeckendorf sum of digits](zeckendorf-sum-of-digits/README.md)
 - [Truncated variation below the first digit](zeck-adic-trunc-variation-eq-zero-of-le.md)
+
+- [Recovering a real number from its fractional digits](recovering-a-real-number-from-its-fractional-dig/README.md)
+- [The floor logarithm on natural numbers](the-floor-logarithm-on-natural-numbers/README.md)
+- [The Zeckendorf bijection](the-zeckendorf-bijection/README.md)

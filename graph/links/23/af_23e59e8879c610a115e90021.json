@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/hom-power-accessibility/free.md"}], "id": "af_23e59e8879c610a115e90021", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.HomPowerAccessibility.free"}}]}

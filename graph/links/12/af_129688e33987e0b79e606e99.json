@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/stage-game-payoff-defect.md"}], "id": "af_129688e33987e0b79e606e99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RepeatedPrisonersDilemma.Payoffs.stageGame_payoff_defect"}}]}

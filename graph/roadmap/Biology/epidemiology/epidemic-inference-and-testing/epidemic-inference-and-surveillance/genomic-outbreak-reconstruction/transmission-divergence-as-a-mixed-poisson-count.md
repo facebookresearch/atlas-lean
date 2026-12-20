@@ -20,7 +20,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
+- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
 
 ## Sources
 

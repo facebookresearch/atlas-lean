@@ -15,9 +15,9 @@ The first of these statements, $C_{qa}(\mathcal{X}, \mathcal{A}) \subsetneq C_{q
 
 ## Proof depends on
 
-- [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-equals-re.md)
+- [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-equals-re.md)
 - [The NPA semidefinite hierarchy converges to the commuting-operator value](npa-hierarchy-converges-to-commuting-operator-value.md)
-- [The halting problem is not co-recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-distributional-communication/equality-lower-bounds-and-randomized-separation/equality-matrix-is-identity.md"}], "id": "af_7dfe22e53e376f2abdb1d325", "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.commMatrix_eqFn"}}]}

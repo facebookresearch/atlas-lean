@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/derandomization/greedy-design.md"}], "id": "af_6fe5e63f496f2dcb488b233e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.NisanWigdersonDesign.greedyDesign"}}]}

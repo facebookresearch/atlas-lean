@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/mem-of-foldr-imp-mem.md"}], "id": "af_638f7a53029fbc69261d356d", "object": [{"location": {"declaration": "Cslib.Modal.MaximalConsistent.mem_of_foldr_imp_mem"}}]}

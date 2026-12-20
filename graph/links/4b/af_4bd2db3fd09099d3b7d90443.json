@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/weighted-double-cut-and-join-distance/weighted-length.md"}], "id": "af_4bd2db3fd09099d3b7d90443", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.WeightedInversionRewriting.weightedLength"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/latent-factor-mixed-models/shrinkage.md"}], "id": "af_e12b158c7bf089ef5d73247a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LatentFactorMixedModel.shrinkage"}}]}

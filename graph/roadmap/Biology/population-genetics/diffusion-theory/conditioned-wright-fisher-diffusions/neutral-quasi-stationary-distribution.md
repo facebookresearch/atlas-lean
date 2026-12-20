@@ -1,6 +1,6 @@
 # Quasi-stationary law of the neutral Wright–Fisher diffusion
 
-Let $K_t$ be the [neutral Wright–Fisher kernel](../wright-fisher-semigroup-and-moment-duality/wf-transition-kernel.md) on $[0, 1]$, the diffusion with generator $\frac12x(1 - x)\partial_x^2$ and absorbing endpoints, and write $g(x) = x(1 - x)$. For a probability measure $\mu$ on $[0, 1]$ set $c(\mu) = \int g\,d\mu$, so that $c(\mu) > 0$ exactly when $\mu$ charges the interior $(0, 1)$, and let $s_t(\mu) = \int K_t(x, (0, 1))\,\mu(dx)$ be the probability that neither allele is fixed at time $t$. Then:
+Let $K_t$ be the [neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/wf-transition-kernel.md) on $[0, 1]$, the diffusion with generator $\frac12x(1 - x)\partial_x^2$ and absorbing endpoints, and write $g(x) = x(1 - x)$. For a probability measure $\mu$ on $[0, 1]$ set $c(\mu) = \int g\,d\mu$, so that $c(\mu) > 0$ exactly when $\mu$ charges the interior $(0, 1)$, and let $s_t(\mu) = \int K_t(x, (0, 1))\,\mu(dx)$ be the probability that neither allele is fixed at time $t$. Then:
 
 1. The uniform law on $(0, 1)$ is quasi-stationary: started from it, $s_t = e^{-t}$ and the law of $X_t$ given $X_t \in (0, 1)$ is again uniform, for every $t > 0$.
 2. For every $\mu$ with $c(\mu) > 0$, as $t \to \infty$,
@@ -14,10 +14,10 @@ Since the endpoints are absorbing, $X_t \in (0, 1)$ is the event that the proces
 
 ## Depends on
 
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
-- [Convergence and PDEs of the neutral Gegenbauer series](../wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
-- [Spatial and time integrals of the neutral spectral series](../wright-fisher-diffusion/distribution-of-absorption-time-from-the-spectra.md)
-- [Transition kernel of the neutral Wright–Fisher diffusion](../wright-fisher-semigroup-and-moment-duality/wf-transition-kernel.md)
+- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Convergence and PDEs of the neutral Gegenbauer series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
+- [Spatial and time integrals of the neutral spectral series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/distribution-of-absorption-time-from-the-spectra.md)
+- [Transition kernel of the neutral Wright–Fisher diffusion](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/wf-transition-kernel.md)
 
 ## Expansion
 

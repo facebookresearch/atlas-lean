@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-union-and-p-systems/is-psystem-iff-forall-insert.md"}], "id": "af_772f69239594bce5a71f1ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.isPSystem_iff_forall_insert"}}]}

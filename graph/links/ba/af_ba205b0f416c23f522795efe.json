@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/coxeter-matrices-and-coxeter-systems/coxeter-system-perm.md"}], "id": "af_ba205b0f416c23f522795efe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoxeterMatrix.coxeterSystemPerm"}}]}

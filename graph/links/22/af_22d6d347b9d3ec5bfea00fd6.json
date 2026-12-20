@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/include-left-mem-ker-product-map-pow-iff.md"}], "id": "af_22d6d347b9d3ec5bfea00fd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.includeLeft_mem_ker_productMap_pow_iff"}}]}

@@ -30,7 +30,7 @@ $S(x, y) \vee T(x, y)$.
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Relational calculus and domain independence](../relational-calculus/relational-calculus-and-domain-independence.md)
 
 ## Proof depends on

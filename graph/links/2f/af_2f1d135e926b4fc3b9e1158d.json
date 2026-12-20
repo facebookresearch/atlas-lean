@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/exists-run-func-iff.md"}], "id": "af_2f1d135e926b4fc3b9e1158d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.BottomUpTreeAutomaton.exists_run_func_iff"}}]}

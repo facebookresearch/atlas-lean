@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/two-phase-locking/is-unlock-by.md"}], "id": "af_60b7f3db96a793a5c973a095", "object": [{"location": {"declaration": "Cslib.Databases.Action.isUnlockBy"}}]}

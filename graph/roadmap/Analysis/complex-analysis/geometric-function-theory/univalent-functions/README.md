@@ -2,6 +2,7 @@
 
 Univalent and starlike functions: coefficient problems (Bieberbach, Robertson), Koebe's quarter theorem, radius of convexity, Hadamard products, integral means and Brennan's conjecture.
 
+- [Rigidity in the Schwarz lemma](rigidity-in-the-schwarz-lemma/README.md)
 - [Classical problems on univalent functions](classical-problems-on-univalent-functions/README.md)
 - [Hadamard products of univalent functions](hadamard-products-of-univalent-functions/README.md)
 - [Koebe quarter theorem](koebe-quarter-theorem/README.md)
