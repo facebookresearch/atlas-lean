@@ -16,29 +16,11 @@ on sufficiently many vertices with average degree `≥ c` contains a cycle whose
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import MathlibExt.Data.Set.Density
+public import MathlibExt.GraphTheory.ZeroDensityCycleLengths
 
 @[expose] public section
 
 namespace MathlibExt.GraphTheory.ZeroDensityCycleLengthsErdosProblem72Wanted
-
-/-!
-Source: T. F. Bloom, Erdős Problems, Problem #72, https://www.erdosproblems.com/72 (status PROVED).
-UnsolvedMath record UM-30006711 (`EP-72`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
-
-Density is natural density (`Set.HasDensity`, MathlibExt). Average degree `≥ c` on `n` vertices is
-`c n ≤ 2 |E(G)|`; cycles are `Walk.IsCycle`, whose lengths are at least `3`. Compared with the
-formal-conjectures statement `ErdosProblems/72.lean` (equivalent; no code imported).
--/
-
-/-- Erdős Problem 72: there are a set `A ⊆ ℕ` of natural density `0` and a constant `c > 0` such
-that every graph on sufficiently many vertices with average degree at least `c` (i.e.
-`2 |E(G)| ≥ c |V(G)|`) contains a cycle whose length lies in `A`. -/
-def zeroDensityUnavoidableCycleLengths : Prop :=
-  ∃ A : Set ℕ, A.HasDensity 0 ∧ ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop,
-    ∀ G : SimpleGraph (Fin n), c * n ≤ 2 * (G.edgeSet.ncard : ℝ) →
-      ∃ (v : Fin n) (p : G.Walk v v), p.IsCycle ∧ p.length ∈ A
 
 /--
 Resolved true: Verstraëte proved non-constructively that such a set `A` of density `0` exists; Liu
