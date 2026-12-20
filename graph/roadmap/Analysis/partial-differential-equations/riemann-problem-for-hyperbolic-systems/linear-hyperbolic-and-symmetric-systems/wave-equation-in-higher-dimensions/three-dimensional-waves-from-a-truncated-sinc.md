@@ -21,6 +21,19 @@ where $(u_0,u_1)$ is $(h(|x|),0)$ for $u_D$ and $(0,h(|x|))$ for $u_V$, and the 
 - [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- Laplacian of a radial function on $\mathbb R^3$ (no page yet): for $g\in C^2(0,\infty)$, $\Delta\,g(|x|)=g''(r)+2g'(r)/r$ at $x\ne0$.
+- Smooth spherical waves (no page yet): for $G\in C^\infty(\mathbb R)$, $\big(G(t+r)-G(t-r)\big)/r$ solves $v_{tt}=\Delta v$ classically off $x=0$.
+- Weak initial-value identity for smooth spherical waves (no page yet): such $v$ satisfies the half-time identities of the statement with its own initial values $v(x,0)$ and $v_t(x,0)$.
+- Mollification of a Lipschitz function (no page yet): $F*\rho_\varepsilon$ is smooth, $L$-Lipschitz, within $L\varepsilon$ of $F$, and odd or even with $F$ for an even mollifier.
+- [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md)
+- [Green's second identity](../../../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=303), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The two Cauchy problems with the cutoff sinc data on $\mathbb R^3$ are posed as an exercise, with no printed solution, in Chapter 9, Problem 1(a–b), printed p. 293. The main result is derived here.
