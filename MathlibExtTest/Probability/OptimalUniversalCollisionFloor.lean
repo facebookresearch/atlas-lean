@@ -11,9 +11,9 @@ module
 import MathlibExt.Probability.OptimalUniversalCollisionFloor
 import Mathlib.Tactic
 
-/-! # Sharp finite collision floor for hashing
+/-! # Collision floor for finite hash families
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. Vadhan defines pairwise independence and uses a collision upper bound for static hashing. The exact best worst-pair probability for arbitrary finite families and its attainment are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. Vadhan defines pairwise independence and uses a collision upper bound for static hashing. The lower bound on the sum of pairwise collision probabilities for arbitrary finite families, and the pairwise collision probability of a permuted balanced table, are proved here. -/
 
 open MathlibExt.Probability.OptimalUniversalCollisionFloor Finset Equiv
 namespace OptimalUniversalCollisionFloorTest

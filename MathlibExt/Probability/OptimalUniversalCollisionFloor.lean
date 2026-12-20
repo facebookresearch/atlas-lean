@@ -14,12 +14,13 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Sharp finite collision floor for hashing
+# Collision floor for finite hash families
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. Vadhan defines pairwise independence and uses
-a collision upper bound for static hashing. The exact best worst-pair probability for arbitrary
-finite families and its attainment are proved here.
+a collision upper bound for static hashing. The lower bound on the sum of pairwise collision
+probabilities for arbitrary finite families, and the pairwise collision probability of a
+permuted balanced table, are proved here.
 -/
 
 @[expose] public section
@@ -80,9 +81,9 @@ private lemma bound (h : X → Y) (q : ℕ) :
   simpa only [t,card_univ,nsmul_eq_mul,mul_assoc] using s
 
 /-- **Lower bound for every hash family.** Let a finite nonempty seed choose a function from
-$N$ keys to $M$ buckets with any nonnegative unit-mass weights. If $N=Mq+r$, the sum of
-collision probabilities over ordered distinct keys is at least $Mq(q-1)+2rq$. Equivalently
-the bound is $2qN-Mq(q+1)$. It is strongest for the integer quotient $q=\lfloor N/M\rfloor$.
+$N$ keys to $M$ buckets with any nonnegative unit-mass weights. For every natural number $q$,
+the sum of collision probabilities over ordered pairs of distinct keys is at least
+$2qN-Mq(q+1)$; writing $N=Mq+r$, this equals $Mq(q-1)+2rq$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. The source uses a two-universal upper
@@ -131,11 +132,11 @@ private lemma reindex (a b u v : X) (ab : a ≠ b) (uv : u ≠ v) :
     exact Equiv.swap_apply_of_ne_of_ne eb.symm uv
   · simp [e]
 
-/-- **Permuting the keys makes balanced hashing optimal for every pair.** For a finite table
-whose bucket occupancies are all $q$ or $q+1$, draw a uniform permutation of the keys before
-hashing. On every ordered pair of distinct keys the resulting collision probability, times
-$N(N-1)$, is $2qN-Mq(q+1)$, where $N$ is the key count and $M$ is the bucket count. Since
-this realizes the lower bound on the average, no other family can lower the worst pair.
+/-- **Permuting the keys of a balanced table equalizes every pair's collision probability.**
+For a finite table whose bucket occupancies are all $q$ or $q+1$, draw a uniform permutation
+of the keys before hashing. On every ordered pair of distinct keys the resulting collision
+probability, times $N(N-1)$, is $2qN-Mq(q+1)$, where $N$ is the key count and $M$ is the
+bucket count.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. This achieving distribution uses a balanced
@@ -178,8 +179,7 @@ theorem symmetric [DecidableEq X] (h : X → Y) (q : ℕ)
 
 /-- **Explicit balanced domain.** Take $q$ full copies of a finite set of $m$ buckets and one
 extra copy of its first $r≤m$ buckets. Projection gives exactly $q+1$ keys in the first $r$
-buckets and $q$ in every other bucket. Combining this table with relabeling attains the floor
-for every positive bucket count and every Euclidean quotient and remainder.
+buckets and $q$ in every other bucket.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and pp. 66–67. This balanced construction for nondivisible
