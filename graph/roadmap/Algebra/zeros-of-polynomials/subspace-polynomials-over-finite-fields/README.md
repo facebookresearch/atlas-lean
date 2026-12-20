@@ -18,7 +18,9 @@ Fix a prime power $q$ and $2<k<n$. For a $k$-dimensional subspace of $\mathbb F_
 
 - [The gap between the two highest nonzero Frobenius exponents](coefficient-gap.md)
 - [Coefficients bound the intersection of two distinct root spaces](intersection-bound.md)
-- [How scaling a subspace changes its root polynomial](scaling.md)
+- [Multiplication by a nonzero field element on a subspace](scalar-bijection.md)
+- [Extracting a common scalar from the root factors](scalar-factors.md)
+- [The root polynomial of a scaled subspace](scaling.md)
 - [Frobenius shifts conjugate the coefficients of the root polynomial](frobenius-shift.md)
 
 ## Related results
