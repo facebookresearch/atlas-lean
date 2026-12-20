@@ -17,8 +17,8 @@ import Mathlib.Tactic
 namespace UnreadCoins
 
 /-- **A finite coin program may return a label or request another fair bit.**
-Branches need not have the same depth. The labels at two leaves are allowed to agree;
-conditioning on a label does not reveal which path was taken.
+Branches need not have the same depth. The labels at two leaves are allowed to agree,
+so a label need not determine the path that reached it.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, alternative random-tape definition, pp. 116–117,
@@ -64,8 +64,7 @@ def prefixes {A : Type*} [DecidableEq A] (a : A) : Tree A → Nat → Nat
 
 /-- **Every unread suffix of a fixed length has the same multiplicity at a given stop label.**
 With $d$ consumed bits, the common multiplicity equals the number of matching leaves at
-depth $d$. It can be zero. Thus, whenever this stopping event has positive probability,
-the remaining bits conditioned on both the label and their number are exactly uniform.
+depth $d$. It can be zero. The count does not depend on $z$.
 No independence across different remaining lengths is asserted.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
