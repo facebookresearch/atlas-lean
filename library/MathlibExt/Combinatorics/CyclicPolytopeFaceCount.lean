@@ -41,7 +41,8 @@ public import Mathlib.Data.Nat.Choose.Sum
 The h-vector entries and the face numbers of the cyclic polytope `C(n, d)`, used by the upper bound
 statements for simplicial spheres and polytopes
 (`WantedExt/Combinatorics/UpperBoundSimplicialSpheresWanted.lean` and
-`WantedExt/Geometry/Polytope/FaceNumbersWanted.lean`). They keep the namespace of the first.
+`MathlibExt/Geometry/Polytope/FaceNumbersUpperBoundTheorem.lean`). They keep the namespace of the
+first.
 
 Source: P. McMullen, "The maximum numbers of faces of a convex polytope", Mathematika 17 (1970),
 179–184; R. P. Stanley, "The upper bound conjecture and Cohen–Macaulay rings", Studies in Appl.
