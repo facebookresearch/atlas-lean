@@ -13,3 +13,4 @@
 - [Contents on compact sets](contents-on-compact-sets/README.md)
 - [Resolvent transform of a measure](resolvent-transform-of-a-measure/README.md)
 - [The measure associated to a Stieltjes function](the-measure-associated-to-a-stieltjes-function/README.md)
+- [Convergence in measure of preimages under measure-preserving maps](convergence-in-measure-of-preimages-under-measur/README.md)
