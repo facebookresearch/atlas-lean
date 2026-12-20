@@ -290,8 +290,7 @@ are positive there are sixteen points, when just one is positive there are eight
 one there are four.
 
 Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 2, §§1.1–1.3,
-pp. 31–34,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=31>.
+pp. 31–34 (not read; unverified).
 Clark gives the two primitive triples and the passage to the rational circle. The unique
 coordinates and the exact denominator counts are derived here. -/
 public theorem unit_circle_five_thirteen_denominator_coordinates :
