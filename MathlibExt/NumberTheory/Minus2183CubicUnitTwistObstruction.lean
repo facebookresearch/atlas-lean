@@ -23,9 +23,9 @@ private abbrev R := AdjoinRoot P
 private noncomputable abbrev t : R := AdjoinRoot.root P
 
 /-- **No signed unit twist of the marked cubic root is a square at discriminant minus 2183.**
-For $t^3=t+9$ take $v=(t-2)^2/(t+1)$. Its reduction at $t=1$ modulo three is $2$;
-at $t=3$ modulo five it is $-1$. Neither sign of $tv^n$ can be a square, for any integer
-$n$. This is the local square-class obstruction in the nonprincipality proof.
+Let $R=\mathbb Z[X]/(X^3-X-9)$ and let $t$ be the class of $X$ in $R$. Then $v=t^2-5$ is a
+unit of $R$ with inverse $16+9t+4t^2$, it satisfies $v(t+1)=(t-2)^2$, $v$ is not a square in
+$R$, and for every integer $n$ neither $tv^n$ nor $-tv^n$ is a square in $R$.
 
 Source: K. Conrad, [*Class group calculations*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/classgpex.pdf),
 Example 3.5, (3.2) and pp. 7–8. The integral formulas for the unit and its inverse and the
@@ -35,6 +35,8 @@ public theorem minus_2183_cubic_unit_twist_obstruction :
     ∃ v : (AdjoinRoot f)ˣ, (v : AdjoinRoot f)=t^2-5 ∧ (↑(v⁻¹):AdjoinRoot f)=16+9*t+4*t^2 ∧
       (v : AdjoinRoot f)*(t+1)=(t-2)^2 ∧ ¬IsSquare (v:AdjoinRoot f) ∧
       ∀ n : ℤ, ¬IsSquare (t*(↑(v^n):AdjoinRoot f)) ∧ ¬IsSquare (-(t*(↑(v^n):AdjoinRoot f))) := by
+  -- Proof idea: reduce along `t ↦ 1` into `ZMod 3`, where `v ↦ 2`, and along `t ↦ 3` into
+  -- `ZMod 5`, where `v ↦ -1`; neither residue is a square there.
   have H : t^3-t-9=0 := by
     simpa only [P,map_sub,map_pow,map_ofNat,AdjoinRoot.mk_X] using (AdjoinRoot.mk_self (f:=P))
   let u := t^2-5; let w := 16+9*t+4*t^2
