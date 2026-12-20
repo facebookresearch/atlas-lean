@@ -11,6 +11,10 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
 - [Mean of the stationary first gap across the Lévy index one](stationary-levy-first-gap-mean-transition.md)
+- [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md) — constructs the two chains by splitting increments according to their arrival positions.
+- [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md) — gives the joint total-variation limit at any fixed number of ranks from the top.
+- [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md) — identifies the two independent post-start minima with first ladder-height laws.
+- [First ladder-height tail from the renewal function](first-ladder-height-tail-from-renewal-function.md) — integrates the density of the exiting jump against the ascending ladder renewal function.
 
 ## Sources
 
