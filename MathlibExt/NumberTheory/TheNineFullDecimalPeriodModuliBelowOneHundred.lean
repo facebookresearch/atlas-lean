@@ -78,7 +78,8 @@ private lemma value19 : Real.ofDigits (repeatBlock d19)=1/19 := by
 /-- **Exactly nine denominators below one hundred have full decimal period.**
 For $2\le b<100$ coprime to $10$, the decimal expansion of $1/b$ has period length equal to the
 order of $10$ modulo $b$, and this length is the maximum $b-1$ exactly for
-$b=7,17,19,23,29,47,59,61,97$. The expansions of $1/17$ and $1/19$ begin with a zero digit.
+$b=7,17,19,23,29,47,59,61,97$. The decimals for $1/17$ and $1/19$ repeat `0588235294117647` and
+`052631578947368421`, respectively, starting immediately after the decimal point.
 
 Source: K. Conrad, [*Orders of units in modular arithmetic*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/ordersmodm.pdf),
 Theorem 4.5 and the paragraph after Remark 4.9, pp. 7–8. The bounded order and minimality
