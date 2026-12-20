@@ -19,7 +19,7 @@ Let $D$ be a commutative integral domain with fraction field $K$. If the Jacobso
 - [Maximal ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Extension and contraction of ideals along a ring homomorphism](../../ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md)
-- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the principal localization inside $K$.
+- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the principal localization inside $K$.
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Every proper ideal of a commutative ring lies in a maximal ideal](../../ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), applied in $D[t]$.
 - [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), for the intersection of the chosen maximal ideals of the overring.

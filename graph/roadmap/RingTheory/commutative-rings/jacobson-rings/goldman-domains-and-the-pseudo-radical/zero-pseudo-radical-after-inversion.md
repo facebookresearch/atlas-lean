@@ -22,11 +22,11 @@ $$P^*(A)=(0).$$
 ## Proof depends on
 
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md), using the nonzero prime alternative with the singleton consisting of $z$.
-- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), with the powers of $z$ as denominators.
+- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), with the powers of $z$ as denominators.
 - [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md), for disjointness from the powers of $z$.
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for extending a nonzero prime and recovering it by contraction.
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md), for nonvanishing of the image of a nonzero element of a prime ideal.
-- [Inverting a nonzero element preserves the domain property](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/domain-after-inverting-a-nonzero-element.md), for the domain condition on the localized subring.
+- [Inverting a nonzero element preserves the domain property](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/domain-after-inverting-a-nonzero-element.md), for the domain condition on the localized subring.
 - [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), applied to the intersection of the nonzero primes if it is nonzero.
 
 ## Sources

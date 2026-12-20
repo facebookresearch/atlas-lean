@@ -20,7 +20,7 @@ $$\dim A<\dim D.$$
 
 ## Proof depends on
 
-- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the localization at the powers of $z$.
+- [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the localization at the powers of $z$.
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for contracting strict chains to strict chains of primes avoiding $z$.
 - [Every proper ideal of a commutative ring lies in a maximal ideal](../../ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), applied to the last contracted prime.
 - [Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md), for membership of $z$ in every maximal ideal.
