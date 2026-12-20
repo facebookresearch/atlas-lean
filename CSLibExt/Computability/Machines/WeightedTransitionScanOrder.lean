@@ -21,10 +21,14 @@ namespace TableOrder
 A miss reads every row and costs the full table length. With no duplicate keys a successful
 scan costs its one-based position. Values stored alongside the keys do not enter this cost.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §1.3, proof sketch of Theorem 1.13, p. 24,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The proof sketch scans a transition
-table to find a simulated instruction. -/
+Sources:
+- D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
+  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$,
+  as a successful scan does here.
+- S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
+  §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
+  as context: the universal machine scans a stored transition table to find the next move.
+  The cost of a miss is defined here. -/
 def probes {A : Type*} [DecidableEq A] (key : A) : List A → Nat
   | [] => 0 | h::t => if key=h then 1 else probes key t+1
 
@@ -32,10 +36,13 @@ def probes {A : Type*} [DecidableEq A] (key : A) : List A → Nat
 Each suffix entry pays once more when a row is prepended, in addition to the new row's
 own frequency. These costs are totals over a fixed workload, not a probabilistic assumption.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §1.3, proof sketch of Theorem 1.13, p. 24,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the static comparison-count
-model for the source's lookup step. -/
+Sources:
+- D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
+  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$;
+  here these costs are weighted by fixed access counts.
+- S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
+  §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
+  as context: the universal machine scans a stored transition table to find the next move. -/
 def cost {A : Type*} (f : A → Nat) : List A → Nat
   | [] => 0 | h::t => f h+(t.map f).sum+cost f t
 
@@ -49,11 +56,15 @@ identity specifies. Any order with nonincreasing frequencies achieves a permutat
 invariant lower bound, so no rearrangement can improve it. Unsuccessful lookups have
 the same length cost in every order and may be added on both sides.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §1.3, proof sketch of Theorem 1.13, p. 24,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source describes scanning
-instructions, not optimizing their order. The weighted static optimum and exchange identity
-are proved here for this scan model. -/
+Sources:
+- D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
+  Communications of the ACM 28(2) (1985), §2, p. 203, state, crediting Bentley and
+  McGeoch, that among lists that are never rearranged, nonincreasing order of access frequency
+  gives the least total access cost.
+- S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
+  §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
+  as context: the universal machine scans a stored transition table to find the next move.
+  The positional formula, the exchange identity and the cost of a miss are derived here. -/
 theorem optimal {A : Type*} [DecidableEq A] (f : A → Nat) (s : List A) (unique : s.Nodup) :
     cost f s=(s.map (fun a => f a*probes a s)).sum ∧
     (∀ a b t, cost f (a::b::t)+f a=cost f (b::a::t)+f b) ∧
