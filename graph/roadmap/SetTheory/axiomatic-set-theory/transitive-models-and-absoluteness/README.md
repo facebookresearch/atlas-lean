@@ -11,7 +11,7 @@ one they use.
 - [Relativizing derivations to a nonempty class](relativizing-derivations.md)
 - [Δ₀ formulas are absolute for transitive classes](delta-zero-absoluteness.md)
 - [Σ₁ formulas are upward absolute for transitive classes](sigma-one-upward-absoluteness.md)
-- [Lévy reflection theorem](reflection-theorem.md)
+- [Lévy reflection theorem](levy-reflection.md)
 - [Mostowski collapse of an extensional set](mostowski-collapse.md)
 - [Countable elementary submodels of (M, ∈)](countable-elementary-submodel.md)
 - [Countable transitive models of finite fragments of ZFC](countable-transitive-models-of-finite-fragments.md)
