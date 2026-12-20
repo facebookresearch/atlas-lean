@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/split-kernel/kernel-split-complement-iso-hom.md"}], "id": "af_5897fb0b97b6562dc8723f05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.kernelSplitComplementIso_hom_ι"}}]}

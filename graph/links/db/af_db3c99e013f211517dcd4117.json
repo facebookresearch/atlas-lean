@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-evalue/confounding-evalue.md"}], "id": "af_db3c99e013f211517dcd4117", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.confoundingEValue"}}]}

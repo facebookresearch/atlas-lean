@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/nonlinear-shallow-water-equations/shallow-water-characteristic-speeds.md"}], "id": "af_8d4d03b5cb4818b89594d7ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallow_water_characteristic_speeds"}}]}

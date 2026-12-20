@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-04/weaken-completed-union.md"}], "id": "af_965939eb7171aaaac9c76285", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.weaken_completed_union"}}]}

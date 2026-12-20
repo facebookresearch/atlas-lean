@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/alc-description-logic/interpretation.md"}], "id": "af_68f1e5b2f78054b3b1df2a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Interpretation"}}]}

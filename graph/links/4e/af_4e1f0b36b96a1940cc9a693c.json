@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/num-crossings.md"}], "id": "af_4e1f0b36b96a1940cc9a693c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.GraphDrawing.numCrossings"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/all-leaves-at-depth-iff.md"}], "id": "af_78030ea86abbe836dab35483", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.allLeavesAtDepth_iff"}}]}

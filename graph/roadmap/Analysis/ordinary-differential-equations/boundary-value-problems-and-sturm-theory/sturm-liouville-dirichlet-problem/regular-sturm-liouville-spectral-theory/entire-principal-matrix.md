@@ -10,8 +10,8 @@ For a regular Sturm–Liouville equation on $(a,b)$, fix $x_0,x\in(a,b)$. Write 
 
 ## Proof depends on
 
-- [Picard iterates converge](../../../picard-iteration/picard-iterates-converge.md)
-- [Step estimate for Picard iterates](../../../picard-iteration/picard-iterates-step-estimate.md)
+- [Picard iterates converge](../../../existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
+- [Step estimate for Picard iterates](../../../existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-step-estimate.md)
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
 
 ## Expansion

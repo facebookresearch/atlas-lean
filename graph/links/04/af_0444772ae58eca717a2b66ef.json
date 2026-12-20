@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/is-increasing-within-conn-event.md"}], "id": "af_0444772ae58eca717a2b66ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.isIncreasing_withinConnEvent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister-correctness/reg-poly-succ-of-lt.md"}], "id": "af_bfebe08bf853b36ed9fbb57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.regPoly_succ_of_lt"}}]}

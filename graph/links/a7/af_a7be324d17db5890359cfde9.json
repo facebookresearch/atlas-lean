@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/short-exact-map-to-rep-functor.md"}], "id": "af_a7be324d17db5890359cfde9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopRep.ContShortExact.shortExact_map_toRepFunctor"}}]}

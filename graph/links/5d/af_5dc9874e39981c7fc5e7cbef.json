@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mayer-vietoris-exact/exact-mayer-vietoris-sequence-bifunctor.md"}], "id": "af_5dc9874e39981c7fc5e7cbef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.exactMayerVietorisSequenceBifunctor"}}]}

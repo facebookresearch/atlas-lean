@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/cut-capacity-symmetric-submodular.md"}], "id": "af_580a1c2eb1e99975059c2ceb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.cutCapacity_symmetric_submodular"}}]}

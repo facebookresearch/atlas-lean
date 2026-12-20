@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/the-second-wong-sequence-and-shrunk-subspaces/second-wong-limit.md"}], "id": "af_bdaabd34f0105b8342205909", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.secondWongLimit"}}]}

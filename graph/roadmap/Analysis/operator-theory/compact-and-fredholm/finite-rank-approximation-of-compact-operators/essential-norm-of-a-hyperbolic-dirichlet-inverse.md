@@ -11,7 +11,7 @@ The distance from $B$ to the compact operators is exactly $1$. In particular no 
 ## Depends on
 
 - [Diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): in coefficient space the inverse acts diagonally by a bounded family of scalars. The graph-closure specification concerns $A$, not a requirement of two separate square-integrable second derivatives on every vector in its domain.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the distance to the compact operators means the infimum of $\|B-K\|$ over compact linear $K$ on $L^2(Q)$.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the distance to the compact operators means the infimum of $\|B-K\|$ over compact linear $K$ on $L^2(Q)$.
 
 ## Proof depends on
 

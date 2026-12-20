@@ -10,7 +10,7 @@ Here $D^kF(x)[h, \ldots, h]$ denotes the $k$-th derivative at $t = 0$ of the res
 
 ## Background
 
-- [Duality gap of central points](../../lagrange-duality/central-point-duality-gap.md): the bound $m/t$ for the logarithmic barrier of $m$ inequality constraints, the case $\vartheta = m$.
+- [Duality gap of central points](../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/central-point-duality-gap.md): the bound $m/t$ for the logarithmic barrier of $m$ inequality constraints, the case $\vartheta = m$.
 
 ## Sources
 

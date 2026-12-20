@@ -25,3 +25,4 @@ Topological dynamics studies continuous maps of topological spaces through orbit
 - [Realizable sequences of periodic point counts and Lehmer–Pierce sequences](lehmer-pierce-realizability/README.md)
 - [Minimal Period](minimal-period-eq-iff.md)
 - [Pseudo-orbit tracing for tree shifts](shadowing/README.md)
+- [Actions, orbits and limit sets](actions-orbits-and-limit-sets/README.md)

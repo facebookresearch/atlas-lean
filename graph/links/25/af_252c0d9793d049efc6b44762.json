@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/tag-and-counter-universality/binary-simulation.md"}], "id": "af_252c0d9793d049efc6b44762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ThreeCounterSimulationWanted.binarySimulation"}}]}

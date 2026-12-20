@@ -12,7 +12,7 @@ $$
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Group](../../../GroupTheory/group-basics/group.md)
 - [Monoid action on a semiring by semiring endomorphisms](../../../Algebra/polynomials/difference-equations-in-sequences/monoid-actions-on-rings.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [The fixed subring of a group action](fixed-subring.md)
 - [The polynomial of the translates of a ring element](polynomial-of-translates.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/canonical-approximate-unit/canonical-approximate-unit.md"}], "id": "af_2b94b3d0dbcacdea2f557182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.canonicalApproximateUnit"}}]}

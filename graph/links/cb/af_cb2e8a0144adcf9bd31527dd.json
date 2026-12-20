@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ext-of-precomp-sigma.md"}], "id": "af_cb2e8a0144adcf9bd31527dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.Cochain.ext_of_precomp_sigma_ι"}}]}

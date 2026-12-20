@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-submatrix-eq-of-rank-submatrix-rows.md"}], "id": "af_09cd4071363b8bf2dafba904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.rank_submatrix_eq_of_rank_submatrix_rows_cols"}}]}

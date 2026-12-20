@@ -1,6 +1,6 @@
 # Symplectic matrices have determinant one
 
-Let $R$ be a commutative ring, $l$ a finite set and $J = \begin{pmatrix} 0 & -I \\ I & 0 \end{pmatrix}$, indexed by the disjoint union $l \sqcup l$. Every square matrix $A$ over $R$ indexed by $l \sqcup l$ with $A J A^{\mathsf T} = J$ has $\det A = 1$.
+Let $R$ be a commutative ring, $l$ a finite set and $J = \begin{pmatrix} 0 & -I \\ I & 0 \end{pmatrix}$, where $I$ is the identity matrix indexed by $l$, so $J$ is indexed by the disjoint union $l \sqcup l$. Every square matrix $A$ over $R$ indexed by $l \sqcup l$ with $A J A^{\mathsf T} = J$ has $\det A = 1$, where $A^{\mathsf T}$ is the ordinary transpose of $A$.
 
 ## Idea
 
@@ -9,3 +9,7 @@ The condition $AJA^{\mathsf T} = J$ says that $A$ preserves the standard symplec
 ## Statements
 
 - [Symplectic matrices have determinant one](symplectic-matrix-det.md)
+
+## In Mathlib
+
+- [`SymplecticGroup.mem_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/SymplecticGroup.lean#L118 "SymplecticGroup.mem_iff"): the matrix identity defining membership in the symplectic group.

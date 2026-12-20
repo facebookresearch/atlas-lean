@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/reputation-and-peer-to-peer-incentives/expected-payment-eq.md"}], "id": "af_b027341985058948430ec724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedAgreement.expectedPayment_eq"}}]}

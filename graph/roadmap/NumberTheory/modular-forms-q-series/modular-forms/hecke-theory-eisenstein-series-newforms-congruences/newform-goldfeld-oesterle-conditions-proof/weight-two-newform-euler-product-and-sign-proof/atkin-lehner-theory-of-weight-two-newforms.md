@@ -1,7 +1,7 @@
 # Atkin–Lehner theory of weight-two newforms
 
 Let $f = \sum_{n \ge 1} a_n q^n$ be a [normalized newform](../../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
-weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../../hecke-operators/hecke-operator.md) $T_p$ for $p \nmid N$, with $a_1 = 1$.
+weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../../hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md) $T_p$ for $p \nmid N$, with $a_1 = 1$.
 Let $\varepsilon \in \{-1, 1\}$ be the [Fricke eigenvalue of $f$](../../../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md),
 $f \mid_2 W_N = \varepsilon f$, that is $f(-1/(N\tau)) = \varepsilon N \tau^2 f(\tau)$; this page writes the sign with that convention. Then:
 
@@ -22,7 +22,7 @@ and claim 3 is
 ## Depends on
 
 - [Is Gamma0 Newform](../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [Hecke operator](../../hecke-operators/hecke-operator.md), for the eigenform condition
+- [Hecke operator](../../hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md), for the eigenform condition
 - [Fricke eigenvalue of a newform](../../../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for $\varepsilon$
 
 ## Proof depends on

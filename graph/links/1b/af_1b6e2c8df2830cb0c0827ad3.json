@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/share-component-iff-strongly-connected.md"}], "id": "af_1b6e2c8df2830cb0c0827ad3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.share_component_iff_stronglyConnected"}}]}

@@ -13,7 +13,7 @@ Fortuny, Grau, Oller-Marcén and Rúa give the following two cases:
 
 ## Depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md) gives the coefficient ring by taking the ideal $n\mathbb Z$ in $\mathbb Z$.
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md) gives the coefficient ring by taking the ideal $n\mathbb Z$ in $\mathbb Z$.
 - [Sum over a finite set](../../sums-and-products-over-finite-sets/sum.md) applies to the additive group of matrices: the $d^2$ entries vary independently over $\mathbb Z/n\mathbb Z$.
 
 ## Proof depends on
@@ -21,7 +21,7 @@ Fortuny, Grau, Oller-Marcén and Rúa give the following two cases:
 - For a prime modulus $p$, Proposition 1 recalls the result of Brawley, Carlitz and Levine that the sum vanishes unless both $p$ and $d$ equal two.
 - For $M_2(\mathbb F_2)$, Proposition 2 uses $A^8=A^2$ to make the sums periodic from exponent two onward, and evaluates the initial sums to obtain the stated exponent classes.
 - Proposition 3 lifts from $p^s$ to $p^{s+1}$ by grouping matrices according to their reduction, and Corollary 1 deduces vanishing at prime powers other than the exceptional prime modulus and size.
-- Lemma 2 counts $(n/m)^{d^2}$ lifts of each matrix modulo a divisor $m$ of $n$, so the [Chinese remainder theorem for pairwise comaximal ideals](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md) combines the prime-power sums entrywise with their multiplicities.
+- Lemma 2 counts $(n/m)^{d^2}$ lifts of each matrix modulo a divisor $m$ of $n$, so the [Chinese remainder theorem for pairwise comaximal ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md) combines the prime-power sums entrywise with their multiplicities.
 
 ## Expansion
 
