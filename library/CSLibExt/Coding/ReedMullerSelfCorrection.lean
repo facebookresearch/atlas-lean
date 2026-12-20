@@ -101,11 +101,13 @@ noncomputable def lineInterpolant (S : Finset F) (w : (σ → F) → F) (x v : �
   Lagrange.interpolate S (fun t => t) (fun t => w (x + t • v))
 
 /-- **Interpolation decoder.** For a set $S$ of nodes in a field $F$ with decidable equality, a
-received word
-$w : F^\sigma \to F$, a point $x$ and a direction $v$, the value at $0$ of the interpolant of the
-values $w(x + \nu v)$ at the nodes $\nu \in S$.
+received word $w : F^\sigma \to F$, a point $x$ and a direction $v$, the value at $0$ of the
+interpolant of the values $w(x + \nu v)$ at the nodes $\nu \in S$.
 
-Source: derived here. -/
+Source: the ATLAS roadmap page *Self-correction of Reed-Muller codes by interpolation along lines*,
+which attributes the decoder to S. Yekhanin, *Locally Decodable Codes*, Foundations and Trends in
+Theoretical Computer Science 6(3), 2012, §2.2.1, Proposition 2.4 and its proof
+(not read; unverified). -/
 noncomputable def interpolationDecode (S : Finset F) (w : (σ → F) → F) (x v : σ → F) : F :=
   (lineInterpolant S w x v).eval 0
 
@@ -240,7 +242,13 @@ points, then for every $x$ the decoder returns $p(x)$ with probability at least 
 for a direction $v$ drawn uniformly from all of $F^m$ (zero included), with every set of directions
 measurable.
 
-Source: derived here. -/
+Source: the ATLAS roadmap page *Self-correction of Reed-Muller codes by interpolation along lines*,
+for the statement and its argument, which the page attributes to S. Yekhanin, *Locally Decodable
+Codes*, Foundations and Trends in Theoretical Computer Science 6(3), 2012, §2.2.1, Proposition 2.4
+and its proof (not read; unverified). The Lean proof, the weighted-sum form
+(`interpolationDecode_eq_sum`, `eq_sum_lagrangeWeight_of_mem_code`), the count of erring directions
+(`card_interpolationDecode_ne_le`) and the existence of the nodes for $d < q - 1$ are derived
+here. -/
 theorem self_correction [Fintype F] (m d : ℕ) :
     letI : MeasurableSpace (Fin m → F) := ⊤
     let q := Fintype.card F
