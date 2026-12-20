@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/variance-two-state.md"}], "id": "af_9ab86bdefb47de5a50876c21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.variance_two_state"}}]}

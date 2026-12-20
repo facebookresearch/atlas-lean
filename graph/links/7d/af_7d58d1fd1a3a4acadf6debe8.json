@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/ninth-cyclotomic-cubic-splitting/ninth-cyclotomic-real-cubic.md"}], "id": "af_7d58d1fd1a3a4acadf6debe8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ninth_cyclotomic_real_cubic"}}]}

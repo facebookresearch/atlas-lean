@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/delete-max-depth.md"}], "id": "af_8ac6911625507e9e2d21dc94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.CombinatorialRNADesign.deleteMaxDepth"}}]}

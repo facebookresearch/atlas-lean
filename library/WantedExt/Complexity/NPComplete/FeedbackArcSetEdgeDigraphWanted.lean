@@ -34,7 +34,7 @@ open MetaMathlibExt.Complexity.NPComplete.FeedbackArcSet
 open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraph (IsEdgeDigraph)
 
 /-!
-# FEEDBACK ARC SET on edge digraphs is NP-complete
+# SAT reduces to FEEDBACK ARC SET on edge digraphs
 
 INSTANCE: a directed graph `G = (V, A)` that is an edge digraph, and a positive integer
 `K ≤ |A|`.
@@ -54,25 +54,18 @@ exactly when `v = w`. As in the source, `0 < K ≤ |A|`; the arc list has no dup
 length is `|A|`.
 
 Garey and Johnson record the result for edge digraphs, attributed to Gavril (1977); that paper
-was not available. Membership in NP: isolated vertices meet no arc, and `G` is an edge digraph
-exactly when `G` without its isolated vertices is one (an isolated vertex is an arc between two
-fresh vertices of `D`), so the certificate is the ordering of the vertices that occur in arcs
-together with `tail` and `head` on those vertices, with values below twice their number,
-checked in polynomial time in `|A|`.
+was not available. Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackArcSetEdgeDigraphMemNP`. The certificate records
+ranks and arc endpoints for the non-isolated vertices, together with the backward arcs.
+The verifier runs in polynomial time in the encoded input and certificate lengths.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **FEEDBACK ARC SET on edge digraphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted feedbackArcSetEdgeDigraph_mem_NP :
-    feedbackArcSetEdgeDigraphDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK ARC SET on edge digraphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.

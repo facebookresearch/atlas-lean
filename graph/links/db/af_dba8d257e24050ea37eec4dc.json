@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/multilinear-eq-of-eval-on-cube.md"}], "id": "af_dba8d257e24050ea37eec4dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.multilinear_eq_of_eval_on_cube"}}]}

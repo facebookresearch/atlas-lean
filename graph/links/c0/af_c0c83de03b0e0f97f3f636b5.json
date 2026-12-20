@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-truncations/bounded-top-disk-raw.md"}], "id": "af_c0c83de03b0e0f97f3f636b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.TruncationAt.bounded_topDiskRaw"}}]}

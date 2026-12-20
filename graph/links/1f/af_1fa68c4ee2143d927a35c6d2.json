@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/count-ratio-estimate.md"}], "id": "af_1fa68c4ee2143d927a35c6d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.MutationRateRatio.countRatioEstimate"}}]}

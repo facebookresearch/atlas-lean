@@ -28,7 +28,7 @@ and $C_1, C_2, C_3 > 0$ and $C_1C_2 - C_3 > 0$. By the Routh–Hurwitz criterion
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Expansion
 

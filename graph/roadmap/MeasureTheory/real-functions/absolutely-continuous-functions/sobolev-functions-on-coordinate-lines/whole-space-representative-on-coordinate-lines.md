@@ -9,7 +9,7 @@ Suppose $u\in W^{1,p}(\mathbb R^n)$ with $1\le p\le\infty$. There is a single re
 
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
-- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Absolutely continuous function on an interval](../absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 

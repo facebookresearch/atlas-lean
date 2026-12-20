@@ -26,7 +26,7 @@ A [positive equilibrium](positive-equilibria.md) is a zero of $F_m$ with both co
     - the function $m \mapsto w \cdot F_m(E_3)$ has a nonzero derivative at $m^*$, and $t \mapsto w \cdot J_{m^*}\big(E_3 + t(s+\delta, \delta)\big)(s+\delta, \delta)^\top$ has a nonzero derivative at $t = 0$;
     - for $m > m^*$ there is no positive equilibrium.
 6. For every real $m$, the type of $J_m(E_0)$ is saddle.
-7. If $B < e$ and $m > 0$, then $E_v$ is [locally exponentially stable](../../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-locally-exponentially-stable.md) for $\dot z = F_m(z)$: there are $r, C, \alpha > 0$ such that every solution $z$ defined on $[0, \infty)$ with $\|z(0) - E_v\| < r$ satisfies $\|z(t) - E_v\| \le C e^{-\alpha t}\|z(0) - E_v\|$ for all $t \ge 0$.
+7. If $B < e$ and $m > 0$, then $E_v$ is [locally exponentially stable](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-locally-exponentially-stable.md) for $\dot z = F_m(z)$: there are $r, C, \alpha > 0$ such that every solution $z$ defined on $[0, \infty)$ with $\|z(0) - E_v\| < r$ satisfies $\|z(t) - E_v\| \le C e^{-\alpha t}\|z(0) - E_v\|$ for all $t \ge 0$.
 8. If $e < B$, then for every real $m$ the type of $J_m(E_v)$ is saddle.
 9. For $m > 0$, $u \ge 0$ and every $v$, $F_m$ is differentiable at $(u, v)$ with derivative $J_m(u, v)$.
 

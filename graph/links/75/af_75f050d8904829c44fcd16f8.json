@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/hom-iso-equivalence/inverse-id.md"}], "id": "af_75f050d8904829c44fcd16f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedHomIsoEquivalence.inverse_id"}}]}

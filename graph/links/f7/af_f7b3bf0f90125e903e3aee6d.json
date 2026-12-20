@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/solid-earth-geophysics/conductive-geotherms/geotherm-has-deriv-at.md"}], "id": "af_f7b3bf0f90125e903e3aee6d", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["HeatTransfer.slabTemperature_hasDerivAt"]}}, "object": [{"location": {"declaration": "EarthScience.geotherm_hasDerivAt"}}]}

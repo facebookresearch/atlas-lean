@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-weak-mixed-deriv-on.md"}], "id": "af_37b2eb2004113217419ff334", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.IsWeakMixedDerivOn"}}]}

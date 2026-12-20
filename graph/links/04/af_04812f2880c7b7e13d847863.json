@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-underlying-type-colimit/underlying-type-colimit-iso-hom.md"}], "id": "af_04812f2880c7b7e13d847863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.underlyingTypeColimitIso_ι_hom"}}]}

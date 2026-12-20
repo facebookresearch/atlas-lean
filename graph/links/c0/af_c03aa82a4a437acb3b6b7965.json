@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/ventilation-balance/ventilation-equilibrium-zero-source.md"}], "id": "af_c03aa82a4a437acb3b6b7965", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.VentilationBalance.ventilationEquilibrium_zero_source"}}]}

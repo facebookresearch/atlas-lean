@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/is-octagon-def.md"}], "id": "af_b285c3314d9df0b36914f62d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.isOctagon_def"}}]}

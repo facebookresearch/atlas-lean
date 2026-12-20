@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-endpoint-ownership-maps/erase.md"}], "id": "af_2fcce1a3705f9ca66712ed90", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.Completed.erase"}}]}

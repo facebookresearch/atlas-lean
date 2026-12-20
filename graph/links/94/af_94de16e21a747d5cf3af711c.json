@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/rounding-processing-times-to-ticks.md"}], "id": "af_94de16e21a747d5cf3af711c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.makespan_rounding_to_ticks_bounds"}}]}

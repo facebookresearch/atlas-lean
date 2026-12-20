@@ -5,8 +5,8 @@ Let $f\in C^1(\mathbb R)$ satisfy $f(0)=0$. If $uf(u)<0$ whenever $0<|u|<r$ for 
 ## Depends on
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
-- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on

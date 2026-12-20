@@ -42,19 +42,20 @@ Mathlib were replaced by narrower Mathlib imports, and the plain comment that re
 docstring of `strong_mason_conjecture` was dropped.
 
 The rest of this file is new ATLAS work, not adapted from lean-eval: the proof of
-`strong_mason_conjecture`, the private definitions and lemmas it uses, the rest of the module
+`strong_mason_conjecture`, the auxiliary definitions and lemmas it uses, the rest of the module
 documentation and the linter options.
 -/
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.Matroid.Basic
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Set.PowersetCard
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Combinatorics.Matroid.Closure
 import Mathlib.Combinatorics.Matroid.Map
-import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -115,7 +116,7 @@ matrix `H` is called hyperbolic if `(uᵀHu)(vᵀHv) ≤ (uᵀHv)²` whenever `u
 
 `independentSetCount` and `strong_mason_conjecture` keep the full names they had in the former
 wanted module, so the namespace repeats `Combinatorics`; the `dupNamespace` linter is turned off
-for these two declarations only.
+for these two declarations and the shared lemmas in the `Hyperbolic` section.
 
 ## References
 
@@ -143,38 +144,39 @@ open Matrix Finset
 
 section Hyperbolic
 
+set_option linter.dupNamespace false
+
 variable {ι : Type*} [Fintype ι]
 
-/-- The bilinear form `uᵀ H v` of a square matrix. -/
-private def bil (H : Matrix ι ι ℝ) (u v : ι → ℝ) : ℝ := u ⬝ᵥ (H *ᵥ v)
+/-- The bilinear form `uᵀ H v` of a finite square real matrix `H`. -/
+def bil (H : Matrix ι ι ℝ) (u v : ι → ℝ) : ℝ := u ⬝ᵥ (H *ᵥ v)
 
-/-- A matrix is hyperbolic if `(uᵀHu)(vᵀHv) ≤ (uᵀHv)²` whenever `uᵀHu > 0`; for symmetric
-matrices this says that `H` has at most one positive eigenvalue. -/
-private def Hyp (H : Matrix ι ι ℝ) : Prop :=
+/-- A finite square real matrix `H` is hyperbolic if `(uᵀHu)(vᵀHv) ≤ (uᵀHv)²` for every
+pair of real vectors `u`, `v` with `uᵀHu > 0`. -/
+def Hyp (H : Matrix ι ι ℝ) : Prop :=
   ∀ u v, 0 < bil H u u → bil H u u * bil H v v ≤ bil H u v ^ 2
 
-/-- The bilinear form of a symmetric matrix is symmetric. -/
-private lemma bil_comm {H : Matrix ι ι ℝ} (hH : ∀ a b, H a b = H b a) (u v : ι → ℝ) :
+/-- The bilinear form of a finite symmetric real matrix is symmetric. -/
+lemma bil_comm {H : Matrix ι ι ℝ} (hH : ∀ a b, H a b = H b a) (u v : ι → ℝ) :
     bil H u v = bil H v u := by
   simp only [bil, dotProduct, mulVec, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
   rw [hH]; ring
 
-/-- Linearity of `bil` in the second argument. -/
-private lemma bil_sub_smul (H : Matrix ι ι ℝ) (u v w : ι → ℝ) (r s : ℝ) :
+/-- For a finite square real matrix `H`, `uᵀH(rv - sw) = r uᵀHv - s uᵀHw`. -/
+lemma bil_sub_smul (H : Matrix ι ι ℝ) (u v w : ι → ℝ) (r s : ℝ) :
     bil H u (r • v - s • w) = r * bil H u v - s * bil H u w := by
   simp [bil, mulVec_sub, mulVec_smul, dotProduct_sub, dotProduct_smul]
 
-/-- Linearity of `bil` in the first argument. -/
-private lemma sub_smul_bil (H : Matrix ι ι ℝ) (u v w : ι → ℝ) (r s : ℝ) :
+/-- For a finite square real matrix `H`, `(rv - sw)ᵀHu = r vᵀHu - s wᵀHu`. -/
+lemma sub_smul_bil (H : Matrix ι ι ℝ) (u v w : ι → ℝ) (r s : ℝ) :
     bil H (r • v - s • w) u = r * bil H v u - s * bil H w u := by
   simp [bil, sub_dotProduct, smul_dotProduct]
 
-/-- Hyperbolicity at a single vector `x` with `xᵀHx > 0` implies hyperbolicity: a binary
-quadratic form that is positive definite would be positive on the `H`-orthogonal complement
-of `x`. -/
-private lemma hyp_of_hyp_at {H : Matrix ι ι ℝ} (hH : ∀ a b, H a b = H b a) {x : ι → ℝ}
+/-- A finite symmetric real matrix `H` is hyperbolic if some vector `x` with `xᵀHx > 0`
+satisfies `(xᵀHx)(vᵀHv) ≤ (xᵀHv)²` for every real vector `v`. -/
+lemma hyp_of_hyp_at {H : Matrix ι ι ℝ} (hH : ∀ a b, H a b = H b a) {x : ι → ℝ}
     (hxx : 0 < bil H x x) (hx : ∀ v, bil H x x * bil H v v ≤ bil H x v ^ 2) : Hyp H := by
   intro u v hu
   set p := bil H x u
@@ -282,20 +284,21 @@ private lemma bil_le_ground {H : Matrix ι ι ℝ} (hHs : ∀ a b, H a b = H b a
       mul_nonneg (mul_nonneg (mul_nonneg (hH0 a b) (hx a).le) (hx b).le) (sq_nonneg _)
   linarith
 
-/-- **Local-to-global step.** Let `H` be symmetric with nonnegative entries, let `x` be positive,
-and let the matrices `T i` (the Hessians of the first derivatives) be hyperbolic, nonnegative
-and related to `H` by the two Euler identities `∑ x_i T i = c H` and `T i x = c H e_i` for some
-`c > 0`. If every index of the support of `H` is joined to the vertex `h`, then `H` is
-hyperbolic. -/
-private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ} {x : ι → ℝ}
-    {c : ℝ} (h : ι)
-    (hc : 0 < c) (hx : ∀ a, 0 < x a)
+/-- **Local-to-global hyperbolicity on connected support.** Let `H` be a finite symmetric
+real matrix with nonnegative entries, `x` a strictly positive vector and `c > 0`. Suppose
+that the matrices `T i` are entrywise nonnegative and hyperbolic, `∑ i, x i • T i = c • H`
+and `xᵀ T i` is `c` times row `i` of `H`. Then `H` is hyperbolic provided its nonzero rows
+are connected: every real function agreeing across each positive entry is constant on those
+rows. This condition includes the zero matrix. -/
+theorem hyp_of_local_of_connected {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ} {x : ι → ℝ}
+    {c : ℝ} (hc : 0 < c) (hx : ∀ a, 0 < x a)
     (hHs : ∀ a b, H a b = H b a) (hH0 : ∀ a b, 0 ≤ H a b)
     (hT0 : ∀ i a b, 0 ≤ T i a b)
     (hE1 : ∀ a b, ∑ i, x i * T i a b = c * H a b)
     (hE2 : ∀ i b, ∑ a, x a * T i a b = c * H i b)
     (hT : ∀ i, Hyp (T i))
-    (hconn : ∀ a, a ≠ h → (∃ b, 0 < H a b) → 0 < H h a) : Hyp H := by
+    (hconn : ∀ w : ι → ℝ, (∀ a b, 0 < H a b → w a = w b) →
+      ∃ r, ∀ a, (∃ b, 0 < H a b) → w a = r) : Hyp H := by
   classical
   set y := H *ᵥ x with hy
   have hyn : ∀ a, 0 ≤ y a := fun a =>
@@ -370,8 +373,8 @@ private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ
   have step2 : ∀ w, bil H w w ≤ ∑ a, δ a * w a ^ 2 := bil_le_ground hHs hH0 hx
   -- Step 3: the kernel of `diag δ - H`
   have step3 : ∀ z : ι → ℝ, (∀ a, δ a * z a = (H *ᵥ z) a) →
-      ∀ a, y a ≠ 0 → z a = z h / x h * x a := by
-    intro z hz a ha
+      ∃ r, ∀ a, y a ≠ 0 → z a = r * x a := by
+    intro z hz
     have hgs := ground_state hHs hx z
     have hzero : ∑ a, δ a * z a ^ 2 - bil H z z = 0 := by
       simp only [bil, dotProduct]
@@ -382,25 +385,17 @@ private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ
     have hterm := (Finset.sum_eq_zero_iff_of_nonneg (fun a _ => Finset.sum_nonneg fun b _ =>
       mul_nonneg (mul_nonneg (mul_nonneg (hH0 a b) (hx a).le) (hx b).le) (sq_nonneg _))).1
       hgs.symm
-    by_cases hah : a = h
-    · subst hah; field_simp [(hx a).ne']
-    · have hb : ∃ b, 0 < H a b := by
-        by_contra hnb
-        push Not at hnb
-        exact ha (Finset.sum_eq_zero fun b _ => by
-          simp [le_antisymm (hnb b) (hH0 a b)])
-      have hha := hconn a hah hb
+    obtain ⟨r, hr⟩ := hconn (fun a => z a / x a) (by
+      intro a b hab
       have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ =>
-        mul_nonneg (mul_nonneg (mul_nonneg (hH0 h b) (hx h).le) (hx b).le) (sq_nonneg _))).1
-        (hterm h (Finset.mem_univ _)) a (Finset.mem_univ _)
-      have h2 : (z h / x h - z a / x a) ^ 2 = 0 := by
-        rcases mul_eq_zero.1 h1 with h3 | h3
-        · exfalso
-          have : 0 < H h a * x h * x a := mul_pos (mul_pos hha (hx h)) (hx a)
-          linarith
-        · exact h3
-      have h4 : z h / x h = z a / x a := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
-      rw [h4]; field_simp [(hx a).ne']
+        mul_nonneg (mul_nonneg (mul_nonneg (hH0 a b) (hx a).le) (hx b).le) (sq_nonneg _))).1
+        (hterm a (Finset.mem_univ _)) b (Finset.mem_univ _)
+      have h2 := (mul_eq_zero.1 h1).resolve_left (mul_pos (mul_pos hab (hx a)) (hx b)).ne'
+      exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h2))
+    refine ⟨r, fun a ha => (div_eq_iff (hx a).ne').1 (hr a ?_)⟩
+    by_contra hnb
+    push Not at hnb
+    exact ha (Finset.sum_eq_zero fun b _ => by simp [le_antisymm (hnb b) (hH0 a b)])
   -- Step 4: solving `(diag δ - H) z = δ v` when `x ⊥_H v`
   have step4 : ∀ v, bil H x v = 0 → ∃ z : ι → ℝ, ∀ a, δ a * z a - (H *ᵥ z) a = δ a * v a := by
     intro v hv
@@ -418,8 +413,8 @@ private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ
         have := congrFun hz a
         simp only [sub_mulVec, mulVec_diagonal, Pi.sub_apply, Pi.zero_apply] at this
         linarith
-      have hk := step3 z hz'
-      have : ∀ a, δ a * v a * z a = z h / x h * (v a * y a) := by
+      obtain ⟨r, hk⟩ := step3 z hz'
+      have : ∀ a, δ a * v a * z a = r * (v a * y a) := by
         intro a
         by_cases ha : y a = 0
         · simp [hδ, ha]
@@ -513,6 +508,22 @@ private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ
     have : κ ^ 2 * bil H x x * bil H x x = bil H x v ^ 2 := by
       simp only [κ]; field_simp
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hxx'.le hww]
+
+/-- The hub case of `hyp_of_local_of_connected`: each other nonzero row is joined to `h`. -/
+private theorem hyp_of_local {H : Matrix ι ι ℝ} {T : ι → Matrix ι ι ℝ} {x : ι → ℝ}
+    {c : ℝ} (h : ι)
+    (hc : 0 < c) (hx : ∀ a, 0 < x a)
+    (hHs : ∀ a b, H a b = H b a) (hH0 : ∀ a b, 0 ≤ H a b)
+    (hT0 : ∀ i a b, 0 ≤ T i a b)
+    (hE1 : ∀ a b, ∑ i, x i * T i a b = c * H a b)
+    (hE2 : ∀ i b, ∑ a, x a * T i a b = c * H i b)
+    (hT : ∀ i, Hyp (T i))
+    (hconn : ∀ a, a ≠ h → (∃ b, 0 < H a b) → 0 < H h a) : Hyp H := by
+  refine hyp_of_local_of_connected hc hx hHs hH0 hT0 hE1 hE2 hT fun w hw =>
+    ⟨w h, fun a ha => ?_⟩
+  by_cases e : a = h
+  · rw [e]
+  · exact (hw h a (hconn a e ha)).symm
 
 end Hyperbolic
 

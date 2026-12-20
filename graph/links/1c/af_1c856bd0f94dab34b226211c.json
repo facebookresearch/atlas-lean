@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/compactness-of-forbidden-families/le-edge-count-match-graph.md"}], "id": "af_1c856bd0f94dab34b226211c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem180Wanted.le_edgeCount_matchGraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/landweber-discrepancy/preconditioned-landweber.md"}], "id": "af_22a1c17e58eeaa009e6718c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.preconditionedLandweber"}}]}
