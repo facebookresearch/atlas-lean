@@ -17,6 +17,7 @@ import Mathlib.Tactic
 # Count ambiguity after unanimous panels are dropped
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan describes independent repetitions for error reduction. The
 indistinguishable count laws under censoring are local.
 -/
@@ -34,6 +35,7 @@ polynomials. Coefficient $j$ is the probability of exactly $j$ successes when th
 individual probabilities belong to the unit interval.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent repetitions. Recording their number of
 successes by this polynomial is local notation. -/
 noncomputable def count {n : ℕ} (q : Fin n → ℝ) : ℝ[X] :=
@@ -78,6 +80,7 @@ histogram conditioned on nonunanimity cannot determine the unconditional law: di
 multipliers give different single-success masses. No perturbation of the given boxes is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses counts of independent successes. The family
 invisible to censoring while preserving a known mean is proved here. -/
 theorem invisible (n : ℕ) (hn : 3 ≤ n) (P : ℝ[X]) (deg : P.natDegree ≤ n)

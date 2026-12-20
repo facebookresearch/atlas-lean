@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Count ambiguity after unanimous panels are dropped
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan describes independent repetitions for error reduction. The indistinguishable count laws under censoring are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
+§2.2.3, Theorem 2.21, p. 22. Vadhan describes independent repetitions for error reduction. The
+indistinguishable count laws under censoring are local. -/
 
 namespace SplitCountInteriorFiberTest
 open MathlibExt.Probability.SplitCountInteriorFiber Polynomial
