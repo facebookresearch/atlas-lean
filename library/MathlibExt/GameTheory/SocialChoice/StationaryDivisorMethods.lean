@@ -66,8 +66,8 @@ namespace MathlibExt.GameTheory.SocialChoice.StationaryDivisorMethods
 open Finset DivisorApportionment
 
 /-- **Apportionment instance.** An apportionment instance $(p, H)$ consists of a population vector
-$p$, with a population $p_i \ge 1$ for each state $i$ of a set of states, and a house size
-$H \ge 1$.
+$p$, with a positive integer population $p_i$ for each state $i$ of a set of states, which may be
+empty, and a positive integer house size $H$.
 
 Source: introduced here, for the instances of J. Cembrano, J. Correa, U. Schmidt-Kraepelin,
 A. Tsigonias-Dimitriadis and V. Verdugo, *New Combinatorial Insights for Monotone Apportionment*,
