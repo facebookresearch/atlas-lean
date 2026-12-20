@@ -18,3 +18,4 @@
 - [Order of a meromorphic function at a point](meromorphic-order-at.md)
 - [Order of a meromorphic quotient](order-of-a-meromorphic-quotient.md)
 - [The logarithmic term of the modulus at a zero or pole](the-logarithmic-term-of-the-modulus-at-a-zero-or-pole.md)
+- [A square-integrable holomorphic function extends across the puncture](a-square-integrable-holomorphic-function-extends-across-the-puncture.md)
