@@ -19,7 +19,7 @@ All terminology is defined in the statement.
 
 ## Proof depends on
 
-- [Nguyen–Pomerance bound for reciprocal sums of smooth numbers](../../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/smooth-reciprocal-tail-lt-nguyen-pomeran.md).
+- [Nguyen–Pomerance bound for reciprocal sums of smooth numbers](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/even-pseudoprimes/smooth-reciprocal-tail-lt-nguyen-pomeran.md).
 
 The distribution, subfamily and finite-range estimates are specified under Expansion.
 

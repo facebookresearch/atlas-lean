@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/contracted-at-center.md"}], "id": "af_0dcd6f2c3bcec92f22208f9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.contracted_at_center"}}]}

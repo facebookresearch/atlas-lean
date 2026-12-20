@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/regret-matching-eventually-near-correlat.md"}], "id": "af_2d739575bf1c09d9c5e3fbcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RegretMatchingRule.regretMatching_eventually_near_correlatedEq"}}]}

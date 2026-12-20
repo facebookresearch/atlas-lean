@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-cylinder-functor-map-composable-ar-2.md"}], "id": "af_8f64d33c63fd1114206f619a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.nerveCylinderFunctor_mapComposableArrows_one"}}]}

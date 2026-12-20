@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/knill-laflamme-bit-flip.md"}], "id": "af_a34699132e90d66ae943dbef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BitFlip.knillLaflamme_bitFlip"}}]}

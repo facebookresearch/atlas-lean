@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/iterated-deriv-two-pos.md"}], "id": "af_8247ed97d1ef9a6ab704a0a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NormalExponential.iteratedDeriv_two_pos"}}]}

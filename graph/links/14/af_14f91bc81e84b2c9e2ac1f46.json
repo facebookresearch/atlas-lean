@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/porous-storage/sum-pore-inventory.md"}], "id": "af_14f91bc81e84b2c9e2ac1f46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.PorousStorage.sum_poreInventory"}}]}

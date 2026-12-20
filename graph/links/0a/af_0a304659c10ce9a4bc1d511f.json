@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-rep-mul.md"}], "id": "af_0a304659c10ce9a4bc1d511f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.schreierRep_mul"}}]}

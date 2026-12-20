@@ -20,10 +20,10 @@ $$2\Bigl(1 + \frac{1 - x}{x}\log(1 - x)\Bigr).$$
 
 - [Absorption in finite time](../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)
 - [Hitting times of closed sets by continuous adapted processes are stopping times](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
-- [The neutral allele frequency is a martingale](../absorption-of-the-neutral-wright-fisher-martinga/martingale-of-neutral.md)
+- [The neutral allele frequency is a martingale](../construction-and-markov-properties-of-wright-fisher/absorption-of-the-neutral-wright-fisher-martinga/martingale-of-neutral.md)
 - [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
-- [Uniqueness in law for the neutral Wright–Fisher martingale problem](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
-- [Whole-path strong Markov property of the neutral realization](../strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md)
+- [Uniqueness in law for the neutral Wright–Fisher martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
+- [Whole-path strong Markov property of the neutral realization](../construction-and-markov-properties-of-wright-fisher/strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md)
 
 ## Sources
 

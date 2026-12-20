@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md"}], "id": "af_0cf5fdf048aa9fdd09b50d5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.weakResidual_movingStep_eq_zero_iff"}}]}

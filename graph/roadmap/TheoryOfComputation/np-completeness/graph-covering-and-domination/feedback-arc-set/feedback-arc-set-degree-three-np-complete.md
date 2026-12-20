@@ -16,7 +16,7 @@ The proof has two independent parts: [FEEDBACK ARC SET with total degree at most
 - [FEEDBACK ARC SET with total degree at most 3 belongs to NP](feedback-arc-set-degree-three-mem-np.md)
 - [SAT reduces to FEEDBACK ARC SET with total degree at most 3](sat-dec-poly-many-one-red-feedback-arc-s.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

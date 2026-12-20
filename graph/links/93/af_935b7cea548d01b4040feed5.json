@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/optimistic-hedge-tendsto-of-unique.md"}], "id": "af_935b7cea548d01b4040feed5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.GameTheory.OptimisticHedgeLastIterate.optimisticHedge_tendsto_of_unique"}}]}

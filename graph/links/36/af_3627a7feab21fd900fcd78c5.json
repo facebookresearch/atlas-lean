@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/pattern-avoidance-in-inversion-sequences/inv-seq-pattern-same-order-iff.md"}], "id": "af_3627a7feab21fd900fcd78c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.invSeqPatternSameOrder_iff"}}]}

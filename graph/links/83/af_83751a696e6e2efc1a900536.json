@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md"}], "id": "af_83751a696e6e2efc1a900536", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.distance_bounds"}}]}
