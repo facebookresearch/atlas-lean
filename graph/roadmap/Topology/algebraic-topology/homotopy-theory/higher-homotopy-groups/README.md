@@ -1,22 +1,31 @@
 # Higher homotopy groups
 
-- [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
-- [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
-- [n-connected pair of spaces](n-connected-pair.md)
-- [Homotopy groups of a connected CW pair and of its quotient](cw-pair-quotient-homotopy-isomorphism.md)
-- [CW approximation of pairs: for every pair of spaces $(X, A)$ there are a CW pair $(Z, C)$ and a map of pairs $(Z, C) \to (X, A)$ restricting to weak homotopy equivalences $Z \to X$ and $C \to A$](cw-approximation-pairs.md)
-- [CW approximation: for every space X there are a CW complex Z and a weak homotopy equivalence Z → X](cw-approximation-theorem.md)
-- [Homotopy excision theorem: for a CW complex X = A ∪ B of subcomplexes with A ∩ B = C nonempty and connected, if (A, C) is m-connected and (B, C) is n-connected, then π_i(A, C) → π_i(X, B) is an isomorphism for i < m + n and a surjection for i = m + n](homotopy-excision-theorem.md)
-- [A based map $f\colon (S^k, s_0) \to (X, x_0)$ represents zero in $\pi_k(X, x_0)$ iff $f$ extends to a continuous map $D^{k+1} \to X$](homotopy-group-zero-iff-extends-disk.md)
-- [An $(n-1)$-connected CW complex is homotopy equivalent to a CW complex with a single $0$-cell and no cells of dimensions $1$ through $n-1$](connected-cw-complex-cell-reduction.md)
-- [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](cw-pair-high-cells-connected.md)
-- [Exact sequence of pointed sets: a sequence of basepoint-preserving maps in which, at each term, the image of the incoming map equals the preimage of the basepoint under the outgoing map](exact-sequence-pointed-sets.md)
-- [Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A](homotopy-compression-criterion.md)
-- [Compression lemma: for a CW pair (X, A) and a pair (Y, B) with B nonempty, if π_n(Y, B, y_0) = 0 for all y_0 and every n such that X − A has n-cells, then every map (X, A) → (Y, B) is homotopic rel A to a map into B](homotopy-compression-lemma.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](homotopy-equivalence-homotopy-groups.md)
-- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](homotopy-group.md)
-- [For $n \ge 1$, $\pi_n(X, x_0)$ is in bijection with based homotopy classes of maps $(S^n, s_0) \to (X, x_0)$, via $I^n/\partial I^n \cong S^n$](homotopy-group-based-sphere-maps.md)
-- [A based continuous map $f\colon (X, x_0) \to (Y, y_0)$ induces group homomorphisms $f_*\colon \pi_n(X, x_0) \to \pi_n(Y, y_0)$, $f_*\[\alpha\] = \[f \circ \alpha\]$, functorially: $(g \circ f)_* = g_* \circ f_*$ and $(\mathrm{id})_* = \mathrm{id}$](homotopy-group-induced-homomorphism.md)
-- [n-connected space: a nonempty space X with π_i(X, x_0) = 0 for 0 ≤ i ≤ n and every basepoint x_0](n-connected-space.md)
-- [Map $f_*\colon \pi_n(X, A, x_0) \to \pi_n(Y, B, f(x_0))$ induced on relative homotopy groups by a map of pairs $f\colon (X, A) \to (Y, B)$, $\[g\] \mapsto \[f \circ g\]$, a homomorphism for $n \ge 2$](relative-homotopy-induced-map.md)
-- [Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0](weak-homotopy-equivalence.md)
+Fix a point $x$ in a topological space $X$ and any index set $J$. Form the product cube $[0,1]^J$, with boundary the tuples having at least one coordinate equal to $0$ or $1$. The corresponding set of generalized homotopy classes consists of continuous maps from the cube to $X$ that equal $x$ on its boundary, modulo homotopies that keep this boundary fixed throughout. For $n$ coordinates this is $\pi_n(X,x)$; for no coordinates the boundary condition is empty and the classes are path components.
+
+## Idea
+
+A loop is a one-coordinate cube with both ends attached to the base point. In higher dimensions one attaches the entire boundary instead, leaving an interior that can wrap around a hole in the target. An [Eilenberg–MacLane space](../is-eilenberg-maclane-space.md) is specified by prescribing these groups in every degree.
+
+## Statements
+
+- [Homotopy classes of generalized loops on a cube (`HomotopyGroup`)](cube-indexed-homotopy-classes.md)
+- [Relative homotopy groups](relative-homotopy-group.md) — Generalizes the based cube construction to a pair of spaces, with part of the boundary allowed to lie in the subspace.
+- [The long exact sequence of a pair](homotopy-les-pair.md) — Relates the absolute groups of a space and a subspace to the intervening relative groups.
+- [Connectivity of a pair](n-connected-pair.md) — Measures how far up in dimension the relative groups of a pair vanish.
+- [Relative classes and the quotient of a CW pair](cw-pair-quotient-homotopy-isomorphism.md) — Compares relative homotopy classes with absolute classes after collapsing a subcomplex.
+- [CW approximation of pairs](cw-approximation-pairs.md) — Replaces a pair by a cellular model without losing its weak homotopy information.
+- [CW approximation of spaces](cw-approximation-theorem.md) — Provides a cellular model preserving the absolute homotopy groups.
+- [Homotopy excision](homotopy-excision-theorem.md) — Compares the relative groups in a decomposition into subcomplexes over an explicit range of dimensions.
+- [The disk-extension criterion](homotopy-group-zero-iff-extends-disk.md) — Tests triviality of a spherical homotopy class by extension over a disk.
+- [Removing low-dimensional cells](connected-cw-complex-cell-reduction.md) — Translates vanishing in low homotopy degrees into the removal of low-dimensional cells.
+- [Connectivity from cell dimensions](cw-pair-high-cells-connected.md) — Reads off a range of vanishing relative groups from the dimensions of attached cells.
+- [Exact sequences of pointed sets](exact-sequence-pointed-sets.md) — Describes the pointed-set exactness used at the low-dimensional end of the homotopy sequence.
+- [Compressing a relative class into the subspace](homotopy-compression-criterion.md) — Tests whether a relative homotopy class can be deformed into the subspace.
+- [The compression lemma](homotopy-compression-lemma.md) — Uses vanishing relative classes to deform an entire cellular map into a subspace.
+- [Homotopy invariance](homotopy-equivalence-homotopy-groups.md) — Shows that homotopy equivalences preserve the groups obtained from the cube construction.
+- [The finite-dimensional cube and its group operation](homotopy-group.md) — Specializes to a positive finite number of coordinates and supplies the group operation by concatenation.
+- [The based sphere model](homotopy-group-based-sphere-maps.md) — Replaces the finite cube with its boundary collapsed by a based sphere.
+- [The homomorphism induced by a based map](homotopy-group-induced-homomorphism.md) — Describes the effect on classes of composing a representative with a based map.
+- [Connectivity of a space](n-connected-space.md) — Uses simultaneous vanishing of the low homotopy groups to define connectivity.
+- [Relative groups and maps of pairs](relative-homotopy-induced-map.md) — Extends the induced-map construction to relative classes of maps of pairs.
+- [Weak homotopy equivalence](weak-homotopy-equivalence.md) — Uses all degrees and base points together to test for weak homotopy equivalence.
