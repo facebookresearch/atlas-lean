@@ -17,18 +17,32 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace LeidenShells
+/-- **The two primes.** The flag selects the prime: `p false` is $29$ and `p true` is $61$. -/
 public def p (b : Bool) : ℕ := if b then 61 else 29
+/-- **Both selected numbers are prime.** `p b` is prime for either value of the flag. -/
 public instance primeP (b : Bool) : Fact (p b).Prime := ⟨by cases b <;> decide⟩
+/-- **The residue field.** `K b` is the integers modulo `p b`. -/
 public abbrev K (b : Bool) := ZMod (p b)
+/-- **Integer vectors with four coordinates.** `V` is $\mathbb Z^4$, as functions on `Fin 4`. -/
 public abbrev V := Fin 4 → ℤ
+/-- **Squared Euclidean norm.** For $x\in\mathbb Z^4$, `normSq x` is
+$x_0^2+x_1^2+x_2^2+x_3^2$. -/
 public def normSq (x : V) := x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2
+/-- **Admissible parameters.** A pair $u,v$ of residues modulo `p b` is admissible when
+$u^2+v^2=-1$. -/
 public abbrev admissible {b : Bool} (u v : K b) := u^2 + v^2 = -1
+/-- **The defining congruences as an additive map.** For residues $u,v$ modulo `p b`, send
+$x\in\mathbb Z^4$ to the pair of residues $(x_2-ux_0-vx_1,\ x_3-ux_1+vx_0)$. -/
 public def mapL {b : Bool} (u v : K b) : V →+ K b × K b where
   toFun x := ((x 2 : K b)-u*(x 0 : K b)-v*(x 1 : K b),
     (x 3 : K b)-u*(x 1 : K b)+v*(x 0 : K b))
   map_zero' := by simp
   map_add' := by intro x y; ext <;> simp <;> ring
+/-- **The congruence lattice $L_{u,v}$.** The kernel of `mapL u v`: the vectors $x$ with
+$x_2-ux_0-vx_1$ and $x_3-ux_1+vx_0$ both zero modulo `p b`. -/
 public abbrev lattice {b : Bool} (u v : K b) := (mapL u v).ker
+/-- **The shell of squared norm $p$.** The integer vectors $x$ with `normSq x` equal to
+`p b`. -/
 public abbrev shell (b : Bool) := {x : V // normSq x=(p b:ℤ)}
 private lemma eqL {b : Bool} (u v : K b) (x : V) : x∈lattice u v ↔
     (x 2 : K b)=u*(x 0 : K b)+v*(x 1 : K b) ∧ (x 3 : K b)=u*(x 1 : K b)-v*(x 0 : K b) := by
@@ -55,7 +69,9 @@ private lemma minimum {b : Bool} {u v : K b} (h : admissible u v) (x : V) (hx : 
                                   nlinarith [sq_nonneg (x 0),sq_nonneg (x 1),sq_nonneg (x 2),
                                     sq_nonneg (x 3)]
   exact Int.le_of_dvd pos (divisible h x hx)
+/-- **Shell sizes used for indexing.** `total false` is $240$ and `total true` is $496$. -/
 public def total (b : Bool) := if b then 496 else 240
+/-- **Index type of the shell table.** `I b` is `Fin (total b)`. -/
 public abbrev I (b : Bool) := Fin (total b)
 private instance nzI (b : Bool) : NeZero (total b) := ⟨by cases b <;> decide⟩
 private def key (a c d e : ℤ) := (a+7).toNat+15*(c+7).toNat+225*(d+7).toNat+3375*(e+7).toNat
@@ -481,6 +497,9 @@ private def look1 (k : ℕ) := (((#[lookup1_0,lookup1_1,lookup1_2,lookup1_3,look
     lookup1_114,lookup1_115,lookup1_116,lookup1_117,lookup1_118,lookup1_119,lookup1_120,
     lookup1_121,lookup1_122,lookup1_123,lookup1_124,lookup1_125,lookup1_126]:Array (List
       (ℕ×ℕ)))[k%127]!).lookup k).getD 0
+/-- **The shell table.** `vector b i` is the vector stored at index $i$ of a fixed table of
+`total b` entries; each entry is decoded from base-15 digits, with coordinates in
+$[-7,7]$. -/
 public def vector (b : Bool) (i : I b) := unpack ((if b then ks1 else ks0) i.val)
 private def locate (b : Bool) (x : V) : I b := Fin.ofNat _ ((if b then look1 else look0) (key
     (x 0) (x 1) (x 2) (x 3)))
@@ -515,8 +534,12 @@ private def graph (b : Bool) (u v : K b) (i : I b) := let x:=vector b i
 private def part (b : Bool) (u v : K b) := Finset.univ.filter (fun i:I b => graph b u v i=true)
 private lemma sizePart (b : Bool) (u v : K b) (h : admissible u v) : (part b u v).card=8 := by
   exact (by decide +kernel : ∀ (b:Bool) (u v:K b),admissible u v → (part b u v).card=8) b u v h
+/-- **The admissible parameter pairs.** The finite set of pairs $(u,v)$ of residues modulo
+`p b` with $u^2+v^2=-1$. -/
 public def params (b : Bool) := Finset.univ.filter (fun t:K b×K b => admissible t.1 t.2)
 private def holds (b : Bool) (i : I b) := (params b).filter (fun z => graph b z.1 z.2 i=true)
+/-- **Vectors supported on one coordinate pair.** A vector $x$ is exceptional when
+$x_0=x_1=0$ or $x_2=x_3=0$. -/
 public abbrev exceptional (x : V) := (x 0=0 ∧ x 1=0) ∨ (x 2=0 ∧ x 3=0)
 private lemma cover (b : Bool) (i : I b) : (holds b i).card=if exceptional (vector b i) then 0
     else 1 := by
