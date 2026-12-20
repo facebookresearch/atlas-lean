@@ -236,7 +236,8 @@ theorem firstComparison_unit : homologyChart.hom (firstComparison.hom.app point
     scalarHom 2 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (firstComparison.hom.app point coefficientUnit) =
         scalarHom 2 M (homologyChart.hom unitClass) := hv
@@ -266,7 +267,8 @@ theorem middleComparison_unit : homologyChart.hom (middleComparison.hom.app poin
     scalarHom 3 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (middleComparison.hom.app point coefficientUnit) =
         scalarHom 3 M (homologyChart.hom unitClass) := hv
@@ -296,7 +298,8 @@ theorem lastComparison_unit : homologyChart.hom (lastComparison.hom.app point co
     scalarHom 5 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (lastComparison.hom.app point coefficientUnit) =
         scalarHom 5 M (homologyChart.hom unitClass) := hv
@@ -352,7 +355,8 @@ theorem firstComparison_inverse_unit :
     scalarHom 6 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (coefficientHomologyChart.inv
         (firstComparison.inv.app point unitClass)) =
@@ -385,7 +389,8 @@ theorem middleComparison_inverse_unit :
     scalarHom 4 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (coefficientHomologyChart.inv
         (middleComparison.inv.app point unitClass)) =
@@ -418,7 +423,8 @@ theorem lastComparison_inverse_unit :
     scalarHom 9 M (homologyChart.hom unitClass) at hv
   have hu : homologyChart.hom unitClass = (1 : R) := by
     have q := ConcreteCategory.congr_hom homologyChart.inv_hom_id (1 : R)
-    simpa only [unitClass, ModuleCat.comp_apply, ModuleCat.id_apply] using q
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at q
+    simpa only [unitClass] using q
   calc
     homologyChart.hom (coefficientHomologyChart.inv
         (lastComparison.inv.app point unitClass)) =
