@@ -7,3 +7,7 @@
 - [Unital Unitization Prod Continuous Alg Equiv symm apply](unital-unitization-prod-continuous-alg-e-4.md)
 - [Unital Unitization Prod Continuous Alg Equiv algebra Map](unital-unitization-prod-continuous-alg-e-5.md)
 - [Unital Unitization Prod Continuous Alg Equiv inr](unital-unitization-prod-continuous-alg-e-6.md)
+
+## The unitization of continuous functions vanishing at infinity
+
+- [The unitized function algebra detected by norm-resolvent convergence](unitized-function-algebra-for-norm-resolvent-limits.md)
