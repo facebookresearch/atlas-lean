@@ -1,4 +1,4 @@
-# Finiteness of compact Hausdorff Artinian rings
+# Finiteness of compact Hausdorff commutative Artinian rings
 
 Let $R$ be a commutative Artinian ring with a compact Hausdorff topology making it a topological ring. Then the underlying set of $R$ is finite. Artinian means that every descending chain of ideals stabilizes.
 
