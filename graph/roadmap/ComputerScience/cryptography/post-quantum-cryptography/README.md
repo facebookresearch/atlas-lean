@@ -110,6 +110,11 @@ Use the August 13, 2024 final editions of [FIPS 203](https://csrc.nist.gov/pubs/
 
 - [FIPS 203 corrections](https://csrc.nist.gov/files/pubs/fips/203/final/docs/fips-203-potential-updates.xlsx): the comment at Algorithm 15, line 7 should say to decode from $w$, not $v$. This matters in the capstone: $w$ is the residual *after* subtraction, not the received second ciphertext component.
 - [FIPS 204 corrections](https://csrc.nist.gov/files/pubs/fips/204/final/docs/fips-204-potential-updates.xlsx): the §4/Appendix C entry revises the estimated signing repetitions to 4.36, 5.14 and 3.91 and proposes 821 rather than 814 for the minimum allowable loop limit **if a limit is used**. This changes a retry calculation, not the winning condition of a forgery game.
+- [Algebraic attacks on Ring-LWE and Poly-LWE](algebraic-rlwe-and-plwe-attacks/README.md)
+- [Applied cryptographic protocols and cloud storage security](applied-cryptographic-protocols/README.md)
+- [MDPC and QC-MDPC code-based cryptography](mdpc-code-based-cryptography/README.md)
+- [Multi-key, threshold, proxy, and verifiable homomorphic encryption](multi-key-threshold-and-verifiable-fhe/README.md)
+- [Private ML, encrypted genomic analytics, and ML cryptanalysis](private-ml-genomics-and-ml-cryptanalysis/README.md)
 - The FIPS 205 landing page lists no separate errata spreadsheet at that date. Use Algorithms 21–25 for the external interfaces; do not treat a proof about the SPHINCS+ construction as a test of context or prehash encoding.
 
 ### Further reading on the original path
