@@ -26,8 +26,8 @@ for optimal play and value. The closed value, the non-final frequencies and thei
 in
 B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
 Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
-Derived here: the final-round interval and zero, and the characterization of all security
-policies against every behavioral opponent.
+Derived here: the final-round interval, and that zero is column's only final-round security
+probability.
 -/
 
 @[expose] public section
@@ -94,7 +94,11 @@ uses its second action surely. Each earlier continuation uses the indicated shor
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for strategies in its matrix
-game. The two policies, including this choice of final row probability, are constructed here. -/
+game. The non-final probabilities are the inspection and violation probabilities of
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (7)–(8). The final-round choices are the play that the base case, eq. (1),
+assumes when the inspections cover the remaining periods (inspect in every period, act
+legally). Both use $m=k=1$ and $b=r_1=1$ (not read; unverified). -/
 noncomputable def policy (row : Bool) : (k : ℕ) → Plan k
   | 0 => if row then (1 : unitInterval) else (0 : unitInterval)
   | k + 1 => (rate (k + 1), policy row k)
@@ -174,10 +178,9 @@ payoff. All policies may condition on the observed prior action pairs.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for value and optimal play.
-The attained value is in
+The value and the behavior strategies attaining it are in
 B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
-Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
-The saddle bounds against every behavioral opponent are proved here. -/
+Theorem 1, eqs. (1) and (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified). -/
 theorem saddle (k : ℕ) : play k (policy true k) (policy false k) = value k ∧
     ∀ s : Plan k, value k ≤ play k (policy true k) s ∧ play k s (policy false k) ≤ value k := by
   have low (q : Plan k) := (bounds k (policy true k) q).1 (form_policy true k)
@@ -256,8 +259,8 @@ authors' draft of 13 December 2016, Exercise 2.18, p. 53, poses the policy quest
 non-final frequencies and their uniqueness are in
 B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
 Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
-Derived here: the final-round interval and zero, and the iff against every behavioral
-opponent at all live histories. -/
+Derived here: the final-round interval, and that zero is column's only final-round security
+probability. -/
 theorem optimal_iff (k : ℕ) (p : Plan k) :
     ((∀ q, value k ≤ play k p q) ↔ Form true k p) ∧
     ((∀ q, play k q p ≤ value k) ↔ Form false k p) :=
