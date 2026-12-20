@@ -509,9 +509,6 @@ end CriticalValue
 noncomputable def hallWellnerTime (σ2 : ℝ) : ℝ :=
   σ2 / (1 + σ2)
 
-theorem hallWellnerTime_nonneg {σ2 : ℝ} (h : 0 ≤ σ2) : 0 ≤ hallWellnerTime σ2 :=
-  div_nonneg h (by linarith)
-
 theorem hallWellnerTime_lt_one {σ2 : ℝ} (h : 0 ≤ σ2) : hallWellnerTime σ2 < 1 := by
   rw [hallWellnerTime, div_lt_one (by linarith)]
   linarith
