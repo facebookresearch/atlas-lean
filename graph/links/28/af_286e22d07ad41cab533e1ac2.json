@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/assertion-predicates.md"}], "id": "af_286e22d07ad41cab533e1ac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Circumscription.assertionPredicates"}}]}

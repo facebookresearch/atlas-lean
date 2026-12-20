@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/real-exchange-rate/real-exchange-rate-strict-mono-nominal.md"}], "id": "af_07ce0c1950a4ada6d2ae545b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.RealExchangeRate.realExchangeRate_strictMono_nominal"}}]}

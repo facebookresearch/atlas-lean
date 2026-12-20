@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/langevin-monte-carlo/wasserstein-lmc-le.md"}], "id": "af_7be7b19ee162c32a9892d3ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LangevinMonteCarloWanted.wasserstein_lmc_le"}}]}

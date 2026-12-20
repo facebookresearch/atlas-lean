@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-and-work-stealing/step-by-sorting-eq-step-crcw.md"}], "id": "af_d2323f5886d169e1df31a38a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.stepBySorting_eq_stepCRCW"}}]}

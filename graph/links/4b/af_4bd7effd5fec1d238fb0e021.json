@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/eikonal.md"}], "id": "af_4bd7effd5fec1d238fb0e021", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ViscositySolution.eikonal"}}]}

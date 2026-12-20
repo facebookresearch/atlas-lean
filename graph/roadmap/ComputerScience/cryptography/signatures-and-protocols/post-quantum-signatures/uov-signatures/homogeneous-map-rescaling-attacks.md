@@ -9,7 +9,7 @@ Homogeneity: $\mathcal{P}(a x') = a^2 \mathcal{P}(x') = a^2 a^{-2} y = y$.
 ## Depends on
 
 - [Oil-and-vinegar quadratic maps and the UOV trapdoor](oil-and-vinegar-maps.md)
-- [Multi-target and one-more preimage games](../../sigma-protocols-and-fiat-shamir/random-oracle-signatures/one-more-preimage-games.md)
+- [Multi-target and one-more preimage games](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/one-more-preimage-games.md)
 
 ## Sources
 

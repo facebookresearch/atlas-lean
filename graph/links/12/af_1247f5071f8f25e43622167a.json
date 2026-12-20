@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/is-rgraph.md"}], "id": "af_1247f5071f8f25e43622167a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SeymourRGraphEdgeColoringOpenGardenProblem2226Wanted.IsRGraph"}}]}

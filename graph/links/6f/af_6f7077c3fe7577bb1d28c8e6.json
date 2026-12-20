@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/simulation-of-random-variables/gaussian-pdf2-polar-coord-symm.md"}], "id": "af_6f7077c3fe7577bb1d28c8e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.gaussianPDF2_polarCoord_symm"}}]}

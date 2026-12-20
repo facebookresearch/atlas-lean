@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-edge-energy.md"}], "id": "af_1bf56ec01d94e1b2fb4f9c00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedGraphSignal.rayleigh_eq_edgeEnergy"}}]}

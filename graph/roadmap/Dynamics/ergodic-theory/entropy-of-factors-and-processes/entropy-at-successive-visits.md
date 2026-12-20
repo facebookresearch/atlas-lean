@@ -35,7 +35,7 @@ This calculation uses the entropy integral for an ergodic decomposition, not con
 - [Convergence of conditional atom probabilities under increasing information](../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md)
 - [Time averages in an ergodic probability space](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Conditional Birkhoff limits on the invariant σ-algebra](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
-- [Conditional laws on standard Borel spaces](../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Conditional laws on standard Borel spaces](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [Invariant mixtures](powers-products-and-mixtures.md)
 - [Two-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/single-cue-error-correction-convergence/error-correction-tendsto.md"}], "id": "af_2effd6b20cbe90d0d692a490", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.errorCorrection_tendsto"}}]}

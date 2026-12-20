@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/domineering/horizontal-wins-even-multiple.md"}], "id": "af_dd247d0811055e3afbdd049b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Domineering.horizontalWins_even_multiple"}}]}

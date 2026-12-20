@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/setup-timing-of-adder-circuits/setup-met.md"}], "id": "af_371d71e52bc53ec1a70e2630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.AdderSetupCertificate.SetupMet"}}]}

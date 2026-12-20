@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md"}], "id": "af_cbe731da2670da81ee85b5f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.Point.smul_some_eq_zero_iff"}}]}

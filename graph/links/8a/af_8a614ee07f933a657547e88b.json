@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/amount.md"}], "id": "af_8a614ee07f933a657547e88b", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Units.QuantityDimensions.amountDim"]}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.amount"}}]}
