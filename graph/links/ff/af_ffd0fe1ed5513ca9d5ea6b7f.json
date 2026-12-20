@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/edge-graceful-labelings/incident-sum.md"}], "id": "af_ffd0fe1ed5513ca9d5ea6b7f", "object": [{"location": {"declaration": "SimpleGraph.incidentSum"}}]}

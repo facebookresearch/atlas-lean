@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/convex-feasible-payoffs.md"}], "id": "af_1fb72835140282afd38b1aa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.convex_feasiblePayoffs"}}]}

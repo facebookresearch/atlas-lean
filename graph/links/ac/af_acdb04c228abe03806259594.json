@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue-delay/is-flow-pair-and-backlog-eq-queue-len.md"}], "id": "af_acdb04c228abe03806259594", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.isFlowPair_and_backlog_eq_queueLen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/bounds-under-maps/of-injective.md"}], "id": "af_3accc7876756f49bb6d0de43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.HasPolynomialGrowth.of_injective"}}]}

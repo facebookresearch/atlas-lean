@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/lower-mean-eq-lintegral-law.md"}], "id": "af_86feb470f1f21dfbf7e23361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.AffineTest.lowerMean_eq_lintegral_law"}}]}

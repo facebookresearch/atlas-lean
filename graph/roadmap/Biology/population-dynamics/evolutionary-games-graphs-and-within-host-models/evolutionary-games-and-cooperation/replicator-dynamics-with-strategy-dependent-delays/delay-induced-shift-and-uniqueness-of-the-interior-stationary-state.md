@@ -1,6 +1,6 @@
 # Delay-induced shift and uniqueness of the interior stationary state
 
-Work in the replicator model with strategy-dependent delays $\tau_C\ne\tau_D$, payoff matrix $\begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with positive entries, stationary-state function $F$ and growth rate $\lambda(\bar x)=\frac{1}{\tau_C-\tau_D}\ln\frac{a\bar x+b(1-\bar x)}{c\bar x+d(1-\bar x)}$. Assume a Snowdrift-type game, $a<c$ and $d<b$, so that the undelayed mixed equilibrium is $x^*=(b-d)/(b-d+c-a)\in(0,1)$.
+Work in the [replicator model](replicator-dynamics-with-strategy-dependent-time-delays.md) with nonnegative delays $\tau_C,\tau_D$ and $\tau_C\ne\tau_D$, payoff matrix $\begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with positive entries, stationary-state function $F$ and growth rate $\lambda(\bar x)=\frac{1}{\tau_C-\tau_D}\ln\frac{a\bar x+b(1-\bar x)}{c\bar x+d(1-\bar x)}$. Assume a Snowdrift-type game, $a<c$ and $d<b$, so that the undelayed mixed equilibrium is $x^*=(b-d)/(b-d+c-a)\in(0,1)$.
 
 1. **Shift away from the slower strategy.** Let $\bar x\in(0,1)$ be a stationary frequency with $\lambda(\bar x)>0$. If $\tau_C>\tau_D$ then $\bar x<x^*$; if $\tau_C<\tau_D$ then $\bar x>x^*$. A strategy whose offspring arrive later is less frequent at a growing interior equilibrium than without delays.
 
@@ -18,12 +18,18 @@ with $U_C=ax+b(1-x)$, $U_D=cx+d(1-x)$; under the stated orderings every brackete
 
 ## Depends on
 
-- [Replicator dynamics with strategy-dependent time delays](replicator-dynamics-with-strategy-dependent-time-delays.md)
+- [Stationary-state function of the replicator dynamics with strategy-dependent delays](../stationary-function.md)
+- [Growth rate at a frequency under strategy-dependent delays](../growth-rate.md)
+- [Stationary frequency of the replicator dynamics with strategy-dependent delays](../is-stationary-frequency.md)
+- [Principal real branch of the Lambert W function](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w.md)
 
 ## Proof depends on
 
-- [Principal-branch preimages of the Lambert map](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-preimage.md)
+- [The Lambert equation for $W_0$](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w-mul-exp.md)
+- [Interior stationary frequencies are the zeros of the stationary-state function](../is-stationary-frequency-iff.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 
-- J. Miękisz and M. Bodnar, *Evolution of populations with strategy-dependent time delays*, arXiv:2102.03823 (2021), Appendix A.1: Proposition A.2, Theorem A.3 (part A), Theorem A.6 and Corollary A.7. <https://doi.org/10.48550/arXiv.2102.03823>
+- J. Miękisz and M. Bodnar, *Evolution of populations with strategy-dependent time delays*, arXiv:2102.03823 (2021), Appendix A.1: Proposition A.2, the proof of Theorem A.3(A)(i), in its $u$ formulation following (A.4), Theorem A.6 and Corollary A.7. <https://doi.org/10.48550/arXiv.2102.03823>

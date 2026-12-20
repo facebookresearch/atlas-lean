@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/guarded-darcy-friction-loss-and-its-dissipated-p/not-darcy-applies-of-neg.md"}], "id": "af_32ce5742c5812e384cbceb88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PipeFrictionPorts.FrictionCorrelation.not_darcyApplies_of_neg"}}]}

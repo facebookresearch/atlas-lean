@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/mk-derivation-eq-sum-pderiv.md"}], "id": "af_1295c20e1dcb68007075a2b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.mkDerivation_eq_sum_pderiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md"}], "id": "af_4d6299586b2398c6f25fbe74", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.fusedProductResidual"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/three-way-partitioning/partition3-time.md"}], "id": "af_4fe5c1cf81a0cfdcbedc3228", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.partition3_time"}}]}

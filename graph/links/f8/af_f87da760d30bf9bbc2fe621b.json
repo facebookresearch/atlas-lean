@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/rings-trees-quorums-and-clocks/halted.md"}], "id": "af_f87da760d30bf9bbc2fe621b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.GallagerHumbletSpira.State.Halted"}}]}

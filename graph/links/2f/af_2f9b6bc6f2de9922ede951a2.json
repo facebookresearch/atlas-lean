@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-control/edist-brownian-dyadic-point-succ.md"}], "id": "af_2f9b6bc6f2de9922ede951a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.edist_brownianDyadicPoint_succ"}}]}
