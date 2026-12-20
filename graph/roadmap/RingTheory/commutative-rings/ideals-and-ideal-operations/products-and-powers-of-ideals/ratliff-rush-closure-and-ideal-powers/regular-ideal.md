@@ -4,10 +4,10 @@ An ideal $I$ of a commutative Noetherian ring $R$ with identity is **regular** i
 
 ## Depends on
 
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Non-zero-divisor](../../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ The threshold $m$ is independent of the exponent $k$ in the denominator.
 ## Depends on
 
 - [Ideal of a ring](../../ideal.md)
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Regular ideal](regular-ideal.md)
 - [Colon of two ideals](../../operations-on-ideals/colon-ideal.md)
 - [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
