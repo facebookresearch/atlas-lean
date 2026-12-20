@@ -38,4 +38,10 @@ example {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hq : q ∈ Set.Icc (0 : �
   rw [density, density, SimpleGraph.card_edgeFinset_top_eq_card_choose_two] at h
   simpa using h
 
+-- The uniform measure on `[0, 1]` is Lebesgue measure restricted to `[0, 1]`, and it is a
+-- probability measure.
+example : unitMeasure = volume.restrict (Set.Icc (0 : ℝ) 1) := rfl
+
+example : unitMeasure (Set.univ : Set ℝ) = 1 := measure_univ
+
 end MathlibExtTest.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
