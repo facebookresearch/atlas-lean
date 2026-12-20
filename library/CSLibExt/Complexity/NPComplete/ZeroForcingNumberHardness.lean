@@ -11,7 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ZeroForcingNumberDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
+public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
@@ -379,19 +379,27 @@ private theorem polyVisit {g : Bits → Bits} (hg : IsPolyTime g) (f : Bits → 
 private def block (es : Bits) (a b : Site) : Bits :=
   if keep es (a, b) then delimit (bitEncode (label a, label b)) else []
 
-private theorem encode_edges (es : Bits) (n : ℕ) : bitEncode (edges es n) =
-    (sites n).flatMap fun a => (sites n).flatMap (block es a) := by
-  have he (l : List (Site × Site)) :
-      bitEncode ((l.filter (keep es)).map (Prod.map label label)) =
-        l.flatMap fun p => block es p.1 p.2 := by
+/-- For a list `vs`, a Boolean test `ok` on ordered pairs and a natural labelling `num`, the
+canonical encoding of the labelled pairs passing `ok` in `vs ×ˢ vs` is the concatenation,
+in nested traversal order, of one self-delimited encoded pair per successful test. -/
+public theorem encodeGraphEdges {α : Type} (vs : List α) (ok : α × α → Bool) (num : α → ℕ) :
+    bitEncode ((vs ×ˢ vs).filter ok |>.map (Prod.map num num)) = vs.flatMap fun a =>
+      vs.flatMap fun b => if ok (a, b) then delimit (bitEncode (num a, num b)) else [] := by
+  have he (l : List (α × α)) :
+      bitEncode ((l.filter ok).map (Prod.map num num)) =
+        l.flatMap fun p => if ok p then delimit (bitEncode (num p.1, num p.2)) else [] := by
     rw [bitEncode_eq_flatMap, List.flatMap_map]
     induction l with
     | nil => rfl
     | cons p l ih =>
-      cases h : keep es p <;> simpa [h, block, Prod.map] using ih
-  rw [edges, he]
-  change ((sites n).product (sites n)).flatMap _ = _
+      cases h : ok p <;> simpa [h, Prod.map] using ih
+  rw [he]
+  change (vs.product vs).flatMap _ = _
   simp only [List.product, List.flatMap_assoc, List.flatMap_map]
+
+private theorem encode_edges (es : Bits) (n : ℕ) : bitEncode (edges es n) =
+    (sites n).flatMap fun a => (sites n).flatMap (block es a) :=
+  encodeGraphEdges _ (keep es) label
 
 private theorem polyBlock {es i j : Bits → Bits} (he : IsPolyTime es) (hi : IsPolyTime i)
     (hj : IsPolyTime j) (t u : Tag) : IsPolyTime fun x =>
@@ -424,30 +432,37 @@ private theorem polyEdges {es g : Bits → Bits} (he : IsPolyTime es) (hg : IsPo
   exact polyBlock ((polyFirstFrame.comp polyFirstFrame).comp he)
     (polyFirstFrame.comp polyAfterFrame) polyAfterFrame t u
 
-private def convertGraph (x : Bits) : Bits :=
+private def convertGraph (build : Bits → ℕ → ℕ → GraphColoringInstance) (x : Bits) : Bits :=
   let k := (front x).length
   let n := (front (rest x)).length
   let es := firstFrame (afterFrame (cliqueToDensest x))
-  if n < k then [] else bitEncode (target es n k)
+  if n < k then [] else bitEncode (build es n k)
 
-private theorem polyConvertGraph : IsPolyTime convertGraph := by
+private theorem polyConvertGraph {build : Bits → ℕ → ℕ → GraphColoringInstance}
+    (hb : ∀ {e n k : Bits → Bits}, IsPolyTime e → IsPolyTime n → IsPolyTime k →
+      IsPolyTime fun x => bitEncode (build (e x) (n x).length (k x).length)) :
+    IsPolyTime (convertGraph build) := by
   have hk : IsPolyTime front := polyScan _ _ _
   have hn : IsPolyTime (fun x => front (rest x)) := (polyScan restStep _ true).comp hk
   have he := (isPolyTime_cliqueToDensest.comp polyAfterFrame).comp polyFirstFrame
   have ht := polyNatLt (hn.comp polyLength) (hk.comp polyLength)
   simp only [Function.comp_def, decode_encodeNat] at ht
-  have hv : IsPolyTime fun x => encodeNat ((front (rest x)).length * 12) := by
+  convert polyIte ht (polyConst []) (hb he hn hk) using 2 with x
+  simp only [convertGraph, Function.comp_apply, decide_eq_true_eq]
+
+private theorem polyTarget {e n k : Bits → Bits} (he : IsPolyTime e) (hn : IsPolyTime n)
+    (hk : IsPolyTime k) :
+    IsPolyTime fun x => bitEncode (target (e x) (n x).length (k x).length) := by
+  have hv : IsPolyTime fun x => encodeNat ((n x).length * 12) := by
     simpa only [Nat.zero_add, Nat.mul_comm] using polyAffine hn 0 12
-  have hb : IsPolyTime fun x => encodeNat (6 * (front (rest x)).length + 2 * (front x).length) := by
+  have hb : IsPolyTime fun x => encodeNat (6 * (n x).length + 2 * (k x).length) := by
     have hp := (polyAppend (hn.comp (polySize (Polynomial.C 6 * Polynomial.X)))
       (hk.comp (polySize (Polynomial.C 2 * Polynomial.X)))).comp polyLength
     convert hp using 2 with x
     simp only [Function.comp_apply, List.length_append, List.length_replicate]
     rw [Polynomial.eval_mul, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_C,
       Polynomial.eval_X, Polynomial.eval_X]
-  convert polyIte ht (polyConst []) (polyPack hv (polyPack (polyEdges he hn) hb)) using 2 with x
-  simp only [convertGraph, decide_eq_true_eq, Function.comp_apply]
-  rfl
+  exact polyPack hv (polyPack (polyEdges he hn) hb)
 
 /-! ### From a cover to a forcing set -/
 
@@ -648,8 +663,13 @@ end Gadget
 
 /-! ### Correctness on every SAT input -/
 
-private theorem convert_correct {n k : ℕ} {bs : Bits} (hl : bs.length = (pairs n).length) :
-    vertexCoverDec (encodeKG k n bs) = zeroForcingNumberDec (convertGraph (encodeKG k n bs)) := by
+private theorem convert_correct {P : DecisionProblem}
+    (build : Bits → ℕ → ℕ → GraphColoringInstance) (hno : P [] = false)
+    (hc : ∀ {n k : ℕ} {bs : Bits}, bs.length = (pairs n).length → k ≤ n →
+      ((∃ C : Finset (Fin n), C.card = k ∧ (toGraph n bs).IsVertexCover ↑C) ↔
+        P (bitEncode (build (bitEncode (edgesOfBits n bs)) n k)) = true))
+    {n k : ℕ} {bs : Bits} (hl : bs.length = (pairs n).length) :
+    vertexCoverDec (encodeKG k n bs) = P (convertGraph build (encodeKG k n bs)) := by
   have hk : front (encodeKG k n bs) = List.replicate k true := (unaryFields k _).1
   have hn : front (rest (encodeKG k n bs)) = List.replicate n true := by
     rw [encodeKG, (unaryFields k _).2, (unaryFields n _).1]
@@ -664,19 +684,14 @@ private theorem convert_correct {n k : ℕ} {bs : Bits} (hl : bs.length = (pairs
     List.length_replicate, hd]
   split
   · rename_i h
-    have hno : zeroForcingNumberDec [] = false := rfl
     rw [hno]
     constructor
-    · rintro ⟨C, hc, _⟩
+    · rintro ⟨C, hC, _⟩
       have := Finset.card_le_univ C
       simp only [Fintype.card_fin] at this
       omega
     · simp
-  · rename_i h
-    simp only [zeroForcingNumberDec, bitDecode_bitEncode, decide_eq_true_eq, good, true_and]
-    have hg := graph_target hl k
-    exact ⟨fun ⟨C, he, hc⟩ => upper hg C he hc,
-      fun ⟨_, hb, hf⟩ => lower hg hf (Nat.le_of_not_lt h) hb⟩
+  · exact hc hl (by omega)
 
 private def fromSAT (x : Bits) := isToVc (flipKG (reduceClique x))
 
@@ -691,6 +706,39 @@ private theorem shape (x : Bits) : ∃ k n bs, fromSAT x = encodeKG k n bs ∧
     · exact ⟨_, _, _, rfl, by simp [cliqueBits]⟩
     · exact ⟨1, 0, [], rfl, rfl⟩
 
+/-- **SAT reduces to `P` via vertex cover.** Suppose `P` rejects the empty string and `build`
+produces a graph triple from a bit string and two natural numbers. Its encoded output must be
+polynomial-time computable whenever the bit string and the two unary counters (read by length)
+are polynomial-time functions of the input. For every `n`-vertex Karp matrix with the right
+number of bits and every `k ≤ n`, `P` must accept the encoded output built from the encoded
+edge list, `n` and `k` exactly when the graph has a vertex cover of size `k`. Then SAT has a
+polynomial-time many-one reduction to `P`. -/
+public theorem satDec_of_vertexCover {P : DecisionProblem}
+    (build : Bits → ℕ → ℕ → GraphColoringInstance) (hno : P [] = false)
+    (hp : ∀ {e n k : Bits → Bits}, IsPolyTime e → IsPolyTime n → IsPolyTime k →
+      IsPolyTime fun x => bitEncode (build (e x) (n x).length (k x).length))
+    (hc : ∀ {n k : ℕ} {bs : Bits}, bs.length = (pairs n).length → k ≤ n →
+      ((∃ C : Finset (Fin n), C.card = k ∧ (toGraph n bs).IsVertexCover ↑C) ↔
+        P (bitEncode (build (bitEncode (edgesOfBits n bs)) n k)) = true)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec P := by
+  refine ⟨fun x => convertGraph build (fromSAT x),
+    ((isPolyTime_reduceClique.comp isPolyTime_flipKG).comp isPolyTime_isToVc).comp
+      (polyConvertGraph hp), fun x => ?_⟩
+  rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG,
+    indSetDec_eq_vertexCoverDec_isToVc]
+  change vertexCoverDec (fromSAT x) = P (convertGraph build (fromSAT x))
+  obtain ⟨k, n, bs, he, hl⟩ := shape x
+  rw [he]
+  exact convert_correct build hno hc hl
+
+private theorem target_correct {n k : ℕ} {bs : Bits} (hl : bs.length = (pairs n).length)
+    (hk : k ≤ n) : (∃ C : Finset (Fin n), C.card = k ∧ (toGraph n bs).IsVertexCover ↑C) ↔
+      zeroForcingNumberDec (bitEncode (target (bitEncode (edgesOfBits n bs)) n k)) = true := by
+  simp only [zeroForcingNumberDec, bitDecode_bitEncode, decide_eq_true_eq, good, true_and]
+  have hg := graph_target hl k
+  exact ⟨fun ⟨C, he, hc⟩ => upper hg C he hc,
+    fun ⟨_, hb, hf⟩ => lower hg hf hk hb⟩
+
 /-- **SAT reduces to ZERO FORCING NUMBER.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
@@ -698,16 +746,8 @@ For the underlying NP-hardness result: Fallat, Meagher and Yang (2016), Corollar
 (2013); Aazami (2008). -/
 public theorem satDec_polyManyOneRed_zeroForcingNumber :
     Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec zeroForcingNumberDec := by
-  refine ⟨fun x => convertGraph (fromSAT x),
-    ((isPolyTime_reduceClique.comp isPolyTime_flipKG).comp isPolyTime_isToVc).comp
-      polyConvertGraph, fun x => ?_⟩
-  rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG,
-    indSetDec_eq_vertexCoverDec_isToVc]
-  change vertexCoverDec (fromSAT x) = zeroForcingNumberDec (convertGraph (fromSAT x))
-  obtain ⟨k, n, bs, he, hl⟩ := shape x
-  rw [he]
-  exact convert_correct hl
+      Cslib.CookLevin.satDec zeroForcingNumberDec :=
+  satDec_of_vertexCover target rfl polyTarget target_correct
 
 end
 
