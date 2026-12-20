@@ -26,7 +26,7 @@ minimum](avoidance-minimum-upper-bound.md), with $n = 2t$ and $\Lambda = \Omega_
 ## Expansion
 
 
-The proof dependencies separate the three exact values in item 2 from the uniform even-dimensional estimate in item 3. For item 1, the [first-minimum bound of Minkowski](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md) supplies the input for finiteness; the supremum argument remains to be made explicit. Gaudron and Rémond quote the exact values without proof and refer to Gruber and Lekkerkerker for Blichfeldt's bound. The optimality arguments for the exact values and the proof of Blichfeldt's estimate remain to be broken down.
+The proof dependencies separate the three exact values in item 2 from the uniform even-dimensional estimate in item 3. For item 1, the [first-minimum bound of Minkowski](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md) supplies the input for finiteness; the supremum argument remains to be made explicit. Gaudron and Rémond quote the exact values without proof and refer to Gruber and Lekkerkerker for Blichfeldt's bound (not read; unverified). The optimality arguments for the exact values and the proof of Blichfeldt's estimate remain to be broken down.
 
 ## Sources
 
