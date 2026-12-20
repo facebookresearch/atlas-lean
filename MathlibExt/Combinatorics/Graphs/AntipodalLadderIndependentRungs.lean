@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
@@ -119,5 +120,138 @@ theorem sharp (k : Nat) :
       cases k with
       | zero => rfl
       | succ k => simpa [zig,check] using path none true k
+
+/-- **The cubic graph on a cycle of length $2m$ with its $m$ diametrical chords.**
+The vertices are $0,\dots,2m-1$. The edges are $\{i,i+1\}$ for $i+1<2m$, the closing edge
+$\{2m-1,0\}$ and the chords $\{i,i+m\}$ for $i<m$.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§1.3.2, Theorem 1.3.5, p. 10,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The graph is the one
+constructed in the proof of the theorem. -/
+def ladder (m : ℕ) : SimpleGraph (Fin (2 * m)) :=
+  SimpleGraph.fromRel fun u v =>
+    (v : ℕ) = u + 1 ∨ ((u : ℕ) = 2 * m - 1 ∧ (v : ℕ) = 0) ∨ (v : ℕ) = u + m
+
+private theorem ladder_adj {m : ℕ} (u v : Fin (2 * m)) :
+    (ladder m).Adj u v ↔ (u : ℕ) ≠ v ∧
+      (((v : ℕ) = u + 1 ∨ ((u : ℕ) = 2 * m - 1 ∧ (v : ℕ) = 0) ∨ (v : ℕ) = u + m) ∨
+        ((u : ℕ) = v + 1 ∨ ((v : ℕ) = 2 * m - 1 ∧ (u : ℕ) = 0) ∨ (u : ℕ) = v + m)) := by
+  simp [ladder, SimpleGraph.fromRel_adj, Fin.ext_iff]
+
+/-- Every independent set has at most `m` vertices, and at most `m - 1` when `m` is even. -/
+private theorem bound {m : ℕ} (hm : 2 ≤ m) (s : Finset (Fin (2 * m)))
+    (hs : (ladder m).IsIndepSet s) : s.card ≤ if m % 2 = 1 then m else m - 1 := by
+  classical
+  have noAdj (u v : Fin (2 * m)) (hu : u ∈ s) (hv : v ∈ s) (h : (ladder m).Adj u v) : False := by
+    have ne : u ≠ v := h.ne
+    exact hs hu hv ne h
+  let col : Fin (2 * m) → Fin m := fun v =>
+    ⟨if (v : ℕ) < m then v else v - m, by split_ifs <;> omega⟩
+  have inj : Set.InjOn col s := by
+    intro u hu v hv e
+    simp only [col, Fin.ext_iff] at e
+    by_contra ne
+    have ne' : (u : ℕ) ≠ v := fun h => ne (Fin.ext h)
+    apply noAdj u v hu hv
+    rw [ladder_adj]
+    split_ifs at e <;> omega
+  have le : s.card ≤ m := by
+    simpa using Finset.card_le_card_of_injOn col (fun _ _ => Finset.mem_univ _) inj
+  split_ifs with odd
+  · exact le
+  by_contra! big
+  have full : s.card = m := by omega
+  obtain ⟨mem, hmem⟩ : ∃ mem : ℕ → Prop,
+      ∀ i, mem i ↔ ∃ h : i < 2 * m, (⟨i, h⟩ : Fin (2 * m)) ∈ s := ⟨_, fun _ => Iff.rfl⟩
+  have cover (i : ℕ) (hi : i < m) : mem i ∨ mem (i + m) := by
+    have img : s.image col = Finset.univ := by
+      apply Finset.eq_univ_of_card
+      rw [Finset.card_image_of_injOn inj, full, Fintype.card_fin]
+    have : (⟨i, hi⟩ : Fin m) ∈ s.image col := by rw [img]; exact Finset.mem_univ _
+    obtain ⟨v, hv, e⟩ := Finset.mem_image.mp this
+    simp only [col, Fin.ext_iff] at e
+    split_ifs at e with lt
+    · left; rw [hmem]; refine ⟨by omega, ?_⟩; convert hv using 1
+      exact Fin.ext (show i = (v : ℕ) by omega)
+    · right; rw [hmem]; refine ⟨by omega, ?_⟩; convert hv using 1
+      exact Fin.ext (show i + m = (v : ℕ) by omega)
+  have clash (i j : ℕ) (hi : mem i) (hj : mem j)
+      (r : j = i + 1 ∨ (i = 2 * m - 1 ∧ j = 0) ∨ j = i + m) : False := by
+    obtain ⟨hi, si⟩ := (hmem i).mp hi
+    obtain ⟨hj, sj⟩ := (hmem j).mp hj
+    apply noAdj _ _ si sj
+    rw [ladder_adj]
+    simp only
+    omega
+  have alt (i : ℕ) (hi : i < m) : (mem i ↔ (mem 0 ↔ i % 2 = 0)) := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      have ih := ih (by omega)
+      have step : mem (i + 1) ↔ ¬ mem i := by
+        constructor
+        · intro h1 h0; exact clash i (i + 1) h0 h1 (Or.inl rfl)
+        · intro h0
+          rcases cover i (by omega) with h | h
+          · exact absurd h h0
+          rcases cover (i + 1) hi with h' | h'
+          · exact h'
+          exact (clash (i + m) (i + 1 + m) h h' (Or.inl (by omega))).elim
+      have par : (i + 1) % 2 = 0 ↔ ¬ i % 2 = 0 := by omega
+      rw [step, ih, par]
+      tauto
+  have last := alt (m - 1) (by omega)
+  have par : ¬ (m - 1) % 2 = 0 := by omega
+  by_cases h0 : mem 0
+  · have hl : ¬ mem (m - 1) := fun h => par (((last.mp h).mp h0))
+    rcases cover (m - 1) (by omega) with h | h
+    · exact hl h
+    · exact clash (m - 1 + m) 0 h h0 (Or.inr (Or.inl ⟨by omega, rfl⟩))
+  · have hl : mem (m - 1) := by
+      rw [last]; exact ⟨fun h => absurd h h0, fun h => absurd h par⟩
+    rcases cover 0 (by omega) with h | h
+    · exact h0 h
+    · exact clash (m - 1) (0 + m) hl h (Or.inl (by omega))
+
+/-- **Independence number of the cycle with diametrical chords.** For $m\ge2$, the largest
+independent set of `ladder m` has $m$ vertices when $m$ is odd and $m-1$ vertices when $m$ is
+even.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§1.3.2, Theorem 1.3.5, p. 10,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The graph is the one
+constructed in the proof of the theorem, which proves its regularity of degree three. The
+independence number is derived here. -/
+theorem indepNum_ladder {m : ℕ} (hm : 2 ≤ m) :
+    (ladder m).indepNum = if m % 2 = 1 then m else m - 1 := by
+  classical
+  apply le_antisymm
+  · obtain ⟨s, hs⟩ := (ladder m).exists_isNIndepSet_indepNum
+    rw [← hs.card_eq]
+    exact bound hm s hs.isIndepSet
+  · set k := if m % 2 = 1 then m else m - 1 with hk
+    have kcases : (m % 2 = 1 ∧ k = m) ∨ (m % 2 = 0 ∧ k = m - 1) := by
+      rw [hk]; split_ifs <;> omega
+    have km : k ≤ m := by omega
+    let f : Fin k → Fin (2 * m) := fun i =>
+      ⟨if (i : ℕ) % 2 = 0 then i else i + m, by split_ifs <;> omega⟩
+    have inj : Function.Injective f := by
+      intro i j e
+      simp only [f, Fin.ext_iff] at e
+      ext
+      split_ifs at e <;> omega
+    have indep : (ladder m).IsIndepSet (Finset.univ.image f : Finset (Fin (2 * m))) := by
+      intro x hx y hy _ h
+      simp only [Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range] at hx hy
+      obtain ⟨i, rfl⟩ := hx
+      obtain ⟨j, rfl⟩ := hy
+      rw [ladder_adj] at h
+      have hi := i.2
+      have hj := j.2
+      simp only [f] at h
+      split_ifs at h <;> omega
+    have := indep.card_le_indepNum
+    rwa [Finset.card_image_of_injective _ inj, Finset.card_univ, Fintype.card_fin] at this
 
 end ChordPacking
