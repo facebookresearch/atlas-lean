@@ -39,7 +39,7 @@ private lemma norm_sub_inv_le {z : ℂ} (hz : z.im ≠ 0) (t : ℝ) :
 
 /-- The Stieltjes kernel at a nonreal complex number $z$ is the bounded measurable function
 $t \mapsto (t-z)^{-1}$ on $\mathbb R$. On the real axis we set the kernel to zero. -/
-@[expose] public def stieltjesKernel (z : ℂ) : BoundedMeasurableFunction ℝ :=
+public def stieltjesKernel (z : ℂ) : BoundedMeasurableFunction ℝ :=
   if hz : z.im = 0 then 0 else
     BoundedMeasurableFunction.ofBound (fun t : ℝ ↦ ((t : ℂ) - z)⁻¹)
       (by fun_prop) |z.im|⁻¹ (by exact norm_sub_inv_le hz)
@@ -47,12 +47,24 @@ $t \mapsto (t-z)^{-1}$ on $\mathbb R$. On the real axis we set the kernel to zer
 /-- For a complex Borel measure $\mu$ on $\mathbb R$ of finite total variation, its Stieltjes
 transform is $F_\mu(z) = \int_{\mathbb R} (t-z)^{-1}\,d\mu(t)$ for nonreal $z$. We set
 $F_\mu(z)=0$ for real $z$. -/
-@[expose] public def stieltjesTransform (μ : ComplexMeasure ℝ) (z : ℂ) : ℂ :=
+public def stieltjesTransform (μ : ComplexMeasure ℝ) (z : ℂ) : ℂ :=
   complexIntegral μ (stieltjesKernel z)
 
 private lemma kernel_apply {z : ℂ} (hz : z.im ≠ 0) (t : ℝ) :
     stieltjesKernel z t = ((t : ℂ) - z)⁻¹ := by
   simp [stieltjesKernel, hz]
+
+/-- For a real point $t$ and a complex mass $c$, the Stieltjes transform of $c\delta_t$ at a
+nonreal complex number $z$ is $(t-z)^{-1}c$. -/
+public lemma stieltjesTransform_dirac (t : ℝ) (c : ℂ) {z : ℂ} (hz : z.im ≠ 0) :
+    stieltjesTransform (VectorMeasure.dirac t c) z = ((t : ℂ) - z)⁻¹ * c := by
+  rw [stieltjesTransform, complexIntegral_dirac, kernel_apply hz]
+
+/-- For every complex Borel measure $\mu$ of finite total variation on $\mathbb R$ and every
+real $x$, the Stieltjes transform $F_\mu(x)$ is zero by convention. -/
+public lemma stieltjesTransform_ofReal (μ : ComplexMeasure ℝ) (x : ℝ) :
+    stieltjesTransform μ x = 0 := by
+  simp [stieltjesTransform, stieltjesKernel]
 
 -- Use the underlying closed submodule for Banach-valued interval integration.
 private abbrev kernelSpace := (boundedMeasurableFunctions ℝ).toSubalgebra.toSubmodule
