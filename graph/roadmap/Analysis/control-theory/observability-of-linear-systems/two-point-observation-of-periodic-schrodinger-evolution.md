@@ -21,6 +21,19 @@ It is positive exactly when $\inf_{n\ge1} n^s\operatorname{dist}(n\alpha,\mathbb
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Uniqueness of Fourier coefficients in L²](../../harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md)
 
+## Expansion
+
+A good expansion links:
+
+- The solution of $iu_t=-u_{xx}$ on the circle with trigonometric-polynomial datum is $\sum_ka_ke^{ikx-ik^2t}$, and it is the only classical solution; no page yet.
+- The time traces at $0$ and $\delta$ as expansions in the distinct exponentials $e^{-in^2t}$, giving $J_\delta(f)=2|a_0|^2+\sum_{n\ge1}\bar a^{\,T}G_na$ through [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md).
+- Extension of a bounded linear map from a dense subspace to the whole space; no page yet.
+- [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md), for the Gramian $G_n$ of each frequency pair.
+- The bounds $4\,\operatorname{dist}(x,\mathbb Z)^2\le2-2|\cos(\pi x)|\le\pi^2\operatorname{dist}(x,\mathbb Z)^2$ for real $x$; no page yet.
+- Dirichlet's approximation theorem: for every $N\ge1$ some $1\le n\le N$ has $\operatorname{dist}(n\alpha,\mathbb Z)<1/N$; no page yet.
+- For $\alpha=(\sqrt5-1)/2$, $n\operatorname{dist}(n\alpha,\mathbb Z)\ge1/(\sqrt5+1/2)$ for all $n\ge1$; no page yet.
+- [Uniqueness of Fourier coefficients in L²](../../harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md), for uniqueness when $\alpha$ is irrational.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.18)–(4.5.22), printed p. 162, for the complex periodic Fourier series and its coefficients, the convention the statement uses. The main result is derived here.
