@@ -4,6 +4,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 
 - [Existence of matrix logarithms](matrix-logarithm-existence.md)
 - [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
+- [Bounded energy and periodic response for a periodically forced Dirichlet string](bounded-energy-for-a-periodically-forced-string.md)
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Short-time heat traces determine the cell length and the boundary phase up to conjugation](heat-trace-recovery-of-a-quasiperiodic-boundary-phase.md)
 - [Floquet's theorem](floquet-s-theorem.md)
