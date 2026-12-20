@@ -415,9 +415,10 @@ period 30. Zero has period one in each case. This gives respectively 17 nonzero 
 10 over the field of three elements and 6 over the field of five elements have cardinalities
 81 and 25, hence dimensions four and two.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=9),
-§3, (3.1) on p. 8 and the reflections after Proposition 3.1 on p. 9. The ordered product
-and its residue-class periods are derived here. -/
+Source: Henry Cohn,
+[A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685v1#page=9),
+arXiv:1611.01685v1 (2016), §3, (3.1) on p. 8 and the reflections after Proposition 3.1 on p. 9.
+The ordered product and its residue-class periods are derived here. -/
 public theorem exceptional_periods_of_an_e8_coxeter_element_at_two_three_and_five :
     let c : Matrix (Fin 8) (Fin 8) ℤ :=
       ![![-1, 1, 0, 0, 0, 0, 0, 0], ![-1, 0, 1, 0, 0, 0, 0, 0], ![-1, 0, 0, 1, 1, 0, 0, 0],
