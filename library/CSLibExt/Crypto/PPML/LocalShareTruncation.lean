@@ -251,7 +251,7 @@ private theorem map_neg_share_one (x : ZMod (2 ^ ℓ)) :
       (fun σ (i : ({1} : Finset (Fin 2))) =>
         Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) i) =
       uniformOfFintype (({1} : Finset (Fin 2)) → ZMod (2 ^ ℓ)) :=
-    (additive_sharing_spec le_rfl x).2 {1} (by decide)
+    (additive_sharing_spec (m := 1) x).2 {1} (by decide)
   let e : (({1} : Finset (Fin 2)) → ZMod (2 ^ ℓ)) ≃ ZMod (2 ^ ℓ) :=
     (Equiv.funUnique _ _).trans (Equiv.neg _)
   have hcomp : (fun σ : Fin 1 → ZMod (2 ^ ℓ) =>
@@ -308,7 +308,7 @@ theorem local_share_truncation (_hℓ : ℓx + 1 < ℓ) (_hD : ℓD ≤ ℓx) {x
         {r | ∃ e ∈ ({-1, 0, 1} : Set ℤ),
           truncShare₀ ℓ ℓD (x + r) + truncShare₁ ℓ ℓD (-r) = truncTarget ℓ ℓx ℓD x + e} := by
     ext σ
-    have hrec := (additive_sharing_spec (G := ZMod (2 ^ ℓ)) le_rfl x).1 σ
+    have hrec := (additive_sharing_spec (G := ZMod (2 ^ ℓ)) (m := 1) x).1 σ
     rw [Fin.sum_univ_two] at hrec
     have h0 : Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 0 =
         x + -Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1 := by
