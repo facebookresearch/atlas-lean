@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel/reindex.md"}], "id": "af_307e245c32a02c039c0ea02a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorel.reindex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/col-score.md"}], "id": "af_5224e2a3e324e153cb2a5bb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.colScore"}}]}

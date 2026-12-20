@@ -16,7 +16,7 @@ The proof has two independent parts: [BOUNDED PARALLEL-BATCHING TOTAL COMPLETION
 - [BOUNDED PARALLEL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES (`1|p-batch;r_i;b<n|ΣC_i`) belongs to NP](bounded-parallel-batching-release-comple-4-2.md)
 - [SAT reduces to BOUNDED PARALLEL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES (`1|p-batch;r_i;b<n|ΣC_i`)](sat-dec-poly-many-one-red-bounded-parall-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/abs-add-le-of-commute-of-is-star-normal.md"}], "id": "af_559f01d4b98caedd30cf5aba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.abs_add_le_of_commute_of_isStarNormal_of_hyponormal"}}]}

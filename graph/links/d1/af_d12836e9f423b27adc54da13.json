@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/extend-words.md"}], "id": "af_d12836e9f423b27adc54da13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.TwoComplementFIR.extendWords"}}]}

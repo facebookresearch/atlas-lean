@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/power2-round-vector-mk-apply.md"}], "id": "af_15bd41f182291512236590fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MLDSA.power2RoundVector_mk_apply"}}]}

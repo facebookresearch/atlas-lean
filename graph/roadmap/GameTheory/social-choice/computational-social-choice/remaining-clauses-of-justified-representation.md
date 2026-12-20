@@ -3,21 +3,17 @@
 That GreedyAV satisfies justified representation is a separate page (see Related topics). This node collects the
 results on approval voting, satisfaction approval voting and minimax approval voting that it does not state.
 
-## Expansion
-
-A sound expansion has separate pages for:
-
-1. **Approval voting:** for committee size $k = 2$, AV satisfies justified representation when ties are broken in favour of committees that
-   provide it, and without that tie-breaking assumption it can fail; for every $k \ge 3$ there is an election whose unique AV committee violates
-   justified representation (Aziz et al., Theorem 3 and its proof).
-2. **SAV and MAV (minimax approval voting):** for every $k \ge 2$ there is an election in which every winning committee violates justified
-   representation, whatever the tie-breaking (Aziz et al., Theorem 4 and its proof).
-
-These are existential statements for each committee size; they do not say the rules fail on every election.
-
 ## Depends on
 
 - [Approval-based committee elections](approval-based-committee-elections.md)
+
+## Proof depends on
+
+- [Theorem 3, `k = 2`](../approval-based-committee-elections/exists-is-avcommittee-two-provides-jr.md)
+- [Theorem 3 needs its tie rule](../approval-based-committee-elections/is-avcommittee-av-tie-profile-not-provid.md)
+- [Theorem 3, `k ≥ 3`](../approval-based-committee-elections/is-avcommittee-av-profile-iff-and-not-pr.md)
+- [Theorem 4, SAV](../approval-based-committee-elections/is-savcommittee-sav-profile-iff-and-not.md)
+- [Theorem 4, MAV](../approval-based-committee-elections/mav-profile-is-mavcommittee-not-provides.md)
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/accelerated-gradient-methods/nesterov-accelerated-gradient-method.md"}], "id": "af_24c32fa59a69d591560728ca", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AcceleratedGradient.nesterov_sqrt_schedule_rate"}}]}

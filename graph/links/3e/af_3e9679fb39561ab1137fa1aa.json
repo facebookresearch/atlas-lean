@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/additive-combinatorial-contracts/success-rat-cast.md"}], "id": "af_3e9679fb39561ab1137fa1aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.AdditiveContracts.Model.success_ratCast"}}]}

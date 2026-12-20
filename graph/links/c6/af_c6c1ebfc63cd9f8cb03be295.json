@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/tightness-of-probability-measures/is-tight-family-of-singleton.md"}], "id": "af_c6c1ebfc63cd9f8cb03be295", "object": [{"location": {"declaration": "MathlibExt.Probability.TightnessFamily.isTightFamily_of_singleton"}}]}

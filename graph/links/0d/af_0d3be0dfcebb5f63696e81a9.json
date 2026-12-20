@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/power-preservation-across-a-top-stack-merge/power-lt-last.md"}], "id": "af_0d3be0dfcebb5f63696e81a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.IncreasingPendingPowers.power_lt_last"}}]}

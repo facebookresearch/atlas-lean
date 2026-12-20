@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-04/lookup-closed-at.md"}], "id": "af_d2f43a421dafcf2c7a816a02", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.lookup_closedAt"}}]}

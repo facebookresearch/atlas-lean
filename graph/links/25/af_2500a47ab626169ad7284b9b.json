@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lossless-codec-instances/encoding-encode-length.md"}], "id": "af_2500a47ab626169ad7284b9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.encoding_encode_length"}}]}

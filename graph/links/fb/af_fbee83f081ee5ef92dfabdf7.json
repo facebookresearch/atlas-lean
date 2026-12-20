@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/of-allelic.md"}], "id": "af_fbee83f081ee5ef92dfabdf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.AssociationTests.Calibration.GenomeWideAssumptions.of_allelic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/exists-unique-periodic-solution-and-is-b.md"}], "id": "af_0db0a33d5494ce6c1da96027", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.NonresonantForcedOscillatorPeriodicWanted.existsUnique_periodic_solution_and_isBounded_of_ne_natCast"}}]}

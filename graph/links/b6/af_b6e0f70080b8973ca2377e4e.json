@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/unit-elim.md"}], "id": "af_b6e0f70080b8973ca2377e4e", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.unitElim"}}]}
