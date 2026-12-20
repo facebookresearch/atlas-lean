@@ -10,7 +10,7 @@ where $q:B\to B/I$ is the quotient map. Thus at least one lift is required for e
 
 A homomorphism into a quotient is the downstairs datum. A lift must agree with it after reduction. In a square-zero ideal, products of two corrections vanish; this is why that case is the basic lifting test.
 
-Related reading: [Smooth algebra](../../differentials-and-infinitesimal-lifting/smooth-algebra.md), [Formally smooth lifts of the same algebra modulo a fixed nilpotent base ideal are isomorphic](../exists-alg-equiv-comp-eq-of-is-nilpotent.md).
+Related reading: [Smooth algebra](../../kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/smooth-algebra.md), [Formally smooth lifts of the same algebra modulo a fixed nilpotent base ideal are isomorphic](../exists-alg-equiv-comp-eq-of-is-nilpotent.md).
 
 ## Statements
 

@@ -12,7 +12,7 @@ The second bound does not depend on the number of matrices. Neither bound is cla
 
 ## Depends on
 
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) specifies generation as an algebra rather than finite generation as a module.
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) specifies generation as an algebra rather than finite generation as a module.
 - [Block determinants detecting the null cone of the left–right action](block-determinants-and-the-null-cone.md) gives the degree bound on equations for the null cone used in the proof when $n\ge2$.
 - Derksen–Makam, Definition 1.1 (p. 1), uses the ordinary degree of invariant polynomials.
 

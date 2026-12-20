@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
+- [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the topology on the complex-valued test functions.
 - [Affine precomposition of a test function](../test-function-pullbacks/affine-precomp.md)

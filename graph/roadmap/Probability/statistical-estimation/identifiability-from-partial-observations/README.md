@@ -1,0 +1,26 @@
+# Identifiability from partial observations
+
+Finite laws and parameters recovered from coarse data: confinement, span, cost, gap and agreement readings, unsigned discrepancies, likelihood caps, hidden weights, seeds or address laws from collisions, cuts, swaps, merge flags, sign moments and ticket audits. Markov chains have a nested subfield.
+
+- [Identifiability and gauge freedom](identifiability-and-gauge-freedom/README.md)
+- [Recovering Markov chains from partial observations](markov-chains-from-partial-observations/README.md)
+- [Identifying a label law and a batch law from confinement probabilities](cubic-batch-confinement-inverse/README.md)
+- [Identifying folded cumulative masses from mean spans of even batches](even-batch-span-folded-inventory/README.md)
+- [Reachable event probabilities under a schedule of likelihood caps](event-budget-schedule/README.md)
+- [Identifying prefix laws of inspection orders from mean first-hit costs](first-hit-cost-prefix-occupations/README.md)
+- [Swap contrasts of inspection costs and joint survival tables](inspection-swap-layer-offsets/README.md)
+- [Sparse replica counts recover exactly the atom inventory above an exponential error floor](inventory.md)
+- [Calibrating two geometric clocks from tagged gap directions](masked-clock-gap-orientation/README.md)
+- [Calibrating coin biases from conjunction and disjunction readouts](paired-conjunction-disjunction-detector/README.md)
+- [The zero, singleton and doubleton slices force separation of an entire split-count law](two-slices.md)
+- [Recovering a discrepancy vector up to sign from two-label tests](unsigned-pair-event-discrepancy/README.md)
+- [Collision-free probabilities determine the multiset of address masses](birthday-survival-mass-inventory/README.md)
+- [First-witness readings under swaps of clause priorities](canonical-witness-swap-tomography/README.md)
+- [Key-transfer rates from collision-marked readings](collision-marked-load-transfers/README.md)
+- [Joint ticket counts on a binary hierarchy from local capacity tests](hierarchical-ticket-agreement/README.md)
+- [Recovering an affine hash seed from iterated addresses](iterated-affine-address-aliases/README.md)
+- [Neighbourhood overlap from noisy merge flags with padding](padded-neighborhood-comerge-audit/README.md)
+- [Pure keys and bucket efficiencies from detected collision rates](pure-bucket-collision-supports/README.md)
+- [Signed edge weights from root-star variances and rooted skews](rooted-cut-skew-switching/README.md)
+- [Edge-weight changes under relabelling from interval cut slides](sliding-interval-cut-contrasts/README.md)
+- [Triple weights from binary cut readings with vertex suppression](split-triple-cut-atom-recovery/README.md)

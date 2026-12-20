@@ -212,13 +212,16 @@ variable [DecidableEq ι]
 have independent values with probability laws `ν i` on `[0, ∞)`, each regular (`IsRegular`, raw
 curve concave on `(0, 1]`), and let the real `M` bound the expected receipt `∫ anonymousReceipt r
 d(∏ ν)` at every price `r > 0`, with `alaeiRho = 1 + V(Q⁻¹(1))`, where `Q⁻¹(1) = alaeiThreshold` is
-the unique `p > 1` with `alaeiQ p = 1`. Let a mechanism have allocations `p t i ∈ [0, 1]`,
+the unique `p > 1` with `alaeiQ p = 1`. Let a mechanism have nonnegative allocations `p t i`,
 measurable in the profile `t`, with `∑ i, p t i ≤ 1` at every profile, and payments `x t i` that are
 integrable under `∏ ν` as functions of the whole profile. For each bidder `i`, let `interimAlloc`
 and `interimPayment` be the Bochner integrals over the other bidders' values, at each report. Assume
 that they are incentive compatible at every nonnegative true type against every nonnegative report
 (`IsIncentiveCompatibleOn … 0 b` for every `b`), and that the truthful interim utility at type `0`
 is nonnegative. Then `∫ ∑ i, x t i d(∏ ν) ≤ alaeiRho * M`.
+
+The source takes allocations in `[0, 1]`; nonnegativity and feasibility force `p t i ≤ 1`, which is
+derived here.
 
 The Bochner integral is `0` at a report whose slice is not integrable, and joint integrability of
 the payments does not make every slice integrable. So these hypotheses are formal conditions on the
@@ -234,7 +237,7 @@ auction) and Theorem 1.1 (p. 2, upper bound). -/
 theorem integral_sum_payment_le_alaeiRho_mul_law (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
-    (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
+    (hp : ∀ t i, 0 ≤ p t i) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi ν))
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
       (interimPayment (Measure.pi ν) x i) 0 b)
@@ -242,6 +245,9 @@ theorem integral_sum_payment_le_alaeiRho_mul_law (ν : ι → Measure ℝ)
       (interimPayment (Measure.pi ν) x i) 0)
     {M : ℝ} (hM : ∀ r, 0 < r → ∫ v, anonymousReceipt r v ∂Measure.pi ν ≤ M) :
     ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ alaeiRho * M := by
+  -- Each allocation is at most the total allocation, which feasibility bounds by `1`.
+  have hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1 := fun t i =>
+    ⟨hp t i, (Finset.single_le_sum (fun j _ => hp t j) (Finset.mem_univ i)).trans (hfeas t)⟩
   have hbdd : BddAbove (exAnteValues fun i => revenueCurve (ν i)) := by
     refine ⟨alaeiRho * M, ?_⟩
     rintro _ ⟨q, hq, rfl⟩
@@ -252,12 +258,13 @@ theorem integral_sum_payment_le_alaeiRho_mul_law (ν : ι → Measure ℝ)
 
 /-- **Mechanism revenue is at most `ρ M`, with integrable report slices.** Assume the hypotheses of
 `integral_sum_payment_le_alaeiRho_mul_law`: independent regular laws `ν i` on `[0, ∞)`; `M` bounding
-the expected receipt at every price `r > 0`; allocations in `[0, 1]`, measurable and ex post
-feasible; jointly integrable payments; interim incentive compatibility at every nonnegative true
-type against every nonnegative report; and a nonnegative truthful interim utility at type `0`.
-Assume moreover that every report slice `t ↦ x (update t i s) i` with `s ≥ 0` is integrable
-(`HasIntegrableReportSlices`). Then `∫ ∑ i, x t i d(∏ ν) ≤ alaeiRho * M`, with `alaeiRho = 1 +
-V(Q⁻¹(1))`, where `Q⁻¹(1) = alaeiThreshold` is the unique `p > 1` with `alaeiQ p = 1`.
+the expected receipt at every price `r > 0`; nonnegative allocations, measurable and ex post
+feasible (so at most `1`); jointly integrable payments; interim incentive compatibility at every
+nonnegative true type against every nonnegative report; and a nonnegative truthful interim utility
+at type `0`. Assume moreover that every report slice `t ↦ x (update t i s) i` with `s ≥ 0` is
+integrable (`HasIntegrableReportSlices`). Then `∫ ∑ i, x t i d(∏ ν) ≤ alaeiRho * M`, with
+`alaeiRho = 1 + V(Q⁻¹(1))`, where `Q⁻¹(1) = alaeiThreshold` is the unique `p > 1` with
+`alaeiQ p = 1`.
 
 The proof does not use the slice hypothesis. Its role is interpretive: with it, `interimPayment` is
 the ordinary expected payment at every nonnegative report, so the incentive and participation
@@ -268,7 +275,7 @@ pricing, arXiv:1507.02615v1, §2 (p. 4) and Theorem 1.1 (p. 2, upper bound). -/
 theorem integral_sum_payment_le_alaeiRho_mul_law_of_slices (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
-    (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
+    (hp : ∀ t i, 0 ≤ p t i) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi ν))
     (_hxs : MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.HasIntegrableReportSlices
       (Measure.pi ν) x (fun _ => Ici 0))

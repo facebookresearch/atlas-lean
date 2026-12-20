@@ -34,7 +34,7 @@ example : 0 < pc 3 := pc_pos_of_two_le (by norm_num)
 -- Explicit lower bound: `1/5 ≤ p_c(2)`, since `2d · (1/5) = 4/5 < 1`.
 example : (1 / 5 : ℝ≥0) ≤ pc 2 := by
   have hp : (1 / 5 : ℝ≥0) ≤ 1 := by rw [div_le_one (by norm_num)]; norm_num
-  exact le_pc_of_mem_subcriticalSet
+  exact le_csSup subcriticalSet_bddAbove
     (mem_subcriticalSet_of_lt two_pos _ hp (by push_cast; norm_num))
 
 -- The path-counting bound `θ_d(p) ≤ (2dp)^n` at `d = 2`, `p = 1/8`, `n = 2`.

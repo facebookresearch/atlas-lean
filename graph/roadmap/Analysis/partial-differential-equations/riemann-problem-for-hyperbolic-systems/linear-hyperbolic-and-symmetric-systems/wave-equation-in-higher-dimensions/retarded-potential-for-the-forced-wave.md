@@ -21,7 +21,7 @@ For each $t>0$ the formula identifies $u(t)$ as an element of $L^2(\mathbb R^3)$
 ## Proof depends on
 
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
-- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md)
 
 ## Expansion
 
