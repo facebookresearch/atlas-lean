@@ -5,5 +5,6 @@
 - [Navier–Cauchy equation of linear isotropic elastodynamics](navier-cauchy-equation-of-isotropic-elastodynamics.md)
 - [Gradient and divergence in a displacement-field action](gradient-and-divergence-in-a-displacement-field-action.md)
 - [Helmholtz decomposition of isotropic elastodynamic waves into P and S waves](helmholtz-p-and-s-wave-decomposition-in-elastodynamics.md)
+- [Compressional and shear plane waves with a non-affine profile](compressional-and-shear-plane-waves.md)
 - [Neumann energy balance and uniqueness for linear isotropic elastodynamics](elastodynamic-energy-balance-and-uniqueness.md)
 - [Rayleigh surface wave secular equation on an elastic half-space](rayleigh-surface-wave-dispersion-equation.md)

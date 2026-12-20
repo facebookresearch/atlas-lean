@@ -1,5 +1,6 @@
 # Nonlinear shallow-water equations
 
+- [Hydrostatic derivation of the nonlinear shallow-water equations](hydrostatic-derivation-of-the-nonlinear-shallow-water-equations.md)
 - [Coefficient matrix of the primitive shallow-water equations](shallow-water-primitive-matrix.md)
 - [Primitive equations as a quasilinear system](shallow-water-primitive-iff-quasilinear.md)
 - [Characteristic speeds of the shallow-water equations](shallow-water-characteristic-speeds.md)
