@@ -1,4 +1,5 @@
 # Diffusive energy
+- [Recovering thermal contacts from one boundary observation time](recovering-thermal-contacts-from-one-boundary-time.md)
 
 - [Endpoint distances from short-time heat content](endpoint-distances-from-short-time-heat-content.md)
 - [The dissipation term is nonpositive](dissipation-nonpos.md)
