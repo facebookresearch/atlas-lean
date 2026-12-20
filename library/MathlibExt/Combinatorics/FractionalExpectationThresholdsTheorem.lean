@@ -18,10 +18,11 @@ Copyright (c) 2026 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
 
-The statement of `theorem_1_1` has been moved here, with its full name, from
+The statement and docstring of `theorem_1_1` have been moved here, with its full name, from
 `WantedExt.Combinatorics.FractionalExpectationThresholdsWanted`, where the benchmark's single
-constant and bound are expressed by an existential statement. The proofs and the explicit
-constant are new. lean-eval ships no NOTICE file.
+constant and bound are expressed by an existential statement. The proofs here are new; the
+constant `K` and the reduction `threshold_le_of_integral_bound` are those of
+`MathlibExt.Combinatorics.FractionalExpectationThresholds`. lean-eval ships no NOTICE file.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -43,11 +44,13 @@ public import MathlibExt.Combinatorics.SetFamily.KahnKalai.Threshold
 /-!
 # Thresholds versus fractional expectation-thresholds
 
-Frankston, Kahn, Narayanan and Park's Theorem 1.1: the threshold of an increasing family is at
-most a universal constant times its fractional expectation-threshold times the logarithm of the
-size of its largest minimal member. The proof applies `threshold_le_of_integral_bound` to the
-integral estimate `KahnKalai.threshold_le_six_mul_expectationThreshold` of Park and Vondrák,
-which gives the constant `K = 12 / Real.log 2`.
+Frankston, Kahn, Narayanan and Park's Theorem 1.1, in the form stated here: for every finite
+ground set and every increasing family whose largest minimal member has at least two elements,
+the threshold is at most a universal constant times the fractional expectation-threshold times
+the natural logarithm of that size. The reduction `threshold_le_of_integral_bound` assumes Park
+and Vondrák's integral estimate; this module discharges that assumption with
+`KahnKalai.threshold_le_six_mul_expectationThreshold`, which gives the bound with the constant
+`K = 12 / Real.log 2`.
 
 * `p_c_le_K_mul_q_f_mul_log`: the bound with the constant `K`.
 * `theorem_1_1`: the existence of a universal constant.
@@ -90,7 +93,7 @@ for every finite set $X$ and every increasing family $\mathcal F$ of subsets of 
 inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
 $$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
 where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
-logarithm. One such constant is $K = 12/\ln 2$, as proved in this module.
+logarithm.
 
 Source: [K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
 expectation-thresholds* (§1, Theorem 1.1, p. 1)][frankston2019thresholds]. The source states the
