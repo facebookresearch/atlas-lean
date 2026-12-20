@@ -20,6 +20,8 @@ import Mathlib.Dynamics.Newton
 import Mathlib.RingTheory.Adjoin.Singleton
 import Mathlib.Data.Fintype.EquivFin
 import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
+import MathlibExt.LinearAlgebra.Matrix.JordanBlockCounts
+import MathlibExt.LinearAlgebra.Matrix.JordanPresentation
 
 /-!
 # Square roots of invertible split operators over the original field
@@ -72,181 +74,6 @@ private theorem even_finrank_ker_pow_sub_smul_of_sq_eq {S T : End K V} {u : K}
     pow_succ, mul_comm 2 m, pow_mul, mul_comm]
 
 end Module.End
-
-open scoped BigOperators
-
-/-- If all the truncated size sums for a label are even, then each positive size
-occurs an even number of times with that label. Positivity rules out size zero. -/
-private theorem even_card_label_size_of_even_sum_min {I K : Type*} [Fintype I] [DecidableEq K]
-    (s : I → ℕ) (hs : ∀ i, 0 < s i) (a : I → K) (u : K)
-    (h : ∀ r : ℕ, Even (∑ i, if a i = u then min r (s i) else 0)) :
-    ∀ r : ℕ, Even (Fintype.card {i : I // a i = u ∧ s i = r}) := by
-  let total (r : ℕ) := ∑ i, if a i = u then min r (s i) else 0
-  let above (r : ℕ) := ∑ i, if a i = u ∧ r < s i then 1 else 0
-  have step (r : ℕ) : total (r + 1) = total r + above r := by
-    unfold total above
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    by_cases ha : a i = u <;> simp [ha]
-    split_ifs <;> omega
-  have evenAbove (r : ℕ) : Even (above r) := by
-    have h₀ : total r % 2 = 0 := Nat.even_iff.mp (h r)
-    have h₁ : total (r + 1) % 2 = 0 := Nat.even_iff.mp (h (r + 1))
-    rw [step] at h₁
-    exact Nat.even_iff.mpr (by omega)
-  intro r
-  cases r with
-  | zero =>
-    have hz (i : I) : s i ≠ 0 := Nat.ne_of_gt (hs i)
-    simp [hz]
-  | succ r =>
-    have splitCount : above r = above (r + 1) +
-        Fintype.card {i : I // a i = u ∧ s i = r + 1} := by
-      unfold above
-      rw [Fintype.card_subtype, Finset.card_filter, ← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases ha : a i = u <;> simp [ha]
-      split_ifs <;> omega
-    have h₀ := Nat.even_iff.mp (evenAbove r)
-    have h₁ := Nat.even_iff.mp (evenAbove (r + 1))
-    rw [splitCount] at h₀
-    exact Nat.even_iff.mpr (by omega)
-
-namespace MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
-
-open LinearMap Module
-
-
-variable {K : Type*} [Field K]
-
-private theorem jordanBlock_shift (s : ℕ) (a u : K) :
-    (jordanBlock s a).mulVecLin - u • 1 = (jordanBlock s (a - u)).mulVecLin := by
-  have h : jordanBlock s a - u • (1 : Matrix (Fin s) (Fin s) K) = jordanBlock s (a - u) := by
-    ext i j
-    by_cases e : i = j
-    · subst j
-      simp [jordanBlock_apply]
-    · simp [jordanBlock_apply, e]
-  change Matrix.toLin' _ - u • 1 = Matrix.toLin' _
-  rw [← h, map_sub, map_smul, Matrix.toLin'_one]
-  rfl
-
-private theorem jordanBlock_zero_apply (s : ℕ) (x : Fin s → K) (i : Fin s) :
-    (jordanBlock s (0 : K)).mulVecLin x i =
-      if h : i.val + 1 < s then x ⟨i.val + 1, h⟩ else 0 := by
-  change (∑ j : Fin s, jordanBlock s 0 i j * x j) = _
-  simp only [jordanBlock_apply, ite_self, ite_mul, one_mul, zero_mul]
-  split_ifs with hi
-  · let k : Fin s := ⟨i.val + 1, hi⟩
-    have hk (j : Fin s) : (i.val + 1 = j.val) ↔ k = j := (@Fin.ext_iff s k j).symm
-    simp [hk, k]
-  · apply Finset.sum_eq_zero
-    intro j _
-    simp [show i.val + 1 ≠ j.val by have := j.isLt; omega]
-
-private theorem jordanBlock_zero_pow_apply (s r : ℕ) (x : Fin s → K) (i : Fin s) :
-    ((jordanBlock s (0 : K)).mulVecLin ^ r) x i =
-      if h : i.val + r < s then x ⟨i.val + r, h⟩ else 0 := by
-  induction r generalizing i with
-  | zero => simp
-  | succ r ih =>
-    rw [pow_succ', mul_apply_eq_comp, jordanBlock_zero_apply]
-    by_cases h : i.val + 1 < s
-    · rw [dite_eq_left h, ih]
-      simp only [Nat.add_assoc, Nat.add_comm 1 r]
-    · rw [dite_eq_right h, dite_eq_right (show ¬ i.val + (r + 1) < s by omega)]
-
-private theorem mem_ker_jordanBlock_zero_pow_iff (s r : ℕ) (x : Fin s → K) :
-    x ∈ ker ((jordanBlock s (0 : K)).mulVecLin ^ r) ↔ ∀ j : Fin s, r ≤ j.val → x j = 0 := by
-  rw [mem_ker, funext_iff]
-  simp only [jordanBlock_zero_pow_apply, Pi.zero_apply]
-  constructor
-  · intro h j hj
-    let i : Fin s := ⟨j.val - r, by have := j.isLt; omega⟩
-    have e : i.val + r = j.val := Nat.sub_add_cancel hj
-    simpa [e, j.isLt] using h i
-  · intro h i
-    split_ifs with hi
-    · exact h _ (by dsimp; omega)
-    · rfl
-
-private theorem finrank_ker_jordanBlock_zero_pow (s r : ℕ) :
-    finrank K (ker ((jordanBlock s (0 : K)).mulVecLin ^ r)) = min r s := by
-  -- Restriction to the first `min r s` coordinates has inverse extension by zero.
-  let e : ker ((jordanBlock s (0 : K)).mulVecLin ^ r) ≃ₗ[K] (Fin (min r s) → K) :=
-    { toFun := fun x i ↦ x.val ⟨i.val, lt_of_lt_of_le i.isLt (min_le_right _ _)⟩
-      invFun := fun y ↦ ⟨fun j ↦ if h : j.val < min r s then y ⟨j.val, h⟩ else 0, by
-        apply (mem_ker_jordanBlock_zero_pow_iff ..).2
-        intro j hj
-        simp [show ¬ j.val < min r s by omega]⟩
-      left_inv := by
-        intro x
-        apply Subtype.ext
-        funext j
-        dsimp only
-        split_ifs with h
-        · rfl
-        · have hj : r ≤ j.val := by have := j.isLt; omega
-          exact ((mem_ker_jordanBlock_zero_pow_iff ..).1 x.property j hj).symm
-      right_inv := by intro y; funext i; simp [i.isLt]
-      map_add' := by intros; rfl
-      map_smul' := by intros; rfl }
-  simpa [finrank_pi] using e.finrank_eq
-
-private theorem jordanBlock_injective (s : ℕ) {a : K} (ha : a ≠ 0) :
-    Function.Injective (jordanBlock s a).mulVecLin := by
-  apply Matrix.mulVec_injective_of_det_ne_zero
-  have hu : (jordanBlock s a).IsUpperTriangular := by
-    intro i j h
-    have hj : j.val < i.val := h
-    simp [jordanBlock_apply, show i.val + 1 ≠ j.val by omega, show i ≠ j by exact ne_of_gt h]
-  rw [Matrix.det_of_isUpperTriangular hu]
-  simp [jordanBlock_apply, ha]
-
-/-- A shifted Jordan block contributes its truncated size at its eigenvalue, and zero elsewhere. -/
-private theorem finrank_ker_jordanBlock_sub_smul_pow [DecidableEq K] (s : ℕ) (a u : K) (r : ℕ) :
-    finrank K (ker (((jordanBlock s a).mulVecLin - u • 1) ^ r)) =
-      if a = u then min r s else 0 := by
-  rw [jordanBlock_shift]
-  split_ifs with h
-  · subst a
-    rw [sub_self, finrank_ker_jordanBlock_zero_pow]
-  · have hinj := jordanBlock_injective s (sub_ne_zero.mpr h)
-    have hp : Function.Injective ((jordanBlock s (a - u)).mulVecLin ^ r) := by
-      rw [FunLike.coe_pow_eq_iterate]
-      exact hinj.iterate _
-    rw [ker_eq_bot.mpr hp, finrank_bot]
-
-/-- On a product of Jordan blocks, the nullity is the sum of the truncated sizes of precisely
-those blocks whose diagonal entry is `u`. No positivity of `n` or `r` is required. -/
-private theorem finrank_ker_piMap_jordanBlock_sub_smul_pow [DecidableEq K] {n : ℕ}
-    (d : Fin n → ℕ) (a : Fin n → K) (u : K) (r : ℕ) :
-    finrank K (ker ((LinearMap.piMap (fun i ↦ (jordanBlock (d i + 1) (a i)).mulVecLin) -
-      u • 1) ^ r)) = ∑ i, if a i = u then min r (d i + 1) else 0 := by
-  let B (i : Fin n) := (jordanBlock (d i + 1) (a i)).mulVecLin
-  let T := LinearMap.piMap B - u • 1
-  let F (i : Fin n) := B i - u • 1
-  have coord (k : ℕ) (x : (i : Fin n) → Fin (d i + 1) → K) (i : Fin n) :
-      (T ^ k) x i = (F i ^ k) (x i) := by
-    induction k generalizing x with
-    | zero => rfl
-    | succ k ih =>
-      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
-      rfl
-  let e : ker (T ^ r) ≃ₗ[K] ((i : Fin n) → ker (F i ^ r)) :=
-    { toFun := fun x i ↦ ⟨x.val i, (coord r x.val i).symm.trans (congrFun x.property i)⟩
-      invFun := fun y ↦ ⟨fun i ↦ (y i).val, funext fun i ↦ (coord r _ i).trans (y i).property⟩
-      left_inv := by intro x; rfl
-      right_inv := by intro y; rfl
-      map_add' := by intros; rfl
-      map_smul' := by intros; rfl }
-  change finrank K (ker (T ^ r)) = _
-  rw [e.finrank_eq, finrank_pi_fintype]
-  exact Finset.sum_congr rfl fun i _ ↦ finrank_ker_jordanBlock_sub_smul_pow _ _ _ _
-
-end MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
 
 open Polynomial Module
 
@@ -437,12 +264,30 @@ public theorem exists_sq_eq_iff_even_jordanBlocks [NeZero (2 : K)] [DecidableEq 
   change e.conjRingEquiv T = U at he
   have hU : IsUnit U := he ▸ hu.map e.conjRingEquiv.toMonoidHom
   constructor
-  · rintro ⟨S, hS⟩ u hns
-    have heS : (e.conjRingEquiv S) ^ 2 = U := by rw [← map_pow, hS, he]
-    apply even_card_label_size_of_even_sum_min (s := fun i => d i + 1) (fun _ => Nat.succ_pos _) a u
-    intro r
-    have h := even_finrank_ker_pow_sub_smul_of_sq_eq heS hns r
-    exact (finrank_ker_piMap_jordanBlock_sub_smul_pow d a u r) ▸ h
+  · rintro ⟨S, hS⟩ u hns r
+    -- Transport `S` to coordinates, where the Jordan matrix comes with its chain basis.
+    let J : Matrix (Σ i, Fin (d i + 1)) (Σ i, Fin (d i + 1)) K :=
+      blockDiagonal' fun i => jordanBlock (d i + 1) (a i)
+    have hTJ : toMatrixAlgEquiv b T = J :=
+      (by ext; simp [toMatrixAlgEquiv_apply, toMatrix_apply] : toMatrixAlgEquiv b T = _).trans hb
+    have hR : (Matrix.toLinAlgEquiv' (toMatrixAlgEquiv b S)) ^ 2 = J.mulVecLin := by
+      rw [← map_pow, ← map_pow, hS, hTJ]; rfl
+    obtain ⟨c, -, h0, hs⟩ := (Matrix.isUnit_intertwines_jordan_iff_chainBasis J 1 d a
+      (Equiv.refl _)).mp ⟨isUnit_one, by simp [J]⟩
+    have hev (t : ℕ) : Even (finrank K (ker ((J.mulVecLin -
+        algebraMap K (Module.End K ((Σ i, Fin (d i + 1)) → K)) u) ^ t))) := by
+      rw [Algebra.algebraMap_eq_smul_one]; exact even_finrank_ker_pow_sub_smul_of_sq_eq hR hns t
+    cases r with
+    | zero => simp
+    | succ t =>
+      have hc := (jordanBlockCounts_of_chainBasis J.mulVecLin d a c h0 hs u t).2.2
+      dsimp only at hc
+      rw [Fintype.card_subtype]
+      simp only [Nat.add_right_cancel_iff]
+      have e0 := Nat.even_iff.mp (hev t)
+      have e1 := Nat.even_iff.mp (hev (t + 1))
+      have e2 := Nat.even_iff.mp (hev (t + 2))
+      exact Nat.even_iff.mpr (by omega)
   · intro h
     obtain ⟨R, hR⟩ := exists_sq_eq_piMap_jordanBlock_of_even (fun i => d i + 1) a (fun i hs => by
       obtain ⟨c, hc⟩ := hs
