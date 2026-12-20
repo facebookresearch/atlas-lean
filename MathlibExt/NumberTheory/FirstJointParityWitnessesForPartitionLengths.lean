@@ -1044,7 +1044,9 @@ $(P,S,B)$ occur in every residue class modulo $M$ at $0\le n\le N$ are respectiv
 $158,445,394,580$. Immediately before each endpoint the only missing combinations of
 residue and parities are $(3;0,0,1),(4;0,1,0),(9;1,1,0),(8;0,1,0)$, respectively.
 
-Source: M. Ram Murty, *Some Reflections on the Partition Function*,
+Source: M. Ram Murty, *Some Reflections on the Partition Function*, in B. Balasubramanyam et al.
+(eds.), *Some Contributions to Number Theory and Beyond*, Fields Institute Communications 90,
+Springer (2026),
 [§11, eq. (13) and Theorems 4–5, pp. 48–50](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/Partitions.pdf#page=17). -/
 public theorem first_joint_parity_witnesses_for_partition_lengths_in_four_progressions :
     (∀ (b n:ℕ), (∀ w,w∈parts b n ↔ w.sum=n ∧ legal b w) ∧ (parts b n).Nodup) ∧
