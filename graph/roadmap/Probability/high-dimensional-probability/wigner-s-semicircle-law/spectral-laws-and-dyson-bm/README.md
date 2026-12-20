@@ -5,6 +5,7 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
 - [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
 - [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
+- [Herglotz functions with the finite-measure bound are Stieltjes transforms](finite-measure-representation-of-herglotz-functions.md)
 - [Wigner's semicircle law via the Stieltjes transform and Schur complement](semicircle-law-via-stieltjes-transform.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 - [Marchenko–Pastur theorem for sample covariance matrices](marchenko-pastur-law-for-sample-covariance.md)
