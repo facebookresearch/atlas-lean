@@ -17,7 +17,9 @@ open Finset
 open scoped BigOperators
 
 /-- **Separated singleton Walsh coefficients certify the unique registration of cube coordinates.**
-Suppose distinct singleton coefficients of a real reference table differ by at least
+For every permutation $\pi$ of the coordinates, the singleton coefficient of
+$F_\pi(x)=f(x\circ\pi)$ at $\pi(i)$ equals that of $f$ at $i$.
+Suppose distinct singleton coefficients of a real reference table $f$ differ by at least
 $\delta>0$. If a permutation brings the table within root mean square $\delta/2$ of a measured
 table, strictly, then every measured singleton has the matched reference singleton as its
 unique nearest fingerprint. No second coordinate permutation can meet the same error bound.
