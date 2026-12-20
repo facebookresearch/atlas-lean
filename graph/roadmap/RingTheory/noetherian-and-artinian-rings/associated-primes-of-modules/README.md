@@ -8,6 +8,10 @@
 - [Support and nilpotence via associated primes](support-and-nilpotence-via-associated-primes/README.md)
 - [A finitely generated module over a Noetherian ring has only finitely many associated primes](associated-primes-finite.md)
 
+## Powers of edge ideals
+
+- [Associated primes persist for powers of a graph edge ideal](persistence-of-associated-primes-of-graph-edge-powers.md)
+
 ## Element annihilators and module maps
 
 - [Testing an associated prime by embedding a cyclic quotient](cyclic-submodule-test.md)
