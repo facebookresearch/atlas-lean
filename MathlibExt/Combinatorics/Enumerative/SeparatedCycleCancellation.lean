@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
--- Reuse the insertion recurrence and its initial value for the very same polynomial.
-import all MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic.Ring
 
