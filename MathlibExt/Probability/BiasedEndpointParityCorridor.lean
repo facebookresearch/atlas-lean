@@ -28,9 +28,10 @@ private def localOK (a b d : ℝ) := |a-b|≤d ∧ d≤min (a+b) (2-a-b)
 Initially the first and current bit coincide, with one-probability $a$. Each new pair
 $(q,d)$ prepended to the survey gives the new one-probability and the disagreement
 with its predecessor. In a three-bit table let $z$ be the all-one mass. The remaining
-seven masses are determined by $z$, the three marginals, and the three pair readings.
-Requiring them to be nonnegative permits a distribution for the new bit conditional
-on the first and previous bits, without imposing a Markov or independence assumption.
+seven masses are determined by $z$, the three marginals, and the three pair readings,
+and all eight are required to be nonnegative. Read probabilistically, this permits a
+distribution for the new bit conditional on the first and previous bits, without imposing
+a Markov or independence assumption; the definition states only the table condition.
 
 The biased binary survey and its endpoint constraints are defined here. -/
 def fit (a : ℝ) : List (ℝ × ℝ) → ℝ → ℝ → Prop
@@ -171,15 +172,19 @@ private theorem same_span {s t : List (ℝ × ℝ)} (h : s.map Prod.snd = t.map 
 
 /-- **Recalibrating biased interior sites preserves the exact joint endpoint range.**
 Start two path surveys at the same one-probability $0<a<1/2$. Their final marginals and
-their lists of edge rates agree. At each
-later site prescribe its one-probability in $[0,1]$ and a disagreement rate $d$ with
-its predecessor, consistent with those two marginals. Input the sites in reverse time
-order. From $[l,h]=[0,0]$ update using each edge rate alone, in chronological order:
-the new bounds are $\max(0,l-d,d-h)$ and $\min(1,h+d,2-l-d)$. Intersect the final
-interval with $[|a-r|,\min(a+r,2-a-r)]$ for the last marginal $r$. Every point of
-that intersection, and no other endpoint disagreement, has a coupling respecting all
-given site biases in each survey separately. The two couplings need not use the same
-randomness. Internal marginals enter the local checks but not the corridor update.
+their lists of edge rates agree. At each later site prescribe its one-probability in
+$[0,1]$ and a disagreement rate $d$ with its predecessor, consistent with those two
+marginals. Input the sites in reverse time order. From $[l,h]=[0,0]$ update using each
+edge rate alone, in chronological order: the new bounds are $\max(0,l-d,d-h)$ and
+$\min(1,h+d,2-l-d)$. Intersect the final interval with $[|a-r|,\min(a+r,2-a-r)]$ for the
+last marginal $r$. Every point of that intersection, and no other endpoint disagreement,
+satisfies `fit` for each survey separately. Internal marginals enter the local checks but
+not the corridor update.
+
+Read probabilistically, `fit` chooses at each step a distribution of the new bit given the
+first and previous bits; chaining these choices gives a coupling of the whole survey that
+respects all given site biases, and the two surveys' couplings need not use the same
+randomness. The theorem proves the statement about `fit`, not this coupling reading.
 
 The endpoint range with prescribed interior biases is proved here. -/
 theorem range {a : ℝ} (pa : a ∈ Set.Ioo 0 (1 / 2)) (s t : List (ℝ × ℝ))
