@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # A local inverse bound from odd-lag returns
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction along regular walks. The quantitative speed separation using one local observation is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7 (2012), published December 2012 version,
+§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction along regular walks. The
+quantitative speed separation using one local observation is local. -/
 
 namespace OddLagLocalClockModulusTest
 open MathlibExt.Probability.OddLagLocalClockModulus Matrix

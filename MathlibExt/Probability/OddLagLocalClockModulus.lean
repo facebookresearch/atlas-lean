@@ -17,7 +17,8 @@ import Mathlib.Tactic
 /-!
 # A local inverse bound from odd-lag returns
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7 (2012), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction along regular walks. The
 quantitative speed separation using one local observation is local.
 -/
@@ -33,7 +34,8 @@ is a symmetric graph Laplacian and this step matrix is stochastic, this is the c
 of returning in exactly $k$ ticks. The definition also applies to real symmetric
 relaxation matrices outside the stochastic range.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7 (2012), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies powers of random-walk matrices.
 This site-specific speed assay is defined here. -/
 noncomputable def reading {I : Type*} [Fintype I] [DecidableEq I] (L : Matrix I I ℝ)
@@ -66,7 +68,8 @@ positive diagonal identifies the speed from that lag alone, and an error in a re
 reading gives a quantitative limit on the speed ambiguity. The step matrices may have
 negative eigenvalues. No common eigenvector weights need be supplied by the observer.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7 (2012), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction for powers of a regular
 walk. The reverse error bound for a local odd-lag speed assay is proved here. -/
 theorem separation {I : Type*} [Fintype I] [DecidableEq I] (L : Matrix I I ℝ) (pos : L.PosSemidef)
