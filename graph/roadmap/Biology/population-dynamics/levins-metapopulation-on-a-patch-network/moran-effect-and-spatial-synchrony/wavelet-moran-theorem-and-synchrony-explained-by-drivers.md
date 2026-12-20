@@ -12,12 +12,11 @@ At a fixed timescale, the synchrony of a response is the synchrony of the best-f
 - For a response $x$ and a model $h$, the [attributable synchrony](attributable-synchrony.md) is $A = \{|r_h|\}_t\,|\Pi(x, h)|^2$, and the [explained fraction](explained-fraction.md) is $A / \{|r_x|\}_t$, taken to be $0$ when $\{|r_x|\}_t = 0$.
 - The [interaction](interaction.md) of drivers $k$ and $l$ is $I_{kl} = \frac1T \sum_t \mathrm{Re}\big(\beta_k \overline{\beta_l}\, r_{w^{(k)}}(t)\,\overline{r_{w^{(l)}}(t)}\big)$, defined for all ordered pairs.
 
-**Setting.** Let $N, T, K \ge 1$, let $x$ be the response array and $w^{(1)}, \dots, w^{(K)}$ the driver arrays, let $\beta_k \in \mathbb{C}$ and $c > 0$, and let $h$ be the driver model. Assume:
+**Setting.** Let $N, T \ge 1$ and $K \in \mathbb{N}$ (note $\mathrm{pow}(h) = 1$ already implies $K \ge 1$), let $x$ be the response array and $w^{(1)}, \dots, w^{(K)}$ the driver arrays, let $\beta_k \in \mathbb{C}$ and $c > 0$, and let $h$ be the driver model. Assume (neither per-driver unit power $\mathrm{pow}(w^{(k)}) = 1$ nor a coherence-maximizing fit condition on $\beta, c$ is needed):
 
-1. $\mathrm{pow}(x) = 1$, $\mathrm{pow}(w^{(k)}) = 1$ for every $k$, and $\mathrm{pow}(h) = 1$;
-2. (*fit*) for every $\gamma \in \mathbb{C}^K$ and $d > 0$ for which the driver model $d\sum_k \gamma_k w^{(k)}$ has power one, its squared spatial coherence $|\Pi(x, \cdot)|^2$ with the response is at most that of $h$; that is, the coefficients maximize the squared spatial coherence;
-3. $x_n(t) = a\, h_n(t) + e_n(t) + \nu_n(t)$ for some $a \in \mathbb{C}$ and arrays $e$ (additional influences) and $\nu$ (noise);
-4. $\langle h_n, e_m\rangle = 0$, $\langle h_n, \nu_m\rangle = 0$ and $\langle e_n, \nu_m\rangle = 0$ for all locations $n, m$, and $\langle \nu_n, \nu_m\rangle = 0$ for $n \ne m$.
+1. $\mathrm{pow}(x) = 1$ and $\mathrm{pow}(h) = 1$;
+2. $x_n(t) = a\, h_n(t) + e_n(t) + \nu_n(t)$ for some $a \in \mathbb{C}$ and arrays $e$ (additional influences) and $\nu$ (noise);
+3. $\langle h_n, e_m\rangle = 0$, $\langle h_n, \nu_m\rangle = 0$ and $\langle e_n, \nu_m\rangle = 0$ for all locations $n, m$, and $\langle \nu_n, \nu_m\rangle = 0$ for $n \ne m$.
 
 Independence is represented here by the vanishing of these time cross moments; they are stronger sample conditions than probabilistic independence.
 
