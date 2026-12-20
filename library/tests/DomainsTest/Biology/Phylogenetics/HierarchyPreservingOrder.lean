@@ -14,11 +14,9 @@ public import Domains.Biology.Phylogenetics.HierarchyPreservingOrder
 
 The first test is the source's Example 2.4 on the leaves $a, \dots, f$, written $0, \dots, 5$:
 the tree $T$ with proper clusters $ab$, $cd$, $abcd$ lies below the tree $T'$ with proper clusters
-$abcd$, $abcde$, through the map sending $ab$ and $cd$ to $abcd$ and $abcd$ to $abcde$, although
-$T'$ does not refine $T$; so $T'$ does not lie below $T$. The other tests are on three leaves: the
-two binary trees with cherries $\{0, 1\}$ and $\{1, 2\}$ are incomparable, and the tree with the
-cherry $\{0, 1\}$ lies above the star tree but not below it, since a hierarchy-preserving map must
-keep the strict inclusion $\{0, 1\} \subsetneq X$ strict.
+$abcd$, $abcde$, although $T'$ does not refine $T$, and $T'$ does not lie below $T$. The other
+tests are on three leaves: the two binary trees with cherries $\{0, 1\}$ and $\{1, 2\}$ are
+incomparable, and the tree with the cherry $\{0, 1\}$ lies above the star tree but not below it.
 
 ## Main results
 
@@ -66,14 +64,13 @@ theorem example_le : HierarchyPreservingLE lower upper ∧ ¬lower ⊆ upper :=
   ⟨⟨exampleMap, by unfold lower upper exampleMap; decide +kernel⟩,
     by unfold lower upper; decide +kernel⟩
 
-/-- The tree $T'$ does not lie below $T$: the two trees differ, and the order is antisymmetric. -/
+/-- The tree $T'$ does not lie below $T$. -/
 theorem not_example_le : ¬HierarchyPreservingLE upper lower := fun h =>
   absurd (isPartialOrder_hierarchyPreservingLE.antisymm _ _ example_le.1 h)
     (by unfold lower upper; decide +kernel)
 
 /-- A family on three leaves holding the whole leaf set and a proper subset $P$ of it is not below
-a family whose only member containing $P$ is the whole leaf set: both would have the whole leaf set
-as image, although $P \subsetneq \{0, 1, 2\}$ requires a strict inclusion of images. -/
+a family $H'$ in which every member containing $P$ equals the whole leaf set. -/
 theorem not_le_of_only_univ {H H' : Finset (Finset (Fin 3))} {P : Finset (Fin 3)} (hP : P ∈ H)
     (hPu : P ⊂ Finset.univ) (huniv : Finset.univ ∈ H)
     (honly : ∀ C ∈ H', P ⊆ C → C = Finset.univ) : ¬HierarchyPreservingLE H H' := by
@@ -94,8 +91,8 @@ theorem binary_incomparable :
   ⟨not_le_of_only_univ (P := {0, 1}) (by decide) (by decide) (by decide) (by decide),
     not_le_of_only_univ (P := {1, 2}) (by decide) (by decide) (by decide) (by decide)⟩
 
-/-- The tree on three leaves with the cherry $\{0, 1\}$ lies above the star tree, and not below it:
-the star tree's only cluster containing $\{0, 1\}$ is the whole leaf set. -/
+/-- The tree on three leaves with the cherry $\{0, 1\}$ lies above the star tree, and not below
+it. -/
 theorem star_lt_cherry :
     HierarchyPreservingLE (insert Finset.univ ((Finset.univ : Finset (Fin 3)).image ({·})))
         {Finset.univ, {0, 1}, {0}, {1}, {2}} ∧

@@ -34,10 +34,11 @@ module states both targets.
 
 * The source calls a tree binary when its vertices other than the leaves and the root have degree
   $3$; its proof of Proposition 2.12 uses that every cluster with at least two leaves, $X$
-  included, has exactly two inclusion-maximal subclusters, so that the root has two children too.
-  That is the reading taken here, through
+  included, has exactly two inclusion-maximal subclusters, so that the root has two children when
+  $X$ has at least two leaves. That is the reading taken here, through
   `MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy`: every member with at
-  least two elements is the union of two disjoint members.
+  least two elements is the union of two disjoint members. A single leaf, $X = \{x\}$ with
+  $H = \{\{x\}\}$, counts as binary.
 * A binding is written out for two subclusters, the case that Theorem 2.11 uses; the source's
   Definition 2.8 allows any number $m \ge 2$ of subclusters.
 
