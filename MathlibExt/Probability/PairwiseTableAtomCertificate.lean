@@ -26,9 +26,8 @@ namespace MathlibExt.Probability.PairwiseTableAtomCertificate
 open Finset
 variable {S I B : Type*} [Fintype S] [Fintype I] [DecidableEq B]
 
-/-- **Centered match score.** For one row of a hash table, award $q-1$ for matching the
-specified label at a key and subtract one otherwise. With chance $1/q$ of a match, each
-coordinate has mean zero, even for a nonuniform distribution over rows.
+/-- **Centered match score.** For a real parameter $q$, a row `s` of a hash table `H`, a
+target row `t` and a key `i`, the score is $q-1$ if `H s i = t i` and $-1$ otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.5(2)–(3), p. 75. The book's size exercise
@@ -38,13 +37,14 @@ noncomputable def score (q : ℝ) (H : S → I → B) (t : I → B) (s : S) (i :
   (if H s i=t i then q else 0)-1
 
 open Classical in
-/-- **Weighted atom bound, with an exact slack certificate.** Fix a target row on finitely
-many keys. Let $D=1+k(q-1)$ for $k$ keys and alphabet size $q≥1$. If every requested label
-matches with probability $1/q$ and the match indicators for distinct keys have joint mass
-$1/q^2$, then the total mass of exact copies is at most $1/D$. Equality holds precisely when
-every other positive-weight row matches the target in exactly $(k-1)/q$ positions, expressed
-without division by its shifted score being zero. Only independence for these specified
-labels is used; a full pairwise independent family supplies it automatically.
+/-- **Weighted atom bound, with an exact slack certificate.** Fix a target row $t$ on $k$
+keys (finitely many), a real parameter $q\ge 1$ (the alphabet size in the uniform special case)
+and nonnegative weights $p_s$ on finitely many rows summing to one. Assume every key matches
+$t$ with total weight $1/q$, and every two distinct keys match $t$ simultaneously with total
+weight $1/q^2$. Let $D=1+k(q-1)$, let $A$ be the set of rows equal to $t$, and for a row $s$
+with $m_s$ matching keys let $Z_s=1+q m_s-k$. Then $D^2 p(A)+\sum_{s\notin A}p_s Z_s^2=D$,
+hence $p(A)\le 1/D$, and $p(A)=1/D$ holds exactly when $Z_s=0$ for every row $s\notin A$
+with $p_s>0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.5(2)–(3), p. 75. Problem 3.5 asks for a
@@ -62,6 +62,7 @@ theorem bound (q : ℝ) (hq : 1 ≤ q) (p : S → ℝ) (hp : ∀ s, 0 ≤ p s) (
   classical
   intro D Z A
   let v := score q H t
+  -- `one` and `unit` give each score coordinate mean zero under `p`.
   have avg i : (∑ s,p s*v s i)=0 := by
     have eq s : p s*v s i=(if H s i=t i then p s else 0)*q-p s := by
       dsimp [v,score]; split_ifs <;> ring
