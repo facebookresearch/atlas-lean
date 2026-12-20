@@ -26,10 +26,8 @@ import Mathlib.Combinatorics.SimpleGraph.VertexCover
 
 Keep the weighted Steiner tree certificate for the terminal connections and budget. To check
 that the input graph is connected and split, certify a clique that meets every edge and
-dominates every vertex. In a connected split graph with at least two vertices every vertex
-has a neighbour, so the clique side of any split partition works. On one vertex use the
-whole graph. The verifier scans a certified vertex enumeration, not a range generated from
-the binary vertex count.
+dominates every vertex. The verifier scans a certified vertex enumeration, not a range
+generated from the binary vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeSplitGraphs
