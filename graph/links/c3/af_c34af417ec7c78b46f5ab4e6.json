@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-sign-cube/bit-flip-mass-eq-sign-kernel.md"}], "id": "af_c34af417ec7c78b46f5ab4e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.bitFlipMass_eq_signKernel"}}]}

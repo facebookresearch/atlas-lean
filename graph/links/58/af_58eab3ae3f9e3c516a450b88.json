@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/state-seminorm-apply.md"}], "id": "af_58eab3ae3f9e3c516a450b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.stateSeminorm_apply"}}]}

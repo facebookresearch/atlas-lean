@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/exists-eq-sum-comp-iff.md"}], "id": "af_2cab14c943c4a5b0d7a62cc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Dual.exists_eq_sum_comp_iff"}}]}

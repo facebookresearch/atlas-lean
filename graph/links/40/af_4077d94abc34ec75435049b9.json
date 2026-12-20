@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/eq-allocation-indicator-or-eq-zero.md"}], "id": "af_4077d94abc34ec75435049b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.eq_allocationIndicator_or_eq_zero"}}]}

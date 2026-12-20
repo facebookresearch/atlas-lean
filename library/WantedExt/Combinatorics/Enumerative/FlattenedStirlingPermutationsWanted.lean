@@ -36,6 +36,10 @@ imports: the number of runs of the word of a type `B` set partition
 Proved in `MathlibExt.Combinatorics.Enumerative.DowlingExponentialGeneratingFunction`, which this
 module imports: the exponential generating function of the Dowling numbers
 (`MetaMathlibExt.hasSum_dowling_egf`).
+
+Proved in `MathlibExt.Combinatorics.Enumerative.FlattenedStirlingPermutationsDowlingEqSum`, which
+this module imports: a binomial–Stirling formula for the Dowling numbers
+(`MetaMathlibExt.dowling_eq_sum`).
 -/
 
 module
@@ -53,6 +57,7 @@ public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBWord
 public import MathlibExt.Combinatorics.Enumerative.QRWhitneyNumbers
 public import MathlibExt.NumberTheory.QRDowlingPolynomial
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingPermutationsFlattenedStirlingCountSuccEqDowling
+public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingPermutationsDowlingEqSum
 
 namespace MetaMathlibExt
 
@@ -72,21 +77,6 @@ public theorem_wanted flattenedStirlingCount_succ_eq_sum (n : ℕ) :
     flattenedStirlingCount (n + 1) =
       ∑ i ∈ Finset.range (n + 1), n.choose i *
         ∑ k ∈ Finset.range (n - i + 1), 2 ^ (n - i - k) * Nat.stirlingSecond (n - i) k
-
-/-- **A binomial–Stirling formula for the Dowling numbers.** Let $W_{2,1,1}(n, k)$ be the
-$(q, r)$-Whitney numbers of the second kind with $m = 2$, $r = 1$ and $q = 1$, and let
-$D_n = \sum_{k=0}^{n} W_{2,1,1}(n, k)$ be the associated Dowling numbers. For every $n \ge 1$,
-$$
-D_n = \sum_{i=0}^{n} \binom{n}{i} \sum_{k=0}^{n-i} 2^{n-i-k} S(n-i, k),
-$$
-where $S(a, k)$ are the Stirling numbers of the second kind, with $S(0, 0) = 1$.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Corollary 3, formula. -/
-public theorem_wanted dowling_eq_sum (n : ℕ) (hn : 1 ≤ n) :
-    qrDowlingNumber (QRWhitney.whitneySecond 2 1 1) n =
-      ((∑ i ∈ Finset.range (n + 1), n.choose i *
-        ∑ k ∈ Finset.range (n - i + 1), 2 ^ (n - i - k) * Nat.stirlingSecond (n - i) k : ℕ) : ℂ)
 
 end
 

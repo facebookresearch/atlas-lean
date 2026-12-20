@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/lower-quota.md"}], "id": "af_3c9de8fef5f7cb073c6c87bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.Hamilton.lowerQuota"}}]}

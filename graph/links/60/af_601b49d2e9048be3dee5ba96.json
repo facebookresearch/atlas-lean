@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/shear-flow-navier-stokes-iff.md"}], "id": "af_601b49d2e9048be3dee5ba96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.shearFlow_navierStokes_iff"}}]}

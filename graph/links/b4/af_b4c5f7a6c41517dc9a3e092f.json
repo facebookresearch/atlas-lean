@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/pebbling-contradictions-of-directed-acyclic-grap/unsatisfiable.md"}], "id": "af_b4c5f7a6c41517dc9a3e092f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.Dag.unsatisfiable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/scalar-measure/scalar-measure.md"}], "id": "af_9db6d92a1fb57c760cf9cc3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.scalarMeasure"}}]}

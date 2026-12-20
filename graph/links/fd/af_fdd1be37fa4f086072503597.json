@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/surrogate-variables-of-svd.md"}], "id": "af_fdd1be37fa4f086072503597", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SurrogateVariableModel.surrogateVariables_of_svd"}}]}

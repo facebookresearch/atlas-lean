@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generator-attacks-and-transformations/generator.md"}], "id": "af_7a7b57f9075e0fcee0ed5077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.LFSR.generator"}}]}

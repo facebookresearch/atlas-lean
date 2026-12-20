@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/finite-mutual-information-nonneg.md"}], "id": "af_d673e5e81890643f35277734", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.finiteMutualInformation_nonneg"}}]}

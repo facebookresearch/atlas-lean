@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/extinction-prob-lt-one-of-le-binary-mean.md"}], "id": "af_08281080a46312232f115635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.extinctionProb_lt_one_of_le_binaryMean"}}]}

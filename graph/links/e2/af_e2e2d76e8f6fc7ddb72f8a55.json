@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/legendre-modulus-of-a-weierstrass-curve/third-two-torsion-x.md"}], "id": "af_e2e2d76e8f6fc7ddb72f8a55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.thirdTwoTorsionX"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/serial-transit-density.md"}], "id": "af_835d03047af97a867802ebfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Transport.serialTransitDensity"}}]}
