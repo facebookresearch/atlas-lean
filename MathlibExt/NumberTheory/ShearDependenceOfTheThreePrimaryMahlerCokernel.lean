@@ -3689,7 +3689,8 @@ The remaining finite cyclic factors have order prime to three.
 
 Source: Fernando Rodriguez Villegas,
 [Course and Project Description: Periods and special values of L-functions](https://swc-math.github.io/aws/2002/02FRVCD.pdf#page=1),
-opening paragraph, p. 1. The lecture introduces $1+x+y$ through its Mahler measure.
+Arizona Winter School 2002, opening paragraph, p. 1. The lecture introduces $1+x+y$ through
+its Mahler measure.
 The twenty-seven finite periodic quotients and their torsion are computed here. -/
 public theorem shear_dependence_of_the_three_primary_mahler_cokernel (i : Fin 3)
     (h : Fin 9) :
