@@ -16,10 +16,9 @@ import Mathlib.Tactic
 /-!
 # Divisor structure of the reversal-symmetry lag tail
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies walks by applying their transition
-matrices. The arithmetic structure of reversible observation lags for possibly singular tables is
-local.
+Source: the result is derived here. Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36, supplies only the notion of the random-walk
+matrix of a graph.
 -/
 
 @[expose] public section
@@ -91,18 +90,15 @@ private theorem tail {I : Type*} [Fintype I] [DecidableEq I] (A : Matrix I I ℝ
   exact ⟨d,prop.1,(exactHit h).1 doubled,fun t ↦ (convertR _).trans (exactHit t)⟩
 
 /-- **Reversal-symmetric positive lags form a delayed divisor class.**
-A nonsymmetric finite real transition table passes the symmetry test at some positive
-lag. Let $h$ be the first positive lag that passes. There is a positive divisor $d$ of
-$h$ such that a positive lag passes exactly when it is at least $h$ and divisible by
-$d$. The first passing lag after $h$ is thus $h+d$, visible by $2h$. Early multiples
-of $d$ can genuinely fail. For a walk with known positive stationary masses the same
-symmetry test applies in stationary coordinates, after conjugating by the diagonal of
-their square roots. The matrix need not be invertible or the walk aperiodic; the
-algebraic statement does not require nonnegative entries or row normalization.
+Let $A$ be a square real matrix indexed by a finite type. Suppose that $A$ is not symmetric
+and that $A^k$ is symmetric for some positive $k$. Then there are $h \ge 2$ and a positive
+divisor $d$ of $h$ such that, for every $k > 0$, the power $A^k$ is symmetric exactly when
+$h \le k$ and $d \mid k$. The matrix need not be invertible, and its entries need not be
+nonnegative or have rows summing to one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies walks via powers of their
-transition matrices. The onset and divisor classification for reversal tests is local. -/
+Source: the result is derived here. Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36, supplies only the notion of the random-walk
+matrix of a graph. -/
 theorem schedule {I : Type*} [Fintype I] [DecidableEq I] (A : Matrix I I ℝ)
     (early : ¬A.IsHermitian) (seen : ∃ k : ℕ, 0 < k ∧ (A ^ k).IsHermitian) :
     ∃ h d : ℕ, 2 ≤ h ∧ 0 < d ∧ d ∣ h ∧ ∀ k : ℕ, 0 < k →

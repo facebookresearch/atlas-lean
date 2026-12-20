@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Divisor structure of the reversal-symmetry lag tail
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies walks by applying their transition matrices. The arithmetic structure of reversible observation lags for possibly singular tables is local. -/
+Source: the result is derived here. Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, p. 36, supplies only the notion of the random-walk matrix of a graph. -/
 
 namespace ReversalLagTailDivisorTest
 open Matrix
