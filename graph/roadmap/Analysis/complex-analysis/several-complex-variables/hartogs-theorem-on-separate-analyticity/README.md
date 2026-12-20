@@ -7,6 +7,7 @@
 - [Local boundedness and holomorphy on coordinate slices imply real smoothness](joint-complex-differentiability-from-bounded-holomorphic-coordinate-slices.md)
 - [Holomorphic dependence of Cauchy coefficients on a parameter](differentiable-on-cauchy-coefficient-of.md)
 - [Square-integrable holomorphic extension across a zero set](square-integrable-holomorphic-extension-across-a-zero-set.md)
+- [Differentiating the product Cauchy integral in the Hartogs figure](differentiating-the-product-cauchy-integral-in-the-hartogs-figure.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
 - [Mixed partials and Taylor coefficients from polydisc boundary values](mixed-partials-and-taylor-coefficients-from-polydisc-boundary-values.md)
 - [The vector Cauchy estimate on the distinguished boundary of a polydisc](the-vector-cauchy-estimate-on-the-distinguished-boundary-of-a-polydisc.md)
