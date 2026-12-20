@@ -24,8 +24,8 @@ therefore applies directly to these norm images.
 
 ## References
 
-* Pete L. Clark, *Quadratic Forms over Global Fields*, §3.2, Theorem 17, p. 11,
-  <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+* Pete L. Clark, *Quadratic Forms over Global Fields*, §3.2, Theorem 17, p. 11
+  (not read; unverified).
 -/
 
 namespace MathlibExt.NumberTheory
@@ -49,9 +49,9 @@ Let $L$ be a quadratic number field. A nonzero rational is a norm from $L$ preci
 it is a norm from the tensor product at the real place and at each finite prime. The
 tensor product is not required to be a field.
 
-Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §3.2, Theorem 17, p. 11,
-<https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
-This is the quadratic case over the rationals. Clark refers to Milne for the cyclic theorem.
+Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §3.2, Theorem 17, p. 11
+(not read; unverified). This is the quadratic case over the rationals. Clark refers to Milne
+for the cyclic theorem.
 For a quadratic extension, the same section, Proposition 16, p. 10, and the paragraph before
 Theorem 17, p. 11 (not read; unverified), identifies norms from $K(\sqrt{b})$ with isotropy of
 $ax^2 + by^2 - z^2$. This links this case to the Hasse principle for ternary forms. -/
