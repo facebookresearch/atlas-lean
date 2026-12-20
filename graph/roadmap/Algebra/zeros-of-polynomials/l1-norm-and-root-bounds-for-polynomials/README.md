@@ -11,6 +11,7 @@
 - [Radial concentration of polynomial zeros](radial-concentration-of-polynomial-zeros/README.md)
 - [L1 norm as a sum up to the degree](l1-norm-eq-sum-range.md)
 - [L1 norm of a monic polynomial](l1-norm-eq-sum-range-add-one-of-monic.md)
+- [Complex root separation for trinomials](complex-root-separation-for-trinomials/README.md)
 - [Monic polynomials have L1 norm at least one](one-le-l1-norm-of-monic.md)
 - [Bounding the coefficients of a polynomial factor by reversal](factor-coefficient-bounds-by-polynomial-reversal.md)
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
