@@ -55,8 +55,6 @@ open Classical in
 /-- **Complete ambiguity criterion.** On a rooted connected graph, the reports have a distinct
 reconstruction
 iff there is one other symbol such that every edge reports exactly it and the root symbol.
-In that case exchange the two symbols globally. If there is an edge from the root,
-the next result also excludes any third reconstruction.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Proposition 5.5 uses ambiguity of
