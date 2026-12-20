@@ -25,9 +25,6 @@ import Mathlib.Tactic
 namespace Rat
 noncomputable section
 private abbrev bits := ZMod 2 × (Nat.Primes →₀ ZMod 2)
-private lemma zeroMultiplicity {M : Type*} [CommMonoid M] {a b : M} (h : ¬ a ∣ b) :
-    multiplicity a b = 0 :=
-  multiplicity_eq_of_dvd_of_not_dvd (by simp) (by simpa using h)
 private def signBit (u : ℚˣ) : ZMod 2 := if (u:ℚ)<0 then 1 else 0
 private noncomputable def vp (u : ℚˣ) (p : Nat.Primes) : ZMod 2 := (padicValRat p.val u : ℤ)
 
@@ -42,7 +39,8 @@ private noncomputable def coords : ℚˣ →* Multiplicative bits where
     have d : ¬p.val∣(u:ℚ).den := fun hd => h.2 ⟨p.prop,hd,(u:ℚ).den_ne_zero⟩
     have nn : ¬(p.val:ℤ)∣(u:ℚ).num := fun h => n (by simpa using Int.natAbs_dvd_natAbs.mpr h)
     apply hp
-    simp [vp,padicValRat.multiplicity_sub_multiplicity,zeroMultiplicity nn,zeroMultiplicity d]))
+    simp [vp,padicValRat.multiplicity_sub_multiplicity,multiplicity_eq_zero_of_not_dvd nn,
+      multiplicity_eq_zero_of_not_dvd d]))
   map_one' := by
     apply Multiplicative.toAdd.injective; apply Prod.ext
     · change signBit 1=0; simp [signBit]
@@ -72,7 +70,7 @@ private lemma primebit (p : Nat.Primes) : (coords (pu p)).toAdd=(0,Finsupp.singl
     · subst q; simp [vp,pu,padicValRat.self p.prop.one_lt]
     · have nd : ¬q.val∣p.val := fun h =>
         eq (Subtype.ext ((Nat.prime_dvd_prime_iff_eq q.prop p.prop).mp h).symm)
-      simp [vp,pu,padicValRat.of_nat,zeroMultiplicity nd,eq]
+      simp [vp,pu,padicValRat.of_nat,multiplicity_eq_zero_of_not_dvd nd,eq]
 
 private lemma signbit : (coords (-1)).toAdd=(1,0) := by
   apply Prod.ext
@@ -99,9 +97,13 @@ private lemma right (v : bits) : (coords (rep v)).toAdd=v := by
       simp [Finsupp.single_apply,h,one]
     · simp [Finsupp.single_apply,h,Finsupp.notMem_support_iff.mp h]
 
-/-- **Rational square classes are determined by the sign and finitely many prime bits.**
-The inverse selects the signed product of the primes in the support. In particular the
-coordinates identify the quotient itself, not only its trivial square class.
+/-- **Rational square classes in sign and prime-parity coordinates.** Let $S$ be the subgroup
+of squares of $\mathbb{Q}^\times$. There is a group isomorphism $e$ from $\mathbb{Q}^\times/S$
+to the product of $\mathbb{Z}/2$ with the finitely supported functions from the primes to
+$\mathbb{Z}/2$ (written multiplicatively). It sends the class of $u$ to the sign bit ($1$ if
+$u < 0$, $0$ otherwise) together with the function $p \mapsto v_p(u) \bmod 2$ over all primes,
+where $v_p$ is the $p$-adic valuation; this function is nonzero at only finitely many primes.
+The inverse sends $(s, f)$ to the class of $(-1)^s \prod_{p : f(p) \ne 0} p$.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf),
 v5.10, Example 5.31(b), p. 76. The coordinate equivalence packages Milne's signed squarefree
