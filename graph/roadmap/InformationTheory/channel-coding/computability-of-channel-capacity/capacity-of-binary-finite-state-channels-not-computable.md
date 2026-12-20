@@ -2,7 +2,7 @@
 
 As a function of the computable transition probabilities, the capacity of finite-state channels with binary input, output and state alphabets is not Banach–Mazur computable, the weakest notion of computability; so no algorithm computes it, and it has no computable converging lower and upper bounds.
 
-Let finite-state channels in product form, $p(y, s \mid x, s') = p(y \mid x, s')\, q(s \mid x, s')$, and their capacity $C(\{p, q, s_0\})$, in bits, be as in [Finite-state channels and their capacity](finite-state-channels.md). A real number is *computable* if some algorithm produces rationals $r_n$ with $|x - r_n| < 2^{-n}$ for all $n$; let $\mathcal{P}_c, \mathcal{Q}_c$ be the sets of conditional distributions $p, q$ all of whose values are computable reals. A function on computable inputs is *Banach–Mazur computable* if it maps every computable sequence of computable inputs to a computable sequence of computable reals; every function computed by an algorithm acting on representations of its inputs (Borel computable) is Banach–Mazur computable.
+Let finite-state channels in product form, $p(y, s \mid x, s') = p(y \mid x, s')\, q(s \mid x, s')$, and their capacity $C(\{p, q, s_0\})$, in bits, be as in [Capacity of a finite-state channel](finite-state-channels.md). A real number is *computable* if some algorithm produces rationals $r_n$ with $|x - r_n| < 2^{-n}$ for all $n$; let $\mathcal{P}_c, \mathcal{Q}_c$ be the sets of conditional distributions $p, q$ all of whose values are computable reals. A function on computable inputs is *Banach–Mazur computable* if it maps every computable sequence of computable inputs to a computable sequence of computable reals; every function computed by an algorithm acting on representations of its inputs (Borel computable) is Banach–Mazur computable.
 
 **Theorem (Boche, Schaefer and Poor).** For all $|\mathcal{X}|, |\mathcal{Y}|, |\mathcal{S}| \ge 2$, the capacity function $C(\{p, q, s_0\}) : \mathcal{P}_c \times \mathcal{Q}_c \times \mathcal{S} \to \mathbb{R}$ is not Banach–Mazur computable (Theorem 19 of the source); in particular no algorithm computes the capacity from the channel parameters.
 
@@ -10,7 +10,7 @@ The source also shows that for some initial state $s_0$ there are no computable 
 
 ## Depends on
 
-- [Finite-state channels and their capacity](finite-state-channels.md)
+- [Capacity of a finite-state channel](finite-state-channels.md)
 
 ## Proof depends on
 
