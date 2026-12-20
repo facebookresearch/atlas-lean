@@ -59,12 +59,16 @@ private lemma count (d : ℤ) : gaussClassNumber d=fast d := by
 
 set_option maxRecDepth 65536 in
 /-- **Class numbers of Gaussian orders of prime conductor through seventeen.**
-For prime conductors $2,3,5,7,11,13,17$, count the invertible ideal classes of
-$\mathbb Z+ p\mathbb Z[i]$. In particular, the class numbers for $11$ and $13$ are both $6$.
+Let $K$ be a quadratic field containing an element $i$ with $i^2 = -1$. For the conductors
+$p = 2, 3, 5, 7, 11, 13, 17$, the class group of invertible fractional ideals modulo principal
+ones of the order $\mathbb Z + p\mathcal O_K = \mathbb Z[pi]$ has $1, 2, 2, 4, 6, 6, 8$
+elements, respectively.
 
 Source: K. Conrad, [*The conductor ideal of an order*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/conductor.pdf),
-Example 5.4, pp. 16–17. The values at $11$ and $13$ and the reduced-form enumeration
-certificates are derived here. -/
+Example 5.4, pp. 16–17: $h(\mathbb Z[2i]) = 1$, and $h(\mathbb Z[pi]) = (p - (-1)^{(p-1)/2})/2$
+for odd primes $p$. The table printed after that formula lists $3$ at $p = 11$ and at $p = 13$,
+which disagrees with the formula; the values stated here are the formula's. The reduced-form
+enumeration certificates are derived here. -/
 public theorem gaussian_prime_conductor_class_numbers_through_seventeen (hK : finrank ℚ K = 2)
     {i : K} (hi : i ^ 2 = -1) :
     [2,3,5,7,11,13,17].map (fun p : ℕ ↦ Nat.card (ClassGroup (orderOfConductor K p))) =
