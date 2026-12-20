@@ -18,9 +18,13 @@ import Mathlib.Tactic
 namespace WalkPadding
 
 /-- **The finite-horizon probability of avoiding a target throughout the walk.**
-Include the starting state in the target test. On a safe state with time remaining,
-average the previous avoidance values over outgoing ports, counted with multiplicity.
-The comparison theorem requires every port list to be nonempty.
+The value is $0$ at a target state, for every horizon. At a safe state it is $1$ at horizon
+$0$; at horizon $t+1$ it is the sum of the horizon-$t$ values over the outgoing port list,
+counted with multiplicity, divided by the length of that list. When every port list is
+nonempty this is the probability that the walk choosing a uniform entry of the port list at
+each step avoids the target up to time $t$, the starting state included. At a safe state
+with no ports and time remaining the value is $0$, by the convention that division by zero
+gives zero.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7 exercises, Exercise 9(e), p. 133,
@@ -31,8 +35,9 @@ def miss {Q : Type*} (ports : Q → List Q) (target : Q → Bool) : Nat → Q �
   | t+1,q => if target q then 0 else ((ports q).map (miss ports target t)).sum/(ports q).length
 
 /-- **Add holding ports without erasing existing ports, including existing self-loops.**
-The number added may depend on the vertex. Uniform sampling from all entries of the
-resulting list gives the padded walk, not a walk uniform on its distinct neighbors.
+The list at $q$ is the original port list followed by $\mathrm{extra}(q)$ copies of $q$; the
+number added may depend on the vertex. When the resulting list is nonempty, uniform sampling
+from all its entries gives the padded walk, not a walk uniform on its distinct neighbors.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7 exercises, Exercise 9(e), p. 133,
