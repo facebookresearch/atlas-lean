@@ -19,7 +19,8 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 
 ## References
 
-* P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §12.2, Theorem 12.8, p. 69.
+* P. L. Clark, *Geometry of Numbers with Applications to Number Theory*, 2015, §12.2,
+  Theorem 12.8, p. 69 (not read; unverified).
 -/
 
 namespace Polynomial
@@ -31,8 +32,9 @@ and the coordinate degree budgets sum to at least the sum of the row-modulus deg
 a nonzero solution whose degrees are strictly below budget except at one specified coordinate,
 where equality is allowed. Zero coordinates have degree $-\infty$.
 
-Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §12.2, Theorem 12.8, p. 69, for finite fields. The statement over arbitrary fields is derived here by
-applying rank-nullity to the polynomial remainder spaces. -/
+Source: P. L. Clark, *Geometry of Numbers with Applications to Number Theory*, 2015, §12.2,
+Theorem 12.8, p. 69 (not read; unverified), for finite fields. The statement over arbitrary
+fields is derived here by applying rank-nullity to the polynomial remainder spaces. -/
 public theorem exists_vector_congruence_degree_box {K : Type*} [Field K] {m n : ℕ}
     (A : Fin m → Fin n → K[X]) (d : Fin m → K[X]) (hd : ∀ i, d i ≠ 0)
     (e : Fin n → ℕ) (k : Fin n) (h : ∑ i, (d i).natDegree ≤ ∑ j, e j) :
