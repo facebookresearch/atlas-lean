@@ -8,23 +8,23 @@ where the right side is a polynomial algebra in the single element $r$ over $A[1
 
 ## Depends on
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../../Algebra/rings-and-fields/domain.md)
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
+- [Subring containing the identity](../../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
 - [Slices and local slices of a locally nilpotent derivation](slices.md)
-- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Turning a local slice into a slice](rescaled-local-slice.md)
 
 ## Proof depends on
 
 - [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), over $\mathbb Z$ and $\mathbb Q$.
-- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Induced map on localizations away from an element](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
+- [Induced map on localizations away from an element](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md)
 - [A slice gives a polynomial ring over the kernel](slice-theorem.md)
-- [Invertible affine substitution in a polynomial ring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/invertible-affine-substitution.md), with coefficient $c$ and translation zero.
+- [Invertible affine substitution in a polynomial ring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/invertible-affine-substitution.md), with coefficient $c$ and translation zero.
 
 ## Expansion
 
