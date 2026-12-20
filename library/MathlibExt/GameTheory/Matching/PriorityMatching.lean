@@ -23,6 +23,13 @@ of the two sides, and an agent can prefer the outside option to any or all objec
 `Problem.run` keeps track of the agents still present separately from the matching: an
 agent who leaves without an object must not enter a later round. The available objects are
 exactly those not assigned by the matching.
+
+## References
+
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I and Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency].
 -/
 
 @[expose] public section
@@ -36,7 +43,10 @@ open HouseAllocation.ControlRights (favorite_spec exists_favorite_eq_some)
 Agents rank the objects and their own outside option `none`; objects rank all agents.
 In both strict total orders, `lt x y` puts `x` ahead of `y`.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 1. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 structure Problem (I S : Type*) [Finite I] [Finite S] where
   /-- The agents' strict preferences. -/
   pref : I → StrictTotalOrder (Option S)
@@ -46,13 +56,19 @@ structure Problem (I S : Type*) [Finite I] [Finite S] where
 /-- A matching gives each agent an object or `none`, with no object given twice.
 It need not respect preferences or priorities.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 1. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 abbrev Assignment (I S : Type*) := {μ : I → Option S // IsSubmatching μ}
 
 /-- A mechanism selects a matching for every pair of preference and priority profiles on
 fixed finite sets of agents and objects.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 3. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 abbrev Mechanism (I S : Type*) [Finite I] [Finite S] := Problem I S → Assignment I S
 
 variable {I S : Type*} [Finite I] [Finite S] (p : Problem I S)
@@ -60,33 +76,48 @@ variable {I S : Type*} [Finite I] [Finite S] (p : Problem I S)
 /-- At `p`, every agent weakly prefers `μ` to `ν` and at least one strictly prefers it.
 Weak preference for `x` over `y` means there is no strict preference for `y` over `x`.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 1. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Problem.ParetoDominates (μ ν : Assignment I S) : Prop :=
   (∀ i, ¬ (p.pref i).lt (ν.val i) (μ.val i)) ∧ ∃ i, (p.pref i).lt (μ.val i) (ν.val i)
 
 /-- A matching is Pareto efficient at `p` if no matching Pareto dominates it there.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 1. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Problem.IsParetoEfficient (μ : Assignment I S) : Prop :=
   ¬ ∃ ν, p.ParetoDominates ν μ
 
 /-- Agent `i` and object `s` block `μ` if `i` prefers `s` to the current assignment and
 `s` is free or its assignee has lower priority than `i` at `s`.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 2. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Problem.Blocks (μ : Assignment I S) (i : I) (s : S) : Prop :=
   (p.pref i).lt (some s) (μ.val i) ∧
     (HouseUnmatched μ.val s ∨ ∃ j, μ.val j = some s ∧ (p.priority s).lt i j)
 
 /-- Some agent strictly prefers being unassigned to the assignment under `μ`.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 2. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Problem.BlockedByAgent (μ : Assignment I S) : Prop :=
   ∃ i, (p.pref i).lt none (μ.val i)
 
 /-- A mechanism is Pareto efficient if every problem receives a Pareto-efficient outcome.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, paragraph 3. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Mechanism.IsParetoEfficient (φ : Mechanism I S) : Prop :=
   ∀ p : Problem I S, p.IsParetoEfficient (φ p)
 
@@ -95,35 +126,52 @@ open Classical in
 produces a strictly better assignment under the agent's true ranking. Priorities and all
 other reports stay fixed.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, strategy-proofness formula. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def Mechanism.IsStrategyProof (φ : Mechanism I S) : Prop :=
   ∀ (p : Problem I S) (i : I) (r : StrictTotalOrder (Option S)),
     ¬ (p.pref i).lt ((φ { p with pref := update p.pref i r }).val i) ((φ p).val i)
 
 namespace Problem
 
--- The outside option is always available, even when no object remains.
+/-- The options still available under `μ` are `none` and each object not yet assigned.
+
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def menu (μ : Assignment I S) : Set (Option S) :=
   {x | x.elim True (HouseUnmatched μ.val)}
 
 /-- The agent's best option among the unassigned objects and `none`. Choosing `none`
 means that no available object is acceptable.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def choice (μ : Assignment I S) (i : I) : Option S :=
   (exists_favorite_eq_some (p.pref i) (S := menu μ) ⟨none, trivial⟩).choose
 
 /-- The agents from `A` still present after those with no acceptable object have left.
 Only these agents enter the priority comparisons, regardless of which object they want.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 def active (A : Set I) (μ : Assignment I S) : Set I := {i ∈ A | p.choice μ i ≠ none}
 
 variable {A : Set I}
 
 /-- The highest-priority agent at `s` in the nonempty set `A`.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def first (hA : A.Nonempty) (s : S) : I :=
   (exists_favorite_eq_some (p.priority s) hA).choose
 
@@ -131,14 +179,20 @@ noncomputable def first (hA : A.Nonempty) (s : S) : I :=
 active agent at that object. The self-pointer for `none` only extends the function
 outside the active set.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def pointer (μ : Assignment I S) (h : (p.active A μ).Nonempty) (i : I) : I :=
   (p.choice μ i).elim i (p.first h)
 
 /-- Active agents on trading cycles: following the two-step pointers a positive number
 of times returns to the starting agent.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def traders (μ : Assignment I S) (h : (p.active A μ).Nonempty) : Set I :=
   p.active A μ ∩ periodicPts (p.pointer μ h)
 
@@ -158,7 +212,10 @@ open Classical in
 /-- Assign all agents on trading cycles their choices simultaneously, retaining all other
 assignments. Two traders cannot take the same object: they would have the same successor.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def trade (μ : Assignment I S) (h : (p.active A μ).Nonempty) : Assignment I S := by
   refine ⟨fun i => if i ∈ p.traders μ h then p.choice μ i else μ.val i, ?_⟩
   have free {i s} (h : p.choice μ i = some s) : HouseUnmatched μ.val s := by
@@ -182,7 +239,10 @@ open Classical in
 wants an available object, return `μ`. Otherwise trade along all cycles and continue with
 only the active agents who did not trade.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def run (A : Set I) (μ : Assignment I S) : Assignment I S :=
   if h : (p.active A μ).Nonempty then
     run (p.active A μ \ p.traders μ h) (p.trade μ h)
@@ -201,7 +261,10 @@ each remaining object points to the highest-priority agent among those still poi
 to some object. All agents on cycles receive the objects they point to and leave with
 them before the next round. Either finite set may be empty.
 
-Source: ATLAS, *Priority-based matching and top trading cycles*, TTC algorithm. -/
+Source: [Atila Abdulkadiroğlu, Yeon-Koo Che, Parag A. Pathak, Alvin E. Roth and Olivier Tercieux,
+*Efficiency, justified envy, and incentives in priority-based matching*,
+American Economic Review: Insights 2 (2020), 425–442
+(Section I.A) (not read; unverified)][abdulkadiroglu2020efficiency]. -/
 noncomputable def topTradingCycles : Mechanism I S :=
   fun p => p.run Set.univ ⟨fun _ => none, by simp [IsSubmatching]⟩
 
