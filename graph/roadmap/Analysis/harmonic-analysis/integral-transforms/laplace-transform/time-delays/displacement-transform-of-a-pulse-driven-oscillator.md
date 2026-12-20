@@ -23,7 +23,7 @@ $$
 
 ## Depends on
 
-- [Unit step path](../../../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/step-ind.md)
+- [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md). $H_a$ is the indicator of $[a,\infty)$.
 - [A derivative vector at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/a-derivative-vector-at-a-point.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Laplace transform with a given value](../has-laplace.md)
@@ -39,4 +39,4 @@ $$
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.12, §6.2.3, (6.1) and Example 6.2.2, pp. 302–303, for the two shifts and the oscillator. See §6.1.1, Examples 6.1.1 and 6.1.4 and Theorem 6.1.1, pp. 294–295, for the unit signal, delayed step and linearity, and §6.2.1, Table 6.2, p. 300, for the derivative rule.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.12 (11 December 2026), §6.2.3, (6.1) and Example 6.2.2, pp. 302–303, for the two shifts and the oscillator. See §6.1.1, Examples 6.1.1 and 6.1.4 and Theorem 6.1.1, pp. 294–295, for the unit signal, delayed step and linearity, and §6.2.1, Table 6.2, p. 300, for the derivative rule.

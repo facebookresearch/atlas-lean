@@ -27,4 +27,4 @@ Integrate $e^{-st}x''(t)$ by parts on each piece up to a finite time $T$ beyond 
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.12, §6.2.1, p. 300, Table 6.2 and the preceding integration by parts argument for continuous functions with piecewise continuous derivatives. This is the bounded case with finitely many cuts.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.12 (11 December 2026), §6.2.1, p. 300, Table 6.2 and the preceding integration by parts argument for continuous functions with piecewise continuous derivatives. This is the bounded case with finitely many cuts.

@@ -9,4 +9,4 @@ $$
 ## Sources
 
 - ATLAS, [hasLaplace_one](https://github.com/facebookresearch/atlas-lean/blob/ea4b1150aaaedd15dad8883453309f33df9bb057/library/MathlibExt/Analysis/LaplaceTransform/BasicProperties.lean#L165-L174), for the stated result.
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.12, §6.1.1, Example 6.1.1, p. 294, for the real scalar case.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.12 (11 December 2026), §6.1.1, Example 6.1.1, p. 294, for the real scalar case.
