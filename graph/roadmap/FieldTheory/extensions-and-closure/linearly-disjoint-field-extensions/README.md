@@ -19,3 +19,4 @@
 - [Field extensions stay irreducible under finite separable base change](irreducible-space-tensor-product-of-is-s.md)
 - [Testing tensor products of fields by common embeddings](field-tensor-products-and-common-embeddings/README.md)
 - [Products of independent families in linearly disjoint fields](bases-after-linearly-disjoint-base-change/README.md)
+- [Maximal degree for odd-prime-power radicals](maximal-degree-for-odd-prime-power-radicals/README.md)
