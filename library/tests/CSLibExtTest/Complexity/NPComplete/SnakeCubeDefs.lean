@@ -26,7 +26,7 @@ example : Across (N := 2) (fun _ => 0) (0, true) (fun j => if j = 0 then 1 else 
   unfold Across; decide
 
 /-- A cell two steps away is not across any face. -/
-example : ¬ Across (N := 3) (fun _ => 0) (0, true) (fun j => if j = 0 then 2 else 0) := by
+example : ∀ f, ¬ Across (N := 3) (fun _ => 0) f (fun j => if j = 0 then 2 else 0) := by
   unfold Across; decide
 
 /-- Moving along axis `0` leaves the other coordinates alone. -/
