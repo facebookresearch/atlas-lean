@@ -123,9 +123,18 @@ private lemma pointCount (f : P p) (m : ℕ) (hm : 0 < m) :
   exact Nat.mul_comm ..
 
 /-- **Closed-point residue degrees determine, and are determined by, the plane curve point counts.**
-Evaluation identifies points over the degree-m field with algebra maps out of the actual
-coordinate ring. Each maximal ideal of degree d has d lifts when d divides m, and otherwise
-none. Counting these fibers gives the point count; Möbius inversion recovers the degree counts.
+Let $p$ be a prime, let $f\in\mathbb F_p[X,Y]$ be arbitrary (possibly zero or constant), and let
+$R=\mathbb F_p[X,Y]/(f)$. For $m>0$ let $N_m$ be the number of zeros of $f$ in
+$\mathbb F_{p^m}^2$, and for $d>0$ let $c_d$ be the number of maximal ideals $M$ of $R$ of residue
+degree $d$, that is, with $\dim_{\mathbb F_p} R/M=d$. Then:
+* for every $d>0$ there are only finitely many maximal ideals of $R$ of residue degree $d$;
+* for every $m>0$, evaluation gives a bijection $e$ from the zeros of $f$ in
+  $\mathbb F_{p^m}^2$ onto the $\mathbb F_p$-algebra maps $R\to\mathbb F_{p^m}$, with $e(x)$
+  sending the classes of $X$ and $Y$ to the two coordinates of $x$; and for each maximal ideal
+  $M$ of $R$ of residue degree $d$, the number of zeros $x$ for which $e(x)$ has kernel $M$ is
+  $d$ if $d\mid m$ and $0$ otherwise;
+* for every $m>0$, $N_m=\sum_{d\mid m} d\,c_d$;
+* for every $m>0$, $m\,c_m=\sum_{ab=m}\mu(a)\,N_b$, with $\mu$ the Möbius function.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, IV §9, proof of Proposition 9.8, pp. 153–154. The inverse formula is derived here.
