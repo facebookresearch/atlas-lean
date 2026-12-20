@@ -12,12 +12,15 @@ import all CSLibExt.Complexity.NPComplete.MinimumKCutMemNP
 /-!
 # MINIMUM k-CUT belongs to NP: tests
 
-A triangle with two isolated vertices, split into three parts at cut weight `0`: the triangle is
-one part and each isolated vertex is a part. The check passes with that partition; it fails with
-one isolated vertex fewer, where some part stays empty, and when a certificate marks two entries
-of one part, gives an endpoint a part other than its entry, or leaves out the weight of a cut edge.
-The raw check passes on the encodings, also when the number of vertices is written in a
-noncanonical way.
+The first example restates `minimumKCut_mem_NP`. Instances: the triangle `0, 1, 2` with edge weights
+`2`, `5`, `1`, three parts, and five or four vertices. `check` accepts, with five vertices and the
+bound `0`, the certificate that puts the triangle in the part `0`, and rejects it with four
+vertices. With four vertices, it also rejects a certificate that marks two vertices of the part `0`.
+With five vertices, the bound `6` and the vertex `2` alone in the part `1`, it accepts the
+certificate whose records give the parts and the cut weights, and rejects a record that puts `2` in
+the part `0` and a record that drops the weight `5`. `checkRaw` accepts the encodings of the first
+instance and certificate, also with the number of vertices written as the noncanonical payload
+`[true, false]`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MinimumKCutMemNP
@@ -31,7 +34,8 @@ example : minimumKCutDec ∈ Cslib.Complexity.NP :=
   minimumKCut_mem_NP
 
 -- The triangle `0, 1, 2` with weights `2`, `5` and `1`, on `n` vertices, three parts, bound `B`.
-private abbrev triangle (n B : ℕ) : MinimumKCutInstance := (n, [(0, 1, 2), (1, 2, 5), (2, 0, 1)], 3, B)
+private abbrev triangle (n B : ℕ) : MinimumKCutInstance :=
+  (n, [(0, 1, 2), (1, 2, 5), (2, 0, 1)], 3, B)
 
 -- A proper coloring of the triangle (the vertices `0`, `1`, `2` get the colors `2`, `0`, `1`), one
 -- color pair per edge, for GRAPH COLORING.
