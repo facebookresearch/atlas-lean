@@ -38,20 +38,20 @@ Then:
 
 ## Depends on
 
-- [Tuple](../relational-algebra/tuple.md)
-- [Tuple over a schema](../relational-algebra/is-over.md)
-- [Compatible tuples](../relational-algebra/compatible.md)
-- [Merge of two tuples](../relational-algebra/merge.md)
+- [Tuple](../../../relational-algebra/tuple.md)
+- [Tuple over a schema](../../../relational-algebra/is-over.md)
+- [Compatible tuples](../../../relational-algebra/compatible.md)
+- [Merge of two tuples](../../../relational-algebra/merge.md)
 
 ## Proof depends on
 
-- [Compatible tuples](../relational-algebra/compatible.md)
-- [Merge of two tuples](../relational-algebra/merge.md)
+- [Compatible tuples](../../../relational-algebra/compatible.md)
+- [Merge of two tuples](../../../relational-algebra/merge.md)
 
 ## Related topics
 
-- [Nested-loop join computes the occurrence join (bag semantics)](coe-nested-loop-join.md) and
-  [Block nested-loop join computes the occurrence join (bag semantics), for every partition of the inputs into blocks](coe-block-nested-loop-join.md):
+- [Nested-loop join computes the occurrence join (bag semantics)](../coe-nested-loop-join.md) and
+  [Block nested-loop join computes the occurrence join (bag semantics), for every partition of the inputs into blocks](../coe-block-nested-loop-join.md):
   the natural-join form of the same two algorithms, where the attribute sets may overlap and the
   condition is compatibility.
 

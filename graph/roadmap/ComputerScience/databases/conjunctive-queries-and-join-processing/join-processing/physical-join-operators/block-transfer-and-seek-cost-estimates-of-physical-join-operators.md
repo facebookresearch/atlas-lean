@@ -44,8 +44,8 @@ transfer and one seek, which writes are counted), then has separate pages for:
 ## Depends on
 
 - [Nested-loop and block nested-loop join compute the theta join](nested-loop-and-block-nested-loop-join-compute-the-theta-join.md)
-- [Merge join computes the occurrence join (bag semantics)](coe-merge-join.md)
-- [Hash join computes the occurrence join (bag semantics), for every partitioning function](coe-hash-join.md)
+- [Merge join computes the occurrence join (bag semantics)](../coe-merge-join.md)
+- [Hash join computes the occurrence join (bag semantics), for every partitioning function](../coe-hash-join.md)
 
 ## Proof depends on
 
@@ -53,7 +53,7 @@ None.
 
 ## Related topics
 
-- [External merge sort](../../memory-hierarchy-algorithms/external-memory-algorithms/external-merge-sort.md):
+- [External merge sort](../../../../memory-hierarchy-algorithms/external-memory-algorithms/external-merge-sort.md):
   the I/O count of merge sort in the external-memory model of Aggarwal and Vitter, which counts
   block transfers only.
 
