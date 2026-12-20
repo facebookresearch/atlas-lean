@@ -88,12 +88,15 @@ private lemma divs (j : Fin 5) : let p : R := ⟨1,1⟩
 /-- **Five Gaussian Pythagorean triples have four parameter choices apiece.**
 The triples $(\alpha,\beta,\gamma)$ are $(-1+2i,2+2i,1+2i)$, $(3+2i,2+6i,3+6i)$, $(3-6i,6+2i,3-2i)$,
 $(-1+6i,18+6i,17+6i)$ and $(11+8i,16+4i,19+8i)$, given with $u=1$ by $(z,w)=(1+i,1)$, $(2+i,1+i)$,
-$(2-i,1+i)$, $(3+i,3)$ and $(4+i,2)$. For the same ordered output the scalar and both parameters
-change by $(u,z,w)\mapsto(\varepsilon^2 u,\varepsilon z,\varepsilon w)$. The exact orders of the
-middle coordinates at $1+i$ are $3,3,3,3,4$ respectively.
+$(2-i,1+i)$, $(3+i,3)$ and $(4+i,2)$. Each satisfies $\alpha^2+\beta^2=\gamma^2$ and is primitive:
+its entries are pairwise coprime in $\mathbb Z[i]$. For arbitrary Gaussian integers $v,Z,W$, the
+ordered output $(v(Z^2-W^2),2vZW,v(Z^2+W^2))$ equals the corresponding triple iff
+$(v,Z,W)=(\varepsilon^2,\varepsilon z,\varepsilon w)$ for a unique $\varepsilon\in\{1,-1,i,-i\}$.
+The exact orders of the middle coordinates at $1+i$ are $3,3,3,3,4$ respectively.
 
 Source: K. Conrad, [*The Gaussian integers*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf),
-Appendix B, Theorem B.1, pp. 35–37 and table on p. 37. The orders are derived here. -/
+Appendix B, Theorem B.1, pp. 35–37 and table on p. 37. Theorem B.1 compares admissible
+parameters; ruling out all other inputs, and the orders, are derived here. -/
 public theorem five_primitive_gaussian_pythagorean_triples_and_their_unit_fibers :
     let z : Fin 5 → GaussianInt := ![⟨1,1⟩,⟨2,1⟩,⟨2,-1⟩,⟨3,1⟩,⟨4,1⟩]
     let w : Fin 5 → GaussianInt := ![⟨1,0⟩,⟨1,1⟩,⟨1,1⟩,⟨3,0⟩,⟨2,0⟩]
