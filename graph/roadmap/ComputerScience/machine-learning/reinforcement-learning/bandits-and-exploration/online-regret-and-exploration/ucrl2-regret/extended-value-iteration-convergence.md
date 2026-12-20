@@ -28,10 +28,10 @@ At that iteration the greedy policy $\pi_i$ selecting the maximizing extended ac
 
 ## Depends on
 
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Diameter of a Markov decision process](diameter-of-an-mdp.md)
-- [Regret against the optimal average reward](regret-against-optimal-average-reward.md)
-- [UCRL2 and extended value iteration](ucrl2-and-extended-value-iteration.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Diameter of a Markov decision process](../diameter-of-an-mdp.md)
+- [Regret against the optimal average reward](../regret-against-optimal-average-reward.md)
+- [UCRL2 and extended value iteration](../ucrl2-and-extended-value-iteration.md)
 
 ## Proof depends on
 

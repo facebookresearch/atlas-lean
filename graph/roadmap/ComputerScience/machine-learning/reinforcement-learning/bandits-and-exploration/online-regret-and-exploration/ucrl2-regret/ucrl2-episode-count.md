@@ -12,12 +12,12 @@ $$
 
 ## Depends on
 
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [UCRL2 and extended value iteration](ucrl2-and-extended-value-iteration.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [UCRL2 and extended value iteration](../ucrl2-and-extended-value-iteration.md)
 
 ## Proof depends on
 
-- [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+- [Finite Jensen inequality for concave functions](../../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
 
 ## Sources
 
