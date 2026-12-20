@@ -17,9 +17,10 @@ import Mathlib.Tactic
 /-!
 # Independence under latent mixing with a pinned mean
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independence of repeated readings. The criterion for
-all hidden laws at one mean is local.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
+[DOI](https://doi.org/10.1561/0400000010), §2.2.3, Theorem 2.21, p. 22. Vadhan discusses
+independence of repeated readings. The criterion for all hidden laws at one mean is local.
 -/
 
 @[expose] public section
@@ -33,9 +34,11 @@ Multiply each finite class mass by its response probability and sum. For the joi
 one-one cell use the conditional probability of that cell, not the product of the
 two conditional success probabilities unless they are independent within the class.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses averages of random indicators. This notation for
-pooled marginal and joint readings is local. It is Mathlib's `dotProduct`, `p ⬝ᵥ a`. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
+[DOI](https://doi.org/10.1561/0400000010), §2.2.3, Theorem 2.21, p. 22. Vadhan discusses
+averages of random indicators. This notation for pooled marginal and joint readings is local.
+It is Mathlib's `dotProduct`, `p ⬝ᵥ a`. -/
 abbrev pool {I : Type*} [Fintype I] (p a : I → ℝ) : ℝ := p ⬝ᵥ a
 
 private theorem plane {I : Type*} [Fintype I] (s a : I → ℝ) (l r : I) (diff : s r ≠ s l)
@@ -64,9 +67,11 @@ every class, for constants $A,D,E$. Either marginal can play the affine role. No
 within-class independence hypothesis is imposed; changing the prior need not leave
 both marginal readings constant.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent random indicators. The fixed-mean
-mixture criterion and the allowed joint residual are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), nos. 1–3, 1–336,
+[DOI](https://doi.org/10.1561/0400000010), §2.2.3, Theorem 2.21, p. 22. Vadhan discusses
+independent random indicators. The fixed-mean mixture criterion and the allowed joint residual
+are proved here. -/
 theorem criterion {I : Type*} [Fintype I] (s a b j p : I → ℝ) (l r : I) (levels : s r ≠ s l)
     (positive : ∀ i, 0 < p i) (unit : (∑ i, p i) = 1) (center : pool p s = 0) :
     let aligned := fun (f g : I → ℝ) ↦ ∃ A D E : ℝ,
