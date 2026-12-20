@@ -43,4 +43,4 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 
 ## Research directions
 
-- [Maximum number of stable matchings](maximum-number-of-stable-matchings.md)
+- [Maximum number of stable matchings](extremal-stable-matching-counts/README.md)
