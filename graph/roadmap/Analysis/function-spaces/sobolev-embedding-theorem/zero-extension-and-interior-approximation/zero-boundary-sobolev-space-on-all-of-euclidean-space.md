@@ -12,7 +12,7 @@ In particular every $u\in W^{1,p}(\mathbb R^n)$ can be approximated in its $W^{1
 
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../mem-sobolev-wk.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 

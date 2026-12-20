@@ -15,7 +15,7 @@ Define the quotient topology in terms of the class map. Describe a smooth subman
 
 ## Depends on
 
-- [Equivalence relation](../../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Quotient set](../../../../../SetTheory/sets-functions-relations/quotient-set.md)
 - [Quotient topology](../../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 - [Smooth manifold](../../smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)

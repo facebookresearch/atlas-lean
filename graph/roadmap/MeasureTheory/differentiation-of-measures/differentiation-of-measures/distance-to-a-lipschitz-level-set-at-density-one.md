@@ -20,7 +20,7 @@ Write $D(r)$ for the displayed supremum. Kinnunen uses $d(r)=D(r)+r^2$ and asser
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): use the distance defined by the infimum over the nonempty set $A$. Since $x\in A$, the distances on $B(x,r)$ lie between zero and $r$; thus their supremum is finite.
 
 ## Proof depends on

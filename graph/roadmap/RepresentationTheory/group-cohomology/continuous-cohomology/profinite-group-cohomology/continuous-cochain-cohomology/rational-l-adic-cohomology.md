@@ -27,8 +27,8 @@ its image is the torsion subgroup of $H^n_{\mathrm{cts}}(G, T)$.
 - [Finitely generated module](../../../../../RingTheory/modules/finitely-generated-module.md), for finitely generated $\mathbb{Z}_\ell$-modules
 - [The long exact sequence of continuous cohomology](long-exact-sequence-for-continuous-cohomology.md), for the
   connecting homomorphism $\delta$ of $0 \to T \to V \to W \to 0$
-- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$
-- [The field of p-adic numbers](../../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md), for $\mathbb{Q}_\ell$
+- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md), for $\mathbb{Z}_\ell$
+- [The field of p-adic numbers](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md), for $\mathbb{Q}_\ell$
 
 ## Proof depends on
 
