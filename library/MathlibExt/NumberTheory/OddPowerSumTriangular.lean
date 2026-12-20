@@ -44,12 +44,13 @@ private lemma reflected {n : ℕ} (ho : Odd n) (m : ℕ) :
     simp [Nat.cast_sub hjm,ho.neg_pow]
   linear_combination (norm := ring_nf) hneg
 
-/-- **Odd power sums are multiples of the triangular number.** For positive $m$ and odd $n$,
-$m(m+1)/2$ divides $1^n+\cdots+m^n$. The zero term in the finite sum is zero.
+/-- **Odd power sums are multiples of the triangular number.** For any natural number $m$ and odd
+$n$, $m(m+1)/2$ divides $\sum_{j=0}^m j^n$. MacMillan and Sondow assume $m > 0$; the case for all
+$m \in \mathbb{N}$ is proved here.
 
 Source: K. MacMillan and J. Sondow, [*Divisibility of power sums and the generalized Erdős–Moser equation*](https://arxiv.org/abs/1010.2275v4),
 §1, Proposition 1, pp. 1–2. -/
-public theorem triangular_dvd_odd_power_sum (m n : ℕ) (_hm : 0 < m) (hn : Odd n) :
+public theorem triangular_dvd_odd_power_sum (m n : ℕ) (hn : Odd n) :
     m * (m+1) / 2 ∣ ∑ j ∈ range (m+1), j^n := by
   have hn₀ : n ≠ 0 := by obtain ⟨k,hk⟩ := hn; omega
   have h₁ := reflected hn m

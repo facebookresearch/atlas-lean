@@ -24,16 +24,16 @@ import Mathlib.Tactic
 
 namespace Nat
 
-/-- **A coprime term among ten consecutive integers.** Every interval of ten positive integers
-contains an integer relatively prime to the product of all the others. Positivity of $n$ follows
-the source; the proof does not use it, and the statement also holds for $n = 0$.
+/-- **A coprime term among ten consecutive integers.** For every natural number $n$, the interval
+$\{n, \dots, n + 9\}$ contains an integer relatively prime to the product of all the others.
+The cited solution assumes $n > 0$; the statement for all $n \in \mathbb{N}$ is proved here.
 
 Source: A. Kumar, [*18.781 Theory of Numbers*, solutions to Problem Set
 7](https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/resources/mit18_781s12_pset7sol/),
 MIT OCW, Spring 2012, problem 2, p. 1. The proof takes the source's first step (a prime dividing
 two of the terms divides their difference, so it is 2, 3, 5 or 7) and replaces its count of the
 bad terms with a check of the residue classes modulo $210$. -/
-public theorem exists_coprime_prod_ten_consecutive (n : ℕ) (_hn : 0 < n) :
+public theorem exists_coprime_prod_ten_consecutive (n : ℕ) :
     ∃ x ∈ Finset.Icc n (n + 9), x.Coprime (∏ y ∈ (Finset.Icc n (n + 9)).erase x, y) := by
   have table : ∀ r : Fin 210, ∃ i : Fin 10, (r.val + i.val).Coprime 210 := by decide +kernel
   obtain ⟨i, hi⟩ := table ⟨n % 210, Nat.mod_lt _ (by decide)⟩
