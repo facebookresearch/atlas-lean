@@ -18,6 +18,7 @@ import Mathlib.Geometry.Group.WordMetric
 import Mathlib.GroupTheory.Finiteness
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.SemidirectProduct
+import Mathlib.GroupTheory.Torsion
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import MathlibExt.GroupTheory.GroupClassesShared
 
@@ -26,8 +27,8 @@ import MathlibExt.GroupTheory.GroupClassesShared
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.106 (R.
-Phillips). UnsolvedMath record UM-00700798 (`KOU-11.106`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
+Phillips) (not read; unverified). UnsolvedMath record UM-00700798 (`KOU-11.106`), dataset
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 We construct a tower of periodic groups. At each step every nonidentity element of the old
 group normally generates at least the whole old group in the new one. The direct limit is
@@ -383,15 +384,10 @@ private abbrev Extension := base hG L.c ⋊[L.action hG] H
 open SemidirectProduct
 
 private theorem torsion (hH : ∀ h : H, IsOfFinOrder h) (w : L.Extension hG) : IsOfFinOrder w := by
-  obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (hH (rightHom w))
-  rw [← map_pow] at he
-  obtain ⟨p, hp⟩ := (show w ^ n ∈ (inl : base hG L.c →* L.Extension hG).range by
-    rw [range_inl_eq_ker_rightHom]; exact he)
-  apply IsOfFinOrder.of_pow (n := n) _ hn.ne'
-  obtain ⟨m, hm, em⟩ := isOfFinOrder_iff_pow_eq_one.mp (moves_torsion hG p.property)
-  rw [← hp]
-  exact isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm, by
-    rw [← map_pow, show p ^ m = 1 from Subtype.ext em, map_one]⟩
+  have t : IsMulTorsion (base hG L.c) := fun p =>
+    Submonoid.isOfFinOrder_coe.mp (moves_torsion hG p.property)
+  exact IsMulTorsion.extension_closed (f := rightHom) range_inl_eq_ker_rightHom hH
+    (IsMulTorsion.of_surjective inl.rangeRestrict_surjective t) w
 
 /-! ### Controlled translations
 
@@ -722,12 +718,7 @@ private theorem simple_limit (F : ℕ → Type) [∀ n, Group (F n)] [Nontrivial
     push Not at h
     obtain ⟨x, hx, hne⟩ := h
     exact N.eq_top_iff'.mpr fun y => all x y hne hx
-  · intro s
-    induction s using DirectLimit.induction f with
-    | _ i x =>
-      obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (torsion i x)
-      change IsOfFinOrder (g i x)
-      exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [← map_pow, he, map_one]⟩
+  · exact DirectLimit.induction f fun i x => (g i).isOfFinOrder (torsion i x)
 
 private theorem tower (A : Stage) [Nontrivial A.carrier] :
     ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
@@ -758,20 +749,16 @@ affirmative; the result is due to A. Yu. Olshanskii (1992).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.106 (R.
-Phillips); resolution: A. Yu. Olshanskii, Embedding periodic groups in simple periodic groups, Ukr.
-Mat. Zh. 44 (1992), 845-847 (Russian); English translation: Ukrain. Math. J. 44 (1992), 761-763,
-Kourovka Archive, Problem 11.106 ("Yes").
+Phillips) (not read; unverified); resolution: A. Yu. Olshanskii, Embedding periodic groups in simple
+periodic groups, Ukr. Mat. Zh. 44 (1992), 845-847 (Russian); English translation: Ukrain. Math. J.
+44 (1992), 761-763 (not read; unverified).
 -/
 public theorem periodicGroupEmbedsInSimplePeriodic_holds :
     periodicGroupEmbedsInSimplePeriodic := by
   intro G grp hG
   -- Include a nontrivial finite factor so that the limit is nontrivial even for the trivial group.
-  have h (x : G × Perm Bool) : IsOfFinOrder x := by
-    obtain ⟨n, hn, en⟩ := isOfFinOrder_iff_pow_eq_one.mp (hG x.1)
-    obtain ⟨m, hm, em⟩ := isOfFinOrder_iff_pow_eq_one.mp (isOfFinOrder_of_finite x.2)
-    refine isOfFinOrder_iff_pow_eq_one.mpr ⟨n * m, mul_pos hn hm, Prod.ext ?_ ?_⟩
-    · simp [pow_mul, en]
-    · rw [Nat.mul_comm]; simp [pow_mul, em]
+  have h (x : G × Perm Bool) : IsOfFinOrder x :=
+    IsOfFinOrder.prod_iff.mpr ⟨hG x.1, isOfFinOrder_of_finite x.2⟩
   let A : Stage := ⟨G × Perm Bool, h⟩
   have : Nontrivial A.carrier := (inferInstance : Nontrivial (G × Perm Bool))
   obtain ⟨S, groupS, simple, torsion, f, hf⟩ := tower A
