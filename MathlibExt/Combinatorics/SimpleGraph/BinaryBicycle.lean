@@ -34,9 +34,10 @@ open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **Binary vertex-edge boundary matrix.** Restrict the incidence matrix of a finite simple
-graph to its actual edges and take entries in the two-element field. Multiplication computes
-incident-edge parity; transposed multiplication computes the cut of a vertex labeling.
+/-- **Binary vertex-edge boundary matrix.** Restrict the incidence matrix of a simple graph
+to its actual edges and take entries in the two-element field. For a finite graph,
+multiplication computes incident-edge parity and transposed multiplication computes the cut
+of a vertex labeling.
 
 Source: H. Bruhn, S. Kosuch and M. Win Myint, *Bicycles and left-right tours in locally finite
 graphs*, [§§1–3, pp. 2–5](https://preprint.math.uni-hamburg.de/public/papers/hbm/hbm2008292.pdf#page=2),
@@ -279,18 +280,15 @@ private lemma tree_cast (r : V) : (reduced G r).det = (numSpanningTrees G : ZMod
     ext i j; by_cases eq : i = j <;> simp [lapMatrix, degMatrix, adjMatrix_apply, eq]
   rw [RingHom.map_det_submatrix, mat] at h; simpa using h
 
+-- Example: the singleton graph has one spanning tree and a zero-dimensional bicycle space.
 /-- **Spanning-tree parity detects bicycles.** A connected finite simple graph has an odd
 number of spanning trees if and only if the only binary edge vector which is both a cut and
-a flow is the zero vector. The singleton graph has one tree and a zero-dimensional bicycle
-space.
+a flow is the zero vector.
 
-Sources:
-- G. Coutinho and H. Liu, *No Laplacian Perfect State Transfer in Trees*,
-  [p. 7, paragraph after Corollary 4.2](https://arxiv.org/pdf/1408.2935#page=7), state the connected-graph
-  parity criterion and point to K. A. Berman.
-- K. A. Berman, *Bicycles and Spanning Trees* (1986), [abstract](https://doi.org/10.1137/0607001),
-  gives a stronger factorization of the spanning-tree number and a corresponding decomposition
-  of bicycle groups. Taking the coefficient group of order two gives the parity criterion. -/
+Source: G. Coutinho and H. Liu, *No Laplacian Perfect State Transfer in Trees*,
+[p. 7, paragraph after Corollary 4.2](https://arxiv.org/pdf/1408.2935#page=7), state the
+connected-graph parity criterion and credit it to K. A. Berman, *Bicycles and Spanning Trees*
+(1986). -/
 public theorem odd_spanningTrees_iff_bicycleSpace_bot (conn : G.Connected) :
     Odd (numSpanningTrees G) ↔ G.binaryBicycleSpace = ⊥ := by
   obtain ⟨r⟩ := conn.nonempty; let e := G.bicycleGroundEquiv conn r
@@ -450,11 +448,12 @@ private lemma del_gram (r : V) (e : G.edgeSet) :
     ← sum_erase_add _ _ (mem_univ e.val)]
   simp only [↓reduceIte, add_zero]; apply sum_congr rfl; intro t ht; simp [(mem_erase.mp ht).1]
 
+-- Example: deleting a bridge leaves zero spanning trees, an even count.
 /-- **Odd spanning trees after deleting an edge of a graph with odd tree count.** In a
 finite simple graph with an odd number of spanning trees, ground any vertex and
 project the edge singleton onto the binary cut space along the flow space. Deleting that
 edge leaves an odd number of spanning trees exactly when the cut projection is zero on the
-edge itself. A bridge is included: its deletion gives zero trees.
+edge itself. The graph left after deleting the edge need not be connected.
 
 Source: Bruhn, Kosuch and Win Myint, *Bicycles and left-right tours in locally finite graphs*,
 [§4, pp. 8–9](https://preprint.math.uni-hamburg.de/public/papers/hbm/hbm2008292.pdf#page=9),
