@@ -20,10 +20,11 @@ namespace MathlibExt.GameTheory.DeletionRebates
 
 open Finset
 
-/-- **One bidder's leave-one-out rebate.** Erase the bidder's report, sort all remaining
-bids from largest to smallest, and divide their second-largest value by the original bidder
-count. Equal bids are distinct entries, not distinct prices. A missing second bid contributes
-zero, although the revenue formulas below assume at least three bidders.
+/-- **One bidder's leave-one-out rebate.** For a list $b$ of real bids and a natural number
+$i$ (a zero-based index), erase the entry at index $i$ (if $i$ is out of range the list is left
+intact), sort the remaining entries from largest to smallest, and divide the second entry of
+the sorted list (its second-largest value, equal bids counted as separate entries) by the
+length of $b$. If the sorted list has fewer than two entries, the value used is zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 16.2.3 and Theorem 16.2.6, pp. 290–292,
@@ -31,10 +32,11 @@ use report-independent terms in Groves payments. This particular redistribution 
 def rebate (b : List ℝ) (i : ℕ) : ℝ := (
   (((b.eraseIdx i).mergeSort (fun x y => decide (x ≥ y)))[1]?.getD (0 : ℝ)) / (b.length : ℝ))
 
-/-- **Own-report independence and incentive preservation.** On any list of real bids, changing
-one report leaves that bidder's rebate unchanged. Hence the difference between the bidder's
-utilities for two possible own reports is unchanged by adding the rebate to either utility,
-even if the bidder would rise or fall in the sorted list. Utility levels may change.
+/-- **Own-report independence and incentive preservation.** For any list of real bids and any
+in-range index $i$, replacing the entry at $i$ by any real $v$ leaves the rebate at $i$
+unchanged. Hence, for reports $v$, $z$ and real utilities $U$, $V$, adding the rebate at $i$
+for the list with $v$ to $U$ and the rebate at $i$ for the list with $z$ to $V$ (the rebate
+added to both utilities) leaves the difference $U - V$ unchanged.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 16.2.6 and its proof, p. 292, give
@@ -47,8 +49,8 @@ theorem independent (b : List ℝ) (i : Fin b.length) (v z U V : ℝ) :
     simp [rebate, List.eraseIdx_set]
   rw [e v, e z]; exact ⟨rfl, by ring⟩
 
-/-- **Exact total returned to the bidders.** List the nonnegative bids in descending order,
-with at least three entries, second bid $s$, third bid $t$, and $N$ bidders. The two highest
+/-- **Exact total returned to the bidders.** Take a list of real bids in nonincreasing order,
+with at least three entries, second bid $s$, third bid $t \ge 0$, and $N$ bidders. The two highest
 ranked bidders each get $t/N$; every remaining bidder gets $s/N$. From second-price revenue
 $s$ the seller therefore retains $2(s-t)/N$. The mechanism runs no deficit and returns at
 least the fraction $(N-2)/N$ of revenue, with equality in the lower bound when $t=0$.
