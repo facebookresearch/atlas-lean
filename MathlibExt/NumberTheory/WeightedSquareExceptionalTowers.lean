@@ -94,9 +94,9 @@ Consider $x^2+y^2+z^2+dw^2$ with $x,y,z,w\ge0$. If $d\equiv1\pmod8$, the positiv
 are the $n\equiv7\pmod8$ with $n<d$, and the $4^a(8j+7)$ with $a\ge1$ and $4(8j+7)<d$. If
 $d=8\cdot4^b$, it omits exactly the $4^a(8j+7)$ with $a\le b$.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 18, Example 2,
-p. 222; posed as an exercise after Proposition 19.9, Chapter 19 §2.2, p. 242,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=242>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 18,
+Example 2, p. 222; posed as an exercise after Proposition 19.9, Chapter 19 §2.2, p. 242
+(not read; unverified).
 The exact missing sets are derived using the three-square theorem. -/
 public theorem exceptional_towers_for_three_squares_and_a_weight :
     (∀ d n : ℕ, d%8=1 → ((¬∃ x y z w : ℕ,x^2+y^2+z^2+d*w^2=n) ↔
