@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-eq-of-real.md"}], "id": "af_f6266c8d48428c11f9820167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.binaryRelativeEntropy_eq_ofReal"}}]}

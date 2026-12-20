@@ -1,23 +1,40 @@
 # Swap regret of the path mixture is controlled by external regret of the levels
 
-In online learning with $N$ actions (or a hypothesis class $F$), at each round $t = 1, \dots, T$ the learner chooses a distribution $p_t$ over actions and an adversary chooses a loss vector $\ell_t \in [0,1]^N$. The **(normalized, distributional) swap regret** is
+Let $K$ be a finite nonempty set of actions and
+$F$ a set of loss vectors $K\to[0,1]$ closed under convex combinations. Let $A$ be a learner, which
+recommends a distribution $A(\xi,h)$ on $K$ from a seed $\xi$ and a history $h$ of losses, and which
+is an external-regret learner as TreeSwap's construction takes it: measurable in its seed and
+history, with expected external regret at most $R(n)$ after $n$ rounds against every measurable
+adaptive adversary with losses in $F$, for seeds drawn from a law $\mu$. Suppose that for every seed
+$\xi$ and every sequence of $M$ losses $\ell_1,\ldots,\ell_M$ in $F$, the external regret of $A$ on
+it, $\sum_j\sum_a q_j(a)\ell_j(a)-\min_{a\in K}\sum_j\ell_j(a)$ with
+$q_j=A(\xi,(\ell_1,\ldots,\ell_{j-1}))$, is at most $\varepsilon M$. Let $M\ge2$, $d\ge1$ and
+$M^{d-1}\le T\le M^d$. Then for every bank of seeds for the instances of $A$ and every sequence of
+losses $\ell_1,\ldots,\ell_T$ in $F$, the distributions $p_1,\ldots,p_T$ that TreeSwap plays on it,
+$p_t$ after the losses of the rounds before $t$, have swap regret
+$\sum_t\sum_a p_t(a)\ell_t(a)-\min_{\phi:K\to K}\sum_t\sum_a p_t(a)\ell_t(\phi(a))$ at most
+$T(\varepsilon+3/d)$.
 
-$$
-\mathrm{SwapReg}_T = \frac{1}{T}\max_{\phi : [N] \to [N]} \sum_{t=1}^T \sum_{a} p_t(a)\big(\ell_t(a) - \ell_t(\phi(a))\big),
-$$
+Source's version: Dagan, Daskalakis, Fishelson and Golowich state this for a countable set of
+actions and a class of utilities in $[0,1]$ closed under convex combinations, for a learner that
+plays distributions and whose normalized external regret over $M$ rounds is at most $\varepsilon$
+for every sequence of utilities an adaptive adversary chooses; here the set of actions is finite,
+losses replace utilities, and the learner has a seed, with the bound for every seed, and, as
+TreeSwap's construction takes it, the learner is measurable with an expected-regret guarantee, which
+the source does not assume.
 
-and the learner achieves **$\varepsilon$-swap regret** after $T$ rounds if $\mathbb{E}[\mathrm{SwapReg}_T] \le \varepsilon$ against every adaptive adversary. In the non-distributional variant the learner must play a sampled action rather than a distribution. Let the losses range over a class closed under convex combinations (so that block averages are again admissible losses), and suppose $\mathcal{A}$, run for $M$ rounds against an adaptive adversary, guarantees normalized external regret at most $\varepsilon$. Then for $M \ge 2$ and $M^{d-1} \le T \le M^d$, TreeSwap satisfies $\mathrm{SwapReg}_T \le \varepsilon + 3/d$. The bound depends on the external-regret guarantee only, not on the number of actions, and therefore holds for arbitrary (possibly infinite) action sets and hypothesis classes whenever a no-external-regret learner exists.
+## Remarks
 
-## Proof sketch
-
-Fix a swap function $\phi$. Decompose the rounds into the nested blocks of the tree; on a block of level $k$, the instance at level $k$ plays a fixed distribution on each of its $M$ sub-blocks and has external regret at most $\varepsilon$ against every fixed comparator over those sub-blocks. Within a sub-block, the mixture $p_t$ changes only through the deeper levels, and a telescoping argument across levels shows that the swap deviation $\phi$ applied to the mixture can be charged to the external regret of each level against the comparator $\phi$ applied to that level's frozen distribution, up to boundary terms from the levels whose distributions are not yet frozen and from a horizon $T$ that is not a power of $M$, which contribute at most $3/d$ in total.
-
-## Depends on
-
-- [TreeSwap: swap regret from external regret on a tree of restarts](treeswap-algorithm.md)
-- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
-- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
+The source's claims beyond the statement above. Dagan, Daskalakis, Fishelson and Golowich state the result for a
+countable set of actions with the discrete σ-algebra, for utilities and a learner with no seed, with the normalized
+swap regret bounded by $R_{\mathrm{Alg}}(M) + 3/d$ for every adversarial sequence (Section 2.1, p. 10 of the full
+version, whose printed pages are used here, and Theorem 3.1, p. 12). That form is
+[Swap regret of TreeSwap over a countable set of actions](../swap-and-internal-regret/swap-regret-of-treeswap-over-a-countable-set-of-actions.md).
+Their swap regret is the distributional one, for a learner that plays a distribution over actions; they recall that a
+learner which must play a single action, possibly at random, faces a lower bound of order $\sqrt{NT}$ with $N$
+actions, which the distributional setting escapes (Section 2.1, p. 10). The bound in expectation against adaptive
+adversaries is the [expected form of the lemma](tree-swap-has-expected-swap-regret.md).
 
 ## Sources
 
-- Y. Dagan, C. Daskalakis, M. Fishelson, N. Golowich, "From External to Swap Regret 2.0: An Efficient Reduction for Large Action Spaces", STOC (2024), arXiv:2310.19786, Theorem 3.1.
+- Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024 (not read; unverified); the full version, arXiv:2310.19786v4 (the version read), with its printed page numbers: Theorem 1.1, the informal form for $T = M^d$ (p. 3), and Section 3, Assumption 1 and Theorem 3.1 (p. 12), Algorithm 1 (p. 13) and the proof of Theorem 3.1 (pp. 13–14). <https://arxiv.org/abs/2310.19786v4>

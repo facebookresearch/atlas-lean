@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/second-page/signed-vertical-homology-complex.md"}], "id": "af_1548c2d2f2b615fe7f22f80d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.signedVerticalHomologyComplex"}}]}

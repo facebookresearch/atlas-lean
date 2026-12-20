@@ -10,14 +10,14 @@ $$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the partial sum has coefficients in $\mathbb C$ and includes the term of degree $n$.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
-- [Extended supremum norm on a set](../normal-convergence-of-series-of-functions/sup-norm-on.md): the same error bound applies throughout the disc.
+- [Closed Disc](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md)
+- [Extended supremum norm on a set](../uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): the same error bound applies throughout the disc.
 
 ## Proof depends on
 
 - [Tail of a geometric series](has-sum-geometric-tail-of-norm-lt-one.md): starting at index zero gives the pointwise sum $1/(1-z)$ on $|z|<1$.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](geometric-series-convergence.md): the nonnegative real series with ratio $\rho$ supplies the majorant.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): apply the majorant $\rho^j$ to the terms $z^j$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): apply the majorant $\rho^j$ to the terms $z^j$.
 
 ## Sources
 

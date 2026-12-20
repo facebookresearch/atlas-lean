@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/same-support-2.md"}], "id": "af_096e20d0b1be3e6685599963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing.SameDistribution.sameSupport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/blast-system-width.md"}], "id": "af_685bf0e374603850b4026517", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.blastSystem_width"}}]}

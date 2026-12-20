@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/waves-and-acoustics/acoustic-power-transmission/effective-power-transmission-loss-lt-db.md"}], "id": "af_bc06ba202baba516c57cb924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Acoustics.effectivePowerTransmission_loss_lt_db_average"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/infinite-b.md"}], "id": "af_15402b5dd015da8073f376f2", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.infiniteB"}}]}

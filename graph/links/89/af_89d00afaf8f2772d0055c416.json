@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/rips-one-pair-count-empty.md"}], "id": "af_89d00afaf8f2772d0055c416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.ripsOnePairCount_empty"}}]}

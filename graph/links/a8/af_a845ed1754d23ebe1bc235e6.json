@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/continuous-on.md"}], "id": "af_a845ed1754d23ebe1bc235e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.continuousOn"}}]}

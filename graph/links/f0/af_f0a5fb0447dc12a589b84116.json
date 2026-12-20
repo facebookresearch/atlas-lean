@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/max-lateness.md"}], "id": "af_f0a5fb0447dc12a589b84116", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.maxLateness"}}]}

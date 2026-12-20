@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/square-matrix-multiplication-rank-eq.md"}], "id": "af_b614e4ffd5d29cbc10ecaf19", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.squareMatrixMultiplicationRank_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/primal-objective-eq-dual-objective-iff.md"}], "id": "af_fd6a6271577c8c458d707eb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.primalObjective_eq_dualObjective_iff"}}]}

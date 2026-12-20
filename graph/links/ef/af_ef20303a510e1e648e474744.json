@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/cut-edge-eq-of-not-adjacent.md"}], "id": "af_ef20303a510e1e648e474744", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.cutEdge_eq_of_not_adjacent"}}]}

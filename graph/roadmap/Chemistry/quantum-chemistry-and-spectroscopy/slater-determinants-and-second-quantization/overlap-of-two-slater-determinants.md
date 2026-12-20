@@ -26,8 +26,8 @@ For real finite-dimensional inner-product spaces the exterior-power identities c
 ## Proof depends on
 
 - [Hölder’s inequality for nonnegative functions](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with exponents $2,2$ for the two orbital magnitudes.
-- [Tonelli for products](../../../MeasureTheory/integration/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), to establish absolute integrability in all $N$ coordinates.
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md), iterated to factor each complex integral.
+- [Tonelli for products](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), to establish absolute integrability in all $N$ coordinates.
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md), iterated to factor each complex integral.
 
 ## Expansion
 

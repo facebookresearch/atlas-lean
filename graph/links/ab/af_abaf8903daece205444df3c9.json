@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homogeneous-subcomplex/lift-through-mono-degree.md"}], "id": "af_abaf8903daece205444df3c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.liftThroughMonoDegree"}}]}

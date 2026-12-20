@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_SHA256__'; style-src 'unsafe-inline'; img-src data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS control board</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --soft: #f6f8fa;
+  --link: #0969da; --warn: #9a6700; --warnbg: #fff8c5; --bad: #cf222e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d;
+  --soft: #161b22; --link: #4493f8; --warn: #d29922; --warnbg: #2d2a1a; --bad: #f85149; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg);
+  color: var(--fg); }
+header, #status, nav, #filters, main { padding: 0 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 12px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 17px; margin: 22px 0 6px; }
+h3 { font-size: 15px; margin: 16px 0 6px; }
+a { color: var(--link); }
+.muted, .zero { color: var(--muted); }
+.note { color: var(--muted); max-width: 980px; margin: 4px 0 10px; }
+.button { border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; background: var(--soft);
+  cursor: pointer; }
+.button input { display: none; }
+.fresh { margin: 8px 0; }
+.warn { background: var(--warnbg); color: var(--warn); border-radius: 6px; padding: 4px 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+.card { text-align: left; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 6px;
+  padding: 6px 10px; background: var(--soft); color: var(--fg); font: inherit; cursor: pointer; }
+.card b { display: block; font-size: 20px; }
+.facts { margin: 6px 0; }
+.facts > span { margin-right: 18px; white-space: nowrap; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 12px; }
+nav button { font: inherit; border: 1px solid transparent; border-bottom: none; background: none; color: var(--fg);
+  padding: 6px 12px; border-radius: 6px 6px 0 0; cursor: pointer; }
+nav button.on { border-color: var(--line); background: var(--bg); font-weight: 600; margin-bottom: -1px; }
+#filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 10px; padding-bottom: 4px; }
+#filters input, #filters select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); }
+#filters input { width: 220px; }
+table { border-collapse: collapse; margin: 6px 0 12px; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: var(--soft); position: sticky; top: 0; font-weight: 600; white-space: nowrap; }
+td.n, th.n { text-align: right; }
+tr.row { cursor: pointer; }
+tr.row:hover { background: var(--soft); }
+tr.detail > td { background: var(--soft); }
+button.who, button.num { font: inherit; border: none; background: none; padding: 0; color: var(--link);
+  cursor: pointer; }
+button.who:hover, button.num:hover { text-decoration: underline; }
+.stage { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; white-space: nowrap;
+  background: var(--c); color: #fff; }
+.s-in-work { --c: #6e7781; } .s-merging { --c: #8250df; } .s-awaiting-dependency { --c: #57606a; }
+.s-awaiting-author { --c: #bc4c00; } .s-needs-maintainer { --c: #cf222e; } .s-ready-to-merge { --c: #1a7f37; }
+.s-ongoing-review { --c: #0969da; } .s-awaiting-review { --c: #9a6700; } .s-unknown { --c: #6e7781; }
+.chip { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; margin: 1px 2px;
+  font-size: 12px; white-space: nowrap; }
+.chip.bad { border-color: var(--bad); color: var(--bad); }
+.chip.warn { padding: 0 7px; }
+.pager button { font: inherit; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0 8px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+code { font-size: 12px; }
+footer { padding: 10px 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ATLAS control board</h1>
+  <span id="source" class="muted">No data loaded.</span>
+  <label class="button">Load files<input id="files" type="file" accept=".gz,.json" multiple></label>
+</header>
+<section id="status"></section>
+<nav id="tabs"></nav>
+<form id="filters" role="search">
+  <input id="q" type="search" placeholder="PR number or login" aria-label="Pull request number or login">
+  <select id="stage" aria-label="Stage"></select>
+  <select id="flag" aria-label="Only"></select>
+  <select id="sort" aria-label="Order"></select>
+  <span id="who"></span>
+  <button id="clear" type="button" class="button">Clear</button>
+</form>
+<main id="view"><p class="note">Loading… If this stays, the page's script did not run: make the page with
+  <code>scripts/graph/control_board.py</code>, which also gives it a snapshot.</p></main>
+<footer class="muted">Data: <code>in-progress.json.gz</code> and <code>tasks.json.gz</code>, as the release
+  <code>work-data</code> publishes them (docs/infra/work-in-progress.md): a snapshot inside the page, or else the
+  branch <code>work-data-files</code> on raw.githubusercontent.com, or the address under
+  raw.githubusercontent.com/facebookresearch/atlas-lean/ that <code>?data=</code> gives; files dropped on the page
+  replace them. The page shows the data as text and sends nothing.</footer>
+<script type="application/json" id="snapshot">null</script>
+<script>
+"use strict";
+// The control board: docs/infra/work-in-progress.md says what each field means. Text from the data only ever
+// reaches the page as text (textContent, attribute values); the only address made from it is a pull request's,
+// from its number.
+const REPO = "https://github.com/facebookresearch/atlas-lean";
+const RAW = "https://raw.githubusercontent.com";
+const RAW_REPO = "/facebookresearch/atlas-lean/";  // the only paths ?data= and ?tasks= may name there
+const LIVE = `${RAW}${RAW_REPO}work-data-files/`;
+const STAGES = ["in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
+  "ongoing-review", "awaiting-review"];
+const MOVER = {"in-work": "the author", "merging": "maintainers", "awaiting-dependency": "another pull request",
+  "awaiting-author": "the author", "needs-maintainer": "maintainers", "ready-to-merge": "maintainers",
+  "ongoing-review": "the reviewer", "awaiting-review": "any reviewer"};
+const PROGRESS_SCHEMA = "atlas-in-progress/v1";
+const TASKS_SCHEMA = "atlas-work-tasks/v1";
+const MAX_READ = 32 * 2 ** 20;    // bytes of a file as read, gzipped or not
+const MAX_JSON = 256 * 2 ** 20;   // bytes of its JSON, once decompressed
+const HOUR = 3600000;
+const REVIEW_LAPSE = 24 * HOUR;
+const PAGE = 100;
+// The PR list's filters, all off.
+const NO_FILTER = {q: "", stage: "", login: "", role: "any", flag: "", author: "", check: "", sort: "age"};
+
+const VIEWS = {reviews: "Reviews", authors: "Waiting on authors", merge: "Ready to merge", people: "Authors",
+  prs: "Pull requests"};
+const ROLES = {
+  any: ["involving", (row, login) => row.author === login || row.$.waiting.includes(login)
+    || row.$.reviewers.some(r => r.login === login)],
+  author: ["by", (row, login) => row.author === login],
+  reviewer: ["with a review claim by", (row, login) => row.$.reviewers.some(r => r.login === login)],
+  holder: ["under review by", (row, login) => row.stage === "ongoing-review" && row.$.holder === login],
+  approved: ["approved at the head by", (row, login) => row.$.approvers.includes(login)],
+  requested: ["with changes requested at the head by", (row, login) => row.$.requesters.includes(login)],
+  lapsed: ["back to awaiting review after a lapsed claim by",
+    (row, login) => row.stage === "awaiting-review" && row.$.lapsedBy.includes(login)],
+  waiting: ["waiting on", (row, login) => row.$.waiting.includes(login)],
+};
+const FLAGS = {
+  "takeover": ["can be taken over", row => row.takeover === true],
+  "taken-over": ["taken over", row => Number.isSafeInteger(row.taken_over_by)],
+  "lapsed-draft": ["lapsed drafts", row => row.lapsed === true],
+  "changes-requested": ["changes requested at the head", row => row.$.requesters.length > 0],
+  "failed-check": ["a failed required check", row => row.$.failed.length > 0],
+  "conflict": ["a conflict", row => row.conflict === true],
+  "guard-missing": ["a required check with no result at the head", row => row.$.missing.length > 0],
+  "pending": ["checks running", row => row.checks_pending === true],
+  "merge-task": ["merge tasks", row => row.$.areas.length > 0],
+};
+const SORTS = {
+  age: ["longest in stage first", (a, b) => order(a.$.since, b.$.since) || a.pr - b.pr],
+  newest: ["newest first", (a, b) => b.pr - a.pr],
+  oldest: ["oldest first", (a, b) => a.pr - b.pr],
+  updated: ["last updated first", (a, b) => order(time(b.updated), time(a.updated)) || b.pr - a.pr],
+};
+
+let board = null;          // the loaded lists, and what the views read from them
+let route = {};            // the view and its filters, kept in the address's fragment
+const pages = new Map();   // the page each table shows
+const opened = new Set();  // the pull requests whose details are open
+const $id = name => document.getElementById(name);
+
+function h(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : String(value));
+  }
+  for (const child of children.flat(Infinity)) {
+    if (child !== null && child !== undefined && child !== false) {
+      node.append(child instanceof Node ? child : String(child));
+    }
+  }
+  return node;
+}
+const list = value => (Array.isArray(value) ? value : []);
+const time = text => (typeof text === "string" ? Date.parse(text) : NaN);
+const order = (a, b) => (Number.isFinite(a) ? a : 0) - (Number.isFinite(b) ? b : 0);
+const count = n => n.toLocaleString("en-GB");
+const when = text => (Number.isFinite(time(text))
+  ? new Date(time(text)).toISOString().slice(0, 16).replace("T", " ") + "Z" : "?");
+function span(ms) {
+  if (!Number.isFinite(ms)) return "?";
+  const minutes = Math.max(0, ms) / 60000, hours = minutes / 60, days = hours / 24;
+  if (minutes < 60) return `${Math.round(minutes)} min`;
+  if (hours < 48) return `${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h`;
+  return `${days < 10 ? days.toFixed(1) : Math.round(days)} d`;
+}
+function median(values) {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b), mid = sorted.length >> 1;
+  return !sorted.length ? NaN : sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+const joined = (items, gap = " ") => items.flatMap((item, i) => (i ? [gap, item] : [item]));
+const th = (label, title, numeric) => h("th", {title, class: numeric ? "n" : null}, label);
+const td = (...children) => h("td", {}, ...children);
+const tdn = (...children) => h("td", {class: "n"}, ...children);
+const chip = (text, kind, title) => h("span", {class: `chip${kind ? " " + kind : ""}`, title}, text);
+
+function prLink(number) {
+  if (!Number.isSafeInteger(number) || number <= 0) return String(number);
+  return h("a", {href: `${REPO}/pull/${number}`, target: "_blank", rel: "noopener noreferrer",
+    onclick: event => event.stopPropagation()}, `#${number}`);
+}
+function stage(name) {
+  return h("span", {class: `stage s-${STAGES.includes(name) ? name : "unknown"}`}, String(name));
+}
+function who(login, role = "any") {
+  if (typeof login !== "string" || !login) return h("span", {class: "muted"}, "(no login)");
+  return h("button", {type: "button", class: "who", title: `Pull requests ${ROLES[role][0]} ${login}`,
+    onclick: event => { event.stopPropagation(); show({view: "prs", ...NO_FILTER, login, role}); }}, login);
+}
+// A count that opens exactly the pull requests it counts.
+function opens(n, filters, label) {
+  if (!n) return h("span", {class: "zero"}, "0");
+  return h("button", {type: "button", class: "num", onclick: event => {
+    event.stopPropagation();
+    show({view: "prs", ...NO_FILTER, ...filters});
+  }}, label === undefined ? count(n) : label);
+}
+
+// What each view reads, computed once per load: ages and lapses are as of indexed_through, as the stages are.
+function prepare(row, now) {
+  const reviewers = list(row.reviewers).filter(r => r && typeof r.login === "string" && r.login);
+  const claims = row.claims && typeof row.claims === "object" ? row.claims : {};
+  const pushed = time(row.pushed);
+  const live = r => r.at === row.head || now - Math.max(time(r.acted), pushed) < REVIEW_LAPSE;
+  const atHead = reviewers.filter(r => r.at === row.head);
+  const $ = {
+    reviewers, waiting: list(row.waiting_on), failed: list(row.checks_failed), missing: list(row.checks_missing),
+    claims: {tasks: list(claims.tasks), nodes: list(claims.nodes)},
+    areas: list(row.merge_task && row.merge_task.areas).filter(area => typeof area === "string"),
+    legacy: row.legacy ? [...list(row.legacy.tasks), ...list(row.legacy.nodes)] : [],
+    approvers: atHead.filter(r => r.verdict === "approved").map(r => r.login),
+    requesters: atHead.filter(r => r.verdict === "changes_requested").map(r => r.login),
+    lapsedBy: reviewers.filter(r => !live(r)).map(r => r.login),
+    holder: row.review && typeof row.review.claimed_by === "string" && row.review.claimed_by
+      ? row.review.claimed_by : null,
+    since: time(row.since), age: now - time(row.since), silent: now - time(row.author_acted),
+  };
+  return Object.assign(row, {$});
+}
+
+function reviewerIndex(rows) {
+  const index = new Map();
+  const entry = login => index.get(login) || index.set(login,
+    {login, holding: [], approved: [], requested: [], lapsed: [], any: 0}).get(login);
+  for (const row of rows) {
+    for (const r of row.$.reviewers) {
+      const e = entry(r.login);
+      e.any += 1;
+      if (r.at === row.head && r.verdict === "approved") e.approved.push(row);
+      if (r.at === row.head && r.verdict === "changes_requested") e.requested.push(row);
+      if (row.stage === "awaiting-review" && row.$.lapsedBy.includes(r.login)) e.lapsed.push(row);
+    }
+    if (row.stage === "ongoing-review" && row.$.holder) entry(row.$.holder).holding.push(row);
+  }
+  return [...index.values()].sort((a, b) => b.holding.length - a.holding.length
+    || b.approved.length + b.requested.length - a.approved.length - a.requested.length
+    || a.login.localeCompare(b.login));
+}
+
+function authorIndex(rows, merged) {
+  const index = new Map();
+  const entry = login => index.get(login) || index.set(login, {login, open: 0, stages: {}, waiting: [],
+    requesters: new Map(), failures: new Map(), conflicts: 0, takeover: 0, takenOver: 0, drafts: 0,
+    lapsed: 0, merged: 0}).get(login);
+  const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+  for (const row of rows) {
+    const e = entry(row.author || "");
+    e.open += 1;
+    e.stages[row.stage] = (e.stages[row.stage] || 0) + 1;
+    if (row.draft === true) e.drafts += 1;
+    if (row.lapsed === true) e.lapsed += 1;
+    if (row.takeover === true) e.takeover += 1;
+    if (Number.isSafeInteger(row.taken_over_by)) e.takenOver += 1;
+    if (row.stage !== "awaiting-author") continue;
+    e.waiting.push(row);
+    row.$.requesters.forEach(login => bump(e.requesters, login));
+    row.$.failed.forEach(name => bump(e.failures, name));
+    if (row.conflict === true) e.conflicts += 1;
+  }
+  for (const row of merged) entry((row && row.author) || "").merged += 1;
+  return [...index.values()].sort((a, b) => b.open - a.open || a.login.localeCompare(b.login));
+}
+
+function use(progress, tasks, source) {
+  if (!progress || progress.schema !== PROGRESS_SCHEMA || !Array.isArray(progress.rows)) {
+    throw new Error(`this is not an in-progress list (${PROGRESS_SCHEMA})`);
+  }
+  if (tasks && tasks.schema !== TASKS_SCHEMA) throw new Error(`this is not a job list (${TASKS_SCHEMA})`);
+  const now = time(progress.indexed_through);
+  // Only rows numbered as pull requests are (positive integers) are kept, so every link has a real number.
+  const rows = progress.rows.filter(row => row && Number.isSafeInteger(row.pr) && row.pr > 0)
+    .map(row => prepare(row, now));
+  const merged = list(progress.merged);
+  const taskInfo = new Map(tasks && Array.isArray(tasks.tasks) ? tasks.tasks.map(task => [task.id, task]) : []);
+  // The header's totals, from the list's own stats where it gives them.
+  const stats = progress.stats && typeof progress.stats === "object" ? progress.stats : {};
+  const given = (key, name) => (stats[key] && typeof stats[key] === "object" ? stats[key][name] : undefined);
+  const stages = Object.fromEntries(STAGES.map(name => {
+    const ages = rows.filter(row => row.stage === name).map(row => row.$.age);
+    const n = given("count", name), hours = given("median_age_hours", name);
+    return [name, {count: Number.isSafeInteger(n) ? n : ages.length,
+      median: typeof hours === "number" ? hours * HOUR : median(ages)}];
+  }));
+  const tally = flag => rows.filter(FLAGS[flag][1]).length;
+  const totals = {stages, takeover: Number.isSafeInteger(stats.takeover) ? stats.takeover : tally("takeover"),
+    takenOver: tally("taken-over"), lapsed: tally("lapsed-draft"), pending: tally("pending"),
+    jobs: tasks && Array.isArray(tasks.tasks) && Array.isArray(tasks.nodes) ? {tasks: tasks.tasks.length,
+      statements: tasks.tasks.filter(t => t && t.phase === "statement").length,
+      proofs: tasks.tasks.filter(t => t && t.phase === "proof").length, nodes: tasks.nodes.length} : null};
+  board = {progress, tasks, source, now, rows, merged, taskInfo, totals,
+    reviewers: reviewerIndex(rows), authors: authorIndex(rows, merged)};
+  opened.clear();
+  pages.clear();
+  $id("source").textContent = source;
+  render();
+}
+
+// Reading the data, gzipped or not: from ?data= (an address under raw.githubusercontent.com/facebookresearch/
+// atlas-lean/, on the one host the policy lets the page read), else the page's snapshot, else the branch
+// work-data-files, where work-data.yml puts the files it publishes; files given or dropped replace it. Reads stop at
+// MAX_READ bytes and decompression at MAX_JSON, before any JSON is parsed.
+async function collect(stream, limit, what) {
+  const reader = stream.getReader(), parts = [];
+  let size = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Error(`${what} is over ${limit / 2 ** 20} MiB`);
+    }
+    parts.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) { bytes.set(part, at); at += part.length; }
+  return bytes;
+}
+async function parse(bytes, what) {
+  if (bytes.length > MAX_READ) throw new Error(`${what} is over ${MAX_READ / 2 ** 20} MiB`);
+  let plain = bytes;
+  if (bytes.length > 1 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream !== "function") throw new Error("this browser cannot decompress gzip");
+    plain = await collect(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")), MAX_JSON,
+      `${what}, decompressed,`);
+  } else if (bytes.length > MAX_JSON) {
+    throw new Error(`${what} is over ${MAX_JSON / 2 ** 20} MiB`);
+  }
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function base64(text) {
+  const raw = atob(text), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function fetched(address) {
+  const url = new URL(address, LIVE);
+  if (url.origin !== RAW || !url.pathname.startsWith(RAW_REPO)) {
+    throw new Error(`?data= and ?tasks= take an address under ${RAW}${RAW_REPO}`);
+  }
+  const answer = await fetch(url, {credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store"});
+  if (!answer.ok) throw new Error(`${url.href} answered HTTP ${answer.status}`);
+  return parse(await collect(answer.body, MAX_READ, url.href), url.href);
+}
+async function start() {
+  readRoute();
+  setUp();
+  const query = new URLSearchParams(location.search), name = "in-progress.json.gz";
+  try {
+    const snapshot = JSON.parse($id("snapshot").textContent);
+    if (!query.get("data") && snapshot && typeof snapshot.in_progress === "string") {
+      const progress = await parse(base64(snapshot.in_progress), "the snapshot");
+      const tasks = typeof snapshot.tasks === "string" ? await parse(base64(snapshot.tasks), "the snapshot") : null;
+      use(progress, tasks, `Snapshot made ${when(snapshot.generated)}`);
+      return;
+    }
+    const address = query.get("data") || LIVE + name;
+    const tasksAddress = query.get("tasks")
+      || (address.endsWith(name) ? address.slice(0, -name.length) + "tasks.json.gz" : null);
+    const [progress, tasks] = await Promise.all([fetched(address),
+      tasksAddress ? fetched(tasksAddress).catch(() => null) : null]);
+    use(progress, tasks && tasks.schema === TASKS_SCHEMA ? tasks : null,
+      `Read from ${new URL(address, LIVE).href} at ${when(new Date().toISOString())}`);
+  } catch (error) {
+    say(`Could not read the data: ${error.message}. Load in-progress.json.gz (and tasks.json.gz) with the button `
+      + "above, or drop them here.");
+  }
+}
+async function load(files) {
+  let progress = board && board.progress, tasks = board && board.tasks;
+  try {
+    for (const file of files) {
+      if (file.size > MAX_READ) throw new Error(`${file.name} is over ${MAX_READ / 2 ** 20} MiB`);
+      const json = await parse(new Uint8Array(await file.arrayBuffer()), file.name);
+      if (json && json.schema === TASKS_SCHEMA) tasks = json;
+      else if (json && json.schema === PROGRESS_SCHEMA) progress = json;
+      else throw new Error(`${file.name} is neither ${PROGRESS_SCHEMA} nor ${TASKS_SCHEMA}`);
+    }
+    use(progress, tasks, `Files: ${[...files].map(file => file.name).join(", ")}`);
+  } catch (error) {
+    say(`Could not read the files: ${error.message}`);
+  }
+}
+const say = text => $id("view").replaceChildren(h("p", {class: "warn"}, text));
+
+// The view and its filters live in the fragment, so the back button and shared links work; a sandboxed frame that
+// refuses history keeps them in memory only.
+function readRoute() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const pick = (key, table, fallback) => (Object.hasOwn(table, p.get(key) || "") ? p.get(key) : fallback);
+  route = {view: pick("view", VIEWS, "reviews"), q: p.get("q") || "",
+    stage: STAGES.includes(p.get("stage")) ? p.get("stage") : "", login: p.get("login") || "",
+    role: pick("role", ROLES, "any"), flag: pick("flag", FLAGS, ""), author: p.get("author") || "",
+    check: p.get("check") || "", sort: pick("sort", SORTS, "age")};
+}
+function show(change, replace = false) {
+  route = {...route, ...change};
+  const kept = Object.entries(route).filter(([key, value]) => value && !(key === "role" && value === "any")
+    && !(key === "sort" && value === "age"));
+  const hash = "#" + new URLSearchParams(kept).toString();
+  try {
+    if (location.hash !== hash) history[replace ? "replaceState" : "pushState"](null, "", hash);
+  } catch (error) { /* kept in memory */ }
+  render();
+  if (!replace) window.scrollTo(0, 0);
+}
+
+function setUp() {
+  for (const [name, title] of Object.entries(VIEWS)) {
+    $id("tabs").append(h("button", {type: "button", "data-view": name, onclick: () => show({view: name})}, title));
+  }
+  $id("stage").append(h("option", {value: ""}, "All stages"), ...STAGES.map(s => h("option", {value: s}, s)));
+  $id("flag").append(h("option", {value: ""}, "With anything"),
+    ...Object.entries(FLAGS).map(([key, [label]]) => h("option", {value: key}, `With ${label}`)));
+  $id("sort").append(...Object.entries(SORTS).map(([key, [label]]) => h("option", {value: key}, label)));
+  let timer = 0;
+  $id("q").addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => show({view: "prs", q: $id("q").value}, true), 250);
+  });
+  for (const name of ["stage", "flag", "sort"]) {
+    $id(name).addEventListener("change", () => show({view: "prs", [name]: $id(name).value}));
+  }
+  $id("clear").addEventListener("click", () => show({view: "prs", ...NO_FILTER}));
+  $id("filters").addEventListener("submit", event => event.preventDefault());
+  $id("files").addEventListener("change", event => load(event.target.files));
+  document.addEventListener("dragover", event => event.preventDefault());
+  document.addEventListener("drop", event => { event.preventDefault(); load(event.dataTransfer.files); });
+  window.addEventListener("popstate", () => { readRoute(); render(); });
+}
+
+function render() {
+  if (!board) return;
+  for (const tab of $id("tabs").children) tab.classList.toggle("on", tab.dataset.view === route.view);
+  if (document.activeElement !== $id("q")) $id("q").value = route.q;
+  $id("stage").value = route.stage;
+  $id("flag").value = route.flag;
+  $id("sort").value = route.sort;
+  $id("who").replaceChildren(...[route.author && chip(`by ${route.author}`),
+    route.login && chip(`${ROLES[route.role][0]} ${route.login}`), route.check && chip(`${route.check} failed`)]
+    .filter(Boolean));
+  $id("status").replaceChildren(status());
+  $id("view").replaceChildren({reviews, authors, merge, people, prs}[route.view]());
+}
+
+function status() {
+  const {progress, now, tasks, totals} = board, age = Date.now() - now;
+  const stale = !(age <= HOUR);
+  const cards = STAGES.map(name => {
+    const {count: n, median: typical} = totals.stages[name];
+    return h("button", {type: "button", class: `card s-${name}`, onclick: () => show({view: "prs", ...NO_FILTER,
+      stage: name})}, h("b", {}, count(n)), name,
+    h("div", {class: "muted"}, n ? `median ${span(typical)} in stage` : "—"));
+  });
+  const holders = progress.merge_tasks && typeof progress.merge_tasks === "object" ? progress.merge_tasks : null;
+  const fact = (label, n, filters) => h("span", {}, label, " ", filters ? opens(n, filters) : count(n));
+  const jobs = totals.jobs ? [`Job list at ${String(tasks.commit).slice(0, 8)} (built ${when(tasks.built_at)}): `
+    + `${count(totals.jobs.tasks)} tasks (${count(totals.jobs.statements)} statements, `
+    + `${count(totals.jobs.proofs)} proofs) and ${count(totals.jobs.nodes)} graph nodes.`,
+  tasks.commit !== progress.tasks_commit ? h("span", {class: "warn"},
+    ` The list was computed against ${String(progress.tasks_commit).slice(0, 8)}.`) : ""]
+    : "Job list not loaded.";
+  return h("div", {},
+    h("p", {class: stale ? "fresh warn" : "fresh"}, stale ? "⚠ " : "",
+      `The list was indexed through ${when(progress.indexed_through)}, ${span(age)} ago`,
+      stale ? ": more than an hour, so it may be out of date. " : ". ",
+      `Built ${when(progress.built_at)}; ages are as of the indexing.`,
+      progress.cursor ? " A full pass is still under way, so some rows may be missing." : ""),
+    h("div", {class: "cards"}, cards),
+    h("p", {class: "facts"},
+      fact("Can be taken over:", totals.takeover, {flag: "takeover"}),
+      fact("Taken over:", totals.takenOver, {flag: "taken-over"}),
+      fact("Lapsed drafts:", totals.lapsed, {flag: "lapsed-draft"}),
+      fact("Checks running:", totals.pending, {flag: "pending"}),
+      fact("Merged since the job list:", board.merged.length, null)),
+    h("p", {class: "facts"}, "Merge tasks: ", holders ? joined(Object.keys(holders).sort().map(area => {
+      const holder = holders[area];
+      return holder && typeof holder === "object"
+        ? h("span", {}, `${area} `, prLink(holder.pr), " ", who(holder.author, "author"))
+        : h("span", {class: "muted"}, `${area} free`);
+    }), " · ") : h("span", {class: "muted"},
+      "none in this list (the indexer publishes them from the merge-task change on)")),
+    h("p", {class: "facts muted"}, jobs));
+}
+
+function reviews() {
+  const awaiting = board.rows.filter(row => row.stage === "awaiting-review");
+  const oldest = rows => rows.reduce((a, row) => (!a || order(row.$.since, a.$.since) < 0 ? row : a), null);
+  const head = h("tr", {}, th("Reviewer"),
+    th("Reviewing now", "ongoing-review pull requests whose live claim is theirs: the move is theirs", true),
+    th("Waiting on them longest", "the ongoing review of theirs that has been in its stage longest"),
+    th("Approved at the head", "their approval stands at the head; how many of those are ready to merge", true),
+    th("Changes requested at the head", "their change request stands at the head", true),
+    th("Lapsed claims", "back to awaiting review: no verdict at the head and no action for 24 hours since the later "
+      + "of the push and their last action, so anyone eligible may take the review over", true),
+    th("Claims in all", "open pull requests where they claimed a review or gave a verdict", true));
+  const body = board.reviewers.map(e => {
+    const first = oldest(e.holding), ready = e.approved.filter(row => row.stage === "ready-to-merge").length;
+    return h("tr", {}, td(who(e.login, "reviewer")), tdn(opens(e.holding.length, {login: e.login, role: "holder"})),
+      td(first ? [span(first.$.age), " · ", prLink(first.pr)] : h("span", {class: "muted"}, "—")),
+      tdn(opens(e.approved.length, {login: e.login, role: "approved"}),
+        ready ? h("span", {class: "muted"}, ` (${count(ready)} ready)`) : ""),
+      tdn(opens(e.requested.length, {login: e.login, role: "requested"})),
+      tdn(opens(e.lapsed.length, {login: e.login, role: "lapsed"})),
+      tdn(opens(e.any, {login: e.login, role: "reviewer"})));
+  });
+  const first = oldest(awaiting);
+  return h("section", {}, h("h2", {}, "Who is reviewing"),
+    h("p", {class: "note"}, "A review claim is a comment whose first line is “Review claim”, or a verdict review. "
+      + "Click a count for its pull requests, or a login for every pull request involving it."),
+    h("table", {}, h("thead", {}, head), h("tbody", {}, body)),
+    h("p", {}, "Awaiting a reviewer (no live claim): ", opens(awaiting.length, {stage: "awaiting-review"}),
+      first ? [", the longest for ", span(first.$.age), " (", prLink(first.pr), ")."] : "."));
+}
+
+function authors() {
+  const all = board.authors.filter(e => e.waiting.length || e.drafts);
+  const sum = key => all.reduce((n, e) => n + (typeof e[key] === "number" ? e[key] : e[key].length), 0);
+  // Each count opens exactly its pull requests: this author's, awaiting them, with that reason. A row with no login
+  // (a deleted account) shows plain counts, as no filter selects such rows alone.
+  const chips = (map, link, filter) => joined([...map].sort((a, b) => b[1] - a[1]).map(([key, n]) =>
+    h("span", {class: "chip"}, `${key} `, link(n, {stage: "awaiting-author", ...filter(key)}))), "");
+  const body = all.map(e => {
+    const first = e.waiting.reduce((a, row) => (!a || order(row.$.since, a.$.since) < 0 ? row : a), null);
+    const mine = {author: e.login};
+    const link = (n, filters) => (e.login ? opens(n, filters) : h("span", {class: n ? null : "zero"}, count(n)));
+    return h("tr", {}, td(who(e.login, "author")),
+      tdn(link(e.waiting.length, {...mine, stage: "awaiting-author"})),
+      td(chips(e.requesters, link, login => ({...mine, login, role: "requested"}))),
+      td(chips(e.failures, link, check => ({...mine, check}))),
+      tdn(link(e.conflicts, {...mine, stage: "awaiting-author", flag: "conflict"})),
+      tdn(link(e.takeover, {...mine, flag: "takeover"})), tdn(link(e.takenOver, {...mine, flag: "taken-over"})),
+      td(first ? [span(first.$.age), " · ", prLink(first.pr)] : h("span", {class: "muted"}, "—")),
+      tdn(link(e.drafts, {...mine, stage: "in-work"})), tdn(link(e.lapsed, {...mine, flag: "lapsed-draft"})));
+  });
+  return h("section", {}, h("h2", {}, "Waiting on authors"),
+    h("p", {class: "note"}, "awaiting-author: a change request at the head, a failed required check or a conflict "
+      + "(any of them). An author silent for 7 days on a pull request that claims work can be taken over."),
+    h("p", {}, `${count(sum("waiting"))} pull requests wait on their author; `,
+      opens(sum("takeover"), {flag: "takeover"}), " can be taken over."),
+    h("table", {}, h("thead", {}, h("tr", {}, th("Author"), th("Awaiting author", null, true),
+      th("Changes requested at the head, by"), th("Failed checks"), th("Conflicts", null, true),
+      th("Can be taken over", "awaiting-author, claims work, author silent for 7 days", true),
+      th("Taken over", "another author's pull request claims its work", true), th("Waiting longest"),
+      th("Drafts", null, true), th("Lapsed drafts", "drafts with no push for 7 days: their claims lapsed", true))),
+    h("tbody", {}, body)));
+}
+
+function merge() {
+  const {progress, rows} = board, now = board.now;
+  const holders = progress.merge_tasks && typeof progress.merge_tasks === "object" ? progress.merge_tasks : null;
+  const tasks = rows.filter(FLAGS["merge-task"][1]).sort((a, b) => order(time(a.created), time(b.created)));
+  const held = row => row.$.areas.filter(area => holders && holders[area] && holders[area].pr === row.pr);
+  const taskTable = tasks.length ? h("table", {}, h("thead", {}, h("tr", {}, th("Merge task"), th("Author"),
+    th("Areas"), th("Holds", "the areas it holds: the earliest live merge task naming an area holds it"),
+    th("Opened"), th("Stage"))), h("tbody", {}, tasks.map(row => h("tr", {}, td(prLink(row.pr)),
+    td(who(row.author, "author")), td(row.$.areas.join(" ")), td(held(row).join(" ") || "none"),
+    td(`${when(row.created)} (${span(now - time(row.created))} before the indexing)`), td(stage(row.stage))))))
+    : h("p", {class: "muted"}, holders ? "No merge task is open." : "This list has no merge tasks: the indexer "
+      + "publishes them from the merge-task change on.");
+  const ready = rows.filter(row => row.stage === "ready-to-merge").sort(SORTS.age[1]);
+  const approvals = new Map();
+  for (const row of ready) for (const login of row.$.approvers) approvals.set(login, (approvals.get(login) || 0) + 1);
+  const buckets = [["under an hour", 0, HOUR], ["1–24 h", HOUR, 24 * HOUR], ["1–7 days", 24 * HOUR, 168 * HOUR],
+    ["over 7 days", 168 * HOUR, Infinity]].map(([label, low, high]) =>
+    `${label}: ${count(ready.filter(row => row.$.age >= low && row.$.age < high).length)}`);
+  const ofStage = name => rows.filter(row => row.stage === name).sort(SORTS.age[1]);
+  return h("section", {}, h("h2", {}, "Merge tasks"),
+    h("p", {class: "note"}, "A merge task is a pull request that holds areas of the repository while its author "
+      + "lands approved pull requests in them (docs/infra/merging.md); the earliest live one naming an area holds "
+      + "it."),
+    holders ? h("p", {}, joined(Object.keys(holders).sort().map(area => holders[area] && holders[area].pr
+      ? h("span", {class: "chip"}, `${area}: `, prLink(holders[area].pr), ` since ${when(holders[area].since)}`)
+      : chip(`${area}: free`)), "")) : "",
+    taskTable,
+    h("h2", {}, "Merging"), prTable(ofStage("merging"), "merging"),
+    h("h2", {}, "Ready to merge"),
+    h("p", {}, `${count(ready.length)} approved at the head with no failed check; in stage ${buckets.join(", ")}. `,
+      "Approved by: ", joined([...approvals].sort((a, b) => b[1] - a[1]).map(([login, n]) =>
+        h("span", {class: "chip"}, `${login} `, opens(n, {login, role: "approved", stage: "ready-to-merge"}))), "")),
+    prTable(ready, "ready"),
+    h("h2", {}, "Needs a maintainer"),
+    h("p", {class: "note"}, "Held, or approved with a required check that has no result at the head that passed, was "
+      + "skipped or is still running: a maintainer starts or approves its run."),
+    prTable(ofStage("needs-maintainer"), "maintainer"));
+}
+
+function people() {
+  const all = board.authors, short = {"in-work": "in work", "merging": "merging", "awaiting-dependency": "dependency",
+    "awaiting-author": "author", "needs-maintainer": "maintainer", "ready-to-merge": "ready",
+    "ongoing-review": "in review", "awaiting-review": "to review"};
+  const total = get => all.reduce((n, e) => n + get(e), 0);
+  // One row of counts: value(get) sums get over the row's authors; filters open them, null leaves them plain.
+  const line = (label, value, filters) => {
+    const cell = (get, more) => tdn(filters ? opens(value(get), {...filters, ...more}) : count(value(get)));
+    return h("tr", {}, td(label), cell(x => x.open, {}), STAGES.map(name => cell(x => x.stages[name] || 0,
+      {stage: name})), cell(x => x.takeover, {flag: "takeover"}), cell(x => x.lapsed, {flag: "lapsed-draft"}),
+    tdn(count(value(x => x.merged))));
+  };
+  return h("section", {}, h("h2", {}, "Authors"),
+    h("p", {class: "note"}, "Each author's open pull requests by stage, and those merged since the job list's commit."),
+    h("table", {}, h("thead", {}, h("tr", {}, th("Author"), th("Open", null, true),
+      STAGES.map(name => th(short[name], name, true)), th("Can be taken over", null, true),
+      th("Lapsed drafts", null, true), th("Merged", "merged since the job list's commit", true))),
+    h("tbody", {}, all.map(e => line(who(e.login, "author"), get => get(e),
+      e.login ? {login: e.login, role: "author"} : null)),
+    line(h("b", {}, "All"), total, {}))));
+}
+
+function prs() {
+  const role = ROLES[route.role][1], flag = route.flag ? FLAGS[route.flag][1] : null;
+  const text = route.q.trim().toLowerCase(), number = text.match(/^#?(\d+)$/);
+  const words = number ? [] : text.split(/\s+/).filter(Boolean);
+  // A number finds that pull request whatever the other filters say.
+  const fits = number ? board.rows.filter(row => row.pr === Number(number[1])) : board.rows.filter(row =>
+    (!route.stage || row.stage === route.stage) && (!route.author || row.author === route.author)
+    && (!route.login || role(row, route.login)) && (!route.check || row.$.failed.includes(route.check))
+    && (!flag || flag(row))
+    && words.every(word => row.stage === word || [row.author, ...row.$.waiting, ...row.$.reviewers.map(r => r.login)]
+      .some(login => typeof login === "string" && login.toLowerCase().includes(word))));
+  fits.sort(SORTS[route.sort][1]);
+  if (number && fits.length === 1) opened.add(fits[0].pr);
+  const parts = number ? [`numbered ${number[1]}`] : [route.author && `by ${route.author}`,
+    route.stage && `in stage ${route.stage}`, route.login && `${ROLES[route.role][0]} ${route.login}`,
+    route.check && `with ${route.check} failed`, route.flag && `with ${FLAGS[route.flag][0]}`,
+    text && `matching “${route.q.trim()}”`].filter(Boolean);
+  return h("section", {}, h("h2", {}, `${count(fits.length)} open pull requests${parts.length ? " " : ""}`,
+    parts.join(", ")),
+  h("p", {class: "note"}, "Click a row for its details; a number opens the pull request on GitHub."),
+  prTable(fits, JSON.stringify(route)));
+}
+
+function prTable(rows, key) {
+  if (!rows.length) return h("p", {class: "muted"}, "None.");
+  const last = Math.ceil(rows.length / PAGE) - 1, page = Math.min(pages.get(key) || 0, last);
+  const turn = to => () => { pages.set(key, to); render(); };
+  const pager = () => (rows.length > PAGE ? h("p", {class: "pager"},
+    `${count(page * PAGE + 1)}–${count(Math.min(rows.length, (page + 1) * PAGE))} of ${count(rows.length)} `,
+    h("button", {type: "button", disabled: page === 0, onclick: turn(page - 1)}, "← Previous"), " ",
+    h("button", {type: "button", disabled: page === last, onclick: turn(page + 1)}, "Next →")) : "");
+  const body = h("tbody");
+  for (const row of rows.slice(page * PAGE, (page + 1) * PAGE)) {
+    const line = prRow(row);
+    body.append(line);
+    if (opened.has(row.pr)) body.append(details(row));
+    line.addEventListener("click", () => {
+      if (opened.delete(row.pr)) line.nextSibling.remove();
+      else { opened.add(row.pr); line.after(details(row)); }
+    });
+  }
+  return h("div", {}, pager(), h("table", {}, h("thead", {}, h("tr", {}, th("PR"), th("Author"), th("Stage"),
+    th("In stage"), th("Waiting on"), th("Review claim", "the live claim that holds the review"), th("At the head",
+      "approvals (✓) and change requests (✗) standing at the head"), th("Checks"), th("Flags"), th("Claims"),
+    th("Updated"))), body), pager());
+}
+
+function prRow(row) {
+  const $ = row.$, review = row.review && typeof row.review === "object" ? row.review : null;
+  const verdict = review ? (review.at === row.head ? String(review.verdict || "").replace("_", " ")
+    : review.verdict ? `${String(review.verdict).replace("_", " ")} at an older head` : "no verdict yet") : "";
+  const checks = [...$.failed.map(name => chip(name, "bad", "failed at the head")),
+  ...$.missing.map(name => chip(`no ${name} result`, "warn")),
+  row.checks_pending !== true ? "" : row.checks_missing === null ? chip("checks unknown", "warn") : chip("running")];
+  const flags = [row.conflict === true ? chip("conflict", "bad") : "",
+    row.draft === true ? chip(row.lapsed === true ? "lapsed draft" : "draft") : "",
+    row.takeover === true ? chip("can be taken over", "warn") : "",
+    Number.isSafeInteger(row.taken_over_by)
+      ? h("span", {class: "chip"}, "taken over by ", prLink(row.taken_over_by)) : "",
+    row.base && row.base !== "main" ? chip("base not main") : "",
+    row.truncated === true ? chip("read cut short", null, "GitHub's answer was cut short") : ""];
+  const claims = [$.claims.tasks.length ? `${$.claims.tasks.length} tasks` : "",
+    $.claims.nodes.length ? `${$.claims.nodes.length} nodes` : "", $.legacy.length ? `${$.legacy.length} legacy` : "",
+    $.areas.length ? `merge task: ${$.areas.join(" ")}` : ""].filter(Boolean).join(", ");
+  return h("tr", {class: "row", title: "Click for the details"}, td(prLink(row.pr)), td(who(row.author, "author")),
+    td(stage(row.stage)), td(span($.age)),
+    td($.waiting.length ? joined($.waiting.map(login => who(login, "waiting"))) : h("span", {class: "muted"},
+      MOVER[row.stage] || "")),
+    td(review ? [who(review.claimed_by, "holder"), " ", h("span", {class: "muted"}, verdict)] : ""),
+    td(joined([...$.approvers.map(login => h("span", {}, "✓ ", who(login, "approved"))),
+      ...$.requesters.map(login => h("span", {}, "✗ ", who(login, "requested")))])),
+    td(checks), td(flags), td(claims), td(when(row.updated)));
+}
+
+function details(row) {
+  const $ = row.$, info = board.taskInfo;
+  const ids = (title, items) => (items.length ? [h("dt", {}, title), h("dd", {}, joined(items.map(id => {
+    const task = info.get(id);
+    return h("div", {}, h("code", {}, String(id)), task ? h("span", {class: "muted"},
+      ` ${task.phase} · ${task.area}`) : "");
+  }), ""))] : []);
+  const claimants = $.reviewers.length ? h("table", {}, h("thead", {}, h("tr", {}, th("Reviewer"), th("Claimed"),
+    th("Last acted"), th("Verdict"), th("At"), th("Claim"))), h("tbody", {}, $.reviewers.map(r => h("tr", {},
+    td(who(r.login, "reviewer")), td(when(r.claimed)), td(when(r.acted)), td(r.verdict ? String(r.verdict) : "—"),
+    td(r.at === row.head ? "the head" : typeof r.at === "string" ? h("code", {}, r.at.slice(0, 8)) : "—"),
+    td($.lapsedBy.includes(r.login) ? "lapsed" : "live"))))) : h("p", {class: "muted"}, "No review claim.");
+  return h("tr", {class: "detail"}, h("td", {colspan: 11},
+    h("dl", {}, h("dt", {}, "Head"), h("dd", {}, h("code", {}, String(row.head))),
+      h("dt", {}, "Opened"), h("dd", {}, when(row.created)), h("dt", {}, "Pushed"), h("dd", {}, when(row.pushed)),
+      h("dt", {}, "Updated"), h("dd", {}, when(row.updated)),
+      h("dt", {}, "Author last acted"),
+      h("dd", {}, `${when(row.author_acted)} (${span($.silent)} before the indexing)`),
+      h("dt", {}, "In stage since"), h("dd", {}, when(row.since)),
+      h("dt", {}, "Read again"), h("dd", {}, when(row.verified_at)),
+      h("dt", {}, "Stage labels"), h("dd", {}, list(row.labels).length ? list(row.labels).join(", ") : "none"),
+      ...ids("Tasks", $.claims.tasks), ...ids("Nodes", $.claims.nodes), ...ids("Legacy claims", $.legacy),
+      ...($.areas.length ? [h("dt", {}, "Merge task areas"), h("dd", {}, $.areas.join(" "))] : [])),
+    claimants));
+}
+
+start();
+</script>
+</body>
+</html>

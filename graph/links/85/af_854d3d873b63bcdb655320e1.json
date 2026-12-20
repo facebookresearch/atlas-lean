@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/the-call-by-value-erasure-bridge/erasure-step.md"}], "id": "af_854d3d873b63bcdb655320e1", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.erasure_step"}}]}

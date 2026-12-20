@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/tendsto-no-coal-prob-one.md"}], "id": "af_6c32c40dc3e5bc2bbb8bdb4f", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tendsto_noCoalProb_one"}}]}

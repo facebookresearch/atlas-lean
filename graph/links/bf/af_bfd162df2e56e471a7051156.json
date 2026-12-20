@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/erd-s-minimum-overlap-problem/overlap-grid.md"}], "id": "af_bfd162df2e56e471a7051156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted.HauglandFifteenStep.overlap_grid"}}]}

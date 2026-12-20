@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/query-hypergraph-and-fractional-vertex-covering-number.md"}], "id": "af_bb9b7e3757a4bd2accf0d45e", "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.Query.fractionalVertexCoverNumber"}}]}
