@@ -9,3 +9,4 @@
 - [Lagrange–Bürmann formula from the fixed-point equation alone](fps-lagrange-burmann-coeff.md)
 - [Finite coefficient formulas for implicit formal power series](finite-coefficient-formulas-for-implicit-formal/README.md)
 - [Lagrange–Bürmann formula, coefficient form](fps-lagrange-burmann-coeff-2.md)
+- [Multivariate Lagrange inversion by rooted trees](multivariate-lagrange-inversion-by-rooted-trees/README.md)
