@@ -1,6 +1,6 @@
 # Multinomial coefficients
 
-For a finite index set $S$ and natural multiplicities $m_i$, the multinomial coefficient is $(\sum_{i\in S}m_i)!/\prod_{i\in S}m_i!$, with natural-number division.
+For a finite index set $S$ and natural multiplicities $m_i$, the multinomial coefficient is $(\sum_{i\in S}m_i)!/\prod_{i\in S}m_i!$, with natural-number division. A zero multiplicity contributes a denominator factor $0!=1$. If the index set is empty, the numerator is $0!$ and the empty product is $1$, giving $0!/1=1$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Central binomial coefficients
 
-For a natural number $n$, the central binomial coefficient is $\binom{2n}{n}$.
+For a natural number $n$, the central binomial coefficient is $\binom{2n}{n}$. At $n=0$ this is $\binom00=1$.
 
 ## Idea
 
