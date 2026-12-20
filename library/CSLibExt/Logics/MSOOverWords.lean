@@ -11,7 +11,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.MonadicOrder
 public import Mathlib.Computability.Language
 public import Mathlib.Order.Fin.Basic
@@ -129,6 +128,12 @@ A. Salomaa (eds.), Handbook of Formal Languages, vol. 3, Springer, 1997,
 Sections 2.1–2.3 and 3.1; J. R. Büchi, "Weak second-order arithmetic
 and finite automata", Zeitschrift für mathematische Logik und Grundlagen der
 Mathematik 6:66-92, 1960. -/
-public def_wanted msoOverWords {A : Type*} [Finite A] : MSOOverWordsData A
+public def msoOverWords {A : Type*} [Finite A] : MSOOverWordsData A where
+  language φ := {w | wordHolds φ w .full}
+  mem_language _ _ := Iff.rfl
+  ws1s := theoryOf (Model.pure ℕ) .weak
+  ws1s_eq := rfl
+  s1s := theoryOf (Model.pure ℕ) .full
+  s1s_eq := rfl
 
 end Cslib.Logic.MSOOverWordsWanted
