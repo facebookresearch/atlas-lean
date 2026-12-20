@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# QUOTIENT CUT is NP-complete
+# SAT reduces to QUOTIENT CUT
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, MINIMUM QUOTIENT
@@ -19,18 +19,14 @@ doi:10.1145/167088.167284.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BBalancedCutWanted
+public import CSLibExt.Complexity.NPComplete.QuotientCutMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.QuotientCut
 
 /-!
-# QUOTIENT CUT is NP-complete
+# SAT reduces to QUOTIENT CUT
 
 INSTANCE: a graph `G = (V, E)`, a vertex-weight function `w : V → ℕ`, an edge-cost function
 `c : E → ℕ`, and a positive integer `K`. QUESTION: is there a cut `C ⊆ V` whose quotient
@@ -56,47 +52,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT.
+`CSLibExt.Complexity.NPComplete.QuotientCutMemNP` defines the problem and proves membership in NP.
 -/
-
-/-- An instance: the vertex count `n`, the vertex weights, the edges `(u, v, c(e))`, and the
-bound `K`. -/
-abbrev QuotientCutInstance := ℕ × List ℕ × List (ℕ × ℕ × ℕ) × ℕ
-
-/-- The same graph, weights, costs and bound as a `b`-balanced-cut instance, with `b = 1/2`. -/
-def toBBalancedCut (i : QuotientCutInstance) : BBalancedCut.BBalancedCutInstance :=
-  (i.1, i.2.1, i.2.2.1, (1, 2), i.2.2.2)
-
-/-- Well-formedness of an instance (`BBalancedCut.WellFormed`): one weight per vertex; every
-edge joins two different vertices below `n`, with at most one edge per unordered pair; and
-`0 < K`. -/
-def WellFormed (i : QuotientCutInstance) : Prop :=
-  BBalancedCut.WellFormed (toBBalancedCut i)
-
-/-- Some cut `C ⊆ V` has `min {w(C), w(V − C)} > 0` and quotient at most `K`. -/
-def QuotientCutFeasible (i : QuotientCutInstance) : Prop :=
-  ∃ C : Finset ℕ, (∀ v ∈ C, v < i.1) ∧
-    0 < min (BBalancedCut.weight (toBBalancedCut i) C)
-      (BBalancedCut.weight (toBBalancedCut i) (Finset.range i.1 \ C)) ∧
-    BBalancedCut.cutCost (toBBalancedCut i) C ≤
-      i.2.2.2 * min (BBalancedCut.weight (toBBalancedCut i) C)
-        (BBalancedCut.weight (toBBalancedCut i) (Finset.range i.1 \ C))
-
-open Classical in
-/-- QUOTIENT CUT as a decision problem over bitstrings. -/
-noncomputable def quotientCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := QuotientCutInstance) x with
-  | some i => decide (WellFormed i ∧ QuotientCutFeasible i)
-  | none => false
-
-/-- **QUOTIENT CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted quotientCut_mem_NP :
-    quotientCutDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to QUOTIENT CUT.** The reduction is polynomial-time and preserves the decision
 on every bit string.

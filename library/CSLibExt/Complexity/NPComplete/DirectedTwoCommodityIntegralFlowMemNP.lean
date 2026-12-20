@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
@@ -46,13 +46,19 @@ section
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private def Reads (f : α → β) : Prop :=
+/-- There is a polynomial-time bit-string map that, whenever its input decodes to `a`,
+returns a string decoding to `f a`. The output is unrestricted on undecodable inputs. -/
+def Reads (f : α → β) : Prop :=
   ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ {x a}, bitDecode x = some a → bitDecode (r x) = some (f a)
 
-private def Checks (p : α → Prop) : Prop :=
+/-- A polynomial-time Boolean test agrees with the predicate on every successfully
+decoded input, including noncanonical encodings. -/
+def Checks (p : α → Prop) : Prop :=
   ∃ r : Bits → Bool, IsPolyTime r ∧ ∀ {x a}, bitDecode x = some a → (r x = true ↔ p a)
 
-private theorem unpack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a)
+/-- Framing a decodable first field and appending a decodable second field gives
+a decoding of their ordered pair. -/
+theorem unpack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a)
     (hb : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
   change (match undelimit (delimit x ++ y) with
     | none => none
@@ -61,14 +67,17 @@ private theorem unpack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a
       | _, _ => none) = _
   simp [ha, hb]
 
-private theorem readSelf : Reads (fun a : α => a) :=
+/-- The identity can be read in polynomial time on all decodable inputs. -/
+theorem readSelf : Reads (fun a : α => a) :=
   ⟨fun s => s, polyDecode polyEncode, fun h => h⟩
 
-private theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).1 := by
+/-- The first field of a polynomial-time readable pair is polynomial-time readable. -/
+theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).1 := by
   obtain ⟨r, hr, er⟩ := h
   exact ⟨_, hr.comp polyFirstFrame, fun hx => (decode_pair_fields (er hx)).1⟩
 
-private theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).2 := by
+/-- The second field of a polynomial-time readable pair is polynomial-time readable. -/
+theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).2 := by
   obtain ⟨r, hr, er⟩ := h
   exact ⟨_, hr.comp polyAfterFrame, fun hx => (decode_pair_fields (er hx)).2⟩
 
@@ -77,45 +86,54 @@ private theorem Reads.inContext {f : α → β} (hf : Reads f) (γ : Type) [Bits
   obtain ⟨_, h, e⟩ := hf
   exact ⟨_, polyFirstFrame.comp h, fun hx => e (decode_pair_fields hx).1⟩
 
-private theorem readConst (n : ℕ) : Reads fun _ : α => n :=
+/-- A fixed natural number is polynomial-time readable on any encoded input type. -/
+theorem readConst (n : ℕ) : Reads fun _ : α => n :=
   ⟨_, polyConst (bitEncode n), fun _ => bitDecode_bitEncode n⟩
 
-private theorem Checks.and {p q : α → Prop} (hp : Checks p) (hq : Checks q) :
+/-- The conjunction of two polynomial-time checks is polynomial-time checkable. -/
+theorem Checks.and {p q : α → Prop} (hp : Checks p) (hq : Checks q) :
     Checks fun a => p a ∧ q a := by
   obtain ⟨_, h, e⟩ := hp
   obtain ⟨_, k, d⟩ := hq
   exact ⟨_, combine Bool.and h k, fun hx => by rw [Bool.and_eq_true, e hx, d hx]⟩
 
-private theorem Checks.not {p : α → Prop} (hp : Checks p) : Checks fun a => ¬p a := by
+/-- The negation of a polynomial-time check is polynomial-time checkable. -/
+theorem Checks.not {p : α → Prop} (hp : Checks p) : Checks fun a => ¬p a := by
   obtain ⟨_, h, e⟩ := hp
   exact ⟨_, polyNotB h, fun hx => by simp [← e hx]⟩
 
-private theorem Checks.imp {p q : α → Prop} (hp : Checks p) (hq : Checks q) :
+/-- An implication between two polynomial-time checks is polynomial-time checkable. -/
+theorem Checks.imp {p q : α → Prop} (hp : Checks p) (hq : Checks q) :
     Checks fun a => p a → q a := by
   obtain ⟨_, h, e⟩ := hp.not
   obtain ⟨_, k, d⟩ := hq
   exact ⟨_, combine Bool.or h k, fun hx => by rw [Bool.or_eq_true, e hx, d hx, or_iff_not_imp_left,
     not_not]⟩
 
-private theorem Reads.eq {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
+/-- Equality of polynomial-time readable naturals is polynomial-time checkable. -/
+theorem Reads.eq {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
     Checks fun a => f a = g a := by
   obtain ⟨_, h, e⟩ := hf
   obtain ⟨_, k, d⟩ := hg
   exact ⟨_, polyNatEq h k, fun hx => by
     rw [decide_eq_true_eq, Option.some.inj (e hx), Option.some.inj (d hx)]⟩
 
-private theorem Reads.lt {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
+/-- Strict order of polynomial-time readable naturals is polynomial-time checkable. -/
+theorem Reads.lt {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
     Checks fun a => f a < g a := by
   obtain ⟨_, h, e⟩ := hf
   obtain ⟨_, k, d⟩ := hg
   exact ⟨_, polyNatLt h k, fun hx => by
     rw [decide_eq_true_eq, Option.some.inj (e hx), Option.some.inj (d hx)]⟩
 
-private theorem Reads.le {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
+/-- Weak order of polynomial-time readable naturals is polynomial-time checkable. -/
+theorem Reads.le {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
     Checks fun a => f a ≤ g a := by
   simpa only [not_lt] using (hg.lt hf).not
 
-private theorem Reads.all {f : α → List β} {p : α → β → Prop} (hf : Reads f)
+/-- A polynomial-time check on an input and a list entry can be checked for every
+entry of a polynomial-time readable list in polynomial time. -/
+theorem Reads.all {f : α → List β} {p : α → β → Prop} (hf : Reads f)
     (hp : Checks fun z : α × β => p z.1 z.2) : Checks fun a => ∀ b ∈ f a, p a b := by
   classical
   obtain ⟨_, h, e⟩ := hf
@@ -128,7 +146,9 @@ private theorem Reads.all {f : α → List β} {p : α → β → Prop} (hf : Re
     Bool.eq_iff_iff.2 (by rw [decide_eq_true_eq]; exact er (unpack hx hy)))]
   simp
 
-private theorem Reads.both {f : α → List β} {g : α → List γ} {p : β → γ → Prop}
+/-- Two polynomial-time readable lists can be checked in polynomial time for equal
+length and a polynomial-time relation on corresponding entries. -/
+theorem Reads.both {f : α → List β} {g : α → List γ} {p : β → γ → Prop}
     (hf : Reads f) (hg : Reads g) (hp : Checks fun z : β × γ => p z.1 z.2) :
     Checks fun a => List.Forall₂ p (f a) (g a) := by
   classical
@@ -202,7 +222,9 @@ private theorem polyCollect {p : Bits → Bool} {w : Bits → Bits} (hp : IsPoly
     · omega
     · rw [List.length_nil]; omega
 
-private def total (xs : List β) (P : β → Prop) [DecidablePred P] (w : β → ℕ) : ℕ :=
+/-- Sum the natural weights of the list entries satisfying a decidable predicate,
+counting repetitions. -/
+def total (xs : List β) (P : β → Prop) [DecidablePred P] (w : β → ℕ) : ℕ :=
   (xs.map fun b => if P b then w b else 0).sum
 
 private theorem collect_spec {p : Bits → Bool} {w : Bits → Bits} {c : Bits}
@@ -241,7 +263,10 @@ private theorem collect_spec {p : Bits → Bool} {w : Bits → Bits} {c : Bits}
       simp only [total, List.map_cons, List.sum_cons, Option.some.injEq]
       omega
 
-private theorem Reads.totalOf {f : α → List β} {P : α → β → Prop} [∀ a, DecidablePred (P a)]
+/-- The selected total of a polynomial-time readable list is polynomial-time readable
+if selection is polynomial-time checkable on input-entry pairs and a polynomial-time map
+reads each weight from its entry, increasing any payload length by at most one bit. -/
+theorem Reads.totalOf {f : α → List β} {P : α → β → Prop} [∀ a, DecidablePred (P a)]
     {W : β → ℕ} (hf : Reads f) (hp : Checks fun z : α × β => P z.1 z.2)
     {w : Bits → Bits} (hw : IsPolyTime w) (hl : ∀ b, (w b).length ≤ b.length + 1)
     (ew : ∀ {b v}, bitDecode b = some v → bitDecode (w b) = some (W v)) :
