@@ -62,11 +62,13 @@ $\mathrm{occ}(k+1) + \mathrm{free}(k) = P_k + (p_{k+1} - 1) \cdot \mathrm{occ}(k
 
 In the paper's form this reads
 $\mathrm{occ}(k+1) = P_k + (p_{k+1} - 1) \cdot \mathrm{occ}(k) - \mathrm{free}(k)$.
+The source hypothesis `_hk : 1 ≤ k` is retained in the signature, though the proof no longer needs
+it now that `availableCount_firstPrimes_succ` holds for `k = 0`.
 
 Source: Florian Pausinger, "Counting Appearances of Integers in
 Sets of Arithmetic Progressions", Lemma 3. -/
 theorem occupiedCount_firstPrimes_succ_add_free (k : ℕ)
-    (hk : 1 ≤ k) (r : Fin (k + 1) → ℕ) :
+    (_hk : 1 ≤ k) (r : Fin (k + 1) → ℕ) :
     occupiedCount (firstPrimes (k + 1)) r +
         freeCount (firstPrimes k) (r ∘ Fin.castSucc) =
       (∏ i : Fin k, Nat.nth Nat.Prime i.val) +

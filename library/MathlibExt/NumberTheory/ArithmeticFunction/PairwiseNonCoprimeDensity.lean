@@ -40,7 +40,8 @@ coprimality density of the graph on $\{1, \dots, k\}$ with edge set $E$.
 
 In the source the common value is the density $C_k$ of pairwise non-coprime $k$-tuples. The
 asymptotic count of such tuples is the case $r = 0$ of the count of $k$-tuples with exactly $r$
-coprime pairs.
+coprime pairs. The source hypothesis `_hk : 2 ≤ k` is retained in the signature, though the proof
+no longer needs it now that `exactly_coprime_pairs_inclusion_exclusion` holds for all `k`.
 
 Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
 Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
