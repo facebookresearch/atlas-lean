@@ -29,6 +29,26 @@ For a faithful input ($\ker\rho=0$), feasibility simplifies to $C\le\gamma\rho$ 
 - [Douglas' lemma: majorization gives a norm-bounded factor](../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
 - [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
 
+## Expansion
+
+A good expansion links:
+
+- The forced action: every bounded positive solution $X$ of $X\rho X=\sigma$ satisfies $RXR=C$ and $XR=F$.
+- The feasibility criterion: a bounded positive solution exists exactly when $\ker(RS)=\ker S$ and $F^*F\le\gamma C$ for some finite $\gamma\ge0$.
+- The least solution: $X_0=DD^*$ is a solution, lies below every solution, and has norm the least such $\gamma$.
+- The description of all bounded positive solutions as $X_0+Z$ with $Z\ge0$ bounded and zero on $(\ker\rho)^\perp$.
+- The optimal filtering probability $p_*=\gamma^{-2}$ (zero when a test fails), its attainment, and the list of optimal filters.
+- The faithful-input criterion $C\le\gamma\rho$, with uniqueness of the solution and its norm.
+- The pure-target formula $p_*=\langle w,\rho w\rangle$.
+- An example where a bounded positive solution exists but $R$ is not injective on the closure of the range of $S$.
+- The example of faithful targets $\sigma_n\to\rho$ in trace norm with $p_*(\rho,\sigma_n)\to0$.
+- Unique norm-preserving extension of a bounded linear map from a dense subspace of a Hilbert space.
+- The identity $\|DD^*\|=\|D\|^2$ for a bounded operator $D$ between Hilbert spaces.
+- [Douglas' lemma: majorization gives a norm-bounded factor](../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
+- [Adjoint preserves the operator norm](../../operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), §4.3, Theorem 4.10, (4.34)–(4.35), printed p. 139, for polar decomposition and the initial and final projections. The main result is derived here.
