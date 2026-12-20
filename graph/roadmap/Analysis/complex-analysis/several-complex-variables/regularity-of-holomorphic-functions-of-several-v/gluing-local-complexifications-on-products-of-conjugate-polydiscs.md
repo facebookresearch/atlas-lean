@@ -6,7 +6,7 @@ The $F_i$ agree on every overlap of their product domains, including at points o
 
 $$V=\bigcup_i (P_i\times P_i^*)$$
 
-is a connected open neighborhood of $\{(z,\bar z):z\in U\}$ on which the $F_i$ give a single holomorphic function. This choice of $V$ uses the polydiscs where the local extensions are defined; it need not contain every pair in $U\times U^*$.
+is a connected open neighborhood of $\{(z,\bar z):z\in U\}$ on which the $F_i$ give a single holomorphic function. This choice of $V$ uses the polydiscs where the local extensions are defined; it need not contain every pair in $U\times U^*$, where $U^*=\{\bar z:z\in U\}$.
 
 ## Depends on
 
@@ -17,11 +17,17 @@ is a connected open neighborhood of $\{(z,\bar z):z\in U\}$ on which the $F_i$ g
 
 ## Proof depends on
 
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): put $O=P_i\cap P_j$. The product overlap is exactly $O\times O^*$. If it is nonempty, $O$ is convex as an intersection of polydiscs, so the product is connected and contains $(a,\bar a)$ for every $a\in O$. Likewise the diagonal image of the connected set $U$ is connected, and each connected product patch meets that image. A separation of $V$ would put the entire diagonal and therefore every patch on the same side.
-- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md): fix $a\in O$ and consider the difference $H=F_i-F_j$. In the invertible complex linear coordinates $(u,v)\mapsto(u+iv,u-iv)$ the conjugate diagonal is the real coordinate slice. Choose a small polydisc about $(\operatorname{Re}a,\operatorname{Im}a)$ mapping into the overlap. The pullback of $H$ vanishes on its product of real intervals. Holding the other coordinates real, the one-variable identity theorem gives vanishing on the whole first coordinate disc. With that coordinate now arbitrary, do the same in the next disc. After all $2n$ steps the difference vanishes on an open neighborhood of $(a,\bar a)$.
-- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): the difference is holomorphic on the connected open product overlap and vanishes on a nonempty open subset, so it vanishes throughout the overlap.
-- [Holomorphic coefficient sheaf condition](../../../../AlgebraicGeometry/not-yet-classified/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): pairwise agreement makes the definition $F=F_i$ on each patch independent of the patch, and it is holomorphic there. This gives the holomorphic function on their union.
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
+- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md)
+
+## Expansion
+
+- Uniqueness on the conjugate diagonal: a holomorphic function on a connected open subset of $\mathbb C^n\times\mathbb C^n$ that meets $\{(z,\bar z)\}$ and vanishes there vanishes identically (Lebl, Lemma 3.1.4, pp. 106–107).
+- Open polydiscs with finite polyradii, and convexity of an intersection of finitely many of them.
+- The union of a connected set $C$ and of connected sets that each meet $C$ is connected.
+- Holomorphic functions that agree on the overlaps of an open cover define one holomorphic function on the union.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=107), v4.5 (December 9, 2026), §3.1, the product polydiscs immediately before Proposition 3.1.5 on p. 107 and uniqueness on the conjugate diagonal in Lemma 3.1.4, pp. 106–107. For the union-of-polydiscs gluing argument in real-slice coordinates see the proof of [Proposition 3.1.3, p. 105](https://www.jirka.org/scv/scv.pdf#page=105); Remark 3.1.6, p. 108 distinguishes the extension domain from the full product. The overlap calculation here makes the matching step explicit in conjugate coordinates.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=107), v4.5 (December 9, 2026), §3.1, p. 107: the setting of complexified functions evaluated at $(z,\bar z)$ on the product of a polydisc and its conjugate polydisc, immediately before Proposition 3.1.5. The main result is derived here.
