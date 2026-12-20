@@ -15,9 +15,17 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace MurtyLengthMoments
+/-- **Nonincreasing lists of bounded positive parts.** `legal b w` says that the list `w` is
+nonincreasing, that its entries are positive and that its first entry is at most `b`; so every
+entry of `w` is positive and at most `b`. The empty list satisfies `legal b` for every `b`. -/
 public def legal : ℕ → List ℕ → Prop
   | _,[] => True
   | b,a::w => 0<a ∧ a≤b ∧ legal a w
+/-- **Partitions with bounded parts.** `parts b n` lists the partitions of `n` into parts at
+most `b`, each written as a nonincreasing list. It is computed by recursion on `b`: the lists
+for parts at most `b - 1`, followed, when `b ≤ n`, by the lists for `n - b` with parts at most
+`b`, each with `b` put in front. The first clause of the main theorem proves that `parts b n`
+has no duplicates and contains exactly the lists `w` with sum `n` and `legal b w`. -/
 public def parts : ℕ → ℕ → List (List ℕ)
   | 0,n => if n=0 then [[]] else []
   | b+1,n => parts b n ++ if b+1≤n then (parts (b+1) (n-(b+1))).map (List.cons (b+1)) else []
@@ -911,9 +919,18 @@ private lemma countParity (b n : ℕ) (r : R) (hb : b ≤ 580) (hn : n ≤ 580) 
         (b+1))).getLsbD n at eq
       rw [BitVec.getLsbD_xor,BitVec.getLsbD_shiftLeft] at eq
       simpa [show n<b+1 by omega] using eq.symm
+/-- **Partition statistics.** `statistics n` is the triple $(P,S,B)$ computed over the list
+`parts (max n 580) n`: $P$ is its length, $S$ the sum of the lengths $l$ of its members and $B$
+the sum of $\binom l2$ over them. No part of a partition of $n$ exceeds $n\le\max(n,580)$, so by
+the first clause of the main theorem this list holds each partition of $n$ once: $P$ is the
+number of partitions of $n$, $S$ the sum of their lengths and $B$ the sum of $\binom l2$. -/
 public def statistics (n : ℕ) : ℕ × ℕ × ℕ := let L:=parts (max n 580) n
   (L.length,(L.map List.length).sum,(L.map (fun w => w.length.choose 2)).sum)
+/-- **Parity flags.** A triple of Booleans, used for the parities of $(P,S,B)$; `true` means
+odd. -/
 public abbrev Flags := Bool × Bool × Bool
+/-- **Parity pattern.** `pattern n` records the parities of the three entries of
+`statistics n`: each flag is `true` exactly when the corresponding entry is odd. -/
 public def pattern (n : ℕ) : Flags := let a:=statistics n; (odd a.1,odd a.2.1,odd a.2.2)
 private def predicted (n : ℕ) : Flags := let a:=bit 580 n 0; let b:=bit 580 n 1
   let c:=bit 580 n 2; let d:=bit 580 n 3
@@ -962,10 +979,20 @@ private lemma collect (L : List (List ℕ)) :
 private lemma predict (n : ℕ) (hn : n ≤ 580) : pattern n=predicted n := by
   unfold pattern statistics predicted; dsimp only; rw [max_eq_right hn,collect]
   simp_rw [countParity 580 n _ (by decide) hn]
+/-- **The four moduli.** `modulus` lists the moduli $5,7,11,13$. -/
 public def modulus : Fin 4 → ℕ := ![5,7,11,13]
+/-- **The four endpoints.** `endpoint` lists $158,445,394,580$, one for each entry of
+`modulus`. The main theorem proves that `endpoint i` is the least $N$ with `covers i N`. -/
 public def endpoint : Fin 4 → ℕ := ![158,445,394,580]
+/-- **The last missing pairs.** `late i` pairs a residue modulo `modulus i` with a parity
+pattern: $(3;0,0,1)$, $(4;0,1,0)$, $(9;1,1,0)$ and $(8;0,1,0)$, writing $1$ for `true` (odd).
+The main theorem proves that a residue and a pattern occur together at some $n$ below
+`endpoint i` exactly when they differ from `late i`. -/
 public def late : Fin 4 → ℕ × Flags := ![(3,false,false,true),(4,false,true,false),
   (9,true,true,false),(8,false,true,false)]
+/-- **Joint coverage.** `covers i N` says that for every residue $r$ modulo `modulus i` and
+every parity pattern `f`, some $n$ with $0\le n\le N$ and $n\equiv r$ modulo `modulus i` has
+`pattern n = f`. -/
 public def covers (i : Fin 4) (N : ℕ) := ∀ (r:Fin (modulus i)) (f:Flags),∃ n:Fin (N+1),
   n.val%modulus i=r.val ∧ pattern n.val=f
 private def wit0 := #[10,15,45,25,0,145,115,60,21,26,31,11,41,36,1,6,47,27,57,2,37,7,32,12,8,
