@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/signed-binary-representations/is-signed-pow-two-sum-iff-exists-bits.md"}], "id": "af_a95fbf62117379d996ef38fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSignedPowTwoSum_iff_exists_bits"}}]}

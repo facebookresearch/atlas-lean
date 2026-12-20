@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/block-sum-ring-hom-apply-left.md"}], "id": "af_325f8ff9ef937e7b3ca9e658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.blockSumRingHom_apply_left"}}]}

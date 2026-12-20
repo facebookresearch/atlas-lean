@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/abstract-dpll-states-and-decision-levels/entails-iff.md"}], "id": "af_c709cc7e04e9aad816b8d36c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.entails_iff"}}]}

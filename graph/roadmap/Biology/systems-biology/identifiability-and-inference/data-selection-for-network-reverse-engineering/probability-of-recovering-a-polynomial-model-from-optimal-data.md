@@ -12,13 +12,9 @@ In particular, recovering $f$ requires at least as many data points as $f$ has t
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
+**The source's claims beyond the statement above.** E. Delgado-Eckert, arXiv:0706.3234v1, Section 4, third item of the last list, p. 16: with $d = q^n$ the size of $\mathbf{F}_q^n$, $X$ an optimal data set of cardinality $|X| = m$ and $r := m/d$ (so $0 < r < 1$), formula (11) for the probability behaves asymptotically, as $d \to \infty$ (that is, as $n \to \infty$), like (see Remark 21)
 
-> Let $d = q^n$ be the cardinality of the space $\mathbf{F}_q^n$. Furthermore, let $X$ be an optimal data set with cardinality $|X| = m$ and $r := m/d$ (note that $0 < r < 1$). Then the asymptotic behavior of the probability formula (11) for $d \to \infty$ (i.e. for $n \to \infty$) satisfies (see Remark 21)
->
-> $$\frac{\binom{d-t}{d-rd}}{\binom{d}{rd}} \approx r^t \text{ for big } d$$
-
-— E. Delgado-Eckert, arXiv:0706.3234v1, Section 4, third item of the last list, p. 16.
+$$\frac{\binom{d-t}{d-rd}}{\binom{d}{rd}} \approx r^t \text{ for big } d$$
 
 ## Sources
 

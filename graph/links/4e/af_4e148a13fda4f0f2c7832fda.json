@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/mem-language-iff.md"}], "id": "af_4e148a13fda4f0f2c7832fda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.System.mem_language_iff"}}]}

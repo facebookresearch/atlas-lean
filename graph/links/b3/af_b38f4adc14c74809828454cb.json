@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/shift-lin-map.md"}], "id": "af_b38f4adc14c74809828454cb", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.shiftLinMap"}}]}

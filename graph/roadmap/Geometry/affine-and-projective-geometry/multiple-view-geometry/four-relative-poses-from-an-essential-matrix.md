@@ -37,7 +37,7 @@ Testing one such point therefore decides the pose. The hypothesis that $X$ is of
 ## Proof depends on
 
 - [Characterization of essential matrices by their singular values](essential-matrix-singular-value-characterization.md)
-- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 - [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 
 ## Proof sketch

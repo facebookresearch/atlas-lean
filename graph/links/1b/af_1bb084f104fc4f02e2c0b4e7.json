@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/random-order-and-iid-prophet-inequalities/stopping-reward.md"}], "id": "af_1bb084f104fc4f02e2c0b4e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ProphetRatios.stoppingReward"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/height-qc-le.md"}], "id": "af_efd70b9fffee42c0c6e6c9bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.height_Qc_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-zero-comparison/homology-zero-iso.md"}], "id": "af_f18c50ef1a4b5b87d5b26221", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.FaceValues.homologyZeroIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-halting-cleanup-and-packaging-of-the/g-run-gen.md"}], "id": "af_8b0ead639515524a4fecbb66", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Package.g_run_gen"}}]}

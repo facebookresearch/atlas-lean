@@ -11,7 +11,7 @@ if and only if $\gcd(n_i,n_j)=1$ whenever $i\ne j$.
 ## Depends on
 
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 

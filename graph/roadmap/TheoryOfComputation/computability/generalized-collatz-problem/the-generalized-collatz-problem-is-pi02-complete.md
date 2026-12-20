@@ -2,7 +2,7 @@
 
 Deciding, for a given Collatz function, whether the orbit of every positive integer reaches 1 is complete for the class $\Pi^0_2$ of the arithmetical hierarchy, so it is undecidable and strictly harder than the halting problem.
 
-**Theorem (Kurtz and Simon).** The [generalized Collatz problem](collatz-functions.md), which asks, given a Collatz function $f$, whether for every integer $x > 0$ there is $i \in \mathbb{N}$ with $f^i(x) = 1$, is [$\Pi^0_2$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)-complete.
+**Theorem (Kurtz and Simon).** The [generalized Collatz problem](problem-2.md), which asks, given a Collatz function $f$, whether for every integer $x > 0$ there is $i \in \mathbb{N}$ with $f^i(x) = 1$, is [$\Pi^0_2$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)-complete.
 
 The problem lies in $\Pi^0_2$ because its defining condition has the form $\forall x\, \exists i$ with a decidable matrix. The classical $3x + 1$ problem is a single instance, whose answer is unknown.
 
@@ -12,7 +12,7 @@ Endrullis, Grabmayer and Hendriks obtain the hardness half as an immediate conse
 
 ## Depends on
 
-- [Collatz functions](collatz-functions.md)
+- [Collatz functions](problem-2.md)
 - [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 

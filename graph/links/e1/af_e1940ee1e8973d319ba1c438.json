@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/copy-hom-compositor-unit-word.md"}], "id": "af_e1940ee1e8973d319ba1c438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.copyHom_compositor_unit_word"}}]}

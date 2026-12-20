@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md"}], "id": "af_bfb2fa8e4677d5ab569fdec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FriedrichsMollifierWanted.mollification"}}]}
