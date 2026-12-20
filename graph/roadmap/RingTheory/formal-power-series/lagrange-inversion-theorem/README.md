@@ -11,3 +11,4 @@
 - [Finite coefficient formulas for implicit formal power series](finite-coefficient-formulas-for-implicit-formal/README.md)
 - [Lagrange–Bürmann formula, coefficient form](fps-lagrange-burmann-coeff-2.md)
 - [Invertible perfect series substitutions](invertible-perfect-series-substitutions/README.md)
+- [Multivariate Lagrange inversion by rooted trees](multivariate-lagrange-inversion-by-rooted-trees/README.md)
