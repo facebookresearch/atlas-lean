@@ -24,6 +24,9 @@ tuples that also satisfy both of the following conditions:
   further restriction on relative rotation.
 - For $i\ne j$, every point of $T_i(P_i)\cap T_j(P_j)$ is the image of a joint shared
   by those two bodies. In particular, even touching is forbidden away from such joints.
+  Requiring the joint to be shared by the two bodies in contact is a convention
+  chosen here. It is one reading of Reif's rule, which forbids a body to meet another
+  body except at its own linkage vertices.
 
 ## Depends on
 
@@ -34,6 +37,10 @@ tuples that also satisfy both of the following conditions:
 - [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Configuration-space obstacle region](../configuration-spaces-for-motion-planning/c-obs.md)
 - [Free configuration space](../configuration-spaces-for-motion-planning/c-free.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
@@ -46,6 +53,7 @@ tuples that also satisfy both of the following conditions:
   for rational polyhedra and spherical joints.
 - J. H. Reif, [*Complexity of the Generalized Mover's Problem*](https://users.cs.duke.edu/~reif/paper/movers.pdf),
   author's preprint of chapter 11 of *Planning, Geometry and Complexity of Robot Motion*
-  (1987), §2.1, p. 273, for the linkage and contact convention used here. For a
+  (1987), §2.1, p. 273, for the linkage convention and the contact rule, read as in the second
+  condition above. For a
   formulation in terms of collision pairs see LaValle,
   [§4.3.1, (4.36)](https://lavalle.pl/planning/node159.html).

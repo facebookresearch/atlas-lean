@@ -42,6 +42,10 @@ left open by the geometric description, use these conventions:
 - [Decision problems](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
 - [Prefix-free code of a natural number](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-nat-prefix.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006,
