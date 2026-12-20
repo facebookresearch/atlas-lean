@@ -8,3 +8,5 @@ $i > k$ is a proper $L^*$-block with support interval $[b, k]$.
 ## Sources
 
 - Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25, Lemma 8 (arXiv:2308.12872v1, Section 3.3).
+
+The source assumes $N \ge 2$, $e_1 \ne 0$ (where $L = (e_1, \dots, e_N)$), and $\varepsilon_i = 0$ for $i < b$; the general case is derived here.
