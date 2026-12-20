@@ -15,17 +15,17 @@ a unit of flow on the arc from $x$ to $y$ costing $d(x, y)$.
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Metric on a set, as a function](../../../ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/is-metric-fn.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Coupling of two weight vectors](../../../Probability/not-yet-classified/part-17/finite-transport/is-coupling.md)
-- [Transport cost of a plan](../../../Probability/not-yet-classified/part-17/finite-transport/transport-cost.md)
-- [Earthmover value](../../../Probability/not-yet-classified/part-17/finite-transport/earthmover.md)
+- [Coupling of two weight vectors](../finite-transport/is-coupling.md)
+- [Transport cost of a plan](../finite-transport/transport-cost.md)
+- [Earthmover value](../finite-transport/earthmover.md)
 - [Path and cycle decomposition of real flows with supplies](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/flow-decompositions-separators-and-chain-covers/path-and-cycle-decomposition-of-real-flows-with-supplies.md)
 
 ## Proof depends on
 
-- [Independent coupling](../../../Probability/not-yet-classified/part-17/finite-transport/is-coupling-mul.md): the product of the marginals gives a feasible point.
+- [Independent coupling](../finite-transport/is-coupling-mul.md): the product of the marginals gives a feasible point.
 - [Is Compact feasible](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-compact-feasible.md): use pairs of inequalities for the marginal equalities. The entries of a coupling lie between zero and one.
 - [A continuous function attains its minimum on a nonempty compact set](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the cost is continuous on the compact set of couplings.
-- [Is Coupling to Net Supply Feasible](../../../ComputerScience/machine-learning/algorithmic-fairness/is-coupling-to-net-supply-feasible.md): the linked feasibility condition uses inequalities. The row and column sums of a coupling give equality at every vertex.
+- [Is Coupling to Net Supply Feasible](../../../ComputerScience/machine-learning/calibration-fairness-and-language-generation/algorithmic-fairness/is-coupling-to-net-supply-feasible.md): the linked feasibility condition uses inequalities. The row and column sums of a coupling give equality at every vertex.
 
 ## Sources
 

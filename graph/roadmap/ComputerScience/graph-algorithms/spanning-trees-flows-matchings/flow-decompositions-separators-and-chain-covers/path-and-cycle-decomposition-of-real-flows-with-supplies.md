@@ -21,8 +21,8 @@ Each path starts at a vertex with $b>0$ and ends at one with $b<0$. At each vert
 ## Proof depends on
 
 - [Node balance of a walk's traversal counts](../../../../GraphTheory/directed-graphs/walks-and-edge-volumes-in-arc-networks/incidence-matrix-mul-vec-count.md): use the negative of the displayed balance for net outflow. A cycle contributes zero.
-- [Incidence matrix times an arc vector is net inflow](../../../../GraphTheory/matchings-and-flows/flows-on-arc-networks/incidence-mul-vec.md): relate the balance of the residual flow to its arc values, again reversing the net-inflow sign.
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md): decrease the number of positive arcs plus the number of vertices with nonzero balance.
+- [Incidence matrix times an arc vector is net inflow](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): relate the balance of the residual flow to its arc values, again reversing the net-inflow sign.
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md): decrease the number of positive arcs plus the number of vertices with nonzero balance.
 
 ## Sources
 
