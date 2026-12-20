@@ -15,6 +15,8 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md) — gives the joint total-variation limit at any fixed number of ranks from the top.
 - [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md) — identifies the two independent post-start minima with first ladder-height laws.
 - [First ladder-height tail from the renewal function](first-ladder-height-tail-from-renewal-function.md) — integrates the density of the exiting jump against the ascending ladder renewal function.
+- [Rescaling a shifted power integral of ladder renewal growth](shifted-power-integral-of-ladder-renewal-growth.md) — Gives a uniform integrable bound and evaluates the limiting beta integral.
+- [Density tail of the first ascending ladder height of a Lévy flight](levy-first-ascending-ladder-height-density-tail.md) — Obtains the exact density constant directly from the renewal measure, including its atom at zero.
 
 ## Sources
 
