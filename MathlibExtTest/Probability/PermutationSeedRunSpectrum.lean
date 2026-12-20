@@ -21,6 +21,17 @@ namespace PermutationSeedRunSpectrumTest
 -- The decrement from one to two steps is one run entrance.
 private def rot : Equiv.Perm (Fin 5) := finRotate 5
 private def B : Finset (Fin 5) := {0,1,2}
-example : (univ.filter (fun i ↦ i ∈ B ∧ rot i ∈ B)).card = 2 ∧
-    (univ.filter (fun i ↦ i ∈ B ∧ rot i ∈ B ∧ rot (rot i) ∈ B)).card = 1 := by decide +kernel
+example : count rot B 2 = 2 ∧ count rot B 3 = 1 := by
+  classical
+  have two (i : Fin 5) : bad rot B 2 i ↔ i ∈ B ∧ rot i ∈ B := by simp [bad]
+  have three (i : Fin 5) : bad rot B 3 i ↔ i ∈ B ∧ rot i ∈ B ∧ rot (rot i) ∈ B := by
+    simp [bad]
+  unfold count
+  rw [Finset.filter_congr (fun i _ ↦ two i), Finset.filter_congr (fun i _ ↦ three i)]
+  decide +kernel
+
+-- The window of length three starting at seed zero is bad; the one of length four is not.
+example : bad rot B 3 0 ∧ ¬bad rot B 4 0 := by
+  simp only [bad, and_true]
+  decide +kernel
 end PermutationSeedRunSpectrumTest
