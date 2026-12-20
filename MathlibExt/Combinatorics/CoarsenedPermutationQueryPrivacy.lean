@@ -16,9 +16,11 @@ import Mathlib.Tactic
 # Safe partial disclosure of paired permutation queries
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Vadhan asks for single-server
-privacy in replicated retrieval. This characterization concerns the two queries only and does not
-claim a database decoding algorithm or joint privacy from separate marginals.
+§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Problem 7.6 supplies the
+replicated retrieval setting and its privacy requirement at each server separately; Definition 6.2
+defines statistical difference. Neither passage states the results of this module, which are
+derived here. This characterization concerns the two queries only and does not claim a database
+decoding algorithm or joint privacy from separate marginals.
 -/
 
 @[expose] public section
@@ -32,9 +34,10 @@ and one fixed label of the second. For a request, a first address and a label, t
 when the second address has that label and 0 otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Vadhan's retrieval exercise asks
-for privacy at each server separately. Here a joint observer is given a coarsened second address,
-independently of answer computation. -/
+§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Problem 7.6 supplies the
+retrieval setting, with privacy required at each server separately; Definition 6.2 defines
+statistical difference. The joint observer given a coarsened second address, and this count, are
+introduced here; the book does not consider them. -/
 def count (p : I → Equiv.Perm Q) (f : Q → Z) (i : I) (q : Q) (z : Z) : ℕ :=
   if f (p i q)=z then 1 else 0
 
@@ -45,9 +48,10 @@ a safe label agrees on such pairs.
 The generated equivalence relation propagates these forced identifications transitively.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. The book defines equality of the
-individual server query laws. This relation instead constrains disclosures to an observer who
-knows the first query too. -/
+§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Problem 7.6 requires each
+server's query law to be the same for every index, and Definition 6.2 defines statistical
+difference. The book does not consider this relation, which is introduced here for an observer
+who knows the first query too. -/
 def linked (p : I → Equiv.Perm Q) (a b : Q) := ∃ i j q,p i q=a ∧ p j q=b
 
 /-- **Exact discrepancy and finest safe disclosure.** For finite query and label sets,
@@ -58,9 +62,11 @@ The class label itself is safe and every safe disclosure factors through it. Thi
 not imply correctness of any answer scheme, nor require that an observer see unmasked data.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Vadhan considers noncommunicating
-servers. This characterization of precisely safe coarsenings uses the permutation-query model and
-makes no computational privacy assumption. -/
+§7.8, Problem 7.6, pp. 272–273; §6.1.1, Definition 6.2, p. 169. Problem 7.6 supplies the
+setting of noncommunicating servers and the privacy requirement at each server separately;
+Definition 6.2 defines statistical difference. Neither passage states the count identity or the
+characterization of safe labels; all four conclusions are derived here, in the permutation-query
+model, with no computational privacy assumption. -/
 theorem privacy (p : I → Equiv.Perm Q) (f : Q → Z) :
     let R := Relation.EqvGen (linked p)
     let cls : Q → Quotient (Relation.EqvGen.setoid (linked p)) := Quotient.mk _
