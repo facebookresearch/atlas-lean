@@ -21,12 +21,15 @@ namespace InformationTheory
 open Finset
 
 /-- **Optimal one-reveal communication by permuting a deck.**
-For $m$ equiprobable messages and $md$ cards, a sender may choose any permutation for each
-message. A position drawn from a fixed known law determines the revealed card. Label the
-positions in $m$ blocks of size $d$, with the $d$ heaviest positions in a designated block.
-The maximum success probability is their total mass. To attain it, move the heavy block to
-the message's block and decode by block label. The displayed scores sum successes over
-messages, so the optimum is $m$ times that mass. Ties may cross the block boundary.
+Let $M$ and $D$ be finite types, let $m$ be the number of elements of $M$, and let $p$ be any
+real weight on the positions $M \times D$, grouped into the blocks $\{i\} \times D$. Suppose a
+real number $t$ separates a designated block $b$: $p(b,j) \ge t$ for every $j$, and
+$p(i,j) \le t$ for every $i \ne b$ and every $j$. An encoder chooses a permutation $\pi_i$ of
+the positions for each message $i$, a decoder is a map $g$ from positions to messages, and the
+score is $\sum_y p(\pi_{g(y)}(y))$. The greatest score over all encoders and decoders is $m$
+times the sum of the weights in block $b$ (zero when $D$ is empty). When the weights are
+nonnegative and sum to one, the score divided by $m$ is the mean success probability for
+equiprobable messages.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise IV.11, pp. 463–464, permits reordering a deck with a known
