@@ -26,8 +26,11 @@ namespace MathlibExt.Probability.IntervalWeightedAverageAudit
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Normalized oracle score.** The finite weighted sum of query values divided by the
-sum of their weights. Positive total weight is required to interpret it as an average.
+/-- **Normalized oracle score.** For real weights $w_i$ and scores $x_i$ over a finite index
+set, the value is the ratio $(\sum_i w_i x_i)/(\sum_i w_i)$. When $\sum_i w_i = 0$ (for
+instance for an empty index set) Lean's convention $y/0 = 0$ makes the value $0$, whatever the
+numerator. For arbitrary real weights this is only an algebraic ratio; it is a probability
+average of the scores when the weights are nonnegative with positive total.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Definition 3.29, p. 71.
@@ -68,11 +71,12 @@ theorem certificate (l u x : I → ℝ) (lu : ∀ i, l i ≤ u i) (hl : 0 < ∑ 
     · exact mul_le_mul_of_nonneg_right (hw i).2 (sub_nonneg.mpr pos.le)
     · exact mul_le_mul_of_nonpos_right (hw i).1 (sub_nonpos.mpr (le_of_not_gt pos))
 
-/-- **Attained maximum and all optimizing weights.** With finitely many query values, ordered
-interval endpoints, and positive minimum total weight, some threshold $a$ is the maximum
-normalized average. All maximizers use the upper weight strictly above $a$ and the lower
-weight strictly below it, with no further restriction at ties. Taking negated scores gives
-the lower extremum. Neither uniqueness of weights nor a sample probability claim is needed.
+/-- **Attained maximum and all optimizing weights.** Let the index set be finite, let
+$l_i \le u_i$ for every $i$, and let $\sum_i l_i > 0$. Then some $a$ is the greatest value of
+the normalized average over all weights $w$ with $l_i \le w_i \le u_i$ for every $i$, and it
+is attained. Moreover, a feasible $w$ attains $a$ if and only if $w_i = u_i$ whenever
+$x_i > a$ and $w_i = l_i$ whenever $x_i < a$; at a tie $x_i = a$ any weight in $[l_i, u_i]$ is
+allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Definition 3.29, p. 71. The
