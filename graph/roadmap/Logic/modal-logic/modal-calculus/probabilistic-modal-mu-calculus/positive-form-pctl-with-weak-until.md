@@ -15,12 +15,6 @@ Here $p$ ranges over atoms and a bound $J\in\{>,\ge\}\times[0,1]$ is a strict or
 
 At state $s$, $\mathbb P_J(\psi)$ holds if the [path probability](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure.md) $\Pr_s\{\pi:\pi\models\psi\}$ satisfies $J$.
 
-## Depends on
-
-- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
-- [Infinite path from a state](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/infinite-path.md)
-- [Path measure of a discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure.md)
-
 ## Remarks
 
 The [PCTL presentation over Markov decision processes](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/pctl.md) instead permits arbitrary state negation, all four inequality bounds, and bounded until, but has no primitive weak until. On a Markov chain the path probability needs no quantification over adversaries. Castro, Kilmurray and Piterman (§2, p. 213) introduce the usual abbreviations $\mathsf F$ and $\mathsf G$.
