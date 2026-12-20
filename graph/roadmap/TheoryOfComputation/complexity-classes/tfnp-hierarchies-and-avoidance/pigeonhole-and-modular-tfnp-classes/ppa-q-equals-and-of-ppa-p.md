@@ -14,22 +14,22 @@ In Göös et al. (arXiv:1912.04467v2, §3, pp. 11–13), Theorem 1 splits into t
 
 For $\mathsf{PPA}_q \,\&\, \mathsf{PPA}_r \subseteq \mathsf{PPA}_{qr}$ (which does not require $q$ and $r$ to be coprime, so it also gives $\mathsf{PPA}_p \subseteq \mathsf{PPA}_{p^k}$; §3.2, p. 12), reduce $\mathrm{LONELY}_q \,\&\, \mathrm{LONELY}_r$ to LONELY$_{qr}$ (§3.1, p. 12): on an instance $(C, V^*, 0)$ encoding a $q$-dimensional matching $G=(V,E)$ with $|V^*|\not\equiv 0\pmod q$, form the $qr$-dimensional matching $\overline G$ on $\overline V = V\times[r]$ with hyperedges $e\times[r]$ for $e\in E$ and designated set $\overline V^* = V^*\times[r]$ (so $|\overline V^*|\not\equiv 0\pmod{qr}$, and $(v,i)$ is isolated in $\overline G$ iff $v$ is isolated in $G$); the $b=1$ branch is symmetric.
 
-For $\mathsf{PPA}_{qr} \subseteq \mathsf{PPA}_q \,\&\, \mathsf{PPA}_r$ with $\gcd(q,r)=1$, reduce BIPARTITE$_{qr}$ to $\mathrm{BIPARTITE}_q \,\&\, \mathrm{BIPARTITE}_r$ (§3.1, p. 12): given $(G,v^*)$, first check locally whether $\deg(v^*)\equiv 0\pmod{qr}$, in which case $v^*$ is already a trivial solution and no further reduction is needed; otherwise coprimality gives $\deg(v^*)\not\equiv 0\pmod q$ or $\deg(v^*)\not\equiv 0\pmod r$, and viewing $(G,v^*)$ as an instance of BIPARTITE$_q$ or BIPARTITE$_r$ accordingly yields a vertex whose degree is not divisible by $q$ (or $r$), hence not divisible by $qr$.
+For $\mathsf{PPA}_{qr} \subseteq \mathsf{PPA}_q \,\&\, \mathsf{PPA}_r$ with $\gcd(q,r)=1$, reduce BIPARTITE$_{qr}$ to $\mathrm{BIPARTITE}_q \,\&\, \mathrm{BIPARTITE}_r$ (§3.1, p. 12): given $(G,v^*)$, first check locally whether $\deg(v^*)\equiv 0\pmod{qr}$, in which case $v^*$ itself answers the instance and nothing more is done; otherwise coprimality gives $\deg(v^*)\not\equiv 0\pmod q$ or $\deg(v^*)\not\equiv 0\pmod r$, and viewing $(G,v^*)$ as an instance of BIPARTITE$_q$ or BIPARTITE$_r$ accordingly yields a vertex whose degree is not divisible by $q$ (or $r$), hence not divisible by $qr$.
 
 For $\mathsf{PPA}_{p^k}\subseteq\mathsf{PPA}_p$, reduce LONELY$_{p^k}$ to LONELY$_p$ (§3.2, Fact 3.1, pp. 12–13): let $p^t$ ($0\le t<k$) be the largest power of $p$ dividing $|V^*|$, take $\overline V = \binom{V}{p^t}$ and $\overline V^* = \binom{V^*}{p^t}$ (so $|\overline V|\equiv 0\pmod p$ and $|\overline V^*|\not\equiv 0\pmod p$ by Fact 3.1, (3.1)), and partition each $\binom{e}{i}$ ($1\le i\le p^t$) canonically into size-$p$ subsets with cyclic orderings (Fact 3.1, (3.2)) to form local $p$-hyperedges so that $\overline v\in\overline V$ is isolated iff every $v\in\overline v$ is isolated in $G$. Theorem 1 follows by combining the two cases (§3, p. 11).
 
 ## Depends on
 
-- [The class PPA_q](../../../not-yet-classified/part-05/part-02/modular-total-search/ppamod.md)
-- [BIPARTITE_q](../../../not-yet-classified/part-05/part-02/modular-total-search/bipartite-mod.md)
-- [The class of the operator & on finitely many classes](../../../not-yet-classified/part-05/part-02/modular-total-search/big-and-class.md)
+- [The class PPA_q](../../../completeness-other-classes/modular-total-search/ppamod.md)
+- [BIPARTITE_q](../../../completeness-other-classes/modular-total-search/bipartite-mod.md)
+- [The class of the operator & on finitely many classes](../../../completeness-other-classes/modular-total-search/big-and-class.md)
 
 ## Proof depends on
 
-- [The Buss–Johnson operator on two search problems](../../../not-yet-classified/part-05/part-02/modular-total-search/and-problem.md)
-- [The class M₀ & M₁](../../../not-yet-classified/part-05/part-02/modular-total-search/and-class.md)
-- [LONELY_q](../../../not-yet-classified/part-05/part-02/modular-total-search/lonely-mod.md)
-- [LONELY_q defines the class PPA_q](../../../not-yet-classified/part-05/part-02/modular-total-search/syntactic-class-lonely-mod.md)
+- [The Buss–Johnson operator on two search problems](../../../completeness-other-classes/modular-total-search/and-problem.md)
+- [The class M₀ & M₁](../../../completeness-other-classes/modular-total-search/and-class.md)
+- [LONELY_q](../../../completeness-other-classes/modular-total-search/lonely-mod.md)
+- [LONELY_q defines the class PPA_q](../../../completeness-other-classes/modular-total-search/syntactic-class-lonely-mod.md)
 
 ## Sources
 

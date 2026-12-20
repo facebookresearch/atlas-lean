@@ -13,7 +13,7 @@ The totality of FACROOT is provable in the bounded-arithmetic theory $S^1_2+\mat
 
 ## Depends on
 
-- [The class PPA](../../../not-yet-classified/part-05/part-02/modular-total-search/ppa.md)
+- [The class PPA](../../../completeness-other-classes/modular-total-search/ppa.md)
 - [The class TFNP](../../total-search-problems/tfnp.md)
 - [Search reductions](../../total-search-problems/search-red.md)
 
