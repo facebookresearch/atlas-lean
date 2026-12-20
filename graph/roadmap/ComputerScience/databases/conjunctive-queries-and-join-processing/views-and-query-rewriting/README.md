@@ -24,3 +24,7 @@
 - [Structures on the domain `ℕ`](structure.md)
 - [Satisfaction of a query body in a structure](struct-satisfies.md)
 - [Answers of a query in a structure](struct-answers.md)
+- [The empty-tape output sets are recursively inseparable](empty-tape-output-sets-are-recursively-inseparable.md) — no decidable test separates machines returning $1$ from machines returning $0$ on the empty tape.
+- [Finite and impossible grid shadings are recursively inseparable](finite-and-impossible-grid-shadings-are-inseparable.md) — separates the finite-witness case from the case with no shading at all.
+- [Escape characterizes path-query nondeterminacy](escape-characterizes-path-query-nondeterminacy.md) — red–green requests turn unrestricted nondeterminacy into a winning-strategy condition.
+- [Reduction from grid shading to finite path-query determinacy](grid-shading-to-finite-path-query-determinacy.md) — finite shadings give finite counterexamples, while impossible shadings give unrestricted determinacy.
