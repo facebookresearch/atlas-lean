@@ -4,6 +4,8 @@ The partition function and its relatives as counts: bounds and asymptotics for p
 
 - [Weighted generating series for integer partitions](weighted-generating-series-for-integer-partition/README.md)
 - [Integer partitions](integer-partitions/README.md)
+- [Euler’s function and its infinite product](euler-s-function-and-its-infinite-product/README.md)
+- [Euler’s pentagonal series](euler-s-pentagonal-series/README.md)
 - [Bounds on the partition function](bounds-on-the-partition-function/README.md)
 - [Landau's function](landau-s-function/README.md)
 - [Multifold partition diamonds](multifold-partition-diamonds/README.md)
