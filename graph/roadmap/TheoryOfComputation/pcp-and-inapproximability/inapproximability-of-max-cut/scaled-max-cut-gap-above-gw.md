@@ -15,7 +15,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Proof depends on
 
-- [Binary 3SAT gap reduction to simple translation unique games, as a statement](../pcp-constructions/translation-unique-games-binary-sat-gap.md)
+- [Binary 3SAT gap reduction to simple translation unique games](../pcp-constructions/binary-3sat-gap-reduction-to-simple-translation-unique-games.md)
 
 ## Expansion
 
