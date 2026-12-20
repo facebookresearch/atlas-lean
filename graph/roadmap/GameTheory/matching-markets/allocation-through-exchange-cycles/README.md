@@ -6,6 +6,7 @@ Allocation of indivisible goods without money in which agents are matched by cle
 - [Multi-hospital kidney exchange](multi-hospital-kidney-exchange/README.md)
 - [Dual-donor organ exchange](dual-donor-organ-exchange/README.md)
 - [Respecting improvement in housing markets](respecting-improvement-in-housing-markets/README.md)
+- [Assignment games and kidney exchange](assignment-games-and-kidney-exchange/README.md)
 
 ## Related topics
 
