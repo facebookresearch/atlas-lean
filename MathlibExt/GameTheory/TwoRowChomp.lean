@@ -28,16 +28,15 @@ rectangle. The row-length representation of its two-row subgames is defined here
 def Move (a b c d : ℕ) : Prop :=
   (0 < c ∧ c < a ∧ d = min b c) ∨ (c=a ∧ d<b)
 
-/-- **Every winning two-row Chomp position has just one winning bite.** For $a≥1$ and $b≤a$
-the previous player wins precisely on shapes $(b+1,b)$. These shapes have no move to one
-another. From a square the unique move to this set removes the last upper square; when the
-lower row leads by at least two it must be reduced to $b+1$. The characterization includes
-the terminal shape $(1,0)$, and every move strictly reduces the total size.
+/-- **Two-row Chomp: the shapes $(k+1,k)$ are closed off from one another and reachable from
+every other shape.** For $a≥1$ and $b≤a$, every move from $(a,b)$ leaves a positive lower row
+at least as long as the upper row and strictly lowers $a+b$. There is no move from $(a,b)$ to a
+shape $(d+1,d)$ exactly when $a=b+1$, and when $a≠b+1$ exactly one move leads to such a shape.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 1.1.7, p. 15, gives a first-player win on
-nontrivial rectangular starts. The two-row kernel and uniqueness of the winning bite for
-arbitrary remaining diagrams are proved here. -/
+nontrivial rectangular starts. These statements about the shapes $(k+1,k)$ for arbitrary
+two-row diagrams are proved here. -/
 theorem reply (a b : ℕ) (ha : 0 < a) (hb : b ≤ a) :
     (∀ c d, Move a b c d → 0 < c ∧ d ≤ c ∧ c + d < a + b) ∧
     (a=b + 1 ↔ ∀ c d, Move a b c d → c ≠ d + 1) ∧
@@ -59,15 +58,13 @@ theorem reply (a b : ℕ) (ha : 0 < a) (hb : b ≤ a) :
     · refine ⟨(b + 1, b), (kernel ..).2 (Or.inr ⟨by omega, rfl, rfl⟩), ?_⟩
       rintro ⟨c, d⟩ h; obtain h := (kernel c d).1 h; apply Prod.ext <;> dsimp <;> omega
 
-/-- **Exactly two routes between losing diagrams in two plies.** From $(b+1,b)$ the possible
-intermediate diagrams on a two-move path to $(j+1,j)$, for $j<b$, are precisely $(b+1,j)$
-and $(j+1,j+1)$. They are different: the first move is an upper bite in the former case and
-a lower bite in the latter. There is no such path for $j≥b$. This describes all replies, not
-just a way of winning from a rectangular starting bar.
+/-- **Two-move paths between shapes $(k+1,k)$ in two-row Chomp.** A move from $(b+1,b)$ to
+$(c,d)$ followed by a move from $(c,d)$ to $(j+1,j)$ exists exactly when $j<b$ and $(c,d)$ is
+$(b+1,j)$ or $(j+1,j+1)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 1.0.1, p. 12, gives the bite rule.
-The exact two-step graph of the two-row losing diagrams is proved here. -/
+The two-move paths between the shapes $(k+1,k)$ are proved here. -/
 theorem two_plies (b j c d : ℕ) : Move (b + 1) b c d ∧ Move c d (j + 1) j ↔
     j < b ∧ ((c=b + 1 ∧ d=j) ∨ (c=j + 1 ∧ d=j + 1)) := by unfold Move; omega
 
