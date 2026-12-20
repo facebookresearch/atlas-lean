@@ -1,6 +1,6 @@
 # Dyck words
 
-A Dyck word is a finite list of up and down steps with equally many of each, in which every initial segment contains at least as many up steps as down steps.
+A Dyck word is a finite list of up and down steps with equally many of each, in which every initial segment contains at least as many up steps as down steps. The empty list is a Dyck word: its only prefix is empty, with zero steps in either direction.
 
 ## Idea
 
