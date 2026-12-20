@@ -208,7 +208,7 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https:/
 §16.5.2, Lemma 16.5.11(2), pp. 331–332: two independent copies of the bit and its side
 information are added over F₂. Here their product law and the XOR conditioned on both
 observations are explicitly constructed. -/
-@[expose] noncomputable def observedXor {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) :
+@[expose] noncomputable def observedXor {A : Type*} (μ : PMF A) (K : A → PMF Bool) :
     PMF ((A × A) × Bool) :=
   channelJoint (fun x ↦ (K x.1).bind (fun u ↦ (K x.2).map (fun v ↦ xor u v))) (prodJoint μ μ)
 
@@ -220,10 +220,11 @@ $P\otimes P$ under $((a,u),(b,v))\mapsto((a,b),u\mathbin{\mathrm{xor}}v)$.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §16.5.2, Lemma 16.5.11(2), pp. 331–332: two independent copies of the bit and its side
 information are added over F₂. Here the identification with the product law is proved. -/
-theorem observedXor_eq_map_prodJoint {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) :
+theorem observedXor_eq_map_prodJoint {A : Type*} [Finite A] (μ : PMF A) (K : A → PMF Bool) :
     observedXor μ K = (prodJoint (channelJoint K μ) (channelJoint K μ)).map
       (fun z ↦ ((z.1.1, z.2.1), xor z.1.2 z.2.2)) := by
   classical
+  have := Fintype.ofFinite A
   ext ⟨⟨a, b⟩, w⟩
   rw [PMF.map_apply, tsum_fintype]
   simp only [observedXor, channelJoint_apply, prodJoint_apply, PMF.bind_apply,
