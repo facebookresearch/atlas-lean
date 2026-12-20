@@ -53,6 +53,7 @@ $\{1, \dots, n\}$ with exactly $k$ cycles.
 ## Background
 
 - [Law of the number of alleles](../../../detecting-selection/ewens-watterson-test/num-alleles-prob-eq.md)
+- [Law](law.md), the law of the path of the Ewens–Pitman urn, for $\alpha = 0$
 
 ## Sources
 
