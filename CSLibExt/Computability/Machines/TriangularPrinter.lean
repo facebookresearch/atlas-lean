@@ -39,8 +39,10 @@ private theorem mono {S} (f : S → S) (a : S → Bool) (n m : Nat) (h : n ≤ m
 
 /-- **Indices sent to the printer in one round.**
 The input listing is indexed from zero, so round $n$ considers indices strictly below $n$.
-Each of these independent simulations starts fresh with $n$ ticks. The empty round emits
-nothing. Mapping the returned indices through an injective listing gives the printed words.
+Each of these independent simulations starts fresh with $n$ ticks. Round $n$ returns, in
+increasing order, exactly those indices $i<n$ whose run from `start i` visits an accepting
+configuration at some time from $0$ through $n$ inclusive. The empty round emits nothing.
+Mapping the returned indices through an injective listing gives the printed words.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.5, Theorem 5.5.2, pp. 178–180,
@@ -51,10 +53,11 @@ def batch {S : Type*} (f : S → S) (a : S → Bool) (start : Nat → S) (n : Na
 
 /-- **Exact first printing round and cumulative number of copies.**
 Suppose the recognizer on index $i$ first accepts with budget $t$: it succeeds then and
-fails at every smaller budget. Through round $N$ inclusive, that index is printed exactly
-$N+1-\max(i+1,t)$ times (truncated subtraction). If no finite budget accepts the index,
-no round prints it. This counts output by index; equal words at two indices would contribute
-both counts unless the listing is injective.
+fails at every smaller budget. Then the index occurs in round $n$ iff $n\ge\max(i+1,t)$,
+and through round $N$ inclusive it is printed exactly $N+1-\max(i+1,t)$ times (truncated
+subtraction). The index is absent from every round iff no finite budget accepts it. This
+counts output by index; equal words at two indices would contribute both counts unless the
+listing is injective.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.5, Theorem 5.5.2, pp. 178–180,
