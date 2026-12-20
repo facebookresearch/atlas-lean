@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Rectangular obstructions for two burst inventories
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan describes worst-case corruptions and relative Hamming
-distance. The two-width coverage certificate is local.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
+§5.1, Definition 5.2, p. 133. Vadhan describes worst-case corruptions and relative Hamming distance.
+The two-width coverage certificate is local. -/
 
 @[expose] public section
 
@@ -31,7 +32,9 @@ a long repair covers $x$ through $x+b$. All marked positions must be covered, us
 at most $A$ short starts and $B$ long starts. Repairs may overlap and need not start
 at a marked position. Repeating the same start for the same width never helps.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan describes worst-case corrupted positions. The two burst
 inventories used here are local. -/
 def fits (a b A B : ℕ) (S : Finset ℕ) := ∃ U V : Finset ℕ, U.card≤A ∧ V.card≤B ∧
@@ -80,7 +83,9 @@ while not decreasing the short one advances by more than $b$. Incomparable grid
 indices can reuse a site. In particular every failure already occurs on a subset
 of at most $(A+1)(B+1)$ sites. No common start order for the two repair types is fixed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan treats worst-case corruptions of a word. The ordered-grid
 certificate for heterogeneous burst coverage is proved here. -/
 theorem witness (S : Finset ℕ) (a b A B : ℕ) :

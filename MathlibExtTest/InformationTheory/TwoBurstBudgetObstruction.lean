@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Rectangular obstructions for two burst inventories
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan describes worst-case corruptions and relative Hamming distance. The two-width coverage certificate is local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
+§5.1, Definition 5.2, p. 133. Vadhan describes worst-case corruptions and relative Hamming distance.
+The two-width coverage certificate is local. -/
 
 namespace TwoBurstBudgetObstructionTest
 open MathlibExt.InformationTheory.TwoBurstBudgetObstruction Finset
