@@ -7,6 +7,7 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
 - [Series maps and the group law for higher derivations](composition.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
+- [An integral of a prescribed Hasse–Schmidt sequence](integral-of-a-prescribed-sequence.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
