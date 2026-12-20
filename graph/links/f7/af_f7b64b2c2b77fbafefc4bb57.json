@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/domain-independent.md"}], "id": "af_f7b64b2c2b77fbafefc4bb57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Query.DomainIndependent"}}]}

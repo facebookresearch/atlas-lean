@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/solid-angle-univ.md"}], "id": "af_90f762b45a3508466c06b8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.solidAngle_univ"}}]}

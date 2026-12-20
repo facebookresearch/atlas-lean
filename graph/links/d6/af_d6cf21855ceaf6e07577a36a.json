@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/transposition-of-finite-grid-tensor-evaluations/transpose-transpose.md"}], "id": "af_d6cf21855ceaf6e07577a36a", "object": [{"location": {"declaration": "TensorNetwork.Instance.transpose_transpose"}}]}

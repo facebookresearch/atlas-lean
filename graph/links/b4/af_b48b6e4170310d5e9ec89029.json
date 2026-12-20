@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/radon-riesz-property/tendsto-of-tendsto-weak-space-and-tendst.md"}], "id": "af_b48b6e4170310d5e9ec89029", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RadonRiesz.tendsto_of_tendsto_weakSpace_and_tendsto_norm"}}]}

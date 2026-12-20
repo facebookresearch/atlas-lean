@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/goodman-multiplicity/monochromatic-triangle-degree-identity.md"}], "id": "af_6adc85f8c99cab84dfbe12e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.monochromaticTriangle_degree_identity"}}]}

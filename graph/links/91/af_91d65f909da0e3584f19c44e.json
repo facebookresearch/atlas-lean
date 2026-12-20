@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/integer-parts-of-roots/ceil-sqrt-le-iff.md"}], "id": "af_91d65f909da0e3584f19c44e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Data.Nat.ceilSqrt_le_iff"}}]}

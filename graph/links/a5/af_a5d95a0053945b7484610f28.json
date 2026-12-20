@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/brouwer/brouwer-fixed-point-closed-ball.md"}], "id": "af_a5d95a0053945b7484610f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.FixedPoint.BrouwerWanted.brouwer_fixedPoint_closedBall"}}]}

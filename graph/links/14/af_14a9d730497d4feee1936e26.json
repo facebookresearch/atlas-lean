@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/real-rooted-extremal/nat-degree-pseudo-jacobi.md"}], "id": "af_14a9d730497d4feee1936e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.natDegree_pseudoJacobi"}}]}

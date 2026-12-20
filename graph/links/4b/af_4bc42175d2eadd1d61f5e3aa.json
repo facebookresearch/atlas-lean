@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/distance-pencil.md"}], "id": "af_4bc42175d2eadd1d61f5e3aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SparseMoment.distancePencil"}}]}

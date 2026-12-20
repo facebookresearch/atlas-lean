@@ -1,4 +1,5 @@
 # Covariances of the site frequency spectrum
+- [Definition of a site-frequency count from branch mutations](sfs-count-as-branch-sum.md)
 
 ## Conditional moments given the genealogy
 

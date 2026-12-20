@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md"}], "id": "af_f909bd34bbcacf12f122db57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.StockFlow.stock_eq_initial_add_flows"}}]}

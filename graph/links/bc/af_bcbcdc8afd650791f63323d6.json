@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/perm-flat-map-remove-tree.md"}], "id": "af_bcbcdc8afd650791f63323d6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.perm_flatMap_removeTree"}}]}

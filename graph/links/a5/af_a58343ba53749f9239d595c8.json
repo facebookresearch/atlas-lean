@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/arcsin-series-eq-arcsin.md"}], "id": "af_a58343ba53749f9239d595c8", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.arcsinSeries_eq_arcsin"}}]}

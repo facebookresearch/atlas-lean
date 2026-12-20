@@ -9,7 +9,7 @@ Labels are bounded by residual distance to $s$ plus $|V|$. Saturating pushes on 
 ## Depends on
 
 - [Preflows, valid labelings, push and relabel](preflows-and-valid-labelings.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Sources
 
