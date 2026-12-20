@@ -17,12 +17,17 @@ open Finset
 open scoped BigOperators
 
 /-- **First and second rejected-input moments identify disjoint conjunction blocks and literals.**
-Partition fair bits into blocks of positive widths. A clause succeeds when its block equals
-one specified bit pattern; condition on rejection by the disjunction of all clauses. A bit
-in a width-$m$ block has conditional mean equal to minus its accepting sign divided by
-$2^m-1$. Bits in different blocks are independent under rejection. Distinct bits in the
-same block have nonzero conditional covariance. Thus pair covariances detect common block
-membership, and the first moments determine the accepting polarities.
+Take $k$ blocks of bits of positive widths $m_i$, read as signs (true $= +1$, false $= -1$), and
+one accepting pattern $z_i$ per block. Start from independent fair signs, i.e. a uniformly
+sampled input string, and condition on every block differing from its accepting pattern
+(rejection by the disjunction of the clauses "block $i$ equals $z_i$"). This conditional law is
+a probability distribution giving mass $1/\prod_i (2^{m_i}-1)$ to each rejected string and $0$
+to every other string. Under it, a bit in block $i$ has mean equal to minus its accepting
+sign divided by $2^{m_i}-1$; any two distinct bits of the same block have nonzero covariance;
+and for two distinct blocks the expectation of $g(\text{block } i)\,t(\text{block } h)$ is
+the product of the expectations, for arbitrary real functions $g$ and $t$. Thus pair
+covariances detect common block membership, and the first moments determine the accepting
+signs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 4.8, p. 108, asks about the spectral one-norm of a read-once
