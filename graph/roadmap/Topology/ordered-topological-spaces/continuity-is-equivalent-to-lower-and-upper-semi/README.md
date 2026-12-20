@@ -13,4 +13,3 @@ The two conditions test opposite families of rays. Together they test a subbasis
 ## In Mathlib
 
 - [Lower semicontinuity tests whether a strict lower bound persists near each point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Defs.lean#L292 "LowerSemicontinuous")
-- [Reduction of an infimum of upper semicontinuous functions to a countable subfamily on a hereditarily Lindelöf domain, for a separable densely ordered linear target with closed order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Lindelof.lean#L58 "exists_countable_upperSemicontinuous_isGLB")

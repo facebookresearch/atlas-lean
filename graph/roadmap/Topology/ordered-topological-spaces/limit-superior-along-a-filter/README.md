@@ -1,6 +1,6 @@
 # Limit superior along a filter
 
-For a function $u:I\to L$ into a conditionally complete lattice and a filter $F$ on $I$, the limit superior of $u$ along $F$ is the lattice infimum of all $a\in L$ such that $u(i)\le a$ eventually along $F$. The definition uses the given infimum operation even on an empty or unbounded set of bounds, where conditional completeness alone does not specify its value.
+For a function $u:I\to L$ into a conditionally complete lattice and a filter $F$ on $I$, the limit superior of $u$ along $F$ is the lattice infimum of all $a\in L$ such that $u(i)\le a$ eventually along $F$. If the set of eventual upper bounds is empty or not bounded below, the definition still uses the given infimum operation, but conditional completeness alone does not specify its value.
 
 ## Idea
 
