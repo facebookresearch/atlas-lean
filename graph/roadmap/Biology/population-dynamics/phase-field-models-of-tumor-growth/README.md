@@ -13,7 +13,7 @@ Diffuse-interface (phase-field) models describe a tumor by a volume fraction tha
 - [Cahn–Hilliard model of tumor growth](cahn-hilliard-model-of-tumor-growth.md)
 - [Nonlocal Cahn–Hilliard model of tumor cell adhesion](nonlocal-cahn-hilliard-model-of-tumor-cell-adhesion.md)
 - [Tumour growth models](tumour-growth-models/README.md)
-- [Well-posedness of the Cahn-Hilliard-nutrient tumour model with chemotaxis and active transport](well-posedness-of-the-cahn-hilliard-nutrient-tumour-model-with-chemotaxis-and-active-transport.md)
+- [Global weak solutions of the Cahn–Hilliard–nutrient model with Robin supply](global-weak-solutions-of-the-cahn-hilliard-nutrient-model-with-robin-supply.md)
 - [Cahn–Hilliard–nutrient tumour model with Dirichlet boundary data](cahn-hilliard-nutrient-tumour-model-with-dirichlet-boundary-data.md)
 - [Quasi-static limit of the Cahn–Hilliard–nutrient tumour model](quasi-static-limit-of-the-cahn-hilliard-nutrient-tumour-model.md)
 - [Space](space.md)
