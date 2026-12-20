@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/susceptible-eq-zero-iff.md"}], "id": "af_83850ea9300a51808f903f82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.IsSolution.susceptible_eq_zero_iff"}}]}

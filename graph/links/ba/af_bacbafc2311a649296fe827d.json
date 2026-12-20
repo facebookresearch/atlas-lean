@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/exists-is-covering-map-simply-connected.md"}], "id": "af_bacbafc2311a649296fe827d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalCover.exists_isCoveringMap_simplyConnectedSpace"}}]}

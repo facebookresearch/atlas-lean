@@ -15,7 +15,7 @@ Two runs stay identical while every table entry read by the first run is an agre
 ## Depends on
 
 - [Moser-Tardos resampling algorithm in the variable model](moser-tardos-algorithm.md)
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

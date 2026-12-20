@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/adversary-output-condition/adversary-quad-form-le.md"}], "id": "af_f27f0170637f382f4a29968b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AdversaryOutputCondition.adversary_quadForm_le"}}]}

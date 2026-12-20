@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/walks-and-edge-volumes-in-arc-networks/arc-walk-tail-head.md"}], "id": "af_4ae071df70f75389d3693d7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.arcWalk_tail_head"}}]}

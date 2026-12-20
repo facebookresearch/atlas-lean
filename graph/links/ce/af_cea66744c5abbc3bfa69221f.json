@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/symmetric-arc-diagrams-of-rna-structures/symmetric-bell-count-recurrence.md"}], "id": "af_cea66744c5abbc3bfa69221f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ArcDiagram.symmetricBellCount_recurrence"}}]}

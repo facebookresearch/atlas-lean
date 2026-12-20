@@ -15,6 +15,15 @@ import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt Finset
 
+-- The power-sum polynomial has no constant term, even though Li's c(0, 0) is nonzero.
+example (j : ℕ) : powerCoeff j 0 = 0 := by simp [powerCoeff]
+
+-- The shifted polynomial includes the lower endpoint, also for a singleton interval.
+example (j : ℕ) {k : ℕ} (hk : 1 ≤ k) :
+    powerSum j k - powerSum j ((k : ℚ) - 1) = (k : ℚ) ^ j := by
+  rw [← sum_power_interval j hk le_rfl]
+  simp
+
 -- Order one has a single coefficient, a(1, 0, 0) = 1.
 example {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p) :
     signedIteratedPartialSum false (alternatingGeneralizedHarmonic p) 1 n =

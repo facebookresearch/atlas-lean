@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/nisnevich-residue-field-models/residue-field-hom-ext.md"}], "id": "af_ed836ec127882464e05662aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Spec.residueField_hom_ext"}}]}

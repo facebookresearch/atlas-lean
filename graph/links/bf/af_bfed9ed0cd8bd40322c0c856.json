@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/phi-gen/q-twist-fun.md"}], "id": "af_bfed9ed0cd8bd40322c0c856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.qTwistFun"}}]}

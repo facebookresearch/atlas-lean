@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/recovering-a-shift-parameter-from-power-series-c/mem-of-coeff-pred-mem.md"}], "id": "af_524723816a8fafdddf6f38e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.mem_of_coeff_pred_mem"}}]}

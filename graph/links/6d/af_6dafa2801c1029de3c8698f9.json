@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/is-burst-le.md"}], "id": "af_6dafa2801c1029de3c8698f9", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.IsBurstLE"}}]}

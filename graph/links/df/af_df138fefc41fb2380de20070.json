@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/truncated-hilbert-hormander/truncated-hilbert-kernel.md"}], "id": "af_df138fefc41fb2380de20070", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TruncatedHilbertHormander.truncatedHilbertKernel"}}]}

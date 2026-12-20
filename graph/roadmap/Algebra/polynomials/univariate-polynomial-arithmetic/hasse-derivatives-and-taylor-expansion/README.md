@@ -20,6 +20,10 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md)
 - [Detecting the zero polynomial by Hasse derivatives at one point](vanishing-at-one-point.md)
 
+## Cards
+
+- [Coefficients of the formal derivative](coefficients-of-the-formal-derivative/README.md)
+
 ## Sources
 
 - Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Definition and Theorem, assertions 2–4 and 6–7. (not read; unverified)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/higher-degree-equations/sums-of-powerful-numbers/is-coprime.md"}], "id": "af_ea4524ea25e3df21e8e25fdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem939Question2Wanted.IsCoprime"}}]}

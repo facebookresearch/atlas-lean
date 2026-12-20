@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/size-mul-km-survival.md"}], "id": "af_0f27ce575d17ef5bf45e74c8", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KaplanMeier.CensoredData.size_mul_kmSurvival"}}]}

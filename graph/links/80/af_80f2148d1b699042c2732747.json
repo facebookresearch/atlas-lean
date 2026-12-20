@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/complete-graph-saturation/is-saturated-split-of-adj.md"}], "id": "af_80f2148d1b699042c2732747", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isSaturated_split_of_adj"}}]}
