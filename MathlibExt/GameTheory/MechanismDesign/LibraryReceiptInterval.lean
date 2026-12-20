@@ -29,8 +29,28 @@ the sum of these amounts. The result below concerns the funded case only.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §15.4.3, p. 272, gives the critical payments for
-the library. This is their sum written using the funded project's excess benefit. -/
+the library. This is their sum written using the funded project's excess benefit; the next
+theorem proves that it equals the sum of the source's payments. -/
 def receipts {I : Type*} [Fintype I] (s : ℝ) (v : I → ℝ) := ∑ i, max 0 (v i - s)
+
+/-- **Threshold receipts are the sum of the pivot payments.** For finitely many residents with
+reports $v_i$ and a cost $C$, put $s=\sum_i v_i-C$. Then the receipts at $s$ equal the sum over
+residents $i$ of the payment that is $0$ when $\sum_{j\ne i}v_j\ge C$ and
+$C-\sum_{j\ne i}v_j$ otherwise.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, §15.4.3, p. 272, gives these individual payments. Their
+identity with the receipts above is proved here. -/
+theorem receipts_eq_sum_pivot {I : Type*} [Fintype I] [DecidableEq I] (C : ℝ) (v : I → ℝ) :
+    receipts ((∑ i, v i) - C) v =
+      ∑ i, if C ≤ ∑ j ∈ univ.erase i, v j then 0 else C - ∑ j ∈ univ.erase i, v j := by
+  refine sum_congr rfl fun i _ => ?_
+  have e : ∑ j ∈ univ.erase i, v j = (∑ j, v j) - v i := by
+    rw [← sum_erase_add _ _ (mem_univ i)]; ring
+  rw [e]
+  split_ifs with h
+  · exact max_eq_left (by linarith)
+  · rw [max_eq_right (by linarith)]; ring
 
 /-- **Exact interval of possible receipts.** For $N=n+1$ residents, nonnegative cost $C$ and
 fixed total benefit $T≥C$, put $s=T-C$. The attainable aggregate threshold payments form the
