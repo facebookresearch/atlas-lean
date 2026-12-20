@@ -22,6 +22,18 @@ This series defines a meromorphic function on the plane with simple poles precis
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
+## Expansion
+
+A good expansion links:
+
+- the bound $|m_s\varphi_s(z)|\le 2(1+R)\,m_s/(1+s^2)$ for $|z|\le R$ and $|s|\ge 2R+1$, where $\varphi_s(z)=\frac1{s-z}-\frac{s}{1+s^2}$, giving [local normal convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/converges-locally-normally-on.md) of the series off $S$;
+- [locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md);
+- [circle integrals of functions with simple poles](../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md), for the residue $-m_s$;
+- the formula $F'(z)=b+\sum_{s\in S}m_s/(s-z)^2$ off $S$;
+- the formula $\operatorname{Im}F(x+iy)=y\bigl(b+\sum_{s\in S}m_s/|s-x-iy|^2\bigr)$;
+- the one-sided limits of $F$ at a pole: $+\infty$ from the left and $-\infty$ from the right;
+- existence of extended-real limits of a monotone real function at $\pm\infty$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The form of $F$, with the term $s/(1+s^2)$ in each summand and the condition $\sum_{s\in S}m_s/(1+s^2)<\infty$, follows the representation in Theorem 3.20, p. 121, taken for a measure with mass $m_s$ at each point $s$ of $S$. The main result is derived here.
