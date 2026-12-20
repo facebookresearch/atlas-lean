@@ -23,12 +23,12 @@ Define inner (conditional) risks and their infima, then the calibration function
 ## Depends on
 
 - [Classification-calibrated loss](../../supervised-learning/classification-calibrated-losses/is-classification-calibrated.md)
-- [Zhang's excess-risk comparison inequality for convex margin losses](convex-surrogate-excess-risk-comparison.md)
+- [The psi-transform of a margin loss](margin-loss-comparison/psi-transform.md)
 
 ## Proof depends on
 
 - [Classification-calibrated loss](../../supervised-learning/classification-calibrated-losses/is-classification-calibrated.md)
-- [Zhang's excess-risk comparison inequality for convex margin losses](convex-surrogate-excess-risk-comparison.md)
+- [The psi-transform bound on excess classification risk](margin-loss-comparison/excess-risk-bound.md)
 
 ## Sources
 
