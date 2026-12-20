@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/portfolio-return.md"}], "id": "af_392d9bd4b8f3e0fd290b38d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PortfolioReturn.portfolioReturn"}}]}

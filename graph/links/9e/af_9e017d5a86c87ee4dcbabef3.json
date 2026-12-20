@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/crispr-host-virus-coevolution-models/is-solution-on.md"}], "id": "af_9e017d5a86c87ee4dcbabef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CRISPRVirusInvasionWanted.IsSolutionOn"}}]}

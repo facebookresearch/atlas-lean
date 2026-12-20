@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/is-facet-adjacent-iff.md"}], "id": "af_e78c0ee392bb61fd0f53b2c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.isFacetAdjacent_iff"}}]}

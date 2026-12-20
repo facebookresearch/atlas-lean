@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/abs-heat-duhamel-le.md"}], "id": "af_4a328a3eacbf31e8982a0734", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.abs_heatDuhamel_le"}}]}

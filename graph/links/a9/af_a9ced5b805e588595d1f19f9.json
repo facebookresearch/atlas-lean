@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/reduced-zigzag-stack-count.md"}], "id": "af_a9ced5b805e588595d1f19f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArcDiagram.reducedZigzagStackCount"}}]}

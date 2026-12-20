@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-04/exists-is-admissible-for.md"}], "id": "af_6e11550cf1f08e98ad072118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.exists_isAdmissibleFor"}}]}

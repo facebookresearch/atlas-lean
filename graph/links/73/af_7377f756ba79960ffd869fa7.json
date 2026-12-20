@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/ideal-diode-as-a-network-port/diode-current-zero.md"}], "id": "af_7377f756ba79960ffd869fa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.CanonicalDiodePort.diodeCurrent_zero"}}]}

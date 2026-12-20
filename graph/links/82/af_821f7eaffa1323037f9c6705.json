@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/second-neighborhood/out-degree.md"}], "id": "af_821f7eaffa1323037f9c6705", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.SecondNeighborhood.outDegree"}}]}

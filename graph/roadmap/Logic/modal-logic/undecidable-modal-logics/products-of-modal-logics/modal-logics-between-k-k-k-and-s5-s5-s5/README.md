@@ -2,7 +2,12 @@
 
 Hirsch, Hodkinson and Kurucz show that, for every $n \ge 3$, every set of $n$-modal formulas between the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ is undecidable, that no algorithm decides which finite frames are frames for such a set, that no such set has the product finite model property, and that no normal modal logic in this interval is finitely axiomatizable. Since $\mathbf{K}^n$ has the finite model property, $\mathbf{K} \times \mathbf{K} \times \mathbf{K}$ is undecidable although it has the finite model property.
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
+- [The cycle law for relation algebras](relation-algebra-cycle-law.md)
+- [Representation on a given base](representation-on-a-given-base.md)
+- [Representability on a single base](representability-on-a-single-base.md)
+- [Representability on a finite base](representability-on-a-finite-base.md)
+- [The full relation algebra on a nonempty base is simple](full-relation-algebra-is-simple.md)
 - [The point algebra](point-algebra.md)
 - [The point algebra is a finite simple relation algebra that is representable, and only with an infinite base](point-algebra-is-representable-only-with-an-infinite-base.md)
 - [Representability of finite simple relation algebras is undecidable](representability-of-finite-simple-relation-algebras-is-undecidable.md)

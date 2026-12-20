@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/split-projector/projector-kernel-retraction-3.md"}], "id": "af_856a49b1eedcc1e6841a0be9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.ι_projectorKernelRetraction"}}]}

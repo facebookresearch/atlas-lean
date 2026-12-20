@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/can-alg-hom.md"}], "id": "af_91da66c4a7316978562deb00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.canAlgHom"}}]}

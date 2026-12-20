@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/zero-map-inverse-hom-id.md"}], "id": "af_dd782a4d7c944fd82ca51236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.zeroMapInverse_hom_id"}}]}

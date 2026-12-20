@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/neyman-pearson-lemma/hinge-risk.md"}], "id": "af_96c4eca2ddd73509efbe2c45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk.hingeRisk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/normalization-of-the-discrete-fourier-transform/normalized-dft.md"}], "id": "af_fea35b9e6182223c25a5c71a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.SpectralConventions.normalizedDft"}}]}

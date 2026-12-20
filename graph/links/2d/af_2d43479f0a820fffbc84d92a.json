@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/is-top-trading-edge.md"}], "id": "af_2d43479f0a820fffbc84d92a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle.IsTopTradingEdge"}}]}

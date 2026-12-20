@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/prime-and-constructible-models-over-sets/exists-elementary-embedding.md"}], "id": "af_172b4ff6eff9f78c85732fc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.IsElementaryRel.exists_elementaryEmbedding"}}]}

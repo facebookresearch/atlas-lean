@@ -19,7 +19,7 @@ Proof prerequisites:
 
 - [Isometries of Euclidean space are affine](../isometries-of-euclidean-space/isometry-apply-eq-linear-apply-add-map-z.md)
 - [Simultaneous diagonalisation by congruence](../../../../LinearAlgebra/bilinear-and-quadratic-forms/simultaneous-diagonalization-by-congruence/simultaneous-diagonalization-pos-def.md)
-- [The quadratic form of a symmetric matrix in an orthonormal eigenbasis](../../../../LinearAlgebra/positive-definite-matrices/von-neumann-s-trace-inequality/inner-to-euclidean-lin-self-eq-sum.md)
+- [The quadratic form of a symmetric matrix in an orthonormal eigenbasis](../../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/inner-to-euclidean-lin-self-eq-sum.md)
 
 ## Sources
 

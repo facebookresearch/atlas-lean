@@ -12,7 +12,7 @@ Let $\mathrm{PV}_1$ be the universal first-order theory in the language $\mathca
 
 ## Depends on
 
-- [Cook's theory PV of polynomial-time reasoning](../../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/cooks-theory-pv.md)
+- [Cook's theory PV of polynomial-time reasoning](../../../../../TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/cooks-theory-pv.md)
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
 - [Cobham's function-algebra characterization of polynomial time](cobham-characterization-of-fp.md)
 

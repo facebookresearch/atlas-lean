@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/to-list-cons.md"}], "id": "af_7ce58cd6a0322442aacf7b89", "object": [{"location": {"declaration": "Cslib.Turing.StackTape.toList_cons"}}]}

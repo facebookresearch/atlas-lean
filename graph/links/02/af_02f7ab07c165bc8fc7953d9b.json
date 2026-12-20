@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/shannon-perfect-secrecy/additive-otp.md"}], "id": "af_02f7ab07c165bc8fc7953d9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.additiveOTP"}}]}

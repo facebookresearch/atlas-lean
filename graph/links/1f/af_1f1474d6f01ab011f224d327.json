@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/patterns-in-consecutive-totient-values/pat-num.md"}], "id": "af_1f1474d6f01ab011f224d327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem415Wanted.patNum"}}]}
