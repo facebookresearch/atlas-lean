@@ -17,10 +17,13 @@ open Finset
 open scoped BigOperators
 
 /-- **One noisy cube observation admits a unique unbiased squared-loss score for bit denoising.**
-For the estimate $g(y)$ of clean sign $x_i$, write $A,D$ for the average and half-difference
-of $g(y)$ and its value after flipping bit $i$. Subtract $2y_i(A/r+rD)$ from $1+g(y)^2$.
-At every clean input the expectation is exactly the conditional squared risk, and this
-observable is unique when $0<r\le1$.
+Let $0<r\le1$. For each fixed clean sign vector $x$, the noisy vector $Y$ independently flips
+each coordinate of $x$ with probability $(1-r)/2$; write $T_r$ for expectation under this law
+(`boolNoiseOp r`). Let $g$ be any real function on the cube, an estimate of the clean sign $x_i$,
+and write $A,D$ for the average and half-difference of $g(y)$ and its value after flipping bit
+$i$. Then $v(y)=y_i(A/r+rD)$ satisfies $T_r v(x)=x_i\,T_r g(x)$ for every $x$. The score
+$h(y)=1+g(y)^2-2v(y)$ satisfies $T_r h(x)=T_r[(g-x_i)^2](x)$ for every $x$, and $h$ is the
+only real function on the cube with this property.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 2.47, p. 55, gives the noise operator's degree multipliers.
