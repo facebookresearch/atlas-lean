@@ -27,6 +27,17 @@ For specified Laurent coefficients of a holomorphic $W$, the condition that $W$ 
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Blaschke factors](../../complex-analysis/analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that the angular Fourier coefficients of the energy are $\widehat E_k(r)=\sum_{n\in\mathbb Z}\langle a_n,a_{n+k}\rangle_{\mathbb C^d}r^{2n+k}$ for every $r\in(r_0,r_1)$.
+- A page stating that, for each $k\ge0$, $s\mapsto\sum_n\langle a_n,a_{n+k}\rangle_{\mathbb C^d}s^n$ is holomorphic on $\{r_0^2<|s|<r_1^2\}$ and vanishes identically only when all its coefficients vanish.
+- A page stating that a set of integers in which any $d+1$ elements contain two at distance at most $m$ is covered by at most $d$ windows $\{h,\ldots,h+m\}$, via nonzero pairwise orthogonal vectors in $\mathbb C^d$.
+- A page stating that a holomorphic $W$ on the annulus is the complex gradient of a single-valued real field exactly when $a_{-1}\in\mathbb R^d$, and that the field is then $C+a_{-1}\log|z|+\operatorname{Re}F(z)$.
+- A page stating that a Laurent polynomial with pairwise orthogonal coefficients outside the band realises any prescribed support inside at most $d$ windows with prescribed positive norms.
+- A page stating that a [Blaschke factor](../../complex-analysis/analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md) composed with $z\mapsto z/\rho$ gives a field with energy constant on $|z|=\rho$ and infinite Laurent support.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.7)–(6.4.9), printed p. 227, and the opening remark on the annulus, printed p. 228, for the setting: harmonic functions on an annulus, written in polar coordinates. The main result is derived here.
