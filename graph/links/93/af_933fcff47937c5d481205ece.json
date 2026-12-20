@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/value-law.md"}], "id": "af_933fcff47937c5d481205ece", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.valueLaw"}}]}

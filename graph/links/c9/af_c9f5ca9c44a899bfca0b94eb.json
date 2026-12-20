@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/bootstrapping-constructions/bitwise-subroutine.md"}], "id": "af_c9f5ca9c44a899bfca0b94eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.BitwiseSubroutine"}}]}

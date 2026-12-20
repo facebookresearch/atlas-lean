@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/closed-cell-torsion-constant-eq.md"}], "id": "af_28e97e53e2f819b9580a0533", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.closedCellTorsionConstant_eq"}}]}

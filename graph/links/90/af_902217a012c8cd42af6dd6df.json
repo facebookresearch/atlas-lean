@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/tombstones-and-anti-clustering/insert.md"}], "id": "af_902217a012c8cd42af6dd6df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbingTombstones.insert"}}]}

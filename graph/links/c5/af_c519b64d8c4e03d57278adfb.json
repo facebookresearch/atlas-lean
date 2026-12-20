@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/recursive-prefix-free-parsing/transform-eq-bwt.md"}], "id": "af_c519b64d8c4e03d57278adfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.PrefixFreeParseOrder.transform_eq_bwt"}}]}

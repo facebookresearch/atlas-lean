@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/space-and-pebbling-tradeoffs/black-white-pebbling-space.md"}], "id": "af_4622091f177cdf4ee57d212d", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.BlackWhitePebbling.space"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/pos-part.md"}], "id": "af_307ce4eeb090f7f6ee9c1bfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnconditionalRegretMatching.posPart"}}]}

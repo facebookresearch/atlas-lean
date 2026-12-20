@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-p-v.md"}], "id": "af_c58db526d51ddb5ca523f3c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.adiabatic_invariant_pV"}}]}

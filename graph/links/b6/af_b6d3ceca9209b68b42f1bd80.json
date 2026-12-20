@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/bundle-trace/trace-free-sheaf.md"}], "id": "af_b6d3ceca9209b68b42f1bd80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BundleTrace.traceFreeSheaf"}}]}

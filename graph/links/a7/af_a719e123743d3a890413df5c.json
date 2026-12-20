@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-groups-in-the-lower-numbering/smul-maximal-ideal.md"}], "id": "af_a719e123743d3a890413df5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.smul_maximalIdeal"}}]}

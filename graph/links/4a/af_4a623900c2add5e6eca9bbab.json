@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/accel-zeck-count-eq-zero-of-succ-ne-zero.md"}], "id": "af_4a623900c2add5e6eca9bbab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.accelZeck_count_eq_zero_of_succ_ne_zero_of_terminal"}}]}

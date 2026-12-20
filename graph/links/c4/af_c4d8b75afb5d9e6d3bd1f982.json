@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/expert-loss-coin-rounding/decision-loss.md"}], "id": "af_c4d8b75afb5d9e6d3bd1f982", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExpertLossCoinRounding.decisionLoss"}}]}

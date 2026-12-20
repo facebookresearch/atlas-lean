@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/prod-one-add-mul-pow-eq-sum-gauss-binom.md"}], "id": "af_6dc3262d66061b53502bed23", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.prod_one_add_mul_pow_eq_sum_gaussBinom"}}]}

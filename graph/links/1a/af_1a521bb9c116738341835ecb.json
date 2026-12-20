@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/tendsto-poisson-extension-nhds-within-cl.md"}], "id": "af_1a521bb9c116738341835ecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.tendsto_poissonExtension_nhdsWithin_closedBall"}}]}

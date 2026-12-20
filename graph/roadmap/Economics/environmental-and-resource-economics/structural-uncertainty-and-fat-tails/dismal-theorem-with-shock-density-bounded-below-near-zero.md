@@ -24,7 +24,7 @@ The source states this limit for every $n$ and $k$ under the model's hypotheses,
 
 **Proof.** *Reduction.* Since $\eta > 1$, $D(\lambda)$ decreases to $0$ as $\lambda \to \infty$, so $\ln D(\lambda) \to -\infty$. For real $a$ put $g(a) = \int e^{-\eta y} \mathbf 1\{y \ge a\}\, f(y)\, dy$, which is nonincreasing in $a$. Both terms of $\mathbb{E}[M \mid \lambda]$ are nonnegative, so $\mathbb{E}[M \mid \lambda] \ge \beta\, g(\ln D(\lambda))$. The integrands $e^{-\eta y}\mathbf 1\{y \ge -m\} f(y)$ increase pointwise to $e^{-\eta y} f(y)$ as $m \to \infty$, so by the [monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md) $g(-m) \to \int e^{-\eta y} f(y)\, dy$. If this integral is $+\infty$, then for every bound $K$ there is $m$ with $g(-m) > K$, and $\mathbb{E}[M \mid \lambda] \ge \beta g(-m) > \beta K$ as soon as $\ln D(\lambda) \le -m$; so it suffices to show $\int e^{-\eta y} f(y)\, dy = +\infty$.
 
-*Tonelli.* The function $(s, y) \mapsto e^{-\eta y} h(y \mid s)\, s^{-k} \prod_j h(y_j \mid s)$ is nonnegative and Borel on $(0, \infty) \times \mathbb{R}$, because a piecewise continuous $\varphi$ is Borel. By [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) and the substitution $z = (y - \mu)/s$ in the inner integral,
+*Tonelli.* The function $(s, y) \mapsto e^{-\eta y} h(y \mid s)\, s^{-k} \prod_j h(y_j \mid s)$ is nonnegative and Borel on $(0, \infty) \times \mathbb{R}$, because a piecewise continuous $\varphi$ is Borel. By [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) and the substitution $z = (y - \mu)/s$ in the inner integral,
 
 $$
 \int e^{-\eta y} f(y)\, dy = \frac1N \int_0^\infty s^{-k-n} \prod_{j=1}^n \varphi\Big(\frac{y_j - \mu}{s}\Big)\, e^{-\eta\mu}\, \mathbb{E}\big[e^{-\eta s Z}\big]\, ds.
@@ -39,7 +39,7 @@ None.
 ## Proof depends on
 
 - [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/reference-transcript-abundance/fragment-law-mass.md"}], "id": "af_934091f085b2c89cdb560c6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.ReferenceAbundanceFiber.fragmentLaw_mass"}}]}

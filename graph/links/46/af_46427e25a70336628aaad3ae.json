@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/tendsto-measure-discrepancy-add-gaussian.md"}], "id": "af_46427e25a70336628aaad3ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatrixDiscrepancy.tendsto_measure_discrepancy_add_gaussian_le_inv"}}]}

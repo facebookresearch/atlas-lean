@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/upper-bound-one.md"}], "id": "af_9e0f92fcb68c146428f2a9ac", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.upperBoundOne"}}]}

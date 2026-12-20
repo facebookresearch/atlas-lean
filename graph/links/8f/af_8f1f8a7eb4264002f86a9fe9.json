@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-marking-coverage/parameter-square-marking-surjective.md"}], "id": "af_8f1f8a7eb4264002f86a9fe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterSquare_markingSurjective"}}]}

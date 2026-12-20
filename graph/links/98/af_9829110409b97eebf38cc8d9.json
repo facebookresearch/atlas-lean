@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/coalition-bin.md"}], "id": "af_9829110409b97eebf38cc8d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoalitionCounts.coalitionBin"}}]}

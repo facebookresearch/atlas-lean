@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/refined-ritz/quadratic-companion-a.md"}], "id": "af_53f6ea0f75d2d45a66eee41c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.quadraticCompanionA"}}]}

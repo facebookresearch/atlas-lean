@@ -19,6 +19,7 @@ import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.RingTheory.Ideal.Quotient.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.WellKnown
+import MathlibExt.Combinatorics.Enumerative.GaussianBinomial
 
 /-!
 # Duality for Schlesinger–Zudilin and Ohno–Okuda–Zudilin q-multiple zeta values
@@ -48,6 +49,10 @@ To check the coefficient of degree `N`, we work modulo `X ^ (N + 1)`. In an SZ w
 a letter `p` multiplies by a geometric series and a letter `y` sums over smaller indices.
 These operations are adjoint for the symmetric pairing with kernel `X ^ (m * n)`.
 Moving the letters across the pairing reverses the word and exchanges `p` and `y`.
+For Bradley–Zhao words the same argument uses the summation weight $(1-X^m)^{-1}$ and
+multiplies the kernel by $(X;X)_m (X;X)_n / (X;X)_{m+n}$, where $(X;X)_m$ denotes the
+finite q-Pochhammer symbol. Transport along the OOZ-to-Bradley–Zhao map gives duality
+for restricted OOZ values.
 
 ## References
 
@@ -374,55 +379,72 @@ private lemma kernel_tail (N m n : ℕ) (hm : 0 < m) (hn : n ≤ N) :
     _ = _ := by
       rw [← mul_assoc, geom_sum_Ico_mul_neg _ (by omega), hnil, sub_zero, pow_succ x n, mul_assoc]
 
+-- The tail identity makes geometric multiplication adjoint to weighted summation.
+private structure DualKernel where
+  weight : ℕ → ℚ⟦X⟧
+  conn : ℕ → ℕ → ℚ⟦X⟧
+  symm : ∀ m n, conn m n = conn n m
+  boundary : ∀ m, conn m 0 = 1
+  tail : ∀ N m n, 0 < m → n ≤ N →
+    (∑ j ∈ Ico (n + 1) (N + 1), residue N (conn m j) * residue N (weight j)) =
+      residue N (conn m n) * residue N (geom m)
+
+private def szKernel : DualKernel where
+  weight _ := 1
+  conn m n := X ^ (m * n)
+  symm m n := by rw [Nat.mul_comm]
+  boundary m := by simp
+  tail N m n hm hn := by simpa using kernel_tail N m n hm hn
+
+variable (D : DualKernel)
+
 private def letter (N : ℕ) : Bool → (ℕ → Truncation N) → ℕ → Truncation N
   | true, f, m => residue N (geom m) * f m
-  | false, f, m => ∑ j ∈ Ico 1 m, f j
+  | false, f, m => ∑ j ∈ Ico 1 m, residue N (D.weight j) * f j
 
 private def act (N : ℕ) (w : List Bool) (f : ℕ → Truncation N) : ℕ → Truncation N :=
-  w.foldr (letter N) f
+  w.foldr (letter D N) f
 
 private def pairing (N : ℕ) (f g : ℕ → Truncation N) : Truncation N :=
-  ∑ m ∈ Ico 1 (N + 1), ∑ n ∈ Ico 1 (N + 1), residue N (X ^ (m * n)) * f m * g n
+  ∑ m ∈ Ico 1 (N + 1), ∑ n ∈ Ico 1 (N + 1),
+    residue N (D.conn m n) * residue N (D.weight n) * (residue N (D.weight m) * f m) * g n
 
 private lemma pairing_comm (N : ℕ) (f g : ℕ → Truncation N) :
-    pairing N f g = pairing N g f := by
+    pairing D N f g = pairing D N g f := by
   unfold pairing
   rw [sum_comm]
   apply sum_congr rfl
   intro n _
   apply sum_congr rfl
   intro m _
-  rw [Nat.mul_comm m n]
-  ring
+  rw [D.symm m n]
+  ac_rfl
 
 private lemma pairing_true (N : ℕ) (f g : ℕ → Truncation N) :
-    pairing N (letter N true f) g = pairing N f (letter N false g) := by
+    pairing D N (letter D N true f) g = pairing D N f (letter D N false g) := by
   apply sum_congr rfl
   intro m hm
-  change (∑ n ∈ _, residue N (X ^ (m * n)) * (residue N (geom m) * f m) * g n) =
-    ∑ j ∈ _, residue N (X ^ (m * j)) * f m * ∑ n ∈ Ico 1 j, g n
-  simp_rw [mul_sum]
+  simp only [letter, mul_sum]
   rw [← sum_Ico_Ico_comm']
   apply sum_congr rfl
   intro n hn
-  rw [← sum_mul, ← sum_mul, kernel_tail N m n (mem_Ico.mp hm).1 (by
+  rw [← sum_mul, ← sum_mul, D.tail N m n (mem_Ico.mp hm).1 (by
     have := (mem_Ico.mp hn).2
     omega)]
-  simp only [map_mul]
   ac_rfl
 
 private lemma pairing_letter (N : ℕ) (b : Bool) (f g : ℕ → Truncation N) :
-    pairing N (letter N b f) g = pairing N f (letter N (!b) g) := by
+    pairing D N (letter D N b f) g = pairing D N f (letter D N (!b) g) := by
   cases b
-  · exact (pairing_comm N _ _).trans ((pairing_true N g f).symm.trans (pairing_comm N _ _))
-  · exact pairing_true N f g
+  · exact (pairing_comm D N _ _).trans ((pairing_true D N g f).symm.trans (pairing_comm D N _ _))
+  · exact pairing_true D N f g
 
 private lemma pairing_act (N : ℕ) (w : List Bool) (f g : ℕ → Truncation N) :
-    pairing N (act N w f) g = pairing N f (act N (w.reverse.map (!·)) g) := by
+    pairing D N (act D N w f) g = pairing D N f (act D N (w.reverse.map (!·)) g) := by
   induction w generalizing g with
   | nil => rfl
   | cons b w ih =>
-    simpa [act, List.foldr_append] using (pairing_letter N b (act N w f) g).trans (ih _)
+    simpa [act, List.foldr_append] using (pairing_letter D N b (act D N w f) g).trans (ih _)
 
 private lemma word_cons (a : ℕ) (ks : List ℕ) :
     szWord (a :: ks) = List.replicate a true ++ false :: szWord ks := by
@@ -440,32 +462,40 @@ private lemma word_ends (ks : List ℕ) : ∃ u, false :: szWord ks = u ++ [fals
     obtain ⟨u, hu⟩ := ih
     exact ⟨false :: (List.replicate a true ++ u), by simp [word_cons, hu, List.append_assoc]⟩
 
+section
+
+variable (S : List ℕ → ℕ → ℚ⟦X⟧) (h₀ : ∀ M, S [] M = 1)
+  (hs : ∀ c w M, S (c :: w) M = ∑ m ∈ Ioo 0 M, D.weight m * geom m ^ c * S w m)
+
+include h₀ hs
+
 private lemma partial_decode (N c : ℕ) (u : List Bool) (M : ℕ) :
-    residue N (szQMZVPartial (szIndexOfWordAux c (u ++ [false])) M) =
-      ∑ m ∈ Ico 1 M, residue N (geom m) ^ c * act N u (fun _ => 1) m := by
+    residue N (S (szIndexOfWordAux c (u ++ [false])) M) =
+      ∑ m ∈ Ico 1 M, residue N (D.weight m) * residue N (geom m) ^ c *
+        act D N u (fun _ => 1) m := by
   have hI (b : ℕ) : Ioo 0 b = Ico 1 b := by ext; simp; omega
   induction u generalizing c M with
-  | nil => simp [szIndexOfWordAux, szQMZVPartial, hI, act]
+  | nil => simp [szIndexOfWordAux, hs, h₀, hI, act]
   | cons b u ih =>
     cases b
-    · simp only [List.cons_append, szIndexOfWordAux, szQMZVPartial, hI, map_sum, map_mul,
-        map_pow, ih, pow_zero, one_mul]
+    · simp only [List.cons_append, szIndexOfWordAux, hs, hI, map_sum, map_mul,
+        map_pow, ih, pow_zero, mul_one]
       rfl
     · simpa [szIndexOfWordAux, act, letter, pow_succ, mul_assoc] using ih (c + 1) M
 
 -- The outer letters in p u y supply the two boundary vectors of the pairing.
 private lemma partial_word (N : ℕ) (u : List Bool) :
-    residue N (szQMZVPartial (szIndexOfWordAux 0 (true :: (u ++ [false]))) (N + 1)) =
-      pairing N (act N u (fun _ => 1)) (fun _ => 1) := by
-  rw [szIndexOfWordAux, partial_decode]
+    residue N (S (szIndexOfWordAux 0 (true :: (u ++ [false]))) (N + 1)) =
+      pairing D N (act D N u (fun _ => 1)) (fun _ => 1) := by
+  rw [szIndexOfWordAux, partial_decode D S h₀ hs]
   apply sum_congr rfl
   intro m hm
   simp only [Nat.zero_add, pow_one, mul_one, ← sum_mul]
-  congr 1
-  simpa using (kernel_tail N m 0 (mem_Ico.mp hm).1 (Nat.zero_le N)).symm
+  rw [D.tail N m 0 (mem_Ico.mp hm).1 (Nat.zero_le N), D.boundary, map_one, one_mul]
+  ac_rfl
 
-private lemma dual_value (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
-    szQMZV (szDualIndex k) = szQMZV k := by
+private lemma dual_coeff (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) (N : ℕ) :
+    coeff N (S (szDualIndex k) (N + 1)) = coeff N (S k (N + 1)) := by
   cases k with
   | nil => rfl
   | cons a ks =>
@@ -481,16 +511,23 @@ private lemma dual_value (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
       simp [szDualIndex, hv]
     have hv_decode := decode_word ((b + 1) :: ks)
     rw [hv] at hv_decode
-    ext N
-    simp only [szQMZV, coeff_mk]
     apply sub_eq_zero.mp
     rw [← map_sub]
     apply (X_pow_dvd_iff.mp _ N (Nat.lt_succ_self N))
     apply Ideal.mem_span_singleton.mp
     apply (Ideal.Quotient.eq_zero_iff_mem (I := Ideal.span {(X : ℚ⟦X⟧) ^ (N + 1)})).mp
     change residue N (_ - _) = 0
-    rw [map_sub, sub_eq_zero, hr, partial_word, ← hv_decode, partial_word]
-    exact (pairing_comm N _ _).trans (pairing_act N v _ _).symm
+    rw [map_sub, sub_eq_zero, hr, partial_word D S h₀ hs, ← hv_decode, partial_word D S h₀ hs]
+    exact (pairing_comm D N _ _).trans (pairing_act D N v _ _).symm
+
+end
+
+private lemma dual_value (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
+    szQMZV (szDualIndex k) = szQMZV k := by
+  ext N
+  rw [coeff_szQMZV_eq_coeff_partial, coeff_szQMZV_eq_coeff_partial]
+  exact dual_coeff szKernel szQMZVPartial szQMZVPartial_nil
+    (by intros; simp [szKernel, geom, szQMZVPartial_cons]) k hk N
 
 -- The inverse denominator is 1 + geom m. The first block has an extra factor of geom m.
 private lemma binomial_tail (b m : ℕ) (hm : 0 < m) :
@@ -602,7 +639,10 @@ private lemma szWord_szBlockIndex (kd : List (ℕ × ℕ)) (hd : ∀ p ∈ kd, 1
     rw [word_cons, szWord_replicate_zero_append, ih ht, ← List.cons_append,
       ← List.replicate_succ, Nat.sub_add_cancel h, ← List.append_assoc, List.flatMap_cons]
 
-private lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
+/-- For a list of blocks with positive entries, reversing the word of the SZ block index
+and exchanging its two letters gives the word of the SZ block index of the reversed list
+with each pair swapped. -/
+public lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
     (hkd : ∀ p ∈ kd, 1 ≤ p.1 ∧ 1 ≤ p.2) :
     (szWord (szBlockIndex kd)).reverse.map not =
       szWord (szBlockIndex (kd.reverse.map Prod.swap)) := by
@@ -948,6 +988,152 @@ private lemma oozToBZ_triangular (w : List ℕ)
       (fun a ha => hw.1 a (List.mem_cons_of_mem b ha))
     exact binomial_cons_triangular 1 2 b w (oozToBZTail w) (oozToBZ (b :: w))
       (by decide) hb hdiag hsupp (oozToBZ_cons_apply b w)
+
+section BradleyZhaoDuality
+
+open Finset MathlibExt
+
+-- In the BZ pairing, each summation carries an extra factor (1 - X^j)⁻¹.
+-- The ratio of finite q-Pochhammer symbols restores adjointness.
+private noncomputable def bzConnector (m n : ℕ) : ℚ⟦X⟧ :=
+  X ^ (m * n) * qPochFin X m * qPochFin X n * (qPochFin X (m + n))⁻¹
+
+private lemma bzConnector_step (m n : ℕ) (hm : 0 < m) :
+    bzConnector m (n + 1) * (1 - X ^ (n + 1))⁻¹ =
+      bzConnector m n * geom m - bzConnector m (n + 1) * geom m := by
+  have h : bzConnector m (n + 1) = bzConnector m n * X ^ m * (1 - X ^ (n + 1)) *
+      (1 - X ^ (m + (n + 1)))⁻¹ := by
+    unfold bzConnector
+    rw [Nat.mul_succ, pow_add, qPochFin_succ, ← Nat.add_assoc m n 1, qPochFin_succ,
+      PowerSeries.mul_inv_rev]
+    ac_rfl
+  have hu := unit_factor (show 0 < m + (n + 1) by omega)
+  rw [h, pow_add X m (n + 1)]
+  rw [pow_add X m (n + 1)] at hu
+  unfold geom
+  linear_combination
+    bzConnector m n * X ^ m * (1 - X ^ m * X ^ (n + 1))⁻¹ *
+      (unit_factor (show 0 < n + 1 by omega) - unit_factor hm) +
+    bzConnector m n * X ^ m * (1 - X ^ m)⁻¹ * hu
+
+private noncomputable def bzKernel : DualKernel where
+  weight j := (1 - X ^ j)⁻¹
+  conn := bzConnector
+  symm m n := by
+    unfold bzConnector
+    rw [Nat.mul_comm m n, Nat.add_comm m n]
+    ac_rfl
+  boundary m := by
+    simp only [bzConnector, Nat.mul_zero, pow_zero, one_mul, qPochFin_zero, mul_one, Nat.add_zero]
+    apply PowerSeries.mul_inv_cancel
+    simp [qPochFin, map_prod]
+  tail N m n hm hn := by
+    -- The final term vanishes since its order is at least m(N+1).
+    have hzero : residue N (bzConnector m N * geom m) = 0 := by
+      rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
+      refine dvd_trans (pow_dvd_pow (X : ℚ⟦X⟧) (Nat.le_mul_of_pos_left (N + 1) hm)) ?_
+      rw [Nat.mul_succ, pow_add]
+      exact mul_dvd_mul (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) _)
+        (dvd_mul_right _ _)
+    rw [← sum_Ico_add' _ n N 1]
+    simp only [← map_mul, bzConnector_step m _ hm, map_sub]
+    have ht := sum_Ico_sub (fun i => residue N (bzConnector m i * geom m)) hn
+    rw [hzero, zero_sub] at ht
+    simpa only [← sum_neg_distrib, neg_sub, neg_neg] using congrArg Neg.neg ht
+
+@[expose] public section
+
+/-- **Bradley–Zhao dual index.** For an index $k = (k_1, \dots, k_r)$ of natural numbers, form the
+word $x^{k_1 - 1} y \cdots x^{k_r - 1} y$ in two letters $x$ and $y$ (each $k_i - 1$ truncated at
+$0$); when all $k_i \ge 1$ this is $z_{k_1} \cdots z_{k_r}$ with $z_k = x^{k-1} y$. Apply the
+anti-automorphism $\tau$ of words with $\tau(x) = y$ and $\tau(y) = x$, which reverses a word and
+swaps its letters, and write the result as $x^{n_1} y \cdots x^{n_s} y \, x^e$. The BZ dual index
+of $k$ is $(n_1 + 1, \dots, n_s + 1)$; the trailing $x^e$ is dropped. For an admissible index
+($k_1 \ge 2$ and all $k_i \ge 1$, or empty) $e = 0$, so the dual index is the index of
+$\tau(z_{k_1} \cdots z_{k_r})$.
+
+Equivalently, it is the SZ dual index of $(k_1 - 1, \dots, k_r - 1)$ with every entry increased
+by one.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Theorem 7 (BZ duality, the map `τ`). -/
+public def bzDualIndex (k : List ℕ) : List ℕ :=
+  (szDualIndex (k.map (· - 1))).map (· + 1)
+
+/-- **Bradley–Zhao dual of $(3)$.** The Bradley–Zhao dual index of $(3)$ is $(2, 1)$. In terms of
+words in the letters $x$ and $y$, with $z_k = x^{k-1} y$ and $\tau$ the anti-automorphism of words
+that reverses a word and swaps $x$ and $y$, this says $\tau(z_3) = \tau(x x y) = x y y = z_2 z_1$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Theorem 7 (BZ duality). -/
+public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
+
+end
+
+private lemma bzQMZV_dual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (hw₁ : ∀ a ∈ w.head?, 2 ≤ a) :
+    bzQMZV (bzDualIndex w) = bzQMZV w := by
+  -- Removing one from each entry gives the run lengths of the first letter.
+  let k := w.map (· - 1)
+  have hk : ∀ a ∈ k.head?, 1 ≤ a := by
+    cases w with
+    | nil => simp [k]
+    | cons a w =>
+      have := hw₁ a (by simp)
+      simp [k]
+      omega
+  have hrestore : k.map (· + 1) = w := by
+    rw [List.map_map]
+    exact List.map_congr_left (fun a ha => Nat.sub_add_cancel (hw a ha)) |>.trans (List.map_id _)
+  let S := fun v : List ℕ => bzPartial (v.map (· + 1))
+  have hs (c : ℕ) (v : List ℕ) (M : ℕ) :
+      S (c :: v) M = ∑ m ∈ Ioo 0 M, bzKernel.weight m * geom m ^ c * S v m := by
+    simp only [S, List.map_cons, bzPartial_cons, bzWeight, Nat.add_sub_cancel, bzKernel, geom,
+      mul_pow, pow_succ]
+    exact sum_congr rfl fun _ _ => by ring
+  have hc (v : List ℕ) (N : ℕ) : coeff N (bzQMZV v) = coeff N (bzPartial v (N + 1)) := by
+    cases v <;> simp [bzQMZV, qMZV, bzPartial, qMZVPartial]
+  ext N
+  rw [hc, hc]
+  have h := dual_coeff bzKernel S (fun _ => rfl) hs k hk N
+  simpa only [S, hrestore, bzDualIndex] using h
+
+/-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
+admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
+$\zeta_q^{\mathrm{OOZ}}$ and the map $U$ linearly to formal $\mathbb{Q}$-linear combinations of
+indices, and let $\tau$ act on such a combination by replacing each index with its BZ dual index.
+Let $w$ be an admissible index and let $x$ be a $\mathbb{Q}$-linear combination of admissible
+indices with $U(x) = \tau(U(w))$. Then $\zeta_q^{\mathrm{OOZ}}(x) = \zeta_q^{\mathrm{OOZ}}(w)$.
+
+Since $U$ is a bijection on combinations of admissible indices (Proposition 12 (i) of the source),
+this is the identity
+$\zeta_q^{\mathrm{OOZ}} = \zeta_q^{\mathrm{OOZ}} \circ U^{-1} \circ \tau \circ U$ on
+admissible indices.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Theorem 17 (i) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-thm-17`). -/
+public theorem sum_oozQMZV_eq_of_oozToBZ_eq_bzDual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a)
+    (hw₁ : ∀ a ∈ w.head?, 2 ≤ a) (x : List ℕ →₀ ℚ)
+    (hx : x ∈ Finsupp.supported ℚ ℚ {v : List ℕ | (∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, 2 ≤ a})
+    (hUx : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ w).mapDomain bzDualIndex) :
+    (x.sum fun v c => c • oozQMZV v) = oozQMZV w := by
+  let Z := Finsupp.linearCombination ℚ bzQMZV
+  calc
+    _ = Finsupp.linearCombination ℚ (Z ∘ oozToBZ) x := by
+      apply sum_congr rfl
+      intro v hv
+      obtain ⟨hv₀, hv₁⟩ := (Finsupp.mem_supported ℚ x).mp hx hv
+      exact congrArg (x v • ·) (oozQMZV_eq_sum_bzQMZV_oozToBZ v hv₀ hv₁)
+    _ = Z (Finsupp.linearCombination ℚ oozToBZ x) :=
+      (Finsupp.apply_linearCombination ℚ Z oozToBZ x).symm
+    _ = Z (oozToBZ w) := by
+      rw [hUx, Finsupp.linearCombination_mapDomain]
+      apply sum_congr rfl
+      intro v hv
+      obtain ⟨hv₀, hv₁⟩ := ((oozToBZ_triangular w ⟨hw, hw₁⟩).2 v (Finsupp.mem_support_iff.mp hv)).1
+      exact congrArg (oozToBZ w v • ·) (bzQMZV_dual v hv₀ hv₁)
+    _ = _ := (oozQMZV_eq_sum_bzQMZV_oozToBZ w hw hw₁).symm
+
+end BradleyZhaoDuality
 
 private lemma bijOn_linearCombination_of_triangular (A : Set (List ℕ))
     (T : List ℕ → List ℕ →₀ ℚ)

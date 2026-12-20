@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md"}], "id": "af_ae39d1668097ef6a2da826d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Martingale.lintegral_iSup_sq_le_of_continuous"}}]}
