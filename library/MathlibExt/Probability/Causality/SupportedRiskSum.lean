@@ -8,16 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Causality.OneArmRiskBounds
 public import MathlibExt.Probability.ProbabilityMassFunction.Marginal
 
 /-!
 # Supported risk sum and missing arm mass
+
+This pairs the two observed-table quantities used by `one_arm_risk_bounds`. Both projections
+reduce to the existing definitions, so bounds proved about those quantities apply directly.
 -/
 
 open scoped BigOperators
 
 namespace WantedExt.Probability.SupportedRiskSum
+
+open MathlibExt.Probability.Causality.OneArmRiskBounds
 
 open Classical in
 /-- **Supported strata contribute weighted risk; unsupported strata contribute population mass.**
@@ -40,7 +45,7 @@ support split, specialized here to a fixed arm, binary response and finite strat
 Source: P. Ding, *A First Course in Causal Inference*, Chapman & Hall/CRC Texts in Statistical
 Science, CRC Press, 2024; [arXiv:2305.18793v1](https://arxiv.org/pdf/2305.18793v1), Chapter 10,
 Theorem 10.1 and equation (10.7), for the population weights under overlap. -/
-public def_wanted supportedRiskSumAndMissingArmMass {S : Type*} [Fintype S]
+@[expose] public noncomputable def supportedRiskSumAndMissingArmMass {S : Type*} [Fintype S]
     (p : PMF ((S × Bool) × Bool)) :
     let a := fun (x : S) (t : Bool) => ((p.map Prod.fst) (x, t)).toReal
     let w := fun (x : S) => a x false + a x true
@@ -48,6 +53,7 @@ public def_wanted supportedRiskSumAndMissingArmMass {S : Type*} [Fintype S]
       ∀ t : Bool,
         (KM t).1 = ∑ x ∈ Finset.univ.filter (fun x => 0 < a x t),
           w x * ((p ((x, t), true)).toReal / a x t) ∧
-        (KM t).2 = ∑ x ∈ Finset.univ.filter (fun x => a x t = 0), w x}
+        (KM t).2 = ∑ x ∈ Finset.univ.filter (fun x => a x t = 0), w x} :=
+  ⟨fun t ↦ (supportedRiskSum p t, missingArmMass p t), fun _ ↦ ⟨rfl, rfl⟩⟩
 
 end WantedExt.Probability.SupportedRiskSum
