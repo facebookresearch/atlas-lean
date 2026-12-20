@@ -20,14 +20,6 @@ Let $\bar s = \frac1K\sum_{i\le K}s_i$ and $d = s_{1:K} - \bar s\mathbf 1 \ne 0$
 
 The source states that "any multiple" of $\Gamma$ attains the maximum; negative multiples attain the minimum.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - X. Gabaix, "The granular origins of aggregate fluctuations", *Econometrica* 79(3):733–772, 2011, <https://doi.org/10.3982/ECTA8769>: Section 4.1, equations (35)–(39) and Definition 1; Appendix B, Lemma 1. Locators are to NBER Working Paper 15286 (August 2009), with page numbers as printed. Pages 16–17 and 37–38.
