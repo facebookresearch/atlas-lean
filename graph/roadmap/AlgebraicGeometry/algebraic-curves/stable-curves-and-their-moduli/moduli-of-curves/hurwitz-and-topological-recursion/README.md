@@ -27,3 +27,7 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Airy spectral curve topological recursion and Witten–Kontsevich correlators](airy-spectral-curve-and-witten-kontsevich-correlators.md)
 - [Lambert spectral curve and topological recursion for simple Hurwitz numbers](lambert-spectral-curve-and-simple-hurwitz-recursion.md)
 - [Eynard's intersection-number formula for topological recursion](eynard-tautological-intersection-formula-for-tr.md)
+- [Charged semi-infinite wedge and its operators](charged-semi-infinite-wedge.md) — Defines the charged wedge basis, normal ordering, and vertex operators.
+- [Schur coefficients of the wedge vertex operators](schur-coefficients-of-wedge-vertex-operators.md) — Identifies both vacuum matrix coefficients in the power-sum convention.
+- [Charged vacuum formula for double Hurwitz numbers](charged-vacuum-formula-for-double-hurwitz.md) — Computes the energy and quadratic eigenvalues and identifies the degree shift at each charge.
+- [Fermionic bilinear criterion for 2D Toda matrix elements](fermionic-bilinear-criterion-for-2d-toda.md) — Turns a tensor commutation relation into the charge-indexed Hirota identities.
