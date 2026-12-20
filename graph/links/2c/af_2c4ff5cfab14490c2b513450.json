@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/comp.md"}], "id": "af_2c4ff5cfab14490c2b513450", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.BoundedPrisms.Hom.comp"}}]}

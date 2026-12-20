@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/tableau-syntax-and-trees/limit.md"}], "id": "af_1f44e0fa11f67f8fa9994002", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.Tree.limit"}}]}

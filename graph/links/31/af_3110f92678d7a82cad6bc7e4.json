@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/absolute-convergence-and-rectangular-tails-from/geometric-tail-bound.md"}], "id": "af_3110f92678d7a82cad6bc7e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.geometricTailBound"}}]}

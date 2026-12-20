@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/ac-power-injections-and-network-losses/branch-drop.md"}], "id": "af_fd818a405a6a64db21f7dce9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACInjectionLossBalance.branchDrop"}}]}

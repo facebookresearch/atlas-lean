@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/simplicial-nerve-map.md"}], "id": "af_3d2f4f27ff8e1fd7bac2c2c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.simplicialNerveMap"}}]}

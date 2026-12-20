@@ -13,7 +13,7 @@ The comparison in the last condition is equality of sets of monomials, not equal
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)

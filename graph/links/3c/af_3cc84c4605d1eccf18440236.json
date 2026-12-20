@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/character-one-point/character-space-with-zero.md"}], "id": "af_3cc84c4605d1eccf18440236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.characterSpaceWithZero"}}]}

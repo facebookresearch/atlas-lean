@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/the-field-of-p-adic-complex-numbers/norm-p.md"}], "id": "af_46e3455817d5a82975d514e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplex.norm_p"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/tm0-halts-on-iff-eqv-gen.md"}], "id": "af_06ec1a50aeae894b5e9f4151", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.tm0HaltsOn_iff_eqvGen"}}]}

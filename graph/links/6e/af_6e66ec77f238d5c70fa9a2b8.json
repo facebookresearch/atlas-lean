@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/provenance-and-incremental-maintenance/support-union-subset.md"}], "id": "af_6e66ec77f238d5c70fa9a2b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.KRelation.support_union_subset"}}]}

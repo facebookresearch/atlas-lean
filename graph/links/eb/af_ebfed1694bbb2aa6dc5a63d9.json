@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/hirschberg-align-split-ys.md"}], "id": "af_ebfed1694bbb2aa6dc5a63d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.hirschbergAlign_split_ys"}}]}

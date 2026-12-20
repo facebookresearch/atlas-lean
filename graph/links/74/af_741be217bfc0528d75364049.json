@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/star-flags.md"}], "id": "af_741be217bfc0528d75364049", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.starFlags"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md"}], "id": "af_2c23a6884218090739c609ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.isParetoEfficient_of_isWalrasianEquilibrium"}}]}

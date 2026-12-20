@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parametrized-additive-cochains/simplex-map-apply.md"}], "id": "af_6aef3f4de82cf8313be007d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SimplicialCochains.simplex_map_apply"}}]}

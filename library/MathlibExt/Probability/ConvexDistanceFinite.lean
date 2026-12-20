@@ -289,7 +289,7 @@ theorem convexDistance_cons_sq_le (A : Set (Fin (N + 1) → Ω)) (ω : Ω) (x : 
       ⟨t, ht, rfl⟩
     rw [AffineMap.image_convexHull] at h
     exact convexHull_mono (by rintro _ ⟨u, hu, rfl⟩; exact consVec_one_mem_convexSupport hu) h
-  have hfc0 := convexDistance_nonneg A (Fin.cons ω x)
+  have hfc0 : 0 ≤ convexDistance A (Fin.cons ω x) := Metric.infDist_nonneg
   rcases hsec with rfl | hne
   · have hle : convexDistance A (Fin.cons ω x) ≤ ‖consVec 1 t‖ := by
       rw [← dist_zero_left]; exact infDist_le_dist_of_mem ht'

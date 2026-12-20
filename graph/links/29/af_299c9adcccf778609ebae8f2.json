@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/is-markov-kernel-mh-kernel.md"}], "id": "af_299c9adcccf778609ebae8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.isMarkovKernel_mhKernel"}}]}

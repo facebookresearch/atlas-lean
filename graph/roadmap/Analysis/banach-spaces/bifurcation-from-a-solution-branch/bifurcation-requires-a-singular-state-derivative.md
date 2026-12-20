@@ -14,7 +14,7 @@ Indeed, an invertible state derivative would make the zeros in a neighborhood of
 
 - [Bifurcation point of a parametrized zero set](bifurcation-point-of-a-parametrized-zero-set.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
