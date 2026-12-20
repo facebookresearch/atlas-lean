@@ -39,8 +39,7 @@ def ones (f : ℕ → Bool) (k a : ℕ) := ∑ j ∈ range k, if f (a+j) then 1 
 /-- **Balance forces a repeated first block.** For positive width $k$, consider the $n+1$
 consecutive windows beginning at positions zero through $n$. An exactly unbiased output bit
 on each window is equivalent to an initial half-one block followed, throughout the covered
-range, by repetitions of that block. In particular odd widths cannot work. The rule outside
-the covered range is unrestricted.
+range, by repetitions of that block. The rule outside the covered range is unrestricted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.9, p. 173. Definition 6.1 tests
@@ -73,11 +72,11 @@ theorem classify (f : ℕ → Bool) (k n : ℕ) (hk : 0 < k) :
         rw [period (a+k) (by omega),Nat.add_mod_right,← period a (by omega)]
       rw [eq] at l; have u := ih (by omega); omega
 
-/-- **Number of balanced rules on the covered range.** A rule on positions $0$ through
-$n+k-1$ is obtained by periodically extending a subset of residues modulo $k$. Distinct
-residue sets have distinct restrictions because the first block contains every residue.
-Thus the number of distinct admissible half-weight extensions for even width $2h$ is
-exactly the central binomial coefficient, independent of the number of shifts.
+/-- **Number of periodic half-weight rules.** Let $k = 2h$. To each $h$-element set $S$ of
+residues modulo $k$ (a subset of $\{0, \dots, k-1\}$) attach the periodic rule on positions
+$0$ through $n+k-1$ that outputs one at position $i$ exactly when $i \bmod k \in S$. Distinct
+such residue sets give distinct rules, so there are exactly $\binom{2h}{h}$ such periodic
+half-weight rules, for every $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.9, p. 173. Vadhan's min-entropy
