@@ -18,14 +18,18 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace LeidenQuartics
 open Polynomial
+/-- **Indices of the primes up to 499.** There are 95 such primes. -/
 public abbrev I := Fin 95
+/-- **The primes up to 499**, listed in increasing order and indexed by `I`. -/
 public def primes : I → ℕ := ![2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,
     83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,
       199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,
       337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,
       463,467,479,487,491,499]
+/-- **Each listed number is prime**, so that `ZMod (primes i)` is a field. -/
 public instance primeAt (i : I) : Fact (primes i).Prime := ⟨(by decide +kernel : ∀ i:I,
     (primes i).Prime) i⟩
+/-- **The prime field** $\mathbb F_p$ for the prime $p$ = `primes i`. -/
 public abbrev K (i : I) := ZMod (primes i)
 private def add {A : Type*} [Semiring A] : List A → List A → List A
   | [],l => l
@@ -60,9 +64,16 @@ private lemma productProof {A : Type*} [CommRing A] [DecidableEq A] (l : List (L
   induction l with
   | nil => simp [compose,pol]
   | cons a l ih => change pol (prod a (compose l))=_; rw [pProd,ih]; rfl
+/-- **Codes of monic polynomials.** A code `(n,a,b,c,d)` with $1\le n\le4$ stands for the
+monic polynomial of degree $n$ whose lower coefficients, from the constant term up, are the
+first $n$ of $a,b,c,d$; see `list`. -/
 public abbrev F := ℕ×ℕ×ℕ×ℕ×ℕ
+/-- **Coefficient list of a code** over $\mathbb F_p$, constant term first, ending with the
+leading coefficient one: $[a,1]$, $[a,b,1]$, $[a,b,c,1]$ or $[a,b,c,d,1]$ according as the
+degree entry is $1$, $2$, $3$ or anything else. -/
 public def list (i : I) (f : F) : List (K i) := let (n,a,b,c,d):=f
   if n=1 then [a,1] else if n=2 then [a,b,1] else if n=3 then [a,b,c,1] else [a,b,c,d,1]
+/-- **The polynomial of a code** over $\mathbb F_p$, with coefficient list `list i f`. -/
 public noncomputable def poly (i : I) (f : F) := pol (list i f)
 private def evalL {A : Type*} [CommRing A] (x : A) : List A → A
   | [] => 0
@@ -139,6 +150,8 @@ private lemma irr4 (i : I) (f : F) (d : (poly i f).natDegree = 4) (h : noRoot i 
     · have eg:=quadratic hg (show g.natDegree=2 by omega); have et:=quadratic ht two
       have q:=compareQuad k l _ _ _ _ ((eg ▸ et ▸ hp).trans eq)
       obtain ⟨he,hb,hk,hl⟩:=q; exact forbids i k l e _ _ _ hb hk hl
+/-- **The two quartics** over $\mathbb F_p$: $g=X^4-X^2-1$ when `b` is true and
+$f=X^4-X-1$ when it is false. -/
 public noncomputable def target (i : I) (b : Bool) : (K i)[X] := if b then X^4-X^2-1 else X^4-X-1
 private def f0at0 : List F := [(4,1,1,0,0)]
 private def f0at1 : List F := [(4,2,2,0,0)]
@@ -348,8 +361,11 @@ private def ff1 (i : I) : List F := (#[f1at0,f1at1,f1at2,f1at3,f1at4,f1at5,f1at6
     f1at61,f1at62,f1at63,f1at64,f1at65,f1at66,f1at67,f1at68,f1at69,f1at70,f1at71,f1at72,
     f1at73,f1at74,f1at75,f1at76,f1at77,f1at78,f1at79,f1at80,f1at81,f1at82,f1at83,f1at84,
     f1at85,f1at86,f1at87,f1at88,f1at89,f1at90,f1at91,f1at92,f1at93,f1at94]:Array (List F))[i.val]!
+/-- **Stored factorization of `target i b` modulo $p$**, as a list of codes; the theorem
+proves that their polynomials are monic and irreducible of the recorded degrees, are distinct
+for distinct codes, and multiply to the quartic. -/
 public def factors (i : I) (b : Bool) := if b then ff1 i else ff0 i
-public def tag (i : I) (b : Bool) := (if b then (![4,3,4,3,1,2,2,1,3,0,1,2,2,3,3,2,1,2,3,1,2,1,3,
+private def tag (i : I) (b : Bool) := (if b then (![4,3,4,3,1,2,2,1,3,0,1,2,2,3,3,2,1,2,3,1,2,1,3,
     0,2,0,3,3,2,2,3,1,2,1,2,1,2,3,3,2,1,0,1,2,2,1,1,3,3,0,2,1,2,1,2,3,2,1,2,2,3,2,3,1,2,2,1,2,
       3,0,2,1,3,2,1,3,2,2,0,2,1,2,1,2,1,3,2,2,0,3,3,1,3,1,1]:I → ℕ) else ![4,4,4,2,2,2,1,4,2,
       2,4,1,2,4,4,1,2,2,1,3,3,1,0,2,2,3,2,1,4,3,3,1,2,4,4,2,2,2,4,4,2,3,1,1,1,2,2,4,3,1,2,1,1,
@@ -482,10 +498,18 @@ private lemma recoverAll (i : I) (b : Bool) : Set.InjOn (poly i) {f | f∈factor
     (by decide +kernel : ∀ (i:I) (b:Bool),∀ f∈factors i b,unpack i (list i f)=f) i b
   intro f hf g hg eq
   exact recover i f g ((fact i b).2 f hf).2.2 ((fact i b).2 g hg).2.2 (ok f hf) (ok g hg) eq
+/-- **Degree pattern at $p$**: the list of degrees of the stored factors of `target i b`, or
+the empty list when a stored factor repeats. -/
 public def pattern (i : I) (b : Bool) :=
   if (factors i b).Nodup then (factors i b).map Prod.fst else []
+/-- **Degree patterns for $f$**, in the order of the table: $(1,1,1,1)$, $(1,1,2)$, $(1,3)$,
+$(2,2)$, $(4)$, and the empty list for a repeated factor. -/
 public def partA : Fin 6 → List ℕ := ![[1,1,1,1],[1,1,2],[1,3],[2,2],[4],[]]
+/-- **Degree patterns for $g$**, in the order of the table: $(1,1,1,1)$, $(1,1,2)$, $(2,2)$,
+$(4)$, and the empty list for a repeated factor. -/
 public def partB : Fin 5 → List ℕ := ![[1,1,1,1],[1,1,2],[2,2],[4],[]]
+/-- **The joint table**: entry $(a,b)$ is the number of primes $p\le499$ at which $f$ has the
+$a$-th pattern of `partA` and $g$ the $b$-th pattern of `partB`. -/
 public def census : Fin 5 → Fin 4 → ℕ := ![![0,0,0,1],![2,6,7,4],![3,11,18,8],![2,4,3,4],![1,5,7,6]]
 end LeidenQuartics
 open LeidenQuartics
