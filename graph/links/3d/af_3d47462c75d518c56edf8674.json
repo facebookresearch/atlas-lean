@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/incentives-and-participation-in-contract-markets/card-eq-sum.md"}], "id": "af_3d47462c75d518c56edf8674", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.IsStable.card_eq_sum"}}]}

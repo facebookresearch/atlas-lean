@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/coalgebra-retraction.md"}], "id": "af_771676dc85cf8e3f511a08c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.Coseparable.coalgebraRetraction"}}]}

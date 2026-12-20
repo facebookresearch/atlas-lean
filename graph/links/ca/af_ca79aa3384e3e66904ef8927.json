@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/permutation-equiv.md"}], "id": "af_ca79aa3384e3e66904ef8927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Matching.permutationEquiv"}}]}

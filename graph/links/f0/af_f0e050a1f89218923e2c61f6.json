@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-comp/comp-left-cokernel-cofork.md"}], "id": "af_f0e050a1f89218923e2c61f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.Splitting.compLeftCokernelCofork"}}]}

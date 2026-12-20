@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/threshold-functions-and-chow-parameters/chow-margin-error.md"}], "id": "af_dd2405c1b80576552b65bff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.chow_margin_error"}}]}

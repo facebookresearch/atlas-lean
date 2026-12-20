@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/variance-change.md"}], "id": "af_5ab3c245d1c5ea94043bbb29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EquityConstrainedDistancing.Model.varianceChange"}}]}

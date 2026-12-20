@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/artanh-neg-eq-neg-artanh.md"}], "id": "af_b2fe21b998baf3de5131a778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.artanh_neg_eq_neg_artanh"}}]}

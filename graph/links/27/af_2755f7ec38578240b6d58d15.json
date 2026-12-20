@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/is-quillen-adjunction-iff.md"}], "id": "af_2755f7ec38578240b6d58d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenAdjunction.isQuillenAdjunction_iff"}}]}

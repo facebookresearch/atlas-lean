@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rectilinear-steiner-trees/exhaustive-length.md"}], "id": "af_44be7b01ae500ac3ec250b9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearSteiner.exhaustiveLength"}}]}

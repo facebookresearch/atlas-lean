@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/point-top-rep/points-top-rep-zsmul.md"}], "id": "af_c8e94a609f3b84c57d76b2b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.pointsTopRepZSMul"}}]}

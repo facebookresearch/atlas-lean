@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/global-potvirtual-class/zero-section-pullback.md"}], "id": "af_fa768f26ee39a58fb445d5fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalPOTVirtualClass.zeroSectionPullback"}}]}

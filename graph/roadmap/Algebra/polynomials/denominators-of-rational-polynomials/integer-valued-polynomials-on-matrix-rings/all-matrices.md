@@ -13,7 +13,7 @@ The nodes are chosen together from **one** $p$, with each root available as ofte
 - [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
 - [Reading route: core graduate commutative algebra](../../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §6, for an integrally closed domain inside its fraction field.
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Proof depends on
 

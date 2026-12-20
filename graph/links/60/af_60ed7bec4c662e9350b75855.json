@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/inv-sqrt-three-lt-of-critical-receipt.md"}], "id": "af_60ed7bec4c662e9350b75855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQAux.inv_sqrt_three_lt_of_critical_receipt"}}]}

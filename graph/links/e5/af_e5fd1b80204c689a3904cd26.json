@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/qt-union.md"}], "id": "af_e5fd1b80204c689a3904cd26", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.qtUnion"}}]}

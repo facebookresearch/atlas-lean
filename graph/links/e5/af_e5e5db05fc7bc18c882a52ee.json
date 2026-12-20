@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/two-dvd-weighted-harmonic-block-den.md"}], "id": "af_e5e5db05fc7bc18c882a52ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.two_dvd_weighted_harmonic_block_den"}}]}

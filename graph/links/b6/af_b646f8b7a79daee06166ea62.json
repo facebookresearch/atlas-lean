@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/zero-at-infty-open/extend-zero-from-positive-nnreal.md"}], "id": "af_b646f8b7a79daee06166ea62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.extendZeroFromPositiveNNReal"}}]}

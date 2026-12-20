@@ -21,7 +21,8 @@ open MetaMathlibExt.StableMatchingSequences
 /-! ### Boundaries `n = 0, 1, 2`: the bound equals the maximum. -/
 
 example : maxStableMatchingCount 0 = 2 ^ (0 / 2) :=
-  le_antisymm (maxStableMatchingCount_le_factorial 0) (two_pow_half_le_maxStableMatchingCount 0)
+  le_antisymm (Finset.sup_le fun P _ => stableMatchingCount_le_factorial P)
+    (two_pow_half_le_maxStableMatchingCount 0)
 
 example : maxStableMatchingCount 1 = 2 ^ (1 / 2) := maxStableMatchingCount_one
 
@@ -67,7 +68,7 @@ example : ¬ IsStableMatching
 example : 3 ≤ maxStableMatchingCount 3 ∧ maxStableMatchingCount 3 ≤ 6 :=
   ⟨three_le_stableMatchingCount_cyclicProfileThree.trans
       (stableMatchingCount_le_maxStableMatchingCount _),
-    maxStableMatchingCount_le_factorial 3⟩
+    Finset.sup_le fun P _ => stableMatchingCount_le_factorial P⟩
 
 example : 2 ^ (3 / 2) < maxStableMatchingCount 3 := two_pow_half_lt_maxStableMatchingCount_three
 
