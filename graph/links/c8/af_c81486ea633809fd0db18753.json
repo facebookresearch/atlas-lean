@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/nussinov-algorithm-for-rna-secondary-structure/is-structure.md"}], "id": "af_c81486ea633809fd0db18753", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Nussinov.IsStructure"}}]}

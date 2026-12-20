@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/maximum-n-times-coverage/not-is-submodular-n-coverage.md"}], "id": "af_02424c89794c5837a9bfa64b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxNTimesCoverage.not_isSubmodular_nCoverage"}}]}

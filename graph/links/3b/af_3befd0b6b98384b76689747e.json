@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/has-deriv-at-log-arrhenius-conductance-i.md"}], "id": "af_3befd0b6b98384b76689747e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.hasDerivAt_log_arrheniusConductance_inv"}}]}

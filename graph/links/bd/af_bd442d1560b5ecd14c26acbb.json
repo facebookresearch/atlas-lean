@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/prf-reduction.md"}], "id": "af_bd442d1560b5ecd14c26acbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.prfReduction"}}]}

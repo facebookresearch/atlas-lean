@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/nonsingular-of-ne-zero.md"}], "id": "af_2d5e7d3f6bd2126be3e396e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.nonsingular_of_Δ_ne_zero"}}]}

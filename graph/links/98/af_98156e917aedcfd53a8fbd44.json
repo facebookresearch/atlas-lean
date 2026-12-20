@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/local-triviality/trivial-bundle-with-fiber-over-subset-pr.md"}], "id": "af_98156e917aedcfd53a8fbd44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.trivialBundleWithFiberOverSubset_projection"}}]}

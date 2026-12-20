@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/value-iso-target.md"}], "id": "af_e5edc48847ed350dd5d41a15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenEnrichedHomLocalization.valueIso_target"}}]}

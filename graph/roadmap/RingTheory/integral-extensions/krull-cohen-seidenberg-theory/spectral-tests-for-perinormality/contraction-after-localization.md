@@ -20,7 +20,7 @@ The order on each spectrum is inclusion: *order-reflecting* means that $P\cap A\
 
 ## Proof depends on
 
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md) and Epstein–Shapiro, Proposition 2.5 (pp. 3–4), for passing perinormality to a prime localization. The proof of Theorem 4.7(b) ⇒ (c) (p. 10) uses a valuation overring at a height-one prime to test $(R_1)$.
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md) and Epstein–Shapiro, Proposition 2.5 (pp. 3–4), for passing perinormality to a prime localization. The proof of Theorem 4.7(b) ⇒ (c) (p. 10) uses a valuation overring at a height-one prime to test $(R_1)$.
 - Epstein–Shapiro, Lemma 3.7 and Proposition 3.9 (p. 6), compare the height-one localizations of a going-down overring and its base. Lemma 4.3 (p. 8) controls contraction of height-one primes from the normalization in the universally catenary case. The Mori–Nagata theorem, as recalled on p. 7, gives the Krull-domain intersection description for that normalization.
 - [Integral closure commutes with localization](../integral-closure-commutes-with-localization.md) and [Lying over for injective integral ring maps](../lying-over.md), for the integral extension in the proof of (3) ⇒ (1). Epstein–Shapiro, Lemma 4.2 (p. 8), gives the localness used to show uniqueness of the prime over each prime of $A$; the proof on p. 10 uses going-down to obtain order reflection.
 

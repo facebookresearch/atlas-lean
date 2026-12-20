@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a115257/central-binomial-pirreducible-holds.md"}], "id": "af_11cc96de859b4193eadab6d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA115257Wanted.centralBinomialPIrreducible_holds"}}]}

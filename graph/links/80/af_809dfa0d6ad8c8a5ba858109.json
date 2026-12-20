@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/integral-cut-weight-of-i-indep-fun.md"}], "id": "af_809dfa0d6ad8c8a5ba858109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.integral_cutWeight_of_iIndepFun"}}]}

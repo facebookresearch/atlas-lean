@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/quasilinear-demand/quasilinear-sqrt-demand.md"}], "id": "af_f271c5d3f6803d215a973718", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.quasilinearSqrtDemand"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/is-hermitian-spectral-support.md"}], "id": "af_51fbdd2c52e0bd5041569746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isHermitian_spectralSupport"}}]}

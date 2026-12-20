@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/elimination-of-empty-and-unit-productions/unit-grammar-output-of-mem.md"}], "id": "af_cf5f40da8e3fb3aa4b9ad513", "object": [{"location": {"declaration": "Cslib.Language.unitGrammar_output_of_mem"}}]}

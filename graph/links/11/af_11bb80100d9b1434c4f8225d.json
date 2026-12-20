@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/mellin-hermite-sum-nonvanishing/hermite-gamma-mellin-sum.md"}], "id": "af_11bb80100d9b1434c4f8225d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LanglandsTunnell.hermiteGammaMellinSum"}}]}

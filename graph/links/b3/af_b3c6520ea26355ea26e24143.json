@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/embeddings-truncations-and-shapes/maps-between-nested-stupid-truncations/refl.md"}], "id": "af_b3c6520ea26355ea26e24143", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexShape.Embedding.RangeLE.refl"}}]}

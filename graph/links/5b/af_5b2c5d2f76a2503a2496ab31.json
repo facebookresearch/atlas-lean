@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/mem-postorder-iff-reachable.md"}], "id": "af_5b2c5d2f76a2503a2496ab31", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.mem_postorder_iff_reachable"}}]}

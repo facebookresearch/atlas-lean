@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/exists-is-packable-card-eq-max-covered.md"}], "id": "af_6367116f367cba46eae6ca49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.exists_isPackable_card_eq_maxCovered"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-radius-eq-norm-of-is-self-adjo.md"}], "id": "af_22882e3a01995b2ad4a12c31", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.numericalRadius_eq_norm_of_isSelfAdjoint"}}]}

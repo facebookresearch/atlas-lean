@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator/smul-eq-zero-of-mem-annihilator-left.md"}], "id": "af_c927c4909e3c18022fb38642", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.Ext.smul_eq_zero_of_mem_annihilator_left"}}]}

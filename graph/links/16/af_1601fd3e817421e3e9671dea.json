@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/clustering/k-clustering-sum-dec.md"}], "id": "af_1601fd3e817421e3e9671dea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KClusteringSum.kClusteringSumDec"}}]}

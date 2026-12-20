@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/steady-state-unemployment/steady-unemployment-satisfies.md"}], "id": "af_44ee6e3e3d3e851586e16e73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.EmploymentFlows.steady_unemployment_satisfies"}}]}

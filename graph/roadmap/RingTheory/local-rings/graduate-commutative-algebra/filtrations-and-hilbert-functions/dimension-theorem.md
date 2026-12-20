@@ -36,8 +36,8 @@ degree of the Hilbert–Samuel polynomial by at least one at each step.
 
 ## Proof depends on
 
-- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
-- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../adic-and-derived-completion/artin-rees-lemma.md)
+- [Prime avoidance](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md)
 - [Degrees of Hilbert–Samuel polynomials in a short exact sequence](hilbert-samuel-degrees-short-exact-sequence.md)
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/decrypt-encrypt.md"}], "id": "af_bf8ae9a37a5139df5b7660cc", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.decrypt_encrypt"}}]}

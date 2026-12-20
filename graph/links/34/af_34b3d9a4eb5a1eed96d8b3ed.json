@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/weihrauch-reducibility/realizes-iff-solves.md"}], "id": "af_34b3d9a4eb5a1eed96d8b3ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Weihrauch.realizes_iff_solves"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/ddh-real.md"}], "id": "af_a5a3262e4f3b9232c1fbb5ea", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.ddhReal"}}]}

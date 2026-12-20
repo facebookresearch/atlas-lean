@@ -17,3 +17,4 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
 - [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
 - [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
+- [Pointwise truth of finite HyperMTL matrices](finite-hypermtl-pointwise-matrix-truth.md)

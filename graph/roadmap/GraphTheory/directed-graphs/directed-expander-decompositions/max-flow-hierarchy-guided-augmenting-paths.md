@@ -9,8 +9,8 @@ Given a $\phi$-expander hierarchy $\mathcal{H}$ of height $\eta$, every feasible
 ## Depends on
 
 - [Directed phi-expander hierarchies of a directed graph](directed-phi-expander-hierarchy.md)
-- [Feasible flow](../../matchings-and-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
-- [Flow value](../../matchings-and-flows/max-flow-min-cut-theorem/flow-value.md)
+- [Feasible flow](../../matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
+- [Flow value](../../matchings-and-flows/network-flows/max-flow-min-cut-theorem/flow-value.md)
 
 ## Proof depends on
 

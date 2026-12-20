@@ -8,8 +8,8 @@ $A_n(k)$
 ([Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), item
 1), so an $A_n(k)$-torsor on $A_{\mathrm{et}}$; let
 $c_n \in H^1(A_{\mathrm{et}}, A_n(k))$ be its class
-([The torsor of a Galois covering](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md)
-and [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md)).
+([The torsor of a Galois covering](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md)
+and [The class of a torsor](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md)).
 Then for every homomorphism $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$, the class $f \circ \rho_n$
 of $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$, through the identification of
 $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$ with
@@ -26,7 +26,7 @@ coverings pointed over the base point and continuous homomorphisms from $\pi_1$.
 
 For the proof, identify $H^1(A_{\mathrm{et}}, A_n(k))$ with
 $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), A_n(k))$ by
-[The étale fundamental group and first étale cohomology with finite coefficients](../../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+[The étale fundamental group and first étale cohomology with finite coefficients](../../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
 item 2, for $M = A_n(k)$. It sends $c_n$ to the homomorphism $\rho$ with $\gamma x = x + \rho(\gamma)$
 for $x$ in the fibre $A_n(k)$ of $n_A$ over $0$; taking $x = 0$ gives
 $\rho(\gamma) = \gamma \cdot 0 = \rho_n(\gamma)$. The identification is natural in $M$, so for
@@ -37,16 +37,16 @@ $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$ it sends $f_*(c_n)$ to $f \circ \rh
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the covering $n_A$, its group $A_n(k)$ and the homomorphism $\rho_n$
-- [The torsor of a Galois covering](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
+- [The torsor of a Galois covering](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
   for the torsor of $n_A$
-- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+- [The class of a torsor](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the class $c_n$ and the maps $f_*$
-- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+- [Torsors and first cohomology](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
   for the class $c_n$ as an element of $H^1(A_{\mathrm{et}}, A_n(k))$
 
 ## Proof depends on
 
-- [The étale fundamental group and first étale cohomology with finite coefficients](../../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the identification of $H^1$ with homomorphisms from $\pi_1(A, 0)$, natural in the
   coefficients (its item 2)
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for

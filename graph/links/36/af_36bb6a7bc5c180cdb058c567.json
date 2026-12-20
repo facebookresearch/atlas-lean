@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/forest.md"}], "id": "af_36bb6a7bc5c180cdb058c567", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.Forest"}}]}

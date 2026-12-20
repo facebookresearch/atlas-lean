@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/topos-theory/exponentiable-morphisms-and-dependent-products/exponentiable-morphism.md"}], "id": "af_ab86c5d9675b2bfb2f453ee9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presheaf.exponentiableMorphism"}}]}

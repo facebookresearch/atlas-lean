@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/is-finitely-presented-of-is-hyperbolic.md"}], "id": "af_7261c5352e012462b3f6e8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.HyperbolicGroupWanted.isFinitelyPresented_of_isHyperbolic"}}]}
