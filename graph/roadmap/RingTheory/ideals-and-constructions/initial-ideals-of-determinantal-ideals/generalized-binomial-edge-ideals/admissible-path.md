@@ -11,9 +11,9 @@ The third test includes the empty listing when $S$ is nonempty. For a single edg
 ## Depends on
 
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
-- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/walk-in-a-simple-graph.md)
-- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/vertex-list-of-a-walk.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
+- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/walk-in-a-simple-graph.md)
+- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/vertex-list-of-a-walk.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md), for injectivity of the position map.
 - [Power set of a subset of a fixed set](../../../../SetTheory/sets-functions-relations/power-set.md), for subsets of the internal vertex set.
 

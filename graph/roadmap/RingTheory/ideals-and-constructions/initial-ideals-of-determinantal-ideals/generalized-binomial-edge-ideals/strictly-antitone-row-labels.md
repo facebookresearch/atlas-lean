@@ -12,8 +12,8 @@ in the minor, with the row at $y$ first. The row pairs indexing the minors have 
 
 - [Admissible paths for generalized binomial edge ideals](admissible-path.md)
 - [Ideal of 2-minors of a matrix](../two-minors-ideal.md), for the row pair in the minor.
-- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/walk-in-a-simple-graph.md)
-- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/vertex-list-of-a-walk.md)
+- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/walk-in-a-simple-graph.md)
+- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/vertex-list-of-a-walk.md)
 - [Antitone row labels along a path](antitone-row-labels.md)
 
 ## Proof depends on

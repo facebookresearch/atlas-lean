@@ -12,9 +12,9 @@ The order in the premise is the order of the vertices, not the order of the posi
 ## Depends on
 
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), for the vertices and the row indices.
-- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/walk-in-a-simple-graph.md)
-- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/vertex-list-of-a-walk.md), for the positions on which the row assignment is defined.
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), for the vertices and the row indices.
+- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/walk-in-a-simple-graph.md)
+- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/vertex-list-of-a-walk.md), for the positions on which the row assignment is defined.
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md), for injectivity of the position map.
 
 ## Proof depends on

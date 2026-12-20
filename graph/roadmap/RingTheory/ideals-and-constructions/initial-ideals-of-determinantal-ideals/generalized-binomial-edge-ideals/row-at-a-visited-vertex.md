@@ -11,7 +11,7 @@ Theorem 2 of Rauh’s arXiv version writes $\kappa(x)$ and $\kappa(y)$ for these
 ## Depends on
 
 - [Admissible paths for generalized binomial edge ideals](admissible-path.md), for the injective position map.
-- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-paths/vertex-list-of-a-walk.md)
+- [The vertex list of a walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/vertex-list-of-a-walk.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md), for the position map with codomain restricted to the visited vertices.
 - [A function on a nonempty set has a left inverse if and only if it is injective](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/one-sided-inverses.md), for recovering the position of a visited vertex.
 
