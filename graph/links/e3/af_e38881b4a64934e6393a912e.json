@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/transformer-recognizers/hahn-transformer.md"}], "id": "af_e38881b4a64934e6393a912e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.TransformerRecognizer.HahnTransformer"}}]}

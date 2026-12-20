@@ -33,7 +33,7 @@ as the formulation with a $4 \times 3$ square root of $\Sigma$, while avoiding a
 ## Depends on
 
 - [Generator of the two-locus Wright–Fisher diffusion](../../coalescent-theory/two-locus-coalescent/two-locus-generator.md)
-- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 
@@ -45,4 +45,4 @@ The marginal fitness difference between $A_1$ and $A_2$ under the viabilities $1
 
 ## Sources
 
-- Z. He, X. Dai, M. Beaumont and F. Yu, "Detecting and Quantifying Natural Selection at Two Linked Loci from Time Series Data of Allele Frequencies with Forward-in-Time Simulations", Genetics 216 (2020), 521–541, Section 2.1 (Eqs. 1–5), <https://doi.org/10.1534/genetics.120.303463> (PMC7536848).
+- Z. He, X. Dai, M. Beaumont and F. Yu, "Detecting and Quantifying Natural Selection at Two Linked Loci from Time Series Data of Allele Frequencies with Forward-in-Time Simulations", Genetics 216 (2020), 521–541, Materials and Methods, *Wright–Fisher diffusion*, Eqs. 1–5, <https://doi.org/10.1534/genetics.120.303463> (PMC7536848).

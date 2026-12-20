@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/manifold-graph-connectivity/is-cycles-one-skeleton.md"}], "id": "af_b4e3b0957e4013d965e63759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsNormalPseudomanifold.isCycles_oneSkeleton"}}]}

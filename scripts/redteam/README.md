@@ -6,7 +6,7 @@ The sweep audits and repairs ATLAS code using eight categories. The [round instr
 
 1. Use a dedicated ATLAS audit checkout whose `origin` points to the canonical repository. Keep the reviewed integration available in a separate tools checkout if the audit will switch refs. Set up Python 3, Git, `gh` read access for live queue and PR state, Lean and Lean LSP at ATLAS's dependency pins, and access to the configured model. Use a warm pinned build or the scoped `lake --no-cache build <module>` fallback when a cache download stalls; do not bypass an access denial.
 2. To inspect the queue without claims or GitHub reads, run `python3 scripts/redteam/upstream/scripts/redteam.py --repo /path/to/audit next --offline --json` from the tools checkout. This is not a live selection or an audit. In a live round, `next` checks all open PR and changed-file pages. If GitHub omits a file list, it compares the exact PR commits using Git; if it cannot verify the paths or the base or head changes while paging, it stops and names the blocking PR. It skips active leases, not expired ones. Acquisition still checks the exact ref atomically. By default linked worktrees share claims through the checkout's Git common directory. Across independent clones, use the same explicit **private** `--remote` for `next`, `claim acquire`, `renew` and `release`. The claim command refuses the public ATLAS repository as a destination.
-3. In the agent session, invoke `/atlas-redteam --only hunt --under MathlibExt/` and give it the exact audit checkout. `--under` selects files, not audit categories. Astra at `max` is the default. To use the model exercised in the ATLAS pilot, add `--model gpt-6.2-sol`; both passes use the selected model and no fallback is attempted. A full round follows upstream's maintenance → ship → hunt order. Invoke it again for another round; nothing schedules itself.
+3. In the agent session, invoke `/atlas-redteam --only hunt --under library/MathlibExt/` and give it the exact audit checkout. `--under` selects files, not audit categories. Astra at `max` is the default. To use the model exercised in the ATLAS pilot, add `--model gpt-6.2-sol`; both passes use the selected model and no fallback is attempted. A full round follows upstream's maintenance → ship → hunt order. Invoke it again for another round; nothing schedules itself.
 
 Run `astra` through the Codex CLI only in an isolated machine or container where no secret except its single Codex login is reachable. Codex `read-only` does not prevent file reads. Prefer a tool-free, prompt-only reviewer if available. Do not switch models or logins on failure or a usage limit, and ignore upstream's `REDTEAM_CODEX_HOMES` instructions.
 
@@ -18,7 +18,7 @@ Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools chec
 
 ```sh
 revision=$(git rev-parse origin/main)
-file=MathlibExt/path/Module.lean
+file=library/MathlibExt/path/Module.lean
 audit_file=$(mktemp)
 python3 "$RT" claim acquire "$file" --ref "$revision"
 python3 "$RT" inventory "$file" --ref "$revision" > "$audit_file"

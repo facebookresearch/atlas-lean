@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/decisional-composite-residuosity/dcr-exp-pure.md"}], "id": "af_ea84522357addd5eaf769b92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeResiduosity.dcrExp_pure"}}]}

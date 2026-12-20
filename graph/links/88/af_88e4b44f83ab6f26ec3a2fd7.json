@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peak-eliminating-code/from-interval.md"}], "id": "af_88e4b44f83ab6f26ec3a2fd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PeakElimination.fromInterval"}}]}

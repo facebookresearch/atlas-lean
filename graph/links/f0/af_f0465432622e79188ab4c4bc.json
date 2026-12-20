@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/data-augmented/hom-app-eq-balanced-extension.md"}], "id": "af_f0465432622e79188ab4c4bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.hom_app_eq_balancedExtension"}}]}

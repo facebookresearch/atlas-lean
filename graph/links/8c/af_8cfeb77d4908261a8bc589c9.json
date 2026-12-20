@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/nonempty-diag-sq-add-one-poly-time.md"}], "id": "af_8cfeb77d4908261a8bc589c9", "object": [{"location": {"declaration": "Cslib.Turing.Universal.nonempty_diag_sq_add_one_polyTime"}}]}

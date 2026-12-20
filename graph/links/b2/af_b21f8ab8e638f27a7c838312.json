@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/log-partial-likelihood.md"}], "id": "af_b21f8ab8e638f27a7c838312", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.logPartialLikelihood"}}]}

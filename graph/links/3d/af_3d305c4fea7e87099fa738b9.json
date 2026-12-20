@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/functorial-enveloping-algebra-maps-and-the-scala/augmentation-unique.md"}], "id": "af_3d305c4fea7e87099fa738b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.augmentation_unique"}}]}

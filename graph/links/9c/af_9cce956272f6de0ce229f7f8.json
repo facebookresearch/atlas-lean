@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/analytic-on-nhd-herglotz-integral.md"}], "id": "af_9cce956272f6de0ce229f7f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.analyticOnNhd_herglotzIntegral"}}]}

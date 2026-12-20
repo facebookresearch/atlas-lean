@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/vertex-equiv.md"}], "id": "af_e8cf6a674912bbf0d48a98fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialNerve.vertexEquiv"}}]}

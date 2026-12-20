@@ -9,7 +9,8 @@ This procedure terminates and is correct: it answers safe exactly when every sta
 
 ## Depends on
 
-- [Loop-free paths of a transition system](loop-free-paths-of-a-transition-system.md)
+- [Loop-free path](loop-free-paths-of-a-transition-system.md)
+- [Safety of a state property](is-psafe.md)
 
 ## Sources
 

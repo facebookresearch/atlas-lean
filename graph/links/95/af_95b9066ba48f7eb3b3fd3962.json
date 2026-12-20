@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-order-opposite/quasispectrum-op.md"}], "id": "af_95b9066ba48f7eb3b3fd3962", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulOpposite.quasispectrum_op"}}]}

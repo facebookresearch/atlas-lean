@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/wandering-domains-in-higher-dimensional-complex/is-polynomial-map.md"}], "id": "af_495a884b64d34f78668ef86f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.HenonWanderingStableComponentAMR52Problem0079Wanted.IsPolynomialMap"}}]}

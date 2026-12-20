@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/inner-key.md"}], "id": "af_50da553a4974e93f8b06c555", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Crypto.HMAC.outerKey"]}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.innerKey"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/stein-equation-of-diagonalizable.md"}], "id": "af_1b3582f0f56253657248c4d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.stein_equation_of_diagonalizable"}}]}
