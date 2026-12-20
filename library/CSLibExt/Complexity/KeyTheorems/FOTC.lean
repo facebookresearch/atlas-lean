@@ -9,18 +9,24 @@ LICENSE file in the root directory of this source tree.
 /-
 # Immerman: FO + transitive closure is NL on ordered structures
 
-Source:
-N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983).
+References:
+- N. Immerman, "Languages That Capture Complexity Classes", SIAM J. Comput. 16(4) (1987),
+  760-778 (§3, Theorem 3.1).
+- N. Immerman, "Nondeterministic Space is Closed Under Complementation", SIAM J. Comput.
+  17(5) (1988), 935-938 (Theorem 1, Corollary 3(1)).
+- R. Szelepcsényi, "The Method of Forcing for Nondeterministic Automata", Bull. European
+  Association Theor. Comp. Sci. (Oct. 1987), 96-100 (not read; unverified), listed as
+  reference [16] in the author's copy of Immerman (1988), p. 7.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Complexity.KeyTheorems.FOTCDefs
+import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.NLToFOTC
+import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.FOTCToNL
 
 @[expose] public section
 
@@ -53,6 +59,23 @@ Encodings are canonical: the edge table has length exactly `n * n`, so
 trailing bits cannot encode extra information invisible to `tcEval`; the
 empty structure (`n = 0`) is handled by a separate Boolean in the
 definability clause.
+
+## References
+
+- `NL = (FO + pos TC)` and the tuple transitive-closure operator `TC`:
+  [N. Immerman, *Languages That Capture Complexity Classes*
+  (§3, Theorem 3.1, pp. 6-7)][immerman1987languages].
+- `NL = (FO + TC)` with unrestricted negation over `TC`:
+  [N. Immerman, *Nondeterministic Space is Closed Under Complementation*
+  (Corollary 3(1), from Theorem 1, pp. 2-4)][immerman1988nondeterministic].
+- Independent complementation proof: R. Szelepcsényi, "The Method of Forcing for
+  Nondeterministic Automata", Bull. European Association Theor. Comp. Sci. (Oct. 1987),
+  96-100 (not read; unverified), listed as reference [16] in
+  [N. Immerman, *Nondeterministic Space is Closed Under Complementation*
+  (p. 7)][immerman1988nondeterministic].
+
+The restriction to ordered graphs with one binary edge relation, the bitstring encoding
+`tcEncodings`, and the separate empty-structure Boolean in `tcDefinable` are fixed here.
 -/
 
 /-- **Immerman: FO + transitive closure is NL on ordered structures.** For every set $K$ of
@@ -63,8 +86,11 @@ $\mathrm{NL}$ if and only if $K$ is definable in first-order logic with transiti
 Source: N.
 Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
 (1987), 760-778 (STOC 1983). -/
-public theorem_wanted fo_tc_eq_nl :
+public theorem fo_tc_eq_nl :
     ∀ K : Set TCOrderedGraph,
-      (tcEncodings K ∈ NL ↔ tcDefinable K)
+      (tcEncodings K ∈ NL ↔ tcDefinable K) :=
+  fun _ =>
+    ⟨Cslib.Complexity.FOTC.Internal.tcDefinable_of_mem_NL,
+     Cslib.Complexity.FOTC.Internal.mem_NL_of_tcDefinable⟩
 
 end MetaMathlibExt.Complexity.KeyTheorems.FOTC
