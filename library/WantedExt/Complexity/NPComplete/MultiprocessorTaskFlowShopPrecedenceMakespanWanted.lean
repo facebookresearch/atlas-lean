@@ -92,13 +92,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted multiprocessorTaskFlowShopPrecedenceMakespan_mem_NP :
     multiprocessorTaskFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to `FMPT|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker (2004), Chapter 11; Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopPrecedenceMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiprocessorTaskFlowShopPrecedenceMakespanDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespan
