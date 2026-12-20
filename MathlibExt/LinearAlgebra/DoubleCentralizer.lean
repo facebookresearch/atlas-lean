@@ -29,8 +29,9 @@ polynomial to act on the entire space.
 private abbrev InvariantFactorModel {R : Type*} [CommRing R] {k : ℕ} (f : Fin k → R) :=
   (i : Fin k) → R ⧸ Ideal.span {f i}
 
-/-- A function commuting with every linear endomorphism of the invariant-factor model
-is multiplication by a single scalar. -/
+/-- If the moduli form a divisibility chain (`f i ∣ f j` whenever `i ≤ j`), a function
+commuting with every linear endomorphism of the invariant-factor model is multiplication by a
+single scalar. -/
 private theorem InvariantFactorModel.exists_smul_of_commute {R : Type*} [CommRing R] {k : ℕ}
     (f : Fin k → R) (hf : ∀ i j, i ≤ j → f i ∣ f j)
     (S : InvariantFactorModel f → InvariantFactorModel f)
