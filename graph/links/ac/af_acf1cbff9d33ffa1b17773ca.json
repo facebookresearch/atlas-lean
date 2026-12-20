@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/energy-dual-lamina-rotation-and-finite-laminate/moment-resultant-eq.md"}], "id": "af_acf1cbff9d33ffa1b17773ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.LaminateModels.momentResultant_eq"}}]}

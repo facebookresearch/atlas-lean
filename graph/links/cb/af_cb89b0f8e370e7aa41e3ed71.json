@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift-on-l2-z/bilateral-reindex-linear-norm.md"}], "id": "af_cb89b0f8e370e7aa41e3ed71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.bilateralReindexLinear_norm"}}]}

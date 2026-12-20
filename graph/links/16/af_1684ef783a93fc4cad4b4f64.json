@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-gradient-flows-and-the-jko-scheme/minimizing-movements/le.md"}], "id": "af_1684ef783a93fc4cad4b4f64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Variational.MinimizingMovement.IsMinimizingMovementStep.le"}}]}

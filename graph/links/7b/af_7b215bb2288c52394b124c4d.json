@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/z-algorithm/compute-z-get-elem-le.md"}], "id": "af_7b215bb2288c52394b124c4d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.computeZ_getElem_le"}}]}

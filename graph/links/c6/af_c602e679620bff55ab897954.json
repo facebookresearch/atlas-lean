@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/access-control/access-ok.md"}], "id": "af_c602e679620bff55ab897954", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.BellLaPadula.AccessOK"}}]}

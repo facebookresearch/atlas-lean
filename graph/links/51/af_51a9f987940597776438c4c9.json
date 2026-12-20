@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-free-tensor/scalar-free-iso-inv-full-hom.md"}], "id": "af_51a9f987940597776438c4c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.Free.scalarFreeIso_inv_fullHom"}}]}

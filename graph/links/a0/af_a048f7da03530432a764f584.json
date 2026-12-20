@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/prime-counting-estimates-for-sylvester-schur/prime-counting-le-three-mul-div-eight.md"}], "id": "af_a048f7da03530432a764f584", "object": [{"location": {"declaration": "Nat.SylvesterSchur.primeCounting_le_three_mul_div_eight"}}]}

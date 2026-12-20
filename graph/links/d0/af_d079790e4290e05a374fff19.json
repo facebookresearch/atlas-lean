@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf-sat-iff-exists-satisfies.md"}], "id": "af_d079790e4290e05a374fff19", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.cnfSat_iff_exists_satisfies"}}]}

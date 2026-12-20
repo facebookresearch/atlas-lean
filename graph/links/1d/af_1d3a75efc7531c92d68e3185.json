@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/fully-dynamic-connectivity-and-spanning-forests/xor-cutset-sketch-lemma.md"}], "id": "af_1d3a75efc7531c92d68e3185", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XorSketch.xor_sketch_recovers_cut"}}]}

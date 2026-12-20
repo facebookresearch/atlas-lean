@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/cyclic-tuple-difference.md"}], "id": "af_f14be72a822489473e2dd5a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cyclicTupleDifference"}}]}

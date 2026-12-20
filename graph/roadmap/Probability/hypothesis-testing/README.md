@@ -6,12 +6,7 @@ Tests and their validity and power: Neyman–Pearson, likelihood-ratio, score an
 
 These methods keep testing valid when many hypotheses are tested at once, by controlling the familywise error rate or the false discovery rate.
 
-- [Valid p-values and false discovery proportion](valid-p-values-and-false-discovery-proportion/README.md)
-- [Bonferroni correction](bonferroni-correction/README.md)
-- [Holm–Bonferroni method](holm-bonferroni-method/README.md)
-- [Closed testing principle](closed-testing-principle/README.md)
-- [Benjamini–Hochberg procedure](benjamini-hochberg-procedure/README.md)
-- [Knockoff filter](knockoff-filter/README.md)
+- [Multiple testing](multiple-testing/README.md)
 - [Two-groups model and local false discovery rates](two-groups-model-and-local-false-discovery-rates/README.md)
 
 ## Neyman–Pearson and likelihood-based tests
@@ -37,8 +32,7 @@ These procedures base inference on counts, ranks or random reassignments of the 
 
 - [Fisher's exact test](fisher-s-exact-test/README.md)
 - [Exact test for Hardy–Weinberg equilibrium](exact-test-for-hardy-weinberg-equilibrium/README.md)
-- [Mann–Whitney statistic and ROC area](mann-whitney-statistic-and-roc-area/README.md)
-- [Permutation tests](permutation-tests/README.md)
+- [Rank and permutation tests](rank-and-permutation-tests/README.md)
 - [Recursive independence testing](recursive-independence-testing/README.md)
 - [Split conformal prediction](split-conformal-prediction/README.md)
 - [Full conformal prediction](full-conformal-prediction/README.md)
@@ -56,3 +50,4 @@ Meta-analysis combines evidence from several studies and measures how much their
 ## Two-study moment estimator
 
 - [Untruncated moment estimator for two studies](moment-estimator-two.md)
+- [Run length of a sequential likelihood-ratio alarm for Bernoulli defects](alarm-run-length/README.md)

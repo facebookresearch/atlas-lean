@@ -39,8 +39,8 @@ The page [Differentiability in the initial point](has-fderiv-at-solutions-initia
 ## Proof depends on
 
 - [Local Picard–Lindelöf existence on a closed ball](../../complex-analysis/geometric-function-theory/loewner-equation/local-existence-and-uniqueness-for-the-chordal-l/picard-exists-ball.md)
-- [Grönwall’s integral inequality](../gronwall-inequality/gronwall-inequality-integral-form.md)
-- [Maximal solutions for locally state-Lipschitz equations](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Grönwall’s integral inequality](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Maximal solutions for locally state-Lipschitz equations](../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 - [Existence and uniqueness for a continuous linear equation in a Banach space](../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 - [Joint operator-norm continuity on a compact time interval](continuous-on-linear-solution-operator.md)
 - [Identity at the initial time](linear-solution-operator-self.md)

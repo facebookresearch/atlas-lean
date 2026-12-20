@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/erase-delete.md"}], "id": "af_85ef8bce93b0f6abd085f4f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.erase_delete"}}]}

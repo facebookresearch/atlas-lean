@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/phi-gen/int-coeffs.md"}], "id": "af_d1c0363e1b27355bfa20916b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.PhiGen.IntCoeffs"}}]}

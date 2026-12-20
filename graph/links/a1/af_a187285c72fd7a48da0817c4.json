@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/randomized-response-privacy.md"}], "id": "af_a187285c72fd7a48da0817c4", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "CSLibExt.Privacy.DiscreteMechanisms.isDP_rrMech", "relation": "variant"}]}}}

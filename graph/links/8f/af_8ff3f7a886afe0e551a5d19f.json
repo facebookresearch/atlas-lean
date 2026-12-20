@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/finite-computations-for-grid-tilings/fixed-tiling-count-eq-card-filter.md"}], "id": "af_8ff3f7a886afe0e551a5d19f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fixedTilingCount_eq_card_filter"}}]}

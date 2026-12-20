@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/adjoined-word-distance/exists-near-iff-adjoin.md"}], "id": "af_a61535cd081c72150d47b225", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.exists_near_iff_adjoin"}}]}

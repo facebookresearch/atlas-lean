@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/spanning-tree/one-skeleton-graph-connected.md"}], "id": "af_609f11dd4465c761decab9a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.CWComplex.oneSkeletonGraph_connected"}}]}

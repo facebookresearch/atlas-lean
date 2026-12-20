@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/untilting-sheaf-sources/positive-filtration.md"}], "id": "af_93432536a6e40178fd0bde9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.UntiltingSheafSources.UntiltingData.positiveFiltration"}}]}

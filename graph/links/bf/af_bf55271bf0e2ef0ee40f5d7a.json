@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/continued-fraction-mem-calkin-wilf-row.md"}], "id": "af_bf55271bf0e2ef0ee40f5d7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.continued_fraction_mem_calkinWilfRow"}}]}

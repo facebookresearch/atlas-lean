@@ -10,12 +10,7 @@ The signed vertex–arc incidence matrix of every finite directed graph is total
 
 For (1), take any subset of vertices $R \subseteq V$ and assign the constant signing $s_v = +1$ for all $v \in R$. Every arc column $a = (u, w)$ has sum $0$ (if both or neither of $u, w$ lie in $R$), $-1$ (if only $u \in R$), or $+1$ (if only $w \in R$), so $M_D$ is totally unimodular by the Ghouila–Houri criterion. For (2), if $G$ is bipartite with bipartition $V = L \sqcup R'$, signing $s_v = +1$ on $R \cap L$ and $s_v = -1$ on $R \cap R'$ gives column sums in $\{-1, 0, 1\}$ for every $R \subseteq V$, so $M_G$ is totally unimodular by Ghouila–Houri. Conversely, if $G$ contains an odd cycle $C$ of length $2k + 1 \ge 3$, the $(2k + 1) \times (2k + 1)$ incidence submatrix of $C$ has determinant $\pm 2 \notin \{-1, 0, 1\}$ (expanding along the first row gives $1 + (-1)^{2k} = 2$), so $M_G$ is not totally unimodular.
 
-## Depends on
-
-- [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-
-## Proof depends on
+## Informally uses
 
 - [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
 
@@ -23,3 +18,4 @@ For (1), take any subset of vertices $R \subseteq V$ and assign the constant sig
 
 - A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, 1986 (paperback 1998), Ch. 19 (§19.3), <https://www.wiley.com/en-us/Theory+of+Linear+and+Integer+Programming-p-9780471982326>
 - M. Conforti, G. Cornuéjols, and G. Zambelli, *Integer Programming*, Graduate Texts in Mathematics 271, Springer, 2014, Ch. 4, <https://doi.org/10.1007/978-3-319-11008-0>
+- A. Schrijver, *A Course in Combinatorial Optimization*, lecture notes, version of March 23, 2017, <https://homepages.cwi.nl/~lex/files/dict.pdf>: Theorem 8.3 (§8.3, p. 139) and Theorem 8.4 (§8.4, p. 144), for the incidence matrix (44) of p. 143, which is $-M_D$ for a directed graph without loops.

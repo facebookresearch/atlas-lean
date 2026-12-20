@@ -19,7 +19,7 @@ The upper bound is attained when $F_\ell = E_\ell$ and $Z_\ell = 0$ almost surel
 
 ## Remarks
 
-The source's claims beyond the statement above. "Our observations can be explained by proposing that between 78.8 ± 0.6 Mb and 100.0 ± 0.8 Mb (2.56%–3.25%) of the human genome has been under indel-purifying selection since the human–mouse split." (Lunter, Ponting and Hein 2006, Introduction.)
+The source's claims beyond the statement above. The observations are accounted for if the human genome contains between 78.8 ± 0.6 Mb and 100.0 ± 0.8 Mb (2.56%–3.25%) that has been subject to indel-purifying selection ever since humans and mice split (Lunter, Ponting and Hein 2006, Introduction).
 
 ## Sources
 
