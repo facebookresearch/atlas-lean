@@ -116,6 +116,7 @@ The number with $\gcd(2^e,F)=2^j$ is $3\cdot2^{2e-j-2}$ for $1\le j<e$ and
 $3\cdot2^{e-1}$ at $j=e$. At modulus 64 the six counts are $1536,768,384,192,96,96$.
 
 Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Number Rings*,
+online version of 23 September 2026,
 [§4, exercises 14–15, p. 50](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=50). -/
 public theorem dyadic_index_depths_in_dedekinds_nonmonogenic_cubic_order :
     (∀ z:V,(triple z).det=form (z 1) (z 2) ∧ 2∣(triple z).det ∧ ¬∀ w,generated z w) ∧
