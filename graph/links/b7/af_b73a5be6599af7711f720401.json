@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/lrt-statistic-nonneg-of-nested.md"}], "id": "af_b73a5be6599af7711f720401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.NestedMixtureLRT.lrtStatistic_nonneg_of_nested"}}]}

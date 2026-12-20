@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/program-schemes/scheme.md"}], "id": "af_f4abf5ffee73a556cb7241e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NonContainmentForFreeBSchemes.Scheme"}}]}

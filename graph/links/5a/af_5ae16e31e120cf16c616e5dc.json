@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/galerkin-error-of-a-two-cell-bar/quad-profile.md"}], "id": "af_5ae16e31e120cf16c616e5dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalGalerkinError.quadProfile"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/step-eq-self.md"}], "id": "af_f1b2242b43117e9c0b2e9310", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.step_eq_self"}}]}

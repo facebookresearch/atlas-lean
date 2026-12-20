@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/mem-apply.md"}], "id": "af_21688e4ae79b09c4417e6b42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Operator.mem_apply"}}]}

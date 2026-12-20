@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/distributional-transform/has-law-distrib-transform.md"}], "id": "af_57c69b125b35536d363adaed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.hasLaw_distribTransform"}}]}

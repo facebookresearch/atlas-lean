@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/finite-real-wishart-matrices/dispersion-one-row.md"}], "id": "af_eb0b0da9bba991446b9f7c32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Wishart.dispersion_one_row"}}]}

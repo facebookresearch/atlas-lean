@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-gram-domain/dense-range-raw-hilbert-gram-domain-subt.md"}], "id": "af_761d48c324507ec430003293", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.denseRange_rawHilbertGramDomain_subtype"}}]}

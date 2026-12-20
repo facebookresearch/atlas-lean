@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/copulas/is-copula-mul.md"}], "id": "af_6fda3e70c4afad8f5459c569", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.isCopula_mul"}}]}

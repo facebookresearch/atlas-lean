@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/belyi-covers-and-their-models/exists-mem-not-mem-of-card-lt-mul.md"}], "id": "af_36cb047c4c17d5eb0b196d9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_mem_notMem_of_card_lt_mul"}}]}

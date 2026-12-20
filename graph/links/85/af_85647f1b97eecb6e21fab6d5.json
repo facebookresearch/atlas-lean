@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-flow-eq.md"}], "id": "af_85647f1b97eecb6e21fab6d5", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutFlow_eq"}}]}

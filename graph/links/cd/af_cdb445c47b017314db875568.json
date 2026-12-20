@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/data-for-planted-clique-experiments/detection-errors-eq.md"}], "id": "af_cdb445c47b017314db875568", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PlantedCliqueData.detectionErrors_eq"}}]}

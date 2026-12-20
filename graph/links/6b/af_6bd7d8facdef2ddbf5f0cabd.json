@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/canonical-dist.md"}], "id": "af_6bd7d8facdef2ddbf5f0cabd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.canonicalDist"}}]}

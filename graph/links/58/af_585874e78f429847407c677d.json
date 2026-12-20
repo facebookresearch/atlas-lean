@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-tail/tail-comparison-iso-hom.md"}], "id": "af_585874e78f429847407c677d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.OriginalNatTailGeometry.tailComparisonIso_hom"}}]}

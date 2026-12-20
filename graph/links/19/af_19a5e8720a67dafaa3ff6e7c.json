@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/folded-wronskian-criterion.md"}], "id": "af_19a5e8720a67dafaa3ff6e7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.foldedWronskian_criterion"}}]}

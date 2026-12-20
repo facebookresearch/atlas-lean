@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/bounds-under-maps/subgroup.md"}], "id": "af_5e44b88dcea675720c6837e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.HasPolynomialGrowth.subgroup"}}]}

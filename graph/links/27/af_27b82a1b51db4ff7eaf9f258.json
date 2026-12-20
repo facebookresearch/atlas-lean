@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion-converse/gaussian-test-eq.md"}], "id": "af_27b82a1b51db4ff7eaf9f258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionConverse.gaussianTest_eq"}}]}

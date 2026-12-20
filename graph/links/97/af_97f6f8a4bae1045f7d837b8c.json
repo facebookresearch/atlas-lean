@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/keynesian-cross/keynesian-cross-multiplier.md"}], "id": "af_97f6f8a4bae1045f7d837b8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.KeynesianCross.keynesianCross_multiplier"}}]}

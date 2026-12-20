@@ -14,4 +14,4 @@ A Markov kernel $\kappa$ contracts total variation by Dobrushin's coefficient $\
 
 - [Data-processing inequality](../data-processing-inequality/README.md)
 - [Total variation and Pinsker's inequality](../total-variation-and-pinsker-s-inequality/README.md)
-- [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-of-markov-chains/README.md)
+- [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/README.md)

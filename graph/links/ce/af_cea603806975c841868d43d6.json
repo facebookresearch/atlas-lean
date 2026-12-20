@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/two-head-first-meeting-kernel/renewal.md"}], "id": "af_cea603806975c841868d43d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeetingKernel.renewal"}}]}

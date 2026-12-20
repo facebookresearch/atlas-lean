@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/log-freundlich-uptake.md"}], "id": "af_84a3855e3a6622fd412eddfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.FreundlichIsotherm.log_freundlichUptake"}}]}

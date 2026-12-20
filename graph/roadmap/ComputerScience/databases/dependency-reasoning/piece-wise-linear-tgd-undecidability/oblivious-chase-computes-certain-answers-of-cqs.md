@@ -13,11 +13,11 @@ Then:
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Oblivious and semi-oblivious chase termination](../chase-termination/oblivious-and-semi-oblivious-chase.md)
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 
 ## Proof depends on
 
-- [Conjunctive queries are preserved under homomorphisms](../../conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Conjunctive queries are preserved under homomorphisms](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
 
 ## Sources
 

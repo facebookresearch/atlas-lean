@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/entropy.md"}], "id": "af_42c760c862eeda2eb671041c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Composition.Segmentation.entropy"}}]}

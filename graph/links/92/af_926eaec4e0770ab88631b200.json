@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/erase.md"}], "id": "af_926eaec4e0770ab88631b200", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Tm.erase"}}]}

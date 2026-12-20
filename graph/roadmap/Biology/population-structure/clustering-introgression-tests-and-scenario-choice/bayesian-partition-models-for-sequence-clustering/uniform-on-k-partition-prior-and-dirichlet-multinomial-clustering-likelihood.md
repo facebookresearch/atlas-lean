@@ -21,11 +21,11 @@ and the posterior over partitions is $p(S \mid x) \propto p(x \mid S)\, p(S)$, m
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 
-- [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
+- [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 
 ## Expansion
 
