@@ -9,5 +9,7 @@ The pages here define the Dirichlet realization of a second-order expression and
 - [Nonvanishing of the Wronskian of independent solutions](nonvanishing-wronskian-of-solutions.md)
 - [Two-solution formula for the Dirichlet Green function](two-solution-dirichlet-green-formula.md)
 - [Green representation with prescribed endpoint values](prescribed-endpoint-values.md)
+- [Derivative of the real exponential](real-exponential-derivative.md)
+- [Addition formula for the real hyperbolic sine](real-hyperbolic-sine-addition.md)
 - [Endpoint solutions for steady heat flow with surface loss](rod-endpoint-solutions.md)
 - [Green function for a rod with surface heat loss](green-function-for-a-cooled-rod.md)
