@@ -19,16 +19,18 @@ open scoped BigOperators
 
 /-- **Multiplication by a fresh sign moves noise stability into the new coordinate.**
 Give an independent fair bit $z$ to a real cube score $g$ and form $h(z,x)=zg(x)$ in sign
-notation. Its Walsh coefficients without $z$ vanish and those with $z$ are the old
-coefficients of $g$. For any real correlation $r$, the new coordinate's spectral stable
-influence is the old stability. Every old coordinate's stable influence and the stability
-of the whole score are multiplied by $r$, including at zero and negative correlations.
+notation; write $\hat h(T)$ for its Walsh coefficient at a set $T$ of coordinates among $z$
+and the old ones. The coefficients at sets without $z$ vanish, and $\hat h(\{z\}\cup S)$ is
+$\hat g(S)$. For every real number $r$ (with $r^0=1$):
+$\sum_{T\ni z} r^{|T|-1}\hat h(T)^2=\mathrm{Stab}_r[g]$;
+$\sum_T r^{|T|}\hat h(T)^2=r\,\mathrm{Stab}_r[g]$; and for each old coordinate $i$,
+$\sum_{T\ni i} r^{|T|-1}\hat h(T)^2=r\sum_{S\ni i} r^{|S|-1}\hat g(S)^2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.5(d), p. 164, and the example on p. 146, which ask about the
-new coordinate in a sign times majority. The correlation identities for both the new and old
-coordinates, the Walsh shift, and the stability formula are proved here for arbitrary real
-scores; no majority-specific numerical bound is claimed. -/
+new coordinate in a sign times majority. The spectral identities for both the new and old
+coordinates, the Walsh shift, and the spectral sum for the whole score are proved here for
+arbitrary real scores; no majority-specific numerical bound is claimed. -/
 theorem fresh_sign_influence_shift {n : ℕ} (g : BoolCube n → ℝ) (r : ℝ) :
     let C := fun (b : Bool) (S : Finset (Fin n)) => 𝔼 z : Bool, 𝔼 x : BoolCube n,
       cubeVal z * g x * (if b then cubeVal z else 1) * cubeChi n S x
