@@ -8,7 +8,7 @@ The **black pebbling price** $\mathit{Peb}(G, z)$ is the infimum in $\mathbb{N}$
 
 On a finite acyclic directed graph (no vertex reaches itself by a directed walk of positive length), a complete black pebbling with target $z$ exists and the black pebbling price is attained as a minimum ([The pebbling prices are minima](../is-least-bw-pebbling-price-and-black-peb.md)).
 
-The source's claims beyond the statement above. Nordström (2013), Section 2.3, Definition 2.10, pp. 14-15, defines the black pebbling price $\mathit{Peb}(G)$ for a directed acyclic graph $G$ with a unique sink $z$, and Section 2.3, p. 14, notes that it captures the memory space (number of registers) needed to carry out the deterministic straight-line computation described by $G$.
+The source's claims beyond the statement above. Nordström (2013), Section 2.3, Definition 2.10, pp. 14-15, defines the black pebbling price $\mathit{Peb}(G)$ for a directed acyclic graph $G$ with a unique sink $z$, and Section 2.3, p. 14, notes that it measures how many registers a deterministic evaluation of the straight-line computation given by $G$ requires.
 
 ## Sources
 

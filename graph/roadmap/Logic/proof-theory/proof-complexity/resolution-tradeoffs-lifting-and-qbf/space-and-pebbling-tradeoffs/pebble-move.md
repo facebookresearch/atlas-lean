@@ -2,10 +2,10 @@
 
 Let $V$ be a set of vertices with decidable equality (possibly empty or infinite), and let $G$ be any directed graph on $V$ (a binary adjacency relation on $V$, so cycles, self-loops and multiple sinks are allowed). Call $u$ an immediate predecessor of $v$ when $G$ has an edge $u \to v$. For [configurations](pebble-configuration.md) $P = (B, W)$ and $Q = (B', W')$ (pairs of disjoint finite subsets of $V$), $Q$ follows from $P$ by one **move** in $G$ if there exists a vertex $v \in V$ such that one of the following four rules holds:
 
-1. $v \notin B \cup W$, every immediate predecessor of $v$ lies in $B \cup W$, $B' = B \cup \{v\}$, and $W' = W$: a black pebble is placed on the empty vertex $v$ (in particular, a black pebble may always be placed on an empty source, a vertex with no incoming edge; a vertex with a self-loop cannot receive a black pebble by this rule);
+1. $v \notin B \cup W$, every immediate predecessor of $v$ lies in $B \cup W$, $B' = B \cup \{v\}$, and $W' = W$: a black pebble is placed on the empty vertex $v$ (so an empty source, a vertex with no incoming edge, can always receive a black pebble; a vertex with a self-loop cannot receive a black pebble by this rule);
 2. $v \in B$, $B' = B \setminus \{v\}$, and $W' = W$: the black pebble on $v$ is removed;
 3. $v \notin B \cup W$, $B' = B$, and $W' = W \cup \{v\}$: a white pebble is placed on the empty vertex $v$;
-4. $v \in W$, every immediate predecessor of $v$ lies in $B \cup W$, $B' = B$, and $W' = W \setminus \{v\}$: the white pebble on $v$ is removed (in particular, a white pebble may always be removed from a source; a self-loop at $v$ satisfies the predecessor condition because $v \in W \subseteq B \cup W$).
+4. $v \in W$, every immediate predecessor of $v$ lies in $B \cup W$, $B' = B$, and $W' = W \setminus \{v\}$: the white pebble on $v$ is removed (so a source can always lose its white pebble; a self-loop at $v$ satisfies the predecessor condition because $v \in W \subseteq B \cup W$).
 
 When $V$ is empty, no move exists between any two configurations.
 
