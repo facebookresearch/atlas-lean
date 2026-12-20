@@ -69,16 +69,14 @@ theorem crf_adj_swap (x y : Site 2) :
 /-- The bijection of edges induced by the diagonal reflection. -/
 noncomputable def crf_edgeEquiv : Sym2 (Site 2) ≃ Sym2 (Site 2) := sym2Congr crf_swap
 
-theorem crf_edgeEquiv_symm_apply (e : Sym2 (Site 2)) :
-    crf_edgeEquiv.symm e = e.map crf_swap := by simp [crf_edgeEquiv, sym2Congr]
-
 /-- The reflected configuration: `crf_swapConfig ω e = ω (reflection of e)`. -/
 noncomputable def crf_swapConfig : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2)) :=
   Equiv.piCongrLeft (fun _ => Bool) crf_edgeEquiv
 
 theorem crf_swapConfig_apply (ω : ConfigSpace (Sym2 (Site 2))) (e : Sym2 (Site 2)) :
     crf_swapConfig ω e = ω (e.map crf_swap) := by
-  rw [crf_swapConfig, Equiv.piCongrLeft_apply]; simp [crf_edgeEquiv_symm_apply]
+  rw [crf_swapConfig, Equiv.piCongrLeft_apply, eq_rec_constant]
+  simp [crf_edgeEquiv, sym2Congr]
 
 /-- `crf_swapConfig` is measurable. -/
 theorem crf_measurable_swapConfig : Measurable crf_swapConfig :=

@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum
 `MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds.radial_segment_limit`
 applies `MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.fatouObstruction_holds` to the segment
 from `1` to `1 / 2` and an arbitrary bounded analytic function on the open unit disc.
-The private helper
-`MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds.segment_isNonTangentialArc`
+The lemma
+`MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.segment_isNonTangentialArc`
 verifies the arc hypotheses for this segment.
 
 `MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds.slanted_segment_limit`
@@ -48,50 +48,8 @@ open MathlibExt.Analysis.RudinHInfinityArcLimitsWanted
 
 namespace MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds
 
-private theorem segment_isNonTangentialArc :
-    IsNonTangentialArc (Complex.ofReal '' Set.Icc (1 / 2 : ℝ) 1) := by
-  refine ⟨⟨1, by norm_num, by simp⟩, ⟨(1 / 2 : ℂ), ?_, by norm_num⟩, ?_,
-    isCompact_Icc.image Complex.continuous_ofReal,
-    (isConnected_Icc (by norm_num : (1 / 2 : ℝ) ≤ 1)).image _
-      Complex.continuous_ofReal.continuousOn, ?_, 1, zero_lt_one, ?_⟩
-  · exact ⟨1 / 2, by norm_num, by norm_num⟩
-  · rintro z ⟨⟨r, hr, rfl⟩, hne⟩
-    have hr0 : 0 ≤ r := by linarith [hr.1]
-    have hrne : r ≠ 1 := by
-      intro h
-      apply hne
-      simp [h]
-    simpa [Metric.mem_ball, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
-      using lt_of_le_of_ne hr.2 hrne
-  · let param : ContinuousMap (Set.Icc (0 : ℝ) 1) ℂ :=
-      ⟨fun t => Complex.ofReal (1 - (t : ℝ) / 2),
-        Complex.continuous_ofReal.comp
-          (continuous_const.sub (continuous_subtype_val.div_const 2))⟩
-    refine ⟨param, ?_, ?_, ?_⟩
-    · intro a b hab
-      apply Subtype.ext
-      have h : 1 - (a : ℝ) / 2 = 1 - (b : ℝ) / 2 := Complex.ofReal_injective hab
-      linarith
-    · ext z
-      constructor
-      · rintro ⟨t, rfl⟩
-        refine ⟨1 - (t : ℝ) / 2, ?_, rfl⟩
-        constructor <;> linarith [t.property.1, t.property.2]
-      · rintro ⟨r, hr, rfl⟩
-        refine ⟨⟨2 * (1 - r), ?_⟩, ?_⟩
-        · constructor <;> linarith [hr.1, hr.2]
-        · change Complex.ofReal (1 - 2 * (1 - r) / 2) = Complex.ofReal r
-          congr 1
-          linarith
-    · change Complex.ofReal (1 - (0 : ℝ) / 2) = 1
-      norm_num
-  · rintro z ⟨r, hr, rfl⟩
-    have hr0 : 0 ≤ r := by linarith [hr.1]
-    have h1r : 0 ≤ 1 - r := sub_nonneg.mpr hr.2
-    have hn : ‖(1 : ℂ) - (r : ℂ)‖ = 1 - r := by
-      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg h1r]
-    simp only [hn, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0, one_mul, le_refl]
+-- The refutation proves the companion proposition without any extra assumptions.
+example : disprovedConjecture := conjecture_refuted
 
 /-- `MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds.radial_segment_limit`
 retains both the analyticity and boundedness hypotheses for the radial segment `[1 / 2, 1]`. -/
