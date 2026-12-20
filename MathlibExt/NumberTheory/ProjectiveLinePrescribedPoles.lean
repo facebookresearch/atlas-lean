@@ -26,10 +26,13 @@ open Polynomial Module
 namespace RatFunc
 
 /-- **A fixed pole divisor on the projective line gives an explicit numerator basis.**
-Form $D=\prod(T-a_i)^{r_i}$ of degree $d$. Finite pole orders are read from the reduced
-denominator, and absence of a pole at infinity means nonpositive rational-function degree.
+Over an algebraically closed field $k$, form $D=\prod(T-a_i)^{r_i}$ of degree
+$d=\sum r_i$. Finite pole orders are read from the reduced denominator, and absence of a pole
+at infinity means nonpositive rational-function degree.
 The resulting subspace has basis $T^j/D$ for $0\leq j\leq d$; every element has a unique
-numerator of degree at most $d$ with this prescribed denominator.
+numerator of degree at most $d$ with this prescribed denominator. Distinctness of the $a_i$
+and positivity of the $r_i$ are the source's hypotheses; the statement holds without them,
+since $\operatorname{ord}_x D$ is read from $D$ itself.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), I, Example 4.6, p. 31. The basis spells out the numerator description there. -/
 public theorem projective_line_prescribed_poles_numerator_basis {k : Type*} [Field k]
