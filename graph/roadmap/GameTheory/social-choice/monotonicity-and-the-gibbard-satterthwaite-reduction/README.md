@@ -2,7 +2,7 @@
 
 - [Plurality and the Borda count versus Condorcet winners](plurality-and-the-borda-count-versus-condorcet-winners.md)
 - [Fishburn's infinite-electorate escape from Arrow's theorem](fishburns-infinite-electorate-escape-from-arrows-theorem.md)
-- [Maskin monotonicity and single-voter monotonicity](maskin-monotonicity-and-single-voter-monotonicity.md)
+- [Maskin monotonicity](maskin-monotonicity-and-single-voter-monotonicity.md)
 - [Nisan's social welfare function induced by a social choice function](nisans-social-welfare-function-induced-by-a-social-choice-function.md)
 - [Strategy-proofness is equivalent to single-voter and Maskin monotonicity](strategy-proofness-is-equivalent-to-single-voter-and-maskin-monotonicity.md)
 - [Nisan's induced relation is a strict social ranking](nisans-induced-relation-is-a-strict-social-ranking.md)
