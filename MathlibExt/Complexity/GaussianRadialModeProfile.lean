@@ -38,12 +38,12 @@ private lemma remainder (a t : ℝ) (ha : 0 < a) (small : |t / a| ≤ 1 / 2) :
 /-- **The Gaussian radial profile has a limiting shape at fixed distance from its peak.**
 In dimension $k+2$ put $a=\sqrt{k+1}$ and $H(r)=r^{k+1}e^{-r^2/2}$. For $a+t>0$ the
 ratio $H(a+t)/H(a)$ is at most $e^{-t^2/2}$. As the dimension tends to infinity, at every
-fixed real displacement $t$ the ratio tends to $e^{-t^2}$; the radial normalization constant
-cancels from this comparison.
+fixed real displacement $t$ the ratio tends to $e^{-t^2}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.17(a–c), pp. 372–373, which asks for the centered-ball area
-profile, maximizing radius and peak-height behavior. The normalized profile at a fixed
+profile, maximizing radius and peak-height behavior. $H$ is the factor $r^{n-1}e^{-r^2/2}$ of
+(11.46) with $n=k+2$, without its constant factor. The normalized profile at a fixed
 displacement from the maximizing radius, its global envelope, and the limiting ratio are proved
 here; this is not a new proof of the surface-area formula. -/
 theorem gaussian_radial_mode_profile (t : ℝ) :
