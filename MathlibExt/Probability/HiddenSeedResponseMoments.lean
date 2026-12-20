@@ -27,10 +27,13 @@ namespace MathlibExt.Probability.HiddenSeedResponseMoments
 open Finset Polynomial
 variable {I : Type*} [Fintype I]
 
-/-- **Hidden-bias transcript mass.** Choose an unobserved bias once with weights $w_i$;
-then use independent draws with that same success probability. For a prescribed ordered
-transcript with $a$ ones and $b$ zeros this sum gives its mass, without a binomial factor.
-A count rather than an ordered transcript would include the number of orders.
+/-- **Hidden-bias transcript mass.** For a finite index type $I$, real functions $p$ and $w$
+on $I$ and natural numbers $a,b$, this is the finite sum
+$$\sum_{i\in I} w_i\,p_i^{a}\,(1-p_i)^{b},$$
+defined for arbitrary real $p$ and $w$. When each $p_i\in[0,1]$, each $w_i\ge0$ and
+$\sum_i w_i=1$, it is the probability of one particular ordering of $a$ ones and $b$ zeros
+when a bias $p_i$ is chosen once with probability $w_i$ and the bits are then independent
+draws with that success probability; it carries no binomial factor.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. The source
