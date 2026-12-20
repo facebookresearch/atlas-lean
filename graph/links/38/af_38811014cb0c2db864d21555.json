@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/localizing-the-favored-mutation-in-a-sweep/phi-mem-ioc.md"}], "id": "af_38811014cb0c2db864d21555", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.SAFE.phi_mem_Ioc"}}]}

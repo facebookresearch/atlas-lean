@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/preprocess-storage.md"}], "id": "af_036667987570253824dd4ae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.Planar.preprocess_storage"}}]}

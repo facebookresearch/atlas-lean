@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/local-connection-diameter/is-nash-equilibrium.md"}], "id": "af_f482c7c3906c238bb764a586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LocalConnection.IsNashEquilibrium"}}]}

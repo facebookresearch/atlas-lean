@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/finite-horizon-model-predictive-control/cost-one.md"}], "id": "af_12a0a47fdc6ada4bc292badd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.MPC.cost_one"}}]}

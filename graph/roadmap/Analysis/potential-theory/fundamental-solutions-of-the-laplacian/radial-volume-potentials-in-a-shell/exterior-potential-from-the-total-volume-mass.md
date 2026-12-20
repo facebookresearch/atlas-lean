@@ -10,7 +10,7 @@ The full mass is $\sigma_n\int_0^R s^{n-1}F(s)\,ds$, not just that one-dimension
 
 - [Newtonian volume potential of a radial source](newtonian-volume-potential-of-a-radial-source.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 

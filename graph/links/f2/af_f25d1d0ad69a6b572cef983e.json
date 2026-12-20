@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/crouzeix-palencia2017-upper-bound-holds.md"}], "id": "af_f25d1d0ad69a6b572cef983e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.CrouzeixPalencia2017UpperBound_holds"}}]}

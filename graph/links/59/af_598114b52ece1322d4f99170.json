@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/access-control/unsafe-2.md"}], "id": "af_598114b52ece1322d4f99170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.HRU.ProtectionSystem.Leaks.unsafe"}}]}

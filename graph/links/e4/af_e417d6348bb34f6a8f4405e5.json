@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/prediction-error.md"}], "id": "af_e417d6348bb34f6a8f4405e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.UniversalLearning.predictionError"}}]}

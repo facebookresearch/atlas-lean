@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/spatial-interpolation-weights/interpolation-preserves-constant.md"}], "id": "af_dedf723addd5bf35b3c051f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.interpolation_preserves_constant"}}]}

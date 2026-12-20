@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/finite-real-wishart-matrices/second-trace.md"}], "id": "af_841717480100357bc815e2f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Wishart.secondTrace"}}]}

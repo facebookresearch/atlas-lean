@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/absolute-convergence-and-rectangular-tails-from/ratio.md"}], "id": "af_a3b0e36e0547e4e46d2bf287", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.ratio"}}]}

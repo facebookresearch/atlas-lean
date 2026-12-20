@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/divisor-native-operations/native-divisors.md"}], "id": "af_7095dace7981f7fa6bf353d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.DivisorNativeOperations.nativeDivisors"}}]}

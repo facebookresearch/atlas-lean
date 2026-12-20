@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/factorization/approximates-on.md"}], "id": "af_1627b5255e4ea07f38e88950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.ContractionFactorization.ApproximatesOn"}}]}

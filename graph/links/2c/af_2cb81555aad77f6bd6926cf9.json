@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/map-max-min-eq.md"}], "id": "af_2cb81555aad77f6bd6926cf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.map_max_min_eq"}}]}

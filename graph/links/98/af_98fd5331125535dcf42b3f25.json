@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-freeze-and-merge-jumps/step.md"}], "id": "af_98fd5331125535dcf42b3f25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.EwensFreezeMerge.step"}}]}

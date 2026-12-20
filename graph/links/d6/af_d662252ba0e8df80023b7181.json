@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/induction-sentence-mem-zermelo-theory.md"}], "id": "af_d662252ba0e8df80023b7181", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.inductionSentence_mem_zermeloTheory"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/kinetic-energy-and-power-of-a-force/axial-torque-balance.md"}], "id": "af_dfb0a6e68be9956b478002a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PowerPorts.axial_torque_balance"}}]}

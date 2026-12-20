@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/hecke-recursion/is-multiplicative-of-hecke-recursion.md"}], "id": "af_5014384b118d1e1065cc7bf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArithmeticFunction.isMultiplicative_of_hecke_recursion"}}]}

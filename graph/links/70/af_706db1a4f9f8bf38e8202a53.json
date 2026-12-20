@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/new-mean-eq-soft-mean.md"}], "id": "af_706db1a4f9f8bf38e8202a53", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.HardEM.newMean_eq_softMean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/separation-quotient/cstar-star-ring.md"}], "id": "af_62d7071fb6647678fe456134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SeparationQuotient.cstarStarRing"}}]}

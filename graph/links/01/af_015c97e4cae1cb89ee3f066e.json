@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/not-derivable-axiom-lob-k4.md"}], "id": "af_015c97e4cae1cb89ee3f066e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.not_derivable_axiomLob_K4"}}]}

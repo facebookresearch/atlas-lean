@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-06/nat-mod-le-of-dvd.md"}], "id": "af_093a8f20e0cc13e29567df46", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.nat_mod_le_of_dvd"}}]}

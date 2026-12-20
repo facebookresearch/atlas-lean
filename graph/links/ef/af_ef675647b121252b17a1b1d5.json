@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consistent-cuts/is-consistent-cut.md"}], "id": "af_ef675647b121252b17a1b1d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ConsistentCut.IsConsistentCut"}}]}

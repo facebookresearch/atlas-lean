@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/algebra-presentation-equiv-augmentation.md"}], "id": "af_b1468fa012fdd9cf8f4d9010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.algebraPresentationEquiv_augmentation_mk"}}]}

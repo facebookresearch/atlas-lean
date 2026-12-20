@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/conics/ellipse-semi-major.md"}], "id": "af_d24dc302d6bce611a8a8362f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.ellipseSemiMajor"}}]}

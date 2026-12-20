@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/differentiable-on-analytic-domain.md"}], "id": "af_89cd8314f3b189d23e43bc2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.differentiableOn_analyticDomain"}}]}
