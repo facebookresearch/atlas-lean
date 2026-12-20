@@ -20,11 +20,13 @@ namespace MathlibExt.GameTheory.ExclusiveSlotEntry
 
 open Finset
 
-/-- **No profitable switch against the same independent slot lottery.** On a finite nonempty
-set of slots, both firms draw independently from the same distribution $p$. A sole advertiser
-at slot $i$ earns $v_i>0$; neither firm earns anything at a collision. A pure switch to $i$
-earns $v_i(1-p_i)$. The symmetric profile is stable when none of those returns exceeds its
-current expectation. By linearity this also bounds every mixed switch.
+/-- **No profitable switch against the same independent slot lottery.** For a finite, possibly
+empty, set of slots and arbitrary real vectors $v$ and $p$ indexed by it, `Stable v p` means
+$v_i(1-p_i)\le\sum_j p_j\,v_j(1-p_j)$ for every slot $i$. Interpretation, when every
+$v_i>0$ and $p$ has nonnegative entries summing to one: both firms draw a slot independently
+from $p$, a sole advertiser at slot $i$ earns $v_i$ and neither firm earns anything at a
+collision. Then $v_i(1-p_i)$ is the return of a pure switch to $i$, the right-hand side is
+the current expected return, and `Stable` says that no pure switch is profitable.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.8, p. 95, asks about three firms and two
