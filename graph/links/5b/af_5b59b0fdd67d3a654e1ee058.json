@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/is-hermitian-kronecker.md"}], "id": "af_5b59b0fdd67d3a654e1ee058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.isHermitian_kronecker"}}]}

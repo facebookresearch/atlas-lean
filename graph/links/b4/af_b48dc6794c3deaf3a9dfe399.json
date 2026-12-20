@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/integral-extensions/finite-integral-closure-adjoin-singleton.md"}], "id": "af_b48dc6794c3deaf3a9dfe399", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.finite_integralClosure_adjoin_singleton_of_isAlgClosed"}}]}

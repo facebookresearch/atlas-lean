@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/hockey-stick-identity/card-labeled-tableaux.md"}], "id": "af_4b10ac3e6e4ce40ed92f9533", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.card_labeledTableaux"}}]}

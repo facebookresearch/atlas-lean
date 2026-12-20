@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/herbrand-universe.md"}], "id": "af_c6e080a6ff73973af8c23302", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.herbrandUniverse"}}]}

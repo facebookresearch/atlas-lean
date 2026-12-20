@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/admissible-sequence.md"}], "id": "af_20e6c714486e5a3f9e93ff7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.AdmissibleSequence"}}]}

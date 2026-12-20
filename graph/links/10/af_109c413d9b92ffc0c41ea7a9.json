@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/system-t-syntax-and-substitution/rename-app.md"}], "id": "af_109c413d9b92ffc0c41ea7a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Tm.rename_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/exists-ne-state-price-of-ne-zero.md"}], "id": "af_687389b989984c959b2ef671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FundamentalTheoremAssetPricing.exists_ne_statePrice_of_ne_zero"}}]}

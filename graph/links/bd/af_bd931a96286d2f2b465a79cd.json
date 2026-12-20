@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-basic/range-e-comp-le-horn-hom.md"}], "id": "af_bd931a96286d2f2b465a79cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.range_eComp_le_hornHom"}}]}

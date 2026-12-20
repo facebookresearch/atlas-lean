@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/generalized-collatz-problem/admissible-iff.md"}], "id": "af_7967a29021fe358f823410af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneralizedCollatz.Table.admissible_iff"}}]}

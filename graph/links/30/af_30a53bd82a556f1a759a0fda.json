@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/election-control/destructive-control-by-adding-voters.md"}], "id": "af_30a53bd82a556f1a759a0fda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ElectionControl.DestructiveControlByAddingVoters"}}]}

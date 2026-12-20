@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/formal-models-and-semistable-skeletons/padic-formal-schemes/map-diagram-id.md"}], "id": "af_ebb5bee1d9b77ab5f90af584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PadicFormalSchemes.mapDiagram_id"}}]}

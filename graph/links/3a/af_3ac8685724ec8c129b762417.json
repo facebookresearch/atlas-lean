@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/function/associated-graded-hilbert-function-cast.md"}], "id": "af_3ac8685724ec8c129b762417", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.associatedGradedHilbertFunction_cast_eq_length"}}]}

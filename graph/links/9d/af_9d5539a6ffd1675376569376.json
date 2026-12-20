@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/mul-grad-h-eq-zero-of-update-h-eq.md"}], "id": "af_9d5539a6ffd1675376569376", "object": [{"location": {"declaration": "Cslib.MachineLearning.NMF.mul_gradH_eq_zero_of_updateH_eq"}}]}

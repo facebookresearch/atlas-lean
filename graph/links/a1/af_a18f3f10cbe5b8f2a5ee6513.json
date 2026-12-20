@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/minimum-degree-matching/maximum-of-no-leaf-eq-zero.md"}], "id": "af_a18f3f10cbe5b8f2a5ee6513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.Round.maximum_of_noLeaf_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/right-derived-functors/right-derivation-of-natural-isomorphisms/right-derived.md"}], "id": "af_d0018c0ae221dd25b3c2a744", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatIso.rightDerived"}}]}

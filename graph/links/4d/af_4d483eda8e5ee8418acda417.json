@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/variance-id-gamma-dfeof-mean.md"}], "id": "af_4d483eda8e5ee8418acda417", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.variance_id_gammaDFEOfMean"}}]}

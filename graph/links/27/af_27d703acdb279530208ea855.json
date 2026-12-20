@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/conditional-independence-on-finite-configuration/marginal-univ.md"}], "id": "af_27d703acdb279530208ea855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FiniteWeight.marginal_univ"}}]}

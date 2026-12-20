@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/no-isolated-points-iff-perfect-space.md"}], "id": "af_27adef84685889dedff97063", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.TreeShift.noIsolatedPoints_iff_perfectSpace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/insert-henkin-axiom.md"}], "id": "af_d583431d8f6a6bca3ef6c386", "object": [{"location": {"declaration": "Cslib.Logic.FOL.Consistent.insert_henkinAxiom"}}]}

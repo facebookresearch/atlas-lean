@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/anti-ramsey-numbers/anti-ramsey-cycle-linear-holds.md"}], "id": "af_0364779e4a2deb9b75f370ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AntiRamseyCyclesErdosProblem1105Wanted.antiRamseyCycleLinear_holds"}}]}
