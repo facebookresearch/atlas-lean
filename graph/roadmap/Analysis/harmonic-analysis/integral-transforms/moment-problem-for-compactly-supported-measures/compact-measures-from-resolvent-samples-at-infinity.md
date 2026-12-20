@@ -27,6 +27,19 @@ In particular two compactly supported finite complex Borel measures are equal if
 - [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md)
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating the remainder identity $A_n(z)=m_n+\int x^{n+1}(z-x)^{-1}\,d\mu(x)$ for $|z|>R$, with the integral over $[-R,R]$;
+- a page stating that a finite complex Borel measure supported on $[-R,R]$ whose moments all vanish is zero;
+- a page stating that the transform and the moments of a compactly supported finite complex measure do not depend on the interval $[-R',R']$ carrying it over which they are computed;
+- [Finite total variation of a complex measure](../../../../MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation-2.md);
+- [Integral pairing of a bounded measurable function and complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md);
+- [Total-variation norm bound for a bounded complex integral](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md);
+- [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md);
+- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.62), printed p. 112, for the Borel transform convention, and §3.4, Problem 3.29, printed p. 128, for that transform on complex measures. The main result is derived here.
