@@ -16,10 +16,10 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$ for real $z$.
 
 ## Depends on
 
-- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
+- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 - [Volterra integral equation with a convolution kernel](volterra-equation-with-a-convolution-kernel.md)
-- [Complex hyperbolic sine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Complex hyperbolic sine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

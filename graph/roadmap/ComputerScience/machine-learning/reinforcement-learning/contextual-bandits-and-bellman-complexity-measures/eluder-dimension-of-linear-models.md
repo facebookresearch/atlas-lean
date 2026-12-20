@@ -12,7 +12,7 @@ $$
 $$
 
 where $e$ is Euler's number and $\log$ is the
-[natural logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md).
+[natural logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md).
 
 ## Remarks
 
@@ -52,7 +52,7 @@ C_\theta/\epsilon$.
 ## Depends on
 
 - [Eluder dimension](eluder-dimension.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

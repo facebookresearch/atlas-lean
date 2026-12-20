@@ -14,12 +14,12 @@ $$
 
 - [Effective dimension of a diagonal regularizer](effective-dimension.md)
 - [Gram matrix of the actions](elliptical-gram.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
-- [Hadamard's inequality](../../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/det-le-prod-diag.md)
-- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Hadamard's inequality](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/det-le-prod-diag.md)
+- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
 
 ## Sources
 

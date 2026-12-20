@@ -25,7 +25,7 @@ The two exponent sequences are to be read together: at any real cutoff $T$, reta
 
 ## Depends on
 
-- [Hadamard product of power series](../../../../../Analysis/complex-analysis/geometric-function-theory/classical-problems-on-univalent-functions/hadamard-product.md)
+- [Hadamard product of power series](../../../../../Analysis/complex-analysis/geometric-function-theory/univalent-functions/classical-problems-on-univalent-functions/hadamard-product.md)
 - [Delta domains](../transfer-theorems/delta-domain.md)
 - [Algebraic and logarithmic model functions](../transfer-theorems/algebraic-logarithmic-models.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)

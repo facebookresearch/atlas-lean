@@ -54,6 +54,16 @@ variable (N : ReactionNetwork S ρ)
 def stoichiometricSubspace : Submodule ℝ (S → ℝ) :=
   Submodule.span ℝ (Set.range fun r s => (N.prod r s : ℝ) - N.src r s)
 
+/-- The stoichiometric compatibility class of an arbitrary real vector `c₀` is the intersection
+of the translate `c₀ + N.stoichiometricSubspace` with the nonnegative orthant. Neither a
+strictly positive member nor a nonzero stoichiometric subspace is required.
+
+Source: [G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and
+power-law dynamical systems* (arXiv:1010.3050, Definition 2.3,
+pp. 3–4)][craciun2013persistence] (not read; unverified). -/
+def stoichiometricCompatibilityClass (c₀ : S → ℝ) : Set (S → ℝ) :=
+  {c | (∀ s, 0 ≤ c s) ∧ c - c₀ ∈ N.stoichiometricSubspace}
+
 /-- The mass-action vector field with rate constants `k`:
 `x ↦ ∑_r k r (∏_s x_s ^ (src r s)) (prod r - src r)`. -/
 noncomputable def massActionField [Fintype S] [Fintype ρ] (k : ρ → ℝ) (x : S → ℝ) :

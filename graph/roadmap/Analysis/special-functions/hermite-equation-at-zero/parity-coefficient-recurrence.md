@@ -18,7 +18,7 @@ Consequently the solution is $a_0U_n+a_1V_n$ wherever its series converges.
 
 ## Proof depends on
 
-- [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md) and [Derivative series of a locally normally convergent holomorphic series](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/deriv.md): on a smaller disc where the power series is locally normally convergent, these give the two termwise derivatives used in the substitution.
+- [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md) and [Derivative series of a locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/deriv.md): on a smaller disc where the power series is locally normally convergent, these give the two termwise derivatives used in the substitution.
 - [Power series agreeing at $1/2, 1/3, 1/4, \dots$ have equal coefficients](../../sequences-and-series/convergence/coeff-eq-of-tsum-eq-on-inv-nat-add-two.md): after rescaling a smaller interval about zero to $(-1,1)$, comparison with the zero series gives the coefficient equation at each degree.
 
 ## Expansion
