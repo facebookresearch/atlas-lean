@@ -13,6 +13,7 @@ $n\ge 1$. The cube and the cross-polytope have the conjectured minimum; the [Han
 - [L1 Ball](l1-ball.md)
 - [Linfty Ball](linfty-ball.md)
 - [Statement](statement.md)
+- [Sharp symmetric Mahler volume-product bound](symmetric-mahler-sharp-bound.md)
 - [Volume product of an origin-symmetric convex body](volume-product-at-the-origin.md)
 - [The symmetric Mahler bound on the line](symmetric-mahler-on-the-line.md)
 - [The symmetric Mahler bound in the plane](symmetric-mahler-in-the-plane.md)
