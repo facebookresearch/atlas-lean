@@ -13,35 +13,31 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Minimax stationarity of a finite time window
+# Minimax weights for a finite time window
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. Vadhan
-gives finite transition rows, stationarity and event distance. The minimax weighting for a
-time-averaged law is derived here.
+gives finite transition rows, stationarity and event distance. The minimax weighting of the
+window is derived here.
 -/
 
 @[expose] public section
 namespace MathlibExt.Probability.WindowStationarityMinimax
 open Finset
 
-/-- **Defect of a weighted time window on one event.** If the successive event
-probabilities of a walk are $a_0,\ldots,a_n$, advancing the window by one step changes
-its event probability by this weighted sum. No stationary initial law is assumed.
+/-- **Defect of a weighted time window.** For weights $w_0,\ldots,w_{n-1}$ and values
+$a_0,\ldots,a_n$, the defect is $\sum_k w_k\,(a_{k+1}-a_k)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. Vadhan
-evolves an initial distribution by a walk matrix. This is the one-step change of a mixture over
-observation times. -/
+evolves an initial distribution by a walk matrix. This weighted sum is defined here. -/
 noncomputable def defect {n : ℕ} (w : Fin n → ℝ) (a : Fin (n + 1) → ℝ) :=
   ∑ k,w k*(a k.succ-a k.castSucc)
 
 /-- **Uniform weights are the unique minimax weights.** For a positive window length,
 uniform time weights give a one-step defect at most $1/n$ on every bounded score profile.
 Conversely, any normalized nonnegative weights satisfying this guarantee on all zero–one
-profiles must be uniform: a step profile isolates each individual weight. This bounds a
-stationarity residual, not distance to any particular stationary distribution and not a mixing
-time.
+profiles must be uniform: a step profile isolates each individual weight.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169.
