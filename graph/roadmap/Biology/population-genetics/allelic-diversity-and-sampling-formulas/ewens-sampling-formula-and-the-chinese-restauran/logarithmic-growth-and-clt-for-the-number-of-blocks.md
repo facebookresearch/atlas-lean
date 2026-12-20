@@ -37,8 +37,9 @@ $\sum_{i=1}^n 1/(\theta + i - 1) \sim \int_\theta^{n+\theta} dx/x = \log(n + \th
 $h_n = \sum_{i=1}^{n-1} 1/i$, the difference $h_n - \log n$ is increasing in $n$ and tends to Euler's constant.
 Then $\operatorname{Var} K_n = \sum_{i=2}^n \theta (i - 1)/(\theta + i - 1)^2$, (1.11), and since
 $(i - 1)/(\theta + i - 1) \to 1$,
-$\operatorname{Var} K_n \sim \sum_{i=2}^n \theta/(\theta + i - 1) \sim \theta\log n$. The central limit theorem then
-follows from the triangular array form of the central limit theorem, since the indicators are independent.
+$\operatorname{Var} K_n \sim \sum_{i=2}^n \theta/(\theta + i - 1) \sim \theta\log n$. As the indicators are
+independent, he concludes with the central limit theorem for triangular arrays, which gives the standard normal limit
+of $(K_n - \mathbb E K_n)/\sqrt{\operatorname{Var} K_n}$.
 
 Berestycki notes $\operatorname{Var}(K_n) \le \mathbb E(K_n)$ and chooses a subsequence $n_k$ with
 $k^2 \le \mathbb E(K_{n_k}) < (k + 1)^2$. Chebyshev's inequality bounds
@@ -55,13 +56,12 @@ Berestycki states the almost sure limit and the convergence in distribution as (
 for a Poisson–Dirichlet random partition $\Pi$ with parameter $\theta$, written $PD(\theta)$, and its restrictions
 $\Pi_n$ to $[n]$ with $K_n$ blocks; by his Theorem 1.5 the Chinese restaurant process (8) gives such a partition, and
 his proof of (44) uses that construction. Durrett states the asymptotics of the mean and the variance and the
-central limit theorem as his Theorem 1.10, which he credits to Watterson (1975), for fixed $\theta$ and the number
-$K_n$ of different alleles found in a sample of size $n$ under the infinite alleles model. He notes that the
-asymptotic standard deviation of $K_n/\log n$ is of order $1/\sqrt{\log n}$ (p. 18). His proof writes
-$K_n = \eta_1 + \dots + \eta_n$, where $\eta_i = 1$ if the $i$th ball added to Hoppe's urn is of a new type, (1.8),
-and he identifies that urn, with its balls numbered in the order in which they enter it, with the Chinese
-restaurant process, in which the $n$th person sits at a new table with probability $\theta/(\theta + n - 1)$
-(Section 1.3.2, p. 21).
+central limit theorem as his Theorem 1.10, which he credits to Watterson (1975), for fixed $\theta$, where $K_n$ is
+how many allelic types occur among $n$ genes sampled under the infinite alleles model. On p. 18 he notes that the
+standard deviation of $K_n/\log n$ goes to $0$ at the rate $1/\sqrt{\log n}$. His proof starts from (1.8),
+$K_n = \eta_1 + \dots + \eta_n$, where $\eta_i$ is the indicator that the $i$th addition to Hoppe's urn brings a new
+color, and, labeling the balls by order of arrival, he matches the urn with the Chinese restaurant process, where the
+$n$th arrival begins a table of its own with probability $\theta/(\theta + n - 1)$ (Section 1.3.2, p. 21).
 
 ## Sources
 

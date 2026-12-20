@@ -32,23 +32,24 @@ the proof of his Theorem 2.10, and his Theorem 1.6, Ewens' sampling formula, giv
 $\mathbb P(\Pi_n = \pi) = \frac{\theta^k}{(\theta) \cdots (\theta + n - 1)} \prod_{i=1}^k (n_i - 1)!$ for every
 partition $\pi$ of $[n]$ with block sizes $n_1, \dots, n_k$.
 
-Durrett states the representation, as (1.8), for Hoppe's urn, in which a black ball of mass $\theta$ and colored
-balls of mass $1$ are drawn with probabilities proportional to their masses, a drawn colored ball is returned with
-another of its color, and the drawn black ball is returned with a ball of a new color: with $\eta_i = 1$ if the
-$i$th ball added to the urn is of a new type and $\eta_i = 0$ otherwise, $K_n = \eta_1 + \dots + \eta_n$ and
-$\eta_1, \dots, \eta_n$ are independent with $P(\eta_i = 1) = \theta/(\theta + i - 1)$. There $K_n$ is the number of
-different alleles found in a sample of size $n$ under the infinite alleles model, whose genealogy, the coalescent
-with killing, can be simulated by running Hoppe's urn (his Theorem 1.9), and the representation is the first step of
-the proof of his Theorem 1.10. Following Joyce and Tavaré (1987), whom he credits with this bookkeeping, he numbers the
-balls in the order in which they enter the urn and records the urn as a permutation in cycle notation, in which a new
-color starts a new cycle and a ball whose color was determined by choosing ball $j$ is inserted to the left of $j$; he
-notes, citing Aldous (1985), that this scheme is also known as the Chinese restaurant process, in which the $n$th
-person sits at a new table with probability $\theta/(\theta + n - 1)$ and to the left of each
-$1 \le j \le n - 1$ with probability $1/(\theta + n - 1)$, the cycles being the tables. From the law of that
-permutation, his Theorem 1.12, he obtains the law of the number $K_n$ of alleles in a sample of size $n$, (1.13):
-$P_\theta(K_n = k) = \frac{\theta^k}{\theta_{(n)}} \cdot |S_n^k|$, where $\theta_{(n)} = \theta(\theta + 1) \cdots
-(\theta + n - 1)$ and $|S_n^k|$, a Stirling number of the first kind, is the number of permutations of
-$\{1, \dots, n\}$ with exactly $k$ cycles.
+Durrett states the representation as (1.8) for Hoppe's urn. The urn starts with a single black ball, and every draw
+chooses a ball with probability proportional to its weight, the black ball weighing $\theta$ and every colored ball
+$1$. After each draw the drawn ball is replaced and one ball is added: of the drawn ball's color if that ball was
+colored, and of a brand-new color if it was the black ball. Write $\eta_i$ for the indicator of the event that a new
+color appears with the $i$th addition to the urn; then (1.8) gives $K_n = \eta_1 + \dots + \eta_n$, with
+$\eta_1, \dots, \eta_n$ independent and $P(\eta_i = 1) = \theta/(\theta + i - 1)$. In his setting, $n$ genes are
+sampled under the infinite alleles model and $K_n$ is the number of allelic types among them. By his Theorem 1.9,
+drawing from Hoppe's urn yields a realization of the genealogy of the sample, which is the coalescent with killing,
+and (1.8) opens his proof of Theorem 1.10. Crediting Joyce and Tavaré (1987), he gives the $k$th ball to enter the urn the label $k$
+and encodes each state of the urn by a permutation in cycle form: a ball added after a draw of the black ball forms a
+cycle of its own, and a ball added after a draw of ball $j$ is written immediately before $j$ in the cycle of $j$.
+With a reference to Aldous (1985), he identifies this scheme with the Chinese restaurant process, in which each cycle
+is read as a table: customer $n$ has $n$ options, a fresh table with weight $\theta$ or the seat just left of one of
+the customers $1, \dots, n - 1$, each with weight $1$, so their probabilities are $\theta/(\theta + n - 1)$ and
+$1/(\theta + n - 1)$. Theorem 1.12 gives the law of the permutation, and from it he derives the distribution of
+$K_n$, (1.13): $P_\theta(K_n = k) = \frac{\theta^k}{\theta_{(n)}} \cdot |S_n^k|$, where
+$\theta_{(n)} = \theta(\theta + 1) \cdots (\theta + n - 1)$ and $|S_n^k|$, a Stirling number of the first kind, is
+the number of permutations of $\{1, \dots, n\}$ with exactly $k$ cycles.
 
 ## Background
 
