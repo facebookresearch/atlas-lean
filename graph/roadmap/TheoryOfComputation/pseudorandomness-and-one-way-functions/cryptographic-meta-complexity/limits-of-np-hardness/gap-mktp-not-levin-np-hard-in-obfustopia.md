@@ -13,7 +13,7 @@ The proof follows the GapMCSP argument with indistinguishability-secure randomiz
 
 ## Depends on
 
-- [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
+- [Levin reductions (witness-preserving many-one reductions)](is-levin-reduction.md)
 - [NP-hardness under Levin reductions](levin-nphard.md)
 - [Levin reductions between promise problems](is-promise-levin-reduction.md)
 - [Randomized Levin reductions with $\epsilon$-error](is-randomized-levin-reduction.md)
