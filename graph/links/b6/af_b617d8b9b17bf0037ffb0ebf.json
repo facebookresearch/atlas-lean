@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/closed-graph-transform/closed-graph-first-transform-is-self-adj.md"}], "id": "af_b617d8b9b17bf0037ffb0ebf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.closedGraphFirstTransform_isSelfAdjoint"}}]}

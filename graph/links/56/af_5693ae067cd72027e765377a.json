@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/functoriality-of-the-two-sided-bar-in-its-module/bar-data-postcomp-outer-iso.md"}], "id": "af_5693ae067cd72027e765377a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barDataPostcompOuterIso"}}]}

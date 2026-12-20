@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/chow-polynomial.md"}], "id": "af_6f9a1f72b80ee25e6dac5c16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PixtonChowOperators.ChowPolynomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/one-vector/norm-unitization-gnsvector.md"}], "id": "af_aa913e4ad226b518d717f412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.norm_unitizationGNSVector"}}]}

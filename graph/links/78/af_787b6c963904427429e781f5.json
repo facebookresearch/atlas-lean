@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/equiv-urm-counter-init.md"}], "id": "af_787b6c963904427429e781f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.CounterState.equivURM_counterInit"}}]}

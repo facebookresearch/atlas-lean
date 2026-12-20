@@ -12,7 +12,7 @@ For a finite family, $v$ is subharmonic. For an infinite family, $v$ is subharmo
 ## Proof depends on
 
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): for a finite family the strict sublevel set of the supremum is the intersection of the corresponding strict sublevel sets, hence open.
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md): let $M_r(w)$ denote the normalized upper Darboux mean of $w$ on a circle about $p$ whose closed disc lies in $U$. For each index, $u_\alpha(p)\le M_r(u_\alpha)\le M_r(v)$ by subharmonicity and monotonicity. Taking the supremum only on the left gives $v(p)\le M_r(v)$; the extended-real sub-mean criterion then gives subharmonicity. The mean may be $-\infty$.
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): let $M_r(w)$ denote the normalized upper Darboux mean of $w$ on a circle about $p$ whose closed disc lies in $U$. For each index, $u_\alpha(p)\le M_r(u_\alpha)\le M_r(v)$ by subharmonicity and monotonicity. Taking the supremum only on the left gives $v(p)\le M_r(v)$; the extended-real sub-mean criterion then gives subharmonicity. The mean may be $-\infty$.
 
 ## Expansion
 

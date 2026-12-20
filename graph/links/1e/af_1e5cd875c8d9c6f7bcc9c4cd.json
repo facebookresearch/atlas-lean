@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/bloom-filter/insert.md"}], "id": "af_1e5cd875c8d9c6f7bcc9c4cd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BloomFilter.insert"}}]}

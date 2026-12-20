@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/carleson-ae-tendsto.md"}], "id": "af_4404edafde3cec225ec90c08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.CarlesonWanted.carleson_ae_tendsto"}}]}

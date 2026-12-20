@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/banker-s-algorithm/need-grant-self.md"}], "id": "af_ba5445deededb5f8c290fe72", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Banker.System.need_grant_self"}}]}

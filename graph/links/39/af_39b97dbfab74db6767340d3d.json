@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/exists-perm-matrix-is-min-on.md"}], "id": "af_39b97dbfab74db6767340d3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SquareAssignment.exists_permMatrix_isMinOn"}}]}

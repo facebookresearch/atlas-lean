@@ -1134,9 +1134,11 @@ variable {C : Type x} [CommRing C] [Bialgebra R C] [Module.Finite R C] [Module.F
 def mapLinear (f : A →ₐc[R] B) : CartierDual R B →ₗ[R] CartierDual R A :=
   (ofDual R A).toLinearMap ∘ₗ (f : A →ₗ[R] B).dualMap ∘ₗ (toDual R B).toLinearMap
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 @[simp] theorem mapLinear_apply (f : A →ₐc[R] B) (φ : CartierDual R B) (a : A) :
     mapLinear f φ a = φ (f a) := rfl
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 theorem dualDistrib_map_map (f : A →ₐc[R] B) (φ ψ : CartierDual R B) (z : A ⊗[R] A) :
     TensorProduct.dualDistrib R B B (toDual R B φ ⊗ₜ[R] toDual R B ψ)
         (TensorProduct.map (f : A →ₗ[R] B) (f : A →ₗ[R] B) z) =
@@ -1147,6 +1149,7 @@ theorem dualDistrib_map_map (f : A →ₐc[R] B) (φ ψ : CartierDual R B) (z : 
   | tmul a b => rfl
   | add x y hx hy => simp only [map_add, hx, hy]
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 theorem mapLinear_mul (f : A →ₐc[R] B) (φ ψ : CartierDual R B) :
     mapLinear f (φ * ψ) = mapLinear f φ * mapLinear f ψ := by
   apply CartierDual.ext; intro a
@@ -1154,6 +1157,7 @@ theorem mapLinear_mul (f : A →ₐc[R] B) (φ ψ : CartierDual R B) :
   congr 1
   exact (CoalgHomClass.map_comp_comul_apply f a).symm
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 theorem mapLinear_one (f : A →ₐc[R] B) : mapLinear f 1 = 1 := by
   apply CartierDual.ext; intro a
   rw [mapLinear_apply, one_apply, one_apply]
@@ -1162,9 +1166,11 @@ theorem mapLinear_one (f : A →ₐc[R] B) : mapLinear f 1 = 1 := by
 def mapAlgHom (f : A →ₐc[R] B) : CartierDual R B →ₐ[R] CartierDual R A :=
   AlgHom.ofLinearMap (mapLinear f) (mapLinear_one f) (mapLinear_mul f)
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 @[simp] theorem mapAlgHom_apply (f : A →ₐc[R] B) (φ : CartierDual R B) (a : A) :
     mapAlgHom f φ a = φ (f a) := rfl
 
+omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 theorem dualDistrib_map_mapAlgHom (f : A →ₐc[R] B)
     (w : CartierDual R B ⊗[R] CartierDual R B) (a b : A) :
     TensorProduct.dualDistrib R A A

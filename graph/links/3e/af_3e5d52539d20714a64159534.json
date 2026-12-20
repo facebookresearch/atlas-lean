@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/subgroups-of-free-groups/rose-separation/finite-overgroup.md"}], "id": "af_3e5d52539d20714a64159534", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FreeGroup.RoseSeparation.finite_overgroup"}}]}

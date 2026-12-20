@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/feistel-rounds/feistel3-bijective.md"}], "id": "af_fa95924949d3624245ad7089", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Feistel.feistel3_bijective"}}]}

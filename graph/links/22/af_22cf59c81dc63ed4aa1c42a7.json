@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/discrete-order/is-uniformizer-discrete-order-eq-one-of.md"}], "id": "af_22cf59c81dc63ed4aa1c42a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.isUniformizer_discreteOrder_eq_one_of_surjective"}}]}
