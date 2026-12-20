@@ -26,6 +26,16 @@ The deficit is zero exactly when $u$ itself is a homogeneous harmonic polynomial
 - [Separated harmonic modes bounded at the center of the disc](../poisson-integral-formula-on-a-disc/fourier-separation/separated-modes-bounded-at-the-center.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
+## Expansion
+
+A good expansion links:
+
+- Real homogeneous harmonic polynomials of degree $n\ge1$ in the plane are exactly the real combinations of $\operatorname{Re}z^n$ and $\operatorname{Im}z^n$ (no page yet).
+- The expansion of a real harmonic function on a disk into homogeneous harmonic components, converging uniformly on smaller closed disks, with unique components (no page yet; Ivrii, §6.4.1, (6.4.10), printed p. 227, gives the regular disk expansion in these modes).
+- The circular mean square of such a series as the sum of the mean squares of its components, $M(s)=\sum_n M_n(r)(s/r)^{2n}$ (no page yet).
+- The best approximation on a circle by a single harmonic degree as the component of that degree, by orthogonality of Fourier modes (no page yet).
+- [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.10), printed p. 227, for the regular disk expansion in homogeneous sine and cosine modes, the convention that the homogeneous components above follow. The main result is derived here.
