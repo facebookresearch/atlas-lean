@@ -912,19 +912,20 @@ private theorem ι_map_unit_comp_resolutionDerivedComparison_hom
       _ = (J.map (F.rightDerivedFunctorPlusUnit.app S) ≫
           J.map (derivedPlusResolutionIso F I).hom) ≫ j := (Category.assoc _ _ _).symm
       _ = _ := congrArg (fun z => z ≫ j) hUraw
-  calc
-    _ = (J.map c ≫ J.map s) ≫ j := hraw
-    _ = J.map c ≫ J.map s ≫ j := Category.assoc _ _ _
-    _ = (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫ J.map s ≫ j :=
-      congrArg (fun z => z ≫ J.map s ≫ j) hc
-    _ = (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
-        DerivedCategory.Qh.map ((HomotopyCategory.quotient B (up ℤ)).map g) ≫ j :=
-      congrArg (fun z => (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫ z ≫ j) hmap
-    _ = (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
-        ((DerivedCategory.quotientCompQhIso B).hom.app L₀ ≫ DerivedCategory.Q.map g) :=
-      congrArg (fun z => (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫ z) hN
-    _ = _ := Iso.inv_hom_id_assoc
-      ((DerivedCategory.quotientCompQhIso B).app L₀) (DerivedCategory.Q.map g)
+  change J.map (F.rightDerivedFunctorPlusUnit.app S) ≫
+      (resolutionDerivedComparison F I).hom = DerivedCategory.Q.map g
+  have htail : (J.map c ≫ J.map s) ≫ j =
+      (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
+        (DerivedCategory.quotientCompQhIso B).hom.app L₀ ≫ DerivedCategory.Q.map g := by
+    rw [hc, hmap]
+    change ((DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
+        DerivedCategory.Qh.map ((HomotopyCategory.quotient B (up ℤ)).map g)) ≫
+          (DerivedCategory.quotientCompQhIso B).hom.app L₁ =
+        (DerivedCategory.quotientCompQhIso B).inv.app L₀ ≫
+          (DerivedCategory.quotientCompQhIso B).hom.app L₀ ≫ DerivedCategory.Q.map g
+    rw [Category.assoc, hN]
+  exact Eq.trans hraw (Eq.trans htail (Iso.inv_hom_id_assoc
+    ((DerivedCategory.quotientCompQhIso B).app L₀) (DerivedCategory.Q.map g)))
 
 /-- The coefficient object maps into the cycles of its mapped degree-zero singleton. -/
 def singleCyclesHom (M : A) :
@@ -1528,15 +1529,15 @@ private theorem singleCochainDerivedUnit_closedForm (M : C) :
   change DerivedCategory.Plus.Q.map f ≫
       F.rightDerivedFunctorPlusUnit.app ((singleCochainPlusFunctor (A := C)).obj M) =
     (singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q ≫ u ≫ w
-  calc
-    _ = DerivedCategory.Plus.Q.map f ≫ a ≫ u ≫ v :=
-      congrArg (fun z => DerivedCategory.Plus.Q.map f ≫ z) hu
-    _ = (DerivedCategory.Plus.Q.map f ≫ a) ≫ u ≫ v := by
-      simp only [Category.assoc]
-    _ = (b ≫ q) ≫ u ≫ v := congrArg (fun z => z ≫ u ≫ v) hn
-    _ = b ≫ q ≫ u ≫ v := by simp only [Category.assoc]
-    _ = b ≫ q ≫ u ≫ w := congrArg (fun z => b ≫ q ≫ u ≫ z) hv
-    _ = _ := congrArg (fun z => z ≫ q ≫ u ≫ w) hb
+  have hstep : DerivedCategory.Plus.Q.map f ≫
+      F.rightDerivedFunctorPlusUnit.app ((singleCochainPlusFunctor (A := C)).obj M) =
+        b ≫ q ≫ u ≫ v := by
+    rw [hu, ← Category.assoc, hn]
+    simp only [Category.assoc]
+  have hfinish : b ≫ q ≫ u ≫ v =
+      (singleQhIso (C := D) 0).hom.app (F.obj M) ≫ q ≫ u ≫ w := by
+    rw [hb, hv]
+  exact Eq.trans hstep hfinish
 
 private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
     actualSingleDerivedUnit F 0 M = singleCochainDerivedUnit F M := by
