@@ -4,7 +4,7 @@ Let $S$ be a subset of a topological space $X$ and let $f,g:X\to Y$, where $Y$ i
 
 ## Idea
 
-Only boundary points can be approached from both pieces. Agreement there lets the two continuity tests give a single limit, whether or not the boundary point belongs to the chosen piece.
+Only boundary points can be approached from both pieces. Agreement there lets the two continuity tests give a common boundary value, whether or not the boundary point belongs to the chosen piece.
 
 ## Statements
 
