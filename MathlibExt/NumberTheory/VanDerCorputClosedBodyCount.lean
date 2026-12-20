@@ -100,12 +100,13 @@ private lemma many {n m : ℕ} (K : ConvexBody (E n)) (sym : ∀ x ∈ K, -x ∈
   simp only [Set.ncard_coe_finset] at bound; simp only [Finset.card_neg] at H; omega
 
 /-- **A closed symmetric convex body contains the van der Corput number of lattice points.**
-If $\Omega\subset\mathbb R^n$ is a closed, bounded, centrally symmetric convex body, then
-$\#(\Omega\cap\mathbb Z^n)\ge2\lfloor\operatorname{Vol}(\Omega)/2^n\rfloor+1$.
+If $n\ge1$ and $\Omega\subset\mathbb R^n$ is a closed, bounded, centrally symmetric convex
+body, then $\#(\Omega\cap\mathbb Z^n)\ge2\lfloor\operatorname{Vol}(\Omega)/2^n\rfloor+1$.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §5.8,
-Theorem 5.11(b), p. 31, proof assigned on p. 32; the counting proof is derived here.
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf>. -/
+Theorem 5.11(b), p. 31, proof assigned as an exercise on p. 32, whose hint says the earlier
+proofs generalize; the averaging follows the proof of Theorem 5.10 (pp. 30–31) and the passage
+to the volume threshold the proof of Corollary 5.2 (p. 27) (not read; unverified). -/
 public theorem symmetric_convex_lattice_count_ge_van_der_corput_floor_bound
     {n : ℕ} (hn : 0 < n) (K : ConvexBody (Fin n → ℝ)) (sym : ∀ x ∈ K, -x ∈ K) :
     2 * ⌊volume.real (K : Set (Fin n → ℝ)) / 2 ^ n⌋₊ + 1 ≤
