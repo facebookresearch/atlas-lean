@@ -4,7 +4,6 @@ A simple graph on complex polynomial roots selects which distances to multiply. 
 
 ## Root data and edges
 
-- [Simple undirected graph](simple-undirected-graph.md)
 - [Product of the edge lengths on polynomial roots](product-of-edge-lengths.md)
 - [Multiplicative Mahler measure as a root product](mahler-measure-as-a-root-product.md)
 - [Absolute subdiscriminant factor](absolute-subdiscriminant-factor.md)

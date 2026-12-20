@@ -10,7 +10,7 @@ When $I_j$ is empty the row is $F(v_j)$. The order on indices breaks any ties in
 
 ## Depends on
 
-- [Simple undirected graph](simple-undirected-graph.md)
+- [An irreflexive symmetric relation](../../../../GraphTheory/graphs-subgraphs-homomorphisms/simple-graphs-and-adjacency/an-irreflexive-symmetric-relation.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Scalar and vector divided differences at complex nodes](complex-divided-differences.md)
 

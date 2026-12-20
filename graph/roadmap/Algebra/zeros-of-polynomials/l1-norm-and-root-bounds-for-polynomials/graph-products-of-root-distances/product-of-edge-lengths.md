@@ -11,7 +11,7 @@ The absolute value is complex modulus. Each unordered pair contributes once, irr
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Simple undirected graph](simple-undirected-graph.md)
+- [An irreflexive symmetric relation](../../../../GraphTheory/graphs-subgraphs-homomorphisms/simple-graphs-and-adjacency/an-irreflexive-symmetric-relation.md)
 
 ## Sources
 
