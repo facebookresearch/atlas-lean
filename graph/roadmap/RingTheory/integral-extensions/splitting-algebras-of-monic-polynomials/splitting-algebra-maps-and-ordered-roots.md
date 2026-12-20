@@ -24,7 +24,7 @@ Uniqueness is for each specified tuple, with its order and multiplicities. No di
 - [Evaluation kills the coefficient ideal](evaluation-kills-the-coefficient-ideal.md)
 - [Evaluation on a variable](evaluation-on-a-variable.md)
 - [A polynomial algebra map is evaluation at the images of the variables](recover-evaluation-from-variable-images.md)
-- [Quotient ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [The induced algebra map on representatives](algebra-lift-through-a-quotient.md)
 - [Algebra maps out of a quotient are determined on representatives](algebra-maps-agree-on-representatives.md)
 

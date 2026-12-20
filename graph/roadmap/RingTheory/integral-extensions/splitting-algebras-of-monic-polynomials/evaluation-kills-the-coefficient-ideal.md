@@ -16,7 +16,7 @@ Then $I\subseteq\ker(\operatorname{ev}_b)$. In terms of the generators, $\operat
 - [Polynomials in one variable](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [A complete ordered factorization over an algebra](complete-ordered-factorization.md)
 - [The coefficient presentation of the splitting algebra](presentation.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md)
 - [Evaluation on a variable](evaluation-on-a-variable.md)
 
