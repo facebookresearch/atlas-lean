@@ -2254,7 +2254,7 @@ Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern deve
 §3.7, p. 45, for the penalized divisor sum before (3.7.3). The finite winners and omitted
 records are derived here. -/
 public theorem nine_winners_for_penalized_divisor_sums_through_five_thousand_forty :
-    let s (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d
+    let s (n : ℕ) : ℕ := ArithmeticFunction.sigma 1 n
     let score (k n : ℕ) : ℚ := (s n : ℚ) ^ k / (n : ℚ) ^ (k + 1)
     let win (k : ℕ) : ℕ :=
       if k ≤ 1 then 1
@@ -2278,6 +2278,7 @@ public theorem nine_winners_for_penalized_divisor_sums_through_five_thousand_for
                 ∀ n : ℕ, 1 ≤ n → n ≤ 5040 → n ≠ win k → score k n < score k (win k)) ∧
       ∀ n : ℕ, n ≤ 5040 → (record n ∧ (∀ k : Fin 64, win (k.val + 1) ≠ n) ↔ n ∈ skipped) := by
   intro s score win record skipped
+  simp only [s, score, win, record, skipped, ArithmeticFunction.sigma_one_apply]
   exact ⟨allMax, noWin⟩
 
 end MetaMathlibExt

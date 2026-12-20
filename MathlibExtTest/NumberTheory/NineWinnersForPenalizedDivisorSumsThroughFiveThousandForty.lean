@@ -15,7 +15,7 @@ import Mathlib
 open Finset MetaMathlibExt
 
 example :
-    let s (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d
+    let s (n : ℕ) : ℕ := ArithmeticFunction.sigma 1 n
     (s 2520 : ℚ) ^ 22 / 2520 ^ 23 < (s 5040 : ℚ) ^ 22 / 5040 ^ 23 := by
   have h := nine_winners_for_penalized_divisor_sums_through_five_thousand_forty.1
   exact (h 22 (by decide) (by decide)).2.2 2520 (by decide) (by decide) (by decide)
