@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matchings-with-singles/card-le-twice-of-is-stable.md"}], "id": "af_50d1639aac4518e355ed6c56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.card_le_twice_of_isStable"}}]}

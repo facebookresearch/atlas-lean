@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/mat-pow-row-sum.md"}], "id": "af_f431d5f550b68c5b38e93f21", "object": [{"location": {"declaration": "StochasticMatrix.matPow_row_sum"}}]}

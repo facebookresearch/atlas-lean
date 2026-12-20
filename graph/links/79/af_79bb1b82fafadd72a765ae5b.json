@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-flat-target-tensor/projective-coefficient-complex.md"}], "id": "af_79bb1b82fafadd72a765ae5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.projectiveCoefficientComplex"}}]}

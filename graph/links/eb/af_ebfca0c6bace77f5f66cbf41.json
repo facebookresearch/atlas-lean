@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/homotopy-extension/id-mem.md"}], "id": "af_ebfca0c6bace77f5f66cbf41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntervalHomotopyExtension.id_mem"}}]}

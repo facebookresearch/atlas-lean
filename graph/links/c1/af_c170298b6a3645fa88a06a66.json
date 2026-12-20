@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/search-with-cost.md"}], "id": "af_c170298b6a3645fa88a06a66", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.searchWithCost"}}]}

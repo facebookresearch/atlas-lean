@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/spell-kmers.md"}], "id": "af_a105c7cd56ddcf7f504695a0", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.DeBruijn.spell_kmers"}}]}

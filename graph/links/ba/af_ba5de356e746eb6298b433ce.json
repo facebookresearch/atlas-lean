@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/le-zero-of-backward-kolmogorov.md"}], "id": "af_ba5de356e746eb6298b433ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.le_zero_of_backwardKolmogorov"}}]}

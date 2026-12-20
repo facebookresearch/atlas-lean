@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-selection/has-law-standardized-value.md"}], "id": "af_ca2fbb43cddc8a10ecca8bad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasLaw_standardizedValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-co-colonization-sis-model/neutral-single-total.md"}], "id": "af_3f3fcf6cecd9e3284b0e5875", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CoColonizationSIS.IsSolution.neutral_single_total"}}]}

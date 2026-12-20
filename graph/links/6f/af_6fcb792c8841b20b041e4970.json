@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-half-period-values-and-the-discriminant-of-a/cubic-eq-mul-half-periods.md"}], "id": "af_6fcb792c8841b20b041e4970", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.cubic_eq_mul_half_periods"}}]}

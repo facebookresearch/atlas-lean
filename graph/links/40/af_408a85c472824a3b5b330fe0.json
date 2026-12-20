@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/conflict-equiv-iff-refl-trans-gen-adj-sw.md"}], "id": "af_408a85c472824a3b5b330fe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.conflictEquiv_iff_reflTransGen_adjSwap"}}]}

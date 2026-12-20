@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md"}], "id": "af_75958b7dd706958a0ff01a5c", "object": [{"location": {"declaration": "MathlibExt.Analysis.OperatorTheory.StrongOperatorConvergenceIffWeakAndAdjointWanted.tendsto_apply_iff_tendsto_inner_and_tendsto_inner_adjoint_comp"}}]}
