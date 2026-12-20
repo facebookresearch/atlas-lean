@@ -82,15 +82,16 @@ private theorem marker (i j : Nat) : row 1 i j ∈ lang ↔ i = j := by
   · intro e; exact ⟨1,i,j,rfl,Or.inr e⟩
 
 /-- **The marker language is not regular despite its pumping property.**
-After one marker and $i$ copies of 1, the continuation of $i$ copies of 2 accepts, but the
-same suffix rejects after a different number of 1s. These prefixes force infinitely many
-distinct states in a deterministic recognizer.
+The language `lang` is not regular: no deterministic finite automaton accepts exactly it.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.30, pp. 89–90,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The exercise proposes
 this distinguishing family and asks for nonregularity. -/
 theorem not_regular : ¬lang.IsRegular := by
+  -- After one marker and `i` copies of 1, the suffix of `i` copies of 2 is accepted, but the
+  -- same suffix is rejected after a different number of 1s, so these prefixes reach
+  -- pairwise distinct states of any recognizing automaton.
   rintro ⟨Q,_,M,hM⟩
   let lead (i : Nat) : List (Fin 3) := 0 :: List.replicate i 1
   have inj : Function.Injective (fun i => M.eval (lead i)) := by
