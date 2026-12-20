@@ -33,7 +33,7 @@ private lemma mapped {R A : Type*} [CommRing R] [CommRing A] (φ : R →+* A) (m
     (S : Finset ℤ) : (base R m S).map φ = base A m S := by
   simp [base, Polynomial.map_prod]
 
-private lemma monBase {R : Type*} [CommRing R] [Nontrivial R] (m : ℕ) (S : Finset ℤ) :
+private lemma monBase {R : Type*} [CommRing R] (m : ℕ) (S : Finset ℤ) :
     (base R m S).Monic := by
   apply Monic.mul (monic_X_pow_add_C (m : R) (by decide : 2 ≠ 0))
   exact monic_prod_of_monic _ _ (fun _ _ => monic_X_sub_C _)
