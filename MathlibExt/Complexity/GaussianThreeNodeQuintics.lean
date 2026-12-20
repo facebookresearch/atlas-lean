@@ -20,15 +20,14 @@ open MeasureTheory ProbabilityTheory Polynomial Real Finset
 
 /-- **Three symmetric nodes integrate every standard Gaussian polynomial through degree five.**
 The rule puts weights $1/6,2/3,1/6$ at $-\sqrt3,0,\sqrt3$. Its values agree with the Gaussian
-integral on every real polynomial of degree at most five. Among symmetric rules supported at
-$-a,0,a$ with $a>0$ and total weight one, agreement on the second and fourth moments already
-forces those nodes and weights.
+integral on every real polynomial of degree at most five. Moreover, for $b>0$ and real $w$,
+$2wb^2=1$ and $2wb^4=3$ hold exactly when $b=\sqrt3$ and $w=1/6$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Chapter 11.2, p. 336, identifies the normalized cubic Hermite test using
-the polynomial x³−3x under the standard Gaussian law. The three-node quadrature identity through
-degree five and uniqueness among symmetric three-node probability rules are proved here; the
-book is not credited with a quadrature theorem. -/
+Source: the classical three-node Gauss–Hermite quadrature rule, rescaled to the standard
+Gaussian; M. Abramowitz and I. A. Stegun, *Handbook of Mathematical Functions*,
+eq. 25.4.46 (not read; unverified). R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, §11.2, eq. (11.5), p. 336, gives the cubic Hermite polynomial
+$(z^3-3z)/\sqrt6$ of the orthonormal basis for the standard Gaussian, whose zeros are the nodes. -/
 theorem gaussian_three_node_quintics :
     let μ := gaussianReal 0 1
     let a := sqrt 3
