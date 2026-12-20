@@ -88,7 +88,11 @@ theorem rightExactHomologyIso_naturality (φ : S₁ ⟶ S₂)
       rw [rightExactOpcyclesIso_naturality]
     _ = ((rightExactHomologyIso F S₁ hg₁).hom ≫
         homologyMap (F.mapShortComplex.map φ)) ≫ (S₂.map F).homologyι := by
-      rw [Category.assoc, homologyι_naturality,
+      have hnat :
+          homologyMap (F.mapShortComplex.map φ) ≫ (S₂.map F).homologyι =
+            (S₁.map F).homologyι ≫ opcyclesMap (F.mapShortComplex.map φ) :=
+        homologyι_naturality (F.mapShortComplex.map φ)
+      rw [Category.assoc, hnat,
         ← Category.assoc, rightExactHomologyIso_inclusion F S₁ hg₁]
       simp only [Category.assoc]
 
@@ -98,8 +102,12 @@ theorem rightExactHomologyIso_inv_naturality (φ : S₁ ⟶ S₂)
     (hg₁ : S₁.g = 0) (hg₂ : S₂.g = 0) :
     homologyMap (F.mapShortComplex.map φ) ≫ (rightExactHomologyIso F S₂ hg₂).inv =
       (rightExactHomologyIso F S₁ hg₁).inv ≫ F.map (homologyMap φ) := by
-  apply (cancel_epi (rightExactHomologyIso F S₁ hg₁).hom).1
-  rw [← Category.assoc, ← rightExactHomologyIso_naturality F φ hg₁ hg₂,
-    Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
+  have h := congrArg
+    (fun f : F.obj S₁.homology ⟶ (F.mapShortComplex.obj S₂).homology =>
+      (rightExactHomologyIso F S₁ hg₁).inv ≫ f ≫
+        (rightExactHomologyIso F S₂ hg₂).inv)
+    (rightExactHomologyIso_naturality F φ hg₁ hg₂)
+  simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id,
+    Iso.inv_hom_id_assoc] using h.symm
 
 end CategoryTheory.ShortComplex
