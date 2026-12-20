@@ -3,7 +3,7 @@
 Consider the containment decision problem for pairs $(Q_1, Q_2)$ of safe [conjunctive queries with arithmetic comparisons](conjunctive-queries-with-arithmetic-comparisons.md) of the same head arity over $(\mathbb{Q}, <)$, with built-in comparison atoms from $\{=, \ne, <, \le\}$ and rational constants encoded in binary.
 
 1. In general, when both $Q_1$ and $Q_2$ may contain arithmetic comparisons, deciding whether $Q_1 \subseteq Q_2$ is $\Pi_2^p$-complete: it lies in $\Pi_2^p$, and every decision problem in $\Pi_2^p$ has a polynomial-time many-one reduction to it. Hardness already holds for constant-free Boolean queries whose only comparison predicate is $<$ (and likewise for $\le$ alone).
-2. When $Q_1$ may contain arbitrary arithmetic comparisons from $\{=, \ne, <, \le\}$ and the containing query $Q_2$ is comparison-free, deciding whether $Q_1 \subseteq Q_2$ is NP-complete: it lies in NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+2. When $Q_1$ may contain arbitrary arithmetic comparisons from $\{=, \ne, <, \le\}$ and the containing query $Q_2$ is comparison-free, deciding whether $Q_1 \subseteq Q_2$ is NP-complete: it lies in NP, and every decision problem in NP has a polynomial-time many-one reduction to it; membership first brings $Q_1$ to the consistent form with implied equalities eliminated that Afrati, Li and Mitra assume for Theorem 4 and Corollary 2 (author PDF pp. 5, 11), using the satisfiability and implication tests of Guo, Sun and Weiss, which cover $\ne$ (Section 3.2, Theorem 3.2.1, p. 281, and Section 4.2, pp. 285-286).
 
 ## Depends on
 
