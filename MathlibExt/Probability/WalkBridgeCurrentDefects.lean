@@ -45,9 +45,9 @@ forces it to balance exactly, even if edges elsewhere carry a circulation. Nonne
 and normalization of the candidate law are needed only for the probability interpretation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §4.1.3, edge expansion, pp. 88–89. The source studies
-walk evolution and cut traffic. The two-sided residual bound distinguishes a bridge from edges
-carrying cancelling currents. -/
+§2.4.2, finite walk transitions, pp. 35–36; §4.1.3, edge expansion, pp. 88–89, for the
+random-walk matrix, the one-step update of a distribution and edge cuts. These pages do not state
+the cut identity, the residual bound or the bridge consequence, which are derived here. -/
 theorem bridge (P : I → I → ℝ) (rows : ∀ i, (∑ j, P i j) = 1) (m : I → ℝ)
     (S : Finset I) (a b : I) (ha : a ∈ S) (hb : b ∉ S) :
     let r := fun j ↦ m j-∑ i,m i*P i j
