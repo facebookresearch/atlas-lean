@@ -22,7 +22,7 @@ The quotient $T=(\sum_{i<k}p^i)/p^k$ equals $(1-p^k)/((1-p)p^k)$ for $p<1$ and $
 The remaining-time equations admit a solution and every solution has starting value $T$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise VI.7, pp. 662–663 (independent coin tosses).
+of August 16, 2024, Exercise VI.7, pp. 662–663 (not read; unverified) (independent coin tosses).
 Proved here: the series identity and the starting value of the remaining-time equations.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem streak_acquisition_transform (p : ℝ) (hp : p ∈ Set.Ioc 0 1) (k : ℕ) :
