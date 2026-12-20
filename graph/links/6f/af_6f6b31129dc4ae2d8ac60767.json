@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/unitary-determined-up-to-phase-by-conjugation-of-paulis.md"}], "id": "af_6f6b31129dc4ae2d8ac60767", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PauliConjugationWanted.unitary_determined_up_to_phase"}}]}

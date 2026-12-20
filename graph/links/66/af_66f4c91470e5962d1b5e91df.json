@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-representation-functions/single-zero-sum-conv.md"}], "id": "af_66f4c91470e5962d1b5e91df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdditiveCombinatorics.single_zero_sumConv"}}]}

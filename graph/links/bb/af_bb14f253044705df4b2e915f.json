@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/interface-connected-singleton/ifc-singleton-same-orbit.md"}], "id": "af_bb14f253044705df4b2e915f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ifc_singleton_sameOrbit"}}]}

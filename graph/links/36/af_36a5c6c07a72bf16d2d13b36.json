@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/monotone-boolean-function-dual-iff.md"}], "id": "af_36a5c6c07a72bf16d2d13b36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.monotone_booleanFunctionDual_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/step-states.md"}], "id": "af_e32577ec67e4c2590e800140", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.stepStates"}}]}

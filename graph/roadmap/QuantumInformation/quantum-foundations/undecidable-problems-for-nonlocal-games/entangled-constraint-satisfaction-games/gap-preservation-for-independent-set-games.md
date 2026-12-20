@@ -6,7 +6,7 @@ $$
 \pi(q,q')=\frac{1}{t^2}\qquad(q,q'\in Q).
 $$
 
-The integer $t$ is positive. Write $\omega^*(\mathcal G)$ for the [entangled value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md) of $\mathcal G$.
+The integer $t$ is positive. Write $\omega^*(\mathcal G)$ for the [entangled value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md) of $\mathcal G$.
 
 Let $\overline{\mathcal G}=(X(\mathcal G),t)$ be the [$t$-independent set game](independent-set-games.md) for the [game graph](game-graph-of-a-synchronous-game.md) $X(\mathcal G)$, with its diagonally weighted question distribution. There is a universal constant $\xi>0$, independent of $\mathcal G$, $t$ and $\varepsilon$, such that
 
@@ -33,12 +33,12 @@ The equality $\omega^*=1$ refers to the supremum and does not assert that a stra
 - [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Game graph of a synchronous game](game-graph-of-a-synchronous-game.md)
 - [Independent set games](independent-set-games.md)
-- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 
 ## Proof depends on
 
 - [Stability of approximate projection-valued measurements](stability-of-approximate-projection-valued-measurements.md)
-- [Synchronous correlations have tracial representations](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/tracial-representation-of-synchronous-correlations.md)
+- [Synchronous correlations have tracial representations](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/tracial-representation-of-synchronous-correlations.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion

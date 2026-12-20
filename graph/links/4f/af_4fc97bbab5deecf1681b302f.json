@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/coherent-evaluation-of-loop-words-in-an-arbitrar/bracket.md"}], "id": "af_4fc97bbab5deecf1681b302f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.Word.bracket"}}]}

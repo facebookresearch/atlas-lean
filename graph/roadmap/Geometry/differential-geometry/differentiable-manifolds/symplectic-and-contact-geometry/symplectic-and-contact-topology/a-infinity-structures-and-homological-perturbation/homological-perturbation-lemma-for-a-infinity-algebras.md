@@ -24,15 +24,15 @@ where $\mu_T(i^{\otimes d}; h)$ places $i$ at every leaf, $\mu^k$ at every inter
 
 ## Depends on
 
-- [Homotopy equivalence of homological complexes](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/chain-homotopy-equivalence.md)
-- [Of Homotopy Retract](../../../../../../CategoryTheory/homological-algebra/splittings-transferred-through-homotopy-retracts/of-homotopy-retract.md)
+- [Homotopy equivalence of homological complexes](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
+- [Of Homotopy Retract](../../../../../../CategoryTheory/homological-algebra/split-and-zero-differential-complexes/splittings-transferred-through-homotopy-retracts/of-homotopy-retract.md)
 - [$A_\infty$-algebras and the Stasheff quadratic relations](a-infinity-algebra-and-stasheff-relations.md)
 - [$A_\infty$-functors and quasi-equivalences](a-infinity-functors-and-quasi-equivalences.md)
 
 ## Proof depends on
 
-- [Homotopy equivalence of homological complexes](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/chain-homotopy-equivalence.md)
-- [Of Homotopy Retract](../../../../../../CategoryTheory/homological-algebra/splittings-transferred-through-homotopy-retracts/of-homotopy-retract.md)
+- [Homotopy equivalence of homological complexes](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
+- [Of Homotopy Retract](../../../../../../CategoryTheory/homological-algebra/split-and-zero-differential-complexes/splittings-transferred-through-homotopy-retracts/of-homotopy-retract.md)
 - [Bar coalgebra and coderivation characterization of $A_\infty$-algebras](a-infinity-bar-construction-and-coderivations.md)
 - [$A_\infty$-functors and quasi-equivalences](a-infinity-functors-and-quasi-equivalences.md)
 

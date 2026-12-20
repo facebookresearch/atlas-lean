@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/lp-trunc-mem-span.md"}], "id": "af_07c200ed2a8253bef4e4f32c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.lpTrunc_mem_span"}}]}

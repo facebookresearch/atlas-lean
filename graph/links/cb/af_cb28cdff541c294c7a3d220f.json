@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/lookup-eq-some-of-stored.md"}], "id": "af_cb28cdff541c294c7a3d220f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.lookup_eq_some_of_stored"}}]}

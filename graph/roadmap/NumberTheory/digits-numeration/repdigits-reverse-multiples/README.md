@@ -10,3 +10,4 @@ Repdigits, palindromes, reverse multiples and Young graphs, permutiples, digit r
 - [Perfect powers with all decimal digits equal but one (Kihel–Luca)](finite-near-repdigit-perfect-powers.md)
 - [Squares with two blocks of repeated digits](squares-aaabb-classification.md)
 - [Triangular repdigits](triangular-numbers-single-repeated-digit.md)
+- [Palindromic perfect powers (conjecture)](oeis-a083753/README.md)

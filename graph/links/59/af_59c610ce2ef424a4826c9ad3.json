@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/mem-csp-traces-iff.md"}], "id": "af_59c610ce2ef424a4826c9ad3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.mem_csp_traces_iff"}}]}

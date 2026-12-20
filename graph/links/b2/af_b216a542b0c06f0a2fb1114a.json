@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/potential-game-characterizations/exact-potential-games-are-sums-of-coordination-and-dummy-games.md"}], "id": "af_b216a542b0c06f0a2fb1114a", "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.exists_exactPotential_iff_coordination_add_dummy"}}]}

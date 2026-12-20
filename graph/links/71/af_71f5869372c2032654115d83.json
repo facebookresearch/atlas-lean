@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/exists-gmd.md"}], "id": "af_71f5869372c2032654115d83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralizedMatrixDecomposition.exists_gmd"}}]}

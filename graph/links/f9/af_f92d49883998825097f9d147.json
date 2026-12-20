@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/exists-projective-presentation.md"}], "id": "af_f92d49883998825097f9d147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FGModuleCat.exists_projectivePresentation"}}]}

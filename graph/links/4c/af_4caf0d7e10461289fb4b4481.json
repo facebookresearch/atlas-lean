@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/tag-and-counter-universality/at-boundary.md"}], "id": "af_4caf0d7e10461289fb4b4481", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ThreeCounterSimulationWanted.atBoundary"}}]}

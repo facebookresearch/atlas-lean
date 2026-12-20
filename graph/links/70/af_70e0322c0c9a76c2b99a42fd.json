@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/ordered-delete.md"}], "id": "af_70e0322c0c9a76c2b99a42fd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.ordered_delete"}}]}

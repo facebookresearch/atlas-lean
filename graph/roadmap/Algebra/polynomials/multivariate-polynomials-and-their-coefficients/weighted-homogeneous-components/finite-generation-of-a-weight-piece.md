@@ -4,7 +4,7 @@ Let $R$ be a commutative semiring with identity, let $I$ be a **finite** set of 
 
 ## Related results
 
-- [Finite weighted Homogeneous Submodule](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/finite-weighted-homogeneous-submodule.md), for multidegrees in $\mathbb N^r$ over a field.
+- [Finite weighted Homogeneous Submodule](../../../../RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/finite-weighted-homogeneous-submodule.md), for multidegrees in $\mathbb N^r$ over a field.
 
 ## Sources
 

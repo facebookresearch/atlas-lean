@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/behavioral-replicator-dynamics-of-self-restraint/params.md"}], "id": "af_56d0cacd44966748e6eb48b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SelfRestraintReplicator.Params"}}]}

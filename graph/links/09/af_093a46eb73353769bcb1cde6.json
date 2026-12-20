@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/higher-kinded-relational-interpretation-of-f-typ/interpret-subst.md"}], "id": "af_093a46eb73353769bcb1cde6", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.interpret_subst"}}]}

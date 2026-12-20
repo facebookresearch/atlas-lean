@@ -7,4 +7,4 @@ This is Coron, *Control and Nonlinearity* (AMS 2007), Corollary 10.12 (stated th
 ## Informally uses
 
 - [Controllable linear systems have a Hurwitz closed loop](exists-is-hurwitz-add-mul.md): the feedback.
-- [Exponential decay of a Hurwitz semigroup](../../ordinary-differential-equations/lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md): Coron's Theorem 10.9, in exponential form.
+- [Exponential decay of a Hurwitz semigroup](../../ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md): Coron's Theorem 10.9, in exponential form.

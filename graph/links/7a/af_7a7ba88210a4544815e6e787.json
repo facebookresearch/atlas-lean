@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/coupled-oscillators/phase-sine-matrix.md"}], "id": "af_7a7ba88210a4544815e6e787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.KuramotoPositiveCoupling.phaseSineMatrix"}}]}

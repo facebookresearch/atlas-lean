@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/polynomial-julia-sets-and-basins-of-infinity/julia-set.md"}], "id": "af_f04c58fe652d5fbb81da06ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.BasinOfInfinityJohnDomainAMR52Problem0025Wanted.juliaSet"}}]}

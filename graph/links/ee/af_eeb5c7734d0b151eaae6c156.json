@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/portfolio-variance-and-diversification.md"}], "id": "af_eeb5c7734d0b151eaae6c156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PortfolioReturn.portfolio_variance_and_diversification"}}]}

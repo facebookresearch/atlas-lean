@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-trigonometry/sides-and-angles/cross-ne-zero.md"}], "id": "af_7c6ca0c72e86f2b87850b136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.SphericalTriangle.cross_ne_zero"}}]}
