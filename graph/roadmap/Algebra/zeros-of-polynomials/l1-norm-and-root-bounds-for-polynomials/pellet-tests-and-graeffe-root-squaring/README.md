@@ -15,6 +15,8 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [Sum of coefficient magnitudes with one index omitted](omitted-coefficient-sum.md) — the comparison sum in the strict Pellet test.
 - [The normalized form of the strict coefficient test](normalized-coefficient-test.md) — divides by the distinguished coefficient and splits the comparison at its index.
 - [A successful coefficient test remains valid at a smaller factor](coefficient-test-monotone-in-factor.md) — lowering the comparison factor to any value at least one preserves success.
+- [A successful Pellet test gives strict domination on the unit circle](pellet-unit-circle-domination.md) — turns coefficient dominance into a pointwise boundary inequality.
+- [A dominating monomial determines the root count in the unit disk](dominating-monomial-unit-disk-count.md) — applies Rouché's theorem to the monomial and the polynomial.
 
 ## Squaring the roots
 
