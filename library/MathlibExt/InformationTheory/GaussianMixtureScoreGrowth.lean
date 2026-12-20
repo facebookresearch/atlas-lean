@@ -54,12 +54,10 @@ absolute moment, and let the noise variance $v$ be positive. At every
 observation $y$, the absolute logarithmic derivative of the Gaussian mixture
 density is at most $E_g|X-y|/v$, and $E_g|X-y|/v\le(|y|+E_g|X|)/v$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
-author edition of August 16, 2024,
-§3.7, Lemma 3.15(1), (3.27)–(3.28), p. 60, for the Gaussian score identity
-and a linear-growth estimate in Euclidean space. The scalar distance bound
-and the resulting coefficients of one are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§3.7,
+Lemma 3.15(1), (3.27)–(3.28), p. 60)][polyanskiy2024itbook], for the Gaussian score identity
+and a linear-growth estimate in Euclidean space. The scalar distance bound and the resulting
+coefficients of one are derived here. -/
 public theorem gaussian_mixture_score_growth (g : Measure ℝ) [IsProbabilityMeasure g]
     (hg : Integrable (fun t : ℝ => t) g) (v : ℝ≥0) [NeZero v] (y : ℝ) :
     |deriv (fun z => log (gaussianMixtureDensity g v z)) y| ≤
