@@ -24,6 +24,9 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [A maximal ideal vertex is an element annihilator](maximal-ideal-as-annihilator.md)
 - [When all proper nonzero ideals are vertices in a Noetherian ring](finitely-many-maximal-ideals.md)
 - [Existence of a prime ideal vertex over a Noetherian ring](a-prime-vertex.md)
+- [Finite neighbor sets give finitely many subideals](finite-subideals-from-neighbors.md) — Count the subideals of a principal vertex and its annihilator.
+- [A minimal ideal in a local ring is adjacent to every other vertex](local-minimal-ideal-neighbors.md) — Its annihilator is the unique maximal ideal.
+- [Finite neighbor sets of coordinate ideals give finitely many ideals](product-coordinate-neighbors.md) — Each coordinate ideal bounds the number of nonzero ideals in the opposite factor.
 
 ## Related results
 
