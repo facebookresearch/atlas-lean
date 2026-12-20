@@ -164,7 +164,7 @@ variable {L L' : List ℕ} {Q Q' : ℕ → ℝ}
 
 /-- **Geometric form of a fundamental sequence.** If $L$ has length at least two and nonzero
 first entry and $Q$ is fundamental for its $L^*$-collection, then $Q_n = Q_0^{n+1}$ for all
-zero-based indices $n$. -/
+zero-based indices $n$. This is the first conclusion of `geometric_of_bijOn_lStarCollection`. -/
 public theorem IsLStarFundamentalSequence.eq_pow (h : IsLStarFundamentalSequence L Q)
     (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) (n : ℕ) : Q n = Q 0 ^ (n + 1) :=
   (geometric_of_bijOn_lStarCollection hL he h.strictAnti h.mem_Ioo h.bijOn).1 n
