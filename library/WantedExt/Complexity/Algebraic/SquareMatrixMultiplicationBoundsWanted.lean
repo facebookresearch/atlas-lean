@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper
 
 /-!
 # Square matrix-multiplication exponent: source-bound requests
@@ -31,6 +32,10 @@ algorithms, recursive tensor constructions, division elimination and
 characteristic invariance are not proved here.
 The final sharpness proposition records the catalogue comment that `2` is
 conjectured sharp; it is a definition, not an asserted theorem.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper`:
+`schonhage1981Upper`.
 -/
 
 @[expose] public section
@@ -90,16 +95,6 @@ theorem_wanted pan1980Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (Real.log 47216 / Real.log 48)
-
-/-- **Schönhage's 1981 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le \log_{110} 140600$.
-
-Source: C15a [S1981], Schönhage's `log₁₁₀ 140600` bound. -/
-theorem_wanted schonhage1981Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (Real.log 140600 / Real.log 110)
 
 /-- **Coppersmith–Winograd 1982 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
