@@ -10,10 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import MathlibExt.Probability.Reliability.HazardRate
 
 /-!
 # Waiting times with a time-varying rate, by time change of a unit exponential clock
@@ -39,7 +36,6 @@ The atom is written with `EReal.exp`, which sends the infinite total rate `⊤` 
 
 * `hazardTime_le_ofReal_iff`: `hazardTime h τ e ≤ s ↔ τ ≤ s ∧ e ≤ ∫_τ^s h` for `s ≥ 0`.
 * `measurable_hazardTime`: `hazardTime h` is jointly measurable in the start and the clock.
-* `integral_mul_exp_neg_integral`: `∫_τ^s h(u) exp (-∫_τ^u h) du = 1 - exp (-∫_τ^s h)`.
 * `expMeasure_hazardTime_le`, `expMeasure_hazardTime_eq_top`: the distribution function and the
   atom at `⊤` for a unit exponential clock.
 * `map_expMeasure_hazardTime`: the law of the waiting time for a unit exponential clock.
@@ -143,42 +139,6 @@ theorem measurable_hazardTime (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h 
   exact (measurableSet_le measurable_fst measurable_const).inter
     (measurableSet_le measurable_snd (hcont.measurable.comp measurable_fst))
 
-/-- **The density of the waiting time integrates to the distribution function**: for a locally
-integrable function `h` on `ℝ`, `∫_τ^s h(u) exp (-∫_τ^u h) du = 1 - exp (-∫_τ^s h)` (a
-fundamental theorem of calculus for the absolutely continuous function
-`u ↦ exp (-∫_τ^u h)`). -/
-theorem integral_mul_exp_neg_integral (hi : LocallyIntegrable h volume) (τ s : ℝ) :
-    ∫ u in τ..s, h u * Real.exp (-∫ v in τ..u, h v) = 1 - Real.exp (-∫ v in τ..s, h v) := by
-  set H : ℝ → ℝ := fun u => ∫ v in τ..u, h v with hH
-  have hII := hi.intervalIntegrable
-  have hHac : AbsolutelyContinuousOnInterval H τ s :=
-    (hII τ s).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  -- `-H` maps `[τ, s]` into a bounded interval, on which `exp` is Lipschitz
-  obtain ⟨M, hM⟩ : ∃ M, ∀ u ∈ uIcc τ s, ‖-H u‖ ≤ M :=
-    isCompact_uIcc.exists_bound_of_continuousOn
-      ((intervalIntegral.continuous_primitive hII τ).neg.continuousOn)
-  obtain ⟨K, hK⟩ := (Real.contDiff_exp (n := 1)).contDiffOn.exists_lipschitzOnWith
-    (by norm_num) (convex_Icc (-M) M) isCompact_Icc
-  have hFac : AbsolutelyContinuousOnInterval (fun u => Real.exp (-H u)) τ s := by
-    have := hK.comp_absolutelyContinuousOnInterval (g := fun u => -H u)
-      (fun u hu => by
-        have := hM u hu
-        rw [Real.norm_eq_abs, abs_le] at this
-        exact ⟨this.1, this.2⟩) hHac.neg
-    exact this
-  have hderiv : ∀ᵐ u, deriv (fun u => Real.exp (-H u)) u = -(h u * Real.exp (-H u)) := by
-    filter_upwards [LocallyIntegrable.ae_hasDerivAt_integral hi] with u hu
-    have hd : HasDerivAt (fun u => Real.exp (-H u)) (Real.exp (-H u) * -h u) u :=
-      (hu τ).neg.exp
-    rw [hd.deriv]
-    ring
-  have hftc := hFac.integral_deriv_eq_sub
-  rw [intervalIntegral.integral_congr_ae (hderiv.mono fun u hu _ => hu),
-    intervalIntegral.integral_neg] at hftc
-  have hH0 : H τ = 0 := intervalIntegral.integral_same
-  simp only [hH0, neg_zero, Real.exp_zero] at hftc
-  linarith
-
 /- The cumulative rate `∫_τ^s h`, for `τ ≤ s`, is the lower integral of `h` over `(τ, s]`. -/
 private lemma ofReal_integral_eq_lintegral (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h volume)
     {τ s : ℝ} (hτs : τ ≤ s) :
@@ -200,7 +160,8 @@ private lemma lintegral_Ioc_density (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegra
       isCompact_Icc).mono_set Ioc_subset_Icc_self
   rw [← ofReal_integral_eq_lintegral_ofReal hint
     (ae_of_all _ fun t => mul_nonneg (hh t) (Real.exp_pos _).le),
-    ← intervalIntegral.integral_of_le hτs, integral_mul_exp_neg_integral hi]
+    ← intervalIntegral.integral_of_le hτs,
+    integral_mul_exp_neg_integral (hi.intervalIntegrable τ s)]
 
 /-! ### The law of the waiting time -/
 
