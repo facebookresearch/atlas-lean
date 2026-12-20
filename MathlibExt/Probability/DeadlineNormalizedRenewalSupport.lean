@@ -17,7 +17,8 @@ import Mathlib.Tactic
 /-!
 # Possible misses in deadline-conditioned renewal histograms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan discusses hitting events along sampled walks. The support
 criterion with an unobserved recording rate is local.
 -/
@@ -36,7 +37,8 @@ The renewal equation sums over the length of a missed first gap. Its first-term
 factor is positive but unknown: it is $p$ divided by the probability of reporting
 by the deadline. Outside the finite range the primitive row is not used.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan considers hitting events along walks. This conditioned renewal
 sampling model is defined here. -/
 def fits (M : ℕ) (h : ℕ → ℝ) (p : ℝ) : Prop := 0<p ∧ p≤1 ∧ ∃ g : ℕ → ℝ, ∃ a>0,
@@ -56,7 +58,8 @@ within the deadline. In that case every retention probability in an open interva
 immediately below one fits the very same normalized data, with possibly different
 primitive gap laws. No assumption is made that the first or the last bin is positive.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan studies the avoidance of a set along a walk. The support
 obstruction and the interval of possible recording rates under censoring are proved here. -/
 theorem criterion (M : ℕ) (h : ℕ → ℝ) (non : ∀ i < M, 0 ≤ h i)

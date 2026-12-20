@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Possible misses in deadline-conditioned renewal histograms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan discusses hitting events along sampled walks. The support criterion with an unobserved recording rate is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
+§4.2, Theorem 4.17, p. 93. Vadhan discusses hitting events along sampled walks. The support
+criterion with an unobserved recording rate is local. -/
 
 namespace DeadlineNormalizedRenewalSupportTest
 open MathlibExt.Probability.DeadlineNormalizedRenewalSupport
