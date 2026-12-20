@@ -22,7 +22,7 @@ Since $G(1) = 1 - R_{0I} - R_{0B}$, $\tilde R_0 < 1 \iff R_0 < 1$, although $\ti
 
 ## Depends on
 
-- [Target reproduction number](target-reproduction-number.md)
+- [Target reproduction number of a set of entries](target-reproduction-number-of-a-set-of-entries.md)
 
 ## Expansion
 
