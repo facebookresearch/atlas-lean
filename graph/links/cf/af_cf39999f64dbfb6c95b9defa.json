@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/rank-union.md"}], "id": "af_cf39999f64dbfb6c95b9defa", "object": [{"location": {"declaration": "Batteries.UnionFind.rank_union"}}]}

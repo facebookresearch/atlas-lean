@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md"}], "id": "af_eab2eced3a6a1a4641498de7", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Sylow", "module": "Mathlib.GroupTheory.Sylow"}}]}

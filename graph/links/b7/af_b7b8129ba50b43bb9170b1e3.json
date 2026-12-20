@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/cokernels-and-the-zero-arrow-adjunction/zero-under-obj-hom.md"}], "id": "af_b7b8129ba50b43bb9170b1e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.zeroUnder_obj_hom"}}]}

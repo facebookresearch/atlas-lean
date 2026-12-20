@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/is-compact-operator-weighted-shift-clm-i.md"}], "id": "af_815b3f32e0e5f48307ba6149", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftCompact.isCompactOperator_weightedShiftCLM_iff"}}]}

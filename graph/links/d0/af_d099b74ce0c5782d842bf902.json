@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/lovo-min-armijo.md"}], "id": "af_d099b74ce0c5782d842bf902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.LowOrderValue.lovoMin_armijo"}}]}

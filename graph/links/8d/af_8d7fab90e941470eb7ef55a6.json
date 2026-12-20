@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/of-classical-to-kripke-model.md"}], "id": "af_8d7fab90e941470eb7ef55a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.ofClassical_toKripkeModel"}}]}

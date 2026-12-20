@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/beck-fiala-signing-bound/conjecture-holds.md"}], "id": "af_1e1eea17cd356b7129279e6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BeckFialaSigningBoundWanted.conjecture_holds"}}]}

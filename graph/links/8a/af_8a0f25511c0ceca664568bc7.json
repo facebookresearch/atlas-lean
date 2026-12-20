@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-matrices/sum-choose-stirling-second-eq-sum-pow.md"}], "id": "af_8a0f25511c0ceca664568bc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_choose_stirlingSecond_eq_sum_pow"}}]}

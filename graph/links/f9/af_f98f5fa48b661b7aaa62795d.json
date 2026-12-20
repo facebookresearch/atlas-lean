@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/mem-neumann-h2-zero.md"}], "id": "af_f98f5fa48b661b7aaa62795d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.NeumannCylinder.memNeumannH2_zero"}}]}

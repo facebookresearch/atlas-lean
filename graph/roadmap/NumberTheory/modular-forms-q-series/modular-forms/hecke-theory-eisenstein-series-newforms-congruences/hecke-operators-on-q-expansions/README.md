@@ -12,3 +12,4 @@ The Hecke operators T_p and U_p and the diamond operators on modular and cusp fo
 - [Hecke operators Tₚ and Uₚ on q-expansions](hecke-operator/README.md)
 - [Uₚ operators on cusp forms for groups between Γ₁(M) and Γ₀(M)](hecke-ugamma-h/README.md)
 - [Diamond operators and integral spans of cusp forms between Γ₁(M) and Γ₀(M)](two-cusp-reduction-span/README.md)
+- [Hecke double cosets](hecke-double-cosets/README.md)

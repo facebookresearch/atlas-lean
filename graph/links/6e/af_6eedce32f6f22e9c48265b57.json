@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/diffie-hellman-key-exchange/anonymous-and-authenticated-key-exchange/key-guessing-security-of-key-exchange.md"}], "id": "af_6eedce32f6f22e9c48265b57", "object": [{"location": {"declaration": "Cslib.Crypto.AnonymousKeyExchange.keyGuessingSecure"}}]}
