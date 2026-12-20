@@ -8,12 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.AccessModel
 
-@[expose] public section
+/-!
+# Wilber's interleave bound
 
-set_option autoImplicit false
+Fix a reference tree in the binary search tree access model. Each node labels the requests to
+keys of its subtree as left (the node itself or its left subtree) or right (its right subtree)
+and counts the changes between consecutive labels. Wilber's interleave bound is the sum of
+these counts over all nodes. The sources are credited in the docstring of `interleave_bound`.
+-/
+
+@[expose] public section
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
@@ -50,8 +56,9 @@ Sources: Robert Wilber, *Lower Bounds for Accessing Binary Search Trees with Rot
 SIAM Journal on Computing 18(1) (1989), FOCS (1986); Erik D. Demaine, Dion Harmon,
 John Iacono and Mihai Pătraşcu, *Dynamic Optimality—Almost*, SIAM Journal on Computing
 37(1) (2007), FOCS (2004). -/
-def_wanted interleave_bound {n : ℕ} (reference : Tree n) :
+def interleave_bound {n : ℕ} (reference : Tree n) :
     { bound : List (Fin n) → ℕ //
-      ∀ requests, bound requests = interleaveSum requests reference.tree }
+      ∀ requests, bound requests = interleaveSum requests reference.tree } :=
+  ⟨fun requests => interleaveSum requests reference.tree, fun _ => rfl⟩
 
 end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
