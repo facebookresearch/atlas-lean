@@ -21,6 +21,16 @@ The integration variables here are characteristic coordinates. The rectangle rea
 - [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the wave operator in characteristic coordinates: for $v\in C^2$ and $V(\xi,\eta)=v\big(\frac{\xi+\eta}2,\frac{\xi-\eta}{2c}\big)$, $v_{tt}-c^2v_{xx}=-4c^2V_{\xi\eta}$;
+- a page for the symmetry of the second partial derivatives of a $C^2$ function of two variables (Schwarz's theorem);
+- a page for the regularity of $I(\xi,\eta)=\int_0^\xi\int_0^\eta F(s,r)\,dr\,ds$ when $F$ is continuous on $[0,\infty)^2$ and $C^1$ inside with first derivatives extending continuously: $I$ is continuous on $[0,\infty)^2$, $C^2$ on $(0,\infty)^2$, and $I_{\xi\eta}=F$;
+- a page for the uniqueness step: a function continuous on $[0,\infty)^2$ and $C^2$ on $(0,\infty)^2$, with $E_{\xi\eta}=0$ and $E=0$ on both edges, is zero;
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md) and the [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=69), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.4, Problems to Section 2.4, Problem 2, p. 59, for the setting: the forced equation in the wedge $x>c|t|$ with values prescribed on its two characteristic rays; and Proposition 2.4.1, (2.4.1)–(2.4.2), p. 53, for the characteristic coordinates $\xi=x+ct$, $\eta=x-ct$. The main result is derived here.
