@@ -45,25 +45,23 @@ private theorem identity (P Q : ℚ[X]) (eq : ∀ t : ℚ,0<t → P.eval t=Q.eva
   eq_of_infinite_eval_eq P Q ((Set.Ioi_infinite (0:ℚ)).mono (fun t ht ↦ eq t ht))
 
 /-- **Pair audits determine the only possible independent completion over a squarefree score law.**
-A finite panel of at least three bits has rational score polynomials. Tilting by $t>0$
-weights score $k$ by $t^k$. The total $P$ is nonzero, has nonnegative coefficients and is
-squarefree. Each marginal success fraction $N_i/D_i$ is reduced with nonzero denominator
-dividing $P$. Suppose each pair has a score numerator for simultaneous success that,
-after tilting, agrees with the product of its two marginals at every positive rational
-setting (cross-multiplied). Then the product of *all* marginal denominators divides $P$.
-Writing $P=H\prod D_i$, there is exactly one candidate score polynomial for each full
-pattern: $H$ times its selected numerator product. A fully independent completion by
+A finite panel of bits has rational score polynomials. Tilting by $t>0$ weights score $k$ by
+$t^k$. The total $P$ is nonzero and squarefree. Each marginal success fraction $N_i/D_i$ is
+reduced with nonzero denominator dividing $P$. Suppose each pair has a score numerator for
+simultaneous success that, after tilting, agrees with the product of its two marginals at every
+positive rational setting (cross-multiplied). Then the product of *all* marginal denominators
+divides $P$. Writing $P=H\prod D_i$, there is exactly one candidate score polynomial for each
+full pattern: $H$ times its selected numerator product. A fully independent completion by
 nonnegative score masses exists precisely when all coefficients of these candidates are
 nonnegative. The candidates already sum to $P$. The given panel need not itself have
-mutually independent bits. The proof does not need the three-bit minimum or positivity
-of the total coefficients; these retain the higher-order score-mass interpretation.
+mutually independent bits. The score-mass reading has in mind panels of at least three bits
+and a total with nonnegative coefficients, but the theorem assumes neither.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent samples in randomized algorithms. The
 implication from pairwise tilt audits to this independent-completion test is local. -/
-theorem complete {I : Type*} [Fintype I] [DecidableEq I] (_three : 3 ≤ Fintype.card I) (P :
-    ℚ[X]) (pn : P ≠ 0)
-    (_mass : ∀ k, 0 ≤ P.coeff k) (sf : Squarefree P) (N D : I → ℚ[X])
+theorem complete {I : Type*} [Fintype I] [DecidableEq I] (P : ℚ[X]) (pn : P ≠ 0)
+    (sf : Squarefree P) (N D : I → ℚ[X])
     (red : ∀ i, IsCoprime (D i) (N i)) (div : ∀ i, D i ∣ P)
     (audit : ∀ i j, i ≠ j → ∃ B : ℚ[X], ∀ t : ℚ, 0 < t →
       (P*N i*N j).eval t=(B*D i*D j).eval t) :
