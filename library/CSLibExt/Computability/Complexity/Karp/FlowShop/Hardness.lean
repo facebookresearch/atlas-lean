@@ -36,8 +36,9 @@ private def gadget (as : List ℕ) (b : ℕ) : FlowShopInstance :=
 private theorem gadget_wellFormed (as : List ℕ) (b : ℕ) : WellFormed (gadget as b) := by
   simp [WellFormed, gadget]
 
--- Disjoint half-open intervals contained in [lo, hi) have total length at most hi - lo.
-private theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
+/-- **Disjoint intervals in a window.** Disjoint half-open intervals contained in $[lo, hi)$ have
+total length at most $hi - lo$. -/
+theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     (hlo : ∀ j ∈ idx, lo ≤ t j) (hhi : ∀ j ∈ idx, t j + a j ≤ hi)
     (hsep : ∀ j ∈ idx, ∀ k ∈ idx, j < k →
       t j + a j ≤ t k ∨ t k + a k ≤ t j) :
@@ -61,7 +62,9 @@ private theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     exact Finset.mem_Ico.mpr ⟨(hlo j hj).trans h₁, h₂.trans_le (hhi j hj)⟩
   simpa [Finset.card_biUnion hd, slots] using Finset.card_le_card hsub
 
-private theorem map_range_getD (as : List ℕ) :
+/-- **Reading a list back by index.** Mapping `as.getD · 0` over `List.range as.length`
+recovers `as`. -/
+theorem map_range_getD (as : List ℕ) :
     (List.range as.length).map (fun j => as.getD j 0) = as := by
   induction as with
   | nil => rfl
@@ -69,7 +72,8 @@ private theorem map_range_getD (as : List ℕ) :
     simp only [List.length_cons, List.range_succ_eq_map, List.map_cons, List.getD_cons_zero,
       List.map_map, Function.comp_def, List.getD_cons_succ, ih]
 
-private theorem sum_range_getD (as : List ℕ) :
+/-- **Summing a list by index.** The sum of `as.getD j 0` over `j < as.length` is `as.sum`. -/
+theorem sum_range_getD (as : List ℕ) :
     (Finset.range as.length).sum (fun j => as.getD j 0) = as.sum := by
   induction as with
   | nil => simp
