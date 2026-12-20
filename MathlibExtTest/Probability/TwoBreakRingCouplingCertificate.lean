@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Two extremal breaks for robust local coupling on a ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan distinguishes probability laws by events. The local coupling constraints and robust break certificate are established here. -/
+The local coupling constraints and the robust break certificate are defined and proved here. -/
 
 namespace TwoBreakRingCouplingCertificateTest
 open MathlibExt.Probability.TwoBreakRingCouplingCertificate

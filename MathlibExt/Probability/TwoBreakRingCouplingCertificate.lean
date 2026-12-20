@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Two extremal breaks for robust local coupling on a ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan distinguishes probability laws by events. The
-local coupling constraints and robust break certificate are established here.
+The local coupling constraints and the robust break certificate are defined and proved here.
 -/
 
 @[expose] public section
@@ -34,8 +32,6 @@ each boundary has separate nonnegative amounts bounded by $u_i,v_i$. The amount
 $h_i$ kept in place must be at least $l_i$. Charge clockwise flow at prices $p_i$
 and reverse flow at $w_i$, once per boundary, within separate budgets $A,B$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares laws on a shared outcome space.
 This constrained assignment model is defined here. -/
 def fits (n : ℕ) (r q l u v p w : ℕ → ℝ) (A B : ℝ) (f b h : ℕ → ℝ) : Prop :=
   f n = f 0 ∧ b n = b 0 ∧
@@ -65,9 +61,7 @@ boundaries with imbalance $d_z$. Moreover, any feasible plan closing $z$ can clo
 boundaries with that value. Thus all the shutdown sites may be imposed at once within one
 level, with the two original budgets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan measures eventwise changes of a law. The
-simultaneous-shutdown certificate with directional budgets is proved here. -/
+The simultaneous-shutdown certificate with directional budgets is proved here. -/
 theorem certificate (n : ℕ) (r q l u v p w d : ℕ → ℝ) (A B : ℝ)
     (loop : d n = d 0) (drift : ∀ i < n, d (i + 1) - d i = r i - q i)
     (prices : ∀ i < n, 0 ≤ p i ∧ 0 ≤ w i)
