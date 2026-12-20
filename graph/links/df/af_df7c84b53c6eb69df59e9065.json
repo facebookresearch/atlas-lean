@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/markov-decision-processes/gittins-index-le.md"}], "id": "af_df7c84b53c6eb69df59e9065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.MarkovArm.gittinsIndex_le"}}]}

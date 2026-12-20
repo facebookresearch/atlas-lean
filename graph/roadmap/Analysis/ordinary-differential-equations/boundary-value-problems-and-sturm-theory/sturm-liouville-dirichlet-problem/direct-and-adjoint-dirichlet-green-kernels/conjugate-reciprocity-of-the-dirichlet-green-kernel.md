@@ -22,7 +22,7 @@ If $A^*w=Aw$ for every $C^2(I;\mathbb C)$ test with the endpoint conditions, its
 
 ## Proof depends on
 
-- [Unique solvability of the adjoint Dirichlet problem](unique-solvability-of-the-adjoint-dirichlet-problem.md): both solution maps exist and are unique on continuous forcings.
+- [Unique solvability of the adjoint Dirichlet problem](solving-the-adjoint-dirichlet-problem.md): both solution maps exist and are unique on continuous forcings.
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): write $u=A^{-1}f$ and $v=(A^*)^{-1}h$ with the Dirichlet boundary conditions. Green’s identity gives $\int_I\overline{h}u=\int_I\overline{v}f$; the operators taking the forcing to the solution are thus adjoint in the integral pairing.
 - [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): continuous kernels on the compact square are integrable against continuous inputs. Exchanging the order of integration shows that the adjoint of the direct kernel operator has kernel equal to the complex conjugate of its transpose.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): smooth restrictions are dense in interval $L^2$, using Lebesgue measure restricted to the interval. Thus equality of the integral pairings on continuous forcings determines the bounded operators there.
@@ -31,4 +31,4 @@ If $A^*w=Aw$ for every $C^2(I;\mathbb C)$ test with the endpoint conditions, its
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=15), §10.3, (10.25) and the self-adjoint case immediately below, printed p. 258; Definition 10.11 and Proposition 10.12, pp. 254–255, for continuity and the solution formula; §10.1, Proposition 10.7, pp. 248–249, for the inverse-adjoint identity used on p. 258.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=15), §10.3, (10.25) and the self-adjoint case immediately below, printed p. 258 (not read; unverified); Definition 10.11 and Proposition 10.12, pp. 254–255, for continuity and the solution formula (not read; unverified); §10.1, Proposition 10.7, pp. 248–249, for the inverse-adjoint identity used on p. 258 (not read; unverified).

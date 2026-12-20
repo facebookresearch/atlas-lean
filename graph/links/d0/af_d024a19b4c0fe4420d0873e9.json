@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/zinb-wave-factor-model-for-single-cell-counts/scaled-counts-nonneg.md"}], "id": "af_d024a19b4c0fe4420d0873e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConsensusNMF.scaledCounts_nonneg"}}]}

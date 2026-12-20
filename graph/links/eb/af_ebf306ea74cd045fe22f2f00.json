@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/vertical-query-reduction/tri-a-ne-tri-c.md"}], "id": "af_ebf306ea74cd045fe22f2f00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PolygonalWorkspace.triA_ne_triC"}}]}

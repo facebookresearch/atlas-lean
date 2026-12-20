@@ -17,7 +17,7 @@ A polynomial-time reduction from a sparse NEXP-complete padded language to MCSP 
 
 ## Proof depends on
 
-- [Nondeterministic time hierarchy](../../hierarchy-theorems-and-barriers/nondet-time-hierarchy.md)
+- [Nondeterministic time hierarchy](../../computational-complexity/hierarchy-theorems-and-barriers/nondet-time-hierarchy.md)
 
 ## Sources
 

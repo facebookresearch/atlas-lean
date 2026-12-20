@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/mixing/sum-mul-sum-gen-mul-le-add.md"}], "id": "af_fcac60edea974b38972b899d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.IsExpander.sum_mul_sum_gen_mul_le_add"}}]}

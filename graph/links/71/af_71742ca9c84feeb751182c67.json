@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/propositional-dynamic-logic-with-parallel-compos/variable-free.md"}], "id": "af_71742ca9c84feeb751182c67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PDL.Parallel.Formula.VariableFree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/kmp-search-eq-drop-infix-map-length.md"}], "id": "af_abc4b46eeeca38f0702c7125", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.kmpSearch_eq_dropInfix?_map_length"}}]}

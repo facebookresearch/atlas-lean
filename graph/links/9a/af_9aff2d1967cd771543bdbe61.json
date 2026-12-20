@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/donsker-varadhan-variational-formula/to-real-kl-div-tilted.md"}], "id": "af_9aff2d1967cd771543bdbe61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DonskerVaradhan.toReal_klDiv_tilted"}}]}

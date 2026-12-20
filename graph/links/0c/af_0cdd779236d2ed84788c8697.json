@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/sin-principal-angles-norm.md"}], "id": "af_0cdd779236d2ed84788c8697", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sinPrincipalAnglesNorm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/iid-prob-type-class-eq-zero.md"}], "id": "af_b72676c2f20d8774cdeda0a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.iidProb_typeClass_eq_zero"}}]}

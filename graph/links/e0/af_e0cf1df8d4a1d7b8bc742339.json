@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-stone-cech/stone-cech-extension-stone-cech-unit.md"}], "id": "af_e0cf1df8d4a1d7b8bc742339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.stoneCechExtension_stoneCechUnit"}}]}

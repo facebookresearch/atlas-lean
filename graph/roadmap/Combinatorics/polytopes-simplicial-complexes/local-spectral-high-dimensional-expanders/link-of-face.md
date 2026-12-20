@@ -10,7 +10,7 @@ weighted by the conditional distribution $\Pi^{\tau}_{d-i-1}(\sigma \setminus \t
 
 ## Depends on
 
-- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex-2.md)
 
 ## Sources
 

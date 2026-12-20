@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/sponge-construction.md"}], "id": "af_066de4e779af3d980c4dd00b", "object": [{"location": {"declaration": "Cslib.Crypto.Sponge.output"}}]}

@@ -18,3 +18,7 @@
 - [Evaluation of a regular function at a point](aeval.md)
 - [Root counts from twisted companion matrices](root-counts-from-twisted-companion-matrices/README.md)
 - [Evaluation respects composition](comp-aeval.md)
+
+## Polynomial functions on a residue ring
+
+- [Null polynomials and polynomial functions modulo an integer](null-polynomials-modulo-an-integer/README.md)

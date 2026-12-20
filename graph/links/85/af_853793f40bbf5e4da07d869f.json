@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/closure-class-group-mk-eq-top.md"}], "id": "af_853793f40bbf5e4da07d869f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.closure_classGroup_mk_eq_top"}}]}

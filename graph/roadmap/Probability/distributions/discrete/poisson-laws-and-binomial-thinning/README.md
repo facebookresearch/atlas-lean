@@ -1,0 +1,27 @@
+# Poisson laws and binomial thinning
+
+Poisson laws: sums and group totals, moments, kernels and identifiability, splitting of cell counts, ties and races, zero-inflated and zero-truncated variants; binomial thinning of counting measures, of Poisson and negative binomial laws, with the binomial mean and symmetry it uses.
+
+- [Zero-inflated Poisson distribution](zero-inflated-poisson-distribution/README.md)
+- [Zero-truncated Poisson distribution](zero-truncated-poisson-distribution/README.md)
+- [Sums of independent Poisson variables](poisson-distribution/README.md)
+- [Moments, kernels and identifiability of the Poisson law](moments-kernels-and-identifiability-of-the-poiss/README.md)
+- [Binomial Kernel](binomial-kernel.md)
+- [Binomial thinning](binomial-thinning.md)
+- [Mass function of a binomially thinned count](binomial-thinning-singleton.md)
+- [Snd comp Prod binomial Kernel](snd-comp-prod-binomial-kernel.md)
+- [Law of a binomially thinned count](has-law-binomial-thinning.md)
+- [Binomial thinning of a Poisson law](binomial-thinning-poisson-measure.md)
+- [Negative binomial thinning sum](has-sum-neg-binomial-real-mul-binomial.md)
+- [Binomial thinning of a negative binomial law](binomial-thinning-neg-binomial-measure.md)
+- [Thinning commutes with sums of measures](binomial-thinning-sum.md)
+- [Thinning commutes with scalar multiples](binomial-thinning-smul.md)
+- [Binomial thinning of a negative binomial mixture](binomial-thinning-sum-smul-neg-binomial.md)
+- [Mean of a binomial law in `ℝ≥0∞`](lintegral-nat-cast-binomial.md)
+- [Thinning scales the mean](lintegral-binomial-thinning.md)
+- [Binomial symmetry](map-sub-binomial.md)
+- [Removing binomially missed items is binomial thinning](map-sub-comp-prod-binomial-kernel.md)
+- [Chernoff bound for a Poisson race](poisson-race-le.md)
+- [Lower bound for a tie of two Poisson counts](le-poisson-tie.md)
+- [Group totals of independent Poisson counts](map-sums-pi-poisson-measure.md)
+- [Poisson sampling splits cell counts](poisson-measure-bind-histogram.md)

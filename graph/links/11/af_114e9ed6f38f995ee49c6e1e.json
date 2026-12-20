@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/polarized-higgs-stability/has-generic-rank.md"}], "id": "af_114e9ed6f38f995ee49c6e1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedHiggsStability.HasGenericRank"}}]}

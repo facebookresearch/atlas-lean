@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalizing-the-total-binary-natural-number-deco/normalize-nat.md"}], "id": "af_3cc0db80b96697aaba0293c7", "object": [{"location": {"declaration": "Cslib.Complexity.FramedCNF.normalizeNat"}}]}

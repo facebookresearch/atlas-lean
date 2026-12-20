@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/essential-spectrum/essential-spectrum-sub-compact.md"}], "id": "af_504ebf054d3edd23129ba473", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.essentialSpectrum_sub_compact"}}]}

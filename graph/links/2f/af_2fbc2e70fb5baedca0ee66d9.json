@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/markoff-triple.md"}], "id": "af_2fbc2e70fb5baedca0ee66d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MarkoffGraphWanted.Combinatorics.MarkoffTriple"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/open-cube-cover-count/least-count.md"}], "id": "af_a3eec76c538886ecd5d6bd0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "OpenCubeCoverCount.least_count"}}]}
