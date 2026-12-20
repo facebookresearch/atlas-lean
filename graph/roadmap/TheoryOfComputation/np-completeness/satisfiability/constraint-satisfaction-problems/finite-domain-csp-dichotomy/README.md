@@ -14,7 +14,6 @@
 - [Has Core](has-core.md)
 - [Homomorphically Equivalent](homomorphically-equivalent.md)
 - [Existence of cores of a finite relational structure](existence-of-cores-of-finite-relational-structures.md)
-- [Cores of finite relational structures](cores-of-finite-relational-structures.md)
 - [Operation](operation.md)
 - [Preserves](preserves.md)
 - [Basic Relation](basic-relation.md)
