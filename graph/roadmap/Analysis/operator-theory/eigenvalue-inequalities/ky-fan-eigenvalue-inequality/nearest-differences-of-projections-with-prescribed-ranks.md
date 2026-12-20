@@ -13,13 +13,13 @@ Empty blocks are omitted. In an orthonormal eigenbasis of $A$ in increasing orde
 ## Depends on
 
 - [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P$ and $Q$ are orthogonal projections, that is, self-adjoint idempotents.
-- [Singular value decomposition of a complex matrix](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/complex-singular-value-decomposition.md): gives the singular values of $A-S$ in the weak-majorization statement and in the Frobenius norm.
+- [Singular value decomposition of a complex matrix](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/complex-singular-value-decomposition.md): gives the singular values of $A-S$ in the weak-majorization statement and in the Frobenius norm.
 - [Prefix sum of a finite real sequence](eig-pref-sum.md): the sum of the $j$ largest entries of a finite real list, used in the weak-majorization comparison.
 
 ## Proof depends on
 
 - [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
-- [Lidskii's inequality](../../../../LinearAlgebra/positive-definite-matrices/lidskii-s-eigenvalue-inequality/lidskii-inequality.md)
+- [Lidskii's inequality](../../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lidskii-s-eigenvalue-inequality/lidskii-inequality.md)
 
 ## Expansion
 

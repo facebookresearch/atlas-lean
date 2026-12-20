@@ -12,7 +12,7 @@ The page assumes that formulas and finite sets of formulas are coded by natural 
 
 ## Remarks
 
-The source states: "The previous lemma implies that, for every class of algebras $\mathbb{C}$ satisfying the premises of Theorem 3.1 for which $\models_{\mathbb{C}}$ is decidable, the logic $\vdash_{\omega K\mathbb{C}}$ is not recursively enumerable." (pp. 1593–1594), "Since Ł and $\Pi$ are decidable logics [26], their standard completeness implies that $\models_{[0,1]_{\mathrm{Ł}}}$ and $\models_{[0,1]_{\Pi}}$ are decidable too, leading to the following corollary." and "Corollary 4.4. The logics $\vdash_{\omega K\mathrm{Ł}}$ and $\vdash_{\omega K\Pi}$ are not axiomatizable." (p. 1594). It defines: "We will say that a logic is *axiomatizable* whenever it can be axiomatized using a recursive set of finitary rules." and states: "Observation. A finitary logic is recursively enumerable if and only if it is axiomatizable." (p. 1581).
+The source draws from the preceding lemma that $\vdash_{\omega K\mathbb{C}}$ fails to be recursively enumerable for each class of algebras $\mathbb{C}$ that meets the premises of Theorem 3.1 and has $\models_{\mathbb{C}}$ decidable (pp. 1593–1594). It then argues that, Ł and $\Pi$ being decidable logics [26], their standard completeness makes $\models_{[0,1]_{\mathrm{Ł}}}$ and $\models_{[0,1]_{\Pi}}$ decidable as well, and its Corollary 4.4 concludes that neither $\vdash_{\omega K\mathrm{Ł}}$ nor $\vdash_{\omega K\Pi}$ is axiomatizable (p. 1594). It calls a logic *axiomatizable* when some recursive set of finitary rules axiomatizes it, and observes that a finitary logic is recursively enumerable exactly when it is axiomatizable (p. 1581).
 
 ## Depends on
 
