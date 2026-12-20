@@ -23,7 +23,7 @@ the destination; both sources are read before the register update. A list of ins
 therefore models fan-out without copying the corresponding expression trees.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.1, arithmetic circuit model, p. 256; Chapter 14 exercises, Exercise 3, p. 265,
+draft, §14.1, arithmetic circuit model, p. 256,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This register presentation specializes
 the arithmetic circuit operations to two gates. -/
 structure Gate where
@@ -38,7 +38,7 @@ Only the named destination changes. The same evaluator can operate on polynomial
 registers to record substitution along a formal line through the input space.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.1, arithmetic circuit model, p. 256; Chapter 14 exercises, Exercise 3, p. 265,
+draft, §14.1, arithmetic circuit model, p. 256,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This gives straight-line semantics for
 the source's arithmetic gates. -/
 def step {R : Type*} [Semiring R] (v : Nat → R) (g : Gate) : Nat → R :=
@@ -50,9 +50,9 @@ and one sum: multiply the primals and add the two cross-products with one slope 
 No division, full Jacobian computation or expansion into monomials is required.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.1, arithmetic circuit model, p. 256; Chapter 14 exercises, Exercise 3, p. 265,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is a forward coefficient
-computation for one input direction. -/
+draft, §14.1, arithmetic circuit model, p. 256,
+<https://theory.cs.princeton.edu/complexity/book.pdf>, for the circuit model. The cited draft
+does not state this forward coefficient rule for one input direction. -/
 def liftStep {R : Type*} [Semiring R] (v : Nat → R × R) (g : Gate) : Nat → R × R :=
   let x := v g.left; let y := v g.right
   Function.update v g.dst (if g.product then (x.1*y.1,x.1*y.2+x.2*y.1) else (x.1+y.1,x.2+y.2))
@@ -65,9 +65,9 @@ Charging as specified, the scalar-operation total is twice the number of origina
 plus twice the number of multiplication gates. This bound covers one direction only.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.1, arithmetic circuit model, p. 256; Chapter 14 exercises, Exercise 3, p. 265,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text defines algebraic circuits and
-mentions a derivative lemma in the exercises. This coefficient proof does not assert
+draft, §14.1, arithmetic circuit model, p. 256,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The text defines algebraic circuits; the
+cited draft does not state this coefficient identity. This coefficient proof does not assert
 simultaneous computation of all partials. -/
 theorem trace {R : Type*} [CommSemiring R] (x dx : Nat → R) (gs : List Gate) :
     let p := fun i => C (x i)+C (dx i)*X
