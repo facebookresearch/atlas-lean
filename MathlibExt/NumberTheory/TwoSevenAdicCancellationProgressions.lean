@@ -61,9 +61,10 @@ private lemma profile (t c : Z) (T : t ^ 2 = -5) (C : 67 * c = -(14 + t)) (m : �
   refine ⟨rfl,fun k ↦ ?_⟩; rw [Nat.add_le_add_iff_left,valTest _ M,map_sub,map_intCast,sub_eq_zero]
 
 /-- **Two disjoint seven-adic progressions govern cancellation for an integral parameter.**
-In the two embeddings of $s^2=-5$ over seven, put $x=1+2s$ and $y=8+9s$. For each
-place the valuation of $x+my$ is the valuation of $y$ plus the distance order of $m$
-from one specified seven-adic integer. The centers are $246$ and $286$ modulo $343$.
+In the two embeddings of $s^2=-5$ over seven, put $x=1+2s$ and $y=8+9s$. At the first
+place the valuation of $x+my$ is $1$ plus the $7$-adic valuation of $m-a$; at the second
+place it equals the $7$-adic valuation of $m-b$, for two specified seven-adic integers
+$a$ and $b$. The centers are $246$ and $286$ modulo $343$.
 
 Source: K. Conrad, [*Ostrowski for number fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf),
 Examples 2.2 and 4.3, pp. 1, 6. The parameter families and center digits are derived. -/
