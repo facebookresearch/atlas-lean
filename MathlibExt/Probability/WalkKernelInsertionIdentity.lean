@@ -15,11 +15,11 @@ import Mathlib.Tactic
 /-!
 # Occupancy-sensitive perturbations of finite walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
-defines transition rows and statistical distance. The signed finite-horizon insertion identity and
-local oscillation bound are derived here.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. Vadhan defines transition rows and statistical distance. The signed
+finite-horizon insertion identity and local oscillation bound are derived here. -/
 
 @[expose] public section
 namespace MathlibExt.Probability.WalkKernelInsertionIdentity
@@ -30,19 +30,22 @@ variable {I : Type*} [Fintype I]
 successor states. Compute the next payoff's weighted value under that row. Nonnegative
 unit rows give the usual expected value.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
-represents walk evolution by matrix multiplication. This action is on test payoffs rather than
-initial laws. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. Vadhan represents walk evolution by matrix multiplication. This action is on
+test payoffs rather than initial laws. -/
 noncomputable def act (P : I → I → ℝ) (g : I → ℝ) (i : I) := ∑ j,P i j*g j
 
 /-- **Horizon value.** Apply the transition for the number of steps remaining, allowing a
 different kernel at each stage. The zero-step value is the specified terminal payoff. The
 index starts at zero on the final transition.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. The source
-iterates the walk matrix. This notation uses a finite time-dependent sequence of row tables. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. The source iterates the walk matrix. This notation uses a finite
+time-dependent sequence of row tables. -/
 noncomputable def val (P : ℕ → I → I → ℝ) (g : I → ℝ) : ℕ → I → ℝ
   | 0 => g
   | n+1 => act (P n) (val P g n)
@@ -51,10 +54,11 @@ noncomputable def val (P : ℕ → I → I → ℝ) (g : I → ℝ) : ℕ → I 
 at each step and propagate the remaining charges by the new transition rows. In probability
 terms this weights a cost only by paths actually reaching its state.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan
-discusses sums of walk probabilities. This recursion represents the prefix weights used by the
-perturbation formula. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. Vadhan discusses sums of walk probabilities. This recursion represents the
+prefix weights used by the perturbation formula. -/
 noncomputable def charge (Q : ℕ → I → I → ℝ) (d : ℕ → I → ℝ) : ℕ → I → ℝ
   | 0,_ => 0
   | n+1,i => d n i+act (Q n) (charge Q d n) i
@@ -67,10 +71,11 @@ absolute change. Thus the bound uses where the new walk travels and how much the
 varies there, not just a worst change over every state. The probability interpretation uses
 unit stochastic rows; the algebraic identity needs only equal row totals.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. The book
-describes finite walks and event distances. The signed insertion formula and its on-path centered
-bound are derived here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. The book describes finite walks and event distances. The signed insertion
+formula and its on-path centered bound are derived here. -/
 theorem compare (P Q : ℕ → I → I → ℝ) (g : I → ℝ) (c : ℕ → I → ℝ)
     (mass : ∀ n i, (∑ j, Q n i j) = ∑ j, P n i j) (nonneg : ∀ n i j, 0 ≤ Q n i j)
     (n : ℕ) (i : I) :

@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Occupancy-sensitive perturbations of finite walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and row evolution, pp. 35–36; §6.1.1, Definition 6.2, p. 169. Vadhan defines transition rows and statistical distance. The signed finite-horizon insertion identity and local oscillation bound are derived here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36 (the random-walk matrix and the step π ↦ πM); §6.1.1,
+Definition 6.2, p. 169. Vadhan defines transition rows and statistical distance. The signed
+finite-horizon insertion identity and local oscillation bound are derived here. -/
 
 open MathlibExt.Probability.WalkKernelInsertionIdentity Finset
 namespace WalkKernelInsertionIdentityTest
