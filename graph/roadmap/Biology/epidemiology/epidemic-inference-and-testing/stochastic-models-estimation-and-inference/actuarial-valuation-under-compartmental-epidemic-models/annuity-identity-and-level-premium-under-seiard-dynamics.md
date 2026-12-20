@@ -26,7 +26,7 @@ Adding the first four equations, the infection terms cancel and $(s+e+i+a)'=-(\g
 
 ## Remarks
 
-Zinihi, Ehrhardt and Sidi Ammi state the annuity identity as Proposition 2: "Under the SEIARD model specified in equations (5), assuming $\gamma_I=\gamma_A$, $\delta_I=\delta_A$, the following relation holds: $\bar a^{\,s+e}_{\overline\infty|}+\big(1+\frac{\gamma_I+\delta_I}{\delta}\big)\bar a^{\,i+a}_{\overline\infty|}=\frac1\delta$." Its proof integrates with $s_0+e_0=1$, so no one starts infected; the Proposition above allows $s_0+e_0+i_0+a_0=1$ and nonnegative rates.
+Zinihi, Ehrhardt and Sidi Ammi state the annuity identity as Proposition 2: for the SEIARD model (5) with $\gamma_I=\gamma_A$ and $\delta_I=\delta_A$, $\bar a^{\,s+e}_{\overline\infty|}+\big(1+\frac{\gamma_I+\delta_I}{\delta}\big)\bar a^{\,i+a}_{\overline\infty|}=\frac1\delta$. Its proof integrates with $s_0+e_0=1$, so no one starts infected; the Proposition above allows $s_0+e_0+i_0+a_0=1$ and nonnegative rates.
 
 ## Sources
 
