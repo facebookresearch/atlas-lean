@@ -19,18 +19,18 @@ namespace MathlibExt.Combinatorics
 open Finset Function
 
 /-- **All two-coordinate rectangle sums recognize additive product scores.**
-On a product with finitely many coordinates, fix an anchor $o$. A real score is a sum
-of one-coordinate scores and a constant exactly when changing two distinct coordinates
-has zero mixed difference in every context. The canonical summand at $i$ is the change
-from replacing just $o_i$. With two symbols per coordinate the restricted score is affine
-in the binary selectors; the alphabet need not itself be finite.
+On a product with finitely many coordinates, fix an anchor $o$. A real score $f$ has zero
+mixed difference for every two distinct coordinates in every context exactly when
+$f(x)=f(o)+\sum_i\bigl(f(o[i\mapsto x_i])-f(o)\bigr)$ for every $x$. Under this condition,
+with two symbols per coordinate the restricted score is affine in the binary selectors; the
+alphabet need not itself be finite.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.34(b), p. 241, asks whether a two-symbol-per-coordinate
-restriction of a product-space linear threshold function remains a binary linear threshold
-function. For real scores the exact affine representation and the converse criterion from every
-two-coordinate rectangular contrast are proved here. No converse about thresholded labels is
-claimed. -/
+May 2021 arXiv edition, Exercise 8.34(b), p. 241, asks to show that the restriction of a
+product-space linear threshold function to two symbols per coordinate is a binary linear
+threshold function. For real scores the exact affine representation and the converse
+criterion from every two-coordinate rectangular contrast are proved here. No converse about
+thresholded labels is claimed. -/
 theorem additive_rectangle_recognition {I Ω : Type*} [Fintype I] [DecidableEq I]
     (f : (I → Ω) → ℝ) (o : I → Ω) :
     let R := ∀ (x : I → Ω) (i j : I), i ≠ j → ∀ a b : Ω,
