@@ -7,6 +7,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
 - [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Rising factorial values are divisible by the length factorial](rising-factorial-divisibility.md) — The binomial coefficient gives the integer quotient before reduction modulo the modulus.
+- [Alternating evaluations extract a factorial-scaled coefficient](alternating-evaluations-coefficient.md) — A signed binomial sum of values isolates the coefficient at the degree bound after multiplication by its factorial.
 
 ## Describing every null polynomial
 
