@@ -124,7 +124,15 @@ choice rule maximizing the affine score that, with the weighted Groves payments 
 terms, makes truth weakly dominant on real valuation reports. A bidder with weight zero cannot
 change this rule's choice, even when multiple outcomes tie.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.3, p. 297 (choose a maximizing outcome and design truthful payments). The finite selector, real-report domain and zero-weight tie guarantee are proved here. -/
+Sources: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Exercise 16.3, p. 297 (choose a maximizing outcome and design truthful payments).
+N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
+Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
+covers the truthfulness conjunct when all weights are positive. The finite selector and
+zero-weight tie guarantee are proved here. -/
 theorem exists_weighted_rule [Finite S] [Nonempty S] (hn : ∀ i, 0 ≤ w i) (hh : IndependentOfOwn h) :
     ∃ f : (I → A → ℝ) → S, MaximizesScore f w c ∧
       (∀ i, w i = 0 → ∀ v r, f (update v i r) = f v) ∧
@@ -158,7 +166,16 @@ outcome. Reporting truthfully is weakly dominant. Payments are nonnegative; at a
 profile, bidder utilities plus the designer's value and receipts equal the greatest attainable
 designer-inclusive surplus. Reports are real-valued and ties may be broken arbitrarily.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definitions 16.2.1–16.2.3 and (16.1), pp. 289–290, and Exercise 16.1, p. 297 (truthfulness question with known designer value). The finite-range, real-report statement, transfer cancellation, and attained-surplus formulation are proved here. -/
+Sources: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Definitions 16.2.1–16.2.3 and (16.1), pp. 289–290, and Exercise 16.1, p. 297
+(truthfulness question with known designer value).
+N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
+Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
+covers the truthfulness conjunct (unit weights, the designer's value as outcome offset).
+The transfer cancellation and attained-surplus formulation are proved here. -/
 theorem designer_pivot_spec [Fintype S] [Nonempty S]
     (H : ∀ (v : I → A → ℝ) (a : S), c a + welfare v a ≤ c (f v) + welfare v (f v)) :
     let p := weightedGrovesPayment (fun _ : I => 1) c (designerPivot c) f
