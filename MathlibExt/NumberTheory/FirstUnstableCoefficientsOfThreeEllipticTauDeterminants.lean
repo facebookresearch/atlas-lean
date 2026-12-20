@@ -1764,7 +1764,10 @@ $$D_{13}=\epsilon-\epsilon^5/60-\epsilon^7/210-\epsilon^9/10080
 This gives the exact first failure of early stabilization in each finite calculation, not an
 infinite determinant identity.
 
-Source: Greg W. Anderson, [A determinantal procedure for calculating Jacobians of genus 1 curves](https://swc-math.github.io/aws/2000/00AndersonPD.pdf#page=5), §1.4, p. 3 and §2.3, pp. 4–6. The pole basis and exponential determinant generalize the sample at precision seven. The three finite jet comparisons and their first failures are derived here.
+Source: G. W. Anderson, *AWS 2000 project description: A determinantal procedure for calculating
+Jacobians of genus 1 curves*, Arizona Winter School 2000 (7 February 2000), §1.4, p. 3 and §2.3,
+pp. 4–6. The pole basis and exponential determinant generalize the sample at precision seven.
+The three finite jet comparisons and their first failures are derived here.
 -/
 public theorem first_unstable_coefficients_of_three_elliptic_tau_determinants (t : Fin 3)
     (k : Fin 12) :
