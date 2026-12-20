@@ -155,11 +155,13 @@ open SquareTree in
 $k\ge2$ vertices of degree two. The rational matrix with entries $\operatorname{dist}_G(i,j)^2$
 has kernel of dimension at least $k-1$.
 
-Source: R. B. Bapat, *Squared distance matrix of a weighted tree*, Electronic Journal of Graph
+Sources: R. B. Bapat, *Squared distance matrix of a weighted tree*, Electronic Journal of Graph
 Theory and Applications 7 (2019), no. 2, 301–313 ([DOI](https://doi.org/10.5614/ejgta.2019.7.2.8)),
 read in [arXiv:1810.06182v1, Corollary 10, p. 10](https://arxiv.org/pdf/1810.06182v1#page=10),
-states singularity when a weighted tree has at least two degree-two vertices. The $k-1$ nullity
-bound for unit edge weights is derived here. -/
+states singularity when a weighted tree has at least two degree-two vertices. R. B. Bapat and
+S. Sivasubramanian, *Squared distance matrix of a tree: inverse and inertia*, Linear Algebra Appl.
+491 (2016), 328–342, Theorem 20 (not read; unverified), gives the multiplicity of the eigenvalue $0$
+as $k-1$ when $k\ge1$; this declaration states the lower bound. -/
 public theorem SimpleGraph.IsTree.degreeTwoCard_sub_one_le_finrank_ker_sqDist {V : Type*}
     [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] (hT : G.IsTree)
     (hk : 2 ≤ (Finset.univ.filter fun v : V ↦ G.degree v = 2).card) :
