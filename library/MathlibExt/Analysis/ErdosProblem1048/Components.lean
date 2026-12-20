@@ -25,16 +25,14 @@ components are the `n` rotated copies of the image of that disc under the princi
 ## Main results
 
 * `MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece`: the rotated copies.
-* `MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition`: the copies cover the
-  sublevel set, each is one of its connected components, and distinct ones are disjoint.
+* `MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition`: for `r > 1` and
+  `n ≥ 1`, the copies with index below `n` cover the sublevel set, each of them is one of its
+  connected components, and distinct ones are disjoint.
 
 ## Implementation notes
 
-The principal root `w ↦ w ^ (1 / n)` is continuous on the disc, which lies in the slit plane, so
-each copy is compact and connected. On the sublevel set the map `z ↦ z / (zⁿ) ^ (1 / n)` takes
-only `n`-th roots of unity as values and is constant on each copy, which separates the copies.
-These facts serve the proofs of two cases of Erdős problem 1048, the count of the components and
-the decay of their diameters.
+For `n ≥ 1` the pieces are built from the principal `n`-th root (`Complex.cpow`) and the primitive
+`n`-th root of unity `exp(2πi/n)`.
 -/
 
 @[expose] public section
@@ -43,10 +41,12 @@ namespace MathlibExt.Analysis.ErdosProblem1048.Components
 
 /-- **Rotated root pieces of a disc around a power of a real number.** For a real number $r$ and
 natural numbers $n$ and $k$, let $D$ be the closed disc of radius $1$ around $r^n$ in
-$\mathbb{C}$, let $\omega = e^{2\pi i/n}$, and for $w \in \mathbb{C}$ let $w^{1/n}$ be the
-principal $n$-th root, $e^{(\log w)/n}$ with the principal logarithm when $w \ne 0$ and $0$ when
-$w = 0$. The $k$-th rotated root piece is the image of $D$ under $w \mapsto \omega^k w^{1/n}$.
-For $n = 0$ the quotients $2\pi i/n$ and $1/n$ are read as $0$, so the piece is $\{1\}$.
+$\mathbb{C}$ and let $\omega = e^{2\pi i/n}$. For $n \ge 1$ and $w \in \mathbb{C}$, let $w^{1/n}$
+be the principal $n$-th root: $e^{(\log w)/n}$ with the principal logarithm when $w \ne 0$, and
+$0$ when $w = 0$. The $k$-th rotated root piece is the image of $D$ under
+$w \mapsto \omega^k w^{1/n}$. For $n = 0$ the quotients $2\pi i/n$ and $1/n$ are read as $0$, so
+$\omega = 1$ and the root factor $w^{1/n} = w^0$ is $1$ for every $w$, including $w = 0$; the piece
+is then $\{1\}$.
 
 Source: derived here. -/
 noncomputable def rootPiece (r : ℝ) (n k : ℕ) : Set ℂ :=

@@ -52,7 +52,8 @@ same repository) is inlined. Erdős Problems, Problem #1048, records that
 that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
 positive large-diameter claim is preserved as `conjecture`; its negation is
 the unregistered companion `disprovedConjecture`. The examples and bounds that
-source attributes to Pommerenke are the targets below. -/
+source attributes to Pommerenke are the targets below. `smallDiameter_holds` is
+proved in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter`, which this module imports. -/
 
 /-- The strict sublevel set `{z : |f(z)| < 1}`. -/
 def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
