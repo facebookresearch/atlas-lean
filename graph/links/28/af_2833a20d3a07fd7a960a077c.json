@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/has-law-hitting-time.md"}], "id": "af_2833a20d3a07fd7a960a077c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsPoissonProcess.hasLaw_hittingTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-groups-as-smooth-manifolds/lift-mul-lift-inv-left.md"}], "id": "af_66e6243a3509f3aebbae8372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.liftMul_liftInv_left"}}]}

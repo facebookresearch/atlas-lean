@@ -28,11 +28,11 @@ Global observability is equivalent to the existence of an unbiased estimator $f(
 
 ## Depends on
 
-- [Exp3 with uniform mixing: weak regret $(e-1)\gamma G_{\max} + K \ln K/\gamma$](../../regret-in-the-experts-setting/exp3-gamma-weak-regret.md)
+- [Exp3 with uniform mixing: weak regret $(e-1)\gamma G_{\max} + K \ln K/\gamma$](../../prediction-with-expert-advice/regret-in-the-experts-setting/exp3-gamma-weak-regret.md)
 
 ## Proof depends on
 
-- [Exp3 with uniform mixing: weak regret $(e-1)\gamma G_{\max} + K \ln K/\gamma$](../../regret-in-the-experts-setting/exp3-gamma-weak-regret.md)
+- [Exp3 with uniform mixing: weak regret $(e-1)\gamma G_{\max} + K \ln K/\gamma$](../../prediction-with-expert-advice/regret-in-the-experts-setting/exp3-gamma-weak-regret.md)
 
 ## Sources
 

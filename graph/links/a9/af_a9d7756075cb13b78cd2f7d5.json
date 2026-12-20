@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/joint-prob-eq-mul-prod-div.md"}], "id": "af_a9d7756075cb13b78cd2f7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PhyloSCFG.jointProb_eq_mul_prod_div"}}]}

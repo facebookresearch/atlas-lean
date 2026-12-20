@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/parametrized-source-limits/source-compatible-maps.md"}], "id": "af_f735512bb08ca809e78ed095", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.sourceCompatibleMaps"}}]}

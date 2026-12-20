@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/recursive-sessions-through-replicated-services/no-unguarded-output.md"}], "id": "af_3d04d5b3f50629d6a12bfb34", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.Idle.no_unguarded_output"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/off-walk-exterior-escape/oc-not-h-in-off.md"}], "id": "af_b752ca36ea5073fc5ae40204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.oc_not_hInOff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revenue-maximization-with-multiple-items/separate-revenue-le-optimal-revenue.md"}], "id": "af_3599c78ee0852f49c41a292b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.separateRevenue_le_optimalRevenue"}}]}

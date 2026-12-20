@@ -10,7 +10,7 @@ For fixed $z$ the limit uses sufficiently small radii, for which $z\in U_\vareps
 
 - [Mollifier Domain](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-domain.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/hermitian-local-chern-models/is-plurisubharmonic.md): the continuous real-valued line-test predicate describes only a special case; the input here may take the value $-\infty$.
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the continuous real-valued line-test predicate describes only a special case; the input here may take the value $-\infty$.
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ Attach the finite-maximum result for upper-semicontinuous subharmonic functions 
 
 ## Related topics
 
-- [Smooth Approximation](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/hermitian-local-chern-models/smooth-approximation.md): the local Chern construction takes uniformly approximating smooth potentials as data; it is not the pointwise existence theorem for these upper-semicontinuous functions.
+- [Smooth Approximation](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/smooth-approximation.md): the local Chern construction takes uniformly approximating smooth potentials as data; it is not the pointwise existence theorem for these upper-semicontinuous functions.
 
 ## Sources
 

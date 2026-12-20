@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/grounded-weighted-laplacian-is-unit.md"}], "id": "af_305b9f721bb64407d4128338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.grounded_weightedLaplacian_isUnit"}}]}
