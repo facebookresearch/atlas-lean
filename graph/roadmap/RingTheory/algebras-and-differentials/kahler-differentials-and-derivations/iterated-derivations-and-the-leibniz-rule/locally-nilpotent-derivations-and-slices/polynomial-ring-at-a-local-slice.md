@@ -12,6 +12,7 @@ where the right side is a polynomial algebra in the single element $r$ over $A[1
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
 - [Subring containing the identity](../../../../../Algebra/rings-and-fields/subring-with-identity.md)
+- [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), over $\mathbb Z$.
 - [Local nilpotence of a derivation](local-nilpotence.md)
 - [Slices and local slices of a locally nilpotent derivation](slices.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
