@@ -15,9 +15,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 /-!
 # JOINT REPLENISHMENT (FINITE HORIZON): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.JointReplenishmentWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`.
+These definitions are used by the NP-membership proof in
+`CSLibExt.Complexity.NPComplete.JointReplenishmentMemNP` and the hardness reduction in
+`CSLibExt.Complexity.NPComplete.JointReplenishmentHardness`.
 
 INSTANCE: `T` periods `0, …, T - 1`; `N` items, item `i` with a demand `d_{i,t} ∈ ℤ₀⁺` in each
 period `t`, a holding cost `h_i ∈ ℤ₀⁺` per unit and period, and a minor ordering cost
