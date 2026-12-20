@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/infinite-galois-theory/down-coefficient-add-hom.md"}], "id": "af_0999182fecca4b0d7f91f6b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaloisUnits.FieldMap.down_coefficientAddHom"}}]}

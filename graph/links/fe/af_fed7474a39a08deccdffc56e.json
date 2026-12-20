@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/fixation-prob-eq-average.md"}], "id": "af_fed7474a39a08deccdffc56e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.MoranEnvironment.Environment.fixationProb_eq_average"}}]}

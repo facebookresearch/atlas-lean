@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/perfect-hat-strategy/win-prob-le.md"}], "id": "af_255479b5af62388acdace95a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HatGuess.winProb_le"}}]}

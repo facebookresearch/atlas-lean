@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/piling-up-lemma-and-toy-substitution-permutation/sum-sign-mul-eq-sub.md"}], "id": "af_6ed270d2cd3b6bfa35445a88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.PilingUp.sum_sign_mul_eq_sub"}}]}

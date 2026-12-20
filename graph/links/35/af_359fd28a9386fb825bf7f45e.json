@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/free/is-initial-free-obj.md"}], "id": "af_359fd28a9386fb825bf7f45e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.isInitialFreeObj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/tensor-identity.md"}], "id": "af_2971f8b446ab706e85b178a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.tensorIdentity"}}]}

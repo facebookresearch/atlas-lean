@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/immune-extinction-threshold-models/mean-curve.md"}], "id": "af_984478c11003c48d6c6674f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BiomarkerSheddingSDE.meanCurve"}}]}

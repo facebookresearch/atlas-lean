@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/normal-shock-entropy-change.md"}], "id": "af_297c218f9b83c73830b3b20c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.normalShock_entropyChange"}}]}

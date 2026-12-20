@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/oracle-search.md"}], "id": "af_a38a58e249fcc451ba9cc151", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.oracleSearch"}}]}

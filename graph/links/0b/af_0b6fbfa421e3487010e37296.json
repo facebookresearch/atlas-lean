@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/finrank-fil-eq-add-of-exact.md"}], "id": "af_0b6fbfa421e3487010e37296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.finrank_fil_eq_add_of_exact"}}]}

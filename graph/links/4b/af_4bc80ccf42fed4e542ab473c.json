@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/bray-curtis-dissimilarity/bray-curtis-eq-zero-iff.md"}], "id": "af_4bc80ccf42fed4e542ab473c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.brayCurtis_eq_zero_iff"}}]}

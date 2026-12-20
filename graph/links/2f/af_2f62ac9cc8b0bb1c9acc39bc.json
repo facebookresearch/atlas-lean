@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/boussinesq-point-load-on-an-elastic-half-space/boussinesq-vertical-stress-eq-love.md"}], "id": "af_2f62ac9cc8b0bb1c9acc39bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.boussinesqVerticalStress_eq_love"}}]}

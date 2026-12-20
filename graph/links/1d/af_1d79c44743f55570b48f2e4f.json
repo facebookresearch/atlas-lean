@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-value-eq-of-certificate.md"}], "id": "af_1d79c44743f55570b48f2e4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.matrixGameValue_eq_of_certificate"}}]}

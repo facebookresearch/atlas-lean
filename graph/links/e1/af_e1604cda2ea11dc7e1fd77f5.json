@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/frobenius-isocrystals-of-rank-one/add-valuation-p-pow.md"}], "id": "af_e1604cda2ea11dc7e1fd77f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WittVector.FractionRing.addValuation_p_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/lookup-insert.md"}], "id": "af_e31fcf1ada066b745d38d842", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.lookup_insert"}}]}
