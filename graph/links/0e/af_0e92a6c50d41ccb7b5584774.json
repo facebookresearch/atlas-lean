@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/fixed-point.md"}], "id": "af_0e92a6c50d41ccb7b5584774", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.FixedPointRingEncoding.fixedPoint"}}]}

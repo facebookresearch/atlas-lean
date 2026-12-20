@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/feedback-plans-and-navigation-functions/greedy.md"}], "id": "af_66a38bd8c22ed7cda2429690", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Navigation.Greedy"}}]}

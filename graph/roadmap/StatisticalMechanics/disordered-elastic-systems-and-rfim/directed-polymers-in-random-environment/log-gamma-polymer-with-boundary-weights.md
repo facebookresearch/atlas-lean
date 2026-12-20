@@ -32,7 +32,7 @@ The source writes the weights as $Y_{i,j} = e^{\omega(i,j)}$ in terms of the usu
 
 ## Depends on
 
-- [Inverse-gamma law](../../../Probability/distributions/continuous/gamma-distribution/inv-gamma-measure.md): the weights are reciprocals of gamma variables
+- [Inverse-gamma law](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/inv-gamma-measure.md): the weights are reciprocals of gamma variables
 
 ## Proof depends on
 

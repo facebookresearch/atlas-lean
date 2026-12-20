@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-indices.md"}], "id": "af_e741fb7fa2bbaf786cfa4acf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.Parenthesization.matrixIndices"}}]}

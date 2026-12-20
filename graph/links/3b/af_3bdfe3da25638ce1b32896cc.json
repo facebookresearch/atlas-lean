@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/clause-potential-empty-ge.md"}], "id": "af_3bdfe3da25638ce1b32896cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.Johnson.clausePotential_empty_ge"}}]}

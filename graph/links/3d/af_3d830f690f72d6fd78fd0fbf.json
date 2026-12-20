@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/rooted-weak-step-choice-right.md"}], "id": "af_3d830f690f72d6fd78fd0fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.rootedWeakStep_choiceRight"}}]}

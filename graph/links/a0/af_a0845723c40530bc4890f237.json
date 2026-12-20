@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/labelled-perfect-matching-polytope.md"}], "id": "af_a0845723c40530bc4890f237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.labelledPerfectMatchingPolytope"}}]}

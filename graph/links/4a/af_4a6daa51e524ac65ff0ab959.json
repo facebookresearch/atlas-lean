@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/one-vector/norm-gns-one-vector.md"}], "id": "af_4a6daa51e524ac65ff0ab959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.norm_gnsOneVector"}}]}

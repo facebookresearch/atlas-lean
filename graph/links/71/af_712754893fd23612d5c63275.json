@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/to-encoded-nfa.md"}], "id": "af_712754893fd23612d5c63275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnary.toEncodedNFA"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/frechet-derivatives/directional-derivatives-on-banach-spaces/gateaux-derivative-on-a-banach-space.md"}], "id": "af_c6b919f3ab23040251f18637", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "HasLineDerivAt", "relation": "variant"}]}}}

@@ -15,7 +15,7 @@ To decide absolute stability of a linear multistep method for a real $\bar h$, f
 ## Related topics
 
 - [Schur's criterion](schur-criterion.md)
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Sources
 

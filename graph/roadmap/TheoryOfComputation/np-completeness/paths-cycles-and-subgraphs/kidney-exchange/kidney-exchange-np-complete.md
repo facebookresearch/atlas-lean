@@ -23,4 +23,4 @@ The proof has two independent parts: [KIDNEY EXCHANGE (perfect cycle cover with 
 - [KIDNEY EXCHANGE (perfect cycle cover with cycles of length at most L) belongs to NP](kidney-exchange-mem-np.md)
 - [SAT reduces to KIDNEY EXCHANGE (perfect cycle cover with cycles of length at most L)](sat-dec-poly-many-one-red-kidney-exchang.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
