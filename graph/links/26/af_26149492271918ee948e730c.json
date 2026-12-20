@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/abs-norm-minimal-discriminant.md"}], "id": "af_26149492271918ee948e730c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.absNorm_minimalDiscriminant"}}]}

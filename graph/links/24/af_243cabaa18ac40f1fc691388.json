@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-02/get-min-is-least.md"}], "id": "af_243cabaa18ac40f1fc691388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.List1.getMin_isLeast"}}]}

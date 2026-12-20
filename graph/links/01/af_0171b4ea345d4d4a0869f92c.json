@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-cone-sources/loop-cospan.md"}], "id": "af_0171b4ea345d4d4a0869f92c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumConeSources.loopCospan"}}]}

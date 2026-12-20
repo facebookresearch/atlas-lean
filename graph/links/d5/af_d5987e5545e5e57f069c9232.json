@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost-eq-sum-clusters.md"}], "id": "af_d5987e5545e5e57f069c9232", "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.cost_eq_sum_clusters"}}]}

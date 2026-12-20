@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/bruhat-tits-trees-and-p-adic-uniformization/lattice-orbital/unit-orbital-count.md"}], "id": "af_5242d1b26c16969ab4c239cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LT.LatticeTree.unitOrbitalCount"}}]}

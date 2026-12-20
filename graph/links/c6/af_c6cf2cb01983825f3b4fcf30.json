@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/round-count-iterate.md"}], "id": "af_c6cf2cb01983825f3b4fcf30", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.roundCount_iterate"}}]}

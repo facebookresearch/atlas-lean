@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/shaft-shear-stress.md"}], "id": "af_2b94e6033029a4ee881f0e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.shaftShearStress"}}]}

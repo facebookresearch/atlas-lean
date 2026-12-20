@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/cluster-functor-interleaving.md"}], "id": "af_0b1f2a23464a1e69a7315b2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.clusterFunctorInterleaving"}}]}

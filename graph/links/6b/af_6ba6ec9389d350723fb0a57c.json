@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/fragile-breakage-model-distance-estimation/random-flips.md"}], "id": "af_6ba6ec9389d350723fb0a57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RandomDCJBreakpoints.randomFlips"}}]}

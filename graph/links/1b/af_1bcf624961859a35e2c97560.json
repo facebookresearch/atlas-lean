@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/isosteric-enthalpy-vant-hoff.md"}], "id": "af_1bcf624961859a35e2c97560", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.IsostericEnthalpy.isostericEnthalpy_vantHoff"}}]}

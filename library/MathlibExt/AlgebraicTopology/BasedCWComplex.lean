@@ -174,9 +174,6 @@ abbrev basepoint (X : BasedCWComplex.{u}) : X.Carrier := X.toPointedTopCat.hom P
 /-- A `0`-cell at the basepoint. -/
 def baseCell (X : BasedCWComplex.{u}) : cell (univ : Set X.Carrier) 0 := X.isVertex.choose
 
-theorem map_baseCell (X : BasedCWComplex.{u}) : map 0 X.baseCell ![] = X.basepoint :=
-  X.isVertex.choose_spec
-
 /-- **The category of based CW complexes.** Morphisms are basepoint-preserving continuous
 maps. -/
 instance : Category BasedCWComplex.{u} :=
@@ -271,7 +268,7 @@ theorem baseCell_mem {A : Subcomplex (univ : Set X.Carrier)} (hA : X.basepoint �
   by_contra h
   refine Set.disjoint_left.mp (RelCWComplex.Subcomplex.disjoint_openCell_subcomplex_of_notMem A h)
     ⟨![], by simp, rfl⟩ ?_
-  rw [map_baseCell]
+  rw [baseCell, X.isVertex.choose_spec]
   exact hA
 
 /-- **A subcomplex containing the basepoint is a based CW complex.** Its underlying space is
@@ -290,7 +287,7 @@ def subcomplex (A : Subcomplex (univ : Set X.Carrier)) (hA : X.basepoint ∈ A) 
     change (subspaceMap (A : Set X.Carrier) 0 (⟨X.baseCell, X.baseCell_mem hA⟩ : A.I 0) ![] :
       X.Carrier) = X.basepoint
     rw [val_subspaceMap_of_mem_closedBall (by simp)]
-    exact X.map_baseCell⟩
+    exact X.isVertex.choose_spec⟩
 
 /-- The inclusion of a subcomplex containing the basepoint. -/
 def subcomplexInclusion (A : Subcomplex (univ : Set X.Carrier)) (hA : X.basepoint ∈ A) :
@@ -451,7 +448,7 @@ the reduced suspension is $X\wedge S^1$. The smash product is
 def suspension : BasedCWComplex.{u} :=
   letI := CWComplex.circleProd (X := X.Carrier)
   ofCollapse (smashProduct.obj circleBasedSpace X.toBasedSpace)
-    (CWComplex.circleWedge X.basepoint X.baseCell X.map_baseCell)
+    (CWComplex.circleWedge X.basepoint X.baseCell X.isVertex.choose_spec)
     (a := (circleNorth, X.basepoint)) (Or.inl rfl)
     ⟨_, X.isQuotientMap_smashQuotient.continuous⟩ X.isQuotientMap_smashQuotient
     (smashProduct.eq_iff circleBasedSpace X.toBasedSpace)

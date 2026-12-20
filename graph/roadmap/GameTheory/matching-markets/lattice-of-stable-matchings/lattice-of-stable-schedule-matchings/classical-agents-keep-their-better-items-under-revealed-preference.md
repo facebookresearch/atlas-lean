@@ -7,6 +7,7 @@ The proof below is derived here from the formula for the classical choice.
 ## Depends on
 
 - [Classical and diversifying choice functions](../../many-to-many-stability/classical-and-diversifying-choice-functions.md)
+- [Schedule choice functions and revealed preference](../../many-to-many-stability/schedule-choice-functions-and-revealed-preference.md)
 
 ## Proof depends on
 

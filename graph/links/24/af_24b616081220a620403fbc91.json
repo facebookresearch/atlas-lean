@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/leaf-insertion-counterexample/lrc-adj-of-nat-abs.md"}], "id": "af_24b616081220a620403fbc91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lrc_adj_of_natAbs"}}]}

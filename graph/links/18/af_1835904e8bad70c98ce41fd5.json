@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob-two-level-energy-one.md"}], "id": "af_1835904e8bad70c98ce41fd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.boltzmannProb_twoLevelEnergy_one"}}]}

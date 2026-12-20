@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits/limits-of-schemes/over-spec-stalk-cone.md"}], "id": "af_c40e889e8a9c58e21f0101aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.overSpecStalkCone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/weighted-graph-games/coalition-worth-insert.md"}], "id": "af_d2ff2ddf221ec2997726bf18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphGame.WeightedGraph.coalitionWorth_insert"}}]}

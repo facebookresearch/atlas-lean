@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/power-coefficient-le-betz.md"}], "id": "af_22902b7d38d125ff0aef928e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.powerCoefficient_le_betz"}}]}

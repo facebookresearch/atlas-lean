@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/airy-equation-at-zero/solution-from-data-at-zero.md"}], "id": "af_514559067a45a0cd62a84bd7", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "ODE.existsUnique_hasDerivAt_eq_continuousLinearMap", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

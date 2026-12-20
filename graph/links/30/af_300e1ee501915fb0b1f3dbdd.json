@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/pauli-xz-operators/pauli-xz-mul.md"}], "id": "af_300e1ee501915fb0b1f3dbdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.pauliXZ_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/not-yet-classified/identification-soundness/cond-chain-eval-q-factor.md"}], "id": "af_92a1c0c1f25a358bf876bb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.condChain_eval_qFactor"}}]}

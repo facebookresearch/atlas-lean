@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/lambda-calculus-with-references/weaken.md"}], "id": "af_b162b909a4400b1151a5d1c0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.References.HasType.weaken"}}]}

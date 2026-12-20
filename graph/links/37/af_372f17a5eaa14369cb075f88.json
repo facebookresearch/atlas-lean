@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/fibrant-diagram-replacement.md"}], "id": "af_372f17a5eaa14369cb075f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits.FibrantDiagramReplacement"}}]}

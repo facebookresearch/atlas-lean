@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/attn.md"}], "id": "af_cfc27e979f9cdacbe016622b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Attention.attn"}}]}

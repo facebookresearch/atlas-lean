@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/exists-unique-log-affine-gap-eq-zero.md"}], "id": "af_8a914e940dc6488f7e27a959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.existsUnique_logAffineGap_eq_zero"}}]}

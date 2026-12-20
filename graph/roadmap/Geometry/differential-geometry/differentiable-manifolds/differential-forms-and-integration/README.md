@@ -14,3 +14,13 @@ Differential forms on manifolds and up to a smooth boundary, orientations, integ
 
 - For the compact-support topic: Tau Ceti Project, [differential geometry roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md), §§6.4, 7.3 and 9.
 - For periods: Tau Ceti Project, [*Differential geometry*, layer 8, §§8.1–8.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#layer-8-the-de-rham-theorem).
+
+- [Wedge product and integration of top-degree forms on complex manifolds in coordinates](coordinate-form-integrals/README.md)
+
+- [Smooth differential forms on manifolds through charts and their de Rham quotient](manifold-differential-forms/README.md)
+
+- [Real de Rham complex of a manifold and integration over smooth singular simplices](real-de-rham-singular-models/README.md)
+
+- [Smooth singular simplices on manifolds and integration over them](smooth-manifold-singular-models/README.md)
+
+- [Comparison of smooth real de Rham and integral Betti cohomology](smooth-de-rham-betti-bridge/README.md)

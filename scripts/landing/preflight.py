@@ -922,12 +922,16 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-DATA = ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
-        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
+DATA = ("graph/taxonomy.json", "graph/taxonomy/**/*.json", "graph/references/*.bib", "scripts/mathgraph-map.jsonl",
+        "scripts/card-moves.jsonl", "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl",
+        "graph/links/*/af_*.json", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the mathgraph map, the card-move ledger and its fragments, the wiki's
-links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
-edit them, and main changes
+taxonomy (its core and a file a placement), the bibliography (a file an entry), the mathgraph map, the card-move
+ledger and its fragments, the wiki's links (in blueprint/ before the move, then a file a row in graph/links/), and the
+attribution notice and licence. Below graph/links/, graph/taxonomy/ and graph/references/, a file is data only in the
+exact shape of its entity's file (DATA_SHAPES). The combined files the graph data cutover retired
+(graph/links/*.jsonl, scripts/taxonomy.json) are listed no more, so that a pull request that brings one back counts
+as code and fails closed. Proofs and graph changes edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
 outside scripts/ are content too (see is_data).
@@ -942,11 +946,23 @@ every pull request's CI runs (repository integrity runs scripts/check.sh, and wi
 fails if any string in the JSON listed here names a tracked file that is not data."""
 
 
+# The graph's data files, one an entity, each named by what it holds (scripts/graph/fragments.py, whose names a test
+# holds these to): a row's in the folder of its article id's first two hexadecimal digits, a placement's by its module,
+# a path of Lean identifiers, and a bibliography entry's by its citation key. Below these folders nothing else is data:
+# another file there, a Markdown or a Lean file among them, counts as code and fails closed.
+DATA_SHAPES = {"graph/links/": re.compile(r"graph/links/([0-9a-f]{2})/af_\1[0-9a-f]{22}\.json"),
+               "graph/taxonomy/": re.compile(r"graph/taxonomy/[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+\.json"),
+               "graph/references/": re.compile(r"graph/references/[A-Za-z][A-Za-z0-9_-]*\.bib")}
+
+
 def is_data(path: str) -> bool:
-    """Whether `path` is content that the checks check: see DATA. Nothing in autoform/, AutoformBot's engine, is: its
-    prompts, templates, reference docs and Lean probes are code."""
+    """Whether `path` is content that the checks check: see DATA, and DATA_SHAPES for the graph's data files. Nothing
+    in autoform/, AutoformBot's engine, is: its prompts, templates, reference docs and Lean probes are code."""
     if path.startswith("autoform/"):
         return False
+    for folder, shape in DATA_SHAPES.items():
+        if path.startswith(folder):
+            return shape.fullmatch(path) is not None
     if path.endswith(".lean"):
         return not path.startswith(("scripts/", ".github/"))  # a module CI builds, not a checker
     return path.endswith(".md") or any(_layout(path.split("/"), entry.split("/")) for entry in DATA)

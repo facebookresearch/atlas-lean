@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/lookup.md"}], "id": "af_59790dc4eb583f82b90386d8", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.lookup"}}]}
