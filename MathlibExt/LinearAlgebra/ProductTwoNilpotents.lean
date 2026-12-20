@@ -747,9 +747,10 @@ over the same field with $LR=T$ and with both factors of rank $\operatorname{ran
 
 Source: C. Hattingh, *A note on Products of Nilpotent Matrices*, preprint,
 [arXiv:1608.04666v3, §3.2, Theorem 4, p. 7](https://arxiv.org/pdf/1608.04666v3#page=7),
-states the all-field existence criterion, attributing it to Sourour and Laffey. The theorem
-statement does not prescribe the ranks of both factors; the general equal-rank conclusion
-is derived here. -/
+states the all-field existence criterion, attributing it to Sourour and Laffey. The equal-rank
+refinement is stated, for complex matrices, in D. Kokol Bukovšek, T. Košir, N. Novak and
+P. Oblak, *Products of commuting nilpotent operators*, Electron. J. Linear Algebra 16 (2007),
+§1, p. 237, which attributes it to Laffey and Sourour. -/
 public theorem exists_mul_nilpotents_of_singular (T : End K V) (hs : ¬ IsUnit T)
     (hex : ¬ (finrank K V = 2 ∧ finrank K (range T) = 1 ∧ IsNilpotent T)) :
     ∃ L R : End K V, IsNilpotent L ∧ IsNilpotent R ∧ L * R = T ∧
