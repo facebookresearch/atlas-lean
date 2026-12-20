@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/prior-free-and-position-auctions/benchmark-eq-zero-of-card-lt.md"}], "id": "af_2f5816912646644abc90a087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_eq_zero_of_card_lt"}}]}

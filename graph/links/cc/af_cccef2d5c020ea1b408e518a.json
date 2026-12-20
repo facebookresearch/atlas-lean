@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/waves-and-acoustics/sabine-reverberation/sabine-energy.md"}], "id": "af_cccef2d5c020ea1b408e518a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Acoustics.sabineEnergy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/is-perpendicular-bisector.md"}], "id": "af_cdc90a66474b14a452f1a6d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.WuStructure.IsPerpendicularBisector"}}]}

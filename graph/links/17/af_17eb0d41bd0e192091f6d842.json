@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/dra-recognizable-iff-nra-and-co-nra-hier.md"}], "id": "af_17eb0d41bd0e192091f6d842", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.draRecognizable_iff_nra_and_coNra_hierEq"}}]}

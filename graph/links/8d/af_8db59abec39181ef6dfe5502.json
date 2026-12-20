@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/extractor-sampler-tradeoff/bounded-test.md"}], "id": "af_8db59abec39181ef6dfe5502", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.ExtractorSampler.bounded_test"}}]}

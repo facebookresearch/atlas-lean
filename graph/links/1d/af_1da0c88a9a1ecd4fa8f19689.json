@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/rook-parity/fixed-diagram.md"}], "id": "af_1da0c88a9a1ecd4fa8f19689", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.RookParity.FixedDiagram"}}]}

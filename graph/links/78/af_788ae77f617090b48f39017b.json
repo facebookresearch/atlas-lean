@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/bimodule-mapping-source.md"}], "id": "af_788ae77f617090b48f39017b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeMonoidalBimoduleMapping.BimoduleMappingSource"}}]}

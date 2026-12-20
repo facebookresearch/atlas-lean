@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/rpow-self-mem-rat-iff.md"}], "id": "af_36fe99c825ca56f4efd45e9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Rat.rpow_self_mem_rat_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/pi-left-tensor-comparison-bijective.md"}], "id": "af_40a011e8232e11a591f3b5fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.piLeftTensorComparison_bijective"}}]}

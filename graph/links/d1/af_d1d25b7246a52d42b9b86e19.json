@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/tendsto-rest-of-four-lt-sq.md"}], "id": "af_d1d25b7246a52d42b9b86e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.IsSolution.tendsto_rest_of_four_lt_sq"}}]}

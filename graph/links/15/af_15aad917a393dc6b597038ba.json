@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/normal-shock-stagnation-pressure-ratio.md"}], "id": "af_15aad917a393dc6b597038ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.normalShock_stagnationPressure_ratio"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-01/cell-transmission/face-flux.md"}], "id": "af_d7e4d0f5c9326ed026eb7967", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.CellTransmission.faceFlux"}}]}

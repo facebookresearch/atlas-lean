@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/van-kampen/inclusion-inter-left.md"}], "id": "af_0ffe2d16a472f70cd8c22aad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Homotopy.VanKampenWanted.inclusionInterLeft"}}]}
