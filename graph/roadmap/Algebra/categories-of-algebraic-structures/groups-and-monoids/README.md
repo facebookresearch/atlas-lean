@@ -23,3 +23,5 @@ Categories of semigroups, monoids, groups, groups with zero and abelian groups: 
 - [The image of an abelian group homomorphism](the-image-of-an-abelian-group-homomorphism/README.md)
 - [Kernel forks of abelian group maps](kernel-forks-of-abelian-group-maps/README.md)
 - [The biproduct of two abelian groups](the-biproduct-of-two-abelian-groups/README.md)
+- [Abelian groups form an abelian category](abelian-groups-form-an-abelian-category/README.md)
+- [Forgetting group structure preserves filtered colimits](forgetting-group-structure-preserves-filtered-co/README.md)
