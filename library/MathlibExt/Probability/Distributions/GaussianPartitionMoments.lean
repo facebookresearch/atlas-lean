@@ -80,13 +80,6 @@ Source: derived here. -/
     stdGaussianFirstMoment (∅ : Set (EuclideanSpace ℝ (Fin d))) = 0 := by
   simp [stdGaussianFirstMoment]
 
-/-- The Gaussian partition energy is nonnegative, even without the partition hypothesis.
-
-Source: derived here. -/
-theorem stdGaussianPartitionEnergy_nonneg (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
-    0 ≤ stdGaussianPartitionEnergy parts := by
-  exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-
 /-- The Gaussian partition energy vanishes exactly when every part has zero first moment.
 
 Source: derived here. -/
