@@ -15,19 +15,33 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace GrossTori
+/-- **The three rings.** Index $0,1,2$ for $(T,N)=(0,2),(0,1),(1,1)$ in $w^2=Tw-N$. -/
 public abbrev K := Fin 3
+/-- **Exponents.** The index `e` stands for the exponent $e+1\in\{1,\dots,5\}$. -/
 public abbrev E := Fin 5
+/-- **The modulus.** `modulus e` is $3^{e+1}$. -/
 public def modulus (e : E) := 3^(e.val+1)
 private instance nonemptyLine (e : E) : NeZero (modulus e+modulus e/3) :=
     ⟨by unfold modulus; positivity⟩
+/-- **Indices of projective points.** $m+m/3$ indices for $m$ = `modulus e`; see `pt`. -/
 public abbrev L (e : E) := Fin (modulus e+modulus e/3)
+/-- **Chart of the projective line.** For $m$ = `modulus e`, an index $i<m$ gives $(1,i)$, and
+an index $m+j$ gives $(3j,1)$. -/
 public def pt (e : E) (i : L e) : ℕ×ℕ :=
   if i.val<modulus e then (1,i.val) else (3*(i.val-modulus e),1)
+/-- **Traces.** The coefficient $T$ of $w^2=Tw-N$: $0,0,1$. -/
 public def tr : K → ℕ := ![0,0,1]
+/-- **Norms of $w$.** The coefficient $N$ of $w^2=Tw-N$: $2,1,1$. -/
 public def nm : K → ℕ := ![2,1,1]
+/-- **Norm form.** `norm k (x, y)` is $x^2+Txy+Ny^2$. -/
 public def norm (k : K) (p : ℕ × ℕ) := p.1 ^ 2 + tr k * p.1 * p.2 + nm k * p.2 ^ 2
+/-- **Conductor of a line.** For $m$ = `modulus e` and $(x,y)$ = `pt e i`, the number
+$m/\gcd(m,x^2+Txy+Ny^2)$. -/
 public def cond (k : K) (e : E) (i : L e) := modulus e/(modulus e).gcd (norm k (pt e i))
+/-- **Unit test.** The element with coordinates `pt e g` has norm prime to 3. -/
 public abbrev unit (k : K) (e : E) (g : L e) := (norm k (pt e g))%3≠0
+/-- **Product.** With $(a,b)$ = `pt e g` and $(x,y)$ = `pt e v`, the coordinates of
+$(a+bw)(x+yw)$ modulo `modulus e`, that is $(ax-Nby,\ ay+bx+Tby)$. -/
 public def prodP (k : K) (e : E) (g v : L e) : ℕ×ℕ := let (a,b):=pt e g; let (x,y):=pt e v
   ((a*x+modulus e-(nm k*b*y)%modulus e)%modulus e,(a*y+b*x+tr k*b*y)%modulus e)
 private def inv1Part0 : Array ℕ := #[0,1,2]
@@ -305,6 +319,8 @@ private def labelOfK2E4 : (ℕ → ℕ) := tagk2e4
 private def labelOfK2E5 : (ℕ → ℕ) := tagk2e5
 private def labelOfK2 : E → (ℕ → ℕ) := ![labelOfK2E1,labelOfK2E2,labelOfK2E3,labelOfK2E4,
     labelOfK2E5]
+/-- **Orbit labels.** A table assigning to each point index a label; the main theorem shows that
+two points share a label exactly when a unit moves one to the other. -/
 public def labelOf : K → E → (ℕ → ℕ) := ![labelOfK0,labelOfK1,labelOfK2]
 private def witK0E1 : (ℕ → ℕ) := wk0e1
 private def witK0E2 : (ℕ → ℕ) := wk0e2
@@ -324,6 +340,8 @@ private def witK2E3 : (ℕ → ℕ) := wk2e3
 private def witK2E4 : (ℕ → ℕ) := wk2e4
 private def witK2E5 : (ℕ → ℕ) := wk2e5
 private def witK2 : E → (ℕ → ℕ) := ![witK2E1,witK2E2,witK2E3,witK2E4,witK2E5]
+/-- **Witness table.** For each point index, the index of an element used inside the proof to
+carry the orbit representative to that point. -/
 public def wit : K → E → (ℕ → ℕ) := ![witK0,witK1,witK2]
 private def representativesK0E1 : (List ℕ) := [0,1,2]
 private def representativesK0E2 : (List ℕ) := [0,1,2,5,7]
@@ -346,6 +364,7 @@ private def representativesK2E4 : (List ℕ) := [0,1]
 private def representativesK2E5 : (List ℕ) := [0,1]
 private def representativesK2 : E → (List ℕ) := ![representativesK2E1,representativesK2E2,
     representativesK2E3,representativesK2E4,representativesK2E5]
+/-- **Orbit representatives.** For each label, the index of one point with that label. -/
 public def representatives : K → E → (List ℕ) := ![representativesK0,representativesK1,
     representativesK2]
 private def sizesK0E1 : (List ℕ) := [2,1,1]
@@ -366,6 +385,8 @@ private def sizesK2E3 : (List ℕ) := [27,9]
 private def sizesK2E4 : (List ℕ) := [81,27]
 private def sizesK2E5 : (List ℕ) := [243,81]
 private def sizesK2 : E → (List ℕ) := ![sizesK2E1,sizesK2E2,sizesK2E3,sizesK2E4,sizesK2E5]
+/-- **Orbit sizes.** A table of sizes per label; the main theorem shows that each is the number
+of points with that label. -/
 public def sizes : K → E → (List ℕ) := ![sizesK0,sizesK1,sizesK2]
 private def conductorsK0E1 : (List ℕ) := [3,1,1]
 private def conductorsK0E2 : (List ℕ) := [9,3,1,3,1]
@@ -388,11 +409,17 @@ private def conductorsK2E4 : (List ℕ) := [81,27]
 private def conductorsK2E5 : (List ℕ) := [243,81]
 private def conductorsK2 : E → (List ℕ) := ![conductorsK2E1,conductorsK2E2,conductorsK2E3,
     conductorsK2E4,conductorsK2E5]
+/-- **Orbit conductors.** A table of conductors per label; the main theorem shows that each
+point's `cond` equals the entry of its label. -/
 public def conductors : K → E → (List ℕ) := ![conductorsK0,conductorsK1,conductorsK2]
 private def inv (e : E) := (![inv1,inv2,inv3,inv4,inv5]:E → ℕ → ℕ) e
+/-- **Action on lines.** The index, in the chart `pt`, of the line through the product of the
+element `pt e g` and the line `pt e x`. -/
 public def action (k : K) (e : E) (g x : L e) : L e := let (u,v):=prodP k e g x
   Fin.ofNat _ (if u%3≠0 then (v*inv e u)%modulus e else modulus e+((u*inv e v)%modulus e)/3)
+/-- **Same orbit.** Some unit carries the line `x` to the line `y`. -/
 public def moves (k : K) (e : E) (x y : L e) := ∃ g:L e,unit k e g ∧ action k e g x=y
+/-- **Representative point.** The point index listed in `representatives` for label `c`. -/
 public def rep (k : K) (e : E) (c : ℕ) : L e := Fin.ofNat _ ((representatives k e).getD c 0)
 private def cert (k : K) (e : E) (c : Fin (representatives k e).length) :=
   let p:=rep k e c.val; let n:=modulus e
@@ -431,6 +458,8 @@ private lemma normRule {d n b : ℕ} (hn : 0 < n) : n ∣ b * d ↔ n / n.gcd d 
        _ ↔ n/g∣b*(d/g) := Nat.mul_dvd_mul_iff_left hpos
        _ ↔ n/g∣b := ⟨fun h => (Nat.coprime_div_gcd_div_gcd hpos).dvd_of_dvd_mul_right h,
          fun h => dvd_mul_of_dvd_left h _⟩
+/-- **Fixing a line.** Multiplication by the element `pt e u` sends the coordinates `pt e v` to a
+scalar multiple of themselves modulo `modulus e`. -/
 public def preserves (k : K) (e : E) (u v : L e) :=
   let a:ZMod (modulus e):=(pt e u).1; let b:ZMod (modulus e):=(pt e u).2
   let x:ZMod (modulus e):=(pt e v).1; let y:ZMod (modulus e):=(pt e v).2
@@ -450,9 +479,14 @@ private lemma proj (k : K) (e : E) (u v : L e) : preserves k e u v ↔ cond k e 
   rw [detEquiv,det]; change (((pt e u).2:ZMod (modulus e))*(norm k (pt e v):ℕ)=0) ↔ _
   rw [←Nat.cast_mul,CharP.cast_eq_zero_iff (ZMod (modulus e)) (modulus e)]
   exact normRule (by unfold modulus; positivity)
+/-- **Orbit profile.** The number of labels with conductor `d` and size `l`. -/
 public def profile (k : K) (e : E) (d l : ℕ) := ((List.range (representatives k e).length).filter
     (fun c =>
   (conductors k e).getD c 0==d && (sizes k e).getD c 0==l)).length
+/-- **Expected orbit pattern.** In the split case $2e+1$ orbits: two of size 1 at conductor 1,
+and for $1\le j\le e$ two orbits (one when $j=e$) of size $2\cdot3^{j-1}$ at conductor $3^j$.
+In the inert case one orbit of size $4m/3$ at conductor $m$. In the ramified case two orbits,
+of sizes and conductors $m/3$ and $m$. Here $m$ = `modulus e`. -/
 public def shape (k : K) (e : E) := let m := modulus e; let n := e.val + 1
   if k = 0 then (2 * n + 1 = (representatives k e).length ∧ profile k e 1 1 = 2 ∧
     (∀ f:Fin 6,1≤f.val → f.val≤n → profile k e (3^f.val) (2*3^(f.val-1))=if f.val=n then 1 else 2))
