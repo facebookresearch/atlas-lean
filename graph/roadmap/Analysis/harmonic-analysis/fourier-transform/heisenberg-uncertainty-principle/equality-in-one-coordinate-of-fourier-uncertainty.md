@@ -41,4 +41,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=205), AMS Graduate Studies in Mathematics 157 (2014), §7.1: the Fourier conventions (7.3)–(7.4), pp. 187–188, and the inequality, Theorem 7.11, (7.18), printed p. 193. The main result, the classification of the equality cases, is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=205), AMS Graduate Studies in Mathematics 157 (2014), §7.1: the Fourier conventions (7.3)–(7.4), pp. 187–188, and the inequality, Theorem 7.11, (7.18), printed p. 193.
+
+- G. B. Folland and A. Sitaram, *The uncertainty principle: a mathematical survey*, J. Fourier Anal. Appl. 3 (1997), §1, Theorem 1.1 and the equality statement following (1.2), pp. 209–210: in one dimension equality selects translated and modulated Gaussians. Corollary 2.6 on p. 213 gives the one-coordinate inequality in higher dimensions.
+
+For dimension greater than one, the equality classification with a single Gaussian width and an arbitrary nonzero transverse Schwartz factor is derived here.
