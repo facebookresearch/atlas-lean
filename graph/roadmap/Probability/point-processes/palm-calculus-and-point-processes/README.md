@@ -28,6 +28,11 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Rényi’s characterization of a Poisson process by void probabilities](renyi-poisson-characterization.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
 
+## Weights in interpoint intervals
+
+- [Lower integral over a countable set](lower-integral-over-a-countable-set.md)
+- [Balance of weights assigned to successive point intervals](weight-balance-for-successive-point-intervals.md)
+
 ## Martingale characterization and time change
 
 - [Watanabe's characterization for a deterministic clock](watanabe-deterministic-clock.md)
