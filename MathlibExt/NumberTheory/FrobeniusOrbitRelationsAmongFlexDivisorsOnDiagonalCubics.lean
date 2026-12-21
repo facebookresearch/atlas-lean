@@ -953,23 +953,26 @@ private lemma shape :
   by decide +kernel
 
 /--
-**Orbit-sum line relations on the flexes of diagonal cubics.** Over $\mathbf F_{19}$ take
-$2^aX^3+2^bY^3+Z^3=0$ for $0\le a,b<3$. Its nine geometric flexes have one zero coordinate.
-Work over $\mathbf F_{19}[s]/(s^3-2)$ and let Frobenius raise the coordinates to the
-nineteenth power. Take the integral degree-zero divisors on the flexes that are fixed by
-Frobenius. Put $H$ equal to the sum of the three flexes at $Z=0$.
+**Orbit-sum line relations on the axis points of diagonal cubics.** Over $\mathbf F_{19}$
+take $2^aX^3+2^bY^3+Z^3=0$ for $0\le a,b<3$, and work over $\mathbf F_{19}[s]/(s^3-2)$. There
+the curve has nine points with a zero coordinate, and every projective point of the curve with
+$xyz=0$ is one of them. Let Frobenius raise the coordinates to the nineteenth power; it permutes
+the nine points. Take the integral degree-zero divisors on the nine points that are
+fixed by Frobenius. Put $H$ equal to the sum of the three points at $Z=0$.
 
-Use all twelve lines through three distinct flexes, and all nine tangent lines at a flex.
-Let $D_L$ be the section of the cubic by $L$, counting the tangent at $P$ as $3P$. For every
-Frobenius orbit $O$ of these lines impose the relation $\sum_{L\in O} D_L-|O|H$. The
-resulting quotient is $C_3\oplus C_3$ when $a=b=0$, is $C_3$ when exactly two of $a,b,0$ are
-equal, and is trivial when the three exponents are distinct. This concerns the lattice of
-orbit-sum relations, without identifying it a priori with the full rational Picard group.
+Use the twelve divisors $P+Q+R$ for the triples of distinct collinear points among the nine,
+and the nine divisors $3P$. For every Frobenius orbit $O$ of these twenty-one divisors impose
+the relation $\sum_{D\in O} D-|O|H$. The resulting quotient is $C_3\oplus C_3$ when $a=b=0$, is
+$C_3$ when exactly two of $a,b,0$ are equal, and is trivial when the three exponents are
+distinct. The intended reading is that the nine points are the flexes of the cubic, that
+$P+Q+R$ is its section by the line through $P,Q,R$, and that $3P$ is its section by the tangent
+at $P$; these identifications are not formalized here. This concerns the lattice of orbit-sum
+relations, without identifying it a priori with the full rational Picard group.
 
 Source: Greg W. Anderson, [A determinantal procedure for calculating Jacobians of genus 1
 curves](https://swc-math.github.io/aws/2000/00AndersonPD.pdf#page=4), Arizona Winter School 2000
 project description, §2.1, p. 4, the diagonal-cubic check. The source gives a characteristic-zero
-test family. The nine finite reductions, their Frobenius actions and integral flex-divisor quotients
+test family. The nine finite reductions, their Frobenius actions and integral divisor quotients
 are a derived finite problem.
 -/
 public theorem frobenius_orbit_relations_among_flex_divisors_on_diagonal_cubics
