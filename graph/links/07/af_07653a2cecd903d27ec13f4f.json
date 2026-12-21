@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/constant-curvature-formulas/model-cos-of-pos.md"}], "id": "af_07653a2cecd903d27ec13f4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelCos_of_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-padding/decode-length.md"}], "id": "af_6e5d1235f578d3437b42b800", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardPadding.decodeLength"}}]}

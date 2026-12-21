@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/is-integral.md"}], "id": "af_14f835a6985611797e09ddd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.WeierstrassModel.isIntegral"}}]}

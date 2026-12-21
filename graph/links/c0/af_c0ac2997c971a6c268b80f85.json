@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md"}], "id": "af_c0ac2997c971a6c268b80f85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PerfectTorsionDeterminants.TotalQuotient"}}]}

@@ -12,11 +12,15 @@ Let $k$ be a field of characteristic $0$, $V$ a finite-dimensional vector space 
 
 ## Proof depends on
 
+- [Solvability under extension of scalars](solvability-under-extension-of-scalars.md)
+- [Polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md)
 - [Engel's theorem: nilpotent operators are simultaneously strictly upper triangular](../solvable-and-nilpotent-lie-algebras/engel-strictly-upper-triangular.md)
 
 ## Expansion
 
-Attach solvability under extension of the base field (Milne, Proposition 3.3, p. 34) and polynomial interpolation of the conjugate eigenvalues over $\mathbb C$ (Remark 1.23(b), p. 21, used in Theorem 3.17, p. 39).
+- Find a source for the reduction of the criterion to a base field finitely generated over $\mathbb Q$.
+- Prove that a field finitely generated over $\mathbb Q$ embeds into $\mathbb C$ (stated without proof in Milne, 2013, Chapter I, §3, proof of Theorem 3.17, p. 39).
+- Prove that if $k=\mathbb C$ and $x\in[\mathfrak g,\mathfrak g]$, then $[Q(x),\mathfrak g]\subseteq\mathfrak g$ for every polynomial $Q$ as in [polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md) with $\alpha=x$ (stated without proof in Milne, 2013, Chapter I, §3, proof of Theorem 3.17, p. 39).
 
 ## Sources
 

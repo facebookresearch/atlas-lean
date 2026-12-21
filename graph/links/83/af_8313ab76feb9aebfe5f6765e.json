@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parvaresh-vardy-power-list/agreement-identity.md"}], "id": "af_8313ab76feb9aebfe5f6765e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ParvareshVardy.agreement_identity"}}]}

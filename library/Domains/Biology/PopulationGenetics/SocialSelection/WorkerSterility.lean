@@ -53,9 +53,13 @@ colony numbers.
 * `gyneNumber`, `droneNumber`: the numbers of gynes and drones the colonies produce.
 * `deathRate`, `colonyField`, `modelField`: the death rate `φ`, the colony vector field for given
   gynes and drones, and the vector field of the model.
+* `IsColonyDynamicsAt`: the model equation at a time, with the full reproductive fractions
+  `g` and `k`, nonnegative counts and the bounds and normalizations of `r` and `p`.
 
 ## Main results
 
+* `IsColonyDynamicsAt.hasDerivAt`: the derivative with reproductive fractions `g` and `k` is
+  `g kⁿ` times `modelField`.
 * `daughterFraction_wildTypeQueen`, `daughterFraction_heterozygousQueen`,
   `daughterFraction_mutantQueen`: the genotype fractions of the daughters of `AA,m`, `Aa,m` and
   `aa,m` colonies, whose queens are wild-type, heterozygous and mutant homozygotes.
@@ -86,11 +90,11 @@ The colony's offspring are derived from Mendel's law rather than written down: t
 daughters (`daughterLaw`) and sons (`transmit`) and the workers' sons are laws built from
 `transmit`, and the fractions of the source's Eqs. (8)–(9) are theorems. The sterility rule is
 a parameter, so the definitions cover both cases of the source, which writes the numbers of
-gynes and drones out for each. `r` and `p` are arbitrary functions `ℝ → ℝ`, and the source's
-conventions `p 1 = 1` and `r 0 = 1` are not built in. `p 1 = 1` is a hypothesis where it is used,
-for the drones of `aa,n` colonies, whose workers are all sterile: there `workerSonFraction` is
-`0 / 0 = 0`, and `p 1 = 1` makes its weight `1 - p 1` vanish. `r 0 = 1` is used nowhere; the
-statements keep `r 0`.
+gynes and drones out for each. The field `modelField` accepts arbitrary functions `r` and `p`
+of type `ℝ → ℝ`. Its domain is unrestricted, while `IsColonyDynamicsAt` requires `p 1 = 1` and
+`r 0 = 1`. The condition `p 1 = 1` matters for the drones of `aa,n` colonies, whose workers are
+all sterile: there `workerSonFraction` is `0 / 0 = 0`, and `p 1 = 1` makes its weight `1 - p 1`
+vanish. The formulas for the numbers of gynes keep `r 0` explicit.
 
 The conservation of the total along solutions (`sum_eq_of_hasDerivAt_modelField`) is stated for
 solutions defined for all times; its proof solves the linear equation
@@ -346,7 +350,50 @@ noncomputable def modelField (D : Dominance) (r p : ℝ → ℝ) (n : ℕ) [NeZe
     (X : Colony n → ℝ) : Colony n → ℝ :=
   colonyField n c (gyneNumber D r n X) (droneNumber D r p n X) X
 
+/-- **Colony dynamics for a worker-sterility allele at time $t$.** For $n \ge 1$ matings,
+$X_{G,m}(t) \ge 0$ counts colonies with queen genotype $G$ and $m$ mates carrying $a$. Fix either
+recessive or dominant sterility `D`. For sterile worker fraction $z \in [0,1]$, the reproductive
+rate $r_z$ is nonnegative and the queen's share $p_z$ of males belongs to $[0,1]$, with
+$r_0 = p_1 = 1$. The fractions $g,k \in (0,1]$ of females becoming gynes and males able to mate
+give $x_G = g$ times `gyneNumber` at $G$ and $y_s = k$ times `droneNumber` at allele $s$.
+Daughters inherit from the queen and a random mate. Each son inherits from the queen or from
+a reproductive worker sampled in proportion to genotype.
+
+For constant $c > 0$, the derivative at $t$ satisfies
+$$
+\dot X_{G,m} = \binom{n}{m} x_G y_A^{n-m} y_a^m -
+  \frac{(x_{AA} + x_{Aa} + x_{aa})(y_A + y_a)^n}{c} X_{G,m}.
+$$
+
+Source: the ATLAS page *Colony dynamics model for worker-sterility alleles*, including the
+common factors in its Expansion. It cites [J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak,
+*The evolution of non-reproductive workers in insect colonies with haplodiploid genetics*
+(Model and Materials and methods, Eqs. (5)–(9))][olejarz2015workers] (not read; unverified). -/
+def IsColonyDynamicsAt (D : Dominance) (r p : ℝ → ℝ) (n : ℕ) [NeZero n] (c g k : ℝ)
+    (X : ℝ → Colony n → ℝ) (t : ℝ) : Prop :=
+  0 < c ∧ g ∈ Set.Ioc 0 1 ∧ k ∈ Set.Ioc 0 1 ∧
+    r 0 = 1 ∧ p 1 = 1 ∧ (∀ z ∈ Set.Icc (0 : ℝ) 1, 0 ≤ r z ∧ p z ∈ Set.Icc 0 1) ∧
+    (∀ i, 0 ≤ X t i) ∧ HasDerivAt X (colonyField n c (g • gyneNumber D r n (X t))
+      (k • droneNumber D r p n (X t)) (X t)) t
+
 variable {n : ℕ} [NeZero n]
+
+/-- **Reproductive fractions rescale the colony field.** At a time $t$ satisfying
+`IsColonyDynamicsAt`, the derivative of the colony numbers is $g k^n$ times the field
+`modelField` with both fractions set to one.
+
+Source: derived here from `IsColonyDynamicsAt` by homogeneity of the birth and death terms. -/
+theorem IsColonyDynamicsAt.hasDerivAt {D : Dominance} {r p : ℝ → ℝ} {c g k : ℝ}
+    {X : ℝ → Colony n → ℝ} {t : ℝ} (h : IsColonyDynamicsAt D r p n c g k X t) :
+    HasDerivAt X ((g * k ^ n) • modelField D r p n c (X t)) t := by
+  obtain ⟨_, _, _, _, _, _, _, hX⟩ := h
+  convert hX using 1
+  funext i
+  simp only [modelField, colonyField, deathRate, Pi.smul_apply, smul_eq_mul, ← mul_add, mul_pow]
+  have hk : k ^ n = k ^ (n - i.2) * k ^ (i.2 : ℕ) := by
+    rw [← pow_add, Nat.sub_add_cancel (Fin.is_le i.2)]
+  rw [hk]
+  ring
 
 /-! ### The genotypes of a colony's offspring -/
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# KEMENY SCORE is NP-complete
+# KEMENY SCORE belongs to NP
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "Voting schemes for which it can be
@@ -20,7 +20,6 @@ doi:10.1145/371920.372165, Appendix B, Theorem 11.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
 
@@ -29,7 +28,7 @@ public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
 namespace MetaMathlibExt.Complexity.NPComplete.KemenyScore
 
 /-!
-# KEMENY SCORE is NP-complete
+# KEMENY SCORE belongs to NP
 
 An election has a set `C` of candidates and a collection of voters, each with a ranking (a
 total order) of `C`; several voters may cast the same ranking. The Kemeny objective of a
@@ -49,23 +48,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states only `kemenyScore_mem_NP`, the membership of KEMENY SCORE in
+`Cslib.Complexity.NP`. The polynomial-time many-one reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.KemenyScoreHardness`.
 -/
 
 /-- **KEMENY SCORE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted kemenyScore_mem_NP :
     kemenyScoreDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to KEMENY SCORE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Dwork, Kumar, Naor and
-Sivakumar (2001), Theorem 11. -/
-public theorem_wanted satDec_polyManyOneRed_kemenyScore :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec kemenyScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.KemenyScore

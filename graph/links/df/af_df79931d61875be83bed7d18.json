@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/coefficient-int-map-equivariant.md"}], "id": "af_df79931d61875be83bed7d18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.coefficientIntMap_equivariant"}}]}

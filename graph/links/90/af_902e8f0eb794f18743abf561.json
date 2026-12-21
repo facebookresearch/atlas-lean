@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/grammars-for-specific-languages/middle-letter/successors.md"}], "id": "af_902e8f0eb794f18743abf561", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MiddleLetter.successors"}}]}

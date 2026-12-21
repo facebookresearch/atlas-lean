@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/umlauf/sweep-to-sub.md"}], "id": "af_730dca7cce0f1f3653b84f2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.Umlauf.sweepTo_sub"}}]}

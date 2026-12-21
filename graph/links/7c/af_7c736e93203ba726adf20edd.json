@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-rev-match-of-subset-and-no-cross.md"}], "id": "af_7c736e93203ba726adf20edd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_revMatch_of_subset_and_noCross"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/is-prdson-of-monotone-comp.md"}], "id": "af_7c16a3ba334e94bcae7baf30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isPRDSOn_of_monotone_comp"}}]}

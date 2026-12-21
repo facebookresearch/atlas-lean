@@ -21,7 +21,7 @@ Then $\rho(q_3)\leq\rho(p)$. All coefficients inside the multipliers are used as
 ## Proof depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for coefficient convolution when multiplying polynomials.
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the absolute values used in the coefficient estimates.
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the absolute values used in the coefficient estimates.
 - Melman obtains the scalar comparison from the one-by-one case of Theorem 2.1: use the absolute value norm and the coefficient triangle inequalities from its proof (arXiv v1, §2).
 
 ## Expansion

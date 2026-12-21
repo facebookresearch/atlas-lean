@@ -20,7 +20,6 @@ universe u
 example {S S' : Scheme.{u}} (s : S' ⟶ S) {X' : Scheme.{u}} {x' : X' ⟶ S'}
     (A : DescentAction s x')
     {Y : Scheme.{u}} (p : X' ⟶ Y) [Flat p] [Surjective p] [QuasiCompact p]
-    (w : pullback.fst (x' ≫ s) s ≫ p = A.act ≫ p)
     (hR : IsPullback (pullback.fst (x' ≫ s) s) A.act p p)
     (f : Y ⟶ S) (hpf : p ≫ f = x' ≫ s) :
     ∃ (e : pullback f s ≅ X') (he : e.hom ≫ x' = pullback.snd f s),
@@ -29,7 +28,7 @@ example {S S' : Scheme.{u}} (s : S' ⟶ S) {X' : Scheme.{u}} {x' : X' ⟶ S'}
           (by rw [Category.comp_id, ← Category.assoc, he])
           (by rw [Category.comp_id, Category.id_comp]) ≫ A.act =
         (DescentAction.canonical s f).act ≫ e.hom :=
-  DescentAction.effective_of_isPullback_of_flat_surjective s A p w hR f hpf
+  DescentAction.effective_of_isPullback_of_flat_surjective s A p hR f hpf
 
 -- `exactSource` consumer with the original binders.
 example (R : Type u) [CommRing R] (R' : Type u) [CommRing R'] [Algebra R R']

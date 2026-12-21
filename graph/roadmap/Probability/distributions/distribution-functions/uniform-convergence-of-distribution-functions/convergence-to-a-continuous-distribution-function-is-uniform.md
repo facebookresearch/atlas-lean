@@ -11,7 +11,7 @@ $X_n \Rightarrow X_\infty$ and $F_\infty$ is continuous, then $\sup_{x \in \math
 ## Proof depends on
 
 - [Properties of the distribution function of a random variable](../properties-of-distribution-functions/distribution-function-properties.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

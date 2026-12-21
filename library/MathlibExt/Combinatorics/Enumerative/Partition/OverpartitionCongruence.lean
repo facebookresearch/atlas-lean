@@ -1474,30 +1474,13 @@ private theorem opc_hasSum_mul_of_abs_summable (F G : ℤ⟦X⟧) (q : ℂ)
       ((∑' n : ℕ, (((((F.coeff n : ℤ))) : ℂ)) * q ^ n)
         * (∑' n : ℕ, (((((G.coeff n : ℤ))) : ℂ)) * q ^ n))
       ∧ Summable fun n : ℕ => ‖((((((F * G).coeff n : ℤ))) : ℂ)) * q ^ n‖ := by
-  have hterm : ∀ n : ℕ, (∑ kl ∈ Finset.antidiagonal n,
-        (((((F.coeff kl.1 : ℤ))) : ℂ)) * q ^ kl.1
-          * ((((((G.coeff kl.2 : ℤ))) : ℂ)) * q ^ kl.2))
-      = ((((((F * G).coeff n : ℤ))) : ℂ)) * q ^ n := by
-    intro n
-    rw [PowerSeries.coeff_mul, Int.cast_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl (fun kl hkl => ?_)
-    obtain ⟨i, k⟩ := kl
-    have hmem : i + k = n := Finset.mem_antidiagonal.mp hkl
-    have hpair : (((((F.coeff i : ℤ))) : ℂ)) * q ^ i
-          * ((((((G.coeff k : ℤ))) : ℂ)) * q ^ k)
-        = (((((F.coeff i * G.coeff k : ℤ))) : ℂ)) * q ^ (i + k) := by
-      rw [Int.cast_mul, pow_add]
-      ring
-    rw [← hmem]
-    exact hpair
-  have hnorm := summable_norm_sum_mul_antidiagonal_of_summable_norm hF hG
-  have htsum := tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hF hG
-  have hHas : HasSum (fun n : ℕ => ((((((F * G).coeff n : ℤ))) : ℂ)) * q ^ n)
-      ((∑' n : ℕ, (((((F.coeff n : ℤ))) : ℂ)) * q ^ n)
-        * (∑' n : ℕ, (((((G.coeff n : ℤ))) : ℂ)) * q ^ n)) := by
-    have h2 := hnorm.of_norm.hasSum.congr_fun (fun n => (hterm n).symm)
-    rwa [← htsum] at h2
-  exact ⟨hHas, hHas.summable.norm⟩
+  have h := (summable_norm_sum_mul_antidiagonal_of_summable_norm hF hG).of_norm.hasSum
+  rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hF hG] at h
+  refine (fun h' : HasSum _ _ => ⟨h', h'.summable.norm⟩) (h.congr_fun fun n => ?_)
+  rw [PowerSeries.coeff_mul, Int.cast_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun kl hkl => by
+    have h : kl.1 + kl.2 = n := Finset.mem_antidiagonal.mp hkl
+    rw [← h, pow_add]; push_cast; ring
 
 /-- Norm summability from a uniform coefficient bound. -/
 private theorem opc_summable_norm_series (F : ℤ⟦X⟧) (C : ℝ) (q : ℂ)
@@ -2056,10 +2039,7 @@ end
 namespace MetaMathlibExt
 
 open PowerSeries in
-/-- The square theta series is reciprocal to the overpartition generating function at `-X`. -/
-public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
-    squareThetaSeries * rescale (-1 : ℤ) (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))) = 1 := by
-  suffices h : squareThetaSeries = opcTheta by rw [h, opc_theta_mul_rescale_genFun]
+private theorem squareThetaSeries_eq_opcTheta : squareThetaSeries = opcTheta := by
   ext n
   rw [opc_theta_coeff_eq_card, squareThetaSeries, coeff_mk, ← Nat.card_eq_finsetCard]
   apply congrArg (Nat.cast : ℕ → ℤ)
@@ -2075,6 +2055,21 @@ public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
     rw [neg_sq, h] at this
     omega
   · simpa [h] using Int.le_self_sq x
+
+open PowerSeries in
+/-- The coefficient of degree `n` in the square of the square theta series counts ordered
+pairs of integers whose squares sum to `n`. -/
+public theorem coeff_squareThetaSeries_sq (n : ℕ) :
+    coeff n (squareThetaSeries ^ 2) =
+      (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = (n : ℤ)} : ℤ) := by
+  rw [squareThetaSeries_eq_opcTheta, sq, opcTheta, opc_coeff_mul_thetaOn]
+  simp only [opcSq, true_and]
+
+open PowerSeries in
+/-- The square theta series is reciprocal to the overpartition generating function at `-X`. -/
+public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
+    squareThetaSeries * rescale (-1 : ℤ) (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))) = 1 := by
+  rw [squareThetaSeries_eq_opcTheta, opc_theta_mul_rescale_genFun]
 
 set_option linter.unusedVariables false in
 /--

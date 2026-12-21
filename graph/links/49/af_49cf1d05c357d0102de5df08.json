@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/not-prg-secure-of-card-le.md"}], "id": "af_49cf1d05c357d0102de5df08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.not_prgSecure_of_card_le"}}]}

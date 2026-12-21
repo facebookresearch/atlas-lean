@@ -14,6 +14,11 @@ namespace MathlibExtTest.Combinatorics.Enumerative.IndexFactorizationMultisectio
 
 open MetaMathlibExt
 
+-- A repeated root gives two copies of Γ(1) in the normalisation at zero.
+example : gammaQuadraticRatio 1 1 0 = 1 := by
+  apply gammaQuadraticRatio_zero_right _ _ one_ne_zero
+  norm_num [Complex.zero_cpow]
+
 -- At `(a, b, z) = (1, 2, 1/2)` the first quadratic is `(m + 1) ^ 2 + 1 > 0` on integers.
 private theorem hb_one_two_half (m : ℤ) : (m : ℂ) ^ 2 + 2 * (1 : ℂ) * m + 2 ≠ 0 := by
   intro hcon

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/cofree-inverse-sequences/sequential-cofree-functor.md"}], "id": "af_f03462b8816ecfb520a941e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.sequentialCofreeFunctor"}}]}

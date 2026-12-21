@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/area-deriv-eq-zero-of-mach-eq-one.md"}], "id": "af_2016e56994bb2d16c0a4b252", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.area_deriv_eq_zero_of_mach_eq_one"}}]}

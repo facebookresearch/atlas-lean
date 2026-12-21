@@ -10,7 +10,7 @@ The **chain of generalized eigenvectors** ending at $w$ is the ordered list $v_1
 
 ## Depends on
 
-- [Complex Square Matrix](../../not-yet-classified/crouzeix-constant/complex-square-matrix.md)
+- [Complex Square Matrix](../../operator-theory/spectral-theory/crouzeix-constant/complex-square-matrix.md)
 - [Matrix Operator](../linear-systems-and-fundamental-matrices/matrix-operator.md): matrix–vector multiplication; the linked page gives the real case, and here the action is over $K$.
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): the first vector of the chain.
@@ -21,4 +21,4 @@ The **chain of generalized eigenvectors** ending at $w$ is the ordered list $v_1
 
 ## Related topics
 
-- [Matrix of an endomorphism on a Jordan chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/to-matrix-eq-jordan-block.md): the case in which the chain is a basis.
+- [Matrix of an endomorphism on a Jordan chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/to-matrix-eq-jordan-block.md): the case in which the chain is a basis.

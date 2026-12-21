@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/rays-and-ends-of-infinite-graphs/is-end-ray.md"}], "id": "af_eb93959e0e98f7badb5ee561", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.EndDevouringRaysOpenGardenProblem735Wanted.IsEndRay"}}]}

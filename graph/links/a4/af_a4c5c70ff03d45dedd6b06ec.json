@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/pauli.md"}], "id": "af_a4c5c70ff03d45dedd6b06ec", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["MathlibExt.Quantum.PauliXZ.pauliXZ"]}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.pauli"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/multiresolution-approximations/is-multiresolution-approximation.md"}], "id": "af_29924db051362cf8ea27ccf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Multiresolution.IsMultiresolutionApproximation"}}]}

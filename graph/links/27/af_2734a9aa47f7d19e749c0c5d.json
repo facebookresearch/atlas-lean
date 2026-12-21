@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-split-mono-map-iff-of-nat-iso.md"}], "id": "af_2734a9aa47f7d19e749c0c5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isSplitMono_map_iff_of_natIso"}}]}

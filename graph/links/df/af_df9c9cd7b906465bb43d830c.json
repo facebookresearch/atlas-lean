@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fixed-support/restrict-supported-li-apply.md"}], "id": "af_df9c9cd7b906465bb43d830c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.restrictSupportedLI_apply"}}]}

@@ -10,9 +10,9 @@ $$
 ## Depends on
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [A normalized sine mode for the rectangular Dirichlet problem](normalized-dirichlet-sine-mode.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

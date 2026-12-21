@@ -513,8 +513,9 @@ theorem hasLaw_log_div_of_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Measure
       map_log_div_uniformIcc⟩
   exact hlaw.comp hpair
 
-/-- **Laplace null of the largest absolute score.** Let `P` be a probability measure, `b > 0` and
-`n ≥ 1`.
+/-- **Laplace null of the largest absolute score.** Let `P` be a measure, `b > 0` and `n ≥ 1`.
+Each part's distributional hypotheses make `P` a probability measure, which the source assumes;
+this is derived here.
 
 * If `W` and `Z` are independent and uniform on `[0, 1]`, then `D = log (W / Z)` has the Laplace
   law of location `0` and scale `1`.
@@ -534,7 +535,7 @@ defines; and the sentence after Equation 9 for the `p`-value `1 - F(x)`. The sou
 last part to the `n = 2m` scores of the subsequences overlapping a variant on both strands,
 which it treats as independent; independence is a hypothesis here. -/
 theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (hb : 0 < b) {n : ℕ} (hn : 0 < n) :
+    (hb : 0 < b) {n : ℕ} (hn : 0 < n) :
     (∀ W Z : Ω → ℝ, HasLaw W (volume.restrict (Icc (0 : ℝ) 1)) P →
         HasLaw Z (volume.restrict (Icc (0 : ℝ) 1)) P → IndepFun W Z P →
         HasLaw (fun ω => Real.log (W ω / Z ω)) (laplaceMeasure 0 1) P) ∧
@@ -549,7 +550,10 @@ theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   refine ⟨fun W Z hW hZ hind => hasLaw_log_div_of_uniform hW hZ hind,
     fun X hX hind => ⟨fun i => hasLaw_abs_of_hasLaw_laplaceMeasure hb (hX i),
       fun x hx => measureReal_iSup_abs_le hb hn hX hind hx, ?_, fun x hx => ?_⟩⟩
-  · have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
+  · -- The Laplace law of `X 0` makes `P` a probability measure.
+    have : IsProbabilityMeasure P :=
+      (hX ⟨0, hn⟩).isProbabilityMeasure_iff.2 (isProbabilityMeasure_laplaceMeasure hb 0)
+    have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
       AEMeasurable.iSup fun i =>
         (continuous_abs.measurable.comp_aemeasurable (hX i).aemeasurable)
     have hnonneg : ∀ ω, 0 ≤ ⨆ i, |X i ω| := fun ω =>
@@ -570,7 +574,9 @@ theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
         simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le]
         exact lt_of_lt_of_le ht (hnonneg ω)
       rw [hempty, measure_empty, ite_eq_right (not_le.2 ht), ENNReal.ofReal_zero]
-  · have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
+  · have : IsProbabilityMeasure P :=
+      (hX ⟨0, hn⟩).isProbabilityMeasure_iff.2 (isProbabilityMeasure_laplaceMeasure hb 0)
+    have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
       AEMeasurable.iSup fun i =>
         (continuous_abs.measurable.comp_aemeasurable (hX i).aemeasurable)
     have hcompl : {ω | x < ⨆ i, |X i ω|} = {ω | ⨆ i, |X i ω| ≤ x}ᶜ := by

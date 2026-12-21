@@ -21,6 +21,7 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import WantedExt.Combinatorics.Enumerative.OddFibonacciWanted
 public import MathlibExt.Combinatorics.Enumerative.TwoPatternAvoidanceCountsTwoPatternAvoiderCountLengthThree
+public import MathlibExt.Combinatorics.Enumerative.TwoPatternAvoidanceCountsClassicalStatGF213231
 
 /-!
 # Permutations avoiding two patterns of length three
@@ -38,7 +39,9 @@ the classical `HasPattern` of `OddFibonacciWanted`.
 The joint distribution of the ten statistics `asc`, `des`, `lrmax`, `rlmax`, `lrmin`, `rlmin`,
 `dasc`, `ddes`, `pk`, `vl` (Section 1 of the source) is the power series `classicalStatGF` over
 `MvPolynomial (Fin 10) ℚ`; its rational closed forms (Theorems 2, 3, 5) are stated after clearing
-denominators. Theorems 4 and 6 and Corollary 5 are false as printed and are not stated.
+denominators. Theorems 4 and 6 and Corollary 5 are false as printed and are not stated. The
+definition `classicalStatGF` is defined, and the theorem `classicalStatGF_213_231` is proved, in
+`MathlibExt.Combinatorics.Enumerative.TwoPatternAvoidanceCountsClassicalStatGF213231`.
 -/
 
 namespace MetaMathlibExt
@@ -118,37 +121,6 @@ public theorem permDoubleAscents_peaks_small :
       permPeaks (pattern3 ![0, 2, 1]) = 1 ∧ permValleys (pattern3 ![0, 2, 1]) = 0 ∧
       permPeaks (pattern3 ![1, 0, 2]) = 0 ∧ permValleys (pattern3 ![1, 0, 2]) = 1 := by
   decide
-
-/-- **Generating function of ten classical statistics over a pair of patterns.** For
-permutations $\tau$ and $\rho$ of $\{0, 1, 2\}$, let $S_n(\tau, \rho)$ be the set of permutations
-of $\{0, 1, \dots, n-1\}$ that contain neither $\tau$ nor $\rho$ as a classical pattern. The
-generating function $F_{(\tau, \rho)}$ is the formal power series
-$$F_{(\tau, \rho)} = \sum_{n \ge 0} \sum_{\sigma \in S_n(\tau, \rho)} x^n
-p^{\mathrm{asc}(\sigma)} q^{\mathrm{des}(\sigma)} u^{\mathrm{lrmax}(\sigma)}
-v^{\mathrm{rlmax}(\sigma)} s^{\mathrm{lrmin}(\sigma)} t^{\mathrm{rlmin}(\sigma)}
-y^{\mathrm{dasc}(\sigma)} z^{\mathrm{ddes}(\sigma)} \ell^{\mathrm{pk}(\sigma)}
-m^{\mathrm{vl}(\sigma)}$$
-in $x$ with coefficients in the polynomial ring $\mathbb{Q}[p, q, u, v, s, t, y, z, \ell, m]$.
-Here $\mathrm{asc}$ and $\mathrm{des}$ count ascents and descents, $\mathrm{lrmax}$ and
-$\mathrm{rlmax}$ left-to-right and right-to-left maxima, $\mathrm{lrmin}$ and $\mathrm{rlmin}$
-left-to-right and right-to-left minima, $\mathrm{dasc}$ and $\mathrm{ddes}$ double ascents and
-double descents, and $\mathrm{pk}$ and $\mathrm{vl}$ peaks and valleys. The empty permutation
-($n = 0$) contributes the constant term $1$.
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Section 1
-(the g.f. `F_(τ,ρ)`). -/
-public noncomputable def classicalStatGF (τ ρ : Equiv.Perm (Fin 3)) :
-    PowerSeries (MvPolynomial (Fin 10) ℚ) :=
-  PowerSeries.mk fun n => ∑ σ ∈ (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
-    ¬ HasPattern σ τ ∧ ¬ HasPattern σ ρ),
-      MvPolynomial.X 0 ^ permAscents σ * MvPolynomial.X 1 ^ permDescents σ *
-        MvPolynomial.X 2 ^ permLeftToRightMaxCount σ *
-        MvPolynomial.X 3 ^ permRightToLeftMaxCount σ *
-        MvPolynomial.X 4 ^ permLeftToRightMinCount σ *
-        MvPolynomial.X 5 ^ permRightToLeftMinCount σ *
-        MvPolynomial.X 6 ^ permDoubleAscents σ * MvPolynomial.X 7 ^ permDoubleDescents σ *
-        MvPolynomial.X 8 ^ permPeaks σ * MvPolynomial.X 9 ^ permValleys σ
 
 /-- **Ten classical statistics over permutations avoiding $123$ and $132$.** Let $F$ be the
 joint generating function of the ten classical statistics over the permutations avoiding both
@@ -247,52 +219,6 @@ public theorem_wanted classicalStatGF_132_321 :
         v ^ 2 * x ^ 5 * y ^ 2 + m * p ^ 3 * q * s ^ 2 * t ^ 3 * u ^ 3 * v ^ 2 * x ^ 5 * y ^ 2
         - p ^ 3 * t ^ 2 * u ^ 2 * x ^ 3 * y ^ 3 - p ^ 3 * s * t ^ 3 * u ^ 3 * v * x ^ 4 * y ^ 3
         - p ^ 3 * q * s ^ 2 * t ^ 3 * u ^ 3 * v ^ 2 * x ^ 5 * y ^ 3
-
-/-- **Ten classical statistics over permutations avoiding $213$ and $231$.** Let $F$ be the
-joint generating function of the ten classical statistics over the permutations avoiding both
-patterns $213$ and $231$: a formal power series in $x$ over
-$\mathbb{Q}[p, q, u, v, s, t, y, z, \ell, m]$ in which $x$ marks the length and
-$p, q, u, v, s, t, y, z, \ell, m$ mark the numbers of ascents, descents, left-to-right maxima,
-right-to-left maxima, left-to-right minima, right-to-left minima, double ascents, double
-descents, peaks and valleys, respectively. Then
-$(1 - ptuxy)(1 - qsvxz)\bigl((1 - ptxy)(1 - qvxz) - \ell mpqtvx^2\bigr)\, F$ equals
-$$
-svx\Bigl(qz(qvxz - 1) + p^2t^3u^2x^2y\bigl(\ell(m - 1)qvx - (y - 1)(qvxz - 1)\bigr) +
-t\bigl(u(1 - qvxz)(1 + pqxyz) + pqxz(\ell mqvx + y - qvxyz)\bigr) -
-pt^2ux\bigl(-\ell quvx - u(y - 1)(qvxz - 1) + (1 + pqxyz)(\ell mqvx + y - qvxyz)\bigr)\Bigr) -
-qs^2tuv^2x^2\Bigl(mptx(ptuxy - 1)\bigl(1 + (\ell - 1)qvxz\bigr) -
-(ptxy - 1)\bigl((1 - z)(qvxz - 1) +
-ptux\bigl(z(1 + \ell qvx - qvxz) + y(z - 1)(qvxz - 1)\bigr)\bigr)\Bigr) +
-(ptuxy - 1)\bigl(\ell mpqtvx^2 - (1 - ptxy)(1 - qvxz)\bigr).
-$$
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 5
-(`integers-2026-A18-thm-5`). -/
-public theorem_wanted classicalStatGF_213_231 :
-    let x : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.X
-    let p : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 0)
-    let q : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 1)
-    let u : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 2)
-    let v : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 3)
-    let s : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 4)
-    let t : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 5)
-    let y : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 6)
-    let z : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 7)
-    let ℓ : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 8)
-    let m : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 9)
-    ((1 - p * t * u * x * y) * (1 - q * s * v * x * z) * ((1 - p * t * x * y) * (1 - q * v * x * z)
-        - ℓ * m * p * q * t * v * x ^ 2)) *
-        classicalStatGF (pattern3 ![1, 0, 2]) (pattern3 ![1, 2, 0]) =
-      s * v * x * (q * z * (q * v * x * z - 1) + p ^ 2 * t ^ 3 * u ^ 2 * x ^ 2 * y * (ℓ * (m - 1) *
-        q * v * x - (y - 1) * (q * v * x * z - 1)) + t * (u * (1 - q * v * x * z) * (1 + p * q * x *
-        y * z) + p * q * x * z * (ℓ * m * q * v * x + y - q * v * x * y * z)) - p * t ^ 2 * u * x *
-        (-ℓ * q * u * v * x - u * (y - 1) * (q * v * x * z - 1) + (1 + p * q * x * y * z) * (ℓ * m *
-        q * v * x + y - q * v * x * y * z))) - q * s ^ 2 * t * u * v ^ 2 * x ^ 2 * (m * p * t * x *
-        (p * t * u * x * y - 1) * (1 + (ℓ - 1) * q * v * x * z) - (p * t * x * y - 1) * ((1 - z) *
-        (q * v * x * z - 1) + p * t * u * x * (z * (1 + ℓ * q * v * x - q * v * x * z) + y * (z - 1)
-        * (q * v * x * z - 1)))) + (p * t * u * x * y - 1) * (ℓ * m * p * q * t * v * x ^ 2 - (1 - p
-        * t * x * y) * (1 - q * v * x * z))
 
 end
 

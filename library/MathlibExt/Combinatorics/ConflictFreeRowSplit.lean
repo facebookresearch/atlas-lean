@@ -207,12 +207,6 @@ noncomputable def minConflictFreeSplitRows (M : Matrix ι κ Bool) : ℕ :=
   sInf {m' | ∃ (M' : Matrix (Fin m') κ Bool) (p : Fin m' → ι),
     M'.IsRowSplit M p ∧ M'.IsConflictFree}
 
--- `γ(M)` is at most the number of rows of every conflict-free row split of `M`.
-theorem minConflictFreeSplitRows_le {M : Matrix ι κ Bool} {m' : ℕ} {M' : Matrix (Fin m') κ Bool}
-    {p : Fin m' → ι} (hs : M'.IsRowSplit M p) (hcf : M'.IsConflictFree) :
-    M.minConflictFreeSplitRows ≤ m' :=
-  Nat.sInf_le ⟨M', p, hs, hcf⟩
-
 end RowSplit
 
 section DistinctRows
@@ -246,12 +240,6 @@ attained, so `η(M)` is the least number of distinct rows of a conflict-free row
 noncomputable def minConflictFreeSplitDistinctRows (M : Matrix ι κ Bool) : ℕ :=
   sInf {d | ∃ (m' : ℕ) (M' : Matrix (Fin m') κ Bool) (p : Fin m' → ι),
     M'.IsRowSplit M p ∧ M'.IsConflictFree ∧ M'.numDistinctRows = d}
-
--- `η(M)` is at most the number of distinct rows of every conflict-free row split of `M`.
-theorem minConflictFreeSplitDistinctRows_le {M : Matrix ι κ Bool} {m' : ℕ}
-    {M' : Matrix (Fin m') κ Bool} {p : Fin m' → ι} (hs : M'.IsRowSplit M p)
-    (hcf : M'.IsConflictFree) : M.minConflictFreeSplitDistinctRows ≤ M'.numDistinctRows :=
-  Nat.sInf_le ⟨m', M', p, hs, hcf, rfl⟩
 
 end DistinctRows
 
@@ -695,7 +683,7 @@ theorem conflictFreeRowSplit_branching_correspondence :
     · obtain ⟨B, hB, hBu⟩ := M.exists_minUncoveredPairs
       obtain ⟨M', p, hs, hcf, -⟩ := M.exists_rowSplit_of_isBranching hB
       rw [← hBu]
-      exact minConflictFreeSplitRows_le hs hcf
+      exact Nat.sInf_le ⟨M', p, hs, hcf⟩
     · obtain ⟨M', p, hs, hcf⟩ := M.exists_minConflictFreeSplitRows
       obtain ⟨B, hB, hU, -⟩ := part₂ _ M' p hs hcf
       exact (M.minUncoveredPairs_le hB).trans hU
@@ -703,7 +691,7 @@ theorem conflictFreeRowSplit_branching_correspondence :
     · obtain ⟨B, hB, hBi⟩ := M.exists_minIrreducibleVertices
       obtain ⟨M', p, hs, hcf, hd⟩ := M.exists_rowSplit_of_isBranching hB
       rw [← hBi, ← hd]
-      exact minConflictFreeSplitDistinctRows_le hs hcf
+      exact Nat.sInf_le ⟨_, M', p, hs, hcf, rfl⟩
     · obtain ⟨m', M', p, hs, hcf, hd⟩ := M.exists_minConflictFreeSplitDistinctRows
       obtain ⟨B, hB, -, hI⟩ := part₂ _ M' p hs hcf
       exact (M.minIrreducibleVertices_le hB).trans (hI.trans hd.le)
