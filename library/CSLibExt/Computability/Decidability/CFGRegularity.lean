@@ -175,12 +175,6 @@ private theorem mapWords_eq_kstar {α β : Type} (f : α → β) :
   rw [Set.image_univ, (Set.range_comp' (List.map f) (fun a : α ↦ [a])).symm] at h
   simpa [Set.range, eq_comm] using h
 
-theorem letterWords_eq : (letterWords : Language (Letter T)) = KStar.kstar letterSet :=
-  mapWords_eq_kstar tl
-
-theorem bitWords_eq : (bitWords : Language (Letter T)) = KStar.kstar bitSet :=
-  mapWords_eq_kstar bl
-
 /-- For a finite type `α` and a map `f : α → β`, the language of the words `u.map f`, with `u` a
 word over `α`, is regular. -/
 private theorem isRegular_mapWords {α β : Type} [Finite α] (f : α → β) :
