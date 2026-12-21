@@ -60,11 +60,11 @@ draft, Chapter 11, decision-tree input and query model, pp. 211–212,
 trees. Defined here. -/
 def restrict (r : Nat) (b : Bool) (S : Finset (List Bool)) := (words r).filter (fun s => b::s ∈ S)
 
-/-- **The least reachable width is the residual count at each input cut.**
+/-- **The residual count at each input cut bounds the reachable width from below.**
 After $k$ successive bits of a fixed-order computation, any correct summary must support
 all accept/reject answers on the remaining fixed-length suffixes. The number of distinct
-summary values in use is at least the residual count. Storing the residual attains it;
-both possible next-bit operations together give all reachable states of the next cut.
+summary values in use is at least the residual count. Both possible next-bit operations
+together give all reachable states of the next cut.
 No minimization over permutations of input variables is asserted.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
