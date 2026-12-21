@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/total-infected-le-exp.md"}], "id": "af_05f9effddea3bdf5f29f8a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SISVaccination.IsSolution.totalInfected_le_exp"}}]}

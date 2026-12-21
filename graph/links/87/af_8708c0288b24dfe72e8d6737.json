@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/is-local-diffeomorph-at.md"}], "id": "af_8708c0288b24dfe72e8d6737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AnalyticAt.isLocalDiffeomorphAt"}}]}

@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.ModularInverseProductMeanCoprimeSumMulAddi
 public import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDistance
 public import MathlibExt.NumberTheory.DivisorGCDSum
-public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumTwoErrorLarge
+public import MathlibExt.NumberTheory.ModularProductEstimate
 
 namespace MetaMathlibExt
 
@@ -66,22 +66,6 @@ public theorem xuZhangConstant_prime {p : ℕ} (hp : p.Prime) :
       1 + (2 * (p : ℝ) ^ 3 + (p : ℝ) ^ 2 - 1) / (((p : ℝ) ^ 2 + 1) * ((p : ℝ) ^ 2 + p + 1)) -
         1 / ((p : ℝ) ^ 2 + p + 1) := by
   simp [xuZhangConstant, hp.primeFactors, hp.factorization_self]
-
-/-- **Explicit estimate for the modular product sum $S_k(n, m)$.** Let $\varphi$ be Euler's
-totient function and $S_k(n, m)$ the modular product sum. For all natural numbers $k \ge 3$,
-$n \ge 2$ and $m$ with $\gcd(m, n) = 1$,
-
-$$\left| S_k(n, m) - \frac{n^k \varphi(n)^{k-1}}{2^k} \right| \le
-(2\sqrt{3})^k \, n^{3k/2} (\log n)^k.$$
-
-The paper also assumes $m \ge 1$, which follows from $\gcd(m, n) = 1$ and $n \ge 2$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Theorem 1. -/
-public theorem_wanted modularProductSum_explicit_estimate {k n m : ℕ} (hk : 3 ≤ k) (hn : 2 ≤ n)
-    (hmn : Nat.Coprime m n) :
-    |(modularProductSum k n m : ℝ) - (n : ℝ) ^ k * (n.totient : ℝ) ^ (k - 1) / 2 ^ k| ≤
-      (2 * Real.sqrt 3) ^ k * (n : ℝ) ^ ((3 * k : ℝ) / 2) * Real.log n ^ k
 
 /-- **Estimate for the modular product sum $S_k(n, m)$ at odd moduli.** Let $\varphi$ be Euler's
 totient function and $S_k(n, m)$ the modular product sum. For every natural number $k \ge 4$
@@ -156,21 +140,6 @@ public theorem_wanted odd_character_twisted_weighted_sum_fourth_moment (ℓ : �
           starRingEnd ℂ (χ (2 ^ ℓ)) * (‖∑ a ∈ Icc 1 q, (a : ℂ) * χ a‖ ^ 4 : ℝ) -
         (xuZhangConstant q * (3 * ℓ + 5) * (q : ℝ) ^ 3 * (q.totient : ℝ) ^ 4 /
           (72 * 2 ^ (ℓ + 1)) : ℝ)‖ ≤ C * (q : ℝ) ^ (6 + ε)
-
-open Classical in
-/-- **Fourth moment of weighted odd character sums.** There is a real constant $C$ such that for
-every odd integer $n \ge 3$,
-$$\sum_{\chi \text{ odd}} \Bigl|\sum_{a=1}^{n} a\, \chi(a)\Bigr|^4 \le
-C\, n^3 \varphi(n)^4 (\log\log n)^2,$$
-where $\chi$ runs over the odd Dirichlet characters modulo $n$ (those with $\chi(-1) = -1$) and
-$\varphi$ is Euler's totient function.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Corollary 1. -/
-public theorem_wanted odd_character_weighted_sum_fourth_moment :
-    ∃ C : ℝ, ∀ n : ℕ, 3 ≤ n → Odd n →
-      ∑ χ : DirichletCharacter ℂ n with χ.Odd, ‖∑ a ∈ Icc 1 n, (a : ℂ) * χ a‖ ^ 4 ≤
-        C * (n : ℝ) ^ 3 * (n.totient : ℝ) ^ 4 * Real.log (Real.log n) ^ 2
 
 /-- **Bound for a weighted Kloosterman-type sum.** Let $n \ge 1$ and $k \ge 1$ be integers and let
 $m$ be a natural number coprime to $n$. Write $e_n(x) = e^{2\pi i x / n}$, and for $a$ coprime to

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/same-profile-base-generators-rlp-llp.md"}], "id": "af_9644fb91d1a5968e194f3ed1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.sameProfileBaseGenerators_rlp_llp"}}]}

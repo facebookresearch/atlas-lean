@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/xor-affine/exists-nand-simulation.md"}], "id": "af_b13f302a34a2f23a91104a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.XorCirc.exists_nand_simulation"}}]}

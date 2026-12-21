@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/erdos-problem1096/conjecture-holds.md"}], "id": "af_8f506ef7c65a6c1e5a77a4e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1096Wanted.conjecture_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/right-quotient-accept.md"}], "id": "af_b6fbe47d836bf6ad8b8d8695", "object": [{"location": {"declaration": "Cslib.Language.rightQuotientAccept"}}]}

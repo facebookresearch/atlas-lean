@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/elementary-box-crossing-bounds-on/box-crossing-lower-bound.md"}], "id": "af_1e7619fee87e9efaa57615d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.BoxCrossing.box_crossing_lower_bound"}}]}

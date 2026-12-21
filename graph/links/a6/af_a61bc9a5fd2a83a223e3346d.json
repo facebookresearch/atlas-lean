@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/inj-on-under-lift.md"}], "id": "af_a61bc9a5fd2a83a223e3346d", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.injOn_under_lift"}}]}

@@ -12,8 +12,8 @@ All odd coefficients of both series vanish. The second recurrence loses its $b_j
 
 ## Proof depends on
 
-- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): differentiate the analytic coefficient series and compare like powers after substitution.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/principal-logarithm-holomorphic.md): differentiate the chosen logarithm on the slit domain.
+- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): differentiate the analytic coefficient series and compare like powers after substitution.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): differentiate the chosen logarithm on the slit domain.
 
 ## Expansion
 

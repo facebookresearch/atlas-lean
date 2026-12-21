@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-coherent.md"}], "id": "af_d47bf3904d54c028b4463418", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FockSpace.fockCoherent"}}]}

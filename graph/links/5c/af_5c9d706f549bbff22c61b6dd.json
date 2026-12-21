@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/security-of-diffie-hellman-key-exchange/alice-key.md"}], "id": "af_5c9d706f549bbff22c61b6dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.aliceKey"}}]}

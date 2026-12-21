@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/is-covering-matching-2.md"}], "id": "af_828b8cd9d2494d860bb56c9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AllDifferent.IsAssignment.isCoveringMatching"}}]}

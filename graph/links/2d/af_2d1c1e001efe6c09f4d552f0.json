@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/eval-word.md"}], "id": "af_2d1c1e001efe6c09f4d552f0", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.evalWord"}}]}

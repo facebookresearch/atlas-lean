@@ -10,9 +10,9 @@ Here $\operatorname{gen}_R(B)$ is the least size of a set generating $B$ as a **
 
 ## Depends on
 
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) gives two distinct uses of generation: $R$ is of finite type over $k$, whereas a generating set for $B$ must generate all of $B$ together with the image of $R$ under the structure map.
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) gives two distinct uses of generation: $R$ is of finite type over $k$, whereas a generating set for $B$ must generate all of $B$ together with the image of $R$ under the structure map.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md) measures $d$ by the lengths of strict chains of prime ideals in the base ring $R$.
-- In the degree convention on p. 1, $B$ is an $R$-form of $M_s(k)$: there is a commutative $R$-algebra $S$ that is a [Faithfully flat module](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md) over $R$, with an isomorphism $B\otimes_R S\cong M_s(S)$ of unital $S$-algebras. Degree means matrix size $s$, not module rank $s^2$.
+- In the degree convention on p. 1, $B$ is an $R$-form of $M_s(k)$: there is a commutative $R$-algebra $S$ that is a [Faithfully flat module](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithfully-flat-module.md) over $R$, with an isomorphism $B\otimes_R S\cong M_s(S)$ of unital $S$-algebras. Degree means matrix size $s$, not module rank $s^2$.
 
 ## Proof depends on
 

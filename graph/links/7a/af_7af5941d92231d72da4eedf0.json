@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/piecewise-projective-examples/preserves-orientation.md"}], "id": "af_7af5941d92231d72da4eedf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MonodGroupsWanted.PreservesOrientation"}}]}

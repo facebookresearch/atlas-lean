@@ -302,10 +302,6 @@ theorem aemeasurable_coe_birkhoffAverage (hT : MeasurePreserving T μ μ) (hf : 
     (MathlibExt.Probability.BirkhoffErgodicL1.integrable_birkhoffAverage_of_measurePreserving
       hT hf n).aestronglyMeasurable.aemeasurable
 
-theorem aemeasurable_fStarLow (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) :
-    AEMeasurable (fStarLow T f) μ :=
-  AEMeasurable.liminf (aemeasurable_coe_birkhoffAverage hT hf)
-
 omit [MeasurableSpace α] in
 theorem birkhoffSum_sub_const (b : ℝ) (n : ℕ) (x : α) :
     birkhoffSum T (fun y => f y - b) n x = birkhoffSum T f n x - n • b := by
@@ -364,7 +360,8 @@ omit [IsFiniteMeasure μ] in
 theorem nullMeasurableSet_levelSet (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) (a b : ℝ) :
     NullMeasurableSet (levelSet T f a b) μ := by
   have h1 : NullMeasurableSet {x | fStarLow T f x < (a : EReal)} μ :=
-    nullMeasurableSet_lt (aemeasurable_fStarLow hT hf) aemeasurable_const
+    nullMeasurableSet_lt (AEMeasurable.liminf (aemeasurable_coe_birkhoffAverage hT hf))
+      aemeasurable_const
   have h2 : NullMeasurableSet {x | (b : EReal) < fStar T f x} μ :=
     nullMeasurableSet_lt aemeasurable_const
       (AEMeasurable.limsup (aemeasurable_coe_birkhoffAverage hT hf))
@@ -661,7 +658,8 @@ theorem setIntegral_birkhoffLimit (hT : MeasurePreserving T μ μ) (hf : Integra
     have hSinv : IsInvariantSet T S := by
       intro x; simp only [hS, Set.mem_inter_iff, Set.mem_ofPred_eq, fStarLow_comp, hEinv x]
     have hSmeas : NullMeasurableSet S μ :=
-      hEmeas₀.inter (nullMeasurableSet_lt (aemeasurable_fStarLow hT hhint) aemeasurable_const)
+      hEmeas₀.inter (nullMeasurableSet_lt
+        (AEMeasurable.liminf (aemeasurable_coe_birkhoffAverage hT hhint)) aemeasurable_const)
     have hSeq : S =ᵐ[μ] E := by
       rw [hS, Filter.eventuallyEqSet_iff]
       filter_upwards [ae_mem_setOf_fStarLow_lt hε hlow0] with x hx

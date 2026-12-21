@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/xor-block.md"}], "id": "af_753c4a38bbf73d4e6ec2577e", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Crypto.SymmetricKey.PilingUp.xorVec"]}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.xorBlock"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/mixture-mass.md"}], "id": "af_29299ca1511543163e5c0a43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteStatisticalDistance.mixtureMass"}}]}

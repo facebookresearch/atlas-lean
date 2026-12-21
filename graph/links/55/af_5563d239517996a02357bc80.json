@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/are-interchangeable-iff-char-fun-swap-im.md"}], "id": "af_5563d239517996a02357bc80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.areInterchangeable_iff_charFun_swap_image"}}]}

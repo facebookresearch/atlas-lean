@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graph-operations/normalized-walk-eq-mul-vec.md"}], "id": "af_e233036d8f458d767ffbc460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RotationMap.normalizedWalk_eq_mulVec"}}]}

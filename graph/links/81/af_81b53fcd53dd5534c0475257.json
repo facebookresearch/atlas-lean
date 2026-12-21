@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/ell-adic-reduction-comparison/finite-cohomology.md"}], "id": "af_81b53fcd53dd5534c0475257", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllAdicReductionComparison.finiteCohomology"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/natural-direct-and-indirect-effects/bool-val.md"}], "id": "af_ff78feee0a51ae07ad57fe2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.MediationKite.boolVal"}}]}

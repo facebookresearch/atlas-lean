@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-resolution-modularity/degree.md"}], "id": "af_8cfb754c06c9ae3912fc2fb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionModularity.Network.degree"}}]}

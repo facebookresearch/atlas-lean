@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/network-calculus-arrival-curves-service-curves-a/delay.md"}], "id": "af_0a63e7be6b7c09da32c3ba54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.delay"}}]}

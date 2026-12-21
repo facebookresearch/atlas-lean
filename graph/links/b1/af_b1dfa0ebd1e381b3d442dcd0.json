@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/length-state-counts.md"}], "id": "af_b1dfa0ebd1e381b3d442dcd0", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.length_stateCounts"}}]}

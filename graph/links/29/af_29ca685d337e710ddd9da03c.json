@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/tendsto-sum-range-mul-div-of-tendsto.md"}], "id": "af_29ca685d337e710ddd9da03c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_sum_range_mul_div_of_tendsto"}}]}

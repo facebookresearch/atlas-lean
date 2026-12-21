@@ -92,8 +92,7 @@ open PowerSeries in
 example : coeff 12
     (X ^ 2 * (1 - X) * (1 - X ^ 2) * fibStepGF 2 * fibStepGF 7 -
       (1 - X) ^ 2 * (fibStepGF 4 - fibStepGF 2)) = 20 := by
-  have h := congrArg (coeff 12) (fibStepGF_triple_identity 2 2 3 (by decide) (by decide)
-    (by decide))
+  have h := congrArg (coeff 12) (fibStepGF_triple_identity 2 2 3)
   rw [← h]
   change coeff (6 + 6)
     (X ^ 6 * (1 - X ^ 2) * (1 - X ^ 3) * fibStepGF 2 * fibStepGF 4 * fibStepGF 7) = 20

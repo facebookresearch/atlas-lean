@@ -1,5 +1,9 @@
 # Quantum states, distances and entropy
 
+- [Operator-vector correspondence](operator-vector-correspondence.md)
+- [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
+- [Block polar decomposition identities](block-polar-decomposition-identities.md)
+- [Fidelity of operator products](fidelity-of-operator-products.md)
 - [Fannes–Audenaert inequality](fannesaudenaert-inequality.md)
 - [Fuchs–van de Graaf inequalities](fuchsvan-de-graaf-inequalities.md)
 - [Uhlmann's theorem](uhlmann-s-theorem.md)
@@ -17,3 +21,8 @@
 - [Matrix product states and parent Hamiltonians](matrix-product-states-and-parent-hamiltonians/README.md)
 - [Quantum metrology and Fisher information](quantum-metrology-and-fisher-information/README.md)
 - [Quantum learning, tomography and barren plateaus](quantum-learning-tomography-and-barren-plateaus/README.md)
+
+## Sources
+
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Chapter 1, equations (1.127)–(1.128) and (1.133), pp. 23–24; Lemma 3.21 and Theorem 3.22, pp. 151–152. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
+- Version read: the author's online copy at the link above (PDF of 21 March 2019), SHA-256 c8f30116586435fc265273b09ca2d63f4912a5d4b8901db1ada84b03373c6325.

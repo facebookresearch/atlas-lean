@@ -31,7 +31,7 @@ $$
 
 **Proof.** *Part 1.* $\sqrt{a^2 + 4b} > \sqrt{a^2} = |a|$ because $b > 0$, so $r_1 < 0 < r_2$. Also $r_1 + r_2 = a$ and $r_1 r_2 = (a^2 - (a^2 + 4b))/4 = -b$. So $r_1$ and $r_2$ are the roots of $x^2 - ax - b$, and $r_i^2 = a r_i + b$.
 
-*Part 2, the given functions are solutions.* The [complex exponential is its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md); restricting to the real line and applying the chain rule, $\frac{d}{dt}e^{r_i t} = r_i e^{r_i t}$ for real $r_i$ and $t$. So
+*Part 2, the given functions are solutions.* The [complex exponential is its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md); restricting to the real line and applying the chain rule, $\frac{d}{dt}e^{r_i t} = r_i e^{r_i t}$ for real $r_i$ and $t$. So
 
 $$
 \ddot S - a\dot S - bS + c = \sum_i k_i (r_i^2 - a r_i - b)e^{r_i t} = 0.
@@ -43,7 +43,7 @@ $$
 \dot u = \ddot y - r_2\dot y = (a - r_2)\dot y + by = r_1\dot y - r_1 r_2 y = r_1 u.
 $$
 
-So $h(t) = u(t)e^{-r_1 t}$ has $\dot h = (\dot u - r_1 u)e^{-r_1 t} = 0$ on $(0, \infty)$. For $0 \le s < t$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on $[s, t]$ gives $h(t) - h(s) = \dot h(\xi)(t - s) = 0$ for some $\xi \in (s, t) \subset (0, \infty)$; so $h = h(0)$ on $[0, \infty)$, and $u(t) = Ce^{r_1 t}$ for $t \ge 0$, where $C = u(0)$. Next, put
+So $h(t) = u(t)e^{-r_1 t}$ has $\dot h = (\dot u - r_1 u)e^{-r_1 t} = 0$ on $(0, \infty)$. For $0 \le s < t$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) on $[s, t]$ gives $h(t) - h(s) = \dot h(\xi)(t - s) = 0$ for some $\xi \in (s, t) \subset (0, \infty)$; so $h = h(0)$ on $[0, \infty)$, and $u(t) = Ce^{r_1 t}$ for $t \ge 0$, where $C = u(0)$. Next, put
 
 $$
 F(t) = y(t)e^{-r_2 t} - \frac{C}{r_1 - r_2}e^{(r_1 - r_2)t},
@@ -63,8 +63,8 @@ For uniqueness, suppose that $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ for all $t \ge 
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

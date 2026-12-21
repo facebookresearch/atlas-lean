@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/top-to-random/reinsertion-time.md"}], "id": "af_f89d7f87bef9e1f7408b4d76", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TopToRandom.reinsertionTime"}}]}

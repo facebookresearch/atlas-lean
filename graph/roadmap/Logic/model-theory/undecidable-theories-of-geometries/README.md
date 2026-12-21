@@ -13,6 +13,8 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Affine, Pappian, Hilbert and Euclidean planes have undecidable theories](affine-pappian-hilbert-and-euclidean-planes.md)
 - [Betweenness with a finite unary predicate has a Π⁰₁-hard theory](betweenness-with-a-finite-unary-predicate-is.md)
 - [Unary expansions of Euclidean betweenness are Π¹₁-hard](unary-expansions-of-euclidean-betweenness-are.md)
+- [ω-like sequences in Euclidean space are copies of the naturals](omega-like-sequences-in-euclidean-space-are-copies-of-the-naturals.md)
+- [Labelled recurrence grids are uniformly interpretable in Euclidean Cartesian frames](labelled-recurrence-grids-are-interpretable-in-euclidean-cartesian-frames.md)
 - [Unary expansions of planar betweenness structures have Σ⁰₁-hard theories](unary-expansions-of-planar-betweenness-are.md)
 - [Expansion Relation](expansion-relation.md)
 - [Expansion Language](expansion-language.md)

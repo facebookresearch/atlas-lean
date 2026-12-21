@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/orders-and-spectra/solubility-from-many-elements-of-one-order/ulift-not-solvable.md"}], "id": "af_d6e8c1ff5565fd3200e1bb36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KourovkaProblem2143SolvableElementOrdersWanted.ulift_not_solvable"}}]}

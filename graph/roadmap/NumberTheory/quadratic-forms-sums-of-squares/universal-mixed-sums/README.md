@@ -1,0 +1,26 @@
+# Universal mixed sums of squares, polygonal numbers and powers
+
+Which mixed sums of squares, triangular and polygonal numbers, cubes and higher powers, possibly with prime or linear side conditions, represent every natural number; mostly conjectures of Sun from the OEIS. Classical Waring and polygonal theorems are under Waring's problem.
+
+- [Pentagonal and decagonal mixed sums (Sun's conjecture)](oeis-a253187/README.md)
+- [Heptagonal, octagonal and nonagonal mixed sums (Sun's conjecture)](oeis-a255916/README.md)
+- [Sums of three triangular quotients (conjecture)](oeis-a256544/README.md)
+- [Sums of squares, cubes and fourth powers (Sun's conjectures)](oeis-a262824/README.md)
+- [A triangular number plus three weighted cubes (Sun's conjecture)](oeis-a262880/README.md)
+- [Mixed sums with prime-restricted polygonal numbers (Sun's conjecture)](oeis-a264010/README.md)
+- [Mixed sums with prime-restricted hexagonal numbers (Sun's conjecture)](oeis-a264025/README.md)
+- [Two squares and a pentagonal number with a prime condition (Sun's conjecture)](oeis-a270966/README.md)
+- [Seventh, fourth and third powers plus a pentagonal number (Sun's conjecture)](oeis-a271026/README.md)
+- [Fifth powers plus pentagonal numbers (Sun's conjecture)](oeis-a274007/README.md)
+- [Ternary power forms omit infinitely many integers (conjecture)](oeis-a275150/README.md)
+- [Four squares with a cubic condition (Sun's conjecture)](oeis-a275298/README.md)
+- [Squares with a linear condition (Sun's conjecture)](oeis-a275409/README.md)
+- [Four squares with a dyadic condition and one exception (Sun's conjecture)](oeis-a275471/README.md)
+- [Dyadic four-square representations (Sun's conjecture)](oeis-a275678/README.md)
+- [Four squares with an asymmetric cubic condition (Sun's conjecture)](oeis-a279056/README.md)
+- [Four squares with a power-of-four linear condition (Sun's conjecture)](oeis-a279612/README.md)
+- [Four squares with a prime-triple condition (Sun's conjecture)](oeis-a291624/README.md)
+- [Four squares with a square linear condition (Sun's conjecture)](oeis-a300667/README.md)
+- [Four squares of a square with a dyadic hyperbola condition (Sun's conjecture)](oeis-a301376/README.md)
+- [Two pentagonal numbers and two powers of three (conjecture)](oeis-a303401/README.md)
+- [Two squares and two Catalan numbers (conjecture)](oeis-a303543/README.md)

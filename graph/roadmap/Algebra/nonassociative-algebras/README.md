@@ -26,3 +26,4 @@ Lie algebras and their structure and representations, free Lie algebras, Poisson
 - [Simple Lie algebra](simple-lie-algebra.md)
 
 - [Lie coefficients and ideal filtrations](lie-coefficient-and-ideal-filtration-methods.md)
+- [Shelves](shelves/README.md)

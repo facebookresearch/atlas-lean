@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/nonce-respecting-iff.md"}], "id": "af_022426d03f03ca445ff47c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.NonceCPAAdversary.nonceRespecting_iff"}}]}

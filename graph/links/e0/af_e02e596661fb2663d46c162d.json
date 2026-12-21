@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/ranked-kruskal-union-find-work.md"}], "id": "af_e02e596661fb2663d46c162d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.rankedKruskalUnionFindWork"}}]}

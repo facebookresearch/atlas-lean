@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/equal-differences-in-sparse-sets/spread-bits-le-sq.md"}], "id": "af_28bffc5cde60c4b5180035ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.EqualDifferencesSqrtDenseErdosProblem331Wanted.spreadBits_le_sq"}}]}

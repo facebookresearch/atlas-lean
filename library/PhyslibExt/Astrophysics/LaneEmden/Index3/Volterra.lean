@@ -113,6 +113,14 @@ lemma kernel_integral {x : ℝ} (hx : 0 < x) : ∫ s in (0 : ℝ)..x, K x s = x 
 
 -/
 
+/-- For `θ` continuous on `[0, b]` and `x ∈ [0, b]`, the integrand `s ↦ K x s * θ s ^ 3` of
+`T θ x` is interval integrable on `[0, x]`. -/
+private lemma K_mul_cube_intervalIntegrable {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b))
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) b) :
+    IntervalIntegrable (fun s => K x s * θ s ^ 3) volume 0 x :=
+  (((K_continuous x).continuousOn.mul (hθ.pow 3)).mono
+    (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
+
 /-- A priori bound: if `θ` is continuous on `[0, b]` with `|θ| ≤ M` there, then
 `|T θ x - 1| ≤ M³ x² / 6` for `x ∈ [0, b]`. -/
 lemma T_sub_one_bound {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b))
@@ -123,9 +131,7 @@ lemma T_sub_one_bound {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc
   unfold T
   rw [show 1 - (∫ s in (0 : ℝ)..x, K x s * θ s ^ 3) - 1 = -(∫ s in (0 : ℝ)..x, K x s * θ s ^ 3)
     by ring, abs_neg]
-  have hint : IntervalIntegrable (fun s => K x s * θ s ^ 3) volume 0 x :=
-    (((K_continuous x).continuousOn.mul (hθ.pow 3)).mono
-      (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
+  have hint := K_mul_cube_intervalIntegrable hθ hx
   calc |∫ s in (0 : ℝ)..x, K x s * θ s ^ 3|
       ≤ ∫ s in (0 : ℝ)..x, |K x s * θ s ^ 3| := abs_integral_le_integral_abs hx.1
     _ ≤ ∫ s in (0 : ℝ)..x, M ^ 3 * K x s := by
@@ -140,6 +146,41 @@ lemma T_sub_one_bound {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc
     _ = M ^ 3 * x ^ 2 / 6 := by
         rw [intervalIntegral.integral_const_mul, kernel_integral hpos]; ring
 
+/-- Difference estimate for `T`: let `θ₁` and `θ₂` be continuous on `[0, b]` with
+`|θ₁|, |θ₂| ≤ M` there, and let `x ∈ [0, b]`. If `g` is interval integrable on `[0, x]` and
+`3 M² K x s |θ₁ s - θ₂ s| ≤ g s` for `s ∈ [0, x]`, then `|T θ₁ x - T θ₂ x| ≤ ∫₀ˣ g`. -/
+private lemma abs_T_sub_T_le {b M x : ℝ} {θ₁ θ₂ g : ℝ → ℝ}
+    (h₁ : ContinuousOn θ₁ (Icc 0 b)) (h₂ : ContinuousOn θ₂ (Icc 0 b))
+    (hM₁ : ∀ x ∈ Icc (0 : ℝ) b, |θ₁ x| ≤ M) (hM₂ : ∀ x ∈ Icc (0 : ℝ) b, |θ₂ x| ≤ M)
+    (hx : x ∈ Icc (0 : ℝ) b) (hg : IntervalIntegrable g volume 0 x)
+    (hle : ∀ s ∈ Icc (0 : ℝ) x, 3 * M ^ 2 * K x s * |θ₁ s - θ₂ s| ≤ g s) :
+    |T θ₁ x - T θ₂ x| ≤ ∫ s in (0 : ℝ)..x, g s := by
+  have i1 := K_mul_cube_intervalIntegrable h₁ hx
+  have i2 := K_mul_cube_intervalIntegrable h₂ hx
+  unfold T
+  rw [show (1 - ∫ s in (0 : ℝ)..x, K x s * θ₁ s ^ 3) - (1 - ∫ s in (0 : ℝ)..x, K x s * θ₂ s ^ 3)
+      = (∫ s in (0 : ℝ)..x, K x s * θ₂ s ^ 3) - ∫ s in (0 : ℝ)..x, K x s * θ₁ s ^ 3 by ring,
+    ← integral_sub i2 i1]
+  calc |∫ s in (0 : ℝ)..x, (K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3)|
+      ≤ ∫ s in (0 : ℝ)..x, |K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3| :=
+        abs_integral_le_integral_abs hx.1
+    _ ≤ ∫ s in (0 : ℝ)..x, g s := by
+        apply integral_mono_on hx.1 (i2.sub i1).abs hg
+        intro s hs
+        have hsb : s ∈ Icc (0 : ℝ) b := ⟨hs.1, hs.2.trans hx.2⟩
+        have hK := K_nonneg hs.1 hs.2
+        rw [← mul_sub, abs_mul, abs_of_nonneg hK]
+        refine le_trans ?_ (hle s hs)
+        calc K x s * |θ₂ s ^ 3 - θ₁ s ^ 3|
+            ≤ K x s * (|θ₂ s - θ₁ s| * (3 : ℕ) * max |θ₂ s| |θ₁ s| ^ (3 - 1)) :=
+              mul_le_mul_of_nonneg_left (abs_pow_sub_pow_le _ _ 3) hK
+          _ ≤ K x s * (|θ₂ s - θ₁ s| * 3 * M ^ 2) := by
+              norm_num
+              exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+                (pow_le_pow_left₀ (le_max_of_le_left (abs_nonneg _))
+                  (max_le (hM₂ s hsb) (hM₁ s hsb)) 2) (mul_nonneg (abs_nonneg _) (by norm_num))) hK
+          _ = 3 * M ^ 2 * K x s * |θ₁ s - θ₂ s| := by rw [abs_sub_comm]; ring
+
 /-- Contraction estimate: for `θ₁` and `θ₂` continuous on `[0, b]`, if `|θ₁|, |θ₂| ≤ M` and
 `|θ₁ - θ₂| ≤ δ` on `[0, b]`, then
 `|T θ₁ x - T θ₂ x| ≤ (M² x² / 2) δ` for `x ∈ [0, b]`. -/
@@ -150,39 +191,14 @@ lemma T_lipschitz {b M δ : ℝ} {θ₁ θ₂ : ℝ → ℝ}
     |T θ₁ x - T θ₂ x| ≤ M ^ 2 * x ^ 2 / 2 * δ := by
   rcases eq_or_lt_of_le hx.1 with h0 | hpos
   · subst h0; simp [T]
-  have i1 : IntervalIntegrable (fun s => K x s * θ₁ s ^ 3) volume 0 x :=
-    (((K_continuous x).continuousOn.mul (h₁.pow 3)).mono
-      (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
-  have i2 : IntervalIntegrable (fun s => K x s * θ₂ s ^ 3) volume 0 x :=
-    (((K_continuous x).continuousOn.mul (h₂.pow 3)).mono
-      (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
-  unfold T
-  rw [show (1 - ∫ s in (0 : ℝ)..x, K x s * θ₁ s ^ 3) - (1 - ∫ s in (0 : ℝ)..x, K x s * θ₂ s ^ 3)
-      = (∫ s in (0 : ℝ)..x, K x s * θ₂ s ^ 3) - ∫ s in (0 : ℝ)..x, K x s * θ₁ s ^ 3 by ring,
-    ← integral_sub i2 i1]
-  calc |∫ s in (0 : ℝ)..x, (K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3)|
-      ≤ ∫ s in (0 : ℝ)..x, |K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3| :=
-        abs_integral_le_integral_abs hx.1
-    _ ≤ ∫ s in (0 : ℝ)..x, (3 * M ^ 2 * δ) * K x s := by
-        apply integral_mono_on hx.1 (i2.sub i1).abs
+  calc |T θ₁ x - T θ₂ x| ≤ ∫ s in (0 : ℝ)..x, (3 * M ^ 2 * δ) * K x s := by
+        apply abs_T_sub_T_le h₁ h₂ hM₁ hM₂ hx
         · apply Continuous.intervalIntegrable
           exact continuous_const.mul (K_continuous x)
         intro s hs
-        have hsb : s ∈ Icc (0 : ℝ) b := ⟨hs.1, hs.2.trans hx.2⟩
-        have hK := K_nonneg hs.1 hs.2
-        rw [← mul_sub, abs_mul, abs_of_nonneg hK, mul_comm]
-        apply mul_le_mul_of_nonneg_right _ hK
-        calc |θ₂ s ^ 3 - θ₁ s ^ 3| ≤ |θ₂ s - θ₁ s| * (3 : ℕ) * max |θ₂ s| |θ₁ s| ^ (3 - 1) :=
-              abs_pow_sub_pow_le _ _ 3
-          _ ≤ |θ₂ s - θ₁ s| * 3 * M ^ 2 := by
-              norm_num
-              exact mul_le_mul_of_nonneg_left
-                (pow_le_pow_left₀ (le_max_of_le_left (abs_nonneg _))
-                  (max_le (hM₂ s hsb) (hM₁ s hsb)) 2) (mul_nonneg (abs_nonneg _) (by norm_num))
-          _ = 3 * M ^ 2 * |θ₂ s - θ₁ s| := by ring
-          _ ≤ 3 * M ^ 2 * δ := by
-              rw [abs_sub_comm]
-              exact mul_le_mul_of_nonneg_left (hδ s hsb) (by positivity)
+        rw [mul_right_comm (3 * M ^ 2) δ (K x s)]
+        exact mul_le_mul_of_nonneg_left (hδ s ⟨hs.1, hs.2.trans hx.2⟩)
+          (mul_nonneg (by positivity) (K_nonneg hs.1 hs.2))
     _ = M ^ 2 * x ^ 2 / 2 * δ := by
         rw [intervalIntegral.integral_const_mul, kernel_integral hpos]; ring
 
@@ -192,38 +208,13 @@ private lemma sol_diff_le {b M : ℝ} {θ₁ θ₂ : ℝ → ℝ} (h₁ : IsSol 
     (hM₁ : ∀ x ∈ Icc (0 : ℝ) b, |θ₁ x| ≤ M) (hM₂ : ∀ x ∈ Icc (0 : ℝ) b, |θ₂ x| ≤ M)
     {x : ℝ} (hx : x ∈ Icc (0 : ℝ) b) :
     |θ₁ x - θ₂ x| ≤ ∫ s in (0 : ℝ)..x, 3 * M ^ 2 * s * |θ₁ s - θ₂ s| := by
-  have i1 : IntervalIntegrable (fun s => K x s * θ₁ s ^ 3) volume 0 x :=
-    (((K_continuous x).continuousOn.mul (h₁.1.pow 3)).mono
+  rw [h₁.2 x hx, h₂.2 x hx]
+  apply abs_T_sub_T_le h₁.1 h₂.1 hM₁ hM₂ hx
+  · exact (((continuousOn_const.mul continuousOn_id).mul ((h₁.1.sub h₂.1).abs)).mono
       (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
-  have i2 : IntervalIntegrable (fun s => K x s * θ₂ s ^ 3) volume 0 x :=
-    (((K_continuous x).continuousOn.mul (h₂.1.pow 3)).mono
-      (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
-  have e : θ₁ x - θ₂ x = ∫ s in (0 : ℝ)..x, (K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3) := by
-    rw [h₁.2 x hx, h₂.2 x hx, integral_sub i2 i1]; unfold T; ring
-  rw [e]
-  calc |∫ s in (0 : ℝ)..x, (K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3)|
-      ≤ ∫ s in (0 : ℝ)..x, |K x s * θ₂ s ^ 3 - K x s * θ₁ s ^ 3| :=
-        abs_integral_le_integral_abs hx.1
-    _ ≤ ∫ s in (0 : ℝ)..x, 3 * M ^ 2 * s * |θ₁ s - θ₂ s| := by
-        apply integral_mono_on hx.1 (i2.sub i1).abs
-        · exact (((continuousOn_const.mul continuousOn_id).mul ((h₁.1.sub h₂.1).abs)).mono
-            (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
-        intro s hs
-        have hsb : s ∈ Icc (0 : ℝ) b := ⟨hs.1, hs.2.trans hx.2⟩
-        have hK := K_nonneg hs.1 hs.2
-        rw [← mul_sub, abs_mul, abs_of_nonneg hK]
-        have hc : |θ₂ s ^ 3 - θ₁ s ^ 3| ≤ 3 * M ^ 2 * |θ₁ s - θ₂ s| := by
-          calc |θ₂ s ^ 3 - θ₁ s ^ 3|
-              ≤ |θ₂ s - θ₁ s| * (3 : ℕ) * max |θ₂ s| |θ₁ s| ^ (3 - 1) := abs_pow_sub_pow_le _ _ 3
-            _ ≤ |θ₂ s - θ₁ s| * 3 * M ^ 2 := by
-                norm_num
-                exact mul_le_mul_of_nonneg_left
-                  (pow_le_pow_left₀ (le_max_of_le_left (abs_nonneg _))
-                    (max_le (hM₂ s hsb) (hM₁ s hsb)) 2) (mul_nonneg (abs_nonneg _) (by norm_num))
-            _ = 3 * M ^ 2 * |θ₁ s - θ₂ s| := by rw [abs_sub_comm]; ring
-        calc K x s * |θ₂ s ^ 3 - θ₁ s ^ 3| ≤ s * (3 * M ^ 2 * |θ₁ s - θ₂ s|) :=
-              mul_le_mul (K_le hs.1 hs.2) hc (abs_nonneg _) hs.1
-          _ = 3 * M ^ 2 * s * |θ₁ s - θ₂ s| := by ring
+  intro s hs
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (K_le hs.1 hs.2) (by positivity)) (abs_nonneg _)
 
 /-!
 

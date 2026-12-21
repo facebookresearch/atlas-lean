@@ -29,7 +29,7 @@ public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSupe
 public import MathlibExt.NumberTheory.RobinExceptionalCount
 public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
-public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMul
 public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
 public import MathlibExt.NumberTheory.RobinKanekoLagariasLogLogPrimorialDivPrimeGt
 
@@ -89,24 +89,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd (k : ℕ) (hk : 1 ≤ k) 
     (ArithmeticFunction.sigma 1 (2 ^ k * n) : ℝ) <
       exp eulerMascheroniConstant * (2 ^ k * n : ℕ) * log (log (2 ^ k * n : ℕ))
 
-/-- **Robin's inequality for $2n$ with $n \ge 620$ odd and for primorials above $30$.** Let
-$\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the Euler–Mascheroni constant. For
-every odd natural number $n \ge 620$, Robin's inequality
-$\sigma(2n) < e^{\gamma} \cdot 2n \log \log (2n)$ holds. For every natural number $m$ whose
-primorial $m\# = \prod_{p \le m,\ p \text{ prime}} p$ exceeds $30$, Robin's inequality
-$\sigma(m\#) < e^{\gamma} \, m\# \log \log (m\#)$ holds.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Corollary 2
-(`integers-2026-A86-cor-2`). -/
-public theorem_wanted robin_inequality_two_mul_odd_and_primorial :
-    (∀ n : ℕ, Odd n → 620 ≤ n →
-      (ArithmeticFunction.sigma 1 (2 * n) : ℝ) <
-        exp eulerMascheroniConstant * (2 * n : ℕ) * log (log (2 * n : ℕ))) ∧
-    ∀ m : ℕ, 30 < primorial m →
-      (ArithmeticFunction.sigma 1 (primorial m) : ℝ) <
-        exp eulerMascheroniConstant * primorial m * log (log (primorial m))
-
 /-- **Robin's inequality for $2^k n > 5040$ with $n$ odd under a bound on $k$, and for $21$-free
 $n > 5040$.** Let $\sigma(N)$ denote the sum of the divisors of $N$ and $\gamma$ the
 Euler–Mascheroni constant, and let $C = 10^{10^{13.11485}}$. First, let $k \ge 1$ be such that
@@ -131,69 +113,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
           exp eulerMascheroniConstant * (2 ^ k * n : ℕ) * log (log (2 ^ k * n : ℕ))) ∧
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
-
-/-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
-$p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
-the Meissel–Mertens constant. For all natural numbers $k$ and $j$ with $1 \le j \le k + 1$,
-
-$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} \le
-\log(p_{k+1}) \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log p_{k+1}}\Bigr).$$
-
-In the source this constant is called $c_1$, cited there from Tenenbaum's Theorem 1.10.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 2
-(`integers-2026-A86-lem-2`). -/
-public theorem_wanted prod_succ_div_prime_le (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k + 1) :
-    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) ≤
-      log (Nat.nth Nat.Prime k) *
-        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-          5 / log (Nat.nth Nat.Prime k))
-
-/-- **Explicit bound for a product over the first primes with one prime omitted.** Let $p_\ell$ be
-the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B$ the Meissel–Mertens constant.
-For natural numbers $k \ge 6$ and $j$ with $1 \le j \le k + 1$, put
-$U = (k+1)(\log(k+1) + \log \log(k+1))$ and $L = (k+1)(\log(k+1) + \log \log(k+1) - 1)$. Then
-
-$$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} <
-\log U \cdot \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log L}\Bigr).$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 3
-(`integers-2026-A86-lem-3`). -/
-public theorem_wanted prod_succ_div_prime_lt_bound (k j : ℕ) (hk : 6 ≤ k) (hj : 1 ≤ j)
-    (hjk : j ≤ k + 1) :
-    ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-        ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) + 1) / Nat.nth Nat.Prime (ℓ - 1) <
-      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
-        exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-          5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1)))
-
-/-- **Eventual bound for $C(k)B(k)$ by an explicit logarithm.** Let $p_\ell$ denote the $\ell$-th
-prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the Euler–Mascheroni constant and $c_1$
-the Meissel–Mertens constant. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
-$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
-$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
-\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
-Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
-$$C(k)\,B(k) < e^{\gamma} \log\bigl(L^-(k) \log 2.51 - \log p_j\bigr).$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Proposition 1
-(`integers-2026-A86-prop-1`). -/
-public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : ℕ) (hj : 1 ≤ j)
-    (hj3 : j ≤ 3) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
-          exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-            5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
-          ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-            (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
-        exp eulerMascheroniConstant *
-          log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
-            log (Nat.nth Nat.Prime (j - 1)))
-
 
 end
 

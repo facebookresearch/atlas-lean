@@ -239,6 +239,36 @@ private theorem planarTurn_nonneg_trans {c : ℝ × ℝ} {S : ℝ × ℝ → Pro
   exact (htrans q r s hq hr hs (lt_of_le_of_ne h1 (hgp q r hq hr hqr).symm)
     (lt_of_le_of_ne h2 (hgp r s hr hs hrs).symm)).le
 
+/-- For a decidable relation `R`, folding the step `fun b r => if R r b then r else b` over `l`
+from `b` returns an element of `b :: l` that is `N`-related to every element of `b :: l`, provided
+`R r b` implies `N r b`, `¬ R r b` implies `N b r`, `N` is transitive on points satisfying `S`,
+and `b` and every element of `l` satisfy `S`. -/
+private theorem foldl_select_spec {α : Type*} {R N : α → α → Prop} [DecidableRel R]
+    {S : α → Prop} (hR : ∀ b r, R r b → N r b) (hnR : ∀ b r, ¬ R r b → N b r)
+    (htrans : ∀ q r s, S q → S r → S s → N q r → N r s → N q s) :
+    ∀ (l : List α) (b : α), (∀ r ∈ l, S r) → S b →
+      l.foldl (fun b r => if R r b then r else b) b ∈ b :: l ∧
+      ∀ q ∈ b :: l, N (l.foldl (fun b r => if R r b then r else b) b) q := by
+  intro l
+  induction l with
+  | nil =>
+    intro b _ _
+    by_cases h : R b b <;> simp [h, hR b b, hnR b b]
+  | cons r l ih =>
+    intro b hl hb
+    have hS : ∀ x ∈ b :: r :: l, S x := List.forall_mem_cons.mpr ⟨hb, hl⟩
+    simp only [List.forall_mem_cons] at hl
+    simp only [List.foldl_cons, List.forall_mem_cons] at ih ⊢
+    by_cases h : R r b
+    · rw [ite_eq_left h]
+      obtain ⟨h1, h2, h3⟩ := ih r hl.2 hl.1
+      have h1' := List.mem_cons_of_mem b h1
+      exact ⟨h1', htrans _ r b (hS _ h1') hl.1 hb h2 (hR b r h), h2, h3⟩
+    · rw [ite_eq_right h]
+      obtain ⟨h1, h2, h3⟩ := ih b hl.2 hb
+      have h1' := List.cons_subset_cons b (List.subset_cons_self r l) h1
+      exact ⟨h1', h2, htrans _ b r (hS _ h1') hb hl.1 h2 (hnR b r h), h3⟩
+
 /-- The selection fold of a wrapping step returns a candidate `b` such that every scanned
 candidate lies on or to the left of the ray from `c` through `b`, provided orientation around `c`
 is transitive on the candidates. -/
@@ -250,46 +280,36 @@ private theorem selectFold_spec {c : ℝ × ℝ} {S : ℝ × ℝ → Prop}
       0 ≤ planarTurn c (l.foldl (fun b r => if direction c r b < 0 then r else b) b) b ∧
       ∀ r ∈ l,
         0 ≤ planarTurn c (l.foldl (fun b r => if direction c r b < 0 then r else b) b) r := by
-  intro l
-  induction l with
-  | nil =>
-    intro b _ hb
-    exact ⟨hb, (planarTurn_self_right c b).ge, by simp⟩
-  | cons r l ih =>
-    intro b hl hb
-    have hr : S r := hl r List.mem_cons_self
-    have hl' : ∀ r' ∈ l, S r' := fun r' hr' => hl r' (List.mem_cons_of_mem _ hr')
-    simp only [List.foldl_cons]
-    by_cases h : direction c r b < 0
-    · rw [ite_eq_left h]
-      rw [direction_eq_neg_planarTurn] at h
-      obtain ⟨h1, h2, h3⟩ := ih r hl' hr
-      refine ⟨h1, hwt _ _ _ h1 hr hb h2 (by linarith), ?_⟩
-      intro r' hr'
-      rcases List.mem_cons.mp hr' with rfl | hr'
-      · exact h2
-      · exact h3 r' hr'
-    · rw [ite_eq_right h]
-      rw [direction_eq_neg_planarTurn] at h
-      obtain ⟨h1, h2, h3⟩ := ih b hl' hb
-      refine ⟨h1, h2, ?_⟩
-      intro r' hr'
-      rcases List.mem_cons.mp hr' with rfl | hr'
-      · exact hwt _ _ _ h1 hb hr h2 (by rw [planarTurn_swap]; linarith)
-      · exact h3 r' hr'
+  intro l b hl hb
+  obtain ⟨hmem, hle⟩ := foldl_select_spec (R := fun r b => direction c r b < 0)
+    (N := fun b r => 0 ≤ planarTurn c b r)
+    (fun b r h => by rw [direction_eq_neg_planarTurn] at h; linarith)
+    (fun b r h => by rw [direction_eq_neg_planarTurn] at h; rw [planarTurn_swap]; linarith)
+    hwt l b hl hb
+  exact ⟨List.forall_mem_cons.mpr ⟨hb, hl⟩ _ hmem, hle b List.mem_cons_self,
+    fun r hr => hle r (List.mem_cons_of_mem _ hr)⟩
+
+/-- Let `ℓ x = α * (x.1 - c.1) + β * (x.2 - c.2)` for every `x`, with `ℓ q ≥ 0`, `ℓ r > 0` and
+`ℓ s > 0`. Then positive turns from `q` to `r` and from `r` to `s` around `c` imply a positive turn
+from `q` to `s` around `c`. -/
+private theorem planarTurn_pos_trans_of_functional {c q r s : ℝ × ℝ} {ℓ : ℝ × ℝ → ℝ} (α β : ℝ)
+    (hℓ : ∀ x, ℓ x = α * (x.1 - c.1) + β * (x.2 - c.2)) (hq : 0 ≤ ℓ q) (hr : 0 < ℓ r)
+    (hs : 0 < ℓ s) (h1 : 0 < planarTurn c q r) (h2 : 0 < planarTurn c r s) :
+    0 < planarTurn c q s := by
+  have key : planarTurn c q s * ℓ r = planarTurn c r s * ℓ q + planarTurn c q r * ℓ s := by
+    simp only [planarTurn_apply, hℓ]
+    ring
+  have hpos : 0 < planarTurn c q s * ℓ r := by
+    rw [key]
+    exact add_pos_of_nonneg_of_pos (mul_nonneg h2.le hq) (mul_pos h1 hs)
+  exact (pos_iff_pos_of_mul_pos hpos).mpr hr
 
 /-- Orientation around `c` is transitive on points strictly left of the edge `p → c`. -/
 private theorem planarTurn_pos_trans_of_edge {p c q r s : ℝ × ℝ} (hq : 0 < planarTurn p c q)
     (hr : 0 < planarTurn p c r) (hs : 0 < planarTurn p c s) (h1 : 0 < planarTurn c q r)
-    (h2 : 0 < planarTurn c r s) : 0 < planarTurn c q s := by
-  have key : planarTurn c q s * planarTurn p c r =
-      planarTurn c r s * planarTurn p c q + planarTurn c q r * planarTurn p c s := by
-    simp only [planarTurn_apply]
-    ring
-  have hpos : 0 < planarTurn c q s * planarTurn p c r := by
-    rw [key]
-    exact add_pos (mul_pos h2 hq) (mul_pos h1 hs)
-  exact (pos_iff_pos_of_mul_pos hpos).mpr hr
+    (h2 : 0 < planarTurn c r s) : 0 < planarTurn c q s :=
+  planarTurn_pos_trans_of_functional (ℓ := planarTurn p c) (-(c.2 - p.2)) (c.1 - p.1)
+    (fun x => by simp only [planarTurn_apply]; ring) hq.le hr hs h1 h2
 
 /-- Orientation around `c` is transitive on points above `c` or to its right on its
 horizontal line. -/
@@ -301,14 +321,8 @@ private theorem planarTurn_pos_trans_of_lowest {c q r s : ℝ × ℝ}
     rcases hq with h | ⟨h, _⟩ <;> linarith
   rcases hr with hr | ⟨hr, hr1⟩
   · rcases hs with hs | ⟨hs, hs1⟩
-    · have key : planarTurn c q s * (r.2 - c.2) =
-          planarTurn c r s * (q.2 - c.2) + planarTurn c q r * (s.2 - c.2) := by
-        simp only [planarTurn_apply]
-        ring
-      have hpos : 0 < planarTurn c q s * (r.2 - c.2) := by
-        rw [key]
-        exact add_pos_of_nonneg_of_pos (mul_nonneg h2.le hq2) (mul_pos h1 (by linarith))
-      exact (pos_iff_pos_of_mul_pos hpos).mpr (by linarith)
+    · exact planarTurn_pos_trans_of_functional (ℓ := fun x => x.2 - c.2) 0 1 (fun x => by ring)
+        hq2 (sub_pos.mpr hr) (sub_pos.mpr hs) h1 h2
     · rw [planarTurn_apply, ← hs] at h2
       nlinarith [mul_pos (sub_pos.mpr hr) (sub_pos.mpr hs1)]
   · rw [planarTurn_apply, ← hr] at h1
@@ -321,36 +335,13 @@ private theorem startFold_spec (l : List (ℝ × ℝ)) (b : ℝ × ℝ) :
       toLex ((l.foldl (fun b q => if q.2 < b.2 ∨ (q.2 = b.2 ∧ q.1 < b.1) then q else b) b).2,
         (l.foldl (fun b q => if q.2 < b.2 ∨ (q.2 = b.2 ∧ q.1 < b.1) then q else b) b).1) ≤
       toLex (q.2, q.1) := by
-  induction l generalizing b with
-  | nil => simp
-  | cons q l ih =>
-    simp only [List.foldl_cons]
-    have hlt : (q.2 < b.2 ∨ (q.2 = b.2 ∧ q.1 < b.1)) ↔ toLex (q.2, q.1) < toLex (b.2, b.1) := by
-      rw [Prod.Lex.toLex_lt_toLex]
-    by_cases h : q.2 < b.2 ∨ (q.2 = b.2 ∧ q.1 < b.1)
-    · rw [ite_eq_left h]
-      obtain ⟨h1, h2⟩ := ih q
-      refine ⟨?_, ?_⟩
-      · rcases h1 with h1 | h1
-        · rw [h1]
-          exact Or.inr List.mem_cons_self
-        · exact Or.inr (List.mem_cons_of_mem _ h1)
-      · intro q' hq'
-        rcases List.mem_cons.mp hq' with rfl | hq'
-        · exact (h2 q List.mem_cons_self).trans (hlt.mp h).le
-        · exact h2 q' hq'
-    · rw [ite_eq_right h]
-      obtain ⟨h1, h2⟩ := ih b
-      refine ⟨?_, ?_⟩
-      · rcases h1 with h1 | h1
-        · exact Or.inl h1
-        · exact Or.inr (List.mem_cons_of_mem _ h1)
-      · intro q' hq'
-        rcases List.mem_cons.mp hq' with rfl | hq'
-        · exact h2 q' List.mem_cons_self
-        · rcases List.mem_cons.mp hq' with rfl | hq'
-          · exact (h2 b List.mem_cons_self).trans (not_lt.mp (fun h' => h (hlt.mpr h')))
-          · exact h2 q' (List.mem_cons_of_mem _ hq')
+  obtain ⟨hmem, hle⟩ := foldl_select_spec (S := fun _ => True)
+    (R := fun q b => q.2 < b.2 ∨ (q.2 = b.2 ∧ q.1 < b.1))
+    (N := fun b q => toLex (b.2, b.1) ≤ toLex (q.2, q.1))
+    (fun b q h => (Prod.Lex.toLex_lt_toLex.mpr h).le)
+    (fun b q h => not_lt.mp (fun h' => h (Prod.Lex.toLex_lt_toLex.mp h')))
+    (fun _ _ _ _ _ _ => le_trans) l b (fun _ _ => trivial) trivial
+  exact ⟨List.mem_cons.mp hmem, hle⟩
 
 /-- The start point is an input point, and every other input point lies above it, or on its
 horizontal line to its right. -/

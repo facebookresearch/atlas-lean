@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/stable-order-invariant-for-count-run-s-descendin/singleton.md"}], "id": "af_a011dd8c37ec183d66f8bcbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.DescendingRunSpec.Invariant.singleton"}}]}

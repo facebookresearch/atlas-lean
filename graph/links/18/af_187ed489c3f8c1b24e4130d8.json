@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/continuum-biofilm-models/admissible.md"}], "id": "af_187ed489c3f8c1b24e4130d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FreeBoundaryBiofilmWanted.Admissible"}}]}

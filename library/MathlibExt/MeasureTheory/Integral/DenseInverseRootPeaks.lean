@@ -36,7 +36,7 @@ On the real line this function is $|x|^{-1/2}$ for $0<|x|\le1$ and zero elsewher
 at the origin.
 
 Source: defined here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
-Exercise 9.3(1), p. 80. -/
+Exercise 9.3(1), p. 80 (not read; unverified). -/
 @[expose] noncomputable def cutoffInverseRoot (x : ℝ) : ℝ :=
   (Iic (1 : ℝ)).indicator (fun t ↦ t ^ (-(1 / 2) : ℝ)) |x|
 
@@ -51,7 +51,7 @@ private lemma peak_nonneg (x : ℝ) : 0 ≤ cutoffInverseRoot x :=
 The unit cutoff inverse-square-root peak is integrable on the line. Its mass is four.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
-Exercise 9.3(1), p. 80. -/
+Exercise 9.3(1), p. 80 (not read; unverified). -/
 theorem integral_cutoffInverseRoot :
     Integrable cutoffInverseRoot ∧ (∫ x, cutoffInverseRoot x) = 4 := by
   have he : (∫ x, cutoffInverseRoot x) = 4 := by
@@ -81,7 +81,7 @@ positive Lebesgue measure. The function equals the sum of the series where it is
 zero elsewhere (by `Summable.hasSum` and `tsum_eq_zero_of_not_summable`).
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
-Exercise 9.3(2), p. 80. -/
+Exercise 9.3(2), p. 80 (not read; unverified). -/
 theorem dense_inverseRoot_mixture {d : ℕ → ℝ} (hd : DenseRange d) {w : ℕ → ℝ≥0}
     (hw : ∀ n, 0 < w n) (hs : (∑' n, (w n : ℝ≥0∞)) = 1) :
     let f := fun x : ℝ ↦ ∑' n, (w n : ℝ) * cutoffInverseRoot (x - d n)
@@ -136,7 +136,7 @@ summable, and $f(x)=0$ where it is not (by `Summable.hasSum` and
 arbitrarily large values in every nonempty open interval.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
-Exercise 9.3(2), p. 80. -/
+Exercise 9.3(2), p. 80 (not read; unverified). -/
 theorem rational_dyadic_inverseRoot_integral (q : ℕ ≃ ℚ) :
     let f := fun x : ℝ ↦ ∑' n : ℕ, ((2 : ℝ)⁻¹) ^ (n + 1) * cutoffInverseRoot (x - q n)
     Integrable f ∧ (∫ x, f x) = 4 ∧ ∀ a b : ℝ, a < b → ∀ T : ℝ, ∃ x ∈ Ioo a b, T < f x := by

@@ -794,8 +794,10 @@ theorem qParam_heckeUpperMatrix_smul (j : ℕ) (τ : ℍ) :
   field_simp
 
 include hp in
-
-theorem qParam_heckeDiagMatrix_smul (τ : ℍ) :
+/-- For a positive integer $p$ and $τ$ in the upper half-plane, the diagonal matrix
+$\operatorname{diag}(p,1)$ acts by $τ \mapsto pτ$ on the argument of the width-one nome:
+$q(pτ) = q(τ)^p$, where $q(τ) = \exp(2πiτ)$. -/
+public theorem qParam_heckeDiagMatrix_smul (τ : ℍ) :
     Periodic.qParam 1 ((heckeDiagMatrix p • τ : ℍ) : ℂ) = Periodic.qParam 1 τ ^ p := by
   rw [qParam_one, qParam_one, coe_heckeDiagMatrix_smul hp, ← Complex.exp_nat_mul]
   congr 1

@@ -14,7 +14,7 @@ A random restriction leaving each variable alive with small probability collapse
 ## Proof depends on
 
 - [The low-degree algorithm learns classes with small Fourier weight above degree t](low-degree-algorithm.md)
-- [Håstad's switching lemma](../lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
+- [Håstad's switching lemma](../lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
 
 ## Sources
 

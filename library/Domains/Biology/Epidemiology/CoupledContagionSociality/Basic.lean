@@ -145,9 +145,6 @@ theorem monomorphicPrevalence_of_one_le {R : ℝ} (h : 1 ≤ R) :
   rw [sub_nonneg, div_le_one (by linarith)]
   exact h
 
--- The monomorphic prevalence is nonnegative.
-theorem monomorphicPrevalence_nonneg (R : ℝ) : 0 ≤ monomorphicPrevalence R := le_max_right _ _
-
 -- The monomorphic prevalence is below `1`.
 theorem monomorphicPrevalence_lt_one {R : ℝ} (hR : 0 < R) : monomorphicPrevalence R < 1 := by
   have : 0 < 1 / R := by positivity
@@ -462,7 +459,7 @@ private theorem log_rareMutantUtility {α c Rm Rr : ℝ} (hc : 0 < c) (hRm : 0 <
         (1 - α) * log (1 + c * Rm * monomorphicPrevalence (c * Rr)) := by
   have hRr0 : 0 < Rr := by linarith
   have ha : 0 < 1 - 1 / Rr := by rw [sub_pos, div_lt_one hRr0]; exact hRr
-  have hb := monomorphicPrevalence_nonneg (c * Rr)
+  have hb : 0 ≤ monomorphicPrevalence (c * Rr) := le_max_right _ _
   have hd1 : 0 < 1 + Rm * (1 - 1 / Rr) := by positivity
   have hd2 : 0 < 1 + c * Rm * monomorphicPrevalence (c * Rr) := by positivity
   rw [rareMutantUtility, cobbDouglasUtility, rareMutantPrevalence, rareMutantSusceptible,
@@ -497,7 +494,7 @@ theorem selectionGradient_eq {α c Rr : ℝ} (hc : 0 < c) (hRr : 1 < Rr) :
   set a := 1 - 1 / Rr with ha
   have ha0 : 0 < a := by rw [ha, sub_pos, div_lt_one hRr0]; exact hRr
   set b := monomorphicPrevalence (c * Rr) with hb
-  have hb0 : 0 ≤ b := monomorphicPrevalence_nonneg _
+  have hb0 : 0 ≤ b := le_max_right _ _
   have heq : (fun Rm => log (rareMutantUtility α c Rm Rr)) =ᶠ[𝓝 Rr]
       fun Rm => α * (log Rm + log a - log (1 + Rm * a)) - (1 - α) * log (1 + c * Rm * b) := by
     filter_upwards [lt_mem_nhds hRr0] with Rm hRm

@@ -92,7 +92,7 @@ private theorem hFlow_cost : transportCost d2 hFlow = 2 := by
   simp [transportCost, Fin.sum_univ_two, hFlow, d2]
 
 private theorem hFlow_bound : maximalBias d2 s0 t1 ≤ transportCost d2 hFlow :=
-  maximalBias_le_transportCost_of_feasible hd2 hs0 ht1 hFlow_feas
+  maximalBias_le_transportCost_of_feasible hd2 hFlow_feas
 
 private theorem hFlow_bound_two : maximalBias d2 s0 t1 ≤ 2 := by
   rw [← hFlow_cost]

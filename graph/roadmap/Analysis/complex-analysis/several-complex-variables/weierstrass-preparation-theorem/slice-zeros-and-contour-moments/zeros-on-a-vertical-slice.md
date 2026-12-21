@@ -5,7 +5,7 @@ For a holomorphic function $f(z',w)$ on a product $U'\times D$, fix $z'$ and reg
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
+- [Multiplicity of a root of $f = w$](../../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
 
 ## Sources
 

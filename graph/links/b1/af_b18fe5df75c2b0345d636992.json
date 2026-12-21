@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-matrices/pos-def-covariance-matrix-iff.md"}], "id": "af_b18fe5df75c2b0345d636992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.posDef_covariance_matrix_iff"}}]}

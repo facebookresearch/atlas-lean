@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-kpp-travelling-waves/tendsto-deriv-at-bot-of-is-front.md"}], "id": "af_3c085318f01e35aa8cf3fdea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.tendsto_deriv_atBot_of_isFront"}}]}
