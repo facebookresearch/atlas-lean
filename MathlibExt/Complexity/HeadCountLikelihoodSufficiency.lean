@@ -25,11 +25,10 @@ is the same. This is equivalent to the conditional laws within every count layer
 It already suffices to check the singleton likelihood ratios. Under a common factor $r$ the
 ratio at count $k$ is $r^k$ times the ratio of the two empty-set probabilities.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers stratification of coin strings by
-their number of ones. The exact criterion for a count to retain likelihood ratios between two
-heterogeneous positive product laws and the explicit within-count reweighting relation are
-proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 8.31(a), p. 239)][odonnell2021boolean] for grouping strings by their number of ones.
+The common-odds criterion and the equivalence with equality of conditional laws are derived
+here. -/
 theorem head_count_likelihood_sufficiency {n : ℕ} (a b : Fin n → ℝ)
     (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     let Z := fun w : Fin n → ℝ => ∏ i,(1+w i)
