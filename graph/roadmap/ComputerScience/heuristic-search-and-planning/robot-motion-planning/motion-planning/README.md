@@ -1,6 +1,8 @@
 # Combinatorial motion planning
 
-- [Construction of the vertical cell decomposition of a polygonal free space](remaining-clauses-of-exact-vertical-cell-decomposition-of-a.md)
+- [Half-edge records for polygonal obstacles](half-edge-records-for-polygonal-obstacles.md)
+- [Sweep status for vertical cell decomposition](sweep-status-for-vertical-cell-decomposition.md)
+- [Plane sweep for vertical cell decomposition](plane-sweep-for-vertical-cell-decomposition.md)
 - [Legal configurations of linked polyhedra](legal-configurations-of-linked-polyhedra.md)
 - [The generalized mover's decision problem](generalized-mover-decision-problem.md)
 - [PSPACE-hardness of motion planning for linked polyhedra](pspace-hardness-for-linked-polyhedra.md)
