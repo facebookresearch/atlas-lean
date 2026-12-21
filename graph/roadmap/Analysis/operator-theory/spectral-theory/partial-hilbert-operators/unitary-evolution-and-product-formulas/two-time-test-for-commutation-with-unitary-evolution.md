@@ -35,4 +35,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §5.1, Theorem 5.1, pp. 145–146, for the setting: the unitary group $U(t)=e^{-itA}$ of a self-adjoint operator $A$, with its sign convention. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §5.1, Theorem 5.1, pp. 145–146, for the setting: the unitary group $U(t)=e^{-itA}$ of a self-adjoint operator $A$, with its sign convention.
+
+- G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §4.2, Lemma 4.5, (4.23), p. 136, and Lemma 4.9, (4.25), p. 137. Together they identify commutation on the domain with commutation with the unitary group at every time (conditions 2 and 3).
+
+The test at two incommensurate times, the single-sample criterion and the two examples are derived here.
