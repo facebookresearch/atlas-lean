@@ -19,6 +19,9 @@ import Mathlib.Data.List.Chain
 Fix the first oriented edge `a,b`. A state records the middle word, starting at `b`, and the
 terminal vertex separately. A pivot in the middle reverses the remaining suffix. The new
 terminal is the old successor of the pivot, so the move is reversible and has no fixed points.
+
+The credits to Björklund, Kaski and Nederlof below refer to A. Björklund, P. Kaski and
+J. Nederlof, *Another Hamiltonian Cycle in Bipartite Pfaffian Graphs*, arXiv:2308.01574v2 (2024).
 -/
 namespace SimpleGraph.Thomason
 open Finset Function
@@ -28,7 +31,8 @@ variable {V : Type*} {G : SimpleGraph V} {a b : V}
 once in graph order, with `middle` beginning at `b`. There are at least three vertices;
 a two-vertex backtrack is not a Hamilton cycle of a simple graph.
 
-Source: Björklund, Kaski and Nederlof, [*Another Hamiltonian Cycle in Bipartite Pfaffian Graphs*, §3.3, printed p. 17](https://arxiv.org/pdf/2308.01574v2#page=18), anchored-path description. -/
+Source: Björklund, Kaski and Nederlof, [*Another Hamiltonian Cycle in Bipartite Pfaffian Graphs*, §3.3, printed p. 17](https://arxiv.org/pdf/2308.01574v2#page=18),
+arXiv:2308.01574v2 (2024), anchored-path description. -/
 @[expose] public def Valid (G : SimpleGraph V) (a b : V) (middle : List V) (tip : V) : Prop :=
   let l := a :: (middle ++ [tip]); middle.head? = some b ∧ l.Nodup ∧ l.IsChain G.Adj ∧ ∀ v, v ∈ l
 
