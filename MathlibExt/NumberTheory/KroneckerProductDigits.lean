@@ -22,7 +22,10 @@ number of input coefficients guarantees that extracting one digit never loses a 
 namespace MetaMathlibExt
 open Polynomial Finset
 
-/-- The polynomial of least nonnegative representatives, padded through degree $d$. -/
+/-- **Integer lift of a polynomial over `ZMod p`, through degree $d$.** The polynomial over
+$\mathbb N$ whose coefficients of degree $0$ through $d$ are the values `ZMod.val` of those of $f$:
+the least nonnegative representatives when $p>0$, and the absolute values when $p=0$.
+Coefficients of $f$ above degree $d$ are discarded. -/
 public noncomputable def kroneckerLift {p : ℕ} (d : ℕ) (f : (ZMod p)[X]) : ℕ[X] :=
   ∑ i ∈ range (d + 1), monomial i (f.coeff i).val
 
