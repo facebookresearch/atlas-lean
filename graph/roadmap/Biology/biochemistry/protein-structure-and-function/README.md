@@ -9,3 +9,4 @@ Mathematical models of the physical chemistry behind protein structure and funct
 - [Folding and denaturation thermodynamics](folding-and-hybridization-thermodynamics/README.md)
 - [Ligand-binding equilibria](ligand-binding-equilibria/README.md)
 - [Cooperativity and allostery](cooperativity-and-allostery/README.md)
+- [Two-state protein unfolding model](two-state-unfolding-model/README.md)

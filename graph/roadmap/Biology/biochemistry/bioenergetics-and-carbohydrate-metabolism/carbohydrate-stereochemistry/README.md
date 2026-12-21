@@ -6,3 +6,4 @@ The pages count configurations and quote rotations. They do not cover the shapes
 
 - [Number of stereoisomers of an aldose](number-of-stereoisomers-of-an-aldose.md)
 - [Anomer fractions of glucose from mutarotation](anomer-fractions-of-glucose-from-mutarotation.md)
+- [Aldose Stereoisomer Count Wanted](aldose-stereoisomer-counts.md)

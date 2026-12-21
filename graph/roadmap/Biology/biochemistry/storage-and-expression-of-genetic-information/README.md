@@ -7,7 +7,6 @@ Nucleic-acid duplex stability and melting, sequence recognition, kinetic proofre
 - [Rank deficiency of the nearest-neighbor stacking matrix](rank-deficiency-of-the-nearest-neighbor-stacking-matrix.md)
 - [Sequence recognition](sequence-recognition/README.md)
 - [Kinetic proofreading of molecular recognition](kinetic-proofreading-of-molecular-recognition.md)
-- [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Genetic code](genetic-code/README.md)
 - [Energy cost of adding one amino acid to a protein](energy-cost-of-adding-one-amino-acid-to-a-protein.md)
 - [Laboratory techniques](laboratory-techniques/README.md)
