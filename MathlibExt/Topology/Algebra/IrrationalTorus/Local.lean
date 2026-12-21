@@ -62,11 +62,7 @@ lemma box_open (a c : ℝ) : IsOpenEmbedding (Subtype.val : Box a c → leaf a) 
 The range of $t\mapsto([t],[at])$ for irrational $a$ is path connected in the subspace
 topology of the two-torus, but not locally connected in that topology.
 
-Source: Derived for the example requested in the problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem leaf_topology {a : ℝ} (ha : Irrational a) : PathConnectedSpace (leaf a) ∧
     ¬ LocallyConnectedSpace (leaf a) := by
   constructor

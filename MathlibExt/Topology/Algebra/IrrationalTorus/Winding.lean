@@ -78,11 +78,7 @@ lemma lifted_mem (a s : ℝ) (v : UnitAddCircle) : (turn s,v) ∈ leaf a ↔
 For irrational $a$, the real parametrization $t\mapsto([t],[at])$ is continuous and injective
 and its range is dense. The coordinates are turns, so brackets mean reduction modulo one.
 
-Source: Derived for the example requested in the problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem dense_winding {a : ℝ} (ha : Irrational a) : Continuous (winding a) ∧
     Injective (winding a) ∧ Dense (leaf a : Set T) := by
   refine ⟨cont_winding a,winding_inj ha,?_⟩

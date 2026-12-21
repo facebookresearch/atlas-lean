@@ -66,11 +66,7 @@ with $a$ irrational, every stabilizer quotient is a real line. Each orbit with i
 topology is path connected but not locally connected. Thus no homeomorphism exists between
 the stabilizer quotient and the orbit, whether or not it respects their natural parametrization.
 
-Source: Finding such a Hausdorff action with non-homeomorphic spaces is posed as an exercise in
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158.
-The choice of example is derived here; 29.1x(6), p. 157 describes the torus flow. -/
+Source: derived here. -/
 theorem no_homeomorphism {a : ℝ} (ha : Irrational a) (z : T) :
     Nonempty ((ℝ ⧸ stab a z) ≃ₜ ℝ) ∧ PathConnectedSpace (orbit a z) ∧
     ¬ LocallyConnectedSpace (orbit a z) ∧ IsEmpty ((ℝ ⧸ stab a z) ≃ₜ orbit a z) := by

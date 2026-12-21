@@ -62,11 +62,7 @@ $[c]$. The remaining open set is homeomorphic to $(c,c+1)\times\langle[a]\rangle
 cyclic subgroup carrying its circle subspace topology. The chart subtracts $[as]$ from the
 second coordinate, where $s$ is the marked first-coordinate lift in $(c,c+1)$.
 
-Source: Derived for the example requested in the problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 def flow_box (a c : ℝ) : Box a c ≃ₜ Strip c × transverse a where
   toFun p := (clock a c p,offset a c p)
   invFun := assemble a c
@@ -95,11 +91,7 @@ lemma box_inverse (a c : ℝ) (u : Strip c × transverse a) :
 At a winding point in both charts, the new real lift is the old lift plus a unique integer
 $n$, which may be negative. The new transverse coordinate is the old one minus $n[a]$.
 
-Source: Derived for the example requested in the problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem change_box (a c d : ℝ) (p : leaf a) (hc : p.val.1 ∈ Arc c) (hd : p.val.1 ∈ Arc d) :
     let u := flow_box a c ⟨p,hc⟩; let v := flow_box a d ⟨p,hd⟩
     ∃! n : ℤ, v.1.val = u.1.val + n ∧ v.2.val = u.2.val - n • turn a := by

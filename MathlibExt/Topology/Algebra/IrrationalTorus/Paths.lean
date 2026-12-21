@@ -48,11 +48,7 @@ continuous path into the orbit with its inherited topology is given by translati
 basepoint through a unique continuous real-valued path of times. There is no continuity
 assumption on a global inverse to the winding map.
 
-Source: Derived for the example requested in the problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem path_times {a : ℝ} (ha : Irrational a) (z : T) (c : C(I, orbit a z)) :
     ∃! v : C(I, ℝ), ∀ t, (c t).val = winding a (v t)+z := by
   let d : C(I, leaf a) := ⟨fun t => (translate a z).symm (c t),

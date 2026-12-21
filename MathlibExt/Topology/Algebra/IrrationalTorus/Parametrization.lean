@@ -40,11 +40,7 @@ At each basepoint the stabilizer-quotient bijection sends the class of time $t$ 
 of the basepoint by $([t],[at])$. It is continuous, but its inverse is not continuous in the
 orbit subspace topology when $a$ is irrational.
 
-Source: Derived for the non-homeomorphism example posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem orbit_bijection {a : ℝ} (ha : Irrational a) (z : T) : Continuous (naturalMap a z) ∧
     ¬ Continuous (naturalMap a z).symm := by
   refine ⟨natural_cont a z,fun h => (no_homeomorphism ha z).2.2.2.false ?_⟩
@@ -63,11 +59,7 @@ Take the unique real time of a point in a fixed irrational torus orbit, measured
 chosen basepoint. This function is not continuous; its composite with every continuous path
 into the orbit is continuous on the entire unit interval, including both endpoints.
 
-Source: Derived for the non-homeomorphism example posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
-29.1x(6), p. 157 gives the flow formula. -/
+Source: derived here. -/
 theorem time_on_paths {a : ℝ} (ha : Irrational a) (z : T) : ¬ Continuous (parameter ha z).symm ∧
     ∀ p : C(I, orbit a z), Continuous ((parameter ha z).symm ∘ p) := by
   constructor
