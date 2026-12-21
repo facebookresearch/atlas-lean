@@ -15,10 +15,17 @@ import Mathlib.Tactic
 /-!
 # Optimal reversible movement under proposal caps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte Carlo, p. 40. Vadhan discusses
-walk matrices and MCMC sampling. The simultaneous energy optimum and equality conditions under
-arbitrary proposal caps are derived here, not a claim of fastest total-variation mixing.
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte
+Carlo, p. 40. Vadhan discusses walk matrices and MCMC sampling. For nonnegative reversible flows
+with the given row masses, the energy domination combines Peskun's off-diagonal ordering, as in
+L. Tierney, *A note on Metropolis–Hastings kernels for general state spaces*, Ann. Appl. Probab. 8
+(1998), 1–9, §3 (Lemma 3, p. 5), with the maximality of the Metropolis–Hastings acceptance
+probability among reversible kernels with a given proposal (same section, p. 7, attributed there to
+Peskun). The equality conditions and the extension to arbitrary competing tables are proved here;
+whether earlier sources state them has not been checked. This is not a claim of fastest
+total-variation mixing.
 -/
 
 @[expose] public section
@@ -32,10 +39,13 @@ all of that row's unused capacity, so its original row total is preserved. If $C
 a target mass times a proposal probability this describes the flow rather than a transition
 row normalized at a possibly null state.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte Carlo, p. 40. Vadhan discusses
-local Markov moves for sampling. This construction optimizes reversible flows subject to proposal
-capacities. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte
+Carlo, p. 40. Vadhan discusses local Markov moves for sampling. With $C_{ij}=\pi_iQ_{ij}$ this is
+the flow $\pi_iP_{ij}$ of the Metropolis–Hastings kernel $P$ with proposal $Q$, whose acceptance
+probability is in L. Tierney, *A note on Metropolis–Hastings kernels for general state spaces*, Ann.
+Appl. Probab. 8 (1998), 1–9, §3, p. 7. -/
 noncomputable def envelope (C : I → I → ℝ) (i j : I) :=
   min (C i j) (C j i)+(if i=j then ∑ k,(C i k-min (C i k) (C k i)) else 0)
 
@@ -57,10 +67,17 @@ the smaller directional capacity on every edge whose endpoints have different sc
 and that condition suffices. To interpret a competing table as a walk one additionally
 requires nonnegative weights and the same row masses; neither is needed for the inequality.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte Carlo, p. 40. The textbook
-motivates Markov chain sampling. The domination and equality tests under proposal caps are
-derived here rather than a mixing-time conclusion. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte
+Carlo, p. 40. The textbook motivates Markov chain sampling. For nonnegative reversible flows with
+the given row masses, the inequality combines Peskun's off-diagonal ordering, as in L. Tierney, *A
+note on Metropolis–Hastings kernels for general state spaces*, Ann. Appl. Probab. 8 (1998), 1–9, §3
+(Lemma 3, p. 5), with the maximality of the Metropolis–Hastings acceptance probability among
+reversible kernels with a given proposal (same section, p. 7, attributed there to Peskun). The
+equality characterization, and the inequality for competing tables that need not be nonnegative or
+have the given row masses, are proved here; whether earlier sources state them has not been checked.
+This is not a mixing-time conclusion. -/
 theorem maximal (C : I → I → ℝ) (pos : ∀ i j, 0 ≤ C i j) :
     let F := envelope C
     (∀ i j,0 ≤ F i j ∧ F i j=F j i) ∧ (∀ i,(∑ j,F j i)=∑ j,C i j) ∧
