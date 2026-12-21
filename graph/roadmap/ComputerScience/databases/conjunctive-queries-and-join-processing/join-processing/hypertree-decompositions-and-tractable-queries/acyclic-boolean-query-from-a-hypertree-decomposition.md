@@ -26,9 +26,7 @@ Then:
 1. $\mathrm{JT}$ is a join tree of $Q'$: its vertices are the atoms of $Q'$, and whenever a variable
    occurs in two atoms, it occurs in every atom on the path of $\mathrm{JT}$ between them; so $Q'$ is
    acyclic;
-2. $Q'$ is true on $\mathrm{DB}'$ if and only if $Q$ is true on $\mathrm{DB}$;
-3. the encoding of $\langle Q', \mathrm{DB}', \mathrm{JT} \rangle$ has size $O(n^k)$, where $n$ is
-   the size of the encoding of $\langle Q, \mathrm{DB}, \langle T, \chi, \lambda \rangle \rangle$.
+2. $Q'$ is true on $\mathrm{DB}'$ if and only if $Q$ is true on $\mathrm{DB}$.
 
 ## Remarks
 
