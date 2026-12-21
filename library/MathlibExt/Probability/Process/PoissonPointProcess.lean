@@ -387,7 +387,7 @@ theorem lintegral_lintegral {f : E → ℝ≥0∞} (hf : Measurable f) :
     simp_rw [lintegral_pi_eval μ _ hf]
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   simp_rw [key, smul_eq_mul]
-  rw [tsum_eq_zero_add' ENNReal.summable]
+  rw [tsum_eq_zero_add' CompleteLattice.summable]
   simp only [Nat.cast_zero, zero_mul, mul_zero, zero_add, Nat.add_sub_cancel]
   calc ∑' n : ℕ, ENNReal.ofReal (Real.exp (-μ.real univ) / (n + 1)!) *
         (((n + 1 : ℕ) : ℝ≥0∞) * (μ univ ^ n * ∫⁻ x, f x ∂μ))
@@ -599,7 +599,7 @@ theorem lintegral_lintegral_mecke {h : E → Measure E → ℝ≥0∞}
     rw [lintegral_sum_measure]
     simp_rw [lintegral_smul_measure, smul_eq_mul, lintegral_counting_map _ hh,
       lintegral_countingMeasure_self _ hh]
-    rw [tsum_eq_zero_add' ENNReal.summable]
+    rw [tsum_eq_zero_add' CompleteLattice.summable]
     simp only [Fin.sum_univ_zero, lintegral_zero, mul_zero, zero_add]
     apply tsum_congr
     intro n

@@ -112,27 +112,6 @@ theorem_wanted tendsto_waitingTime_nucleation {Ω : Type*} [MeasurableSpace Ω]
     Tendsto (fun N => P.real {ω | beta d α μ k N * t < waitingTime α η N k ω}) atTop
       (𝓝 (nucleationLimit d k t))
 
-/-- **Waiting time for `k` mutations in the mixed regime** (Theorem 4 of the source). Let
-`d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial mutation
-model under the probability measure `P` (`IsSpatialMutationModel`) whose rates increase
-asymptotically (`AsympIncreasing`, equation (2)), and let `μ_1 ≫ α / N^{(d+1)/d}`. Let `l` be the
-largest nucleation index (the greatest element of `nucleationSet`, equation (7)), with
-`2 ≤ l < k`, and let `μ_{l+1} ≫ 1 / (α^d β_l^{d+1})`. Then for every `t > 0`,
-`P(σ_k > β_l t) → exp(-γ_d^{l-1} (d!)^{l-1} t^{(l-1)d+l} / ((l-1)d+l)!)` (`nucleationLimit`).
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 4. -/
-theorem_wanted tendsto_waitingTime_mixed {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ) (hfill : MuchGreater (fun N => μ N 1) (fillingThreshold d α))
-    {l k : ℕ} (hl : IsGreatest (nucleationSet d α μ) l) (hl2 : 2 ≤ l) (hlk : l < k)
-    (hnext : MuchGreater (fun N => μ N (l + 1)) (nucleationThreshold d α μ l)) {t : ℝ}
-    (ht : 0 < t) :
-    Tendsto (fun N => P.real {ω | beta d α μ l N * t < waitingTime α η N k ω}) atTop
-      (𝓝 (nucleationLimit d l t))
-
 /-- **Distance between first mutations when later mutations are fast** (Theorem 5 of the
 source). Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a
 spatial mutation model under the probability measure `P` (`IsSpatialMutationModel`) whose rates
