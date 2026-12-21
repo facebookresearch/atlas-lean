@@ -29,9 +29,10 @@ revenue. Strategic delay and the two-date market are specified here. -/
 def early (b p s v : ℝ) := v - p - b * max 0 (v - s)
 
 /-- **Unique interior cutoff when the clearance seller can reprice.** Assume $0<b<1$
-and $0<d<1$. Given the date-two quote $k/2$ for residual cutoff $k≤1$,
-first-date indifference at $k$ requires price
-$ak$ with $a=1-b/2$, and buyers strictly above the cutoff strictly prefer early purchase.
+and $0<d<1$. Given the date-two quote $k/2$ for a residual cutoff $0≤k≤1$, a first-date
+price $p$ makes the cutoff buyer indifferent if and only if $p=ak$ with $a=1-b/2$. At that
+price, a buyer with value $v\in[0,1]$ strictly prefers early purchase if and only if $v>k$,
+and is indifferent if and only if $v=k$.
 The initial seller's discounted revenue is maximized only at $K=a/(2a-d/2)$, strictly
 between zero and one. The cash prices are $aK$ and $K/2$. Moving to another cutoff $k$
 loses exactly $(a-d/4)(k-K)^2$. These statements concern cutoff policies, not
