@@ -24,9 +24,10 @@ net expected pay at least $u$ and may not pay the firm a negative salary. Both p
 cooperate on weak incentive ties. With common discount $d$, foregone continuation profit
 is $d(Y-a-pb)/(1-d)$. The outside continuation profit of the principal is zero.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §6.4.1, p. 130, uses discounted repeated payoffs.
-The stationary success-promise contract is defined here. -/
+The book compares discounted repeated payoffs; the stationary success-promise contract is defined
+here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§6.4.1, p. 130)][karlin2016alive]. -/
 def Enforces (p l c u Y d a b : ℝ) := 0 ≤ a ∧ 0 ≤ b ∧ c ≤ (p - l) * b ∧
   u ≤ a + p * b - c ∧ b ≤ d * (Y - a - p * b) / (1 - d)
 
@@ -39,9 +40,10 @@ both thresholds $B/(Y-K+B)$ and $B/(Y+(1-p)B)$. At the limiting discount the min
 incentive bonus is itself attainable. The first ceiling comes from participation, the
 second from the restriction against negative salaries.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §6.4.1, p. 130, discounts continuation returns.
-The credibility and bonus feasibility bounds are proved here. -/
+The book discounts continuation returns; the credibility and bonus feasibility bounds are proved
+here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§6.4.1, p. 130)][karlin2016alive]. -/
 theorem contracts (p l c u Y : ℝ) (low : 0 ≤ l) (higher : l < p) (prob : p ≤ 1)
     (effort : 0 < c) (outside : 0 ≤ u) :
     let K := u + c; let B := c / (p - l)
