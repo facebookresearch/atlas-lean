@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/iid-initial-law.md"}], "id": "af_339803c1137c7d5f4bfb720d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.iidInitialLaw"}}]}

@@ -260,7 +260,84 @@ private theorem matches_set {n l q : ℕ} {ds : List ℕ} (hl : l < ds.length)
   obtain ⟨u, hu, heq⟩ := List.mem_map.mp hmem
   exact hfree (e.injective heq ▸ hu)
 
+private theorem Choice.le_of_le {n k a b x y : ℕ} {old new : List ℕ}
+    (hx : Choice n k old a x) (hy : Choice n k new b y) (hab : a ≤ b)
+    (hxy : Free n new x) (hyx : Free n old y) : x ≤ y := by
+  by_contra! hlt
+  have hr := hy.reach
+  by_cases hya : y ≤ a
+  · have hxa := (hx.back y hyx (by omega) hya).2
+    exact hlt.not_ge (hy.back x hxy (by omega) (hxa.trans hab)).1
+  · exact hlt.not_ge (hx.forward y hyx (by omega))
+
+private theorem exists_spot_of_free {n k a t : ℕ} {occ : List ℕ} (ha : 1 ≤ a ∧ a ≤ n)
+    (ht : Free n occ t) (hr : a - k ≤ t) :
+    ∃ s, naplesSpot n k occ a = some s ∧ Choice n k occ a s := by
+  have h := spot_spec (k := k) occ ha
+  cases hs : naplesSpot n k occ a <;> rw [hs] at h
+  · exact (hr.not_gt (h t ht)).elim
+  · exact ⟨_, rfl, h⟩
+
+/-- Occupying another spot does not change a car's choice. -/
+private theorem Choice.after_cons {n k a x y : ℕ} {occ : List ℕ} (hx : Choice n k occ a x)
+    (ha : 1 ≤ a ∧ a ≤ n) (hne : x ≠ y) : naplesSpot n k (y :: occ) a = some x := by
+  have hfree : Free n (y :: occ) x :=
+    ⟨hx.free.1, hx.free.2.1, List.not_mem_cons_of_ne_of_not_mem hne hx.free.2.2⟩
+  obtain ⟨z, hz, hc⟩ := exists_spot_of_free ha hfree hx.reach
+  have hzfree : Free n occ z :=
+    ⟨hc.free.1, hc.free.2.1, fun h => hc.free.2.2 (List.mem_cons_of_mem _ h)⟩
+  have heq := le_antisymm (hc.le_of_le hx le_rfl hzfree hfree) (hx.le_of_le hc le_rfl hfree hzfree)
+  exact heq ▸ hz
+
 end naplesPark_drop_set_isSome
+
+open naplesPark_drop_set_isSome in
+/-- **Swapping two cars with increasing preferences.** From any initial occupied list, if
+all cars park under the $k$-Naples rule on spots $1,\dots,n$ and the first two preferences
+satisfy $a \le b$, then all cars still park when the first two exchange places. All preferences
+are assumed to lie in $1,\dots,n$. -/
+public theorem naplesPark_swap_of_le {n k a b : ℕ} {occ prefs : List ℕ} (hab : a ≤ b)
+    (ha : 1 ≤ a ∧ a ≤ n) (hb : 1 ≤ b ∧ b ≤ n) (hp : ∀ t ∈ prefs, 1 ≤ t ∧ t ≤ n)
+    (hrun : (naplesPark n k occ (a :: b :: prefs)).isSome) :
+    (naplesPark n k occ (b :: a :: prefs)).isSome := by
+  obtain ⟨out, hout⟩ := Option.isSome_iff_exists.mp hrun
+  obtain ⟨x, he, htail⟩ := Option.bind_eq_some_iff.mp hout
+  obtain ⟨y, he', hrest⟩ := Option.bind_eq_some_iff.mp htail
+  have hx := spot_spec (k := k) occ ha
+  have hy := spot_spec (k := k) (x :: occ) hb
+  rw [he] at hx
+  rw [he'] at hy
+  have hsuccess : (naplesPark n k (y :: x :: occ) prefs).isSome :=
+    Option.isSome_iff_exists.mpr ⟨_, hrest⟩
+  have hyfree : Free n occ y :=
+    ⟨hy.free.1, hy.free.2.1, fun h => hy.free.2.2 (List.mem_cons_of_mem _ h)⟩
+  obtain ⟨u, hu, hchoice⟩ := exists_spot_of_free hb hyfree hy.reach
+  simp only [naplesPark, hu, Option.bind_some]
+  by_cases hux : u = x
+  · -- Both cars want x first. The smaller preference then takes a spot no later than y.
+    subst u
+    obtain ⟨v, hv, hc⟩ := exists_spot_of_free ha hy.free
+      ((Nat.sub_le_sub_right hab k).trans hy.reach)
+    rw [hv, Option.bind_some]
+    have hvy := hc.le_of_le hy hab hc.free hy.free
+    apply park_of_matches le_rfl prefs (e := Equiv.swap v y) _ hp hsuccess
+    intro t ⟨ht, htn, htfree⟩
+    by_cases htv : t = v
+    · subst t
+      rw [Equiv.swap_apply_left]
+      have hne : y ≠ v := fun h => htfree (List.mem_cons.mpr (.inl h.symm))
+      exact ⟨hvy, hy.free.1, hy.free.2.1,
+        List.not_mem_cons_of_ne_of_not_mem hne hy.free.2.2⟩
+    · rw [List.mem_cons, not_or] at htfree
+      rw [Equiv.swap_apply_of_ne_of_ne htv htfree.1]
+      exact ⟨le_rfl, ht, htn, List.not_mem_cons_of_ne_of_not_mem htv htfree.2⟩
+  · -- Distinct first choices survive the swap; only the order in the occupied list changes.
+    have hyu := Option.some.inj (he'.symm.trans (hchoice.after_cons hb hux))
+    subst u
+    rw [hx.after_cons ha (Ne.symm hux), Option.bind_some]
+    apply park_of_matches le_rfl prefs (e := Equiv.refl ℕ) _ hp hsuccess
+    intro t ht
+    exact ⟨le_rfl, by simpa [Free, or_left_comm] using ht⟩
 
 open naplesPark_drop_set_isSome in
 /-- **Selection by the finite Naples rule.** Let $k$ be the backward search limit, let $O$ be

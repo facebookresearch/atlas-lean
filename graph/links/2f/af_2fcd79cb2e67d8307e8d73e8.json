@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/nat-satisfiable.md"}], "id": "af_2fcd79cb2e67d8307e8d73e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.NatSatisfiable"}}]}

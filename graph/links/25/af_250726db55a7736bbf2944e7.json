@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/effective-hydraulic-conductivity-of-layered-medi/layered-darcy-flux-eq-eff-mul.md"}], "id": "af_250726db55a7736bbf2944e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.layeredDarcyFlux_eq_eff_mul"}}]}

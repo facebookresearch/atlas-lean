@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md"}], "id": "af_7aae3307770917a961891a69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.WaldhausenCategoryWithoutGluing"}}]}

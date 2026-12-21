@@ -15,15 +15,10 @@ public import MathlibExt.Geometry.Euclidean.BarJointRigidity
 /-!
 # Generic rigidity theorems for bar-joint frameworks
 
-This module records three established results about generic bar-joint frameworks in `ℝ^d`,
+This module records two established results about generic bar-joint frameworks in `ℝ^d`,
 stated with the definitions of `MathlibExt.Geometry.Euclidean.BarJointRigidity`; their proofs
 are deferred.
 
-* `finite_distanceMatrices_strict_iff`: for a finite vertex type `V`, a generic configuration
-  `ρ : V → ℝ^d`, a graph `G` on `V` and bounds `a i j < dist (ρ i) (ρ j) < b i j` in `EReal`
-  for every pair of vertices, the realizations equivalent to `ρ` that also satisfy all these
-  strict inequalities have finitely many distance matrices exactly when all realizations
-  equivalent to `ρ` do.
 * `le_card_edgeFinset_add_choose_of_isGenericallyGloballyRigid`: for `d ≥ 1`, a generically
   globally `d`-rigid graph on a finite vertex type with at least `d + 2` vertices has at least
   `d |V| - (d + 1).choose 2 + 1` edges.
@@ -36,7 +31,7 @@ are deferred.
 
 * S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D genome
   reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700 (2024),
-  Proposition 4.2, Lemma 4.4 and Theorem 4.5.
+  Lemma 4.4 and Theorem 4.5 (not read; unverified).
 * B. Hendrickson, *Conditions for unique graph realizations*, SIAM J. Comput. **21** (1992),
   65–84.
 * R. Connelly, *Generic global rigidity*, Discrete Comput. Geom. **33** (2005), 549–563.
@@ -49,26 +44,6 @@ are deferred.
 open MathlibExt.Geometry.Rigidity
 
 namespace MathlibExt.Geometry.BarJointRigidityWanted
-
-/-- **Strict inequalities do not restore rigidity.** Let `V` be finite, `d : ℕ`, `G` a graph
-on `V`, `ρ : V → ℝ^d` a generic configuration, and `a b : V → V → EReal` bounds with
-`a i j < dist (ρ i) (ρ j) < b i j` for all vertices `i j`. Then the realizations
-`q : V → ℝ^d` equivalent to `ρ` with `a i j < dist (q i) (q j) < b i j` for all `i j` have
-finitely many distance matrices `fun i j ↦ dist (q i) (q j)` exactly when the realizations
-equivalent to `ρ` have finitely many distance matrices.
-
-Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D genome
-reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700 (2024),
-Proposition 4.2. -/
-public theorem_wanted finite_distanceMatrices_strict_iff {V : Type*} [Finite V] {d : ℕ}
-    (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin d)) (hρ : IsGenericConfiguration ρ)
-    (a b : V → V → EReal)
-    (hab : ∀ i j, a i j < dist (ρ i) (ρ j) ∧ (dist (ρ i) (ρ j) : EReal) < b i j) :
-    ((fun q : V → EuclideanSpace ℝ (Fin d) ↦ fun i j ↦ dist (q i) (q j)) ''
-        {q | IsEquivalentFramework G ρ q ∧
-          ∀ i j, a i j < dist (q i) (q j) ∧ (dist (q i) (q j) : EReal) < b i j}).Finite ↔
-      ((fun q : V → EuclideanSpace ℝ (Fin d) ↦ fun i j ↦ dist (q i) (q j)) ''
-        {q | IsEquivalentFramework G ρ q}).Finite
 
 /-- **Edge count of generically globally rigid graphs.** Let `d ≥ 1` and let `G` be a graph on
 a finite vertex type `V` with at least `d + 2` vertices. If `G` is generically globally

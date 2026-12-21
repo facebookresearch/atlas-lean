@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/cross-entropy-loss/uniform-token-perplexity.md"}], "id": "af_90ab70ba391746129afdd6b0", "object": [{"location": {"declaration": "Cslib.MachineLearning.InformationTheory.perTokenPerplexity_uniform"}}]}

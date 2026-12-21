@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/brier-loss-regret.md"}], "id": "af_3db76cfa73f2628cfdc74b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.brierLoss_regret"}}]}

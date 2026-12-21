@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/shapiro-s-lemma/cyclic-permutation-coinduced-cohomology.md"}], "id": "af_f0826c61cf503fb580a87000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.cyclicPermutationCoinducedCohomologyIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/set-integral-payment-eq.md"}], "id": "af_b94fb2be5001a063974d6aa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.setIntegral_payment_eq"}}]}

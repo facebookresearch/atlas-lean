@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/tree-swap-restart-size.md"}], "id": "af_ec99eeb7609cfcdc52707f3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.treeSwapRestartSize"}}]}

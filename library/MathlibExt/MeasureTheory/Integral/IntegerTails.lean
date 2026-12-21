@@ -56,7 +56,7 @@ accounts for the part of each value left after rounding down.
 
 Source: proved here using the ATLAS tail-sum theorem for extended natural numbers.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§8.3, Exercise 8.6, p. 75, hint p. 431. -/
+§8.3, Exercise 8.6, p. 75, hint p. 431 (not read; unverified). -/
 theorem integer_tail_sum_integral_bounds {f : X → ℝ≥0} (hf : Measurable f) :
     let T := ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
     T ≤ (∫⁻ x, f x ∂μ) ∧ (∫⁻ x, f x ∂μ) ≤ T + μ univ := by
@@ -81,7 +81,7 @@ $\sum_{n=1}^{\infty}\mu\{x:f(x)\ge n\}$ converges. A value equal to the threshol
 
 Source: proved here.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§8.3, Exercise 8.6, p. 75, hint p. 431. -/
+§8.3, Exercise 8.6, p. 75, hint p. 431 (not read; unverified). -/
 theorem integrable_nonneg_iff_summable_integer_tails [IsFiniteMeasure μ] {f : X → ℝ}
     (hf : Measurable f) (hpos : ∀ x, 0 ≤ f x) :
     Integrable f μ ↔ Summable (fun n : ℕ ↦ μ.real {x | (n : ℝ) + 1 ≤ f x}) := by
@@ -122,7 +122,7 @@ integrable, although every one of its superlevel sets at a positive integer has 
 
 Source: proved here.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§8.3, Exercise 8.6, p. 75. -/
+§8.3, Exercise 8.6, p. 75 (not read; unverified). -/
 theorem count_half_not_integrable_zero_integer_tails :
     ¬Integrable (fun _ : ℕ ↦ (1 / 2 : ℝ)) Measure.count ∧
       ∀ n : ℕ, Measure.count {x : ℕ | (n : ℝ) + 1 ≤ (fun _ ↦ (1 / 2 : ℝ)) x} = 0 := by

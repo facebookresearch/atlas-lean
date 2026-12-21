@@ -11,7 +11,7 @@ The factor is positive and does not depend on $t_0$. Rechoosing the base point t
 - [Homoclinic Melnikov integral with a phase shift](homoclinic-melnikov-integral.md)
 - [Maximal MFlow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Expansion

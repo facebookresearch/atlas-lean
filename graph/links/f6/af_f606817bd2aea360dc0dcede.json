@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/the-int-construction/exact-pairing.md"}], "id": "af_f606817bd2aea360dc0dcede", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.exactPairing"}}]}

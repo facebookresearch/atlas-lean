@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/unscanned-snapshot-correctness/tag-sort-slice-occurrences.md"}], "id": "af_57546b11f08bc13f61f1a3b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.tagSortSliceOccurrences"}}]}

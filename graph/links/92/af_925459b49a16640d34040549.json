@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/bracketed-price-adjustment/normalized-price.md"}], "id": "af_925459b49a16640d34040549", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.normalizedPrice"}}]}

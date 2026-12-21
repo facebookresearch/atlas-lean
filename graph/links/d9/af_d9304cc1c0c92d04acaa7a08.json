@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/two-layer-routing/in-rect.md"}], "id": "af_d9304cc1c0c92d04acaa7a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoLayerMultipleModuleRouting.InRect"}}]}

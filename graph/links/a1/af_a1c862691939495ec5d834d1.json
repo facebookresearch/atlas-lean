@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/second-price-winner.md"}], "id": "af_a1c862691939495ec5d834d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.MechanismDesign.TwoBidderReserve.secondPriceWinner"}}]}

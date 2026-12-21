@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md"}], "id": "af_52a121ab637e63e382a1cf14", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.EckartYoungWanted.eckartYoung_best_rank_approx_operator_norm"}}]}

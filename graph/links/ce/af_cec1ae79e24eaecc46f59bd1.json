@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/is-serial-serialize.md"}], "id": "af_cec1ae79e24eaecc46f59bd1", "object": [{"location": {"declaration": "Cslib.Databases.isSerial_serialize"}}]}

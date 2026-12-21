@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/construction-of-markov-chains/ae-eval-zero-markov-chain-measure-dirac.md"}], "id": "af_cb809b527b5601761a6b0cee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChainConstruction.ae_eval_zero_markovChainMeasure_dirac"}}]}

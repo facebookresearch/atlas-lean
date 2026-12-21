@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md"}], "id": "af_8fd014c0299d100444b1b642", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.complexIntegral"}}]}

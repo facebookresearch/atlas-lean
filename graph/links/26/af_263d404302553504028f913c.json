@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/domination-in-rook-graphs/rook-dominating-count.md"}], "id": "af_263d404302553504028f913c", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.RookDominationPolynomial.rookDominatingCount"}}]}

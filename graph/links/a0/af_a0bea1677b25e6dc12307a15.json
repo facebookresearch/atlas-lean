@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/construction-time-of-suffix-arrays-lcp-arrays-and-suffix-trees.md"}], "id": "af_a0bea1677b25e6dc12307a15", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.kasai_time_le"}}]}

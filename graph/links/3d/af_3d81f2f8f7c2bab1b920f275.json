@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/kalman-rank-condition-discrete-time.md"}], "id": "af_3d81f2f8f7c2bab1b920f275", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.discrete_reachability_and_null_controllability"}}]}

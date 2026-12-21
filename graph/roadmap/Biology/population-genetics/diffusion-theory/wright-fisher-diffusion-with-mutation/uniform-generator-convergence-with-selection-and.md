@@ -13,12 +13,12 @@ with $\mathcal{L}_{\alpha, \theta} f = \frac{1}{2} x(1 - x) f'' + \bigl(\alpha x
 
 ## Proof depends on
 
-- [Wright–Fisher diffusion limit, generator form](../diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
+- [Wright–Fisher diffusion limit, generator form](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
 
 ## Expansion
 
 1. A third-order Taylor expansion of $f$ with the first two moments of one generation of the chain and a bound on its third absolute moment, uniformly in $x$.
-2. A check: for $\alpha = \theta = 0$ it reduces to [the generator form of the diffusion limit](../diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
+2. A check: for $\alpha = \theta = 0$ it reduces to [the generator form of the diffusion limit](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/general-stable-map-curve-classes/geometric-map.md"}], "id": "af_e13d57aac2e559ecffd4f522", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralStableMapFamilies.geometricMap"}}]}

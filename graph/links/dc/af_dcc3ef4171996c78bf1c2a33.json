@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficient-l1-norm-of-multivariate-polynomials/coeff-l1-norm-smul.md"}], "id": "af_dcc3ef4171996c78bf1c2a33", "object": [{"location": {"declaration": "MvPolynomial.coeffL1Norm_smul"}}]}

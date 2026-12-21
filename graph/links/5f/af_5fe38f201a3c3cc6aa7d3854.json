@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/exists-is-man-optimal-stable-single.md"}], "id": "af_5fe38f201a3c3cc6aa7d3854", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.exists_isManOptimalStableSingle"}}]}

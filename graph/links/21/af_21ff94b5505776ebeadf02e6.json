@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-monotone-arc-of-row-data.md"}], "id": "af_21ff94b5505776ebeadf02e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_monotoneArc_of_rowData"}}]}

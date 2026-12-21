@@ -1,6 +1,6 @@
 # Counted executions erase to big-step executions
 
-Let $s \Downarrow_n f$ mean that the IMP command $c$ has a big-step execution from $s$ to $f$ entering loop bodies $n$ times in total. Then $c$ has a [big-step execution](../../programming-language-semantics/operational-semantics-of-imp/big-step.md) from $s$ to $f$ exactly when $s \Downarrow_n f$ for some $n$.
+Let $s \Downarrow_n f$ mean that the IMP command $c$ has a big-step execution from $s$ to $f$ entering loop bodies $n$ times in total. Then $c$ has a [big-step execution](../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/big-step.md) from $s$ to $f$ exactly when $s \Downarrow_n f$ for some $n$.
 
 ## Sources
 

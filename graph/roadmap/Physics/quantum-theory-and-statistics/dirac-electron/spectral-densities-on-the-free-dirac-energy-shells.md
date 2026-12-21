@@ -12,7 +12,7 @@ Here $d\omega$ is ordinary area on the unit sphere, not area normalized to one. 
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../../Analysis/operator-theory/spectral-theory/projection-valued-measures.md): the scalar measure of $v$ on a Borel energy set $B$ is $\|P_D(B)v\|^2$.
+- [Projection-valued measures on a Hilbert space](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): the scalar measure of $v$ on a Borel energy set $B$ is $\|P_D(B)v\|^2$.
 - [Fourier multiplier on its maximal $L^2$ domain](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/fourier-multiplier-on-its-maximal-domain.md): use unitary Fourier coordinates componentwise, with maximal domain given by square integrability of $h\widehat v$.
 
 ## Proof depends on

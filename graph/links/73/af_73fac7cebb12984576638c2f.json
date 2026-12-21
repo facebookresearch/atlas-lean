@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/ranked-at-least-comp-of-strict-mono.md"}], "id": "af_73fac7cebb12984576638c2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.rankedAtLeast_comp_of_strictMono"}}]}

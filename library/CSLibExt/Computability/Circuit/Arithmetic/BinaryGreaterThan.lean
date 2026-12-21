@@ -50,7 +50,8 @@ at the least significant pair and uses only AND, OR and NOT. With no input bits 
 supplies its output from a single false gate.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The circuit for strict comparison,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The circuit for strict comparison,
 including its zero-width case, is defined here. -/
 public def binaryGreaterThan : (n : ℕ) → Circuit signature (n + n) 1
   | 0 => ⟨.gate .empty ⟨.const false, Fin.elim0⟩, fun _ => newest⟩
@@ -70,7 +71,8 @@ size is $5n-3$: the first pair costs two gates, and each of the remaining pairs 
 In particular $c=5$ suffices for a bound of $cn$ at positive widths.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact positive-width gate count and
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exact positive-width gate count and
 the separate zero-width count are proved here. -/
 public theorem size_binaryGreaterThan (n : ℕ) :
     (binaryGreaterThan n).size = if n = 0 then 1 else 5 * n - 3 := by
@@ -90,7 +92,8 @@ all gates in the comparator read at least one wire, and their total number is at
 In this Boolean basis that leaves only unary NOT and binary AND and OR.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound without truth-value literals
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The bound without truth-value literals
 at positive width is proved here. -/
 public theorem binaryGreaterThan_positive {n : ℕ} (hn : 0 < n) :
     (binaryGreaterThan n).program.NoConstantGates ∧ (binaryGreaterThan n).size ≤ 5 * n := by
@@ -142,7 +145,8 @@ precisely when the left value exceeds the right one; equality, including two emp
 gives false.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of the comparator for strict
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Correctness of the comparator for strict
 unsigned order is proved here. -/
 public theorem binaryGreaterThan_computes (n : ℕ) :
     (binaryGreaterThan n).Computes interpretation (single fun x => decide

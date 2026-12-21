@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/lower-bound-spec.md"}], "id": "af_de3d9a7e58a4a7dd8fb5c1da", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.lowerBound_spec"}}]}

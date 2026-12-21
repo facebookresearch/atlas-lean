@@ -11,7 +11,7 @@ In the [marriage model with search frictions](search-equilibrium-in-the-ntu-marr
 
 - [Banach–Alaoglu–Bourbaki theorem](../../../../Analysis/banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md): a proof prerequisite.
 - [Helly's selection theorem](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/helly-selection.md): a proof prerequisite.
-- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md): a proof prerequisite.
+- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../Analysis/real-functions/differential-calculus/almost-everywhere-differentiability/monotone-differentiable-almost-everywhere.md): a proof prerequisite.
 
 - [Schauder–Tychonoff fixed-point theorem](../../../../Analysis/fixed-point-theory/fixed-points-by-finite-dimensional-approximation/schauder-tychonoff.md): for the existence of a fixed point of the best-response operator.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/geometric-triangular-series/iterated-sums.md"}], "id": "af_c5bacdd7bc47217473ab392d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.GeometricTriangularSeries.iterated_sums"}}]}

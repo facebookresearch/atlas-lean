@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/top-trading-cycle.md"}], "id": "af_f4e63ccfb7e31233b8a8b5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle.TopTradingCycle"}}]}

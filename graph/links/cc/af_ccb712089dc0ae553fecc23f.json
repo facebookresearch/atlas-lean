@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/wavefront-alignment-algorithm/max-offset.md"}], "id": "af_ccb712089dc0ae553fecc23f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Wavefront.maxOffset"}}]}

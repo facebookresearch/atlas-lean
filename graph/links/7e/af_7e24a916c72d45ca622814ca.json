@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/natural-and-logarithmic-density/has-density-nat-iff.md"}], "id": "af_7e24a916c72d45ca622814ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.hasDensity_nat_iff"}}]}

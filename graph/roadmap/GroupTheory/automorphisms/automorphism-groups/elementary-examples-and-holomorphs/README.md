@@ -21,6 +21,9 @@ The holomorph puts a group and all its automorphisms into a single semidirect pr
 - [The affine group over a prime field](affine-group-over-a-prime-field.md)
 - [The holomorph of the Klein four-group](holomorph-of-the-klein-four-group.md)
 - [The holomorph of a complete group](holomorph-of-a-complete-group.md)
+- [Maximal families of transpositions with a common letter](maximal-transposition-stars.md)
+- [Transposition-preserving automorphisms are inner](transposition-preserving-automorphisms.md)
+- [Restriction on images of the transposition class](transposition-class-image-restriction.md)
 
 ## Characteristic subgroups
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/binder-transport-of-finite-ownership-maps/lookup-lift.md"}], "id": "af_05fde4c00cdafc1a4545e6f1", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lookup_lift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/newton-s-method-for-minimization/newton-quadratic-convergence.md"}], "id": "af_423271aff03574013d18f03f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.NewtonMinimization.newton_quadratic_convergence"}}]}

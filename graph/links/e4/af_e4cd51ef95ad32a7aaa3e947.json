@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/fibre-and-double-counting/count-congr.md"}], "id": "af_e4cd51ef95ad32a7aaa3e947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.count_congr"}}]}

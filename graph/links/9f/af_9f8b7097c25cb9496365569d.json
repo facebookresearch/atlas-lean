@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/norm-map-star-mul-le-state-seminorm.md"}], "id": "af_9f8b7097c25cb9496365569d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.norm_map_star_mul_le_stateSeminorm"}}]}

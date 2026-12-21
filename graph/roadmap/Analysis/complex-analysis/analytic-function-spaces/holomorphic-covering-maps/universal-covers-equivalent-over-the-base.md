@@ -6,7 +6,7 @@ Let $p_1:E_1\to B$ and $p_2:E_2\to B$ be holomorphic universal covering maps of 
 
 - [Holomorphic covering maps and universal covers of plane domains](holomorphic-covering-map.md)
 - [Biholomorphic maps between open sets of the plane](../../geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 
 ## Proof depends on
 

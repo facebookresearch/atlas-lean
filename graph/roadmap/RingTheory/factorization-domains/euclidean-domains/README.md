@@ -13,7 +13,7 @@ into irreducibles are unique up to order and unit factors.
 - [Obstruction to multiplicative Euclidean norms](obstruction-to-multiplicative-euclidean-norms/README.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
 - [Minimal Euclidean function of the Gaussian integers](minimal-euclidean-function-of-gaussian-integers/README.md)
-- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
+- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
 
 ## Principal ideals and gcds
 
@@ -21,6 +21,10 @@ into irreducibles are unique up to order and unit factors.
 - [Euclidean division makes all ideals principal](euclidean-implies-principal.md)
 - [The greatest common divisor generates the two-element ideal](gcd-generates-pair.md)
 - [Bézout’s identity for a greatest common divisor](bezout.md)
+
+## Decompositions in matrix rings
+
+- [Nil-clean matrix rings over a principal ideal domain](nil-clean-matrices-over-a-pid.md)
 
 ## Primes and factorization
 
