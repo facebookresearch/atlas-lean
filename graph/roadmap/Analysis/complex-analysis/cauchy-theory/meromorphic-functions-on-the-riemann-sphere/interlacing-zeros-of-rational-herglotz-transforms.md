@@ -8,7 +8,7 @@ For every nonzero solution, each pole is simple. There is one simple zero in eac
 
 ## Depends on
 
-- [Rational Functions](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/regular-singular-connections/rational-functions.md)
+- [Rational Functions](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/holonomic-d-modules-and-regular-riemann-hilbert/regular-singular-connections/rational-functions.md)
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md)
 - [Closed upper half-plane](../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md)
 - [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md)
