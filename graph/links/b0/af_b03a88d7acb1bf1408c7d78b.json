@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set-of-eval-eq-zero.md"}], "id": "af_b03a88d7acb1bf1408c7d78b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isDiophantine_setOf_eval₂_eq_zero"}}]}

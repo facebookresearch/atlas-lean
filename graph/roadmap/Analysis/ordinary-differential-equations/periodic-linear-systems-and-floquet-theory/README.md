@@ -10,11 +10,18 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
+- [Splitting of the lowest antiperiodic level in a weak periodic potential](splitting-of-a-double-antiperiodic-cell-level.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
 
 ## Related topics
 
 - [Linear systems and fundamental matrices](../linear-systems-and-fundamental-matrices/README.md)
-- [Stability of linear systems](../stability-of-linear-systems/README.md)
+- [Stability of linear systems](../stability-and-bifurcation/stability-of-linear-systems/README.md)
 - [Bloch and Floquet band theory](../../../Physics/quantum-mechanics/electronic-models-in-solids/bloch-and-floquet-band-theory/README.md): Floquet monodromy and the discriminant for one-dimensional periodic Schrödinger operators.
+- [Uniform bound for a stable matrix exponential](uniform-bound-for-stable-matrix-exponential.md)
+- [Boundedness of linear systems under integrable perturbations](boundedness-under-integrable-perturbations.md)
+- [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
+- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
+- [Eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md)
+- [Stability criteria for autonomous linear systems](autonomous-linear-stability-criteria.md)

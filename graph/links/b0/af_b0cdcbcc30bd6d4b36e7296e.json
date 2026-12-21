@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/inorder-eq-min-d-cons-erase-min.md"}], "id": "af_b0cdcbcc30bd6d4b36e7296e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.inorder_eq_minD_cons_eraseMin"}}]}

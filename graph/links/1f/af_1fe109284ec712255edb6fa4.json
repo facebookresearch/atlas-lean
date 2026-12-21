@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattice-energies-and-crystallisation/aimgeometry-problem81/is-completely-monotone.md"}], "id": "af_1fe109284ec712255edb6fa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.AIMGeometryProblem81Wanted.IsCompletelyMonotone"}}]}

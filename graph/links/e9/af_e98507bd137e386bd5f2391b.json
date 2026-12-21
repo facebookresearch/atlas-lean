@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/is-iso-homology-map-zero-of-mono.md"}], "id": "af_e98507bd137e386bd5f2391b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.isIso_homologyMap_zero_of_mono"}}]}

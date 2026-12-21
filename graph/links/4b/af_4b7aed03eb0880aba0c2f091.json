@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/mixed-payoff.md"}], "id": "af_4b7aed03eb0880aba0c2f091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.mixedPayoff"}}]}

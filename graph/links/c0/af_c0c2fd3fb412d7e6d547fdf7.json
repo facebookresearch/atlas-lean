@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/net-present-value-and-internal-rate-of-return/exists-unique-is-irr.md"}], "id": "af_c0c2fd3fb412d7e6d547fdf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.InternalRateOfReturn.existsUnique_isIRR"}}]}

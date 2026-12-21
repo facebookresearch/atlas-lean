@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/synthetic-differentiation/internal-derivative.md"}], "id": "af_355857749eb927af8f2d5316", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.KockLawvere.internalDerivative"}}]}

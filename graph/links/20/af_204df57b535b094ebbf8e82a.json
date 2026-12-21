@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/phase-estimation-coefficient-bound/four-div-pi-sq-le-norm-sq-pe-amp.md"}], "id": "af_204df57b535b094ebbf8e82a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PhaseEstimationAnalytic.four_div_pi_sq_le_normSq_peAmp"}}]}

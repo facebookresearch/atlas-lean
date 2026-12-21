@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/is-hecke-rec.md"}], "id": "af_70b43a76c6c97113f990d1e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.EisensteinBasis.EisData.isHeckeRec"}}]}

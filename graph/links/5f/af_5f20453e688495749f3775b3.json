@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/physicists-hermite-polynomials.md"}], "id": "af_5f20453e688495749f3775b3", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Polynomial.hermite", "relation": "variant"}]}}}

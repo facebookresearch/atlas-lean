@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/u-statistics/variance-degenerate-rate.md"}], "id": "af_300c55ee7c2646e58974c65b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_degenerate_rate"}}]}

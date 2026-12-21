@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/ring-loading/ring-loading-np-complete.md"}], "id": "af_7714d67aac4288419cce8e01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RingLoading.ringLoading_npComplete"}}]}

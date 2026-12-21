@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/exists-subset-card-le-one-sum-eq.md"}], "id": "af_ad7b20eaf2a51203d86427a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.exists_subset_card_le_one_sum_eq"}}]}

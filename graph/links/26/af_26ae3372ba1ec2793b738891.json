@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/normalize-nf-to-tm.md"}], "id": "af_26ae3372ba1ec2793b738891", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.normalizeNf_toTm"}}]}

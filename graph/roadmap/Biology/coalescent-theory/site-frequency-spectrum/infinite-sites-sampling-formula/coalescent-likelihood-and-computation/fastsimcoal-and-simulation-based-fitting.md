@@ -5,12 +5,15 @@ The [simulation-based composite likelihood of the site frequency spectrum](../..
 ## Depends on
 
 - [Simulation-based composite likelihood of the site frequency spectrum](../../expected-site-frequency-spectrum/simulation-based-sfs-composite-likelihood.md)
+- [Joint composite likelihood for more than two populations](joint-sfs-composite-likelihood.md)
+- [Pooling low-count bins in the joint spectrum likelihood](pooled-low-count-sfs-likelihood.md)
+- [Pairwise product of spectrum composite likelihoods](pairwise-sfs-composite-likelihood-product.md)
+- [A fastsimcoal2 conditional-maximization step](fastsimcoal-conditional-maximization-step.md)
 
 ## Expansion
 
-1. Consistency of the ratio estimator of the expected spectrum as the number of simulations grows, as a separate statement.
-2. The multi-population forms of the composite likelihood (Equations 5–7): more than two populations, collapsed entries, and the product of pairwise composite likelihoods.
-3. Maximization of a simulated objective by conditional maximization, and the effect of Monte Carlo error on the maximizer.
+
+The joint, threshold-pooled, and pairwise-product composite likelihoods are specified separately. The conditional-maximization definition distinguishes the exact one-coordinate target from the numerical Brent search. Still needed are a consistency statement for the spectrum ratio estimator and a result relating Monte Carlo error in the likelihood to the fitted maximizer.
 
 ## Sources
 

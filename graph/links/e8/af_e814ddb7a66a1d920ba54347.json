@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/control-by-adding-or-deleting-candidates/restrict-profile.md"}], "id": "af_e814ddb7a66a1d920ba54347", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.restrictProfile"}}]}

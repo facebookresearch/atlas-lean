@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/component-group/zpow-prod-mul.md"}], "id": "af_5732c2f0357075b6484ff2da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.CharacterLattice.zpowProd_mul"}}]}

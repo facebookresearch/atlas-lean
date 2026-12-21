@@ -22,7 +22,7 @@ $$
 
 ## Remarks
 
-The source calls $\mathcal{O}'_{\mathcal{P}}$ "the extended ontology": "This ensures that the extended ontology has a model iff $\mathcal{P}$ has *no* solution." (p. 11).
+The source names $\mathcal{O}'_{\mathcal{P}}$ the extended ontology, and explains its design: it has a model exactly when $\mathcal{P}$ has *no* solution (p. 11).
 
 ## Depends on
 

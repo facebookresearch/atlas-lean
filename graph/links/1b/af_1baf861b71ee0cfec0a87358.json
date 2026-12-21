@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/algorithm-analysis-models/abs-gaussian-expected-cost-sub-le.md"}], "id": "af_1baf861b71ee0cfec0a87358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SmoothedComplexity.abs_gaussianExpectedCost_sub_le"}}]}

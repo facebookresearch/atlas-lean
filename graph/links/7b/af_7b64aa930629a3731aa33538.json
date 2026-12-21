@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/octets-to-bits-be-injective.md"}], "id": "af_7b64aa930629a3731aa33538", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.octetsToBitsBE_injective"}}]}

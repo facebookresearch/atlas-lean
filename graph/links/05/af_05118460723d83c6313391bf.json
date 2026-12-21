@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/is-unit-iff-smul-lattice-eq.md"}], "id": "af_05118460723d83c6313391bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.isUnit_iff_smul_lattice_eq"}}]}

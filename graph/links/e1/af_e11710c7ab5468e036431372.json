@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/comp-prod-normal-posterior-kernel.md"}], "id": "af_e11710c7ab5468e036431372", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.compProd_normalPosteriorKernel"}}]}

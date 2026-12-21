@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/serial-transit-law.md"}], "id": "af_9eaf3d2f6203933aea24937c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Transport.serialTransitLaw"}}]}

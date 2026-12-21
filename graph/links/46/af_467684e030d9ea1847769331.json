@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/sequencing-with-costs-and-set-up-times/well-formed.md"}], "id": "af_467684e030d9ea1847769331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ProductionPlanning.WellFormed"}}]}

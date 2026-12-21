@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-on-a-patch-network/exists-exp-bound-of-lt-one.md"}], "id": "af_e23f1381163eca65a599fcf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsNetwork.exists_exp_bound_of_lt_one"}}]}

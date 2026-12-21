@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/pythagorean-triples/mem-rat-pythagorean-triples-iff-mul.md"}], "id": "af_5c3ae2a4bd34793279a5f37c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_ratPythagoreanTriples_iff_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/derivative-of-the-complex-squaring-map.md"}], "id": "af_aae3a5a826eb549c168acf15", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "hasDerivAt_pow", "relation": "stronger"}]}}}

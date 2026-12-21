@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/is-syndrome-table-table.md"}], "id": "af_19db6a3214f8d06611400ee2", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.isSyndromeTable_table"}}]}

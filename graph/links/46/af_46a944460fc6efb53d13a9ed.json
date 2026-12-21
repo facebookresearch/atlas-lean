@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/is-mixed-nash-add-const-of-optimal.md"}], "id": "af_46a944460fc6efb53d13a9ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.isMixedNash_add_const_of_optimal"}}]}

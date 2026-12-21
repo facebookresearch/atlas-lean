@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/homology-and-degree-objects-of-zero-differential/objects.md"}], "id": "af_b9e45911cfb67f155dcffb3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ZeroDifferential.objects"}}]}

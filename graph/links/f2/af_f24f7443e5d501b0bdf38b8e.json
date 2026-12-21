@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/of-vertex-list.md"}], "id": "af_f24f7443e5d501b0bdf38b8e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.ofVertexList"}}]}

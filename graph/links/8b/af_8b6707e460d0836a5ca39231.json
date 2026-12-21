@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-le.md"}], "id": "af_8b6707e460d0836a5ca39231", "object": [{"location": {"declaration": "Cslib.Crypto.Birthday.collisionProb_le"}}]}

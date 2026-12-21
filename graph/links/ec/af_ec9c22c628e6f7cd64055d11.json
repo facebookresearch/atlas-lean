@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/directional-deriv.md"}], "id": "af_ec9c22c628e6f7cd64055d11", "object": [{"location": {"declaration": "MathlibExt.Analysis.FiniteTimeSingularityWanted.FiniteTimeSingularity.directionalDeriv"}}]}

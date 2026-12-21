@@ -18,7 +18,7 @@ $$h^2_{\mathrm{pleio}} = h_T^2\; r_g[D,T]^\top\, r_g[D,D]^{-1}\, r_g[D,T], \qqua
 
 ## Depends on
 
-- [Bivariate LD-score model](../../genomic-prediction-from-summary-statistics/cross-trait-model.md): genetic covariance as the per-SNP covariance of effects ($\rho_g/M$), from which $c_{TD}$, $C_{DD}$ and the genetic correlations $r_g$ are formed
+- [Bivariate LD-score model](../../polygenic-scores/genomic-prediction-from-summary-statistics/cross-trait-model.md): genetic covariance as the per-SNP covariance of effects ($\rho_g/M$), from which $c_{TD}$, $C_{DD}$ and the genetic correlations $r_g$ are formed
 - [Random-effects model of LD-score regression](../../ld-score-regression-and-summary-statistics/ld-score-regression/model.md): heritability as $M$ times the per-SNP effect variance
 - [Standardized genotype matrix](../../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md): the standardized genotypes $X$
 

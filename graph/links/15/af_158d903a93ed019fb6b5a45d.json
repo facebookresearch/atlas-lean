@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-logarithm.md"}], "id": "af_158d903a93ed019fb6b5a45d", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Complex.log", "relation": "variant"}]}}}

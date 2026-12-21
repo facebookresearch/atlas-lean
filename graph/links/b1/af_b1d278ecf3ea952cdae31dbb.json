@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-circuit-matrix-eq-circuit-prod.md"}], "id": "af_b1d278ecf3ea952cdae31dbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.qftCircuitMatrix_eq_circuitProd"}}]}
