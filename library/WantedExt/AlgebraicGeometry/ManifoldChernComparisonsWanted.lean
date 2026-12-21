@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.ManifoldRationalChernModels
+public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsRationalCoefficients
 public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsNativeSmoothSingularSource
 
 /-!
@@ -49,9 +49,6 @@ theorem_wanted native_smooth_singular_integration_quasiIso [T2Space M] [SecondCo
 /-- Smooth approximation compares the literal continuous-to-smooth dual cochain map. -/
 theorem_wanted native_continuous_smooth_cochains_quasiIso [T2Space M] [SecondCountableTopology M]
     (R : Type) [CommRing R] : QuasiIso (continuousToSmoothCochains (n := n) (M := M) R)
-
-/-- The actual coefficient inclusion acts on every native simplex generator. -/
-def_wanted native_rational_singular_coefficient_source : RationalCoefficientSource (n := n) (M := M)
 
 /-- This actual coefficient/smooth-restriction cohomology map is injective. -/
 theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]
