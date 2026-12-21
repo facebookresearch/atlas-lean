@@ -34,8 +34,11 @@ $\operatorname{tr}(R) \ne -1$, the pair $(u, \theta)$ in this range is unique an
 R^\top)/(2 \sin \theta)$.
 
 Source: [K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*
-(3 May 2017 preprint, §3.2.3, Proposition 3.11 and Eq. (3.51) on p. 84, Eq. (3.54) on p. 86,
-and the rotation logarithm algorithm on pp. 87–88, case (c), Eq. (3.61))][lynch2017modernrobotics].
+(§3.2.3, exponential coordinates of rotation)][lynch2017modernrobotics].
+In the authors' large-print preprint of the updated first edition
+([30 December 2019](https://hades.mech.northwestern.edu/images/2/2e/MR-largefont-v2.pdf)),
+see Proposition 3.11 and Eq. (3.51) on p. 82, Eq. (3.54) on p. 84 and case (c) of the rotation
+logarithm algorithm, Eq. (3.61) on p. 86.
 The source describes the action geometrically. It does not separately prove the two vector
 identities or phrase uniqueness in terms of the axis and angle as a pair. -/
 public theorem_wanted rodrigues_formula_and_exponential_coordinates :
