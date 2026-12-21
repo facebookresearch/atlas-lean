@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/from-the-canonical-pair-encoding-to-the-w-y-form/enc-snd.md"}], "id": "af_fc9d1a1ed97df40a1a7f1bec", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Converter.encSnd"}}]}

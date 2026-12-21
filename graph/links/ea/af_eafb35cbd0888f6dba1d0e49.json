@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/repeat-game.md"}], "id": "af_eafb35cbd0888f6dba1d0e49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.repeatGame"}}]}

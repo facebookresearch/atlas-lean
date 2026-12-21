@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/model.md"}], "id": "af_cdef2db6b207dd6d5b990ff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BinarySegmentation.model"}}]}

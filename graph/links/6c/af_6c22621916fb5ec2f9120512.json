@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/gene-constraint-scores-pli-and-loeuf/gene-data.md"}], "id": "af_6c22621916fb5ec2f9120512", "object": [{"location": {"declaration": "Cslib.Bioinformatics.StatisticalGenetics.PoissonClassEM.GeneData"}}]}

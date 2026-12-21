@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/resonant-velocity.md"}], "id": "af_e5e74070c614968af71c6d61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.OscillatorResponse.resonantVelocity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/weight-mul-utility-eq-score-sub-pivot.md"}], "id": "af_148bb6e64a0657d67546a412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AffineMaximizer.weight_mul_utility_eq_score_sub_pivot"}}]}

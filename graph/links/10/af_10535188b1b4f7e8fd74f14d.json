@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/approval-based-committee-elections/mav-profile.md"}], "id": "af_10535188b1b4f7e8fd74f14d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.mavProfile"}}]}

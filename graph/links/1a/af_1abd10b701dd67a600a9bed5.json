@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/modal-logics-of-model-change/satisfies-in.md"}], "id": "af_1abd10b701dd67a600a9bed5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.StepwiseRemoval.SatisfiesIn"}}]}

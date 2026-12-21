@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/encryption-from-hard-core-predicates/ind-exp-scheme.md"}], "id": "af_8dcc4bee8c952c3e7a203f2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.HardCoreEncryption.indExp_scheme"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/stable-matrix-modules/exists-of-finite.md"}], "id": "af_d0449880e4b986832f36a05b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.StableModule.exists_ofFinite"}}]}

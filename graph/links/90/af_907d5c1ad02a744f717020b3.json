@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-ksemistability-families/parameter-point.md"}], "id": "af_907d5c1ad02a744f717020b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoKSemistabilityFamilies.parameterPoint"}}]}

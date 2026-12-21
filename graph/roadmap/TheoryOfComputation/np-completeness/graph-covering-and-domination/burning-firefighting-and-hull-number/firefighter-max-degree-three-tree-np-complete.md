@@ -16,7 +16,7 @@ The proof has two independent parts: [FIREFIGHTER on trees of maximum degree thr
 - [FIREFIGHTER on trees of maximum degree three belongs to NP](firefighter-max-degree-three-tree-mem-np.md)
 - [SAT reduces to FIREFIGHTER on trees of maximum degree three](sat-dec-poly-many-one-red-firefighter-ma.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

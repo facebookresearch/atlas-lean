@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/eq-rev-h-sub-le.md"}], "id": "af_bcc3451e1988515f20dfea66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.EqualRevenueMass.eqRevH_sub_le"}}]}

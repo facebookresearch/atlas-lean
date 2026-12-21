@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/arrow/arrow-functor-map-right.md"}], "id": "af_cbb6d53dbc3796c51c517158", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.arrowFunctor_map_right"}}]}

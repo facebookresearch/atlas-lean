@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/ensemble-law.md"}], "id": "af_bd50e290ad2c0fffaa25fc22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.BasePairQueries.ensembleLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/eventual-ranges/limit-mem-eventual-range.md"}], "id": "af_11593a2d1ed2d4abe87bc00c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.limit_π_mem_eventualRange"}}]}

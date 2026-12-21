@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/change-base-equiv-of-path-connected.md"}], "id": "af_c137d7a0bb0d003d6975185c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.changeBaseEquivOfPathConnected"}}]}

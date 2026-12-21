@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/mul-comm-of-mem.md"}], "id": "af_2fcf3cd385eabea7a4cc4819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperCommAlgebra.mul_comm_of_mem"}}]}

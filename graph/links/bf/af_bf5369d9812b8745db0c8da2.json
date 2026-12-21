@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/functoriality/completed-left-star-alg-hom-pure.md"}], "id": "af_bf5369d9812b8745db0c8da2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedLeftStarAlgHom_pure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/rational-cauchy-completeness/rat-cauchy-convergence-iff-order-ring-is.md"}], "id": "af_01e6849daeda2c76732b7209", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.rat_cauchy_convergence_iff_orderRingIso_real"}}]}

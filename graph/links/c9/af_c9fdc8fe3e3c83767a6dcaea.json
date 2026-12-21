@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/ratio-posterior-eq-posterior.md"}], "id": "af_c9fdc8fe3e3c83767a6dcaea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.ratioPosterior_eq_posterior"}}]}
