@@ -92,9 +92,10 @@ carry, including on inputs with leading zeros and on the empty input.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 2(f), p. 16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The prefix
-invariant and fixed-width no-overflow argument are proved here for this digit-register
-solution of the exercise. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
+for a standard Turing machine computing $\langle n\rangle_2\mapsto\langle n^2\rangle_2$; this
+theorem concerns the register update `push`, not a Turing machine. The prefix invariant and the
+fixed-width bound are proved here. -/
 theorem square (w : List Bool) :
     let r := w.foldl push ([],[])
     r.1=w.reverse ∧ r.2.length=2*w.length ∧ value r.2=(value w.reverse)^2 := by
