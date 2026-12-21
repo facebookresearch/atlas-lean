@@ -113,8 +113,10 @@ singleton exactly over infinity or a root of the smooth cubic. That two affine p
 abscissa exactly when they are equal or opposite is taken as known.
 
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 24,
-Example 24.1, p. 1, <https://math.mit.edu/classes/18.783/2017/LectureNotes24.pdf#page=1>.
-The two homogeneous pairs and their values are given there; the geometric fibers are derived. -/
+Example 24.1, p. 1; Example 24.8, p. 3, and the discussion of the degree of $x$ after it,
+pp. 3–4, <https://math.mit.edu/classes/18.783/2017/LectureNotes24.pdf#page=1>. The two
+homogeneous pairs and their values are given in Example 24.1, and the fibers of $x$ are
+discussed after Example 24.8. -/
 public theorem projective_abscissa_two_charts (a b : K) [NeZero (2 : K)] [IsAlgClosed K]
     [(chartCubic a b).IsElliptic] :
     (∀ p : Fin 3 → K, ∀ hp : (chartCubic a b).toProjective.Nonsingular p,
