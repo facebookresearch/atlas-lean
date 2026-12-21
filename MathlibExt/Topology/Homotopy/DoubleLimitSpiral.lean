@@ -24,16 +24,19 @@ namespace LimitSpiral
 /-- **The spiral with two circular limits.**
 At real parameter $u$ the planar spiral has radius $2+\tanh u$ and angle $u$ in radians.
 
-Source: Follows the example after Theorem 2C.3 in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179;
-the formula specifies the parametrization. -/
+Source: F. Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=178), ENS 2009–10,
+E.85(3), p. 178, and [solution, p. 193](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=193), poses this parametrised space. It
+follows the example after Theorem 2C.3 in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179. -/
 public def spiral (u : ℝ) : ℂ := (2 + Real.tanh u) • (Circle.exp u : ℂ)
 
 /-- **The double-limit spiral space in the complex plane.**
 Take the union of the radius-one circle, the spiral of radius $2+\tanh u$ at angle $u$,
 and the radius-three circle, with the topology induced from the complex plane.
 
-Source: Follows the example after Theorem 2C.3 in A. Hatcher,
+Source: F. Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=178), ENS 2009–10,
+E.85(3), p. 178, and [solution, p. 193](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=193), poses this space. It follows the
+example after Theorem 2C.3 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179. -/
 @[expose]
 public def locus : Set ℂ := {z | ‖z‖ = 1 ∨ z ∈ range spiral ∨ ‖z‖ = 3}
