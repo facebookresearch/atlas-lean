@@ -129,6 +129,9 @@ private lemma clock_inj {s t : I} (h : clock s = clock t) (ht : t ≠ 0 ∧ t �
 
 variable (x : T)
 
+/-- The square map of the two-cell (see `characteristic`): it sends $(s,t)$ to the point of the
+mapping cylinder over $x+[s]$ at height $t$, where $[s]$ is the class of $s$ in
+$\mathbb R/\mathbb Z$. -/
 def square (p : I × I) : MappingCylinder f :=
   cylinder f (x + clock p.1, p.2)
 
@@ -568,6 +571,11 @@ private lemma exhaust : (⋃ n, ⋃ c : Index n, chart f x c '' closedBall 0 1) 
   apply eq_univ_of_forall; intro z
   exact mem_iUnion.mpr ⟨_,mem_iUnion.mpr ⟨_,image_mono ball_subset_closedBall (cell_of f x z)⟩⟩
 
+/-- **The marked CW structure on a circle mapping cylinder.**
+
+The finite CW structure on the whole mapping cylinder of $f$ marked at the source point $x$,
+built with `CWComplex.mkFinite`. `cell_counts`, `marked_vertices`, `marked_edges` and
+`characteristic` describe its cells. -/
 @[implicit_reducible]
 def decomposition : CWComplex (univ : Set (MappingCylinder f)) :=
   CWComplex.mkFinite univ Index (fun _ ↦ chart f x) noHigh (fun _ ↦ inferInstance)
@@ -752,6 +760,8 @@ lemma circle_subcomplexes :
   let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
   exact ⟨endComplex f x false, endComplex f x true, rfl, rfl⟩
 
+/-- The union of the source circle, the target circle and the connector segment over $x$ in the
+mapping cylinder of $f$. -/
 @[expose]
 def spine : Set (MappingCylinder f) :=
   range (source f) ∪ range (target f) ∪ range (fun t : I ↦ cylinder f (x, t))

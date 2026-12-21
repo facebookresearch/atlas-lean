@@ -97,6 +97,9 @@ private lemma same_read (i : Fin 3) : FactorsThrough (track f x i) (wires f x) :
     simp [AddCircle.coe_period]
   · have eq : s = t := ((cylinder_eq f x x s t).mp h).1; rw [eq]
 
+/-- The three circle-valued readers on the spine. `reader f x 0` sends a source point $y$ to
+$y-x$, `reader f x 1` sends a target point $y$ to $y-f(x)$, and `reader f x 2` sends the connector
+point at height $t$ to $[t]$; each sends the other two pieces to $0$. -/
 def reader (i : Fin 3) : C(spine f x, T) :=
   (wiresQ f x).lift (track f x i) (same_read f x i)
 
@@ -104,6 +107,8 @@ private lemma raw_read (i : Fin 3) (p : W) :
     reader f x i (wires f x p) = track f x i p :=
   DFunLike.congr_fun ((wiresQ f x).lift_comp (track f x i) (same_read f x i)) p
 
+/-- The loop at $a$ in $\mathbb R/\mathbb Z$ that goes once around in the positive direction,
+$t\mapsto a+[t]$. -/
 def walk (a : T) : Path a a where
   toFun t := a + (t.val : T)
   continuous_toFun :=
@@ -111,25 +116,35 @@ def walk (a : T) : Path a a where
   source' := by simp
   target' := by simp [AddCircle.coe_period]
 
+/-- The source vertex $x$, as a point of the spine. -/
 def baseV : spine f x :=
   wires f x (.inl x)
 
+/-- The target vertex $f(x)$, as a point of the spine. -/
 def endV : spine f x :=
   wires f x (.inr (.inl (f x)))
 
+/-- The loop in the spine that goes once around the source circle from $x$ in the positive
+direction. -/
 def rimBottom : Path (baseV f x) (baseV f x) :=
   (walk x).map ((wires f x).continuous.comp continuous_inl)
 
+/-- The loop in the spine at $f(x)$ that runs through the target points $f(x+[t])$, following
+$f$ along one positive turn of the source from $x$. -/
 def rimTarget : Path (endV f x) (endV f x) :=
   ((walk x).map f.continuous).map
     ((wires f x).continuous.comp (continuous_inr.comp continuous_inl))
 
+/-- The path in the spine up the connector over $x$, from the source vertex $x$ at height $0$
+to the target vertex $f(x)$ at height $1$. -/
 def bridge : Path (baseV f x) (endV f x) where
   toFun t := wires f x (.inr (.inr t))
   continuous_toFun := (wires f x).continuous.comp (continuous_inr.comp continuous_inr)
   source' := rfl
   target' := Subtype.ext (cylinder_one ..)
 
+/-- The oriented boundary loop of the square in the spine: forward along `rimBottom`, up
+`bridge`, backwards along `rimTarget`, and down `bridge`. -/
 def boundary : Path (baseV f x) (baseV f x) :=
   (((rimBottom f x).trans (bridge f x)).trans (rimTarget f x).symm).trans
     (bridge f x).symm
@@ -198,6 +213,8 @@ private def winding (p : Path (0 : T) 0) : ℤ :=
 private def shifted {z : T} (p : Path z z) : Path (0 : T) 0 :=
   ⟨p.toContinuousMap - ContinuousMap.const _ z, by simp, by simp⟩
 
+/-- The winding number of the loop $t\mapsto f(x+[t])$ in $\mathbb R/\mathbb Z$, that is, of $f$
+applied to one positive turn from $x$. -/
 def degree : ℤ :=
   AddCircle.windingNumber (FundamentalGroup.fromPath (.mk ((walk x).map f.continuous)))
 
@@ -274,6 +291,8 @@ private lemma target_read (i : Fin 3) :
     change reader f x i (wires f x (.inr (.inl (f (walk x t))))) = _
     rw [raw_read, d1, ite_eq_right e]; rfl
 
+/-- The winding number of `boundary` read by `reader f x i` (`incidence_winding`): the entry of
+the incidence row for the bottom ($i=0$), target ($i=1$) or connector ($i=2$) edge. -/
 def incidence (i : Fin 3) : ℤ :=
   windClass (loopClass (boundary f x) (reader f x i) (v0 ..) (v0 ..))
 
