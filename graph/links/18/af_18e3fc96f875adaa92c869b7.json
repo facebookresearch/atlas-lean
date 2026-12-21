@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/length-to-bits-be.md"}], "id": "af_18e3fc96f875adaa92c869b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.length_toBitsBE"}}]}

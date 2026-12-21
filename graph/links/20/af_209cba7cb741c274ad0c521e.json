@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/root-minus.md"}], "id": "af_209cba7cb741c274ad0c521e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Repressilator.rootMinus"}}]}

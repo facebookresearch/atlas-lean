@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/delimited-word-injective.md"}], "id": "af_3869beb0b082847f59c5d315", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.delimitedWord_injective"}}]}

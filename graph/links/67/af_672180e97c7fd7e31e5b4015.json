@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/generative-molecular-models/top10-mean-le-first.md"}], "id": "af_672180e97c7fd7e31e5b4015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.TopKAggregatedScore.top10Mean_le_first"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/hilbert-90-and-galois-descent/galois-descent/bijective-lift-base-change-invariants.md"}], "id": "af_0e57865bf0141c0b331441a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsGaloisGroup.bijective_liftBaseChange_invariants"}}]}

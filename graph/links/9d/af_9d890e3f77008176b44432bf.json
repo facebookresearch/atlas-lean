@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hypercube-path-decomposition/has-path-edge-partition-hypercube-graph.md"}], "id": "af_9d890e3f77008176b44432bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hasPathEdgePartition_hypercubeGraph_iff"}}]}

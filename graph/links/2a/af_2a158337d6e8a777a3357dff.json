@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/finite-horizon-model-predictive-control/feasible-one-iff.md"}], "id": "af_2a158337d6e8a777a3357dff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.MPC.feasible_one_iff"}}]}

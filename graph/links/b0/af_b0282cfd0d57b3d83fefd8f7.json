@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/beh-proj-right.md"}], "id": "af_b0282cfd0d57b3d83fefd8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IOAutomaton.beh_proj_right"}}]}

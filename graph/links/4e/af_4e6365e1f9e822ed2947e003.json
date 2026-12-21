@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/sqrt-density-key-le-iff-div-sqrt.md"}], "id": "af_4e6365e1f9e822ed2947e003", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.GreedySetPacking.sqrtDensityKey_le_iff_div_sqrt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/galois-action-on-units-modulo-p-th-powers/cl-ring-action-apply-of-pow-eq.md"}], "id": "af_40f37b1d8e7cfa00ca5a2eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Stickelberger.clRingAction_apply_of_pow_eq"}}]}

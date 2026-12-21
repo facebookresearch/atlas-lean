@@ -18,7 +18,7 @@ Suppose that $f$, $g$, the gradients of $B$ and $V$, and $H$ and $F$ are locally
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions for convex optimization](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions for convex optimization](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-matrix-real.md"}], "id": "af_132fcdbcc58f5becab013736", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.WignerMatrixMomentsWanted.wignerMatrixReal"}}]}

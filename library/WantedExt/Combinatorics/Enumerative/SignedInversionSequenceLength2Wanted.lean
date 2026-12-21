@@ -1,0 +1,184 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.Harmonic.Defs
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2BarredPrefix
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2BarredSuffix
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC3
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC38
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC45
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FactorialSuccessor
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FirstBarCount
+public import MathlibExt.Combinatorics.Enumerative.SignedClassThirtyTwo
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FirstBars
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2Harmonic
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2LastBars
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2MarkingWilf
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SuffixBars
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2TwoFactorial
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndCountB0b0B000b1
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B010b1
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB0b1B0b0B010b0
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B000b101
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b1B0b0B00
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0b00b101
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b0B0001
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B01
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B0000
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b10b100
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0b0B0101
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b00b100
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B0b000
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B00B010b01b0
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B010b0
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0b0B000b1
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b00b101
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b0B00B0101
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B0100
+
+/-!
+# Signed inversion sequences avoiding sets of length-2 signed patterns
+
+Statements from Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of
+Length-2 Signed Patterns*, INTEGERS 26 (2026), Article A74. The statement
+`signedInvSeq_wilf_and_gf_b0b1_b00_01` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001`.
+The statement `signedInvSeq_wilf_b1b0_b00_b01_0b0_1b0` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B00B010b01b0`.
+The statement `signedInvSeq_wilf_b1b0_b0b0_b01_0b0` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B010b0`.
+
+A signed inversion sequence of length `n` is `e₁ ⋯ eₙ` with `e_{i+1} ∈ {0, 0̄, 1, 1̄, …, i, ī}`;
+here it is `e : Fin n → ℕ × Bool` with `(e i).1 ≤ i` (zero-based positions), the second
+component recording a bar. A length-2 signed pattern is one of `00`, `01`, `10` with each letter
+possibly barred (twelve patterns); `e` contains it when some `i < j` has `|e_i| |e_j|`
+order-isomorphic to `|τ₁| |τ₂|` and `e_i`, `e_j` barred exactly when `τ₁`, `τ₂` are. `Ī_n(B)` is
+the set of length-`n` signed inversion sequences avoiding every pattern of `B`, `B ∼ C`
+(Wilf-equivalence) means `|Ī_n(B)| = |Ī_n(C)|` for all `n ≥ 0`, and
+`F_B(x) = ∑_{n ≥ 0} |Ī_n(B)| xⁿ`. In the declarations, the paper's pattern `1̄0` is
+`⟨.gt, true, false⟩`, `0̄1̄` is `⟨.lt, true, true⟩`, `00̄` is `⟨.eq, false, true⟩`, and so on.
+-/
+
+namespace MetaMathlibExt
+
+open Nat PowerSeries
+
+@[expose] public section
+
+/-- **Signed inversion sequences avoiding $\{\bar1\bar0, \bar0\bar1, 01\}$.** For a set $B$ of
+length-2 signed patterns (a bar marks a barred letter), let $|\bar I_n(B)|$ be the number of signed
+inversion sequences of length $n$ avoiding every pattern of $B$, and let
+$F_B(x) = \sum_{n \ge 0} |\bar I_n(B)| x^n \in \mathbb{Q}[[x]]$. Let
+$B = \{\bar1\bar0, \bar0\bar1, 01\}$ and $C = \{\bar10, \bar0\bar1, 01\}$. Then
+$|\bar I_n(B)| = |\bar I_n(C)|$ for every $n \ge 0$, and
+$$
+(1 - 2x)(1 - 3x + x^2)(1 - x)^2 F_B(x) = (1 - 2x)(1 - 3x + x^2)(1 - x)^2 + x(1 - x)^4 +
+x(1 - x + x^2)(1 - 3x + x^2),
+$$
+that is,
+$F_B(x) = 1 + \frac{x(1 - x)^2}{(1 - 2x)(1 - 3x + x^2)} + \frac{x(1 - x + x^2)}{(1 - 2x)(1 - x)^2}$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 5 (`integers-2026-A74-lem-5`). -/
+public theorem_wanted signedInvSeq_wilf_and_gf_b1b0_b0b1_01 :
+    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.lt, false, false⟩} =
+      signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.lt, false, false⟩} ∧
+    (1 - 2 * X) * (1 - 3 * X + X ^ 2) * (1 - X) ^ 2 * signedInvAvoidGF {⟨.gt, true, true⟩,
+        ⟨.lt, true, true⟩, ⟨.lt, false, false⟩} =
+      (1 - 2 * X) * (1 - 3 * X + X ^ 2) * (1 - X) ^ 2 + X * (1 - X) ^ 4 +
+        X * (1 - X + X ^ 2) * (1 - 3 * X + X ^ 2)
+
+/-- **Signed Wilf classes of sets of three to twelve patterns.** Let $\mathrm{sw}_k$ be the number
+of Wilf-equivalence classes among the sets of $k$ length-2 signed patterns. Then
+$\mathrm{sw}_3 = 93$, $\mathrm{sw}_4 = 195$, $239 \le \mathrm{sw}_5 \le 240$, $\mathrm{sw}_6 = 190$,
+$\mathrm{sw}_7 = 107$, $\mathrm{sw}_8 = 49$, $\mathrm{sw}_9 = 22$, $\mathrm{sw}_{10} = 8$,
+$\mathrm{sw}_{11} = 3$ and $\mathrm{sw}_{12} = 1$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 1 (`integers-2026-A74-thm-1`). -/
+public theorem_wanted signedWilfClassCount_three_to_twelve :
+    signedWilfClassCount 3 = 93 ∧ signedWilfClassCount 4 = 195 ∧
+    239 ≤ signedWilfClassCount 5 ∧ signedWilfClassCount 5 ≤ 240 ∧
+    signedWilfClassCount 6 = 190 ∧ signedWilfClassCount 7 = 107 ∧ signedWilfClassCount 8 = 49 ∧
+    signedWilfClassCount 9 = 22 ∧ signedWilfClassCount 10 = 8 ∧ signedWilfClassCount 11 = 3 ∧
+    signedWilfClassCount 12 = 1
+
+/-- **Signed Wilf classes of sets of three patterns.** The number $\mathrm{sw}_3$ of
+Wilf-equivalence classes among the sets of $3$ length-2 signed patterns is $93$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 2 (`integers-2026-A74-thm-2`). -/
+public theorem_wanted signedWilfClassCount_three :
+    signedWilfClassCount 3 = 93
+
+/-- **Signed Wilf classes of sets of four patterns.** The number $\mathrm{sw}_4$ of
+Wilf-equivalence classes among the sets of $4$ length-2 signed patterns is $195$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 10 (`integers-2026-A74-thm-10`). -/
+public theorem_wanted signedWilfClassCount_four :
+    signedWilfClassCount 4 = 195
+
+/-- **Signed Wilf classes of sets of five to twelve patterns.** Let $\mathrm{sw}_k$ be the number
+of Wilf-equivalence classes among the sets of $k$ length-2 signed patterns. Then
+$239 \le \mathrm{sw}_5 \le 240$, $\mathrm{sw}_6 = 190$, $\mathrm{sw}_7 = 107$, $\mathrm{sw}_8 = 49$,
+$\mathrm{sw}_9 = 22$, $\mathrm{sw}_{10} = 8$, $\mathrm{sw}_{11} = 3$ and $\mathrm{sw}_{12} = 1$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 11 (`integers-2026-A74-thm-11`). -/
+public theorem_wanted signedWilfClassCount_five_to_twelve :
+    239 ≤ signedWilfClassCount 5 ∧ signedWilfClassCount 5 ≤ 240 ∧
+    signedWilfClassCount 6 = 190 ∧ signedWilfClassCount 7 = 107 ∧ signedWilfClassCount 8 = 49 ∧
+    signedWilfClassCount 9 = 22 ∧ signedWilfClassCount 10 = 8 ∧ signedWilfClassCount 11 = 3 ∧
+    signedWilfClassCount 12 = 1
+
+/-- **Mansour–Safadi Theorem 12: four Wilf-equivalences of five-pattern sets.** Length-2 signed
+patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
+for every $n \ge 0$ the number $|\bar I_n(B)|$ of signed inversion sequences of length $n$
+avoiding every pattern of $B$ equals $|\bar I_n(C)|$. Then
+$\{\bar1\bar0, \bar0\bar1, \bar00, \bar01, 0\bar0\} \sim
+\{\bar1\bar0, \bar0\bar1, \bar0\bar0, \bar01, 0\bar0\}$,
+$\{\bar1\bar0, \bar10, \bar0\bar1, \bar00, 0\bar0\} \sim
+\{\bar1\bar0, \bar10, \bar0\bar1, \bar0\bar0, 0\bar0\}$,
+$\{\bar1\bar0, \bar0\bar1, \bar0\bar0, \bar00, 1\bar0\} \sim
+\{\bar1\bar0, \bar0\bar1, \bar00, 0\bar0, 1\bar0\}$ and
+$\{\bar1\bar0, \bar10, \bar0\bar1, \bar00, 00\} \sim
+\{\bar1\bar0, \bar10, \bar0\bar1, 0\bar0, 00\}$.
+
+The paper prints a third set in the first equivalence,
+$\{\bar1\bar0, \bar0\bar1, \bar01, 0\bar0, 1\bar0\}$; it is left out here because it has
+$|\bar I_2| = 5$, against $4$ for the first two sets.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 12 (`integers-2026-A74-thm-12`). -/
+public theorem_wanted signedInvSeq_wilf_b1b0_b0b1_b00_b01_0b0 :
+    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
+        ⟨.lt, true, false⟩, ⟨.eq, false, true⟩} =
+      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
+          ⟨.lt, true, false⟩, ⟨.eq, false, true⟩} ∧
+    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
+        ⟨.eq, true, false⟩, ⟨.eq, false, true⟩} =
+      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
+          ⟨.eq, true, true⟩, ⟨.eq, false, true⟩} ∧
+    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩,
+        ⟨.eq, true, false⟩, ⟨.gt, false, true⟩} =
+      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
+          ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} ∧
+    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
+        ⟨.eq, true, false⟩, ⟨.eq, false, false⟩} =
+      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩,
+          ⟨.eq, false, true⟩, ⟨.eq, false, false⟩}
+
+end
+
+end MetaMathlibExt

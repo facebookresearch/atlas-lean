@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/singleton-congestion-games/is-pure-nash-singleton-iff.md"}], "id": "af_f3b22f4fdaafaed88f4e5cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.isPureNash_singleton_iff"}}]}

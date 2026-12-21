@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/game-tree.md"}], "id": "af_c1b5ee7c6b0dae5a66a79ab9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.GameTree"}}]}

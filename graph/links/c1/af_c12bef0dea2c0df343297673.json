@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/exists-mem-adler-block-labels.md"}], "id": "af_c12bef0dea2c0df343297673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTypeBSetPartition.exists_mem_adlerBlockLabels"}}]}
