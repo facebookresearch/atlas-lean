@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
-import all MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionRatioFourOne
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
