@@ -12,7 +12,7 @@ In particular a drop of rank gives limiting norm error one. Strong operator conv
 
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a complex Hilbert space of infinite dimension.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): $H$ is separable.
-- [Eigenvalues and eigenvectors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/README.md): the $a_j$ are the nonzero eigenvalues of $A$, counted with multiplicity.
+- [Eigenvalues and eigenvectors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md): the $a_j$ are the nonzero eigenvalues of $A$, counted with multiplicity.
 - [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P_n=P_n^*=P_n^2$ and its rank is the dimension of its range.
 - [Positive operator on a real or complex inner product space](../../bounded-operators/positive-operator-hilbert.md): $0\le A\le I$ means that $A$ is self-adjoint with quadratic forms between zero and the squared norm.
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the error on the left is the supremum over the unit ball, not the error for any particular fixed vector.
