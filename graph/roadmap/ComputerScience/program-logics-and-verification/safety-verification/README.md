@@ -11,7 +11,10 @@
 - [Interpolation-based model checking](interpolation-based-model-checking.md)
 - [Termination by disjunctively well-founded transition invariants](termination-by-disjunctively-well-founded.md)
 - [No infinite transitive chains in a finite union of well-founded relations](no-infinite-transitive-chains-in-a-finite-union-of-well-founded-relations.md)
-- [H-well-founded relations](h-well-founded-relations.md)
+- [H-well-foundedness](hwell-founded.md): for a relation $R$ on a set $I$, the family $H(R)$ consists of the finite sequences $(x_1, \ldots, x_n)$ in $I$ with $x_j \mathrel{R} x_i$ whenever $1 \le i < j \le n$.
+- [Induction on homogeneous lists](induction.md): the induction step considers all ways to append one element and stay in $H(R)$.
+- [Well-founded relations are H-well-founded](h-well-founded-of-well-founded.md)
+- [Infinite-chain characterization of H-well-foundedness](h-well-founded-iff-no-infinite-chain.md)
 - [H-closure theorem](h-closure-theorem.md)
 - [Frame invariants of IC3](frame-invariants-of-ic3.md)
 - [IC3 decides safety of finite transition systems](ic3-decides-safety-of-finite-transition-systems.md)
@@ -23,10 +26,6 @@
 - [Exists Finally At Length](exists-finally-at-length.md)
 - [Data-aware dynamic systems](data-aware-dynamic-systems/README.md)
 - [Decision problems for invariants and programs](decision-problems-for-invariants-and-programs/README.md)
-- [H-well-foundedness](hwell-founded.md)
-- [Induction on homogeneous lists](induction.md)
-- [Well-founded relations are H-well-founded](h-well-founded-of-well-founded.md)
-- [Infinite-chain characterization of H-well-foundedness](h-well-founded-iff-no-infinite-chain.md)
 - [Loop-free paths are finite runs](finite-run.md)
 - [Loop-free paths by index comparisons](loop-free-path-iff.md)
 - [Subpaths of loop-free paths](subpath.md)
