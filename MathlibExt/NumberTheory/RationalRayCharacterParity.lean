@@ -180,7 +180,8 @@ theorem rational_ray_character_descends_without_infinity_iff_even :
         (∀ (χ : DirichletCharacter ℂ m) (n : ℕ), 0 < n → n.Coprime m →
           ∃ x : rayElements mI, ((x : ℚˣ) : ℚ) = n ∧
             (e χ (rayElementClassMap mI x) : ℂ) = χ (n : ZMod m)) ∧
-        ∀ χ : DirichletCharacter ℂ m, (∃! ψ, (e χ).IsInducedBy ψ h) ↔ χ.Even := by
+        ∀ χ : DirichletCharacter ℂ m, ((∃ ψ, (e χ).IsInducedBy ψ h) ↔ χ.Even) ∧
+          ∀ ψ ψ', (e χ).IsInducedBy ψ h → (e χ).IsInducedBy ψ' h → ψ = ψ' := by
   classical
   refine ⟨ratMod m ∅,ratMod m inf,rfl,rfl,rfl,rfl,dv m,charEquiv m,?_,?_⟩
   · intro χ n hn hc; let z := (ZMod.isUnit_iff_coprime n m).mpr hc |>.unit
@@ -197,8 +198,12 @@ theorem rational_ray_character_descends_without_infinity_iff_even :
       · intro h; apply MonoidHom.ext; intro x; obtain ⟨z,rfl⟩ := (narrowEquiv m).surjective x
         change g ((narrowEquiv m).symm (narrowEquiv m z)) = ψ (RayClassGroup.mapOfDvd _ _)
         rw [MulEquiv.symm_apply_apply,forget]; exact h z
-    constructor
-    · rintro ⟨ψ,h,_⟩; have E := ind ψ |>.mp h (-1)
+    have uniq (ξ ξ' : RayClassCharacter (ratMod m ∅)) (hξ : (charEquiv m χ).IsInducedBy ξ (dv m))
+        (hξ' : (charEquiv m χ).IsInducedBy ξ' (dv m)) : ξ = ξ' := by
+      apply MonoidHom.ext; intro y; obtain ⟨x,rfl⟩ := sur m ∅ y
+      exact ((ind ξ).mp hξ x).symm.trans ((ind ξ').mp hξ' x)
+    refine ⟨⟨?_, ?_⟩, uniq⟩
+    · rintro ⟨ψ,h⟩; have E := ind ψ |>.mp h (-1)
       rw [show f (-1)=1 from (ker m ∅ _).mpr (Or.inr ⟨rfl,rfl⟩),map_one] at E
       exact congrArg (fun z : Circle ↦ (z:ℂ)) E
     · intro h
@@ -208,8 +213,6 @@ theorem rational_ray_character_descends_without_infinity_iff_even :
         · apply Subtype.ext; exact h
       let ψ := f.liftOfRightInverseAux _ (sur m ∅).hasRightInverse.choose_spec g hk
       have hψ (x : U) : ψ (f x)=g x := MonoidHom.liftOfRightInverseAux_comp_apply ..
-      refine ⟨ψ,(ind ψ).mpr (fun x ↦ (hψ x).symm),?_⟩
-      intro ξ hξ; apply MonoidHom.ext; intro y; obtain ⟨x,rfl⟩ := sur m ∅ y
-      exact ((ind ξ).mp hξ x).symm.trans (hψ x).symm
+      exact ⟨ψ,(ind ψ).mpr (fun x ↦ (hψ x).symm)⟩
 
 end MathlibExt.NumberTheory
