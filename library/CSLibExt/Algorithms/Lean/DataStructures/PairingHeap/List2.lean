@@ -307,9 +307,6 @@ theorem phpList_of_mem [LinearOrder α] {hs : List (Hp α)} {h : Hp α}
     · exact hphp.1
     · exact ih hmem hphp.2
 
-theorem phpList_cons_of [LinearOrder α] {h : Hp α} {hs : List (Hp α)}
-    (hh : php h) (hhs : phpList hs) : phpList (h :: hs) := ⟨hh, hhs⟩
-
 /-- The heap invariant for a possibly empty heap, for `[LinearOrder α]`,
 defined by `invar none = True` and `invar (some h) = php h`. -/
 def invar [LinearOrder α] : Heap α → Prop
