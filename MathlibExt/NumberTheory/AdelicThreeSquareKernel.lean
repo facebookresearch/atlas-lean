@@ -117,9 +117,11 @@ The set of $x\in\mathbb A_{\mathbb Q}$ such that $cx$ is a sum of three squares 
 A_{\mathbb Q}$ for every $c\in\mathbb Q$ is exactly the kernel of the projection $\mathbb A_{\mathbb
 Q}\to\mathbb R\times\mathbb Q_2$. The witnesses at almost all finite places are integral.
 
-Source: posed as an exercise in Kiran S. Kedlaya, UCSD Math 204B, Winter 2021, Problem
-Set 16, problem 2(a), p. 1, <https://kskedlaya.org/math204b-win21/ps16.pdf#page=1>.
-The local representation, dyadic obstruction, and restricted-product proof are derived here. -/
+The statement is posed as an exercise in the source. The local representation, dyadic
+obstruction, and restricted-product proof are derived here.
+
+Source: [K. S. Kedlaya, *Math 204B (Number Theory), UCSD, Winter 2021, Problem Set 16*
+(problem 2(a), p. 1)][kedlaya2021ps16]. -/
 public theorem adelic_three_square_kernel (x : NumberField.AdeleRing ℤ ℚ) :
     (∀ c : ℚ, ∃ a b d : NumberField.AdeleRing ℤ ℚ, a^2+b^2+d^2=algebraMap ℚ _ c*x) ↔
     x.1=0 ∧ ∀ v : HeightOneSpectrum ℤ, natGenerator v=2 → x.2 v=0 := by
