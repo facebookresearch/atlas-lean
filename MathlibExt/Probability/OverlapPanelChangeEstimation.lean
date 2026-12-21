@@ -40,8 +40,13 @@ noncomputable def mean (f : I → ℝ) := (∑ i,f i)/(Fintype.card I:ℝ)
 /-- **Squared change error for a mixed panel design.** The list marks shared positions.
 At a shared position use the image of the first draw under a fixed permutation to evaluate
 the second score. Otherwise use an independent uniform label. Continue with fresh draws
-at subsequent positions. The offset accumulates centered score differences; the empty
-panel pays its square. For a difference of sample means divide by squared panel length.
+at subsequent positions. `risk f g σ bs z` is the average, over these draws, of
+$(z+\sum_k(f(i_k)-g(j_k)))^2$, the sum running over the positions of `bs`; the score
+differences are not centred. The empty list gives $z^2$; if the population is empty, a
+nonempty list gives $0$. Read as a sampling experiment with a nonempty population and
+$n=$ `bs.length` $>0$, the mean squared error of the difference of sample means is `risk` at
+offset $0$ for centred tables, or at offset $-n(\bar f-\bar g)$ for raw tables, divided by
+$n^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
@@ -59,13 +64,14 @@ private theorem linear (f g : I → ℝ) (a b : ℝ) :
 private theorem constant (z : ℝ) : mean (fun _ : I ↦ z)=z := by
   simp [mean,nsmul_eq_mul,(Nat.cast_ne_zero.mpr Fintype.card_ne_zero : (Fintype.card I:ℝ) ≠ 0)]
 
-/-- **Exact risk change per paired position.** For two centered real score tables on a
-nonempty finite population and a fixed permutation, each shared position saves twice the
-paired covariance relative to two independent draws. This is a signed saving: negative
-covariance raises the risk. When the original score tables are ordered together, matching
-equal labels minimizes the risk; for positive overlap a tie requires the competing paired
-scores to remain ordered together. Centering imposes no restriction on estimating a change
-of means, since subtracting the true change from the total error produces these scores.
+/-- **Exact risk change per paired position.** Take two centred real score tables $f,g$
+(mean zero) on a nonempty finite population, a fixed permutation $\sigma$ and a design `bs`
+with $n$ positions, $k$ of them shared. Then `risk f g σ bs z` $=z^2+nV-2k\,c(\sigma)$ for every
+real $z$, where $V$ is the sum of the mean squares of $f$ and $g$ and $c(\sigma)$ is the mean of
+$f(i)g(\sigma(i))$. So each shared position saves twice the paired covariance relative to two
+independent draws; this is a signed saving, and negative covariance raises the risk. When $f$
+and $g$ are ordered together, matching equal labels minimizes the risk at offset $0$; if
+$k>0$, $\sigma$ attains the same risk exactly when $f$ and $g\circ\sigma$ are ordered together.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
