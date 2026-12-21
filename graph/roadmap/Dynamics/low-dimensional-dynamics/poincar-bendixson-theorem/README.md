@@ -13,6 +13,7 @@
 - [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
 - [Closedness and invariance of limit sets](closed-invariant-limit-sets.md)
 - [Limit set of a half-orbit in a compact set](limit-set-of-a-confined-half-orbit.md)
+- [Invariance of omega-limit sets under a flow](invariance-of-omega-limit-sets-under-a-flow.md)
 - [Minimal compact invariant sets in one time direction](minimal-compact-invariant-sets.md)
 - [Transversal arcs for a planar vector field](transversal-arcs.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
