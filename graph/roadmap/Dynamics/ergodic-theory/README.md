@@ -4,6 +4,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 
 - [Empirical measures of orbit segments](empirical-measures-of-orbit-segments/README.md)
 - [Ergodic transformations](ergodic-transformations/README.md)
+- [Ergodicity of circle maps](ergodicity-of-circle-maps/README.md)
 - [Nonsingular transformations](nonsingular-transformations/README.md)
 - [Ergodic theorems and ergodic averages](ergodic-theorems-and-averages/README.md)
 - [Factors of Bernoulli shifts](factors-of-bernoulli-shifts/README.md)
