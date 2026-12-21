@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Tactic
 
@@ -169,5 +170,219 @@ theorem profile_count (n : ℕ) : let profiles := ({false, true} : Finset Bool) 
     have first : b=c := by have := congrArg List.head? h; simpa [realize] using this
     have rest := congrArg cuts h; simp only [invertProfile, List.cons.injEq, true_and] at rest
     exact Prod.ext first (List.append_cancel_right rest)
+
+/-! ## The consensus game on a path -/
+
+/-- **Loss of a vertex in the consensus game on a path.** The vertices are $0,\dots,m-1$, and
+$i$ and $j$ are neighbours when $i+1=j$ or $j+1=i$. For a profile $b$ of bits, the loss of $i$ is
+the number of neighbours $j$ with $b_j\ne b_i$.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Example 4.4.7, p. 88, defines the consensus game on a finite
+undirected graph, with loss the number of disagreeing neighbours. Here the graph is a path. -/
+def loss {m : ℕ} (b : Fin m → Bool) (i : Fin m) : ℕ :=
+  #{j | (i.val + 1 = j.val ∨ j.val + 1 = i.val) ∧ b j ≠ b i}
+
+/-- **Pure Nash equilibrium of the consensus game on a path.** No vertex strictly lowers its loss
+by switching its bit; a tie between staying and switching is allowed.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Example 4.4.7, p. 88, gives the consensus game. -/
+def IsPureNash {m : ℕ} (b : Fin m → Bool) : Prop :=
+  ∀ i, loss b i ≤ loss (Function.update b i (!b i)) i
+
+instance {m : ℕ} : DecidablePred (IsPureNash (m := m)) := fun b => by
+  unfold IsPureNash loss; infer_instance
+
+private theorem nbr_card {m : ℕ} (i : Fin m) (Q : ℕ → Prop) [DecidablePred Q] :
+    #{j : Fin m | (i.val + 1 = j.val ∨ j.val + 1 = i.val) ∧ Q j.val} =
+      (if i.val + 1 < m ∧ Q (i.val + 1) then 1 else 0) +
+        (if 0 < i.val ∧ Q (i.val - 1) then 1 else 0) := by
+  rw [card_filter, Fin.sum_univ_eq_sum_range
+    (fun j => if (i.val + 1 = j ∨ j + 1 = i.val) ∧ Q j then 1 else 0)]
+  have split : ∀ j ∈ range m, (if (i.val + 1 = j ∨ j + 1 = i.val) ∧ Q j then 1 else 0) =
+      (if i.val + 1 = j then (if Q j then 1 else 0) else 0) +
+        (if i.val - 1 = j then (if 0 < i.val ∧ Q j then 1 else 0) else 0) := by
+    intro j _
+    by_cases a : i.val + 1 = j <;> by_cases c : i.val - 1 = j <;> by_cases q : Q j <;>
+      simp only [a, c, q, true_or, and_true, and_false, ↓reduceIte, false_or] <;>
+      split_ifs <;> omega
+  rw [sum_congr rfl split, sum_add_distrib, sum_ite_eq, sum_ite_eq]
+  simp only [mem_range]
+  by_cases h1 : i.val + 1 < m <;> by_cases h2 : 0 < i.val <;> simp [h1, h2] <;> omega
+
+/-- The edge disagreements of a profile, as a function on indices (with value `false` beyond the
+last edge). -/
+private def edgeBit {m : ℕ} (b : Fin m → Bool) (k : ℕ) : Bool :=
+  if h : k + 1 < m then b ⟨k, by omega⟩ != b ⟨k + 1, h⟩ else false
+
+private theorem flip_loss {m : ℕ} (b : Fin m → Bool) (i : Fin m) :
+    loss (Function.update b i (!b i)) i =
+      #{j | (i.val + 1 = j.val ∨ j.val + 1 = i.val) ∧ b j = b i} := by
+  unfold loss; congr 1; apply filter_congr; intro j _
+  constructor
+  · rintro ⟨adj, ne⟩
+    have ji : j ≠ i := by rintro rfl; omega
+    refine ⟨adj, ?_⟩; simpa [Function.update_of_ne ji] using ne
+  · rintro ⟨adj, eq⟩
+    have ji : j ≠ i := by rintro rfl; omega
+    refine ⟨adj, ?_⟩; simp [Function.update_of_ne ji, eq]
+
+private theorem pureNash_iff (n : ℕ) (b : Fin (n + 3) → Bool) :
+    IsPureNash b ↔ edgeBit b 0 = false ∧ edgeBit b (n + 1) = false ∧
+      ∀ k < n + 1, edgeBit b k = false ∨ edgeBit b (k + 1) = false := by
+  let g : ℕ → Bool := fun j => if h : j < n + 3 then b ⟨j, h⟩ else false
+  have gb (j : Fin (n + 3)) : b j = g j.val := by simp [g]
+  have eg (k : ℕ) (h : k + 1 < n + 3) : edgeBit b k = (g k != g (k + 1)) := by
+    simp [edgeBit, g, h, show k < n + 3 by omega]
+  have key (i : Fin (n + 3)) : loss b i ≤ loss (Function.update b i (!b i)) i ↔
+      (if i.val + 1 < n + 3 ∧ g (i.val + 1) ≠ g i.val then 1 else 0) +
+          (if 0 < i.val ∧ g (i.val - 1) ≠ g i.val then 1 else 0) ≤
+        (if i.val + 1 < n + 3 ∧ g (i.val + 1) = g i.val then 1 else 0) +
+          (if 0 < i.val ∧ g (i.val - 1) = g i.val then 1 else 0) := by
+    rw [flip_loss]; unfold loss; simp only [gb]
+    rw [nbr_card i (fun j => g j ≠ g i.val), nbr_card i (fun j => g j = g i.val)]
+  clear_value g
+  unfold IsPureNash; simp only [key]
+  rw [eg 0 (by omega), eg (n + 1) (by omega)]
+  constructor
+  · intro h
+    refine ⟨?_, ?_, fun k hk => ?_⟩
+    · have h0 := h ⟨0, by omega⟩
+      simp only [show 0 + 1 < n + 3 by omega, lt_irrefl, false_and, ↓reduceIte, add_zero,
+        true_and] at h0
+      generalize g 0 = x at *; generalize g (0 + 1) = y at *
+      cases x <;> cases y <;> simp_all
+    · have h1 := h ⟨n + 2, by omega⟩
+      simp only [show ¬ (n + 2 + 1 < n + 3) by omega, show 0 < n + 2 by omega, false_and,
+        ↓reduceIte, zero_add, true_and, show n + 2 - 1 = n + 1 by omega] at h1
+      generalize g (n + 1) = x at *; generalize g (n + 2) = y at *
+      cases x <;> cases y <;> simp_all
+    · rw [eg k (by omega), eg (k + 1) (by omega)]
+      have hk1 := h ⟨k + 1, by omega⟩
+      simp only [show k + 1 + 1 < n + 3 by omega, show 0 < k + 1 by omega, true_and,
+        show k + 1 - 1 = k by omega] at hk1
+      generalize g k = x at *; generalize g (k + 1) = y at *; generalize g (k + 1 + 1) = z at *
+      cases x <;> cases y <;> cases z <;> simp_all
+  · rintro ⟨h0, h1, hk⟩ i
+    obtain ⟨i, hi⟩ := i
+    simp only
+    rcases Nat.lt_or_ge 0 i with ipos | izero
+    · rcases Nat.lt_or_ge (i + 1) (n + 3) with ilt | ige
+      · obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
+        have := hk k (by omega)
+        rw [eg k (by omega), eg (k + 1) (by omega)] at this
+        simp only [ilt, ipos, true_and, show k + 1 - 1 = k by omega]
+        generalize g k = x at *; generalize g (k + 1) = y at *; generalize g (k + 1 + 1) = z at *
+        cases x <;> cases y <;> cases z <;> simp_all
+      · obtain rfl : i = n + 2 := by omega
+        simp only [show ¬ (n + 2 + 1 < n + 3) by omega, ipos, false_and, ↓reduceIte, zero_add,
+          true_and, show n + 2 - 1 = n + 1 by omega]
+        generalize g (n + 1) = x at *; generalize g (n + 2) = y at *
+        cases x <;> cases y <;> simp_all
+    · obtain rfl : i = 0 := by omega
+      simp only [show 0 + 1 < n + 3 by omega, lt_irrefl, false_and, ↓reduceIte, add_zero,
+        true_and]
+      generalize g 0 = x at *; generalize g (0 + 1) = y at *
+      cases x <;> cases y <;> simp_all
+
+private theorem realize_length (c : Bool) (e : List Bool) :
+    (realize c e).length = e.length + 1 := by
+  induction e generalizing c with
+  | nil => rfl
+  | cons q e ih => simp [realize, ih]
+
+private theorem realize_zero (c : Bool) (e : List Bool) : (realize c e).getD 0 false = c := by
+  cases e <;> rfl
+
+private theorem realize_succ (c : Bool) (e : List Bool) (k : ℕ) (hk : k < e.length) :
+    (realize c e).getD (k + 1) false = ((realize c e).getD k false != e.getD k false) := by
+  induction e generalizing c k with
+  | nil => simp at hk
+  | cons q e ih =>
+    cases k with
+    | zero => simp only [realize, List.getD_cons_succ, List.getD_cons_zero, realize_zero]
+              cases c <;> cases q <;> rfl
+    | succ k =>
+      simp only [realize, List.getD_cons_succ]
+      exact ih _ k (by simpa using hk)
+
+/-- **Exact count of pure Nash equilibria of the consensus game on a path.** On the path with
+vertices $0,\dots,n+2$, exactly $2F_{n+2}$ bit profiles are pure Nash equilibria, where $F_0=0$
+and $F_1=1$.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Example 4.4.7, p. 88, gives the consensus game. The equilibrium
+count for paths is proved here. -/
+theorem card_isPureNash (n : ℕ) :
+    #{b : Fin (n + 3) → Bool | IsPureNash b} = 2 * Nat.fib (n + 2) := by
+  classical
+  rw [← (count n).2]
+  let E : List Bool → List Bool := fun w => false :: (w ++ [false])
+  let prof : Bool × List Bool → Fin (n + 3) → Bool :=
+    fun z k => (realize z.1 (E z.2)).getD k.val false
+  have gD (l : List Bool) (k : ℕ) (h : k < l.length) : l.getD k false = l[k] := by
+    simp [List.getD_eq_getElem?_getD, h]
+  have Elen (w : List Bool) (hw : w.length = n) : (E w).length = n + 2 := by simp [E, hw]
+  have edge (c : Bool) (w : List Bool) (hw : w.length = n) (k : ℕ) (hk : k < n + 2) :
+      edgeBit (prof (c, w)) k = (E w).getD k false := by
+    simp only [edgeBit, show k + 1 < n + 3 by omega, ↓reduceDIte, prof]
+    rw [realize_succ c (E w) k (by rw [Elen w hw]; exact hk)]
+    generalize (realize c (E w)).getD k false = x; generalize (E w).getD k false = y
+    cases x <;> cases y <;> rfl
+  symm
+  apply card_bij (fun z _ => prof z)
+  · rintro ⟨c, w⟩ hz
+    obtain ⟨wl, -, -, ch⟩ := ((count n).1 w).mp (mem_product.mp hz).2
+    simp only [mem_filter, mem_univ, true_and]
+    rw [pureNash_iff, edge c w wl 0 (by omega), edge c w wl (n + 1) (by omega)]
+    refine ⟨by simp [E], by simp [E, List.getD_eq_getElem?_getD, wl], fun k hk => ?_⟩
+    rw [edge c w wl k (by omega), edge c w wl (k + 1) (by omega),
+      gD _ _ (by rw [Elen w wl]; omega), gD _ _ (by rw [Elen w wl]; omega)]
+    exact (bitOK _ _).mp (List.isChain_iff_getElem.mp (show (E w).IsChain localOK from ch) k
+      (by rw [Elen w wl]; omega))
+  · rintro ⟨c, w⟩ hz ⟨c', w'⟩ hz' h
+    have wl := (((count n).1 w).mp (mem_product.mp hz).2).1
+    have wl' := (((count n).1 w').mp (mem_product.mp hz').2).1
+    have L : realize c (E w) = realize c' (E w') := by
+      apply List.ext_getElem
+      · simp [realize_length, Elen _ wl, Elen _ wl']
+      · intro k h1 h2
+        have := congrFun h ⟨k, by rw [realize_length, Elen _ wl] at h1; omega⟩
+        simp only [prof] at this; rwa [gD _ _ h1, gD _ _ h2] at this
+    have first : c = c' := by have := congrArg List.head? L; simpa [E, realize] using this
+    have rest := congrArg cuts L; simp only [E, invertProfile, List.cons.injEq, true_and] at rest
+    exact Prod.ext first (List.append_cancel_right rest)
+  · intro b hb
+    simp only [mem_filter, mem_univ, true_and] at hb
+    obtain ⟨h0, h1, hk⟩ := (pureNash_iff n b).mp hb
+    let w := List.ofFn (fun k : Fin n => edgeBit b (k.val + 1))
+    have wl : w.length = n := by simp [w]
+    have Ew (k : ℕ) (hk : k < n + 2) : (E w).getD k false = edgeBit b k := by
+      rcases k with _ | k
+      · simp [E, h0]
+      · simp only [E, List.getD_cons_succ]
+        by_cases kn : k < n
+        · simp [w, List.getD_eq_getElem?_getD, kn, List.getElem?_append_left (by rw [wl]; exact kn)]
+        · obtain rfl : k = n := by omega
+          simp [List.getD_eq_getElem?_getD, wl, h1]
+    refine ⟨(b ⟨0, by omega⟩, w), ?_, ?_⟩
+    · refine mem_product.mpr ⟨by cases b ⟨0, by omega⟩ <;> simp, ((count n).1 w).mpr ⟨wl, ?_⟩⟩
+      refine ⟨by decide, by decide, List.isChain_iff_getElem.mpr fun k hk1 => ?_⟩
+      change k + 1 < (E w).length at hk1
+      rw [Elen w wl] at hk1
+      have := hk k (by omega)
+      rw [← Ew k (by omega), ← Ew (k + 1) (by omega), gD _ _ (by rw [Elen w wl]; omega),
+        gD _ _ (by rw [Elen w wl]; omega)] at this
+      exact (bitOK _ _).mpr this
+    · funext ⟨k, hk⟩
+      change (realize _ (E w)).getD k false = b ⟨k, hk⟩
+      induction k with
+      | zero => exact realize_zero _ _
+      | succ k ih =>
+        rw [realize_succ _ _ k (by rw [Elen w wl]; omega), ih (by omega), Ew k (by omega)]
+        simp only [edgeBit, hk, ↓reduceDIte]
+        generalize b ⟨k, _⟩ = x; generalize b ⟨k + 1, hk⟩ = y
+        cases x <;> cases y <;> rfl
 
 end MathlibExt.GameTheory.PathConsensusCount

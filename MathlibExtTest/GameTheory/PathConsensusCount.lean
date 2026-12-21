@@ -11,6 +11,16 @@ module
 import MathlibExt.GameTheory.PathConsensusCount
 import Mathlib.Tactic
 
-open MathlibExt.GameTheory.PathConsensusCount
+open Finset MathlibExt.GameTheory.PathConsensusCount
 
 example : (words 3).card=5 := by decide
+
+-- On three vertices, a single disagreement lets its end vertex gain by switching.
+example : ¬ IsPureNash (![false, false, true] : Fin 3 → Bool) := by decide
+
+-- On four vertices, `0, 0, 1, 1` is an equilibrium: both middle vertices are tied.
+example : IsPureNash (![false, false, true, true] : Fin 4 → Bool) := by decide
+
+-- The two consensus profiles and the two split profiles are the equilibria on four vertices.
+example : #{b : Fin 4 → Bool | IsPureNash b} = 4 := by
+  rw [card_isPureNash 1]; decide
