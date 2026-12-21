@@ -414,7 +414,7 @@ one-cells and three two-cells. All higher cell types are empty.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 lemma cell_counts :
     letI := decomposition
     Nat.card (Topology.CWComplex.cell (univ : Set Space) 0) = 4 ∧
@@ -450,7 +450,7 @@ throughout.
 
 Source: The common deformation-retract construction is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 theorem common_retracts :
     letI := Cells.decomposition
     CWComplex.Finite (univ : Set Space) ∧

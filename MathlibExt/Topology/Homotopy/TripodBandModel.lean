@@ -189,7 +189,7 @@ zero. There are no other identifications.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 lemma point_eq (i j : Fin 3) (r s t u : I) :
     point i r t = point j s u ↔
       r = s ∧
@@ -599,7 +599,7 @@ $(j,r,t)$.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 lemma torus_point (j : Fin 3) (r t : I) :
     torusModel (Quot.mk Ends (arm j r, t)) = point j r t := by rfl
 
@@ -626,7 +626,7 @@ parameter.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 lemma move_at (b : Bool) (j : Fin 3) (r t s : I) :
     deformation b (s, point j r t) =
       point j (if (j == 0) == b then r else Set.Icc.convexComb r 0 s) t :=
@@ -648,7 +648,7 @@ reversed ends giving the Möbius band it is the middle line at signed coordinate
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19. -/
+author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
 lemma marked_intersection : IsEmbedding core ∧ surface true ∩ surface false = range core ∧
     (∀ t : T, (annulus (t, 0)).val = core t) ∧
     ∀ t : I, (mobius (rectangle ⟨0, by norm_num, by norm_num⟩ t)).val = core (t.val : T) :=
