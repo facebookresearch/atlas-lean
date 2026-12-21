@@ -15,8 +15,11 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SteinFactorial
+/-- Indices $0,\dots,1020$ of the integers $4,\dots,1024$. -/
 public abbrev I := Fin 1021
+/-- The integer `n i = i + 4` with index `i`. -/
 public def n (i : I) := i.val+4
+/-- The indices of the composite integers $n$ with $4\le n\le1024$. -/
 public def composites := Finset.univ.filter fun i:I => ¬(n i).Prime
 private def firstPart0 : Array ℕ := #[4,0,3,0,4,6,5,0,4,0,7,5,6,0,6,0,5,7,11,0,4,10,13,9,7,0,
     5,0,8,11,17,7,6,0,19,13,5,0,7,
@@ -148,7 +151,11 @@ private def lastP (n : ℕ) : ℕ := ((#[lastPPart0,lastPPart1,lastPPart2,lastPP
     lastPPart5,lastPPart6,
     lastPPart7,lastPPart8,lastPPart9,lastPPart10,lastPPart11,lastPPart12,lastPPart13,
     lastPPart14,lastPPart15] : Array (Array ℕ))[n/64]!).getD (n%64) 0
+/-- A table entry; for composite `n i` the main theorem shows that `threshold i` is the least $k$
+with `n i ∣ k!`. -/
 public def threshold (i : I) := first i.val
+/-- A table entry; for composite `n i` the main theorem shows that `largest i` is the largest
+prime factor of `n i`. -/
 public def largest (i : I) := lastP i.val
 private def test (i : I) := let x:=n i; let k:=threshold i; let p:=largest i
   decide (x.Prime ∨ (0<k ∧ x∣k.factorial ∧ ¬x∣(k-1).factorial ∧ p.Prime ∧ p∣x ∧
