@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/acomplete.md"}], "id": "af_5f0d298e65120e487949a011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.acomplete"}}]}

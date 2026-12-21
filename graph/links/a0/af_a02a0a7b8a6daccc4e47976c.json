@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/boxicity/boxicity-two-dec.md"}], "id": "af_a02a0a7b8a6daccc4e47976c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoxicityTwo.boxicityTwoDec"}}]}

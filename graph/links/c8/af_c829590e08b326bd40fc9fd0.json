@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/display-neg-norm-shift-optimal.md"}], "id": "af_c829590e08b326bd40fc9fd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.display_negNorm_shift_optimal"}}]}

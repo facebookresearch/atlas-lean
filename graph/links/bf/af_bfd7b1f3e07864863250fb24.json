@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/risk-eq-glm-loss.md"}], "id": "af_bfd7b1f3e07864863250fb24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GLM.risk_eq_glmLoss"}}]}

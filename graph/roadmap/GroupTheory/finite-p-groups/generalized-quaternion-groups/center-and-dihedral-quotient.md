@@ -16,10 +16,11 @@ Let $n\ge3$, and let $x,y$ be the standard generators of $Q_{2^n}$, with $x$ of 
 - [Generalized quaternion group](../is-generalized-quaternion.md)
 - [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md) — for the dihedral presentation when $n\ge4$ (Conrad, proof of Theorem 4.2(2), p. 5).
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
+- [Normal forms and conjugation in a generalized quaternion group](normal-forms-and-conjugation.md)
 
 ## Expansion
 
-Conrad’s proof of Theorem 4.2(2) (p. 5) uses the normal forms and conjugation rule of Theorem 3.2 (pp. 2–3) and the dihedral presentation, including the presentation of $D_2$.
+- Prove that the [dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md) $D_2$ of order $4$, which the proof uses for $n=3$, is isomorphic to $\langle a,b\mid a^2,\ b^2,\ baba\rangle$ via $a\mapsto r_1$, $b\mapsto s_0$ (used without proof in Conrad, proof of Theorem 4.2(2), p. 5).
 
 ## Sources
 

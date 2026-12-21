@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/best-responses.md"}], "id": "af_ceb860a210f21a4d1aab2810", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.bestResponses₁"}}]}

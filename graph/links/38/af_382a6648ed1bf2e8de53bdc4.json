@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-locally-free/cartier-duality.md"}], "id": "af_382a6648ed1bf2e8de53bdc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat.cartierDuality"}}]}

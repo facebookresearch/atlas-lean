@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/price-one.md"}], "id": "af_6b43cca3de5d2fcc7ea71755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedDilworth.ChainPartition.price_one"}}]}

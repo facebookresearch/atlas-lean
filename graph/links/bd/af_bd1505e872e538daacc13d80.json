@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/classical-stationary-splittings/lower-with-diagonal.md"}], "id": "af_bd1505e872e538daacc13d80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.lowerWithDiagonal"}}]}

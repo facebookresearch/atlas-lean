@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/greedy-from-t.md"}], "id": "af_8b99205e89a82064c3639638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.greedyFromT"}}]}

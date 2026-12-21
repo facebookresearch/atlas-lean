@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-05/not-mem-fg-risk-set-of-censored.md"}], "id": "af_750e062299d50b206b4b55e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.notMem_fgRiskSet_of_censored"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/church-encodings-of-records-and-existentials-for/proj.md"}], "id": "af_75d378f6dad3555f91d1ce64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Record.proj"}}]}

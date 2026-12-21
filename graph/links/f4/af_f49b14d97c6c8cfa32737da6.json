@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/configuration-spaces-for-motion-planning/solvable.md"}], "id": "af_f49b14d97c6c8cfa32737da6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PathProblem.Solvable"}}]}

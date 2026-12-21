@@ -12,6 +12,9 @@ Worst-case Cayley graph diameters of finite simple and permutation groups: the w
 - [Quasipolynomial diameter bound for transitive permutation groups](helfgott-seress-transitive-group-corollary.md)
 - [Babai–Kantor–Lubotzky bounded-size logarithmic-diameter generators for finite simple groups](babai-kantor-lubotzky-logarithmic-diameter-generators.md)
 - [Polylogarithmic diameter bound from uniform tripling growth](diameter-bound-from-tripling-growth.md)
+- [Lower bound on the size of a separating set for permutations](permutation-set-base-size-bound.md)
+- [A stabilizer-chain lower bound on the number of cosets met by a product set](permutation-stabilizer-chain-coset-count.md)
+- [Conjugation either yields a pointwise fixer or produces many elements](conjugation-creation-dichotomy.md)
 
 ## Related topics
 

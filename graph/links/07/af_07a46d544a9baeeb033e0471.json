@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/is-fingerprinting-secure.md"}], "id": "af_07a46d544a9baeeb033e0471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.IsFingerprintingSecure"}}]}

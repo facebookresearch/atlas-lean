@@ -13,14 +13,14 @@ Each integral on the right integrates the real and imaginary parts separately.
 
 - [Piecewise smooth path in the complex plane](piecewise-smooth-plane-path.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
+- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Related topics
 
 - [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): the circle specialization.
-- [Line integral along a path](../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/path-integral.md): a different construction for a differential with a primitive along the path.
+- [Line integral along a path](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/path-integral.md): a different construction for a differential with a primitive along the path.
 
 ## Sources
 

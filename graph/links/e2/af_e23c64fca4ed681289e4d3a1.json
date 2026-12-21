@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/tensor-model/continuous-map-coefficient-representatio.md"}], "id": "af_e23c64fca4ed681289e4d3a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.continuousMapCoefficientRepresentation"}}]}

@@ -48,52 +48,6 @@ polynomials over $F$.
 
 namespace MetaMathlibExt
 
-section OrbitTransport
-
-variable (F K : Type*) [Field F] [Fintype F] [Field K] [Algebra F K]
-
--- Transport the whole tuple orbit using the inverse Frobenius generator.
-private theorem image_tupleRotationOrbit_eq_range [Finite K] (n : ℕ) (hn : Module.finrank F K = n)
-    (β : K) (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
-    (a : Fin n → F) :
-    let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-    e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) := by
-  classical
-  let := Fintype.ofFinite K
-  let σ := FiniteField.frobeniusAlgEquivOfAlgebraic F K
-  have hσ : Function.Bijective (fun i : Fin n => σ ^ (i : ℕ)) := by
-    subst n
-    exact FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow F K
-  let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-  have hrot := (normalBasisMap_bijective_frobenius F K n hn β hβ).2
-  -- Frobenius precomposes by the inverse rotation, so forward rotation uses inverse Frobenius.
-  have hstep (a : Fin n → F) : e (a ∘ ⇑(finRotate n)) = σ⁻¹ (e a) := by
-    apply σ.injective
-    rw [AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply]
-    change e (a ∘ ⇑(finRotate n)) ^ Fintype.card F = e a
-    simpa only [e, Function.comp_assoc, Equiv.self_comp_symm,
-      Function.comp_id] using hrot (a ∘ ⇑(finRotate n))
-  have hiter (a : Fin n → F) (m : ℕ) :
-      e (a ∘ ⇑(finRotate n ^ m)) = (σ⁻¹ ^ m) (e a) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [pow_succ (finRotate n), Equiv.Perm.coe_mul, ← Function.comp_assoc, hstep, ih,
-        pow_succ', AlgEquiv.mul_apply]
-  ext z
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    obtain ⟨m, rfl⟩ := mem_tupleRotationOrbit_iff.mp hb
-    exact ⟨σ⁻¹ ^ m, (hiter a m).symm⟩
-  · rintro ⟨τ, rfl⟩
-    obtain ⟨i, hi⟩ := hσ.surjective τ⁻¹
-    change σ ^ (i : ℕ) = τ⁻¹ at hi
-    refine ⟨_, mem_tupleRotationOrbit_iff.mpr ⟨(i : ℕ), rfl⟩, ?_⟩
-    change e (a ∘ ⇑(finRotate n ^ (i : ℕ))) = τ (e a)
-    rw [hiter, inv_pow, hi, inv_inv]
-
-end OrbitTransport
-
 variable (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
 
 omit [Fintype K] in
@@ -138,7 +92,7 @@ public theorem normalBasisMap_rotation_iff_conj (n : ℕ)
       minpoly F (e a) = minpoly F (e b) := by
     rw [eq_comm, Normal.minpoly_eq_iff_mem_orbit]
     rfl
-  rw [← hrange, ← image_tupleRotationOrbit_eq_range F K n hn β hβ a]
+  rw [← hrange, ← normalBasisMap_image_tupleRotationOrbit F K n hn β hβ a]
   exact ⟨Set.mem_image_of_mem e, fun ⟨c, hc, heq⟩ => hbij.injective heq ▸ hc⟩
 
 -- Keep the finite-field hypotheses of the wanted statement.
@@ -166,7 +120,7 @@ public theorem card_traceZero_conjClasses (n : ℕ) (hn : Module.finrank F K = n
     normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ' a
   have horbit (a : Fin n → F) :
       e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) :=
-    image_tupleRotationOrbit_eq_range F K n hn β hβ' a
+    normalBasisMap_image_tupleRotationOrbit F K n hn β hβ' a
   symm
   refine Set.BijOn.ncard_eq (f := Set.image (⇑e))
     ⟨?_, (Set.image_injective.mpr e.injective).injOn, ?_⟩
@@ -227,7 +181,7 @@ public theorem card_traceZero_size_eq (n : ℕ) (hn : Module.finrank F K = n) :
       (Algebra.trace F K (e a) = 0 ∧ (Set.range (fun σ : K ≃ₐ[F] K => σ (e a))).ncard = n) ↔
         (∑ i, a i) = 0 ∧ ∀ l, 0 < l → l < n → a ∘ ⇑(finRotate n ^ l) ≠ a := by
     have horbit : e '' tupleRotationOrbit a = Set.range (fun σ : K ≃ₐ[F] K => σ (e a)) :=
-      image_tupleRotationOrbit_eq_range F K n hn β hβ a
+      normalBasisMap_image_tupleRotationOrbit F K n hn β hβ a
     rw [← horbit, Set.ncard_image_of_injective _ hbij.injective]
     exact (normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ a).symm.and (hfull a)
   symm

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/lu-decomposition/lu-decomposition-unique.md"}], "id": "af_a59cfb9548f157b675719282", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.LUDecompositionWanted.lu_decomposition_unique"}}]}

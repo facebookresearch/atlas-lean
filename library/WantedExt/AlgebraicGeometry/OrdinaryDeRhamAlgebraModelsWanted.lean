@@ -33,12 +33,4 @@ universe u
 def_wanted ordinary_deRham_dg_algebra (R B : Type u) [CommRing R] [CommRing B]
     [Algebra R B] : Σ D : DGAlgebra R, DeRhamAlgebraModel R B D
 
-/-- Construct the fixed coefficient-changing algebra map on all source generators. -/
-def_wanted ordinary_deRham_coefficient_map (R S B C : Type u)
-    [CommRing R] [CommRing S] [CommRing B] [CommRing C]
-    [Algebra R S] [Algebra R B] [Algebra S C] [Algebra R C] [IsScalarTower R S C]
-    (D : DGAlgebra R) (E : DGAlgebra S)
-    (M : DeRhamAlgebraModel R B D) (N : DeRhamAlgebraModel S C E) (f : B →ₐ[R] C) :
-  CoefficientMap R S B C M N f
-
 end WantedExt.AlgebraicGeometry.OrdinaryDeRhamAlgebraModelsWanted

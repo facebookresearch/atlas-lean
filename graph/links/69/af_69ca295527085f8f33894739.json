@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/to-simplicial/to-simplicial-object-map-obj-iso.md"}], "id": "af_69ca295527085f8f33894739", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.toSimplicialObject_mapObjIso"}}]}

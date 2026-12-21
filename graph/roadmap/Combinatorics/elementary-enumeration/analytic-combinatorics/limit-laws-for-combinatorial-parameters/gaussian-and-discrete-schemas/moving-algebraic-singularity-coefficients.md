@@ -24,8 +24,8 @@ Missing: the analytic simple root $\rho(u)$ of $C(z,u)=0$ near $u=1$ (Appendix B
 
 ## Proof depends on
 
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 

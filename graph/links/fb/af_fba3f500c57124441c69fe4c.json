@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/tensor-coefficients-on-a-connective-chain-comple/map.md"}], "id": "af_fba3f500c57124441c69fe4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.TensorCoefficient.map"}}]}

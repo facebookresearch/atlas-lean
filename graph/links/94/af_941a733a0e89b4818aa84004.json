@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-le.md"}], "id": "af_941a733a0e89b4818aa84004", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.ScottContinuity.FunctionSpace.iSup_iterate_bot_le"}}]}

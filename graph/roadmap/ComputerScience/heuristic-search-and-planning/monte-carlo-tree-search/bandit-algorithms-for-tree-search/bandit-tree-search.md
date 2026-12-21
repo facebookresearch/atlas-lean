@@ -7,7 +7,7 @@ Each leaf $j$ carries a law $\nu_j$ on $[0, 1]$ with mean $\mu_j$. The value of 
 $\mu_i = \max_{j \in L(i)} \mu_j$, the optimal value is $\mu^* = \mu_{\mathrm{root}}$, the gap of a node is
 $\Delta_i = \mu^* - \mu_i$, and a node is optimal when $\Delta_i = 0$ and sub-optimal when $\Delta_i > 0$.
 
-The rewards follow the [reward-stack model](../../../machine-learning/reinforcement-learning/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+The rewards follow the [reward-stack model](../../../machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
 of the stochastic bandit whose $2^D$ arms are the leaves: leaf $j$ has a stack $x_{j,1}, x_{j,2}, \dots$ of rewards
 with law $\nu_j$, the stacks being independent, and the $s$-th visit of leaf $j$ yields $x_{j,s}$.
 
@@ -27,7 +27,7 @@ $$
 
 ## Depends on
 
-- [Reward-stack model of a stochastic bandit](../../../machine-learning/reinforcement-learning/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+- [Reward-stack model of a stochastic bandit](../../../machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
 
 ## Proof depends on
 

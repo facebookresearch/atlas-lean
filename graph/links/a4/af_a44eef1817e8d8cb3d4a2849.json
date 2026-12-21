@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/block-elimination-by-schur-complements/elim-forward.md"}], "id": "af_a44eef1817e8d8cb3d4a2849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.BlockSolutionEquiv.elim_forward"}}]}

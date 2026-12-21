@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/entry-prob.md"}], "id": "af_305b7b060c7ab7eb8aef1485", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.BetaBernoulliFeatures.entry_prob"}}]}

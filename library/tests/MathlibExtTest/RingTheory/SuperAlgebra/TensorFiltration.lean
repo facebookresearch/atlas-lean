@@ -47,7 +47,7 @@ example {n : ℕ} (h : RingHom.ker ε.toRingHom ^ (n + 1) = ⊥) (x : Fin (n + 1
 
 example {U U' : Submodule R A} {V V' : Submodule R B} (hU : U ≤ U') (hV : V ≤ V') :
     GradedTensorProduct.tensorSubmodule 𝒜 ℬ U V ≤ GradedTensorProduct.tensorSubmodule 𝒜 ℬ U' V' :=
-  GradedTensorProduct.tensorSubmodule_mono 𝒜 ℬ hU hV
+  Submodule.map_mono (TensorProduct.range_mapIncl_mono hU hV)
 
 example (V : Submodule R B) : GradedTensorProduct.tensorSubmodule 𝒜 ℬ (⊥ : Submodule R A) V = ⊥ :=
   by simp

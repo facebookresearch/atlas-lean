@@ -99,10 +99,6 @@ private theorem detector_eq_one_iff (τ y : ℝ) :
   unfold thresholdDetector
   by_cases h : τ ≤ y <;> simp [h]
 
-private theorem symm_aux (x : ℝ) :
-    cdf (gaussianReal 0 1) (-x) = 1 - cdf (gaussianReal 0 1) x := by
-  exact ProbabilityTheory.cdf_gaussianReal_neg x
-
 private theorem std_aux (σ x : ℝ) (hσ : 0 < σ) :
     cdf (gaussianReal 0 (σ ^ 2).toNNReal) x = cdf (gaussianReal 0 1) (x / σ) := by
   have hv : (σ ^ 2).toNNReal ≠ 0 := by
@@ -193,9 +189,6 @@ private theorem event_neg_eq (Ω : Type*) (a τ : ℝ) (S : Ω → ℤ) (Nz : Ω
     rw [h1] at hcon
     simp at hcon
 
-private theorem cdf_std_zero : cdf (gaussianReal 0 1) 0 = 1 / 2 := by
-  exact ProbabilityTheory.cdf_gaussianReal_zero
-
 private theorem strictMono_cdf_std_aux : StrictMono (cdf (gaussianReal 0 1)) := by
   exact ProbabilityTheory.strictMono_cdf_gaussianReal 0 one_ne_zero
 
@@ -206,7 +199,7 @@ private theorem formula_zero_eq (p a σ : ℝ) :
   have h2 : ((0 : ℝ) + a) / σ = a / σ := by ring
   rw [h1, h2]
   have hsym : cdf (gaussianReal 0 1) (-(a / σ)) = 1 - cdf (gaussianReal 0 1) (a / σ) :=
-    symm_aux (a / σ)
+    cdf_gaussianReal_neg (a / σ)
   have hneg : -a / σ = -(a / σ) := by ring
   rw [hneg, hsym]
   ring
@@ -216,7 +209,7 @@ private theorem formula_neg_swap (p a σ τ : ℝ) :
   unfold thresholdErrorFormula
   have e1 : ((-τ - a) / σ) = -((τ + a) / σ) := by ring
   have e2 : ((-τ + a) / σ) = -((τ - a) / σ) := by ring
-  rw [e1, e2, symm_aux, symm_aux]
+  rw [e1, e2, cdf_gaussianReal_neg, cdf_gaussianReal_neg]
   ring
 
 private theorem gaussianPDFReal_std_neg (x : ℝ) :
@@ -258,7 +251,7 @@ private theorem exists_pos_case (p a σ : ℝ) (hp1 : 1 / 2 < p) (hσ : 0 < σ) 
 lemma cdf_neg_eq_gaussianQ (x : ℝ) :
     cdf (gaussianReal 0 1) (-x) = gaussianQ x := by
   unfold gaussianQ
-  exact symm_aux x
+  exact cdf_gaussianReal_neg x
 
 /-- The sign detector is the threshold detector at `0`, so the error events agree. -/
 lemma signErrorEvent_eq_thresholdErrorEvent_zero (Ω : Type*) (a : ℝ) (S : Ω → ℤ)
@@ -388,7 +381,7 @@ lemma prob_signError_eq_half_of_amplitude_zero (Ω : Type*) [MeasurableSpace Ω]
   rw [prob_signError_eq_cdf_neg_div Ω P S Nz 0 σ le_rfl hσ hSmeas hSval hprior hN
     hindep]
   have h0 : (-0 : ℝ) / σ = 0 := by simp
-  rw [h0, cdf_std_zero]
+  rw [h0, cdf_gaussianReal_zero]
 
 /-- A larger amplitude strictly lowers the error `Φ(-a / σ)` on `a ≥ 0`. -/
 lemma cdf_neg_div_strictAntiOn (σ : ℝ) (hσ : 0 < σ) :
@@ -455,7 +448,7 @@ lemma exists_threshold_lt_zero_threshold_of_prior_ne_half (p a σ : ℝ) (hp0 : 
           unfold thresholdErrorFormula
           have e1 : ((0 : ℝ) - 0) / σ = 0 := by simp
           have e2 : ((0 : ℝ) + 0) / σ = 0 := by simp
-          rw [e1, e2, cdf_std_zero]
+          rw [e1, e2, cdf_gaussianReal_zero]
           ring
         rcases lt_or_gt_of_ne hp with hlt | hgt
         · use σ
@@ -465,7 +458,7 @@ lemma exists_threshold_lt_zero_threshold_of_prior_ne_half (p a σ : ℝ) (hp0 : 
           unfold thresholdErrorFormula
           rw [e1, e2]
           have hPhi : (1 : ℝ) / 2 < cdf (gaussianReal 0 1) 1 := by
-            rw [← cdf_std_zero]
+            rw [← cdf_gaussianReal_zero]
             apply strictMono_cdf_std_aux
             norm_num
           have h2p : 2 * p - 1 < 0 := by linarith
@@ -482,7 +475,7 @@ lemma exists_threshold_lt_zero_threshold_of_prior_ne_half (p a σ : ℝ) (hp0 : 
           unfold thresholdErrorFormula
           rw [e1, e2]
           have hPhi : cdf (gaussianReal 0 1) (-1) < (1 : ℝ) / 2 := by
-            rw [← cdf_std_zero]
+            rw [← cdf_gaussianReal_zero]
             apply strictMono_cdf_std_aux
             norm_num
           have h2p : 0 < 2 * p - 1 := by linarith

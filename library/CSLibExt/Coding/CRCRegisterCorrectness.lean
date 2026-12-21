@@ -161,6 +161,10 @@ theorem regPoly_mod (r c P : ℕ) : regPoly r c % (X ^ r + regPoly r P) = regPol
 private theorem dvd_mod_sub (a g : (ZMod 2)[X]) : g ∣ a % g - a :=
   ⟨-(a / g), by rw [EuclideanDomain.mod_eq_sub_mul_div]; ring⟩
 
+/-- Over `F₂`, reducing the right factor of a product modulo `g` keeps the remainder modulo `g`. -/
+private theorem mul_mod_mod (a b g : (ZMod 2)[X]) : a * (b % g) % g = a * b % g := by
+  rw [Polynomial.mul_mod a (b % g) g, mod_eq_of_dvd_sub (dvd_mod_sub b g), ← Polynomial.mul_mod]
+
 /-! ## The register computes the remainder -/
 
 /-- **One step** multiplies the register polynomial by `X` modulo the generator, for a register value below `2^r`. -/
@@ -180,10 +184,8 @@ theorem regPoly_crcBits {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (n : ℕ
   induction n generalizing c with
   | zero => rw [crcBits_zero, pow_zero, one_mul, regPoly_mod]
   | succ n ih =>
-    rw [crcBits_succ, ih (crcBit_lt hP hc), regPoly_crcBit hc]
-    apply mod_eq_of_dvd_sub
-    obtain ⟨q, hq⟩ := dvd_mod_sub (X * regPoly r c) (X ^ r + regPoly r P)
-    exact ⟨X ^ n * q, by linear_combination X ^ n * hq⟩
+    rw [crcBits_succ, ih (crcBit_lt hP hc), regPoly_crcBit hc, mul_mod_mod, ← mul_assoc,
+      ← pow_succ]
 
 /-- An `n`-bit word fed into the zero register, least significant bit first. -/
 private theorem regPoly_crcBits_word {r P y n : ℕ} (hP : P < 2 ^ r) (hy : y < 2 ^ n) :
@@ -243,13 +245,10 @@ theorem regPoly_crcReg {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (bytes : 
   induction bytes generalizing c with
   | nil => simp [regPoly_mod]
   | cons b bs ih =>
-    rw [crcReg_cons, ih (crcByte_lt hP hc b), regPoly_crcByte hP hc]
-    apply mod_eq_of_dvd_sub
-    obtain ⟨q, hq⟩ := dvd_mod_sub (X ^ 8 * regPoly r c + X ^ r * regPoly 8 b.toNat)
-      (X ^ r + regPoly r P)
-    refine ⟨X ^ (8 * bs.length) * q, ?_⟩
-    rw [bytesPoly_cons, List.length_cons]
-    linear_combination X ^ (8 * bs.length) * hq
+    rw [crcReg_cons, ih (crcByte_lt hP hc b), regPoly_crcByte hP hc, add_mod, mul_mod_mod,
+      ← add_mod, bytesPoly_cons, List.length_cons]
+    congr 1
+    ring
 
 /-- From the zero register, with generator below `2^r`, the register is the CRC remainder `m · X^r mod g` of the message. -/
 theorem regPoly_crcReg_zero {r P : ℕ} (hP : P < 2 ^ r) (bytes : List UInt8) :

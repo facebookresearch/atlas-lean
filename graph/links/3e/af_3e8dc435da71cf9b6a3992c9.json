@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/normal-form-of-orthogonal-transformations/torsion-angles.md"}], "id": "af_3e8dc435da71cf9b6a3992c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearIsometryEquiv.torsionAngles"}}]}

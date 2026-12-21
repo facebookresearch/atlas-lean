@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/counting-measure.md"}], "id": "af_deac446bb681d84ea4b98f04", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.countingMeasure"}}]}

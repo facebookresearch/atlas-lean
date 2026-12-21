@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/forall-runs-always-atom-of-reachable.md"}], "id": "af_9c4fc864252714c2637f0ab3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.forallRuns_always_atom_of_reachable"}}]}

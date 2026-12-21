@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/is-cycle-code.md"}], "id": "af_2b71a6e4ec20860a84b61214", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleGraphCode.IsCycleCode"}}]}

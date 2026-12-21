@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-projection-theorem/norm-sub-sq-add-norm-sub-sq-le-of-is-nea.md"}], "id": "af_ee8f7777d3241aaafca2fa0d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ConvexProjection.norm_sub_sq_add_norm_sub_sq_le_of_isNearestPoint"}}]}

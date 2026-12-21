@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/mediation-formula/cond-prob-mediator.md"}], "id": "af_73ef62eacd8fc12b8a97b4b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.Statistics.MediationFormulaWanted.condProbMediator"}}]}
