@@ -23,8 +23,8 @@ Use Mathlib's `Sym X n` (multisets of cardinality `n`) for unordered tuples. Ope
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.K, “Symmetric Products”, printed p. 481.
+* [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+  (not read; unverified).
 -/
 
 noncomputable section
@@ -35,8 +35,8 @@ namespace Topology.SymmetricProduct
 The finite symmetric product forgets the order of an $n$-tuple of points, retaining every
 point with its multiplicity. At $n=0$ the result is the empty multiset.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products”, p. 481. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+(not read; unverified). -/
 @[expose] public def unordered {X : Type*} {n : ℕ} (a : Fin n → X) : Sym X n :=
   ⟨Finset.univ.val.map a, by simp⟩
 
@@ -48,8 +48,8 @@ public scoped instance instPermutationQuotientTopology {X : Type*} [TopologicalS
 For any space $X$ and $n\ge0$, the map $X^n\to\operatorname{SP}^n(X)$ forgetting the order
 is a surjective quotient map. Thus continuity out of this space can be checked on ordered tuples.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products”, p. 481, for the permutation quotient. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+(not read; unverified), for the permutation quotient. -/
 public theorem isQuotientMap_unordered {X : Type*} [TopologicalSpace X] (n : ℕ) :
     IsQuotientMap (unordered (X := X) (n := n)) := by
   refine ⟨⟨rfl⟩, ?_⟩
@@ -68,8 +68,8 @@ public scoped instance instCompactPermutationQuotient {X : Type*} [TopologicalSp
 A continuous map $X\to Y$ induces a continuous map on unordered $n$-tuples by applying the
 map to each entry; multiplicities add when images coincide.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products”, p. 481, on the induced map. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+(not read; unverified), on the induced map. -/
 public theorem continuous_map {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f : X → Y}
     (hf : Continuous f) (n : ℕ) : Continuous (Sym.map (n := n) f) := by
   apply (isQuotientMap_unordered n).continuous_iff.mpr
@@ -84,9 +84,9 @@ public theorem continuous_map {X Y : Type*} [TopologicalSpace X] [TopologicalSpa
 A homeomorphism $X\cong Y$ identifies their $n$-fold symmetric products by acting on the
 entries of a multiset. The inverse acts by the inverse homeomorphism.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products”, p. 481. This homeomorphism is the
-invertible case of the induced maps described there. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+(not read; unverified). This homeomorphism is the invertible case of the induced maps described
+there. -/
 @[expose] public def homeomorphCongr {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (e : X ≃ₜ Y) (n : ℕ) : Sym X n ≃ₜ Sym Y n where
   toEquiv := Sym.equivCongr e.toEquiv
@@ -98,8 +98,8 @@ Adding a fixed point of a space gives a continuous map from the $n$-fold symmetr
 to the $(n+1)$-fold symmetric product. The new tuple includes the basepoint once more, even
 if it already occurred.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products”, p. 481, for the maps in the direct system. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products, p. 481)][hatcher2022online]
+(not read; unverified), for the maps in the direct system. -/
 @[expose] public def addPoint {X : Type*} [TopologicalSpace X] (x : X) (n : ℕ) :
     C(Sym X n, Sym X (n + 1)) where
   toFun := Sym.cons x

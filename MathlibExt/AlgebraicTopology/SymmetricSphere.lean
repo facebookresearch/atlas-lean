@@ -29,8 +29,8 @@ homeomorphisms identify the direct limits in topological spaces as well.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.K, Example 4K.4, printed p. 481.
+* [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+  (not read; unverified).
   Hatcher writes the factors as $X+a$; here $a$ denotes the root rather than its negative.
 -/
 
@@ -256,9 +256,9 @@ For $n\ge0$, unordered $n$-tuples in $\mathbb C\cup\{\infty\}$ with the permutat
 topology form a space homeomorphic to $\mathbb{CP}^n$. Its homogeneous coordinates are the
 coefficients in increasing order of the product of $X-a$ over all finite entries $a$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481. The affine parameter here is the root $a$;
-Hatcher uses the parameter $-a$. The case $n=0$ is included. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified). The affine parameter here is the root $a$; Hatcher uses the parameter $-a$.
+The case $n=0$ is included. -/
 public def rootHomeomorph (n : ℕ) : Sym O n ≃ₜ CP n :=
   let e := Equiv.ofBijective (coordinates (n := n)) ⟨coordinates_injective, coordinates_surjective⟩
   Continuous.homeoOfEquivCompactToT2 (f := e) continuous_coordinates
@@ -268,10 +268,9 @@ Choose nonzero homogeneous representatives $[a_i:b_i]$ of the $n$ points on the 
 Their unordered tuple on the Riemann sphere maps to the coefficient line of
 $\prod_i(b_i X-a_i)$. This formula also holds when several $b_i$ vanish.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481, for the affine product up to scaling and
-the limit when entries approach infinity. The homogeneous formula in root coordinates is derived
-here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified), for the affine product up to scaling and the limit when entries approach
+infinity. The homogeneous formula in root coordinates is derived here. -/
 public theorem rootHomeomorph_unordered_mk {n : ℕ} (v : Fin n → {w : Fin 2 → ℂ // w ≠ 0}) :
     let p : ℂ[X] := ∏ i, (C ((v i).val 1) * X - C ((v i).val 0))
     let c : Fin (n + 1) → ℂ := fun j ↦ p.coeff j
@@ -285,9 +284,9 @@ homeomorphism at the line of its $n+1$ coefficients gives the roots with their m
 and exactly $n-d$ additional points at infinity. No normalization of the leading coefficient is
 required.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481, for the polynomial bijection with infinity
-factors omitted. This multiplicity formula uses the root-sign convention. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified), for the polynomial bijection with infinity factors omitted. This
+multiplicity formula uses the root-sign convention. -/
 public theorem rootHomeomorph_symm_coeffs {n : ℕ} (p : ℂ[X]) (hd : p.natDegree ≤ n) (hz : p ≠ 0) :
     ((rootHomeomorph n).symm (Projectivization.mk ℂ (fun i : Fin (n + 1) ↦ p.coeff i)
       (by intro h; exact leadingCoeff_ne_zero.mpr hz
@@ -304,8 +303,8 @@ For every $n\ge0$, unordered $n$-tuples on the unit sphere in real three-space f
 homeomorphic to complex projective $n$-space. Here the sphere has its ordinary metric topology,
 and tuples carry the quotient topology from its $n$-fold product.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481, using the Riemann-sphere model there. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified), using the Riemann-sphere model there. -/
 public def sphereHomeomorph (n : ℕ) : Sym S² n ≃ₜ CP n :=
   (homeomorphCongr (riemann).symm n).trans (rootHomeomorph n)
 
@@ -313,9 +312,9 @@ public def sphereHomeomorph (n : ℕ) : Sym S² n ≃ₜ CP n :=
 Under the finite symmetric-product homeomorphisms, adding one copy of $\infty$ to an unordered
 tuple is exactly the inclusion of its polynomial line in the next coefficient space.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481. The stated square is the compatibility
-used in passage to the direct limit. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified). The stated square is the compatibility used in passage to the direct limit.
+-/
 public theorem rootHomeomorph_add_infty (n : ℕ) (s : Sym O n) :
     rootHomeomorph (n + 1) (addPoint ∞ n s) =
       Projectivization.CellAttachment.skeletonInclusion (n + 1) (rootHomeomorph n s) := by
@@ -339,8 +338,8 @@ open CategoryTheory Limits
 Its $n$th space is the unordered $n$-tuples of points of $S^2$; the map to the next stage adds
 the pole corresponding to infinity in the Riemann-sphere coordinates.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, “Symmetric Products” and Example 4K.4, p. 481. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Symmetric Products and Example 4K.4,
+p. 481)][hatcher2022online] (not read; unverified). -/
 @[expose] public def sphereStages : ℕ ⥤ TopCat.{0} :=
   Functor.ofSequence (X := fun n ↦ TopCat.of (Sym S² n)) fun n ↦
     TopCat.ofHom (addPoint (riemann ∞) n)
@@ -349,9 +348,9 @@ author's online edition, §4.K, “Symmetric Products” and Example 4K.4, p. 48
 The $n$th space is the space of complex lines in $\mathbb C^{n+1}$ and each transition is the
 standard projective hyperplane inclusion, appending a zero in the last coordinate.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481, and Example 0.6, pp. 6–7, on the projective
-filtration. The maps here are its standard coordinate inclusions. -/
+Source: [A. Hatcher, *Algebraic Topology* (Example 0.6, pp. 6–7; §4.K, Example 4K.4,
+p. 481)][hatcher2022online] (not read; unverified), on the projective filtration. The maps here are
+its standard coordinate inclusions. -/
 @[expose] public def projectiveStages : ℕ ⥤ TopCat.{0} :=
   Functor.ofSequence (X := fun n ↦ TopCat.of (CP n)) fun n ↦
     TopCat.ofHom (Projectivization.CellAttachment.skeletonInclusion (n + 1))
@@ -377,9 +376,8 @@ Adding the chosen pole to unordered tuples corresponds to including each complex
 in the next. With the direct limit topologies this gives a homeomorphism
 $\operatorname{SP}(S^2)\cong\mathbb{CP}^{\infty}$, not merely a weak homotopy equivalence.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481, passing to the direct limit of the finite
-homeomorphisms. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified), passing to the direct limit of the finite homeomorphisms. -/
 public def infiniteHomeomorph : ↥(colimit sphereStages) ≃ₜ ↥(colimit projectiveStages) :=
   TopCat.homeoOfIso (colim.mapIso stagesIso)
 
@@ -387,9 +385,9 @@ public def infiniteHomeomorph : ↥(colimit sphereStages) ≃ₜ ↥(colimit pro
 For every $n$, a configuration included from $\operatorname{SP}^n(S^2)$ maps under the direct
 limit homeomorphism to the inclusion of its finite coefficient line from $\mathbb{CP}^n$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=490),
-author's online edition, §4.K, Example 4K.4, p. 481. The equality on the canonical structure maps
-expresses the passage to the direct limit there. -/
+Source: [A. Hatcher, *Algebraic Topology* (§4.K, Example 4K.4, p. 481)][hatcher2022online]
+(not read; unverified). The equality on the canonical structure maps expresses the passage to the
+direct limit there. -/
 public theorem infiniteHomeomorph_ι (n : ℕ) (s : Sym S² n) :
     infiniteHomeomorph (colimit.ι sphereStages n s) =
       colimit.ι projectiveStages n (sphereHomeomorph n s) :=
