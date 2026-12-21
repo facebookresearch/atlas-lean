@@ -1774,8 +1774,9 @@ and $(X^2-2)^3(Y^2-2)^2$; the theorem uses the columns as given and does not sta
 expansion.
 
 Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow](https://math.stanford.edu/~ksound/TransNotes.pdf#page=56),
-Stanford Math 249A, §15, Definition 1 and Proposition 2, p. 56. The dimensions and extremal
-space at this quadratic point are derived here. -/
+Stanford Math 249A, Fall 2010, notes dated September 19, 2011, §15, Definition 1 and
+Proposition 2, p. 56. The dimensions and extremal space at this quadratic point are derived
+here. -/
 public theorem the_roth_index_filtration_in_bidegree_six_by_four_at_the_square_root_of_two :
     (∀ (h : ℕ) (p : Fin 35 → ℚ), (cut h).mulVec p = 0 ↔
       ∀ i j : ℕ, 2 * i + 3 * j < h → shiftCoeff (poly p) i j = 0) ∧
