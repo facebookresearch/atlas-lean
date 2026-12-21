@@ -25,9 +25,10 @@ budget is optimized precisely by selecting the largest entries, allowing boundar
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.28, p. 88, asks for the Walsh expansion after averaging
-unobserved coordinates, and Proposition 2.47, p. 55, gives scalar noise multipliers. The
-Hilbert–Schmidt distance of heterogeneous product noise to a hard coordinate projection, its
-minimizing masks at fixed size and the optimal size comparison are proved here. -/
+unobserved coordinates, and Proposition 2.47, p. 55, gives scalar noise multipliers. This result
+gives the squared Hilbert–Schmidt distance of heterogeneous product noise to a hard coordinate
+projection, characterises all minimisers at each fixed size and proves their existence for every
+$k\le n$; these are proved here. -/
 theorem hard_mask_noise_approximation {n : ℕ} (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i) :
     let loss := fun B : Finset (Fin n) => ∑ S : Finset (Fin n),
       ((∏ i∈S,r i)-(if S⊆B then 1 else 0))^2
