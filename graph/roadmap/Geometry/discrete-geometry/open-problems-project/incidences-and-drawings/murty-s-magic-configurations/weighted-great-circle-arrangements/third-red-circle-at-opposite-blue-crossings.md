@@ -21,4 +21,4 @@ $$
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, Theorem 3 (p. 6), §2 (p. 7, crossings on blue circles), and Claim 4 and Fig. 4 (p. 8), from the choice of $r_3$ in the second paragraph of the proof to the last paragraph on the crossing missing from the figure.
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, Theorem 3 (p. 6), §2 (p. 7, crossings on blue circles), and Claim 4 and Fig. 4 (p. 8), from the choice of $r_3$ in the second paragraph of the proof to the last paragraph on the crossing missing from the figure (not read; unverified).

@@ -21,4 +21,4 @@ Suppose the arrangement of $B$ has a quadrangle face with exactly two blue circl
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, §1 and Fig. 1 (pp. 3–4), Fig. 2 and the duality before Theorem 3 (pp. 5–6), Theorem 3 and Fig. 3 (p. 6), and §2, Claim 4 and Fig. 4 (p. 8).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, §1 and Fig. 1 (pp. 3–4), Fig. 2 and the duality before Theorem 3 (pp. 5–6), Theorem 3 and Fig. 3 (p. 6), and §2, Claim 4 and Fig. 4 (p. 8) (not read; unverified).

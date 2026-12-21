@@ -20,4 +20,4 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles o
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 and Fig. 3 (p. 6), with the explicit hypothesis $|A|\ge 3$; proof in §2 (pp. 6–13), including Claim 4 and Fig. 4 (p. 8) and the conclusion after Step 4 (p. 13).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 and Fig. 3 (p. 6), with the explicit hypothesis $|A|\ge 3$; proof in §2 (pp. 6–13), including Claim 4 and Fig. 4 (p. 8) and the conclusion after Step 4 (p. 13) (not read; unverified).

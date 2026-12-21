@@ -16,4 +16,4 @@ There are distinct red circles $r_1$ and $r_2$ with $x_1,x_3\in r_1$ and $x_2,x_
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, Theorem 3 (p. 6), §2 (p. 7, observation after the initial charge count), and Claim 4, Fig. 4 and the first two paragraphs of the proof (p. 8).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete & Computational Geometry* **39** (2008), 3–16, Theorem 3 (p. 6), §2 (p. 7, observation after the initial charge count), and Claim 4, Fig. 4 and the first two paragraphs of the proof (p. 8) (not read; unverified).
