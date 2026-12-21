@@ -47,8 +47,7 @@ with respective probabilities $p,q∈[0,1]$. With joint participation probabilit
 receipts $L,X,Y,Z$ in the four states (neither, first, second, both), the premium over
 independent entry is $(z-pq)(Z-X-Y+L)$. Over all joint entry laws of these marginals, every
 receipt between the two endpoint revenues is possible. Those endpoints use joint masses
-$\max(0,p+q-1)$ and $\min(p,q)$, in either order. Thus independence and perfect positive
-association need not favor the seller in the same direction in every clearing market.
+$\max(0,p+q-1)$ and $\min(p,q)$, in either order.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, determines receipts
