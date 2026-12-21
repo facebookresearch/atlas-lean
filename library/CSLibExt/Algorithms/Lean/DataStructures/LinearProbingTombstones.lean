@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.OpenAddressing
 public import Mathlib.Basic.Real.Basic
 
@@ -16,13 +15,13 @@ public import Mathlib.Basic.Real.Basic
 # Linear probing with tombstones and periodic rebuilding
 -/
 
-@[expose] public section
-
 set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.LinearProbingTombstones
 
 universe u
+
+@[expose] public section
 
 inductive Slot (K : Type u) where
   | free
@@ -157,6 +156,178 @@ structure Model (K : Type u) (n : Nat) where
   classicalPeriod : ℝ → Prop
   hovers : ℝ → (Nat → State K n) → (Nat → Call K) → Prop
 
+section Rebuild
+
+variable {K : Type u} {n : Nat}
+
+private theorem liveKeys_length_le (table : Table K n) : (liveKeys table).length ≤ n := by
+  simpa only [liveKeys, Vector.length_toList] using List.length_filterMap_le _ table.toList
+
+private theorem exists_free (table : Table K n) (clean : ∀ j, table.get j ≠ .tombstone)
+    (room : (liveKeys table).length < n) : ∃ j, table.get j = .free := by
+  classical
+  by_contra absent
+  have full : (liveKeys table).length = table.toList.length := by
+    unfold liveKeys
+    apply List.filterMap_length_eq_length.mpr
+    intro slot mem
+    obtain ⟨i, hi, hslot⟩ := Vector.mem_iff_getElem.mp (Vector.mem_toList_iff.mp mem)
+    let j : Fin n := ⟨i, hi⟩
+    have hget : table.get j = slot := hslot
+    cases slot with
+    | free => exact (absent ⟨j, hget⟩).elim
+    | tombstone => exact (clean j hget).elim
+    | key => rfl
+  rw [Vector.length_toList] at full
+  omega
+
+private theorem liveKeys_set_free (table : Table K n) (j : Fin n) (key : K)
+    (vacant : table.get j = .free) :
+    (liveKeys (table.set j.val (.key key) j.isLt)).Perm (key :: liveKeys table) := by
+  have hj : j.val < table.toList.length := by simp
+  have hget : table.toList[j.val] = .free := by
+    rw [Vector.getElem_toList]
+    exact vacant
+  have hsplit :
+      table.toList.take j.val ++ .free :: table.toList.drop (j.val + 1) = table.toList := by
+    rw [← hget, ← List.drop_eq_getElem_cons hj, List.take_append_drop]
+  have hlength : (table.toList.take j.val).length = j.val := by simp
+  have hset : table.toList.set j.val (.key key) =
+      table.toList.take j.val ++ .key key :: table.toList.drop (j.val + 1) := by
+    conv_lhs => rw [← hsplit]
+    rw [List.set_append_right _ _ (by rw [hlength])]
+    simp only [hlength, Nat.sub_self, List.set_cons_zero]
+  unfold liveKeys
+  rw [Vector.toList_set, hset]
+  conv_rhs => rw [← hsplit]
+  simp only [List.filterMap_append, List.filterMap_cons]
+  exact List.perm_middle
+
+private theorem exists_probe (hash : K → Nat) (hn : 0 < n) (key : K) (j : Fin n) :
+    ∃ i < n, OpenAddressing.linearProbe hash n hn key i = j := by
+  refine ⟨(j.val + n - hash key % n) % n, Nat.mod_lt _ hn, Fin.ext ?_⟩
+  change (hash key + (j.val + n - hash key % n) % n) % n = j.val
+  have hsum : hash key % n + (j.val + n - hash key % n) = j.val + n := by
+    have := Nat.mod_lt (hash key) hn
+    omega
+  rw [Nat.add_mod_mod, ← Nat.mod_add_mod (hash key) n, hsum]
+  simp [Nat.mod_eq_of_lt j.isLt]
+
+variable [DecidableEq K]
+
+private theorem insert_fresh (hash : K → Nat) (hn : 0 < n) (table : Table K n) (key : K)
+    (valid : Valid hash hn table) (clean : ∀ j, table.get j ≠ .tombstone)
+    (fresh : key ∉ liveKeys table) (room : (liveKeys table).length < n) :
+    ∃ after, insert hash hn table key = some after ∧
+      (liveKeys after).Perm (key :: liveKeys table) ∧
+      Valid hash hn after ∧ (∀ j, after.get j ≠ .tombstone) := by
+  let probe := OpenAddressing.linearProbe hash n hn key
+  let p (i : Nat) := decide (table.get (probe i) = .free ∨ table.get (probe i) = .tombstone)
+  obtain ⟨j, hj⟩ := exists_free table clean room
+  obtain ⟨e, he, hprobe⟩ := exists_probe hash hn key j
+  have hpe : p e = true := by
+    change probe e = j at hprobe
+    simp [p, hprobe, hj]
+  let i := (List.range n).findIdx p
+  have hi : i < (List.range n).length :=
+    List.findIdx_lt_length_of_exists ⟨e, List.mem_range.mpr he, hpe⟩
+  have hin : i < n := by simpa using hi
+  have hpi : p i = true := by
+    simpa only [List.getElem_range] using (List.findIdx_getElem (p := p) (w := hi))
+  have vacant : table.get (probe i) = .free :=
+    (of_decide_eq_true hpi).resolve_right (clean _)
+  have earlier (e : Nat) (he : e < i) : table.get (probe e) ≠ .free := by
+    have hpe : p e = false := by
+      simpa only [List.getElem_range] using (List.not_of_lt_findIdx (p := p) he)
+    intro heq
+    simp [p, heq] at hpe
+  have hfind : (List.range n).find? p = some i := by
+    rw [List.find?_eq_getElem?_findIdx, List.getElem?_eq_getElem hi, List.getElem_range]
+  let after := table.set (probe i).val (.key key) (probe i).isLt
+  have hins : insert hash hn table key = some after := by
+    unfold insert
+    rw [ite_eq_right fresh, probeSlots, List.find?_map]
+    change (((List.range n).find? p).map probe).map _ = some after
+    rw [hfind]
+    rfl
+  have hkeys := liveKeys_set_free table (probe i) key vacant
+  have written : ∀ j : Fin n, after.get j = if probe i = j then .key key else table.get j := by
+    intro j
+    simp only [Fin.ext_iff]
+    change after[j.val] = if (probe i).val = j.val then .key key else table[j.val]
+    exact Vector.getElem_set (probe i).isLt j.isLt
+  have occupied (j : Fin n) (h : table.get j ≠ .free) : after.get j ≠ .free := by
+    rw [written]
+    split <;> simp_all
+  refine ⟨after, hins, hkeys, ⟨hkeys.nodup_iff.mpr (List.nodup_cons.mpr ⟨fresh, valid.1⟩), ?_⟩, ?_⟩
+  · intro j k hk
+    rw [written] at hk
+    split at hk <;> rename_i h
+    · obtain rfl : key = k := Slot.key.inj hk
+      exact ⟨i, hin, h, fun e he => occupied _ (earlier e he)⟩
+    · obtain ⟨e, he, hslot, hreach⟩ := valid.2 j k hk
+      exact ⟨e, he, hslot, fun f hf => occupied _ (hreach f hf)⟩
+  · intro j
+    rw [written]
+    split <;> simp_all
+
+private theorem foldlM_insert (hash : K → Nat) (hn : 0 < n) (keys : List K)
+    (table : Table K n) (valid : Valid hash hn table) (clean : ∀ j, table.get j ≠ .tombstone)
+    (fresh : ∀ key ∈ keys, key ∉ liveKeys table) (nodup : keys.Nodup)
+    (room : (liveKeys table).length + keys.length ≤ n) :
+    ∃ after, keys.foldlM (insert hash hn) table = some after ∧
+      (liveKeys after).Perm (keys ++ liveKeys table) ∧
+      Valid hash hn after ∧ (∀ j, after.get j ≠ .tombstone) := by
+  induction keys generalizing table with
+  | nil => exact ⟨table, rfl, List.Perm.refl _, valid, clean⟩
+  | cons key keys ih =>
+    obtain ⟨keyAbsent, keysNodup⟩ := List.nodup_cons.mp nodup
+    have room' : (liveKeys table).length < n := by
+      simp only [List.length_cons] at room
+      omega
+    obtain ⟨next, hins, hperm, hvalid, hclean⟩ :=
+      insert_fresh hash hn table key valid clean (fresh key (List.mem_cons_self ..)) room'
+    have fresh' : ∀ k ∈ keys, k ∉ liveKeys next := by
+      intro k hmem hnew
+      rcases List.mem_cons.mp (hperm.mem_iff.mp hnew) with rfl | hold
+      · exact keyAbsent hmem
+      · exact fresh k (List.mem_cons_of_mem _ hmem) hold
+    have sizeNext : (liveKeys next).length = (liveKeys table).length + 1 := hperm.length_eq
+    have roomNext : (liveKeys next).length + keys.length ≤ n := by
+      simp only [List.length_cons] at room
+      omega
+    obtain ⟨after, hfold, hkeys, hvalid', hclean'⟩ :=
+      ih next hvalid hclean fresh' keysNodup roomNext
+    refine ⟨after, ?_,
+      hkeys.trans ((hperm.append_left keys).trans List.perm_middle), hvalid', hclean'⟩
+    rw [List.foldlM_cons, hins]
+    exact hfold
+
+private def rebuild (hash : K → Nat) (hn : 0 < n) (table : Table K n) : Table K n :=
+  ((liveKeys table).foldlM (insert hash hn) (empty K n)).getD table
+
+private theorem rebuilt_rebuild (hash : K → Nat) (hn : 0 < n) (table : Table K n)
+    (valid : Valid hash hn table) : Rebuilt hash hn table (rebuild hash hn table) := by
+  have emptyKeys : liveKeys (empty K n) = [] := by simp [liveKeys, empty]
+  have emptySlot (j : Fin n) : (empty K n).get j = .free := by
+    change (Vector.replicate n (.free : Slot K))[j.val] = .free
+    simp
+  have emptyValid : Valid hash hn (empty K n) := by
+    simp [Valid, emptyKeys, emptySlot]
+  have capacity := liveKeys_length_le table
+  obtain ⟨after, hfold, hperm, hvalid, hclean⟩ :=
+    foldlM_insert hash hn (liveKeys table) (empty K n) emptyValid
+      (by simp [emptySlot]) (by simp [emptyKeys]) valid.1 (by simpa [emptyKeys] using capacity)
+  have hkeys : (liveKeys after).Perm (liveKeys table) := by
+    simpa only [emptyKeys, List.append_nil] using hperm
+  have hrebuild : rebuild hash hn table = after := by simp [rebuild, hfold]
+  rw [hrebuild]
+  exact ⟨liveKeys table, valid.1, fun _ => Iff.rfl, hfold, fun _ => hkeys.mem_iff, hclean, hvalid⟩
+
+end Rebuild
+
+end
+
 /-- **Linear probing with tombstones and periodic rebuilding.** For a positive capacity `n`,
 keys with decidable equality, a hash function, and a positive insertion period `R`, supply a
 model whose transition function uses `query`, `insert`, and `erase`, with a rebuilding function
@@ -180,12 +351,17 @@ Sources: Michael A. Bender, Bradley C. Kuszmaul, and William Kuszmaul,
 arXiv:2107.01250; Donald E. Knuth, *The Art of Computer Programming*, Volume 3:
 *Sorting and Searching*, second edition, Addison-Wesley, 1998.
 -/
-def_wanted linear_probing_with_tombstones {K : Type u} [DecidableEq K] (n : Nat)
+public def linear_probing_with_tombstones {K : Type u} [DecidableEq K] (n : Nat)
     (hn : 0 < n) (hash : K → Nat) (R : Nat) (hR : 0 < R) :
     { model : Model K n //
       Implements hash hn R model.step ∧
         (∀ x : ℝ, model.classicalPeriod x ↔ ClassicalPeriod n R x) ∧
         (∀ (x : ℝ) (states : Nat → State K n) (calls : Nat → Call K),
-          model.hovers x states calls ↔ Hovers hash hn R model.step x states calls) }
+          model.hovers x states calls ↔ Hovers hash hn R model.step x states calls) } := by
+  let step := periodicStep hash hn R (rebuild hash hn)
+  refine ⟨⟨step, fun x => 1 ≤ x ∧ (R : ℝ) = (n : ℝ) / (2 * x), Hovers hash hn R step⟩,
+    ⟨rebuild hash hn, rebuilt_rebuild hash hn, rfl⟩, ?_, fun _ _ _ => Iff.rfl⟩
+  intro x
+  exact ⟨fun ⟨hx, hperiod⟩ => ⟨hn, hx, hR, hperiod⟩, fun h => ⟨h.2.1, h.2.2.2⟩⟩
 
 end Cslib.Algorithms.Lean.LinearProbingTombstones
