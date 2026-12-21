@@ -1,6 +1,6 @@
 # Order criterion for strictly convex displacement costs
 
-Beiglböck and Juillet (2016, §1.2, Theorem 1.1) (not read; unverified) state the following.
+Beiglböck and Juillet, §1.2, Theorem 1.1 (not read; unverified), are cited for the following claim.
 
 Let $\mu,\nu$ be Borel probability measures on $\mathbb R$ and let $h:\mathbb R\to\mathbb R$ be strictly convex. Suppose $c(x,y)=h(y-x)\ge a(x)+b(y)$ for all $x,y$, for real Borel functions $a\in L^1(\mu)$ and $b\in L^1(\nu)$. Let
 

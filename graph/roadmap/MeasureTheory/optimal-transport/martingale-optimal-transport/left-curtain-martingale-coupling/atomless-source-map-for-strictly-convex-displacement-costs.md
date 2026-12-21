@@ -1,6 +1,6 @@
 # Map of the optimal plan from an atomless source
 
-Beiglböck and Juillet (2016, §1.2, Corollary 1.3) (not read; unverified) state the following.
+Beiglböck and Juillet, §1.2, Corollary 1.3 (not read; unverified), are cited for the following claim.
 
 Let $\mu,\nu$ be Borel probability measures on $\mathbb R$ and let $h:\mathbb R\to\mathbb R$ be strictly convex. Suppose $c(x,y)=h(y-x)\ge a(x)+b(y)$ for all $x,y$, for real Borel functions $a\in L^1(\mu)$ and $b\in L^1(\nu)$. Let
 
@@ -39,4 +39,4 @@ This domain has full $\mu$-measure and $T_\#\mu=\nu$, where $\#$ denotes pushfor
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://doi.org/10.1214/14-AOP966), Annals of Probability 44 (2016), 42–106, §1.1, (1), and §1.2, Corollary 1.3 and the almost-sure formula following it (not read; unverified).
+- M. Beiglböck and N. Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://doi.org/10.1214/14-AOP966), Annals of Probability 44 (2016), 42–106, §1.1, (1), and §1.2, Corollary 1.3 (not read; unverified).

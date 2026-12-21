@@ -1,6 +1,6 @@
 # The quantile optimizer for strictly convex displacement costs
 
-Beiglböck and Juillet (2016, §1.2, Corollary 1.2) (not read; unverified) state the following.
+Beiglböck and Juillet, §1.2, Corollary 1.2 (not read; unverified), are cited for the following claim.
 
 Let $\mu,\nu$ be Borel probability measures on $\mathbb R$ and let $h:\mathbb R\to\mathbb R$ be strictly convex. Suppose $c(x,y)=h(y-x)\ge a(x)+b(y)$ for all $x,y$, for real Borel functions $a\in L^1(\mu)$ and $b\in L^1(\nu)$. Let
 
@@ -26,5 +26,5 @@ There is exactly one coupling attaining $C$. It is the law $\pi_{\mathrm{HF}}$ o
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://doi.org/10.1214/14-AOP966), Annals of Probability 44 (2016), 42–106, §1.1, (1), and §1.2, Corollary 1.2 and the quantile formula following it (not read; unverified).
+- M. Beiglböck and N. Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://doi.org/10.1214/14-AOP966), Annals of Probability 44 (2016), 42–106, §1.1, (1), and §1.2, Corollary 1.2 (not read; unverified).
 - For the joint distribution formula only: C. Boubel and N. Juillet, [*The Markov-quantile process attached to a family of marginals*](https://jep.centre-mersenne.org/item/10.5802/jep.177.pdf#page=27), Journal de l’École polytechnique, Mathématiques 9 (2022), §3.2, pp. 26–28, (11), Proposition/Definition 3.18, Definition 3.23 and Remark 3.24.
