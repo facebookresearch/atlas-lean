@@ -36,7 +36,7 @@ auctions with nonnegative weights and ordered nonnegative bids, there exists a c
 nonnegative reserve maximizing total receipts. It can be chosen equal to an observed
 highest bid. More precisely, when any auction clears a proposed reserve, moving it up to
 the smallest highest bid that clears it weakly increases receipts without changing which
-auctions clear. If none clears, the original receipts are zero.
+auctions clear.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, specifies allocation
