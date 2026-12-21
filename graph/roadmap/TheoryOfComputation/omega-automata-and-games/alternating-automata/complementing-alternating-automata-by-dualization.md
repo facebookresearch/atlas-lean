@@ -8,6 +8,7 @@ $\Sigma^* \setminus L(\mathcal{A})$. Complementation of alternating automata is 
 ## Depends on
 
 - [Alternating automata on finite words](alternating-automata-on-finite-words.md)
+- [Accepted language membership](mem-language-iff.md)
 
 ## Sources
 
