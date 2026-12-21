@@ -326,7 +326,8 @@ $(a_p,r_0(p),r_1(p))$ are $(0,0,0),(-1,0,2),(2,4,0),(1,2,0)$, with counts
 $55,39,14,1$ and least primes $5,2,59,23$, respectively.
 
 Source: Frank Calegari, *Persiflage: Math Blog Posts*,
-[§89, “Who proved it first?”, pp. 178–179](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=178). -/
+[§89, “Who proved it first?” (26 April 2017),
+pp. 178–179](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=178). -/
 public theorem cubic_splitting_and_level_twenty_three_eta_coefficients_through_six_hundred :
     (∀ n:I,2*PowerSeries.coeff n.val eta=(reps false n.val:ℤ)-(reps true n.val:ℤ)) ∧
     (∀ p:I,p.val.Prime → PowerSeries.coeff p.val eta=((cubic p.val).card:ℤ)-1) ∧
