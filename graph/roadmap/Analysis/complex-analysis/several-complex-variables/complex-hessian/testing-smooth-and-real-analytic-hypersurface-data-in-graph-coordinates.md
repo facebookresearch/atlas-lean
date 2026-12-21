@@ -16,7 +16,7 @@ Let $M$ be a real-analytic hypersurface instead, that is, near each of its point
 ## Proof depends on
 
 - [Implicit function theorem on open product neighbourhoods](../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/exists-unique-implicit-graph.md): a nonvanishing partial derivative of the defining function gives the smooth graph chart.
-- [Composition of continuously differentiable maps on sets](../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md), for the smooth case: for the forward implication, compose the local ambient extension with the graph map $x\mapsto(x,\varphi(x))$. For the reverse implication, compose the parameter function with the first projection $(x,y)\mapsto x$ on a product neighborhood of the point. This function agrees with $f$ on the graph. The real-analytic case runs the same two compositions but needs that compositions of real-analytic maps, in the power-series sense, are real-analytic (Lebl, Proposition 3.1.10, pp. 109–110); no page of the graph states this yet.
+- [Composition of continuously differentiable maps on sets](../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md), for the smooth case: for the forward implication, compose the local ambient extension with the graph map $x\mapsto(x,\varphi(x))$. For the reverse implication, compose the parameter function with the first projection $(x,y)\mapsto x$ on a product neighborhood of the point. This function agrees with $f$ on the graph. The real-analytic case runs the same two compositions but needs that compositions of real-analytic maps, in the power-series sense, are real-analytic (Lebl, Proposition 3.1.10, pp. 109–110).
 
 ## Related topics
 
