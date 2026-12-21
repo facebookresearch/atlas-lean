@@ -40,6 +40,11 @@ two-valued classical flag on Alice witnesses the failure.
 
 - X. Hu, H. Fan, D. L. Zhou and W.-M. Liu, *Necessary and sufficient conditions for local
   creation of quantum correlation*, Phys. Rev. A 85 (2012), 032102, read in arXiv:1112.3141v2.
+- A. Streltsov, H. Kampermann and D. Bruß, *Behavior of Quantum Correlations under Local
+  Noise*, Phys. Rev. Lett. 107, 170502 (2011), DOI 10.1103/PhysRevLett.107.170502
+  (not read; unverified).
+- A. Datta, *Studies on the Role of Entanglement in Mixed-state Quantum Computation*,
+  arXiv:0807.4490v1 (28 Jul 2008) (not read; unverified).
 
 ## A. Classical states on Bob
 
@@ -143,9 +148,10 @@ Source: X. Hu, H. Fan, D. L. Zhou and W.-M. Liu, *Necessary and sufficient condi
 local creation of quantum correlation*, Phys. Rev. A 85 (2012), 032102,
 [DOI](https://doi.org/10.1103/PhysRevA.85.032102), read in
 [arXiv:1112.3141v2, (1), p. 1](https://arxiv.org/pdf/1112.3141v2#page=1).
-Hu et al. credit the characterization (1) of states classical on Bob to A. Datta [25]
-(as attributed, not read). Here the probability and conditional Alice state are combined into
-one positive block, which may be zero. -/
+Hu et al. credit the characterization (1) of states classical on Bob to
+A. Datta, *Studies on the Role of Entanglement in Mixed-state Quantum Computation*,
+arXiv:0807.4490v1 (28 Jul 2008) (not read; unverified). Here the probability and conditional
+Alice state are combined into one positive block, which may be zero. -/
 @[expose] public def ClassicalOnBob {A : Type} [Fintype A] [DecidableEq A]
     (ρ : MState (A × Fin 2)) : Prop := ∃ (u : unitaryGroup (Fin 2) ℂ) (R : Fin 2 → Matrix A A ℂ),
       (∀ i, (R i).PosSemidef) ∧ ρ.m = ∑ i, R i ⊗ₖ vecMulVec (u.val.col i) (star (u.val.col i))
@@ -287,7 +293,9 @@ local creation of quantum correlation*, Phys. Rev. A 85 (2012), 032102,
 [DOI](https://doi.org/10.1103/PhysRevA.85.032102), read in
 [arXiv:1112.3141v2, (1), p. 1](https://arxiv.org/pdf/1112.3141v2#page=1),
 [Thm. 1, (3)–(10) and Cases 1–2, p. 2](https://arxiv.org/pdf/1112.3141v2#page=2).
-They identify the qubit conclusion with the result of [24] (not read). -/
+They identify the qubit conclusion with the result of
+A. Streltsov, H. Kampermann and D. Bruß, *Behavior of Quantum Correlations under Local Noise*,
+Phys. Rev. Lett. 107, 170502 (2011), DOI 10.1103/PhysRevLett.107.170502 (not read; unverified). -/
 public theorem preserves_classical_iff (Λ : CPTPMap (Fin 2) (Fin 2)) :
     (∀ (A : Type) [Fintype A] [DecidableEq A] [Nonempty A] (ρ : MState (A × Fin 2)),
       ClassicalOnBob ρ →
