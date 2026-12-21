@@ -73,7 +73,7 @@ $d/Z-((b+d)/Z)((c+d)/Z)=uv(e_{j-1}e_{j+1}-e_j^2)/Z^2<0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers the count layers of bit strings. The
-identity, its sign and the determinant formula are proved here. -/
+identity and the determinant formula are proved here. -/
 theorem layer_coefficient_cross_term_neg (L : List ℝ) (positive : ∀ t ∈ L, 0 < t)
     (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (j : ℕ) (bound : j ≤ L.length) :
     let e := L.foldr (fun t (f : ℤ → ℝ) i => f i+t*f (i-1)) (fun i => if i=0 then 1 else 0)
