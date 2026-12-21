@@ -116,7 +116,7 @@ private lemma least (s j Y : ℕ) (hj : 2 ≤ j) (js : j < s) (lo : Nat.fib j �
       dsimp only [a]; rw [pow_succ]; ring
     simpa only [eq, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, di] using ab
 
-/-- **The rectangle frontier of a Fibonacci congruence lattice.** With consecutive
+/-- **The rectangle frontier of a Fibonacci congruence lattice.** Let $s\ge4$. With consecutive
 Fibonacci numbers $F_s,F_{s+1}$, consider $x\equiv F_sy$ modulo $F_{s+1}$.
 For positive heights up to half the modulus, choose $j$ so that
 $F_j\le Y<F_{j+1}$, with $j\ge2$. The least absolute horizontal coordinate
