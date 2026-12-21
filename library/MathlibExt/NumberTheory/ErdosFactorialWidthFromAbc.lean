@@ -33,6 +33,11 @@ present. Under abc, a fixed bound on the width gives an exponential bound in $n$
 each endpoint by `MetaMathlibExt.abc_gap_bound`. The number of factors is bounded too,
 so their product eventually falls short of $n!$.
 
+Each conditional theorem assumes `MetaMathlibExt.AbcConjecture`, the signed form with a
+constant whose statement is that of the target `MetaMathlibExt.abc_conjecture` in `WantedExt`.
+Formal Conjectures assumes instead the form with finitely many exceptions (`ABC.abc`); the two
+are equivalent by `MetaMathlibExt.abcConjecture_iff_finite`.
+
 The definitions and elementary facts about the minimum follow Formal Conjectures
 (`Erdos393.factor_dvd`, `Erdos393.factor_pos`, `Erdos393.hasWidth_exists` and
 `Erdos393.f_hasWidth` in the revision cited below).
@@ -159,8 +164,14 @@ theorem factorialWidth_eq_zero_iff {n : ℕ} : factorialWidth n = 0 ↔ n ≤ 1 
 
 /-- **Erdős #393, Luca's variant.** Assuming abc, for every natural $M$ there is a
 threshold $N(M)$ such that the minimum width of a factorization of $n!$ into at least
-two distinct positive integers is at least $M$ for all $n \ge N(M)$. The proof is derived
-here from the endpoint bound.
+two distinct positive integers is at least $M$ for all $n \ge N(M)$. Formal Conjectures
+credits Luca (Glas. Mat. Ser. III 37 (2002), 269–273) (not read; unverified) with showing
+that abc implies, for each fixed $P \in \mathbb{Z}[x]$ of degree at least $2$, that
+$P(x) = n!$ has only finitely many solutions. The degree restriction is needed, since
+$P(x) = x$ has a solution for every $n$. Formal Conjectures adds that, as remarked on
+erdosproblems.com, this implies the divergence of the minimum width under abc.
+The Lean proof here does not use that route: it is derived here from the endpoint bound
+`factorial_endpoints_bound`.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/393.lean` (`Erdos393.erdos_393.variants.luca`,

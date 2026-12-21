@@ -24,9 +24,9 @@ public import Mathlib.RingTheory.Radical.NatInt
 /-!
 # Equivalent forms of the abc conjecture
 
-The abc conjecture of Masser and Oesterlé is open. This file states three of its usual forms
-as propositions, so that conditional results can assume the conjecture as a hypothesis, and
-proves that the three are equivalent:
+This file states three standard forms of the abc conjecture as propositions, so that
+conditional results can assume the conjecture as a hypothesis, and proves that the three are
+equivalent:
 
 * `MetaMathlibExt.AbcConjecture`, for coprime integers of any sign with a constant
   $C_\varepsilon$; its statement is that of the target `MetaMathlibExt.abc_conjecture` in

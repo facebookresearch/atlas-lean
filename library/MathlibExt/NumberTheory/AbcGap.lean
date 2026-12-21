@@ -13,10 +13,11 @@ public import MathlibExt.NumberTheory.AbcConjecture
 /-!
 # A gap bound from the abc conjecture
 
-We assume the signed constant form of abc stated in `WantedExt`. The equivalence
-`MetaMathlibExt.abcConjecture_iff_finite` gives the positive form with finitely many
-exceptions. After dividing the summands by their gcd we apply that form to $x+y=z$.
-Coprimality of $x$ and $y$ also gives coprimality of each with $z$.
+We assume `MetaMathlibExt.AbcConjecture`, the signed form with a constant whose statement is
+that of the target `MetaMathlibExt.abc_conjecture` in `WantedExt`; the target itself is not
+imported. The equivalence `MetaMathlibExt.abcConjecture_iff_finite` gives the positive form
+with finitely many exceptions. After dividing the summands by their gcd we apply that form to
+$x+y=z$. Coprimality of $x$ and $y$ also gives coprimality of each with $z$.
 -/
 
 @[expose] public section

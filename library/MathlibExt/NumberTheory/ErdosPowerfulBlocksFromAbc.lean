@@ -41,13 +41,23 @@ prime factors all occur in the block. Applying `MetaMathlibExt.abc_gap_bound` gi
 lower bound on the radical of the block and hence upper bounds for both problems.
 The threshold for $n$ may depend on the length and the exponent slack.
 
-Formal Conjectures supplies the problem statements and credits van Doorn for the Pell
-construction. We prove both the conditional upper bounds and the unconditional lower
-bounds here.
+Each conditional theorem assumes `MetaMathlibExt.AbcConjecture`, the signed form with a
+constant whose statement is that of the target `MetaMathlibExt.abc_conjecture` in `WantedExt`.
+Formal Conjectures assumes instead the form with finitely many exceptions (`ABC.abc`); the two
+are equivalent by `MetaMathlibExt.abcConjecture_iff_finite`.
+
+The statements are adapted from Formal Conjectures, which writes `Erdos367.B r` for
+`Nat.kFullPart r` and a product over `Finset.Icc n (n + ℓ)` for `n.ascFactorial (ℓ + 1)`.
+The Lean proofs of the conditional upper bounds and of the unconditional lower bounds are
+written here. Formal Conjectures credits the Pell equation construction behind the lower
+bounds to van Doorn. It cites de Weger and van de Woestijne (1999, Prop. 3.3) (not read;
+unverified) for the case $r = 2$, $Q_2(N)\operatorname{rad}(N)^2 \le N^2$, and for the bound
+on $r$-full parts of two consecutive integers. The general inequality
+$B_r(N)^{r-1}\operatorname{rad}(N)^r \le N^r$ for every $r \ge 2$ is derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
-`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.ell_two`,
-revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`).
+`FormalConjectures/ErdosProblems/367.lean` and `FormalConjectures/ErdosProblems/935.lean`
+(revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`).
 -/
 
 @[expose] public section
@@ -243,7 +253,15 @@ lemma prod_kFullPart_dvd (r : ℕ) {s : Finset ℕ} (h : ∀ i ∈ s, 0 < i) :
     rw [Nat.kFullPart_factorization, ite_eq_right (by omega)]
 
 /-- **Full parts and the radical.** For $r \ge 2$ and $n > 0$, the $r$-full part $B_r(n)$
-satisfies $B_r(n)^{r-1}\operatorname{rad}(n)^r \le n^r$ (derived here). -/
+satisfies $B_r(n)^{r-1}\operatorname{rad}(n)^r \le n^r$. Formal Conjectures cites only the
+case $r = 2$, $Q_2(n)\operatorname{rad}(n)^2 \le n^2$, to de Weger and van de Woestijne
+(1999, Prop. 3.3) (not read; unverified). The inequality for general $r$ and its Lean proof
+are derived here.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (docstring of
+`Erdos935.erdos_935.variants.parts_i_of_abc`, revision
+`052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
 lemma kFullPart_radical_bound {r n : ℕ} (hr : 2 ≤ r) (hn : 0 < n) :
     Nat.kFullPart r n ^ (r - 1) * radical n ^ r ≤ n ^ r := by
   conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hn.ne']
@@ -304,7 +322,9 @@ private lemma prod_kFullPart_interval_le {n k r : ℕ} (hn : 0 < n) :
 
 /-- **Erdős #367, two factors under abc.** Assume abc. For each fixed integer $r \ge 2$
 and each real $\varepsilon > 1/(r-1)$, the product of the $r$-full parts of $n$ and $n+1$,
-divided by $n^{1+\varepsilon}$, tends to zero as $n$ tends to infinity.
+divided by $n^{1+\varepsilon}$, tends to zero as $n$ tends to infinity. Formal Conjectures
+attributes the argument in substance to de Weger and van de Woestijne (1999, Prop. 3.3)
+(not read; unverified); the implication from abc is derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.variants.higher_full_parts_abc_two`,
@@ -325,7 +345,8 @@ theorem erdos_367.variants.higher_full_parts_abc_two (habc : MetaMathlibExt.AbcC
 /-- **Erdős #935 (i) under abc.** Assume abc. For every real $\varepsilon > 0$ and
 every fixed integer $\ell \ge 1$ there is a threshold $N(\ell,\varepsilon)$ such that for
 all $n \ge N(\ell,\varepsilon)$ the powerful part of the product of the $\ell+1$ integers
-from $n$ through $n+\ell$ is less than $n^{2+\varepsilon}$.
+from $n$ through $n+\ell$ is less than $n^{2+\varepsilon}$. The implication from abc is
+derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.parts_i_of_abc`,
@@ -338,8 +359,8 @@ theorem erdos_935.variants.parts_i_of_abc (habc : MetaMathlibExt.AbcConjecture) 
 /-- **Erdős #367 (i) under abc.** Assuming abc, for each fixed $k \ge 1$ there is a
 real sequence $e_k(n) \to 0$ such that the product of the powerful parts of the $k$
 integers in $[n,n+k)$ is at most $n^{2+e_k(n)}$ for all sufficiently large $n$.
-Both the sequence and the threshold may depend on $k$. The implication from abc is
-derived here.
+Both the sequence and the threshold may depend on $k$. Formal Conjectures states this
+bound as an open question without assuming abc; the implication from abc is derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.parts.i`,
@@ -376,7 +397,8 @@ theorem erdos_367.variants.parts_i_of_abc (habc : MetaMathlibExt.AbcConjecture) 
 
 /-- **Erdős #935 (iii) under abc.** Assuming abc, for each fixed integer $\ell \ge 2$ the
 powerful part of $n(n+1)\cdots(n+\ell)$ divided by $n^{\ell+1}$ tends to zero as $n$ tends
-to infinity.
+to infinity. It follows from `erdos_935.variants.parts_i_of_abc`, as Formal Conjectures
+notes; the Lean proof is derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.parts_iii_of_abc`,
@@ -517,7 +539,9 @@ private lemma frequently_large_powerfulParts (C : ℝ) :
 
 /-- **Erdős #935 (ii).** For every fixed integer $\ell \ge 2$ and every real $C$,
 the powerful part of $n(n+1)\cdots(n+\ell)$ exceeds $Cn^2$ for arbitrarily large $n$.
-This lower bound is unconditional.
+This lower bound is unconditional. The proof uses solutions of the Pell equation
+$x^2 - 8y^2 = 1$; Formal Conjectures credits this construction to van Doorn
+(`Erdos935.erdos_935.variants.ell_two`). The Lean proof is derived here.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.parts.ii`,
@@ -536,7 +560,9 @@ theorem erdos_935.parts.ii :
   exact prod_kFullPart_interval_le hn
 
 /-- **Erdős #935, three factors.** For every real $C$ the powerful part of
-$n(n+1)(n+2)$ exceeds $Cn^2$ for arbitrarily large $n$, unconditionally.
+$n(n+1)(n+2)$ exceeds $Cn^2$ for arbitrarily large $n$, unconditionally. Formal Conjectures
+credits the Pell equation construction for this case to van Doorn; the Lean proof is
+`erdos_935.parts.ii` at $\ell = 2$.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.ell_two`,
@@ -547,8 +573,9 @@ theorem erdos_935.variants.ell_two :
   erdos_935.parts.ii 2 le_rfl
 
 /-- **Erdős #367 (ii).** The assertion that for each fixed $k \ge 1$ the product of the
-powerful parts of the $k$ integers in $[n,n+k)$ is $O_k(n^2)$ is false. The proof uses
-$k=3$ and is unconditional.
+powerful parts of the $k$ integers in $[n,n+k)$ is $O_k(n^2)$ is false. Formal Conjectures
+credits this negative answer for every $k \ge 3$ to van Doorn. The proof here uses $k=3$ and
+the Pell equation construction of `erdos_935.parts.ii`, and is unconditional.
 
 Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
 `FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.parts.ii`,
