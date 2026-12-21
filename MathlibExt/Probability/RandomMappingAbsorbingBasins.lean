@@ -46,14 +46,12 @@ convergent series with a geometric bound and limiting mean $(1-p)/p^2$. Tightnes
 then turns pointwise convergence of the masses into a normalized law.
 
 Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
-2015, [DOI](https://doi.org/10.1017/CBO9781316339831), [§21.2, Lemma 21.4, printed pp.
-482–483](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified), for the uniform
-endofunction and the fixed-root forest count, and [§21.2, Theorem 21.10, printed pp.
-487–488](https://www.math.cmu.edu/~af1p/Book.pdf#page=497) (not read; unverified), whose (21.4) for
-target weights specializes, for $t>r$ and uniform weights, to the exact basin-size law; the section,
-theorem, equation and page numbers are not verified against this edition. At $t=r$ the probability
-used here is $(1-r/n)^{n-r}$. The conditional law, the two limiting regimes and the mean formula are
-derived here. -/
+2015, [DOI](https://doi.org/10.1017/CBO9781316339831), §21.2, Lemma 21.4, printed pp. 482–483 (not
+read; unverified), for the uniform endofunction and the fixed-root forest count, and §21.2, Theorem
+21.10, printed pp. 487–488 (not read; unverified), whose (21.4) for target weights specializes, for
+$t>r$ and uniform weights, to the exact basin-size law. At $t=r$ the probability used here is
+$(1-r/n)^{n-r}$. The conditional law, the two limiting regimes and the mean formula are derived
+here. -/
 
 noncomputable section
 open Finset Equiv Function Filter Topology MeasureTheory
@@ -64,8 +62,7 @@ open scoped Classical in
 set. Time zero counts; the targets' original outgoing arcs need not be loops.
 
 Source: the uniform endofunction model is Frieze–Karoński, *Introduction to Random Graphs*,
-Cambridge University Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not
-read; unverified); the basin law is derived here. -/
+Cambridge University Press, 2015, §21.2 (not read; unverified); the basin law is derived here. -/
 public def basin {V} [Fintype V] (R : Finset V) (f : V → V) :=
   univ.filter (fun x ↦ ∃ k : ℕ, f^[k] x ∈ R)
 
@@ -462,7 +459,7 @@ private def splitEquiv {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R
 by its size. In particular a uniform endofunction on $n$ labels has weight $n^{-n}$.
 
 Source: the mapping model is Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified). -/
+Press, 2015, §21.2 (not read; unverified). -/
 public def uniform {V : Type*} [Finite V] (P : V → Prop) :=
   (Nat.card {v : V // P v} : ℝ) / (@Fintype.card V (Fintype.ofFinite V) : ℝ)
 
@@ -570,11 +567,10 @@ private lemma add_sets {V} [Fintype V] [DecidableEq V] (R : Finset V) (k : ℕ) 
 /-- **Exact basin-size law.** Choose the extra $t-r$ captured labels. The non-targets
 on this side feed a forest with the given roots; missed labels map among themselves.
 
-Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, [§21.2,
-Theorem 21.10, (21.4), printed pp. 487–488](https://www.math.cmu.edu/~af1p/Book.pdf#page=497) (not
-read; unverified), specialized to uniform weights for $t>r$; at $t=r$ the probability is
-$(1-r/n)^{n-r}$. The proof here uses the rooted-forest count of [Lemma
-21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified). -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, §21.2,
+Theorem 21.10, (21.4), printed pp. 487–488 (not read; unverified), specialized to uniform weights
+for $t>r$; at $t=r$ the probability is $(1-r/n)^{n-r}$. The proof here uses the rooted-forest count
+of Lemma 21.4 (not read; unverified). -/
 public theorem size_law {n t : ℕ} (R : Finset (Fin n)) (hr : R.Nonempty) (lo : R.card ≤ t) :
     uniform (fun f : Fin n → Fin n ↦ (basin R f).card = t) =
       (R.card : ℝ) / t * ((n - R.card).choose (t - R.card) : ℝ) *
@@ -603,8 +599,7 @@ public theorem size_law {n t : ℕ} (R : Finset (Fin n)) (hr : R.Nonempty) (lo :
 vertex may feed an unmarked cycle without itself being periodic.
 
 Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified).
--/
+Press, 2015, §21.2 model (not read; unverified). -/
 @[expose] public def missed {V} [Fintype V] (R : Finset V) (f : V → V) :=
   Fintype.card V - (basin R f).card
 
@@ -632,8 +627,7 @@ private lemma miss_law {n q} (R : Finset (Fin n)) (hr : R.Nonempty) (fit : q ≤
 exactly the target density. Target images themselves are unrestricted.
 
 Source: an application of Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2, Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read;
-unverified). -/
+Press, 2015, §21.2, Lemma 21.4 (not read; unverified). -/
 public theorem complete_absorption {n} (R : Finset (Fin n)) (hr : R.Nonempty) :
     uniform (fun f : Fin n → Fin n ↦ missed R f = 0) = (R.card : ℝ) / n := by
   have hn : 0 < n := lt_of_lt_of_le (card_pos.mpr hr) (by simpa using card_le_univ R)
@@ -670,8 +664,7 @@ $t\ge r$ tends to the Poisson(1) total-progeny mass for $r$ ancestors. This is a
 limit of finite basin probabilities, not an assumption of independent offspring.
 
 Source: the limit is derived here from the exact basin law for the mapping model of Frieze–Karoński,
-*Introduction to Random Graphs*, Cambridge University Press, 2015,
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified). -/
+*Introduction to Random Graphs*, Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public theorem fixed_targets {r t : ℕ} (r0 : 0 < r) (rt : r ≤ t) (R : (n : ℕ) → Finset (Fin n))
     (hr : ∀ᶠ n in atTop, (R n).card = r) :
     Tendsto (fun n ↦ uniform (fun f : Fin n → Fin n ↦ (basin (R n) f).card = t)) atTop
@@ -703,8 +696,8 @@ the first-hitting weight of the exploration walk, rather than merely sharing a
 formula with the single-ancestor Borel distribution.
 
 Source: the walk identity is the Galton–Watson `TotalProgeny` result. Its connection to the model of
-Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015,
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified) is derived here. -/
+Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, §21.2 (not read;
+unverified) is derived here. -/
 public theorem progeny_limit {r t : ℕ} (r0 : 0 < r) (rt : r ≤ t) (R : (n : ℕ) → Finset (Fin n))
     (hr : ∀ᶠ n in atTop, (R n).card = r) :
     Tendsto (fun n ↦ uniform (fun f : Fin n → Fin n ↦ (basin (R n) f).card = t)) atTop
@@ -745,8 +738,7 @@ between zero and one, the missed set stays on the integer scale. At zero the mas
 is $p$, with the convention $0^0=1$.
 
 Source: derived here from Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified)
-and forest count. -/
+Press, 2015, §21.2 model (not read; unverified) and forest count. -/
 public theorem dense_targets {R : (n : ℕ) → Finset (Fin n)} {p : ℝ} (hp : 0 < p) (p1 : p < 1)
     (dens : Tendsto (fun n ↦ ((R n).card : ℝ) / n) atTop (𝓝 p)) (q : ℕ) :
     Tendsto (fun n ↦ uniform (fun f : Fin n → Fin n ↦ missed (R n) f = q)) atTop
@@ -772,9 +764,8 @@ public theorem dense_targets {R : (n : ℕ) → Finset (Fin n)} {p : ℝ} (hp : 
 /-- **Parent maps of the captured forest.** These maps live on the specified basin,
 fix every target there, and eventually take every vertex to a target.
 
-Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, [§21.2,
-Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified) counts
-precisely these fixed-root forests. -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, §21.2,
+Lemma 21.4 (not read; unverified) counts precisely these fixed-root forests. -/
 public abbrev BasinForest {V} (R S : Finset V) :=
     {g : S → S // (∀ x : S, x.val ∈ R → g x = x) ∧ ∀ x : S, ∃ k : ℕ, (g^[k] x).val ∈ R}
 
@@ -795,10 +786,9 @@ private def forestEq {V} [DecidableEq V] (R S : Finset V) :
 frozen, the original target images in the entire label set, and the endofunction
 on all missed labels. Every triple is possible exactly once.
 
-Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, [proof
-of Theorem 21.10, (21.5), printed p. 488](https://www.math.cmu.edu/~af1p/Book.pdf#page=498) (not
-read; unverified), splits the same event into interior and exterior factors; this explicit bijection
-is derived here. -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, proof of
+Theorem 21.10, (21.5), printed p. 488 (not read; unverified), splits the same event into interior
+and exterior factors; this explicit bijection is derived here. -/
 public def coordinates {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ S) :
     {f : V → V // basin R f = S} ≃
       BasinForest R S × (R → V) × ((Sᶜ : Finset V) → (Sᶜ : Finset V)) :=
@@ -809,8 +799,7 @@ outgoing edges from targets are replaced by loops in the forest. The second
 coordinate remembers even target images outside the basin.
 
 Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified).
--/
+Press, 2015, §21.2 model (not read; unverified). -/
 public theorem coordinate_values {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ S)
     (f : {f : V → V // basin R f = S}) :
     (∀ x : S, ((coordinates sub f).1.val x).val = if x.val ∈ R then x.val else f.val x) ∧
@@ -838,8 +827,7 @@ maps with this basin, the forest, free target images and missed endofunction are
 independent and uniform on their respective spaces. Predicates on all three are arbitrary.
 
 Source: derived here from the basin decomposition, not a conditional-law claim of Frieze–Karoński,
-*Introduction to Random Graphs*, Cambridge University Press, 2015,
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified). -/
+*Introduction to Random Graphs*, Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public theorem conditional_law {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ S)
     (P : BasinForest R S → Prop) (Q : (R → V) → Prop)
     (H : ((Sᶜ : Finset V) → (Sᶜ : Finset V)) → Prop) :
@@ -1059,8 +1047,7 @@ private lemma mark_card {n} (R : Finset (V n)) : Nat.card (Marked R) = ∑ f :
 weak components. A named vertex that never hits a target eventually repeats a label.
 
 Source: derived here from the uniform mapping model of Frieze–Karoński, *Introduction to Random
-Graphs*, Cambridge University Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492)
-(not read; unverified). -/
+Graphs*, Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public def meanMissed {n : ℕ} (R : Finset (Fin n)) : ℝ :=
     (∑ f : Fin n → Fin n, (missed R f : ℝ)) / (n : ℝ) ^ n
 
@@ -1132,8 +1119,7 @@ the targets only by closing its own forward path. Summing the first-repeat paths
 and controlling their geometric tail gives the limit $(1-p)/p^2$.
 
 Source: the mean and its limit are derived here from Frieze–Karoński, *Introduction to Random
-Graphs*, Cambridge University Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492)
-(not read; unverified). -/
+Graphs*, Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public theorem mean_limit {R : (n : ℕ) → Finset (Fin n)} {p : ℝ} (hp : 0 < p) (p1 : p < 1)
     (dens : Tendsto (fun n ↦ ((R n).card : ℝ) / n) atTop (𝓝 p)) :
     Tendsto (fun n ↦ meanMissed (R n)) atTop (𝓝 ((1 - p) / p ^ 2)) := by
@@ -1172,7 +1158,7 @@ in fewer steps than there are labels: a repeated label before that visit would l
 us skip an entire cycle. This also makes finite basin events directly decidable.
 
 Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified). -/
+Press, 2015, §21.2 (not read; unverified). -/
 public theorem mem_basin_iff {V} [Fintype V] (R : Finset V) (f : V → V) (x : V) :
     x ∈ basin R f ↔ ∃ j : Fin (Fintype.card V), f^[j.val] x ∈ R := by
   classical
@@ -1207,8 +1193,7 @@ missed labels has $j$ choices for its closing image and arbitrary images elsewhe
 The term $j=0$ is zero. This identity counts missed vertices with their multiplicities.
 
 Source: derived here for the uniform maps in Frieze–Karoński, *Introduction to Random Graphs*,
-Cambridge University Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not
-read; unverified). -/
+Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public theorem mean_exact {n : ℕ} (hn : 0 < n) (R : Finset (Fin n)) :
     meanMissed R = ∑ j ∈ range (n - R.card + 1),
       (j : ℝ) * ((n - R.card).descFactorial j : ℝ) / (n : ℝ) ^ j := by
@@ -1234,8 +1219,7 @@ probability escapes to an unbounded number of missed labels. This follows from a
 uniform eventual bound on the mean, not just convergence of each atom.
 
 Source: derived here from the first-repeat sum for Frieze–Karoński, *Introduction to Random Graphs*,
-Cambridge University Press, 2015, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not
-read; unverified). -/
+Cambridge University Press, 2015, §21.2 (not read; unverified). -/
 public theorem missed_tight {R : (n : ℕ) → Finset (Fin n)} {p : ℝ} (hp : 0 < p) (p1 : p < 1)
     (dens : Tendsto (fun n ↦ ((R n).card : ℝ) / n) atTop (𝓝 p)) {ε : ℝ} (pos : 0 < ε) :
     ∃ b : ℕ, ∀ᶠ n in atTop, uniform (fun f : Fin n → Fin n ↦ b ≤ missed (R n) f) < ε := by
@@ -1267,8 +1251,7 @@ one, by the finite partition and tightness. Atoms at zero and arbitrarily large
 finite sizes are included in the same law.
 
 Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not read; unverified).
--/
+Press, 2015, §21.2 model (not read; unverified). -/
 public theorem dense_normalized {R : (n : ℕ) → Finset (Fin n)} {p : ℝ} (hp : 0 < p) (p1 : p < 1)
     (dens : Tendsto (fun n ↦ ((R n).card : ℝ) / n) atTop (𝓝 p)) :
     HasSum (fun q : ℕ ↦ p * Real.exp (-((1 - p) * q)) * ((1 - p) * q) ^ q / q.factorial) 1 := by
@@ -1305,8 +1288,7 @@ number. Targets choose arbitrary images in the entire domain; all other choices
 must respect this particular division into captured and missed labels.
 
 Source: derived here from Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [§21.2 model and Lemma 21.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=492) (not
-read; unverified). -/
+Press, 2015, §21.2 model and Lemma 21.4 (not read; unverified). -/
 public theorem specified_basin {n} {R S : Finset (Fin n)} (sub : R ⊆ S) (hs : S.Nonempty) :
     uniform (fun f : Fin n → Fin n ↦ basin R f = S) =
       (R.card : ℝ) / S.card * ((S.card : ℝ) / n) ^ (S.card - R.card) *
