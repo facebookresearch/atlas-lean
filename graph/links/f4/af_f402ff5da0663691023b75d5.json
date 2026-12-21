@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/roth-woman-misreport.md"}], "id": "af_f402ff5da0663691023b75d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMechanism.rothWomanMisreport"}}]}

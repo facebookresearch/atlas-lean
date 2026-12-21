@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/finite-power-colimits/function-power-cocone-2.md"}], "id": "af_a495ae8e7327017449d56917", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Types.functionPowerCocone_ι"}}]}

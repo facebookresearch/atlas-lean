@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/total-turn-four/ttf-winds-at-most-once.md"}], "id": "af_176356005f06c484a8871525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ttf_WindsAtMostOnce"}}]}

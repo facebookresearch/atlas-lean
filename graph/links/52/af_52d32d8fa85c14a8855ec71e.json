@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/satisfies-during.md"}], "id": "af_52d32d8fa85c14a8855ec71e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.SubintervalLogic.Model.satisfies_during"}}]}

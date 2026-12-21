@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/algebra-projector-nat-trans-idempotent.md"}], "id": "af_6f4d6656ecc1df43857c4276", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Separable.algebraProjectorNatTrans_idempotent"}}]}

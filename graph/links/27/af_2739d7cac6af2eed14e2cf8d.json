@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/continuum-of-alleles-model-of-mutation-and-stabi/step-pm.md"}], "id": "af_2739d7cac6af2eed14e2cf8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.QuantMutationSelection.Params.stepPM"}}]}

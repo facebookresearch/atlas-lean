@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/he-estimate-sub.md"}], "id": "af_4acc24568f24d50df6b17b9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GREML.heEstimate_sub"}}]}

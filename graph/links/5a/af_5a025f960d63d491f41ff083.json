@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/crit-ratio-degenerate-fold.md"}], "id": "af_5a025f960d63d491f41ff083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.critRatio_degenerate_fold"}}]}

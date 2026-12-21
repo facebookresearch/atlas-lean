@@ -22,8 +22,8 @@ coupling map, not an initial-value problem for the single-cell state variables.
 
 ## Remarks
 
-The source's claims beyond the statement above. Results: "we incorporated 42 ICCs and 42 SM cells". Methods,
-after Eq. (10): "the coupling current, I_coup is present only in Eq 8".
+The source's claims beyond the statement above. Results: the model includes 42 ICCs and 42 SM cells. Methods,
+after Eq. (10): the coupling current I_coup appears in Eq 8 only.
 
 ## Sources
 

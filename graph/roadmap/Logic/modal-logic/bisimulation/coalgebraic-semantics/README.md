@@ -8,3 +8,7 @@
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
 - [Klin–Nachyła: whether a mixed GSOS specification induces a distributive law is undecidable](mixed-gsos-specifications-and-distributive-laws-undecidable.md)
 - [Congruence rule formats for coalgebraic trace semantics via generalized determinization](generalized-determinization-congruence-formats-for-coalgebraic-traces.md)
+- [Rank-one modal axiom](rank-one-modal-axiom.md)
+- [One-step semantics](one-step-semantics.md)
+- [One-step soundness](one-step-soundness.md)
+- [Strong one-step completeness over finite sets](strong-one-step-completeness-finite.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nested-det-register-bound.md"}], "id": "af_88e7ffea2851cabb8bdb33a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.nestedDetRegisterBound"}}]}

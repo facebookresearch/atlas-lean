@@ -25,3 +25,4 @@ LWE with binary, sign, ternary and fixed-weight secrets: definitions, the binary
 - [Secret Advantage](secret-advantage.md)
 - [Recovers Integer Secret](recovers-integer-secret.md)
 - [LWE with a prescribed secret distribution](lwe-with-a-secret-distribution.md)
+- [Decision LWE with a vector secret reduces to decision LWE with a matrix secret](vector-to-matrix-lwe-hybrid.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/ordered-from-list.md"}], "id": "af_8e0af8f84f14c41a038cd1f1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.ordered_fromList"}}]}

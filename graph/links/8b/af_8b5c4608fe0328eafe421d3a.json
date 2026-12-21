@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/shifted-symplectic-structures/integrate.md"}], "id": "af_8b5c4608fe0328eafe421d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WeightedNCIntegration.integrate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-hom-cochain-complex/linear-hom-cochain-complex-bifunctor.md"}], "id": "af_a04cf2887eca70bbb45f926b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearHomCochainComplexBifunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/root-pair-law.md"}], "id": "af_d21f6b64741190393b9a1f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TreeHMMSpectral.TreeHMM.rootPairLaw"}}]}

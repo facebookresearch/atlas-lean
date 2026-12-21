@@ -1,11 +1,11 @@
 # Conditional full support on all paths gives uniformly close martingales
 
-Let $(S_t)_{t \in [0, T]}$ be a real-valued adapted process with continuous paths on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](conditional-full-support.md), such that for every $t \in [0, T)$ the support of a [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of the path $S|_{[t, T]}$ given $\mathcal F_t$ is almost surely the set $C_{S_t}[t, T]$ of all real continuous paths on $[t, T]$ starting at $S_t$. Then for every $\varepsilon > 0$ there are a probability $Q$ equivalent to $P$ and a $Q$-martingale $(M_t)_{t \in [0, T]}$ with $|S_t - M_t| \le \varepsilon$ almost surely for every $t \in [0, T]$.
+Let $(S_t)_{t \in [0, T]}$ be a real-valued adapted process with continuous paths on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](conditional-full-support.md), such that for every $t \in [0, T)$ the support of a [regular conditional distribution](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md) of the path $S|_{[t, T]}$ given $\mathcal F_t$ is almost surely the set $C_{S_t}[t, T]$ of all real continuous paths on $[t, T]$ starting at $S_t$. Then for every $\varepsilon > 0$ there are a probability $Q$ equivalent to $P$ and a $Q$-martingale $(M_t)_{t \in [0, T]}$ with $|S_t - M_t| \le \varepsilon$ almost surely for every $t \in [0, T]$.
 
 ## Depends on
 
 - [Conditional full support and consistent price systems](conditional-full-support.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Martingales, submartingales and supermartingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum-of-forall-le-of-card-eq.md"}], "id": "af_2acdf4de5e616fb6c5e28f55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_le_sum_of_forall_le_of_card_eq"}}]}

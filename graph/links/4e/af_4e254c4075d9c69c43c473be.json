@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/unique.md"}], "id": "af_4e254c4075d9c69c43c473be", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.Outputs.unique"}}]}

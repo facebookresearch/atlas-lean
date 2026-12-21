@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/compatible-dmc-histories/sum-internal.md"}], "id": "af_30c4d91a609f58c1fa8badc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DMC.Run.sum_internal"}}]}

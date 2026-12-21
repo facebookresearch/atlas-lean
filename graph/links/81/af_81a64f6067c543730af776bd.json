@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/cov-by-iff-exists-insert.md"}], "id": "af_81a64f6067c543730af776bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LowerSet.covBy_iff_exists_insert"}}]}

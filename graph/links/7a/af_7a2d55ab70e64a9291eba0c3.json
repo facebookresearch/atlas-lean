@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/quantum-logic/projector-structure.md"}], "id": "af_7a2d55ab70e64a9291eba0c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PartialBooleanAlgebra.projectorStructure"}}]}

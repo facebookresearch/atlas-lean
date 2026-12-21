@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/limsup-log-empirical-mean-measure-vec-le.md"}], "id": "af_35db31e33a39638fbe255876", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.limsup_log_empiricalMeanMeasureVec_le"}}]}

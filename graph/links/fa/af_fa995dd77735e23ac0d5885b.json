@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/is-semi-invariant.md"}], "id": "af_fa995dd77735e23ac0d5885b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuiverGIT.IsSemiInvariant"}}]}

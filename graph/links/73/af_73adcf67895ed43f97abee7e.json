@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/brent.md"}], "id": "af_73adcf67895ed43f97abee7e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.brent"}}]}

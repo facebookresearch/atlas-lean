@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/supersingular-elliptic-curves/of-pow-torsion.md"}], "id": "af_f4ae006150dafdab5dab66e9", "object": [{"location": {"declaration": "WeierstrassCurve.Affine.IsSupersingular.of_pow_torsion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-augmentation-maps/mapped-total-augmentation-naturality.md"}], "id": "af_95aff0561e514d9edef75cde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.mappedTotalAugmentation_naturality"}}]}

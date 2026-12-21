@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bitonic-sorter/half-clean-bitonic.md"}], "id": "af_6ccc7c93cecb1f01e3029b8e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.halfClean_bitonic"}}]}

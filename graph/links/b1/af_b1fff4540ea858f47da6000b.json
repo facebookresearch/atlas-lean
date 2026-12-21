@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/minimum-test-set/well-formed-2-2.md"}], "id": "af_b1fff4540ea858f47da6000b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinimumTestSetUnions.WellFormed"}}]}

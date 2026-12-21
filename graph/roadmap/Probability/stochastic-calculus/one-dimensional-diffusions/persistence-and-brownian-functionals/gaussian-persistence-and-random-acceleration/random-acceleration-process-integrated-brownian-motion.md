@@ -22,12 +22,12 @@ $$
 
 ## Depends on
 
-- [Existence of Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lamperti's correspondence for self-similar processes](lamperti-transform-for-self-similar-processes.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lamperti's correspondence for self-similar processes](lamperti-transform-for-self-similar-processes.md)
 
 ## Sources

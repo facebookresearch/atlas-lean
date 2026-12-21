@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/eq-of-part-eq-of-mem-adler-block-labels.md"}], "id": "af_c070fb11b57ad403260cb6dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eq_of_part_eq_of_mem_adlerBlockLabels"}}]}

@@ -15,7 +15,7 @@ for $\xi$ in $[\xi_{ld}, \hat{\hat\xi})$, where $\hat{\hat\xi} = (D r_D - L)/I$ 
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 The source proof (Proposition 1 with its Lemmas 5 and 6) compares elasticities at a solution. The elasticity of the payoff from waiting exceeds $1$ because $\delta D r_D - L > 0$ and $R_I r_D - \xi R_D > 0$. That of the payoff from withdrawing is below $1$ because one nonnegative summand of it grows linearly in $\xi$ and the others do not depend on $\xi$. Since both payoffs are equal and positive at a solution, the derivative of their difference is positive there. A continuously differentiable function whose derivative is positive at each of its zeros has at most one zero on an interval: between two consecutive zeros it would be positive just after the first and negative just before the second, so by the intermediate value theorem it would have another zero in between.
 

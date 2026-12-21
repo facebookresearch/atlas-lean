@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/discrepancy-of-sequences-in-residue-classes/primitive-discrepancy-attained.md"}], "id": "af_dff5e84a5864501a3633a12c", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeDistribution.primitiveDiscrepancy_attained"}}]}

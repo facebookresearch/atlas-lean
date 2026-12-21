@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/congruence-closure-decides-conjunctions-of.md"}], "id": "af_b570345f53e3c4ca9082263a", "object": [{"location": {"declaration": "Cslib.Logic.CongruenceClosureWanted.congruence_closure_decides_ground_equalities"}}]}

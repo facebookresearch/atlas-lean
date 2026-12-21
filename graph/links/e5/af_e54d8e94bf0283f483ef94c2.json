@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/gamma-one-add-mul-i-mul-gamma-one-sub-mu.md"}], "id": "af_e54d8e94bf0283f483ef94c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.Gamma_one_add_mul_I_mul_Gamma_one_sub_mul_I"}}]}

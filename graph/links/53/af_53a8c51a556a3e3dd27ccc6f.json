@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/multiplication-formula-predicates-for-division-p/low-torsion-free.md"}], "id": "af_53a8c51a556a3e3dd27ccc6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.LowTorsionFree"}}]}

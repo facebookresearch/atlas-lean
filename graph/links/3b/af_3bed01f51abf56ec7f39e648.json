@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/restrict-comp-apply.md"}], "id": "af_3bed01f51abf56ec7f39e648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.restrictₛₗ_comp_apply"}}]}

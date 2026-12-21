@@ -14,7 +14,7 @@ A short distinguishing word uses a bounded supply of atoms. By symmetry one can 
 
 - [Weighted orbit-finite automata and register representations](weighted-orbit-finite-automata.md)
 - [Short distinguishing words for weighted orbit-finite automata](short-distinguishing-words-for-atom-automata.md)
-- [Equivalence of weighted automata over a field is decidable](../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/equivalence-of-weighted-automata-over-a-field.md)
+- [Equivalence of weighted automata over a field is decidable](../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/equivalence-of-weighted-automata-over-a-field.md)
 
 ## Expansion
 
