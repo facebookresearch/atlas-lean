@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- B. Tyrrell, "Finite undecidability in NIP fields", *The Journal of Symbolic Logic* 90(2):509–532, 2025, doi:10.1017/jsl.2023.73; read as arXiv:2210.12729v4, <https://arxiv.org/abs/2210.12729v4>: Section 4, Theorem 4.8 and its proof.
+- B. Tyrrell, *Finite undecidability in NIP fields*, *The Journal of Symbolic Logic* 90(2):509–532, 2025, doi:10.1017/jsl.2023.73; read as arXiv:2210.12729v4, <https://arxiv.org/abs/2210.12729v4>: Section 4, Theorem 4.8 and its proof.
