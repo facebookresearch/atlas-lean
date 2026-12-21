@@ -14,7 +14,7 @@ import Mathlib.Algebra.Group.Fin.Basic
 
 /-! # Moments of translated word agreement
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. Vadhan defines Hamming distance at aligned coordinates. Here the correspondence is a random translation; the product-of-lags formula is not an optimization over arbitrary permutations. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. The cited passages do not contain the two moment identities, which are derived here. -/
 
 open MathlibExt.InformationTheory.ShiftedWordAgreementMoments Finset
 namespace ShiftedWordAgreementMomentsTest

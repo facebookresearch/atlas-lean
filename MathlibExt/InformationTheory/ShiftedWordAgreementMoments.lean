@@ -16,9 +16,9 @@ import Mathlib.Tactic
 # Moments of translated word agreement
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. Vadhan defines Hamming
-distance at aligned coordinates. Here the correspondence is a random translation; the
-product-of-lags formula is not an optimization over arbitrary permutations.
+§5.1.1, Definition 5.2, p. 133, for the Hamming distance behind `bits`; §3.5.4, p. 68, for the
+variance identity behind the bound and its equality case. The cited passages do not contain the
+two moment identities, which are derived here.
 -/
 
 @[expose] public section
@@ -31,9 +31,8 @@ translated copy of the second and sum over the finite index group. For sign enco
 binary words this is the group size minus twice the number of unequal aligned symbols.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. Vadhan measures
-disagreement in fixed positions. Translating the second word introduces a common alignment
-offset, not independent shuffles at each position. -/
+§5.1.1, Definition 5.2, p. 133, measures disagreement in fixed positions. This translated
+agreement score is defined here. -/
 noncomputable def score (x y : G → ℝ) (t : G) := ∑ i,x i*y (i+t)
 
 /-- **Translation score moments are products of lag statistics.** For two real score
@@ -44,10 +43,9 @@ meets the constant-score lower bound exactly when every shift has the same score
 the binary sign case this is equivalent to having the same Hamming distance at every shift.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. The Hamming distance
-in the source counts mismatches at aligned positions. The lag pairing and equality
-characterization here concern random translations rather than maximum agreement over arbitrary
-permutations. -/
+§3.5.4, p. 68: the bound and its equality case are the nonnegativity of the variance of the score
+over a uniform shift, through the identity $\mathrm{Var}[X]=E[X^2]-E[X]^2$. The cited passages
+do not contain the two moment identities, which are derived here. -/
 theorem moments (x y : G → ℝ) :
     let N : ℝ := Fintype.card G; let S := (∑ i,x i)*(∑ i,y i)
     let K := ∑ h,score x x h*score y y h
@@ -93,9 +91,8 @@ words on a finite abelian group, each disagreement changes a contribution from o
 minus one. Thus constancy of their signed score is exactly constancy of mismatch counts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §3.5.4, second-moment expansion, pp. 68–69. Vadhan defines
-relative Hamming distance; the identity here uses the unnormalized number of mismatches and a
-translated second word. -/
+§5.1.1, Definition 5.2, p. 133, defines relative Hamming distance; the identity here uses the
+unnormalized number of mismatches and a translated second word. -/
 theorem bits (x y : G → Bool) (t : G) :
     score (fun i ↦ if x i then 1 else -1) (fun i ↦ if y i then 1 else -1) t=
       (Fintype.card G:ℝ)-2*(#{i | x i ≠ y (i+t)}:ℕ) := by
