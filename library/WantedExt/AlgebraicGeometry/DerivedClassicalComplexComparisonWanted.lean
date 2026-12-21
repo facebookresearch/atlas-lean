@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.SmallEtaleStructureSheaf
 public import MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
+public import MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval
 public import MathlibExt.AlgebraicGeometry.NativeIdentityComplexesStack
 public import MathlibExt.AlgebraicGeometry.DerivedNativeComplexTruncation
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit
@@ -24,6 +25,8 @@ groupoid comparison, its equivalence, scalar naturality and coherent
 composition assertions are separate results; the coherent unit assertion
 `classical_coefficient_family_unit` is proved in
 `MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit`.
+The normalized scalar interval `classical_scalar_frame_interval` is constructed in
+`MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval`.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
 for a general T-action after forgetting that action.
 
@@ -86,11 +89,6 @@ def_wanted classical_ordinary_module_source (k : Type u) [CommRing k]
 /-- Choose an actual point of the scalar-category Reedy frame. -/
 def_wanted classical_scalar_frame_point (k : Type u) [CommRing k]
     (R : DGFrame k (oppositeCategory (scalarCategory k))) : ScalarFramePoint R
-
-/-- Construct the actual closed interval arrow whose scalar augmentation is the identity. -/
-def_wanted classical_scalar_frame_interval (k : Type u) [CommRing k]
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R) :
-  ScalarFrameInterval r
 
 /-- Transport only the native endpoint equalities of every edge's actual interval image. -/
 def_wanted classical_scalar_frame_edge_maps (k : Type u) [CommRing k]
