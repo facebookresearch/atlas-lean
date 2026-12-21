@@ -78,10 +78,9 @@ theorem mixing {I : Type*} [Fintype I] (w a b : I → ℝ) (hw : ∀ i, 0 ≤ w 
       · simp [all i h]
     linarith
 
-/-- **Two-configuration deficit.** With positive branch pairs $(a,b)$ and $(c,d)$ and
-mixture weight $t∈[0,1]$, the value gained by mixing first equals $t(1-t)(ad-bc)^2$ divided
-by $(a+b)(c+d)$ and by the sum of the mixed branch values. It vanishes for a pure mixture;
-for an interior mixture it vanishes exactly when the two branch pairs are proportional.
+/-- **Two-configuration deficit.** For branch pairs $(a,b)$ and $(c,d)$ with positive totals
+$a+b$ and $c+d$, and mixture weight $t∈[0,1]$, the value gained by mixing first equals
+$t(1-t)(ad-bc)^2$ divided by $(a+b)(c+d)$ and by the sum of the mixed branch values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Claim 3.1.5, p. 57, evaluates the game via
