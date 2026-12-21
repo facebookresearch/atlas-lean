@@ -18,6 +18,13 @@ Left translations preserve the right-step convention of `mulCayley`. For a regul
 automorphisms, evaluation at one vertex identifies all labels with the group. For an arbitrary
 transitive group evaluation identifies labels with left cosets of the stabilizer instead.
 Neither connectedness nor a normal stabilizer is needed.
+
+## References
+
+* Z. Ding, T. Dobson, A. Hujdurović and Y. Wang, *Regular subgroups of wreath products and Cayley
+  Cartesian products*, arXiv:2611.21555v1 (2026); cited below as Ding et al.
+* R. Barber and T. Dobson, *Finding automorphism groups of double coset graphs and Cayley graphs
+  are equivalent*, arXiv:2407.02316v1 (2024); cited below as Barber and Dobson.
 -/
 namespace SimpleGraph.Sabidussi
 open Function

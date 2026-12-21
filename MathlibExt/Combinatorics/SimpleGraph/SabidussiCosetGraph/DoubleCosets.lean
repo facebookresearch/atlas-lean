@@ -14,7 +14,13 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.DoubleCoset
 public import Mathlib.Data.Set.Card
 
-/-! # Left-invariant graphs on a coset space and their Cayley pullbacks -/
+/-! # Left-invariant graphs on a coset space and their Cayley pullbacks
+
+## References
+
+* R. Barber and T. Dobson, *Finding automorphism groups of double coset graphs and Cayley graphs
+  are equivalent*, arXiv:2407.02316v1 (2024); cited below as Barber and Dobson.
+-/
 
 namespace SimpleGraph.Sabidussi
 open Function
