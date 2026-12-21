@@ -30,9 +30,8 @@ def pull {I : Type*} [Fintype I] [DecidableEq I] (B : Finset I) (p : Equiv.Perm 
 /-- **Every feasible overlap of two fixed binary success tables occurs under a tape permutation.**
 On a finite uniform ticket pool of size $N$, tables of marginal success sizes $a,b$ can
 have exactly $k$ common successes precisely when $k$ is at most both margins and
-$a+b≤N+k$. For any such overlap the agreement count, plus $a+b$, is $N+2k$; the integer
-agreement spectrum can therefore skip values even when all intermediate overlap counts
-are attainable. Empty pools and constant tables are included.
+$a+b≤N+k$. For any such overlap the agreement count, plus $a+b$, is $N+2k$. Empty pools and
+constant tables are included.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, alternative deterministic random-tape model, p. 117,
