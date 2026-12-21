@@ -229,7 +229,8 @@ private theorem swapExit {d : I → ℕ → I} {t i : I} {u v T : I → List ℕ
         simp only [rank,l,child,↓reduceIte]; omega
       · simp [rank,l,child,lt]
 
-/-- **A complete Euler-word fiber attains the unrestricted sum of stable row swap distances.**
+/-- **A complete Euler-word fiber attains the summed source-row inversion counts, and no legal
+script is shorter.**
 Fix a finite alphabet, a start and terminal, and two tables with the same occurrences in each
 row. Each row's target occurrence ranks are in nondecreasing order in the target table. Equal
 successor symbols in a source row already appear in the relative order of their target ranks.
