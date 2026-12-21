@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/six-letter-distance-three/check.md"}], "id": "af_cbc585d5e4d134f8b97e8f7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.RestrictedHamming.check"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/simplicial-bar-resolutions-of-a-comonad/resolution-augmented-functor.md"}], "id": "af_6547973a0a0ecb2ee3128457", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.resolutionAugmentedFunctor"}}]}

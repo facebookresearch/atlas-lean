@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-localization/localized-unit-obj-is-iso.md"}], "id": "af_869cffe25ef9b47524539ece", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedLocalization.localizedUnit_obj_isIso"}}]}

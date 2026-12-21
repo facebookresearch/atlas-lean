@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/step-run-of-step-eq-none.md"}], "id": "af_b11b873b497ca7b2bee0f661", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.step_run_of_step_eq_none"}}]}

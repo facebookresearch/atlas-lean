@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/parabolic-cylinder-function-u-a-z/deriv-deriv-parabolic-cylinder-u.md"}], "id": "af_d3e5e7f38c8e919ac717656d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.deriv_deriv_parabolicCylinderU"}}]}

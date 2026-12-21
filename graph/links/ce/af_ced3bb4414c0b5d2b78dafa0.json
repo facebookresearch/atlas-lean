@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/free-and-cofree-endpoints-for-replacement-frames/cosimplicial-fold.md"}], "id": "af_ced3bb4414c0b5d2b78dafa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.cosimplicialFold"}}]}

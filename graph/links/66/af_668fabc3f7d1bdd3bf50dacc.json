@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/exists-degeneracy-ordering.md"}], "id": "af_668fabc3f7d1bdd3bf50dacc", "object": [{"location": {"declaration": "SimpleGraph.IsDegenerate.exists_degeneracyOrdering"}}]}

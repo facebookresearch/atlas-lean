@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/spatial-wright-fisher-spde/noise-integrand.md"}], "id": "af_9276336121635fed98e3b132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WrightFisherSPDEWanted.noiseIntegrand"}}]}

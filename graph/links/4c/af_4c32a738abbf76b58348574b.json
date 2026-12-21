@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/bdd-above-set-of-le-accept-prob.md"}], "id": "af_4c32a738abbf76b58348574b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.bddAbove_setOf_le_acceptProb"}}]}

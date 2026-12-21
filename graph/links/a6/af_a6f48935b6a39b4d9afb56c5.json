@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most-one.md"}], "id": "af_a6f48935b6a39b4d9afb56c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTree.hasTreewidthAtMost_one"}}]}

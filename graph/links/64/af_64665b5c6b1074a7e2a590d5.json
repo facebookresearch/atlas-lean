@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/two-pow-factorial-le-factorial-mul.md"}], "id": "af_64665b5c6b1074a7e2a590d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.two_pow_factorial_le_factorial_mul"}}]}

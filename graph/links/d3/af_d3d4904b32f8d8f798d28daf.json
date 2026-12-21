@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/of-base-change-w.md"}], "id": "af_d3d4904b32f8d8f798d28daf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.PlanarWeierstrassModel.ofBaseChange_W"}}]}

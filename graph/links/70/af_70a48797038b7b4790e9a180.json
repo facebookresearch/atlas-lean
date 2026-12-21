@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/hotelling-s-lemma/has-fderiv-at-profit-fn-eq-of-is-profit.md"}], "id": "af_70a48797038b7b4790e9a180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.hasFDerivAt_profitFn_eq_of_isProfitMax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/mono.md"}], "id": "af_e681b964ee523a4a2baf605a", "object": [{"location": {"declaration": "Cslib.HindleyMilner.HasType.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-03/detours-normal-of-is-ham-path.md"}], "id": "af_347192c630554c5978b8f801", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.detoursNormal_of_isHamPath"}}]}

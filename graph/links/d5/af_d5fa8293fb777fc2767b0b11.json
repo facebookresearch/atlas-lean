@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-grothendieck-group-of-finite-projection-clas/induction-on.md"}], "id": "af_d5fa8293fb777fc2767b0b11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionK00.inductionOn"}}]}
