@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-line-cohomology/is-zero-cohomology-zero.md"}], "id": "af_7df9f55e710bc30e825e2138", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.IntegerLine.isZero_cohomology_zero"}}]}

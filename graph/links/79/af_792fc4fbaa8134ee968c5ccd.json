@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/torus-polynomial-degree-models/relative-tensor.md"}], "id": "af_792fc4fbaa8134ee968c5ccd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusPolynomialDegreeModels.RelativeTensor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-macs/nonce-prf-reduction.md"}], "id": "af_d7e6717d0b50085665234d54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.noncePrfReduction"}}]}

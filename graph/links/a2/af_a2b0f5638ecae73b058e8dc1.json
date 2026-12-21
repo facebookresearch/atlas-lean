@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/functional-correctness-of-count-run/count-run-canonical-range.md"}], "id": "af_a2b0f5638ecae73b058e8dc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.CountRunCanonicalRange"}}]}

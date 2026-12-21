@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-swap-injection/swap-glue.md"}], "id": "af_dc2a0456f8d25de239da55b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.swapGlue"}}]}

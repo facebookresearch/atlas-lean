@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/mono.md"}], "id": "af_1e9c8da47fafc8d8e3f30831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.IsWellSeparatedPair.mono"}}]}

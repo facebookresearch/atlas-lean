@@ -17,7 +17,7 @@ A tracial state is a positive linear functional $\tau$ with $\tau(1) = 1$ and $\
 ## Proof depends on
 
 
-- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
+- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
 - [A hypergraph presentation for synchronous game algebras](synchronous-game-hypergraph.md)
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
 

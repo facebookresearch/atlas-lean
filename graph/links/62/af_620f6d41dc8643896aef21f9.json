@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/restriction-nil.md"}], "id": "af_620f6d41dc8643896aef21f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.restriction_nil"}}]}

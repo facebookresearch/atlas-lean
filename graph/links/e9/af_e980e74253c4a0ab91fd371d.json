@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/minimal-absent-words/left-contexts.md"}], "id": "af_e980e74253c4a0ab91fd371d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.MinimalAbsentWords.leftContexts"}}]}

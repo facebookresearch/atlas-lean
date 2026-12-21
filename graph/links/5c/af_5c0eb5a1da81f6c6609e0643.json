@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/almost-primes/almost-prime-counting-eq-card-filter.md"}], "id": "af_5c0eb5a1da81f6c6609e0643", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.almostPrimeCounting_eq_card_filter"}}]}

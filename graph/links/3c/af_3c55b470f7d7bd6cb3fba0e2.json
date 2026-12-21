@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-lucas-numbers/sum-icc-fib-odd-ne-fib-and-sum-icc-fib-e.md"}], "id": "af_3c55b470f7d7bd6cb3fba0e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_Icc_fib_odd_ne_fib_and_sum_Icc_fib_even_ne_fib"}}]}

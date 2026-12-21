@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/eventually-of-real-exp-le-set-lintegral.md"}], "id": "af_f3b358f6e9293daf8aaec1fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.eventually_ofReal_exp_le_setLIntegral_exp"}}]}

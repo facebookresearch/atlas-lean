@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/symmetric-and-closed-unbounded-operators/adjoint-and-closure-of-the-inverse.md"}], "id": "af_b017c1fa69398df65f8627d5", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "LinearPMap.inverse_closure", "relation": "variant"}]}}}

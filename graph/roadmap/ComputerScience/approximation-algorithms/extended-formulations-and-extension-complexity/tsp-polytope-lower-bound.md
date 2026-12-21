@@ -9,7 +9,7 @@ Encode $C_{ij} = C_{ii} \wedge C_{jj}$ as a 3-SAT formula, realize its satisfyin
 ## Depends on
 
 - [The correlation polytope](correlation-polytope.md)
-- [Symmetric TSP as a decision problem](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-dec.md)
+- [Symmetric TSP as a decision problem](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/traveling-salesperson-problem/tsp-dec.md)
 
 ## Proof depends on
 
