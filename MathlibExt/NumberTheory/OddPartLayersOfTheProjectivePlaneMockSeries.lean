@@ -17,9 +17,15 @@ namespace MetaMathlibExt
 namespace OnoPlane
 open PowerSeries
 noncomputable section
+/-- Integer power series in one variable $q$. -/
 public abbrev S := PowerSeries ℤ
+/-- An operator code `(d, c, invert)`: a part size $d$, a sign $c$, and whether the factor
+$1+cq^d$ divides (`invert = true`) or multiplies. -/
 public abbrev Op := ℕ × ℤ × Bool
+/-- The linear factor $1+cq^d$ of an operator code `(d, c, _)`. -/
 public def lin (q : Op) : S := 1 + X^q.1 * C q.2.1
+/-- `walk ops k` is the product over $j<k$ of the factors of `ops j`: the factor `lin (ops j)`
+when it multiplies, and its inverse when it divides. -/
 public def walk (ops : ℕ → Op) : ℕ → S
   | 0 => 1
   | k+1 => let q:=ops k; walk ops k * (if q.2.2 then (lin q).invOfUnit 1 else lin q)
@@ -59,6 +65,10 @@ private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
           rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
         · rw [ite_eq_right hz] at e; linarith
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
+/-- The operators of `B`: operator $j$ has size $2\lfloor j/3\rfloor+1$; it multiplies by
+$1-q^d$ when $j\equiv2\pmod3$ and divides by $1+q^d$ otherwise. So `walk signedFOp (3m-1)`
+is $\prod(1-q^k)/\prod(1+q^k)^2$, over odd $k\le2m-3$ in the numerator and odd
+$k\le2m-1$ in the denominator. -/
 public def signedFOp (j : ℕ) : Op := (2*(j/3)+1,(if j%3=2 then -1 else 1),decide (j%3≠2))
 private def signedFPacked0 : ℕ := ([0x10000000000080000000
     ,0x40000000000200000000001000000000008000000000040000000
@@ -1287,6 +1297,8 @@ private lemma signedFSound (k n : ℕ) (hk : k ≤ 35) (hn : n ≤ 160) : coeff 
       exact Eq.mpr (congrArg (fun k => 0<(signedFOp k).1 ∧ spec (signedFOp k) (signedFT k)
         (signedFT (k+1)) x.val) d) (signedFCheck2 ⟨j-24,by omega⟩ x)
     exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+/-- The companion operators: operator $j$ has size $d=2\lfloor j/3\rfloor+1$; it multiplies by
+$1+q^d$ when $j\equiv2\pmod3$ and divides by $1-q^d$ otherwise. -/
 public def colorFOp (j : ℕ) : Op := (2*(j/3)+1,(if j%3=2 then 1 else -1),decide (j%3≠2))
 private def colorFPacked0 : ℕ := ([0x10000000000080000000
     ,0x40000000000200000000001000000000008000000000040000000
@@ -2515,8 +2527,13 @@ private lemma colorFSound (k n : ℕ) (hk : k ≤ 35) (hn : n ≤ 160) : coeff n
       exact Eq.mpr (congrArg (fun k => 0<(colorFOp k).1 ∧ spec (colorFOp k) (colorFT k)
         (colorFT (k+1)) x.val) d) (colorFCheck2 ⟨j-24,by omega⟩ x)
     exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+/-- The series $B=\sum_{m\ge1}(-1)^m q^{m^2}\,$`walk signedFOp (3m-1)`. Written out, this is
+$q^{1/8}M(q)$ for the series $M$ in Ono's account of the projective plane. -/
 public def B : S := PowerSeries.mk fun n => ∑ j∈Finset.range n.sqrt,let m:=j+1
   (-1:ℤ)^m*coeff (n-m^2) (walk signedFOp (3*m-1))
+/-- `configurations k n` counts the ways to fill $n$ using the operators $i<k$: for
+$i\not\equiv2\pmod3$ any number of parts of size $2\lfloor i/3\rfloor+1$ (one unrestricted
+color), and for $i\equiv2\pmod3$ at most one part of that size. -/
 public def configurations : ℕ → ℕ → ℕ
   | 0,n => if n=0 then 1 else 0
   | k+1,n => let d:=2*(k/3)+1
@@ -2538,7 +2555,11 @@ private lemma exactConfigs (k n : ℕ) (hk : k ≤ 35) (hn : n ≤ 160) :
       | rw [ih n (by omega) hn,ih _ (by omega) (by omega)]
       | exact ih n (by omega) hn
       | (apply Finset.sum_congr rfl; intro j hj; exact ih _ (by omega) (by omega))
+/-- `layer m n` is `configurations (3m-1) (n-m^2)` when $0<m$ and $m^2\le n$, and $0$
+otherwise: two unrestricted colors at each odd size through $2m-1$ and one optional part at
+each odd size below $2m-1$, filling $n-m^2$. -/
 public def layer (m n : ℕ) := if 0<m ∧ m^2≤n then configurations (3*m-1) (n-m^2) else 0
+/-- `number n` is the sum of `layer m n` over $1\le m\le\lfloor\sqrt n\rfloor$. -/
 public def number (n : ℕ) := ∑ j∈Finset.range n.sqrt,layer (j+1) n
 private def unsigned (n : ℕ) := ∑ j∈Finset.range n.sqrt,colorFT (3*(j+1)-1) (n-(j+1)^2)
 private def signed (n : ℕ) := ∑ j∈Finset.range n.sqrt,(-1:ℤ)^(j+1)*signedFT (3*(j+1)-1) (n-(j+1)^2)
@@ -2581,6 +2602,7 @@ private lemma actual (n : Fin 161) : (number n.val:ℤ)=values n.val ∧
   rw [uEq,sEq]
   exact (by decide +kernel : ∀ n:Fin 161,unsigned n.val=values n.val ∧
     signed n.val=(-1:ℤ)^n.val*values n.val) n
+/-- The table $28,16,25,23,23,14,16,15$ of residues modulo $8$. -/
 public def frequencies : Fin 8 → ℕ := ![28,16,25,23,23,14,16,15]
 private lemma layer160 (m : Fin 12) : (layer (m.val+1) 160:ℤ)=colorFT (3*(m.val+1)-1)
     (160-(m.val+1)^2) := by
