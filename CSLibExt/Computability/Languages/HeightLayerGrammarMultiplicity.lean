@@ -50,16 +50,19 @@ def bounded {Q : Type*} (term : Q → Nat) (rules : Q → List (Q × Q)) : Nat �
       bounded term rules h p i.val * bounded term rules h r (n-i.val))).sum)).sum
 
 /-- **Filtering the height histogram agrees with the bounded recurrence at every budget.**
-Each additional level contributes precisely the entries of that exact height. At height
-at least the number of leaves all parses are counted, although their multiplicity may be
-exponential. Heights count the terminal-producing node, not the terminal leaf edge below
-it. Empty productions, including a special start-to-empty rule, are outside this model.
+For yield length $n+1$ these counts are of ordered parse trees with production
+multiplicity, not of different expansion orders of a derivation. The bounded count at
+height cap $h$ is the number of entries of the height histogram that are at most $h$; each
+additional level contributes precisely the entries of that exact height; and at a cap of at
+least $n+1$ all parse trees are counted. Heights count the terminal-producing node, not the
+terminal leaf edge below it. Empty productions, including a special start-to-empty rule, are
+outside this model.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §3.4, Definition 3.4.1, p. 104 and §6.2, Theorem 6.2.3, p. 200,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book uses normal
 forms and mentions dynamic programming for membership. Here the length and height indices
-count all derivations rather than recognizing a given word. -/
+count parse trees rather than recognizing a given word. -/
 theorem layers {Q : Type*} (term : Q → Nat) (rules : Q → List (Q × Q)) (q : Q) (n h : Nat) :
     let xs := heights term rules q n
     bounded term rules h q n=(xs.filter (· ≤ h)).length ∧
