@@ -53,10 +53,10 @@ private theorem mem {A : Type*} [DecidableEq A] (d : Finset (List A)) (u x : Lis
   · intro h; apply Finset.mem_biUnion.mpr; exact ⟨u++x,h,by simp⟩
 
 /-- **Two reachable prefix states coincide exactly when no continuation separates them.**
-For any finite dictionary, a residual is nonempty precisely for prefixes of some entry.
-Consequently all nonempty reachable states occur in the finite inventory. Its size is a
-lower bound for every equivalent DFA. On a nonempty alphabet a long enough word also
-reaches the empty state, even if the dictionary is empty. No sink is presumed reachable
+For any finite dictionary, the nonempty residuals are exactly the residuals of prefixes of
+entries, so all nonempty reachable states occur in the finite inventory. Its size is a lower
+bound for every equivalent DFA. If the alphabet is nonempty, some word has the empty residual,
+even if the dictionary is empty. No sink is presumed reachable
 for a dictionary containing the empty word over an empty alphabet.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
