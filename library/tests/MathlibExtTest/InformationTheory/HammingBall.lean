@@ -36,7 +36,7 @@ example (x : Fin 2 → Fin 3) : (Hamming.ball x 1).card = 5 := by
   calc
     (Hamming.ball x 1).card =
         ∑ k ∈ Finset.range (1 + 1), Nat.choose 2 k * (3 - 1) ^ k :=
-      Hamming.card_ball_fin (by omega) (by simp) (by omega) x 1
+      Hamming.card_ball_fin (by simp) x 1
     _ = 5 := by norm_num [Finset.sum_range_succ]
 
 example (x : Fin 2 → Fin 3) : (Hamming.ball x 3).card = 9 := by
