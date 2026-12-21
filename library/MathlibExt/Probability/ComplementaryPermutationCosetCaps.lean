@@ -161,8 +161,8 @@ submodule whose isotypic component is `λ`, not the dimension of `λ` itself. Fo
 `C(u) = sup_{n ≥ 1} ∑ λ, d_λ^(-u)` is the totalized real supremum, with no boundedness
 hypothesis.
 
-Sources: [OAI.PartialPermutation model definitions](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L9-L108)
-and [the matching challenge statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/PartialPermutation.lean#L9-L111).
+Sources: the model definitions and the matching challenge statement named in the attribution
+header at the top of this file.
 -/
 -- The four block hypotheses keep the source model's statement; the construction is
 -- `cosetCapSetup`, which needs none of them, hence the `_` names.
