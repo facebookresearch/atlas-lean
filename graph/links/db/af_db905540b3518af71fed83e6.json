@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/path-cover-of-a-digraph/dadj.md"}], "id": "af_db905540b3518af71fed83e6", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DirectedPathCover.DAdj"}}]}

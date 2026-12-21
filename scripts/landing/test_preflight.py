@@ -10,6 +10,7 @@ import contextlib
 import copy
 import datetime as dt
 import http.client
+import importlib.util
 import io
 import itertools
 import json
@@ -35,8 +36,9 @@ import preflight  # noqa: E402
 FIXTURES = HERE / "fixtures" / "preflight"
 REPO = preflight.REPO
 NOW = dt.datetime(2026, 11, 23, 18, 0, tzinfo=dt.timezone.utc)
+# The checks main's rules required when #6650 was read (its fixture's rules); source-diagnostics has since been retired.
 REQUIRED = ("repository integrity", "build", "source-diagnostics", "guard")
-# The workflow file behind each check, as on main; the fake repository's main defines the same jobs.
+# The workflow file behind each check, as on main then; the fake repository's main defines the same jobs.
 WORKFLOW_OF = {"repository integrity": ".github/workflows/ci.yml", "check the graph": ".github/workflows/ci.yml",
                "build": ".github/workflows/ci.yml", "guard": ".github/workflows/bump-guard.yml",
                "source-diagnostics": ".github/workflows/source-diagnostics.yml",
@@ -87,7 +89,13 @@ class FakeGitHub:
                             "search" if "search(" in query else "closures" if "CLOSED_EVENT" in query else "queue")
         if "CLOSED_EVENT" in query:  # "closures" maps a number to its closings and reopenings, None for no answer
             count = self.responses.get("closures", {}).get(variables["number"], 0)
-            items = {} if count is None else {"totalCount": count}
+            if isinstance(count, dict):  # an explicit filtered timeline answer, malformed ones included
+                items = copy.deepcopy(count)
+            elif type(count) is int:
+                items = {"totalCount": count, "nodes": [{"__typename": "ClosedEvent"}] if count > 0 else [],
+                         "pageInfo": {"hasNextPage": False}}
+            else:
+                items = {}
             return {"data": {"repository": {"pullRequest": {"timelineItems": items}}}}
         if "search(" in query:  # one search per author: "merge search" maps a login to its numbers, or to
             found = self.responses.get("merge search", {})  # {"count": n, "numbers": [...]} for a saturated one
@@ -125,11 +133,11 @@ def content(text: str) -> dict:
 
 
 # The code owners the fake repository's main has: its Lean library is reviewer's, its scripts the maintainer's.
-CODEOWNERS = "# Code owners\n/MathlibExt/ @reviewer @other\n/scripts/ @VivienCabannes @akiezun\n"
+CODEOWNERS = "# Code owners\n/library/MathlibExt/ @reviewer @other\n/scripts/ @VivienCabannes @akiezun\n"
 
 
 # The files #6650 changes, as many as it says it changes (4): made up.
-FILES_6650 = [f"MathlibExt/AlgebraicGeometry/{name}.lean" for name in ("ProjSpace", "Grading", "Cover", "Basic")]
+FILES_6650 = [f"library/MathlibExt/AlgebraicGeometry/{name}.lean" for name in ("ProjSpace", "Grading", "Cover", "Basic")]
 
 
 def graphql_pull(rest: dict) -> dict:
@@ -172,6 +180,8 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
         # The repository permission of its approver, as /collaborators/{login}/permission gives it: made up.
         f"/repos/{REPO}/collaborators/reviewer/permission": {"permission": "write", "role_name": "write"},
         f"/repos/{REPO}/commits/{head}/check-runs": swap(fixture["check_runs"]),
+        # Its commit statuses, as /commits/{head}/status gives them: none (made up).
+        f"/repos/{REPO}/commits/{head}/status": {"state": "pending", "statuses": [], "total_count": 0},
         f"/repos/{REPO}/rules/branches/main": fixture["rules"],
         f"/repos/{REPO}/actions/runs/{fixture['run_id']}": swap(fixture["run"]),
     }
@@ -490,7 +500,7 @@ end N
         last = "namespace N\n@[simps apply] def e : Nat ≃ Nat :=\n  Equiv.refl _\nend N\n"
         appended = last.replace("end N", "theorem t : True := trivial\nend N")
         self.assertEqual(markers(appended), markers(last))  # appending another declaration after it
-        changes = [("a", "b", "MathlibExt/E.lean")]
+        changes = [("a", "b", "library/MathlibExt/E.lean")]
         texts = {"a": base, "b": base.replace("simps apply", "simps apply symm_apply")}
         self.assertEqual([n.split("#")[0] for n in preflight.placed_declarations(changes, texts) if n.startswith("?")],
                          ["?gen:simps:N.e"])
@@ -755,10 +765,10 @@ end N
         texts = {"o1": "namespace X\ndef moved := 1\ndef stays := 2\nend X\n",
                  "n1": "namespace X\ndef stays := 2\nend X\n",
                  "n2": "namespace X\ndef moved := 1\ndef fresh := 3\nend X\n"}
-        changes = [("o1", "n1", "MathlibExt/A.lean"), (preflight.ZERO_OID, "n2", "MathlibExt/B.lean")]
+        changes = [("o1", "n1", "library/MathlibExt/A.lean"), (preflight.ZERO_OID, "n2", "library/MathlibExt/B.lean")]
         placed = preflight.placed_declarations(changes, texts)
         self.assertEqual({k: v for k, v in placed.items() if not k.startswith("?eqns:")},
-                         {"X.moved": [("MathlibExt/B.lean", 2)], "X.fresh": [("MathlibExt/B.lean", 3)]})
+                         {"X.moved": [("library/MathlibExt/B.lean", 2)], "X.fresh": [("library/MathlibExt/B.lean", 3)]})
         self.assertIn("?eqns:X.fresh", placed)  # its reserved equation names
 
     def test_backtest_6645_6650(self):
@@ -802,42 +812,82 @@ class CheckCodeTests(unittest.TestCase):
         for mode in ("120000", "160000", "100755"):  # a link, a submodule, an executable: no regular file
             self.assertTrue(preflight.is_check_code("blueprint/links/x.jsonl", mode), mode)
         self.assertFalse(preflight.is_check_code("blueprint/links/x.jsonl", "100644"))  # a regular record
-        # The wiki's folder after its move, graph/, holds the same records and settings.
-        self.assertFalse(preflight.is_check_code("graph/links/x.jsonl", "100644"))
+        # The wiki's folder after its move, graph/, holds the same records and settings, a file a row since the graph
+        # data cutover, which retired the combined links files: one brought back is code.
+        self.assertFalse(preflight.is_check_code("graph/links/ab/af_abababababababababababab.json", "100644"))
+        self.assertTrue(preflight.is_check_code("graph/links/x.jsonl", "100644"))
+        # Below the graph's folders of data files, a file is data only in its entity's shape (DATA_SHAPES): a row's in
+        # the folder of its id's first two digits, a placement's named by a module, an entry's by a citation key.
+        row = "af_ab0123456789abcdef012345"
+        for path in (f"graph/links/ab/{row}.json", "graph/taxonomy/MathlibExt/Algebra/Foo.json",
+                     "graph/taxonomy/PhyslibExt/A_1/b.json", "graph/references/Example.bib",
+                     "graph/references/smith-2001_b.bib", "graph/taxonomy.json"):
+            self.assertFalse(preflight.is_check_code(path, "100644"), path)
+            for mode in ("100755", "120000", "160000"):  # no regular file: code, whatever its name
+                self.assertTrue(preflight.is_check_code(path, mode), (path, mode))
+        for path in ("graph/links/ab/unrelated.json", f"graph/links/cd/{row}.json",
+                     f"graph/links/ab/{row.upper()}.json", f"graph/links/ab/{row[:-1]}.json",
+                     f"graph/links/ab/{row}.json.orig", f"graph/links/ab/x/{row}.json", f"graph/links/{row}.json",
+                     "graph/links/ab/notes.md", "graph/links/ab/X.lean",
+                     "graph/taxonomy/Foo.json", "graph/taxonomy/MathlibExt/Foo-bar.json",
+                     "graph/taxonomy/MathlibExt/Foo.md", "graph/taxonomy/MathlibExt/Foo.jsonl",
+                     "graph/taxonomy/MathlibExt/.json", "graph/references/1x.bib", "graph/references/Example.txt",
+                     "graph/references/sub/Example.bib", "graph/references/Ex ample.bib", "graph/references/README.md"):
+            self.assertTrue(preflight.is_check_code(path, "100644"), path)
         for path in ("graph/links/schema.json", "graph/links/_defaults.json", "graph/atlas.json", "graph/roadmap/run.sh"):
             self.assertTrue(preflight.is_check_code(path), path)
-        for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
+        for path in ("graph/taxonomy.json", "graph/taxonomy/MathlibExt/Algebra/Foo.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
-                     "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/X.lean",
+                     "README.md", "docs/infra/version-bumps.md", "library/MathlibExt/X.lean", "docs/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
-        self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
+        self.assertFalse(preflight.is_code_change("graph/taxonomy.json", {"100644", "000000"}))
+        self.assertTrue(preflight.is_check_code("scripts/taxonomy.json", "100644"))  # retired at the cutover
         self.assertTrue(preflight.is_code_change("Makefile", {"000000", "000000"}))  # gone on both sides: by name
 
     def test_what_the_data_guard_catches(self):
-        d = "graph/links"
+        d = "graph/links/ab"
+        sel, p, limits = (f"{d}/af_ab{digit * 22}.json" for digit in "123")  # rows' own files, which are data
         blobs = {"one": '{"run": "x"}\r{"run": "y\u2028z\u0085w"}\r\n{"run": "v"}\n', "list": '{"limit": "normal.cfg"}', "plain": '["a.md"]',
                  "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "graph/sync.py"}',
                  "link": '{"use": "graph/policy"}'}
-        records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "scripts/taxonomy.json": ["100644", "blob", "plain"],
-                   f"{d}/sel.jsonl": ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
-                   f"{d}/p.jsonl": ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
+        records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "graph/taxonomy.json": ["100644", "blob", "plain"],
+                   sel: ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
+                   p: ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
                    "a.md": ["100644", "blob", "m"], f"{d}/package.json": ["100644", "blob", "package"],
-                   "graph/sync.py": ["100644", "blob", "s"], f"{d}/limits.jsonl": ["100644", "blob", "link"],
+                   "graph/sync.py": ["100644", "blob", "s"], limits: ["100644", "blob", "link"],
                    "graph/policy": ["120000", "blob", "p"]}
         read = []
         reader = lambda oid: read.append(oid) or blobs[oid]  # noqa: E731
         self.assertEqual(data_naming_other_files(records, reader),
-                         {f"{d}/sel.jsonl": [f"{d}/normal.cfg"],  # beside the file that names it
-                          f"{d}/limits.jsonl": ["graph/policy"],  # a link under data is no data
-                          f"{d}/p.jsonl": ["scripts/check.py"]})  # however it is spelled; a manifest is code
+                         {sel: [f"{d}/normal.cfg"],  # beside the file that names it
+                          limits: ["graph/policy"],  # a link under data is no data
+                          p: ["scripts/check.py"]})  # however it is spelled; a manifest is code
         self.assertIn("one", read)  # the JSONL file, read as JSONL
-        records["scripts/wiki-sync.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
+        records["graph/taxonomy.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
         read.clear()
         with self.assertRaises(ValueError):  # read again as what that file is: two documents are no JSON
             data_naming_other_files(records, reader)
         self.assertEqual(read.count("one"), 2)
+
+    def test_the_graph_s_data_shapes_are_fragments_names(self):
+        # DATA_SHAPES mirrors the names scripts/graph/fragments.py gives the files of a row, a placement and a
+        # bibliography entry: a path below those folders is data exactly when fragments.py reads it as one.
+        spec = importlib.util.spec_from_file_location("graph_fragments", HERE.parent / "graph" / "fragments.py")
+        fragments = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+        self.addCleanup(sys.modules.pop, spec.name, None)
+        spec.loader.exec_module(fragments)
+        row = "af_ab0123456789abcdef012345"
+        names = [f"{row}.json", f"{row[:-1]}.json", f"{row.upper()}.json", f"{row}.json.orig", "unrelated.json",
+                 "Example.bib", "x-1_y.bib", "_x.bib", "1x.bib", "A.json", "A_1.json", "a-b.json", ".json", "x.md"]
+        folders = ["graph/links", "graph/links/ab", "graph/links/cd", "graph/links/ab/c", "graph/taxonomy",
+                   "graph/taxonomy/MathlibExt", "graph/taxonomy/MathlibExt/Algebra", "graph/taxonomy/a-b",
+                   "graph/references", "graph/references/x"]
+        for path in (f"{folder}/{name}" for folder in folders for name in names):
+            with self.subTest(path=path):
+                read = (fragments.link_id(path) or fragments.placement_module(path) or fragments.reference_key(path))
+                self.assertEqual(preflight.is_data(path), read is not None)
 
     def test_nothing_in_the_engine_is_data(self):
         # AutoformBot's engine is code, its Markdown prompts and its Lean probes included.
@@ -847,7 +897,7 @@ class CheckCodeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(preflight.is_data(path))
         self.assertTrue(preflight.is_data("docs/graph/rules.md"))
-        self.assertTrue(preflight.is_data("MathlibExt/Foo.lean"))
+        self.assertTrue(preflight.is_data("library/MathlibExt/Foo.lean"))
 
     def test_the_repositorys_data_is_data(self):
         """The files that change with nearly every merge on main are data, and the checkers that the
@@ -861,11 +911,11 @@ class CheckCodeTests(unittest.TestCase):
         # The wiki's links, in its folder at HEAD: graph/ once it has moved there, blueprint/ before.
         links = "graph/links/" if any(path.startswith("graph/roadmap/") for path in records) else "blueprint/links/"
         churning = [entry for entry in preflight.DATA if entry.startswith(  # the records that churn, as DATA lists them
-            ("scripts/taxonomy.json", "scripts/wiki-sync.json", links))]
+            ("graph/taxonomy/", links))]
         hot = [path for path, mode in modes.items() if mode == "100644" and not preflight.is_code_kind(path, mode)
                and any(preflight._layout(path.split("/"), entry.split("/")) for entry in churning)]  # (a shard
         # named package.json is a manifest by its name: code, which a change to it shows by needing a hand check)
-        for layout in ("scripts/taxonomy.json", links):
+        for layout in ("graph/taxonomy/", links):
             self.assertTrue([path for path in hot if path.startswith(layout)], layout)  # the repository keeps them so
         self.assertEqual([path for path in hot if preflight.is_check_code(path, modes[path])], [])
         reader = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE,
@@ -878,7 +928,7 @@ class CheckCodeTests(unittest.TestCase):
             text = reader.stdout.read(size).decode()
             reader.stdout.read(1)
             return text
-        self.assertIn("scripts/taxonomy.json", [path for path in modes if preflight.is_data(path)])
+        self.assertIn("graph/taxonomy.json", [path for path in modes if preflight.is_data(path)])
         try:
             self.assertEqual(data_naming_other_files(records, read), {})  # data names no file but data (see DATA)
         finally:
@@ -977,7 +1027,7 @@ class GitHubReadTests(unittest.TestCase):
     def test_change_requests_and_approvals(self):
         head = self.head
         # #6650's only review is github-actions[bot]'s approval, which counts for nothing.
-        owners = {"MathlibExt/X.lean": ["someone", "other"]}  # who may approve the one path it changes
+        owners = {"library/MathlibExt/X.lean": ["someone", "other"]}  # who may approve the one path it changes
         self.assertEqual(preflight.summarize_reviews(self.fixture["reviews"], head, "author", (), owners),
                          {"change_requests": [], "approvals": [], "set_aside": [], "covered": 1,
                           "owners_of_all": ["other", "someone"]})
@@ -1035,7 +1085,7 @@ class GitHubReadTests(unittest.TestCase):
             summary = preflight.summarize_reviews([approval], head, "author", (), owners, unread, ["someone"])
             self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
                              ([], ["someone's permission on the repository was not read"]))
-        summary = preflight.summarize_reviews([approval], head, "author", (), {"MathlibExt/X.lean": ["other"]}, perms)
+        summary = preflight.summarize_reviews([approval], head, "author", (), {"library/MathlibExt/X.lean": ["other"]}, perms)
         self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]], summary["owners_of_all"]),
                          ([], ["someone is not a code owner of every changed path that CODEOWNERS covers"], ["other"]))
         summary = preflight.summarize_reviews([approval], head, "author", (), None, perms)  # code owners unread
@@ -1054,7 +1104,7 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(preflight.summarize_reviews([approval, then], head, "author", (), owners, perms)["approvals"],
                          [])
         bot = dict(self.fixture["reviews"][0], commit_id=head, submitted_at="2026-11-23T17:00:00Z")
-        bot_owner = {"MathlibExt/X.lean": [bot["user"]["login"]]}
+        bot_owner = {"library/MathlibExt/X.lean": [bot["user"]["login"]]}
         bot_perm = {bot["user"]["login"]: "admin"}
         self.assertEqual(preflight.summarize_reviews([bot], head, "author", (), bot_owner, bot_perm)["approvals"],
                          [])  # by a [bot]
@@ -1085,13 +1135,13 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(counted([approval("akiezun", 1), approval("zibo-yang", 2)], graph),
                          (["akiezun"], ["akiezun", "VivienCabannes"]))  # zibo-yang owns one path only
         # Two owners of one path each do not add up: one approval must come from an owner of both.
-        split = {"MathlibExt/X.lean": ["reviewer"], "scripts/a.py": ["akiezun"]}
+        split = {"library/MathlibExt/X.lean": ["reviewer"], "scripts/a.py": ["akiezun"]}
         self.assertEqual(counted([approval("reviewer", 1), approval("akiezun", 2)], split), ([], []))
-        lean = {"MathlibExt/X.lean": [], "scripts/a.py": ["VivienCabannes", "akiezun"]}
+        lean = {"library/MathlibExt/X.lean": [], "scripts/a.py": ["VivienCabannes", "akiezun"]}
         self.assertEqual(counted([approval("akiezun", 1)], lean), (["akiezun"], ["akiezun", "VivienCabannes"]))
         # With no covered path, an approval by someone with write access counts, and nobody else's; the association
         # is no guide (a private member of the organization shows as CONTRIBUTOR).
-        only_lean = {"MathlibExt/X.lean": [], "MathlibExt/Y.lean": []}
+        only_lean = {"library/MathlibExt/X.lean": [], "library/MathlibExt/Y.lean": []}
         for association, permission, expected in (
                 ("CONTRIBUTOR", "write", ["akiezun"]), ("NONE", "admin", ["akiezun"]),
                 ("MEMBER", "maintain", ["akiezun"]), ("MEMBER", "read", []), ("COLLABORATOR", "triage", []),
@@ -1186,7 +1236,7 @@ class GitHubReadTests(unittest.TestCase):
 
     def test_code_owners_of_the_changed_paths(self):
         main = "4" * 40
-        files = [{"filename": "MathlibExt/A.lean", "status": "modified"},
+        files = [{"filename": "library/MathlibExt/A.lean", "status": "modified"},
                  {"filename": "scripts/new.py", "previous_filename": "Old/x.py", "status": "renamed"}]
         responses = {f"/repos/{REPO}/pulls/7/files": files,
                      f"/repos/{REPO}/contents/CODEOWNERS?ref={main}": content(CODEOWNERS)}
@@ -1194,7 +1244,7 @@ class GitHubReadTests(unittest.TestCase):
         owned = preflight.code_owners(gh, 7, main, 2)
         self.assertEqual(owned, {"file": "CODEOWNERS", "unowned": ["Old/x.py"], "listed_in_part": False,
                                  "owner_logins": ["akiezun", "other", "reviewer", "VivienCabannes"],
-                                 "owners": {"MathlibExt/A.lean": ["reviewer", "other"],
+                                 "owners": {"library/MathlibExt/A.lean": ["reviewer", "other"],
                                             "Old/x.py": [],  # a rename's old path too, with no code owner
                                             "scripts/new.py": ["VivienCabannes", "akiezun"]}})
         self.assertEqual(gh.calls[:2], [f"/repos/{REPO}/contents/.github/CODEOWNERS?ref={main}",  # GitHub's order
@@ -1202,7 +1252,7 @@ class GitHubReadTests(unittest.TestCase):
         self.assertTrue(preflight.code_owners(FakeGitHub(responses), 7, main, 3)["listed_in_part"])  # one unlisted
         none = preflight.code_owners(FakeGitHub({f"/repos/{REPO}/pulls/7/files": files}), 7, main, 2)
         self.assertEqual(none["owner_logins"], [])
-        self.assertEqual((none["file"], sorted(none["unowned"])), (None, ["MathlibExt/A.lean", "Old/x.py",
+        self.assertEqual((none["file"], sorted(none["unowned"])), (None, ["Old/x.py", "library/MathlibExt/A.lean",
                                                                           "scripts/new.py"]))
         self.assertEqual(set(map(tuple, none["owners"].values())), {()})  # no file: no path has a code owner
         broken = dict(responses)
@@ -1313,6 +1363,28 @@ class GitHubReadTests(unittest.TestCase):
         required = required[:-1]
         with self.assertRaises(preflight.Failure):  # rules that cannot be read stop the run
             preflight.get_required(FakeGitHub({}), "main")
+        for bad in ({"context": ""}, {"context": 5}, {"integration_id": 15368}, {"context": "x", "integration_id": "1"},
+                    {"context": "x", "integration_id": True}, {"context": "x", "integration_id": 0}, "x"):
+            rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [bad]}}]
+            with self.subTest(bad=bad), self.assertRaises(preflight.Failure):  # nor do rules read wrong pass
+                preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": rules}), "main")
+        guard = {"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "guard", "integration_id": 15368}]}}
+        for bad in ({"type": "required_status_checks"}, {"type": "required_status_checks", "parameters": []},
+                    {"type": "required_status_checks", "parameters": {"required_status_checks": None}},
+                    {"type": "required_status_checks", "parameters": {"required_status_checks": {}}}, "a rule",
+                    *[dict({"parameters": {"required_status_checks": [{"context": "build", "integration_id": 15368}]}},
+                           **kind) for kind in ({}, {"type": None}, {"type": ""}, {"type": "  "}, {"type": 7})]):
+            with self.subTest(bad=bad), self.assertRaises(preflight.Failure):  # a sound rule beside it masks nothing
+                preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [guard, bad]}), "main")
+        cache = preflight.Cache()  # and nothing partial is kept for the next run
+        with self.assertRaises(preflight.Failure):
+            preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [guard, {"type": None}]}), "main",
+                                   cache)
+        self.assertIsNone(cache.get(f"rules:{REPO}:main"))
+        other = {"type": "pull_request", "parameters": {"required_approving_review_count": 1}}  # another kind: skipped
+        self.assertEqual(preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [other, guard]}),
+                                                "main"), [{"context": "guard", "integration_id": 15368}])
         summary = preflight.summarize_checks(self.runs, required)
         self.assertEqual({c["conclusion"] for c in summary["required"]}, {"success"})
         self.assertEqual(summary["advisory_failed"], [])
@@ -1330,7 +1402,7 @@ class GitHubReadTests(unittest.TestCase):
             run.update(status="completed", conclusion=conclusion)
         summary = preflight.summarize_checks(runs, required)
         self.assertEqual(summary["advisory_failed"], ["codex", "codex-verdict"])
-        self.assertEqual([c["name"] for c in summary["required"]], ["guard"])  # the others are the merge group's
+        self.assertEqual([c["name"] for c in summary["required"]], list(REQUIRED))  # every check the rules require
         summary = preflight.summarize_checks(runs, required + [{"context": "codex", "integration_id": 15368}])
         self.assertEqual(summary["required"][-1]["conclusion"], "failure")
 
@@ -1378,35 +1450,45 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(preflight.summarize_checks([genuine, added], required, [], undefined)["required"][0]["provenance"],
                          "unknown")  # no workflow on main defines it
 
-    def test_at_a_pull_requests_head_guard_alone_counts(self):
-        """A pull request's checks as GitHub shows them: the four that CI skips on pull requests are skipped (or show
-        an old run), and guard ran. Only guard decides; the merge group runs the four."""
+    def test_every_required_check_counts_by_its_latest_run(self):
+        """A pull request's checks as GitHub shows them, after the in-progress list's blocked rows: every check main's
+        rules require counts by its latest run at the head. A skipped run passes, as the three that CI skips on pull
+        requests show; a failed, timed-out, cancelled or stale one does not, nor does none at all."""
         actions = {"id": preflight.ACTIONS_APP_ID}
         required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID}
-                    for name in ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")]
+                    for name in ("repository integrity", "build", "check the graph", "guard")]
 
-        def runs(*guard: str) -> list[dict]:
-            skipped = [{"id": n, "name": c["context"], "app": actions, "status": "completed", "conclusion": "skipped"}
-                       for n, c in enumerate(required[:3], 1)]
-            stale = [{"id": 4, "name": "source-diagnostics", "app": actions, "status": "completed",
-                      "conclusion": "failure"}]  # a run from before CI skipped it on pull requests
-            return skipped + stale + [{"id": 10 + n, "name": "guard", "app": actions, "status": "completed",
-                                       "conclusion": c, "details_url": f"https://github.com/{REPO}/actions/runs/"
-                                                                       f"{10 + n}/job/{20 + n}"}
-                                      for n, c in enumerate(guard)]
-        for guard, verdict, said in ((["success"], "READY", "guard passed"),
-                                     (["failure"], "NOT READY", "failed on 1111111111: guard (failure)"),
-                                     ([], "NOT READY", "not finished on 1111111111: guard (not reported)")):
-            with self.subTest(guard=guard):
-                checks = preflight.summarize_checks(runs(*guard), required)
-                self.assertEqual([c["name"] for c in checks["required"]], ["guard"])
-                self.assertEqual(checks["advisory_failed"], [])  # nor is the old failure a warning
+        def runs(conclusions: dict | None = None) -> list[dict]:
+            """The runs at the head: the three skipped and guard passed, but for each check `conclusions` names, whose
+            runs end as it gives, oldest first."""
+            listed = {c["context"]: ("skipped",) for c in required[:3]} | {"guard": ("success",)} | (conclusions or {})
+            return [{"id": 10 * n + i, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
+                     "details_url": f"https://github.com/{REPO}/actions/runs/{10 * n + i}/job/{10 * n + i}"}
+                    for n, (name, ends) in enumerate(listed.items(), 1) for i, conclusion in enumerate(ends)]
+        for conclusions, verdict, said in (
+                ({}, "READY", "guard passed; repository integrity, build, check the graph skipped"),
+                ({"build": ("cancelled",)}, "NOT READY", "failed on 1111111111: build (cancelled)"),
+                ({"build": ("timed_out",)}, "NOT READY", "failed on 1111111111: build (timed_out)"),
+                ({"check the graph": ("failure",)}, "NOT READY", "failed on 1111111111: check the graph (failure)"),
+                ({"repository integrity": ("stale",)}, "NOT READY", "failed on 1111111111: repository integrity (stale)"),
+                ({"repository integrity": ("startup_failure",)}, "NOT READY", "repository integrity (startup_failure)"),
+                ({"guard": ("cancelled",)}, "NOT READY", "failed on 1111111111: guard (cancelled)"),
+                ({"build": ("neutral",)}, "READY", "build, guard passed"),  # as GitHub counts it
+                ({"build": ("failure", "skipped")}, "READY", "build, check the graph"),  # a newer skip passes over
+                ({"build": ("skipped", "failure")}, "NOT READY", "build (failure)"),  # a newer failure blocks
+                ({"guard": ("failure", "success")}, "READY", "guard passed"),
+                ({"check the graph": ()}, "NOT READY", "not finished on 1111111111: check the graph (not reported)"),
+                ({"guard": ()}, "NOT READY", "not finished on 1111111111: guard (not reported)")):
+            with self.subTest(conclusions=conclusions):
+                checks = preflight.summarize_checks(runs(conclusions), required)
+                self.assertEqual([c["name"] for c in checks["required"]], [c["context"] for c in required])
+                self.assertEqual(checks["advisory_failed"], [])
                 result = preflight.evaluate(ready_facts(checks=checks), NOW)
                 self.assertEqual(result["verdict"], verdict)
                 self.assertIn(said, next(c for c in result["checks"] if c["name"] == "required checks")["detail"])
         # A rule that pins guard to another app conflicts: refused, whatever that app reports.
-        pinned = preflight.summarize_checks(runs("success") + [{"id": 31, "name": "guard", "app": {"id": 99},
-                                                                "status": "completed", "conclusion": "success"}],
+        pinned = preflight.summarize_checks(runs() + [{"id": 31, "name": "guard", "app": {"id": 99},
+                                                       "status": "completed", "conclusion": "success"}],
                                             [{"context": "guard", "integration_id": 99}])
         failed = self.failed_checks(ready_facts(checks=pinned))
         self.assertEqual(list(failed), ["required checks"])
@@ -1421,10 +1503,10 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("guard (not reported)", failed["required checks"]["detail"])
         # A missing rule is no missing run: rules without guard vouch for nothing. And a success must come from a
         # workflow run of this pull request, not a commit status.
-        unruled = preflight.summarize_checks(runs("success"), required[:4])
-        status = preflight.summarize_checks(runs()[:4], [{"context": "guard", "integration_id": None}],
+        unruled = preflight.summarize_checks(runs(), required[:3])
+        status = preflight.summarize_checks(runs({"guard": ()}), [{"context": "guard", "integration_id": None}],
                                             [{"context": "guard", "state": "success"}])  # a commit status: no run
-        unnamed = preflight.summarize_checks([dict(runs("success")[-1], details_url="")], required[4:])
+        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[3:])
         for checks, said in ((unruled, "main's rules require no `guard` check"), (status, "guard (not reported)"),
                              (unnamed, "guard's success on 1111111111 names no workflow run of this pull request")):
             with self.subTest(said=said):
@@ -1455,7 +1537,9 @@ class GitHubReadTests(unittest.TestCase):
         unlisted = dict(own, id=40, conclusion="success", details_url=f"https://github.com/{REPO}/actions/runs/4/job/40")
         self.assertEqual(preflight.summarize_checks([own, unlisted], required, [], provenance)["required"][0]
                          ["provenance"], "unknown")
-        # A fork's run names no pull request, and one fork branch can back pull requests to two bases.
+        # A fork's run names no pull request, and one fork branch can back pull requests to two bases: without the
+        # pull request's head and fork, which tie a fork's runs to it (test_a_forks_runs_are_its_own_by_head_and_fork),
+        # it is unknown.
         gh.responses[f"/repos/{REPO}/actions/runs/4"].update(head_repository={"full_name": "someone/fork"},
                                                              head_branch="topic")
         for number, base in ((6650, "main"), (7001, "release")):
@@ -1474,7 +1558,7 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("its required checks, on its page", failed["next"])
         pending = {"name": "guard", "status": "in_progress", "conclusion": None, "url": None}
         mixed = ready_facts(fork=True, checks={"required": [unknown, pending], "advisory_failed": []},
-                            duplicates={"names": 2, "found": [], "incomplete": None, "unpredictable": ["@[simps] on F.e"]})
+                            duplicates={"names": 2, "found": [], "unpredictable": ["@[simps] on F.e"]})
         result = preflight.evaluate(mixed, NOW)
         self.assertIn("not finished on 1111111111: guard", result["checks"][2]["detail"])
         self.assertTrue(result["next"].startswith("wait for the required checks"))  # not the merge box yet
@@ -1495,11 +1579,43 @@ class GitHubReadTests(unittest.TestCase):
                     {"context": "legacy", "integration_id": None}, {"context": "build", "integration_id": 15368}]
         statuses = [{"context": "guard", "state": "success"}, {"context": "legacy", "state": "success"}]
         summary = {c["name"]: c for c in preflight.summarize_checks(runs, required, statuses)["required"]}
-        self.assertNotIn("build", summary)  # the merge group's alone
+        self.assertEqual(summary["build"]["conclusion"], "success")  # every check that main's rules require counts
         self.assertEqual(summary["lint"]["status"], "queued")  # the newer attempt, not the older success
         self.assertIsNone(summary["guard"]["status"])  # a status cannot stand in for a GitHub Actions check
         self.assertEqual(summary["legacy"]["conclusion"], "success")
         self.assertIn("graph sync", preflight.summarize_checks(runs, required, statuses)["advisory_failed"])
+
+    def test_a_commit_status_holds_a_check_back_but_never_passes_a_pinned_one(self):
+        """A commit status names no app: one of a required check's name can fail it or keep it unfinished, whatever
+        app the rule names, but it passes, or stands in for a missing run, only a check whose rule names none; and only
+        its success passes (made-up runs and statuses)."""
+        actions = {"id": preflight.ACTIONS_APP_ID}
+        required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID} for name in ("build", "guard")]
+        runs = [{"id": n, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
+                 "details_url": f"https://github.com/{REPO}/actions/runs/{n}/job/{n}"}
+                for n, (name, conclusion) in enumerate((("build", "skipped"), ("guard", "success")), 1)]
+        for state, verdict, said in (("failure", "NOT READY", "failed on 1111111111: build (failure)"),
+                                     ("error", "NOT READY", "failed on 1111111111: build (error)"),
+                                     ("pending", "NOT READY", "not finished on 1111111111: build"),
+                                     ("success", "READY", "guard passed; build skipped")):
+            with self.subTest(state=state):
+                checks = preflight.summarize_checks(runs, required, [{"context": "build", "state": state}])
+                result = preflight.evaluate(ready_facts(checks=checks), NOW)
+                self.assertEqual(result["verdict"], verdict)
+                self.assertIn(said, next(c for c in result["checks"] if c["name"] == "required checks")["detail"])
+        # With no run of the pinned app, a failing status fails the check, and a pending one leaves it unreported.
+        for state, outcome in (("failure", ("completed", "failure")), ("pending", (None, None))):
+            with self.subTest(state=state):
+                build = preflight.summarize_checks(runs[1:], required, [{"context": "build", "state": state}])
+                self.assertEqual((build["required"][0]["status"], build["required"][0]["conclusion"]), outcome)
+        unpinned = [{"context": "legacy", "integration_id": None}]
+        for state, conclusion in (("success", "success"), ("skipped", "unknown"), ("neutral", "unknown")):
+            with self.subTest(state=state):  # a status is never skipped or neutral
+                self.assertEqual(preflight.summarize_checks([], unpinned, [{"context": "legacy", "state": state}])
+                                 ["required"][0]["conclusion"], conclusion)
+        other = [dict(runs[0], app={"id": 99}, conclusion="success")]  # app id 0 pins too: another app's run is none
+        self.assertIsNone(preflight.summarize_checks(other, [{"context": "build", "integration_id": 0}])
+                          ["required"][0]["status"])
 
     def test_a_check_run_is_its_jobs_own(self):
         gh = FakeGitHub({f"/repos/{REPO}/actions/runs/100": {"event": "pull_request", "path": ".github/workflows/ci.yml",
@@ -1591,10 +1707,11 @@ class GitHubReadTests(unittest.TestCase):
                 "isCrossRepository": False, "headRepository": {"nameWithOwner": REPO}}
         facts = preflight.pull_facts(7000, REPO, pull)
         self.assertEqual((facts["head"], facts["state"], facts["fork"], facts["mergeable"], facts["mergeable_state"],
-                          facts["changed_files"], facts["node_id"]),
-                         ("1" * 40, "open", False, True, "blocked", 3, "PR_x"))
+                          facts["changed_files"], facts["node_id"], facts["head_repo"]),
+                         ("1" * 40, "open", False, True, "blocked", 3, "PR_x", REPO))
         self.assertTrue(preflight.pull_facts(7000, REPO, dict(pull, isCrossRepository=True))["fork"])
-        self.assertTrue(preflight.pull_facts(7000, REPO, dict(pull, headRepository=None))["fork"])  # a fork gone
+        self.assertEqual([preflight.pull_facts(7000, REPO, dict(pull, headRepository=None))[key]
+                          for key in ("fork", "head_repo")], [True, None])  # a fork gone
         self.assertEqual(preflight.pull_facts(7000, REPO, dict(pull, state="MERGED"))["state"], "merged")
         self.assertIsNone(preflight.pull_facts(7000, REPO, dict(pull, mergeable="UNKNOWN"))["mergeable"])
         with self.assertRaises(preflight.Failure):
@@ -1719,6 +1836,44 @@ class GitHubReadTests(unittest.TestCase):
                 self.assertEqual(preflight.read_token(), "env")
 
 
+class ForkRunTests(unittest.TestCase):
+    """The runs of fork pull requests, which GitHub lists with no pull request: made up, shaped like those of the fork
+    pull requests #42017 and #55665 (not read), pull_request runs whose pull request list is empty."""
+
+    def test_a_forks_runs_are_its_own_by_head_and_fork(self):
+        """Such a run is a fork's pull request's own when it ran on that pull request's head from its fork, and unknown
+        otherwise."""
+        head, fork = "4" * 40, "contributor/atlas-lean"
+        check = {"id": 10, "name": "guard", "app": {"id": preflight.ACTIONS_APP_ID}, "check_suite": {"id": 7},
+                 "details_url": f"https://github.com/{REPO}/actions/runs/1/job/10"}
+        ran = {"event": "pull_request", "pull_requests": [], "path": ".github/workflows/bump-guard.yml",
+               "check_suite_id": 7, "head_sha": head, "head_branch": "patch-1", "head_repository": {"full_name": fork}}
+
+        def whose(run: dict, number: int = 42017, **pull) -> str:
+            gh = FakeGitHub({f"/repos/{REPO}/actions/runs/1": run})
+            return preflight.Provenance(gh, number, "main", **({"head": head, "head_repo": fork} | pull)).whose(check)
+        self.assertEqual(whose(ran), "ours")
+        for changed in ({"head_sha": "5" * 40},  # another head: #55665's runs on its former head, say
+                        {"head_repository": {"full_name": "someone/atlas-lean"}},  # the same head from another fork
+                        {"head_repository": {"full_name": REPO}}, {"head_repository": None}, {"head_sha": None},
+                        {"pull_requests": None}):  # GitHub gives a fork's run an empty list, not a null one
+            with self.subTest(changed=changed):
+                self.assertEqual(whose(dict(ran, **changed)), "unknown")
+        for missing in ("head_repository", "pull_requests"):  # not said
+            with self.subTest(missing=missing):
+                self.assertEqual(whose({k: v for k, v in ran.items() if k != missing}), "unknown")
+        for pull in ({"head_repo": None}, {"head": None}, {"head_repo": REPO}):  # its fork gone, or not a fork's
+            with self.subTest(pull=pull):
+                self.assertEqual(whose(ran, **pull), "unknown")
+        # A run that lists pull requests is judged by them, for a fork's pull request too; and for a pull request from
+        # this repository, a run that lists none stays unknown, as before.
+        self.assertEqual(whose(dict(ran, pull_requests=[{"number": 7001, "base": {"ref": "main"}}])), "foreign")
+        same = dict(ran, head_repository={"full_name": REPO})
+        self.assertEqual(whose(same, 7000, head_repo=REPO), "unknown")
+        self.assertEqual(whose(dict(same, pull_requests=[{"number": 7000, "base": {"ref": "main"}}]), 7000,
+                               head_repo=REPO), "ours")
+
+
 # --------------------------------------------------------------------------------------------------
 
 
@@ -1782,9 +1937,10 @@ class Remote:
         for key, value in (("uploadpack.allowFilter", "true"), ("uploadpack.allowAnySHA1InWant", "true")):
             git(self.path, "config", key, value)
         self.write({"lean-toolchain": "leanprover/lean4:v4.35.0\n", "lakefile.toml": "name = \"atlas\"\n",
-                    "lake-manifest.json": "{}\n", "MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n",
-                    "MathlibExt/S.lean": f"namespace Foo\n{FILLER}end Foo\n",
-                    "MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS})
+                    "lake-manifest.json": "{}\n", "library/MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n",
+                    "library/MathlibExt/S.lean": f"namespace Foo\n{FILLER}end Foo\n",
+                    "library/tests/MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS,
+                    preflight.import_policy.POLICY_PATH: (HERE.parents[1] / preflight.import_policy.POLICY_PATH).read_text()})
         with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-01T00:00:00Z"}):
             self.main = self.commit("base")  # before the fixture's runs, so its workflows are not newer than them
 
@@ -1814,14 +1970,15 @@ class GitTests(unittest.TestCase):
         root = Path(self.tmp.name)
         self.remote = Remote(root)
         r = self.remote
-        self.dup = r.pull(1, {"MathlibExt/B.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n",
-                              "MathlibExtTest/U.lean": "def testName := 2\n"})
+        self.dup = r.pull(1, {"library/MathlibExt/B.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n",
+                              "library/tests/MathlibExtTest/U.lean": "def testName := 2\n"})
         self.bump = r.pull(2, {"lean-toolchain": "leanprover/lean4:v4.36.0\n"})
-        self.edit = r.pull(3, {"MathlibExt/A.lean": "namespace Foo\ndef a := 3\nend Foo\n"})
-        self.head = r.pull(10, {"MathlibExt/A.lean": "namespace Foo\ndef a := 10\nend Foo\n",
-                                "MathlibExt/C.lean": "namespace Foo\ndef dup : Nat := 0\nend Foo\n",
-                                "MathlibExtTest/V.lean": "def testName := 3\n"})
+        self.edit = r.pull(3, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 3\nend Foo\n"})
+        self.head = r.pull(10, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 10\nend Foo\n",
+                                "library/MathlibExt/C.lean": "namespace Foo\ndef dup : Nat := 0\nend Foo\n",
+                                "library/tests/MathlibExtTest/V.lean": "def testName := 3\n"})
         self.git = preflight.Git(root / "cache" / "repo.git", f"file://{r.path}")
+        self.git.names_key = preflight.names_store_key("t")  # as main() derives it from the token
         self.git.ensure()
         self.fetch(1, 2, 3, 10)
         self.entries = [{"number": 1, "position": 1, "head": self.dup},
@@ -1841,9 +1998,8 @@ class GitTests(unittest.TestCase):
 
     def duplicates(self, main: str, entries: list[dict], head: str, since: str | None = None) -> dict:
         simulation, changes = self.simulate(main, entries, head)
-        since = since or main
-        return preflight.find_duplicates(self.git, main, since, preflight.merges_to_read(simulation, main),
-                                         entries, changes, preflight.tested_names(self.git, since, head))
+        return preflight.find_duplicates(self.git, main, since or main, preflight.merges_to_read(simulation, main),
+                                         entries, changes)
 
     def test_git_runs_no_driver_that_a_pull_request_selects(self):
         r = self.remote
@@ -1948,9 +2104,9 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_sizes_before_downloading(self):
         r = self.remote
-        first = r.pull(237, {"MathlibExt/Big1.lean": "def big1 := 1\n", "MathlibExt/Big2.lean": "def big2 := 2\n"})
+        first = r.pull(237, {"library/MathlibExt/Big1.lean": "def big1 := 1\n", "library/MathlibExt/Big2.lean": "def big2 := 2\n"})
         self.fetch(237)
-        oids = {self.git.out("rev-parse", f"{first}:MathlibExt/Big1.lean"), self.git.out("rev-parse", f"{first}:MathlibExt/Big2.lean")}
+        oids = {self.git.out("rev-parse", f"{first}:library/MathlibExt/Big1.lean"), self.git.out("rev-parse", f"{first}:library/MathlibExt/Big2.lean")}
         def present(oid):
             return subprocess.run(["git", "--git-dir", str(self.git.dir), "cat-file", "-e", oid], capture_output=True,
                                   env=dict(self.git.env, GIT_NO_LAZY_FETCH="1")).returncode == 0
@@ -1983,13 +2139,13 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_a_merge_downloads_only_what_it_admits(self):
         r = self.remote
-        left = r.pull(241, {"MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n-- left\n"})
-        right = r.pull(242, {"MathlibExt/A.lean": "-- right\nnamespace Foo\ndef a := 1\nend Foo\n"})
+        left = r.pull(241, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n-- left\n"})
+        right = r.pull(242, {"library/MathlibExt/A.lean": "-- right\nnamespace Foo\ndef a := 1\nend Foo\n"})
         self.fetch(241, 242)
         self.git.size_oracle = lambda wanted: {o: preflight.MAX_MERGE_BLOB_BYTES + 1 for o in wanted}
         with self.assertRaises(preflight.Failure):  # its inputs are too large: no merge, and nothing downloaded
             self.git.merge_tree(left, right)
-        sides = {self.git.out("rev-parse", f"{c}:MathlibExt/A.lean") for c in (left, right)}
+        sides = {self.git.out("rev-parse", f"{c}:library/MathlibExt/A.lean") for c in (left, right)}
         self.assertFalse(any(self.git.present(o) for o in sides))
         self.git.size_oracle = lambda wanted: {o: 50 for o in wanted}
         self.git.cache = preflight.Cache()  # a blob's size is kept: another size needs another cache
@@ -1998,14 +2154,14 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_a_merge_of_a_file_larger_than_preflight_reads(self):
         """Git merges a graph data file that both sides change, however much larger than the files that
-        preflight parses it is (a 9 MB links file): only MAX_MERGE_BLOB_BYTES bounds its download. A
+        preflight parses it is (a combined links file was 9 MB): only MAX_MERGE_BLOB_BYTES bounds its download. A
         .gitattributes stays within MAX_BLOB_BYTES, even when both sides change it."""
         r = self.remote
         lines = [f'{{"n": {i}}}' for i in range(40)]
-        r.write({"graph/links/Combinatorics.jsonl": "\n".join(lines) + "\n"})
+        r.write({"scripts/mathgraph-map.jsonl": "\n".join(lines) + "\n"})
         base = r.commit("Merge pull request #384 from x")
-        left = r.pull(385, {"graph/links/Combinatorics.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
-        right = r.pull(386, {"graph/links/Combinatorics.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
+        left = r.pull(385, {"scripts/mathgraph-map.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
+        right = r.pull(386, {"scripts/mathgraph-map.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
         self.fetch(385, 386)
         sizes = lambda oids: {o: int(git(r.path, "cat-file", "-s", o)) for o in oids}  # noqa: E731  as GitHub reports
         self.git.size_oracle = sizes
@@ -2013,7 +2169,7 @@ class GitTests(unittest.TestCase):
             merged = self.git.merge_tree(left, right)
             self.assertTrue(merged["clean"], merged)  # but git merges it
             with self.assertRaisesRegex(preflight.Failure, "more than"):  # and preflight still does not read it
-                self.git.blobs({self.git.out("rev-parse", f"{left}:graph/links/Combinatorics.jsonl")})
+                self.git.blobs({self.git.out("rev-parse", f"{left}:scripts/mathgraph-map.jsonl")})
         fresh = preflight.Git(Path(self.tmp.name) / "fresh" / "repo.git", self.git.url)  # nothing downloaded yet
         fresh.ensure()
         fresh.fetch(["+refs/pull/385/head:refs/preflight/pr/385", "+refs/pull/386/head:refs/preflight/pr/386"])
@@ -2036,10 +2192,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ci = ".github/workflows/ci.yml"
         r.write({ci: WORKFLOWS[ci] + "    steps:\n      - run: python3 scripts/graph_check.py\n",
-                 "scripts/graph_check.py": "open('scripts/taxonomy.json')\n", "scripts/taxonomy.json": "{}\n"})
+                 "scripts/graph_check.py": "open('graph/taxonomy.json')\n", "graph/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #289 from x")
-        proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "MathlibExt/P.lean": "def p := 1\n",
-                             "graph/links/P.jsonl": "{}\n",
+        proof = r.pull(290, {"graph/taxonomy/MathlibExt/P.json": "{\"key\": 1}\n", "library/MathlibExt/P.lean": "def p := 1\n",
+                             "graph/links/ab/af_abababababababababababab.json": "{}\n",
                              "graph/roadmap/P/README.md": "p\n"}, base=base)
         checker = r.pull(291, {"scripts/graph_check.py": "pass\n"}, base=base)
         self.git.ensure()
@@ -2056,7 +2212,7 @@ class GitTests(unittest.TestCase):
         r.write({ci: WORKFLOWS[ci] + "    steps:\n      - uses: ./.github/actions/outer\n",
                  ".github/actions/outer/action.yml": "runs:\n  using: composite\n", "Makefile": "check:\n",
                  "scripts/landing/fixtures/x.json": "{}\n", "config/checks.list": "validation/verify.py\n",
-                 "requirements.txt": "PyYAML==6.0.2\n", "scripts/taxonomy.json": "{}\n"})
+                 "requirements.txt": "PyYAML==6.0.2\n", "graph/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #297 from x")
         cases = [(298, {"scripts/landing/fixtures/x.json": "{\"y\": 1}\n"}, ["scripts/landing/fixtures/x.json"]),
                  (299, {"Makefile": "check:\n\ttrue\n"}, ["Makefile"]),
@@ -2064,42 +2220,42 @@ class GitTests(unittest.TestCase):
                   [".github/actions/nested/action.yml"]),
                  (301, {"config/checks.list": "validation/other.py\n"}, ["config/checks.list"]),
                  (302, {"requirements.txt": "PyYAML==6.0.3\n"}, ["requirements.txt"]),
-                 (303, {"scripts/taxonomy.json": "{\"a\": 1}\n", "docs/z.md": "z\n"}, [])]
+                 (303, {"graph/taxonomy.json": "{\"a\": 1}\n", "docs/z.md": "z\n"}, [])]
         heads = {number: r.pull(number, files, base=base) for number, files, _ in cases}
         git(r.path, "checkout", "-q", "--detach", base)
-        git(r.path, "update-index", "--chmod=+x", "scripts/taxonomy.json")
+        git(r.path, "update-index", "--chmod=+x", "graph/taxonomy.json")
         heads[304] = r.commit("pull 304")  # data made executable
         git(r.path, "update-ref", "refs/pull/304/head", heads[304])
         git(r.path, "checkout", "-q", "main")
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
-        for number, _, changed in cases + [(304, None, ["scripts/taxonomy.json"])]:
+        for number, _, changed in cases + [(304, None, ["graph/taxonomy.json"])]:
             facts = {"base": "main", "ci": None, "queue": {"entries": []}, "check_workflows": [ci]}
             preflight.compute(self.git, facts, number, heads[number], base)
             self.assertEqual(facts["changed_dependencies"], changed, number)
 
-    def test_duplicates_compare_main_since_the_merge_base(self):
-        """With no CI run at a pull request's head, the names it adds are compared with main since its merge base:
-        a copy main added since then is found; one in a file main has not changed since is the merge group's build's
-        to find."""
+    def test_duplicates_compare_all_of_main(self):
+        """The names a pull request adds are compared with all of main, through its declaration-name index: a copy that
+        main added since the pull request's merge base is found, and so is one in a file main has not changed since."""
         r = self.remote
-        r.write({"MathlibExt/Existing.lean": "namespace N\ndef old := 1\nend N\n"})
+        r.write({"library/MathlibExt/Existing.lean": "namespace N\ndef old := 1\nend N\n"})
         point = r.commit("Merge pull request #305 from x")
-        head = r.pull(306, {"MathlibExt/New.lean": "namespace N\ndef reviewClash := 2\ndef old := 2\nend N\n"},
+        head = r.pull(306, {"library/MathlibExt/New.lean": "namespace N\ndef reviewClash := 2\ndef old := 2\nend N\n"},
                       base=point)
         git(r.path, "checkout", "-q", "main")
-        r.write({"MathlibExt/Added.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
+        r.write({"library/MathlibExt/Added.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
         main = r.commit("Merge pull request #307 from x")
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main", "+refs/pull/306/head:refs/preflight/pr/306"])
         facts = {"base": "main", "queue": {"entries": []}}
         preflight.compute(self.git, facts, 306, head, main, frozenset({"duplicates"}))
-        self.assertEqual([d["name"] for d in facts["duplicates"]["found"]], ["N.reviewClash"])  # not N.old
+        self.assertEqual(sorted((d["name"], d["source"], d["main_pr"]) for d in facts["duplicates"]["found"]),
+                         [("N.old", "main", None), ("N.reviewClash", "main", 307)])
 
     def test_a_merge_cached_under_another_configuration_is_redone(self):
         r = self.remote
-        left = r.pull(309, {"MathlibExt/C1.lean": "def c1 := 1\n"})
-        right = r.pull(310, {"MathlibExt/C2.lean": "def c2 := 2\n"})
+        left = r.pull(309, {"library/MathlibExt/C1.lean": "def c1 := 1\n"})
+        right = r.pull(310, {"library/MathlibExt/C2.lean": "def c2 := 2\n"})
         self.fetch(309, 310)
         first = self.git.merge_tree(left, right)
         included = self.git.dir / "extra.config"
@@ -2123,18 +2279,18 @@ class GitTests(unittest.TestCase):
         """Its own diff stays in lean, but merged after main moved the file to docs/, it edits docs/: the merge task
         must hold docs too."""
         r = self.remote
-        r.write({"MathlibExt/Moved.lean": "namespace N\ndef a := 1\ndef b := 1\ndef c := 1\nend N\n"})
+        r.write({"library/MathlibExt/Moved.lean": "namespace N\ndef a := 1\ndef b := 1\ndef c := 1\nend N\n"})
         base = r.commit("Merge pull request #370 from x")
-        head = r.pull(371, {"MathlibExt/Moved.lean": "namespace N\ndef a := 2\ndef b := 1\ndef c := 1\nend N\n"},
+        head = r.pull(371, {"library/MathlibExt/Moved.lean": "namespace N\ndef a := 2\ndef b := 1\ndef c := 1\nend N\n"},
                       base=base)
         Path(r.path, "docs").mkdir()
-        git(r.path, "mv", "MathlibExt/Moved.lean", "docs/Moved.lean")
+        git(r.path, "mv", "library/MathlibExt/Moved.lean", "docs/Moved.lean")
         main = r.commit("Merge pull request #372 from x")
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main", "+refs/pull/371/head:refs/preflight/pr/371"])
         facts = {"base": "main", "queue": {"entries": []}, "merge_task": held_task()}
         preflight.compute(self.git, facts, 371, head, main, frozenset({"conflicts"}))
-        self.assertEqual((facts["files"], facts["merge_files"]), (["MathlibExt/Moved.lean"], ["docs/Moved.lean"]))
+        self.assertEqual((facts["files"], facts["merge_files"]), (["library/MathlibExt/Moved.lean"], ["docs/Moved.lean"]))
         landed = ready_facts(merge_task=held_task(), files=facts["files"], merge_files=facts["merge_files"])
         failed = {c["name"]: c for c in preflight.evaluate(landed, NOW)["checks"] if not c["ok"]}
         self.assertEqual((list(failed), failed["merge task"]["items"]), (["merge task"], ["docs/Moved.lean (docs)"]))
@@ -2143,18 +2299,18 @@ class GitTests(unittest.TestCase):
         """#382 moves the file to docs/ and conflicts with #381, so the queue leaves it out, unless #381 leaves
         first: merged onto that queue, the pull request's edit lands in docs/."""
         r = self.remote
-        r.write({"MathlibExt/Moved.lean": "namespace N\ndef a := 1\ndef b := 1\ndef c := 1\nend N\n",
+        r.write({"library/MathlibExt/Moved.lean": "namespace N\ndef a := 1\ndef b := 1\ndef c := 1\nend N\n",
                  "notes.txt": "base\n"})
         base = r.commit("Merge pull request #380 from x")
         ahead = r.pull(381, {"notes.txt": "ahead\n"}, base=base)
         git(r.path, "checkout", "-q", "--detach", base)
         Path(r.path, "docs").mkdir(exist_ok=True)
-        git(r.path, "mv", "MathlibExt/Moved.lean", "docs/Moved.lean")
+        git(r.path, "mv", "library/MathlibExt/Moved.lean", "docs/Moved.lean")
         r.write({"notes.txt": "behind\n"})
         moved = r.commit("move it")
         git(r.path, "update-ref", "refs/pull/382/head", moved)
         git(r.path, "checkout", "-q", "main")
-        head = r.pull(383, {"MathlibExt/Moved.lean": "namespace N\ndef a := 2\ndef b := 1\ndef c := 1\nend N\n"},
+        head = r.pull(383, {"library/MathlibExt/Moved.lean": "namespace N\ndef a := 2\ndef b := 1\ndef c := 1\nend N\n"},
                       base=base)
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
@@ -2163,7 +2319,7 @@ class GitTests(unittest.TestCase):
         facts = {"base": "main", "queue": {"entries": entries}}
         preflight.compute(self.git, facts, 383, head, main, frozenset({"conflicts"}))
         self.assertEqual(list(facts["simulation"]["candidate"]["alternatives"]), ["without #381"])
-        self.assertEqual(facts["merge_files"], ["MathlibExt/Moved.lean", "docs/Moved.lean"])
+        self.assertEqual(facts["merge_files"], ["docs/Moved.lean", "library/MathlibExt/Moved.lean"])
         landed = ready_facts(merge_task=held_task(), files=facts["files"], merge_files=facts["merge_files"])
         failed = {c["name"]: c for c in preflight.evaluate(landed, NOW)["checks"] if not c["ok"]}
         self.assertEqual(failed["merge task"]["items"], ["docs/Moved.lean (docs)"])
@@ -2174,7 +2330,7 @@ class GitTests(unittest.TestCase):
         ahead = r.pull(390, {"notes.txt": "ahead\n"})
         git(r.path, "branch", "ahead-branch", ahead)
         git(r.path, "update-ref", "-d", "refs/pull/390/head")
-        head = r.pull(391, {"MathlibExt/A.lean": "namespace Foo\ndef a := 391\nend Foo\n"})
+        head = r.pull(391, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 391\nend Foo\n"})
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
         main = self.git.rev_parse("refs/preflight/main")
         facts = {"base": "main", "queue": {"entries": [{"number": 390, "position": 1, "head": ahead}]}}
@@ -2182,6 +2338,179 @@ class GitTests(unittest.TestCase):
             preflight.compute(self.git, facts, 391, head, main, frozenset({"conflicts"}))
         self.assertEqual(self.git.rev_parse(ahead), ahead)
         self.assertIn("GitHub has no refs/pull/390/head", err.getvalue())
+
+    def merge_ref(self, number: int, head: str) -> str:
+        """refs/pull/N/merge as GitHub writes it: a merge of main and `head`, its second parent."""
+        r = self.remote
+        merge = git(r.path, "commit-tree", f"{head}^{{tree}}", "-p", r.main, "-p", head, "-m", f"Merge {head}")
+        git(r.path, "update-ref", f"refs/pull/{number}/merge", merge)
+        return merge
+
+    def heads(self, number: int, head: str, entries: list[dict], only: frozenset) -> tuple[dict, list[str]]:
+        """compute's facts, and every refspec or commit it fetched."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        facts = {"base": "main", "queue": {"entries": entries}}
+        fetch = preflight.Git.fetch
+        with mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetch) as spy, \
+                mock.patch("sys.stderr", new_callable=io.StringIO):
+            preflight.compute(self.git, facts, number, head, self.git.rev_parse("refs/preflight/main"), only)
+        return facts, [spec for call in spy.call_args_list for spec in call.args[1]]
+
+    def test_a_head_without_its_pull_ref_that_its_merge_ref_confirms(self):
+        """A queued pull request without refs/pull/N/head: ls-remote finds it missing, so no fetch asks for it (and no
+        error text is read), and its head, fetched by its commit, is refs/pull/N/merge's second parent."""
+        r = self.remote
+        ahead = r.pull(392, {"notes.txt": "ahead\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/392/head")
+        self.merge_ref(392, ahead)
+        head = r.pull(393, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 393\nend Foo\n"})
+        facts, asked = self.heads(393, head, [{"number": 392, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertNotIn("+refs/pull/392/head:refs/preflight/pr/392", asked)
+        self.assertIn("+refs/pull/393/head:refs/preflight/pr/393", asked)
+        self.assertIn(ahead, asked)
+        self.assertNotIn("unread_heads", facts)
+        self.assertEqual([e["number"] for e in facts["simulation"]["entries"]], [392])
+
+    def test_a_head_that_its_merge_ref_contradicts(self):
+        """refs/pull/N/merge merging another commit than the head GitHub reports: the run fails on it, closed, for a
+        queued pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(394, {"notes.txt": "ahead\n"})
+        other = r.pull(395, {"notes.txt": "other\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/394/head")
+        merge = self.merge_ref(394, other)
+        head = r.pull(396, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 396\nend Foo\n"})
+        facts, _ = self.heads(396, head, [{"number": 394, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#394: its head {ahead[:10]}, fetched by its commit, is not the "
+                                                 f"second parent of refs/pull/394/merge ({other[:10]})"])
+        self.assertNotIn("simulation", facts)
+        result = preflight.evaluate(ready_facts(unread_heads=facts["unread_heads"]), NOW)
+        failed = [c["name"] for c in result["checks"] if not c["ok"]]
+        self.assertEqual((result["verdict"], failed), ("NOT READY", ["heads"]))
+        git(r.path, "update-ref", "-d", "refs/pull/396/head")
+        git(r.path, "update-ref", "refs/pull/396/merge", merge)  # merges #395's head, not #396's
+        facts, _ = self.heads(396, head, [], frozenset({"imports"}))
+        self.assertIn("is not the second parent of refs/pull/396/merge", facts["unread_heads"][0])
+        self.assertNotIn("imports", facts)
+
+    def test_a_head_that_cannot_be_fetched(self):
+        """A head GitHub reports that the remote does not have, by any ref or commit, or that is no commit: the run
+        fails on it, closed, and does not stop (exit status 2)."""
+        r = self.remote
+        head = r.pull(398, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 398\nend Foo\n"})
+        facts, _ = self.heads(398, head, [{"number": 399, "position": 1, "head": "e" * 40}], frozenset({"conflicts"}))
+        self.assertEqual(len(facts["unread_heads"]), 1)
+        self.assertTrue(facts["unread_heads"][0].startswith("#399: its head eeeeeeeeee could not be fetched by its "
+                                                            "commit ("))
+        self.assertNotIn("simulation", facts)
+        tree = git(r.path, "rev-parse", f"{head}^{{tree}}")  # in the clone, with the head fetched above
+        facts, _ = self.heads(398, head, [{"number": 400, "position": 1, "head": tree}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#400: its head {tree[:10]} is not a commit"])
+
+    def cli(self, number: int, head: str, entries: list[dict], *args: str) -> tuple[int, str]:
+        """preflight's exit status and output for this pull request, its other facts ready, compute run here."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        main = self.git.rev_parse("refs/preflight/main")
+
+        def gather(gh, git_, pr, now, only, task):
+            facts = {key: value for key, value in ready_facts(pr=number, head=head).items()
+                     if key not in ("simulation", "files", "duplicates", "imports", "copy_differs", "main")}
+            facts.update(queue={"entries": entries, "own": None}, only=None if only is None else sorted(only))
+            preflight.compute(self.git, facts, number, head, main, only)
+            return facts
+
+        out = io.StringIO()
+        with mock.patch.object(preflight, "read_token", return_value="t"), \
+                mock.patch.object(preflight, "GitHub", return_value=FakeGitHub({})), \
+                mock.patch.object(preflight, "gather", side_effect=gather), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            status = preflight.main([str(number), "--git-dir", str(Path(self.tmp.name, "cli", "repo.git")), *args],
+                                    now=NOW)
+        return status, out.getvalue()
+
+    def test_a_pull_ref_that_vanishes_after_the_listing(self):
+        """refs/pull/N/head listed, then gone before the fetch: preflight lists the refs again and fetches that head by
+        its commit, checked as any other, so the run ends with a verdict (exit status 0 or 1), never 2, for a queued
+        pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(406, {"notes.txt": "ahead\n"})
+        head = r.pull(407, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 407\nend Foo\n"})
+        r.pull(408, {"notes.txt": "408\n"})
+        listing = preflight.Git.pull_refs
+
+        def run(vanished: int, *call) -> tuple[int, str]:
+            first = []
+
+            def listed_then_gone(git_, numbers):
+                refs = listing(git_, numbers)
+                if not first:
+                    first.append(True)
+                    git(r.path, "update-ref", "-d", f"refs/pull/{vanished}/head")
+                return refs
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed_then_gone):
+                return self.cli(*call)
+
+        status, out = run(406, 407, head, [{"number": 406, "position": 1, "head": ahead}])
+        self.assertIn(status, (0, 1))
+        self.assertNotIn("FAIL  heads", out)
+        status, out = run(408, 408, "e" * 40, [], "--only", "imports")  # gone, and its head cannot be fetched
+        self.assertEqual(status, 1)
+        self.assertIn("FAIL  heads", out)
+        self.assertIn("#408: its head eeeeeeeeee could not be fetched by its commit", out)
+
+    def test_a_merge_ref_that_appears_before_the_last_failed_fetch(self):
+        """A first fetch that fails, then, between the second listing and the second fetch, refs/pull/N/head gone and
+        a refs/pull/N/merge that contradicts the head: a fresh listing's merge ref still decides (exit status 1, NOT
+        READY), with --only imports and in a full run."""
+        r = self.remote
+        other = r.pull(410, {"notes.txt": "other\n"})
+        listing, fetch = preflight.Git.pull_refs, preflight.Git.fetch
+
+        def run(number: int, *args: str) -> tuple[int, str]:
+            head = r.pull(number, {"library/MathlibExt/A.lean": f"namespace Foo\ndef a := {number}\nend Foo\n"})
+            listings, ref_fetches = [], []
+
+            def listed(git_, numbers):
+                refs = listing(git_, numbers)
+                listings.append(numbers)
+                if len(listings) == 2:  # its head ref gone, and a merge ref that merges another head
+                    git(r.path, "update-ref", "-d", f"refs/pull/{number}/head")
+                    self.merge_ref(number, other)
+                return refs
+
+            def fetched(git_, refspecs):
+                if refspecs[0].startswith("+refs/pull/"):
+                    ref_fetches.append(refspecs)
+                    if len(ref_fetches) == 1:
+                        raise preflight.Failure("git fetch: a failure that passes")
+                return fetch(git_, refspecs)
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed), \
+                    mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetched):
+                status, out = self.cli(number, head, [], *args)
+            self.assertEqual((len(listings), len(ref_fetches)), (3, 2))  # no third fetch by a pull ref
+            return status, out
+
+        for number, args in ((411, ["--only", "imports"]), (412, [])):
+            status, out = run(number, *args)
+            self.assertEqual(status, 1, out)
+            self.assertIn("FAIL  heads", out)
+            self.assertIn(f"is not the second parent of refs/pull/{number}/merge", out)
+
+    def test_its_own_head_without_its_pull_ref(self):
+        """This pull request without refs/pull/N/head: its head is fetched by its commit, checked against
+        refs/pull/N/merge, or alone when GitHub has no such ref (it drops it while a pull request conflicts)."""
+        r = self.remote
+        head = r.pull(404, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 404\nend Foo\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/404/head")
+        self.merge_ref(404, head)
+        facts, asked = self.heads(404, head, [], frozenset({"conflicts"}))
+        self.assertEqual((asked[-2:], "unread_heads" in facts, facts["simulation"]["main"]["clean"]),
+                         ([head, git(r.path, "rev-parse", "refs/pull/404/merge")], False, True))
+        git(r.path, "update-ref", "-d", "refs/pull/404/merge")
+        facts, _ = self.heads(404, head, [], frozenset({"imports"}))
+        self.assertEqual((facts.get("unread_heads"), facts["imports"]["found"]), (None, []))
 
     def test_its_own_change_to_code_that_main_changed_too(self):
         r = self.remote
@@ -2236,22 +2565,29 @@ class GitTests(unittest.TestCase):
             preflight.compute(self.git, facts, number, head, main)
             self.assertEqual(facts[changed], [ci] if number == 341 else ["tools/lint"], number)
 
-    def test_generated_names_alone_need_a_passing_build(self):
+    def test_generated_names_alone_are_looked_up_in_main(self):
         r = self.remote
-        head = r.pull(355, {"MathlibExt/R.lean": "namespace Outer.Inner\nattribute [reassoc] foo\nend Outer.Inner\n"})
+        head = r.pull(355, {"library/MathlibExt/R.lean": "namespace Outer.Inner\nattribute [reassoc] foo\nend Outer.Inner\n"})
         self.fetch(355)
-        main = self.git.rev_parse("refs/preflight/main")
-        alone = self.git.commit_tree(self.git.merge_tree(main, head)["tree"], [main], "candidate")
-        changes = preflight.head_changes(self.git, main, [head])
-        result = preflight.find_duplicates(self.git, main, main, [{"before": main, "after": alone, "entries": []}], [],
-                                           changes, None)
-        self.assertEqual((result["names"], result["places"]), (0, True))  # names Lean generates, none written out
-        verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=dict(result, ci_unknown="x")), NOW)
+
+        def result() -> dict:
+            main = self.git.rev_parse("refs/preflight/main")
+            alone = self.git.commit_tree(self.git.merge_tree(main, head)["tree"], [main], "candidate")
+            return preflight.find_duplicates(self.git, main, main, [{"before": main, "after": alone, "entries": []}],
+                                             [], preflight.head_changes(self.git, main, [head]))
+        first = result()
+        self.assertEqual((first["names"], first["places"], first["unpredictable"]), (0, True, []))  # none exists yet
+        r.write({"library/MathlibExt/Assoc.lean": "namespace Outer\ndef foo_assoc := 1\nend Outer\n"})
+        r.commit("Merge pull request #356 from x")  # main declares one of the names it may generate
+        self.fetch()
+        self.assertEqual(result()["unpredictable"], ["Outer.foo_assoc, which an attribute command may generate, if its "
+                                                     "target resolves there"])
+        verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=result()), NOW)
         self.assertFalse(verdict["ready"])
 
     def test_names_that_any_merge_places(self):
         r = self.remote
-        new = {"MathlibExt/New.lean": "namespace Foo\ndef a := 2\nend Foo\n"}
+        new = {"library/MathlibExt/New.lean": "namespace Foo\ndef a := 2\nend Foo\n"}
         head = r.pull(353, new)
         ahead = r.pull(354, new)  # a queued pull request with the same file
         self.fetch(353, 354)
@@ -2264,15 +2600,15 @@ class GitTests(unittest.TestCase):
         changes = preflight.head_changes(self.git, main, [head, ahead])
         merges = [{"before": tip, "after": both, "entries": ["#354"]},  # it places nothing there...
                   {"before": main, "after": alone, "entries": []}]  # ...but Foo.a where #354 leaves first
-        result = preflight.find_duplicates(self.git, main, main, merges, entries, changes, None)
+        result = preflight.find_duplicates(self.git, main, main, merges, entries, changes)
         self.assertEqual(result["names"], 1)
         verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=dict(result, ci_unknown="x")), NOW)
         self.assertFalse(verdict["ready"])
 
     def test_merges_are_kept(self):
         r = self.remote
-        left = r.pull(295, {"MathlibExt/K1.lean": "def k1 := 1\n"})
-        right = r.pull(296, {"MathlibExt/K2.lean": "def k2 := 2\n"})
+        left = r.pull(295, {"library/MathlibExt/K1.lean": "def k1 := 1\n"})
+        right = r.pull(296, {"library/MathlibExt/K2.lean": "def k2 := 2\n"})
         self.fetch(295, 296)
         merges = []
         real = self.git.run
@@ -2287,8 +2623,8 @@ class GitTests(unittest.TestCase):
 
     def test_compute_finds_a_queued_head_inside_the_candidate(self):
         r = self.remote
-        lower = r.pull(112, {"MathlibExt/L.lean": "namespace Foo\ndef low := 1\nend Foo\n"})
-        upper = r.pull(113, {"MathlibExt/U.lean": "namespace Foo\ndef up := 1\nend Foo\n"}, base=lower)
+        lower = r.pull(112, {"library/MathlibExt/L.lean": "namespace Foo\ndef low := 1\nend Foo\n"})
+        upper = r.pull(113, {"library/MathlibExt/U.lean": "namespace Foo\ndef up := 1\nend Foo\n"}, base=lower)
         facts = {"base": "main", "ci": None, "queue": {"entries": [{"number": 112, "position": 1, "head": lower}]}}
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
@@ -2297,18 +2633,18 @@ class GitTests(unittest.TestCase):
 
     def test_blob_sizes_are_bounded(self):
         r = self.remote
-        head = r.pull(114, {"MathlibExt/Big.lean": "-- " + "x" * 2000 + "\n"})
+        head = r.pull(114, {"library/MathlibExt/Big.lean": "-- " + "x" * 2000 + "\n"})
         self.fetch(114)
-        oid = self.git.out("rev-parse", f"{head}:MathlibExt/Big.lean")
+        oid = self.git.out("rev-parse", f"{head}:library/MathlibExt/Big.lean")
         self.git.prefetch({oid})
         with mock.patch.object(preflight, "MAX_BLOB_BYTES", 1000), self.assertRaises(preflight.Failure):
             self.git.blobs({oid})
         with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 1000), self.assertRaises(preflight.Failure):
             self.git.blobs({oid})
         self.assertIn(oid, self.git.blobs({oid}))
-        small = r.pull(115, {"MathlibExt/Small.lean": "-- " + "y" * 900 + "\n"})
+        small = r.pull(115, {"library/MathlibExt/Small.lean": "-- " + "y" * 900 + "\n"})
         self.fetch(115)
-        other = self.git.out("rev-parse", f"{small}:MathlibExt/Small.lean")
+        other = self.git.out("rev-parse", f"{small}:library/MathlibExt/Small.lean")
         self.git.prefetch({other})
         fresh = preflight.Git(self.git.dir, self.git.url)
         with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 2500):
@@ -2355,10 +2691,10 @@ class GitTests(unittest.TestCase):
 
     def test_parsers_whose_names_may_meet(self):
         r = self.remote
-        plain = r.pull(137, {"MathlibExt/Pa1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        suffixed = r.pull(138, {"MathlibExt/Pa2.lean": 'namespace N\nsyntax "quuxprobe_1" : term\nend N\n'})
-        dotted = r.pull(139, {"MathlibExt/Pa3.lean": 'namespace N\nsyntax "alpha.beta" : term\nend N\n'})
-        theorem = r.pull(140, {"MathlibExt/Pa4.lean": "namespace N\ntheorem «termAlpha.beta» : True := trivial\nend N\n"})
+        plain = r.pull(137, {"library/MathlibExt/Pa1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        suffixed = r.pull(138, {"library/MathlibExt/Pa2.lean": 'namespace N\nsyntax "quuxprobe_1" : term\nend N\n'})
+        dotted = r.pull(139, {"library/MathlibExt/Pa3.lean": 'namespace N\nsyntax "alpha.beta" : term\nend N\n'})
+        theorem = r.pull(140, {"library/MathlibExt/Pa4.lean": "namespace N\ntheorem «termAlpha.beta» : True := trivial\nend N\n"})
         self.fetch(137, 138, 139, 140)
         main = self.git.rev_parse("refs/preflight/main")
         for (queued, number), head in (((plain, 137), suffixed), ((suffixed, 138), plain)):  # both orders
@@ -2370,10 +2706,10 @@ class GitTests(unittest.TestCase):
 
     def test_quoted_parser_and_category_names(self):
         r = self.remote
-        parser = r.pull(145, {"MathlibExt/Q1.lean": 'namespace N\nsyntax (name := «two words») "probe" : term\nend N\n'})
-        theorem = r.pull(146, {"MathlibExt/Q2.lean": "namespace N\ntheorem «two words» : True := trivial\nend N\n"})
-        category = r.pull(147, {"MathlibExt/Q3.lean": "declare_syntax_cat «two words»\n"})
-        twin = r.pull(148, {"MathlibExt/Q4.lean": "declare_syntax_cat «two words»\n"})
+        parser = r.pull(145, {"library/MathlibExt/Q1.lean": 'namespace N\nsyntax (name := «two words») "probe" : term\nend N\n'})
+        theorem = r.pull(146, {"library/MathlibExt/Q2.lean": "namespace N\ntheorem «two words» : True := trivial\nend N\n"})
+        category = r.pull(147, {"library/MathlibExt/Q3.lean": "declare_syntax_cat «two words»\n"})
+        twin = r.pull(148, {"library/MathlibExt/Q4.lean": "declare_syntax_cat «two words»\n"})
         self.fetch(145, 146, 147, 148)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h, name in (((parser, 145), theorem, "N.«two words»"), ((theorem, 146), parser, "N.«two words»"),
@@ -2385,9 +2721,9 @@ class GitTests(unittest.TestCase):
 
     def test_unknown_parsers_against_predicted_ones(self):
         r = self.remote
-        unknown = r.pull(149, {"MathlibExt/U1.lean": 'namespace N\nsyntax "probe" many(term) : term\nend N\n'})
-        predicted = r.pull(150, {"MathlibExt/U2.lean": 'namespace N\nsyntax "probe" term : term\nend N\n'})
-        dotted = r.pull(151, {"MathlibExt/U3.lean": "namespace N\ntheorem «a.b» : True := trivial\nend N\n"})
+        unknown = r.pull(149, {"library/MathlibExt/U1.lean": 'namespace N\nsyntax "probe" many(term) : term\nend N\n'})
+        predicted = r.pull(150, {"library/MathlibExt/U2.lean": 'namespace N\nsyntax "probe" term : term\nend N\n'})
+        dotted = r.pull(151, {"library/MathlibExt/U3.lean": "namespace N\ntheorem «a.b» : True := trivial\nend N\n"})
         self.fetch(149, 150, 151)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((unknown, 149), predicted), ((predicted, 150), unknown), ((unknown, 149), dotted)):
@@ -2396,8 +2732,8 @@ class GitTests(unittest.TestCase):
 
     def test_scoped_notations_may_meet(self):
         r = self.remote
-        queued = r.pull(152, {"MathlibExt/Sc1.lean": 'scoped[N] notation "‖" x "‖" => x\n'})
-        head = r.pull(153, {"MathlibExt/Sc2.lean": 'namespace N\nscoped notation "‖" y "‖" => y\nend N\n'})
+        queued = r.pull(152, {"library/MathlibExt/Sc1.lean": 'scoped[N] notation "‖" x "‖" => x\n'})
+        head = r.pull(153, {"library/MathlibExt/Sc2.lean": 'namespace N\nscoped notation "‖" y "‖" => y\nend N\n'})
         self.fetch(152, 153)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 152), head), ((head, 153), queued)):
@@ -2406,8 +2742,8 @@ class GitTests(unittest.TestCase):
 
     def test_simps_on_a_quoted_name(self):
         r = self.remote
-        queued = r.pull(154, {"MathlibExt/Sm1.lean": "namespace N\n@[simps apply] def «my.e» : Nat ≃ Nat := Equiv.refl _\nend N\n"})
-        head = r.pull(155, {"MathlibExt/Sm2.lean": "namespace N\ntheorem «my.e_apply» : True := trivial\nend N\n"})
+        queued = r.pull(154, {"library/MathlibExt/Sm1.lean": "namespace N\n@[simps apply] def «my.e» : Nat ≃ Nat := Equiv.refl _\nend N\n"})
+        head = r.pull(155, {"library/MathlibExt/Sm2.lean": "namespace N\ntheorem «my.e_apply» : True := trivial\nend N\n"})
         self.fetch(154, 155)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 154), head), ((head, 155), queued)):  # both orders: a hand check
@@ -2416,10 +2752,10 @@ class GitTests(unittest.TestCase):
 
     def test_nested_helpers_and_shared_lines(self):
         r = self.remote
-        nested = r.pull(162, {"MathlibExt/Nh1.lean": "def f := g 1\nwhere\n  g (n : Nat) : Nat := h n\n  where\n    h (m : Nat) : Nat := m\n"})
-        explicit = r.pull(163, {"MathlibExt/Nh2.lean": "def f.g.h : Nat := 2\n"})
-        shared = r.pull(164, {"MathlibExt/Nh3.lean": "namespace N\ndef a := 1 def b := 2\nend N\n"})
-        named = r.pull(165, {"MathlibExt/Nh4.lean": "namespace N\ndef b := 3\nend N\n"})
+        nested = r.pull(162, {"library/MathlibExt/Nh1.lean": "def f := g 1\nwhere\n  g (n : Nat) : Nat := h n\n  where\n    h (m : Nat) : Nat := m\n"})
+        explicit = r.pull(163, {"library/MathlibExt/Nh2.lean": "def f.g.h : Nat := 2\n"})
+        shared = r.pull(164, {"library/MathlibExt/Nh3.lean": "namespace N\ndef a := 1 def b := 2\nend N\n"})
+        named = r.pull(165, {"library/MathlibExt/Nh4.lean": "namespace N\ndef b := 3\nend N\n"})
         self.fetch(162, 163, 164, 165)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((nested, 162), explicit), ((explicit, 163), nested)):
@@ -2430,15 +2766,15 @@ class GitTests(unittest.TestCase):
 
     def test_shared_lines_parsers_and_quoted_let_rec(self):
         r = self.remote
-        shared = r.pull(177, {"MathlibExt/Pl1.lean": "namespace N\ndef a := 1 def termQuuxprobe := 2\nend N\n"})
-        parser = r.pull(178, {"MathlibExt/Pl2.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        rec = r.pull(179, {"MathlibExt/Pl3.lean": "namespace N\ndef f : Nat :=\n  let rec «two words» : Nat := 1\n  1\nend N\n"})
-        explicit = r.pull(180, {"MathlibExt/Pl4.lean": "def N.f.«two words» : Nat := 3\n"})
+        shared = r.pull(177, {"library/MathlibExt/Pl1.lean": "namespace N\ndef a := 1 def termQuuxprobe := 2\nend N\n"})
+        parser = r.pull(178, {"library/MathlibExt/Pl2.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        rec = r.pull(179, {"library/MathlibExt/Pl3.lean": "namespace N\ndef f : Nat :=\n  let rec «two words» : Nat := 1\n  1\nend N\n"})
+        explicit = r.pull(180, {"library/MathlibExt/Pl4.lean": "def N.f.«two words» : Nat := 3\n"})
         self.fetch(177, 178, 179, 180)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((shared, 177), parser), ((parser, 178), shared)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
         for (q, number), h in (((rec, 179), explicit), ((explicit, 180), rec)):
             found = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)["found"]
             self.assertEqual([(d["name"], d["source"]) for d in found], [("N.f.«two words»", f"#{number}")])
@@ -2446,8 +2782,8 @@ class GitTests(unittest.TestCase):
     def test_duplicate_scan_parses_each_blob_once(self):
         r = self.remote
         same = "namespace Same\ndef many := 1\nend Same\n"
-        queued = r.pull(185, {f"MathlibExt/Same{i}.lean": same for i in range(24)})
-        head = r.pull(186, {"MathlibExt/Mine.lean": "def mine := 1\n"})
+        queued = r.pull(185, {f"library/MathlibExt/Same{i}.lean": same for i in range(24)})
+        head = r.pull(186, {"library/MathlibExt/Mine.lean": "def mine := 1\n"})
         self.fetch(185, 186)
         main = self.git.rev_parse("refs/preflight/main")
         real = preflight.declarations
@@ -2457,39 +2793,39 @@ class GitTests(unittest.TestCase):
 
     def test_an_unknown_command_may_declare_any_name(self):
         r = self.remote
-        hashed = r.pull(200, {"MathlibExt/Mc3.lean": "namespace N\n#emit_def dup\nend N\n"})
+        hashed = r.pull(200, {"library/MathlibExt/Mc3.lean": "namespace N\n#emit_def dup\nend N\n"})
         self.fetch(200)
-        macro = r.pull(181, {"MathlibExt/Mc1.lean": "namespace N\nmy_macro dup\nend N\n"})
-        plain = r.pull(182, {"MathlibExt/Mc2.lean": "def dup := 2\n"})
+        macro = r.pull(181, {"library/MathlibExt/Mc1.lean": "namespace N\nmy_macro dup\nend N\n"})
+        plain = r.pull(182, {"library/MathlibExt/Mc2.lean": "def dup := 2\n"})
         self.fetch(181, 182)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 181), plain), ((plain, 182), macro), ((hashed, 200), plain), ((plain, 182), hashed)):
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
 
     def test_an_end_on_a_shared_line_and_quoted_helpers(self):
         r = self.remote
-        ended = r.pull(170, {"MathlibExt/E5.lean": "namespace N\ndef a := 1 end N\ndef dup := 1\n"})
-        root = r.pull(171, {"MathlibExt/E6.lean": "def dup := 2\n"})
-        quoted = r.pull(172, {"MathlibExt/E7.lean": "namespace N\ndef f := 1\nwhere\n  «two words» : Nat := 2\nend N\n"})
-        explicit = r.pull(173, {"MathlibExt/E8.lean": "def N.f.«two words» : Nat := 3\n"})
+        ended = r.pull(170, {"library/MathlibExt/E5.lean": "namespace N\ndef a := 1 end N\ndef dup := 1\n"})
+        root = r.pull(171, {"library/MathlibExt/E6.lean": "def dup := 2\n"})
+        quoted = r.pull(172, {"library/MathlibExt/E7.lean": "namespace N\ndef f := 1\nwhere\n  «two words» : Nat := 2\nend N\n"})
+        explicit = r.pull(173, {"library/MathlibExt/E8.lean": "def N.f.«two words» : Nat := 3\n"})
         self.fetch(170, 171, 172, 173)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((ended, 170), root), ((root, 171), ended)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"] or result["found"], (number, result))
+            self.assertTrue(result["unpredictable"] or result["found"], (number, result))
         for (q, number), h in (((quoted, 172), explicit), ((explicit, 173), quoted)):
             found = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)["found"]
             self.assertEqual([(d["name"], d["source"]) for d in found], [("N.f.«two words»", f"#{number}")])
 
     def test_module_local_names_clash_only_in_one_file(self):
         r = self.remote
-        one = r.pull(187, {"WantedExt/W1.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
-        two = r.pull(188, {"WantedExt/W2.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
-        r.write({"WantedExt/W3.lean": "namespace N\n" + FILLER + "end N\n"})
+        one = r.pull(187, {"library/WantedExt/W1.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
+        two = r.pull(188, {"library/WantedExt/W2.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
+        r.write({"library/WantedExt/W3.lean": "namespace N\n" + FILLER + "end N\n"})
         base = r.commit("Merge pull request #189 from x")
-        top = r.pull(190, {"WantedExt/W3.lean": "namespace N\ntheorem_wanted shared : True\n" + FILLER + "end N\n"}, base=base)
-        bottom = r.pull(191, {"WantedExt/W3.lean": "namespace N\n" + FILLER + "theorem_wanted shared : True\nend N\n"}, base=base)
+        top = r.pull(190, {"library/WantedExt/W3.lean": "namespace N\ntheorem_wanted shared : True\n" + FILLER + "end N\n"}, base=base)
+        bottom = r.pull(191, {"library/WantedExt/W3.lean": "namespace N\n" + FILLER + "theorem_wanted shared : True\nend N\n"}, base=base)
         self.fetch(187, 188, 190, 191)
         main = self.git.rev_parse("refs/preflight/main")
         apart = self.duplicates(main, [{"number": 187, "position": 1, "head": one}], two)
@@ -2499,8 +2835,8 @@ class GitTests(unittest.TestCase):
 
     def test_an_attribute_command_collides(self):
         r = self.remote
-        queued = r.pull(193, {"MathlibExt/At1.lean": "namespace N\ntheorem foo : True := trivial\nattribute [reassoc] foo\nend N\n"})
-        head = r.pull(194, {"MathlibExt/At2.lean": "namespace N\ntheorem foo_assoc : True := trivial\nend N\n"})
+        queued = r.pull(193, {"library/MathlibExt/At1.lean": "namespace N\ntheorem foo : True := trivial\nattribute [reassoc] foo\nend N\n"})
+        head = r.pull(194, {"library/MathlibExt/At2.lean": "namespace N\ntheorem foo_assoc : True := trivial\nend N\n"})
         self.fetch(193, 194)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 193), head), ((head, 194), queued)):
@@ -2509,19 +2845,19 @@ class GitTests(unittest.TestCase):
 
     def test_module_local_names_in_every_file_and_spelling(self):
         r = self.remote
-        r.write({"WantedExt/Z.lean": "namespace N\n" + FILLER + "end N\n"})
+        r.write({"library/WantedExt/Z.lean": "namespace N\n" + FILLER + "end N\n"})
         base = r.commit("Merge pull request #195 from x")
-        top = r.pull(196, {"WantedExt/Z.lean": "namespace N\nprivate def «dup» := 1\n" + FILLER + "end N\n"}, base=base)
-        bottom = r.pull(197, {"WantedExt/Z.lean": "namespace N\n" + FILLER + "private def dup := 2\nend N\n",
-                              "WantedExt/A.lean": "namespace N\nprivate def dup := 3\nend N\n"}, base=base)
+        top = r.pull(196, {"library/WantedExt/Z.lean": "namespace N\nprivate def «dup» := 1\n" + FILLER + "end N\n"}, base=base)
+        bottom = r.pull(197, {"library/WantedExt/Z.lean": "namespace N\n" + FILLER + "private def dup := 2\nend N\n",
+                              "library/WantedExt/A.lean": "namespace N\nprivate def dup := 3\nend N\n"}, base=base)
         self.fetch(196, 197)
         found = self.duplicates(base, [{"number": 196, "position": 1, "head": top}], bottom)["found"]
-        self.assertEqual([(d["name"], d["source"], d["path"]) for d in found], [("N.dup", "#196", "WantedExt/Z.lean")])
+        self.assertEqual([(d["name"], d["source"], d["path"]) for d in found], [("N.dup", "#196", "library/WantedExt/Z.lean")])
 
     def test_possible_names_from_an_attribute_command(self):
         r = self.remote
-        maybe = r.pull(198, {"MathlibExt/Pa5.lean": "namespace Outer\nopen Inner\nattribute [reassoc] foo\nend Outer\n"})
-        explicit = r.pull(199, {"MathlibExt/Pa6.lean": "theorem Outer.Inner.foo_assoc : True := trivial\n"})
+        maybe = r.pull(198, {"library/MathlibExt/Pa5.lean": "namespace Outer\nopen Inner\nattribute [reassoc] foo\nend Outer\n"})
+        explicit = r.pull(199, {"library/MathlibExt/Pa6.lean": "theorem Outer.Inner.foo_assoc : True := trivial\n"})
         self.fetch(198, 199)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((maybe, 198), explicit), ((explicit, 199), maybe)):  # both orders: a hand check
@@ -2533,8 +2869,8 @@ class GitTests(unittest.TestCase):
 
     def test_possible_attribute_names_against_parsers(self):
         r = self.remote
-        attr = r.pull(201, {"MathlibExt/Ap1.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
-        parser = r.pull(202, {"MathlibExt/Ap2.lean": 'namespace N\nsyntax "probe_assoc" : term\nend N\n'})
+        attr = r.pull(201, {"library/MathlibExt/Ap1.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
+        parser = r.pull(202, {"library/MathlibExt/Ap2.lean": 'namespace N\nsyntax "probe_assoc" : term\nend N\n'})
         self.fetch(201, 202)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((attr, 201), parser), ((parser, 202), attr)):  # both orders: a hand check
@@ -2544,8 +2880,8 @@ class GitTests(unittest.TestCase):
 
     def test_reserved_equation_names(self):
         r = self.remote
-        definition = r.pull(205, {"MathlibExt/Eq1.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n"})
-        explicit = r.pull(206, {"MathlibExt/Eq2.lean": "theorem N.f.eq_1 : True := trivial\n"})
+        definition = r.pull(205, {"library/MathlibExt/Eq1.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n"})
+        explicit = r.pull(206, {"library/MathlibExt/Eq2.lean": "theorem N.f.eq_1 : True := trivial\n"})
         self.fetch(205, 206)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((definition, 205), explicit), ((explicit, 206), definition)):  # both orders
@@ -2555,9 +2891,9 @@ class GitTests(unittest.TestCase):
 
     def test_reserved_equation_names_of_helpers(self):
         r = self.remote
-        helper = r.pull(207, {"MathlibExt/Eq3.lean": "namespace N\ndef f : Nat := go 1\nwhere\n  go : Nat → Nat\n"
+        helper = r.pull(207, {"library/MathlibExt/Eq3.lean": "namespace N\ndef f : Nat := go 1\nwhere\n  go : Nat → Nat\n"
                                                      "    | 0 => 0\n    | n + 1 => go n\nend N\n"})
-        explicit = r.pull(208, {"MathlibExt/Eq4.lean": "theorem N.f.go.eq_1 : True := trivial\n"})
+        explicit = r.pull(208, {"library/MathlibExt/Eq4.lean": "theorem N.f.go.eq_1 : True := trivial\n"})
         self.fetch(207, 208)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((helper, 207), explicit), ((explicit, 208), helper)):  # both orders
@@ -2566,21 +2902,21 @@ class GitTests(unittest.TestCase):
 
     def test_an_unknown_command_against_possible_names(self):
         r = self.remote
-        macro = r.pull(203, {"MathlibExt/Um1.lean": "namespace N\nemit_assoc termProbe\nend N\n"})
-        attr = r.pull(204, {"MathlibExt/Um2.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
+        macro = r.pull(203, {"library/MathlibExt/Um1.lean": "namespace N\nemit_assoc termProbe\nend N\n"})
+        attr = r.pull(204, {"library/MathlibExt/Um2.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
         self.fetch(203, 204)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 203), attr), ((attr, 204), macro)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
 
     def test_a_field_label_whatever_its_visibility(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #229 from x")
-        top = r.pull(230, {"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n" + body + "end N\n"}, base=base)
-        bottom = r.pull(231, {"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "  x : Nat\nend N\n"}, base=base)
+        top = r.pull(230, {"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n" + body + "end N\n"}, base=base)
+        bottom = r.pull(231, {"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "  x : Nat\nend N\n"}, base=base)
         self.fetch(230, 231)
         for (q, number), h in (((top, 230), bottom), ((bottom, 231), top)):  # private against public, both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2590,10 +2926,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure P where\n  p : Nat\n"
-        r.write({"MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #238 from x")
-        parent = r.pull(239, {"MathlibExt/Pp.lean": start + "structure S extends P where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        field = r.pull(240, {"MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "  private toP : Nat\nend N\n"}, base=base)
+        parent = r.pull(239, {"library/MathlibExt/Pp.lean": start + "structure S extends P where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        field = r.pull(240, {"library/MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "  private toP : Nat\nend N\n"}, base=base)
         self.fetch(239, 240)
         for (q, number), h in (((parent, 239), field), ((field, 240), parent)):  # both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2602,10 +2938,10 @@ class GitTests(unittest.TestCase):
     def test_an_unreadable_field_line_against_a_private_field(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #243 from x")
-        groups = r.pull(244, {"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n"}, base=base)
-        private = r.pull(245, {"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
+        groups = r.pull(244, {"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n"}, base=base)
+        private = r.pull(245, {"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(244, 245)
         for (q, number), h in (((groups, 244), private), ((private, 245), groups)):  # both orders: a hand check
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2615,10 +2951,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure P where\n  p : Nat\n"
-        r.write({"MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #246 from x")
-        parent = r.pull(247, {"MathlibExt/Pn.lean": start + "structure S extends parentPart : P where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        field = r.pull(248, {"MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "  private parentPart : Nat\nend N\n"}, base=base)
+        parent = r.pull(247, {"library/MathlibExt/Pn.lean": start + "structure S extends parentPart : P where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        field = r.pull(248, {"library/MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "  private parentPart : Nat\nend N\n"}, base=base)
         self.fetch(247, 248)
         for (q, number), h in (((parent, 247), field), ((field, 248), parent)):  # both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2627,12 +2963,12 @@ class GitTests(unittest.TestCase):
     def test_an_unreadable_field_line_in_two_files(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n",
-                 "MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  b0 : Nat\nend N\n"})  # the same N.S, first
+        r.write({"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n",
+                 "library/MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  b0 : Nat\nend N\n"})  # the same N.S, first
         base = r.commit("Merge pull request #249 from x")
-        groups = r.pull(250, {"MathlibExt/Za.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n",
-                              "MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  (a : Nat) (x : Nat)\n  b0 : Nat\nend N\n"}, base=base)
-        private = r.pull(251, {"MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
+        groups = r.pull(250, {"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n",
+                              "library/MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  (a : Nat) (x : Nat)\n  b0 : Nat\nend N\n"}, base=base)
+        private = r.pull(251, {"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(250, 251)
         for (q, number), h in (((groups, 250), private), ((private, 251), groups)):  # an unrelated file aside, both orders
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2640,12 +2976,12 @@ class GitTests(unittest.TestCase):
 
     def test_a_command_elaborator_that_changes(self):
         r = self.remote
-        r.write({"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n",
-                 "MathlibExt/Use.lean": "namespace N\nemit_dup\nend N\n"})
+        r.write({"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n",
+                 "library/MathlibExt/Use.lean": "namespace N\nemit_dup\nend N\n"})
         base = r.commit("Merge pull request #274 from x")
-        changed = r.pull(275, {"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.dup\nend N\n"}, base=base)
-        same = r.pull(276, {"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n-- note\n"}, base=base)
-        candidate = r.pull(277, {"MathlibExt/New.lean": "namespace N\ndef dup := 1\nend N\n"}, base=base)
+        changed = r.pull(275, {"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.dup\nend N\n"}, base=base)
+        same = r.pull(276, {"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n-- note\n"}, base=base)
+        candidate = r.pull(277, {"library/MathlibExt/New.lean": "namespace N\ndef dup := 1\nend N\n"}, base=base)
         self.fetch(275, 276, 277)
         result = self.duplicates(base, [{"number": 275, "position": 1, "head": changed}], candidate)
         self.assertTrue(any("elab_rules" in item for item in result["unpredictable"]), result)  # consumers unchanged, still a hand check
@@ -2656,10 +2992,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure Parent where\n  p : Nat\nabbrev Alias := Parent\n"
-        r.write({"MathlibExt/Al.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Al.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #269 from x")
-        alias = r.pull(270, {"MathlibExt/Al.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        explicit = r.pull(271, {"MathlibExt/Al2.lean": "def N.S.toParent : Nat := 0\n"}, base=base)
+        alias = r.pull(270, {"library/MathlibExt/Al.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        explicit = r.pull(271, {"library/MathlibExt/Al2.lean": "def N.S.toParent : Nat := 0\n"}, base=base)
         self.fetch(270, 271)
         for (q, number), h in (((alias, 270), explicit), ((explicit, 271), alias)):  # both orders: a hand check
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2669,11 +3005,11 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure lower where\n  p : Nat\nabbrev Alias := lower\n"
-        r.write({"MathlibExt/Lw.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Lw.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #278 from x")
-        alias = r.pull(279, {"MathlibExt/Lw.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        explicit = r.pull(280, {"MathlibExt/Lw2.lean": "def N.S.tolower : Nat := 0\n"}, base=base)
-        plain = r.pull(281, {"MathlibExt/Lw3.lean": "namespace M\nstructure P where\n  p : Nat\nstructure S extends P where\n  a : Nat\nend M\n"}, base=base)
+        alias = r.pull(279, {"library/MathlibExt/Lw.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        explicit = r.pull(280, {"library/MathlibExt/Lw2.lean": "def N.S.tolower : Nat := 0\n"}, base=base)
+        plain = r.pull(281, {"library/MathlibExt/Lw3.lean": "namespace M\nstructure P where\n  p : Nat\nstructure S extends P where\n  a : Nat\nend M\n"}, base=base)
         self.fetch(279, 280, 281)
         result = self.duplicates(base, [{"number": 279, "position": 1, "head": alias}], explicit)
         self.assertTrue(any("tolower" in item for item in result["unpredictable"]), result)  # Lean does not capitalise
@@ -2688,11 +3024,11 @@ class GitTests(unittest.TestCase):
 
     def test_private_fields_clash_in_one_file(self):
         r = self.remote
-        r.write({"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n" + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"})
+        r.write({"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n" + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"})
         base = r.commit("Merge pull request #221 from x")
-        top = r.pull(222, {"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n"
+        top = r.pull(222, {"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n"
                            + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"}, base=base)
-        bottom = r.pull(223, {"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n"
+        bottom = r.pull(223, {"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n"
                               + "".join(f"  f{i} : Nat\n" for i in range(8)) + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(222, 223)
         found = self.duplicates(base, [{"number": 222, "position": 1, "head": top}], bottom)["found"]
@@ -2703,25 +3039,25 @@ class GitTests(unittest.TestCase):
         head = r.pull(192, {"notes.txt": "n\n"})
         self.fetch(192)
         main = self.git.rev_parse("refs/preflight/main")
-        with mock.patch.object(preflight, "MAX_MAIN_CHANGES", 0):
+        with mock.patch.object(preflight, "main_names", side_effect=AssertionError("main's index was read")):
             result = self.duplicates(main, [], head)
-        self.assertEqual((result["names"], result["found"], result["incomplete"]), (0, [], None))
+        self.assertEqual((result["names"], result["found"]), (0, []))
 
     def test_nested_modules_collide(self):
         r = self.remote
-        queued = r.pull(217, {"MathlibExt/Deep/Er/Down/Q.lean": "namespace N\ndef nestedDup := 1\nend N\n"})
-        head = r.pull(218, {"MathlibExt/Other/Place/H.lean": "namespace N\ndef nestedDup := 2\nend N\n"})
+        queued = r.pull(217, {"library/MathlibExt/Deep/Er/Down/Q.lean": "namespace N\ndef nestedDup := 1\nend N\n"})
+        head = r.pull(218, {"library/MathlibExt/Other/Place/H.lean": "namespace N\ndef nestedDup := 2\nend N\n"})
         self.fetch(217, 218)
         main = self.git.rev_parse("refs/preflight/main")
         changed = [path for _, _, path in self.git.diff_raw(main, head)]
-        self.assertEqual(changed, ["MathlibExt/Other/Place/H.lean"])  # the library pathspec reaches nested modules
+        self.assertEqual(changed, ["library/MathlibExt/Other/Place/H.lean"])  # the library pathspec reaches nested modules
         found = self.duplicates(main, [{"number": 217, "position": 1, "head": queued}], head)["found"]
         self.assertEqual([(d["name"], d["source"]) for d in found], [("N.nestedDup", "#217")])
 
     def test_where_helpers_collide(self):
         r = self.remote
-        queued = r.pull(157, {"MathlibExt/H1.lean": "def f : Nat := go where\n  go : Nat := 1\n"})
-        head = r.pull(158, {"MathlibExt/H2.lean": "def f.go : Nat := 2\n"})
+        queued = r.pull(157, {"library/MathlibExt/H1.lean": "def f : Nat := go where\n  go : Nat := 1\n"})
+        head = r.pull(158, {"library/MathlibExt/H2.lean": "def f.go : Nat := 2\n"})
         self.fetch(157, 158)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 157), head), ((head, 158), queued)):
@@ -2730,8 +3066,8 @@ class GitTests(unittest.TestCase):
 
     def test_a_scope_name_with_a_space(self):
         r = self.remote
-        queued = r.pull(141, {"MathlibExt/Sp1.lean": "namespace «A B»\ndef helper := 1\nend «A B»\n"})
-        head = r.pull(142, {"MathlibExt/Sp2.lean": "theorem «A B».helper : True := trivial\n"})
+        queued = r.pull(141, {"library/MathlibExt/Sp1.lean": "namespace «A B»\ndef helper := 1\nend «A B»\n"})
+        head = r.pull(142, {"library/MathlibExt/Sp2.lean": "theorem «A B».helper : True := trivial\n"})
         self.fetch(141, 142)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 141), head), ((head, 142), queued)):
@@ -2740,10 +3076,10 @@ class GitTests(unittest.TestCase):
 
     def test_unnamed_syntax_against_a_named_parser(self):
         r = self.remote
-        queued = r.pull(127, {"MathlibExt/Sy1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        parser = r.pull(128, {"MathlibExt/Sy2.lean": 'namespace N\nsyntax (name := termQuuxprobe) "other" : term\nend N\n'})
-        theorem = r.pull(129, {"MathlibExt/Sy3.lean": "namespace N\ntheorem termQuuxprobe : True := trivial\nend N\n"})
-        group = r.pull(130, {"MathlibExt/Sy4.lean": 'namespace N\nsyntax "bar" many(term) : term\nend N\n'})
+        queued = r.pull(127, {"library/MathlibExt/Sy1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        parser = r.pull(128, {"library/MathlibExt/Sy2.lean": 'namespace N\nsyntax (name := termQuuxprobe) "other" : term\nend N\n'})
+        theorem = r.pull(129, {"library/MathlibExt/Sy3.lean": "namespace N\ntheorem termQuuxprobe : True := trivial\nend N\n"})
+        group = r.pull(130, {"library/MathlibExt/Sy4.lean": 'namespace N\nsyntax "bar" many(term) : term\nend N\n'})
         self.fetch(127, 128, 129, 130)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 127, "position": 1, "head": queued}]
@@ -2751,8 +3087,8 @@ class GitTests(unittest.TestCase):
         for head in (parser, theorem):  # Lean names the queued parser N.termQuuxprobe, or that with a suffix
             result = self.duplicates(main, entries, head)
             self.assertEqual((result["found"], result["unpredictable"]), ([], [hand.format("N.termQuuxprobe")]))
-        escaped = r.pull(133, {"MathlibExt/Sy5.lean": 'namespace N\nsyntax "\\u0071uuxprobe" : term\nend N\n'})
-        suffixed = r.pull(134, {"MathlibExt/Sy6.lean": "namespace N\ntheorem termQuuxprobe_1 : True := trivial\n"
+        escaped = r.pull(133, {"library/MathlibExt/Sy5.lean": 'namespace N\nsyntax "\\u0071uuxprobe" : term\nend N\n'})
+        suffixed = r.pull(134, {"library/MathlibExt/Sy6.lean": "namespace N\ntheorem termQuuxprobe_1 : True := trivial\n"
                                                        "theorem termQuuxprobe_10 : True := trivial\nend N\n"})
         self.fetch(133, 134)
         result = self.duplicates(main, [{"number": 133, "position": 1, "head": escaped}], theorem)
@@ -2835,7 +3171,7 @@ class GitTests(unittest.TestCase):
         self.assertTrue(result["main"]["clean"])
         self.assertFalse(result["candidate"]["clean"])
         self.assertEqual(result["candidate"]["conflicts_with"]["number"], 3)
-        self.assertEqual(result["candidate"]["conflicts_with"]["files"], ["MathlibExt/A.lean"])
+        self.assertEqual(result["candidate"]["conflicts_with"]["files"], ["library/MathlibExt/A.lean"])
         alone, _ = self.simulate(main, self.entries[:2], self.head)
         self.assertTrue(alone["candidate"]["clean"])
 
@@ -2843,7 +3179,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ahead = r.pull(6, {"notes.txt": "ahead\n"})
         behind = r.pull(7, {"notes.txt": "behind\n", "lean-toolchain": "leanprover/lean4:v4.37.0\n",
-                            "MathlibExt/A.lean": "namespace Foo\ndef a := 7\nend Foo\n"})
+                            "library/MathlibExt/A.lean": "namespace Foo\ndef a := 7\nend Foo\n"})
         self.fetch(6, 7)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 6, "position": 1, "head": ahead}, {"number": 7, "position": 2, "head": behind}]
@@ -2856,10 +3192,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         edit = lambda n: "".join(lines[:1] + [f"def filler0 := {n}\n"] + lines[2:])  # noqa: E731
-        ahead = r.pull(26, {"MathlibExt/S.lean": edit(26), "lakefile.toml": 'name = "ahead"\n'})
-        first = r.pull(27, {"MathlibExt/S.lean": edit(27)})
+        ahead = r.pull(26, {"library/MathlibExt/S.lean": edit(26), "lakefile.toml": 'name = "ahead"\n'})
+        first = r.pull(27, {"library/MathlibExt/S.lean": edit(27)})
         second = r.pull(28, {"lakefile.toml": 'name = "second"\n'})
-        head = r.pull(29, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(29, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(26, 27, 28, 29)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": n, "position": i + 1, "head": sha} for i, (n, sha) in enumerate(
@@ -2875,7 +3211,7 @@ class GitTests(unittest.TestCase):
         for i in range(3):
             blockers.append(r.pull(97 + i, {f"f{i}.txt": "blocker\n"}))
             late.append(r.pull(100 + i, {f"f{i}.txt": "late\n"}))
-        head = r.pull(103, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(103, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(*range(97, 104))
         main = self.git.rev_parse("refs/preflight/main")
         order = [(97 + i, b) for i, b in enumerate(blockers)] + [(100 + i, e) for i, e in enumerate(late)]
@@ -2909,7 +3245,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         blocker = r.pull(200, {f"f{i}.txt": "blocker\n" for i in range(6)})
         late = [(201 + i, r.pull(201 + i, {f"f{i}.txt": "late\n"})) for i in range(6)]
-        head = r.pull(210, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(210, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         entries = self.queue_of([(200, blocker)] + late + [(210, head)])[:-1]
         main = self.git.rev_parse("refs/preflight/main")
         result, _ = self.simulate(main, entries, head)
@@ -2957,7 +3293,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         blockers = [(240 + i, r.pull(240 + i, {f"g{i}.txt": "blocker\n"})) for i in range(6)]
         late = [(250 + i, r.pull(250 + i, {f"g{i}.txt": "late\n"})) for i in range(6)]
-        head = r.pull(260, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(260, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(260)
         main = self.git.rev_parse("refs/preflight/main")
         five = self.queue_of(blockers[:5] + late[:5])
@@ -2982,7 +3318,7 @@ class GitTests(unittest.TestCase):
         blockers = [(320 + i, r.pull(320 + i, {f"m{i}.txt": "blocker\n"})) for i in range(6)]
         late = [(330 + i, r.pull(330 + i, {f"m{i}.txt": "late\n"})) for i in range(6)]
         late.append((336, r.pull(336, {"m0.txt": "later\n"})))
-        head = r.pull(340, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(340, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(340)
         main = self.git.rev_parse("refs/preflight/main")
         with self.searches() as made:
@@ -2999,7 +3335,7 @@ class GitTests(unittest.TestCase):
         blocker = r.pull(350, {"n.txt": "blocker\n"})
         left_out = r.pull(351, {"n.txt": "late\n"})
         behind = [(352 + i, r.pull(352 + i, {f"behind{i}.txt": "behind\n"})) for i in range(10)]
-        head = r.pull(365, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(365, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(365)
         main = self.git.rev_parse("refs/preflight/main")
         with self.searches() as made:
@@ -3085,13 +3421,13 @@ class GitTests(unittest.TestCase):
     def test_left_out_entry_with_the_entries_behind_it(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        blocker = r.pull(37, {"MathlibExt/S.lean": "".join(lines[:3] + ["def filler2 := 37\n"] + lines[4:]),
+        blocker = r.pull(37, {"library/MathlibExt/S.lean": "".join(lines[:3] + ["def filler2 := 37\n"] + lines[4:]),
                               "lakefile.toml": 'name = "blocker"\n'})
-        adds = r.pull(38, {"MathlibExt/S.lean": "".join(lines[:6] + ["def shared := 38\n"] + lines[6:]),
+        adds = r.pull(38, {"library/MathlibExt/S.lean": "".join(lines[:6] + ["def shared := 38\n"] + lines[6:]),
                            "lakefile.toml": 'name = "adds"\n'})
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renames = r.pull(39, {"MathlibExt/S.lean": bar})
-        head = r.pull(40, {"MathlibExt/N.lean": "namespace Bar\ndef shared := 40\nend Bar\n"})
+        renames = r.pull(39, {"library/MathlibExt/S.lean": bar})
+        head = r.pull(40, {"library/MathlibExt/N.lean": "namespace Bar\ndef shared := 40\nend Bar\n"})
         self.fetch(37, 38, 39, 40)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": n, "position": i + 1, "head": sha} for i, (n, sha) in enumerate(
@@ -3101,7 +3437,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["candidate"]["alternatives"]["without #37"]["entries"], ["#38", "#39"])
         found = self.duplicates(main, entries, head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Bar.shared", "#38 or #39", "MathlibExt/S.lean")])  # #38 adds it, #39 renames it
+                         [("Bar.shared", "#38 or #39", "library/MathlibExt/S.lean")])  # #38 adds it, #39 renames it
 
     def test_entry_with_two_blockers(self):
         r = self.remote
@@ -3229,29 +3565,16 @@ class GitTests(unittest.TestCase):
             [(91, fixer), (93, blocker), (90, late)])]
         self.assertNotEqual(preflight._admit(self.git, main, entries, entries[2]), "removed")
 
-    def test_a_merge_into_since_that_cannot_be_reproduced(self):
-        r = self.remote
-        lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(47, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 47\n"] + lines[5:])})
-        side = r.pull(48, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 48\n"] + lines[5:])})
-        self.fetch(47, 48)
-        self.assertIsNone(preflight.tested_names(self.git, side, head))
-        main = self.git.rev_parse("refs/preflight/main")
-        simulation, changes = self.simulate(main, [], head)
-        result = preflight.find_duplicates(self.git, main, main, preflight.merges_to_read(simulation, main), [],
-                                           changes, None)
-        self.assertIn(f"the merge of the head into {main[:10]} does not merge cleanly here", result["incomplete"])
-
     def test_derived_instances_are_not_compared(self):
         """A known limitation: the instances that `deriving` generates are not read, so neither a derived
         instance on each side nor an explicit declaration of a derived instance's name counts. An explicit
         declaration on each side still does."""
         r = self.remote
-        queued = r.pull(49, {"MathlibExt/D1.lean": "namespace N\nderiving instance DecidableEq for Var\n"
+        queued = r.pull(49, {"library/MathlibExt/D1.lean": "namespace N\nderiving instance DecidableEq for Var\n"
                                                    "inductive K\n  | a\n  deriving\n    DecidableEq\n"
                                                    "private structure A where\n  x : Nat\n  deriving Inhabited\n"
                                                    "theorem dup : True := trivial\nend N\n"})
-        head = r.pull(50, {"MathlibExt/D2.lean": "namespace N\nderiving instance DecidableEq for\n  Var\n"
+        head = r.pull(50, {"library/MathlibExt/D2.lean": "namespace N\nderiving instance DecidableEq for\n  Var\n"
                                                  "instance instDecidableEqK : True := trivial\n"
                                                  "private structure A where\n  y : Nat\n  deriving Inhabited\n"
                                                  "theorem dup : True := trivial\nend N\n"})
@@ -3264,9 +3587,9 @@ class GitTests(unittest.TestCase):
 
     def test_generated_recursor_collides(self):
         r = self.remote
-        queued = r.pull(61, {"MathlibExt/R1.lean": "namespace N\ninductive S where | a\nend N\n"})
-        head = r.pull(62, {"MathlibExt/R2.lean": "namespace N\ntheorem S.rec : True := trivial\nend N\n"})
-        twin = r.pull(63, {"MathlibExt/R3.lean": "namespace N\ninductive S where | a\nend N\n"})
+        queued = r.pull(61, {"library/MathlibExt/R1.lean": "namespace N\ninductive S where | a\nend N\n"})
+        head = r.pull(62, {"library/MathlibExt/R2.lean": "namespace N\ntheorem S.rec : True := trivial\nend N\n"})
+        twin = r.pull(63, {"library/MathlibExt/R3.lean": "namespace N\ninductive S where | a\nend N\n"})
         self.fetch(61, 62, 63)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 61, "position": 1, "head": queued}]
@@ -3276,11 +3599,12 @@ class GitTests(unittest.TestCase):
         self.assertEqual([(d["name"], d["source"]) for d in found], [("N.S", "#61")])
 
     def test_this_copy_against_mains(self):
-        """This file and the merge_areas.py it loads, both against main's copies."""
+        """This file and the scripts it loads, merge_areas.py and import_policy.py, against main's copies."""
         r = self.remote
         main = self.git.rev_parse("refs/preflight/main")
         self.assertIsNone(preflight.copy_differs(self.git, main))  # main has no copy yet
-        r.write({preflight.SELF: Path(preflight.__file__).read_text()})
+        r.write({preflight.SELF: Path(preflight.__file__).read_text(),
+                 preflight.POLICY_SCRIPT: Path(preflight.import_policy.__file__).read_text()})
         alone = r.commit("Merge pull request #74 from x")  # no merge_areas.py on main: it cannot be checked
         r.write({preflight.AREAS_SCRIPT: Path(preflight.merge_areas.__file__).read_text()})
         same = r.commit("Merge pull request #75 from x")
@@ -3288,20 +3612,65 @@ class GitTests(unittest.TestCase):
         other = r.commit("Merge pull request #76 from x")
         r.write({preflight.SELF: Path(preflight.__file__).read_text(), preflight.AREAS_SCRIPT: "# another version\n"})
         areas = r.commit("Merge pull request #77 from x")
+        r.write({preflight.AREAS_SCRIPT: Path(preflight.merge_areas.__file__).read_text(),
+                 preflight.POLICY_SCRIPT: "# another version\n"})
+        policy = r.commit("Merge pull request #78 from x")
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
         self.assertIsNone(preflight.copy_differs(self.git, alone))
         self.assertIs(preflight.copy_differs(self.git, same), False)
         self.assertIs(preflight.copy_differs(self.git, other), True)
         self.assertIs(preflight.copy_differs(self.git, areas), True)
+        self.assertIs(preflight.copy_differs(self.git, policy), True)
+
+    def test_imports_that_mains_policy_refuses(self):
+        """The Lean files of the audited libraries, test libraries too, that the head adds or changes, read at the head
+        and checked against main's mayImport table, with neither the queue nor a merge for `--only imports`; one that is
+        not UTF-8 fails too, as does anything there that is not a regular file; a main without the table as a regular
+        file leaves the check undone, never passed."""
+        r = self.remote
+        git(r.path, "checkout", "-q", "--detach", r.main)
+        r.write({"library/MathlibExt/Bad.lean": "/- c -/\npublic import CSLibExt.Code\n",
+                 "library/tests/MathlibExtTest/T.lean": "import MathlibExt.A\nimport CSLibExt.Code\n",
+                 "library/CSLibExt/Code.lean": "import MathlibExt.A\n", "docs/Probe.lean": "import CSLibExt.Code\n"})
+        (r.path / "library/MathlibExt/Latin.lean").write_bytes(b"import Caf\xe9\n")
+        (r.path / "library/MathlibExt/Link.lean").symlink_to("Bad.lean")
+        (r.path / "library/MathlibExt/Folder").symlink_to("../CSLibExt", target_is_directory=True)
+        git(r.path, "add", "-A")
+        head = r.commit("pull 400")
+        git(r.path, "update-ref", "refs/pull/400/head", head)
+        git(r.path, "checkout", "-q", "main")
+        self.fetch(400)
+        queued = {"number": 402, "head": "e" * 40, "position": 1}  # a queued pull request the remote does not have
+        facts = {"base": "main", "queue": {"entries": [queued]}}
+        preflight.compute(self.git, facts, 400, head, self.git.rev_parse("refs/preflight/main"), frozenset({"imports"}))
+        self.assertEqual((facts["imports"]["files"], [item.split(" (")[0] for item in facts["imports"]["found"]]),
+                         (6, ["library/MathlibExt/Bad.lean:2: MathlibExt.Bad must not import CSLibExt.Code",
+                              "library/MathlibExt/Folder: not a regular file", "library/MathlibExt/Latin.lean: the file is not UTF-8",
+                              "library/MathlibExt/Link.lean: not a regular file",
+                              "library/tests/MathlibExtTest/T.lean:2: MathlibExtTest.T must not import CSLibExt.Code"]))
+        self.assertEqual((self.git.merges, "simulation" in facts), (0, False))
+        unavailable = {"files": 0, "found": [],
+                       "unavailable": f"main has no {preflight.import_policy.POLICY_PATH} that is a regular file"}
+        git(r.path, "rm", "-q", preflight.import_policy.POLICY_PATH)
+        main = r.commit("Merge pull request #401 from x")
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        preflight.compute(self.git, facts, 400, head, main, frozenset({"imports"}))
+        self.assertEqual(facts["imports"], unavailable)
+        r.write({preflight.import_policy.POLICY_PATH + "/archived.lean": "an old table\n"})  # a folder in its place
+        git(r.path, "add", "-A")
+        main = r.commit("Merge pull request #403 from x")
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        preflight.compute(self.git, facts, 400, head, main, frozenset({"imports"}))
+        self.assertEqual(facts["imports"], unavailable)
 
     def test_no_merged_tree_is_no_pass(self):
         """A pull request that conflicts with main has no merged tree to read: the duplicate check is then
         unavailable, never a merge that adds no declaration, though the head adds a name a queued entry adds."""
         r = self.remote
-        r.write({"MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n"})
+        r.write({"library/MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n"})
         main = r.commit("Merge pull request #393 from x")  # main edits the line the head edits too
-        head = r.pull(394, {"MathlibExt/A.lean": "namespace Foo\ndef a := 394\nend Foo\n",
-                            "MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"})
+        head = r.pull(394, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 394\nend Foo\n",
+                            "library/MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"})
         self.fetch(394)
         entries = self.entries[:1]  # #1 adds Foo.dup too
         simulation, _ = self.simulate(main, entries, head)
@@ -3326,17 +3695,17 @@ class GitTests(unittest.TestCase):
         duplicates = next(c for c in verdict["checks"] if c["name"] == "duplicates")
         self.assertEqual((duplicates["ok"], verdict["ready"]), (False, False))
         self.assertIn("not compared with #3", " ".join(duplicates["items"]))
-        fixed = r.pull(395, {"MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n",
-                             "MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"}, base=main)
+        fixed = r.pull(395, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n",
+                             "library/MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"}, base=main)
         self.fetch(395)  # the same name, once it merges with main: read, and found
         self.assertEqual([d["name"] for d in self.duplicates(main, entries, fixed)["found"]], ["Foo.dup"])
 
     def test_duplicates_blame_the_entry_that_adds_the_name(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        edits = r.pull(85, {"MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 85\n"] + lines[3:])})
-        adds = r.pull(86, {"MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 86\n"] + lines[7:])})
-        head = r.pull(87, {"MathlibExt/D5.lean": "namespace Foo\ndef dup := 87\nend Foo\n"})
+        edits = r.pull(85, {"library/MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 85\n"] + lines[3:])})
+        adds = r.pull(86, {"library/MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 86\n"] + lines[7:])})
+        head = r.pull(87, {"library/MathlibExt/D5.lean": "namespace Foo\ndef dup := 87\nend Foo\n"})
         self.fetch(85, 86, 87)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 85, "position": 1, "head": edits}, {"number": 86, "position": 2, "head": adds}]
@@ -3347,11 +3716,11 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ci_base = r.main
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        r.write({"MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 0\n"] + lines[7:])})
+        r.write({"library/MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 0\n"] + lines[7:])})
         main = r.commit("Merge pull request #94 from x")  # main adds Foo.dup after the CI run
-        edits = r.pull(95, {"MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 95\n"] + lines[3:7]
+        edits = r.pull(95, {"library/MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 95\n"] + lines[3:7]
                                                          + ["def dup := 0\n"] + lines[7:])}, base=main)
-        head = r.pull(96, {"MathlibExt/D6.lean": "namespace Foo\ndef dup := 96\nend Foo\n"}, base=ci_base)
+        head = r.pull(96, {"library/MathlibExt/D6.lean": "namespace Foo\ndef dup := 96\nend Foo\n"}, base=ci_base)
         self.fetch(95, 96)
         found = self.duplicates(main, [{"number": 95, "position": 1, "head": edits}], head, since=ci_base)["found"]
         self.assertEqual([(d["name"], d["source"]) for d in found], [("Foo.dup", "main")])
@@ -3361,20 +3730,20 @@ class GitTests(unittest.TestCase):
         ci_base = r.main
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         added = [f"def dup{i} := 0\n" for i in range(4)]
-        r.write({"MathlibExt/S.lean": "".join(lines[:7] + added + lines[7:])})
+        r.write({"library/MathlibExt/S.lean": "".join(lines[:7] + added + lines[7:])})
         main = r.commit("Merge pull request #107 from x")
-        head = r.pull(108, {"MathlibExt/D7.lean": "namespace Foo\n" + "".join(added) + "end Foo\n"}, base=ci_base)
+        head = r.pull(108, {"library/MathlibExt/D7.lean": "namespace Foo\n" + "".join(added) + "end Foo\n"}, base=ci_base)
         self.fetch(108)
         with mock.patch.object(self.git, "run", wraps=self.git.run) as run:
             found = self.duplicates(main, [], head, since=ci_base)["found"]
         self.assertEqual(sorted((d["name"], d["source"]) for d in found), [(f"Foo.dup{i}", "main") for i in range(4)])
-        lookups = [c for c in run.call_args_list if c.args[:1] == ("rev-parse",) and ":MathlibExt/S.lean" in c.args[-1]]
-        self.assertEqual(len(lookups), 2)  # main's and the CI base's copies, once each
+        lookups = [c for c in run.call_args_list if c.args[:1] == ("rev-parse",) and ":library/MathlibExt/S.lean" in c.args[-1]]
+        self.assertEqual(lookups, [])  # main's copies come from its index: no file is looked up again
 
     def test_generated_ctor_idx_impl_collides(self):
         r = self.remote
-        inductive = r.pull(131, {"MathlibExt/C1.lean": "namespace N\ninductive S where | a | b\nend N\n"})
-        impl = r.pull(132, {"MathlibExt/C2.lean": "namespace N\ndef S.ctorIdx._impl : Nat := 0\nend N\n"})
+        inductive = r.pull(131, {"library/MathlibExt/C1.lean": "namespace N\ninductive S where | a | b\nend N\n"})
+        impl = r.pull(132, {"library/MathlibExt/C2.lean": "namespace N\ndef S.ctorIdx._impl : Nat := 0\nend N\n"})
         self.fetch(131, 132)
         main = self.git.rev_parse("refs/preflight/main")
         for queued, number, head in ((inductive, 131, impl), (impl, 132, inductive)):  # both orders
@@ -3383,8 +3752,8 @@ class GitTests(unittest.TestCase):
 
     def test_escaped_names_collide(self):
         r = self.remote
-        queued = r.pull(135, {"MathlibExt/E3.lean": "namespace N\ndef «dup» := 1\nend N\n"})
-        head = r.pull(136, {"MathlibExt/E4.lean": "namespace «N»\ndef dup := 2\nend «N»\n"})
+        queued = r.pull(135, {"library/MathlibExt/E3.lean": "namespace N\ndef «dup» := 1\nend N\n"})
+        head = r.pull(136, {"library/MathlibExt/E4.lean": "namespace «N»\ndef dup := 2\nend «N»\n"})
         self.fetch(135, 136)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 135, "position": 1, "head": queued}], head)["found"]
@@ -3394,8 +3763,8 @@ class GitTests(unittest.TestCase):
 
     def test_namespace_on_two_lines_collides(self):
         r = self.remote
-        queued = r.pull(143, {"MathlibExt/Ns1.lean": "namespace\n  Foo\ndef dup := 1\nend Foo\n"})
-        head = r.pull(144, {"MathlibExt/Ns2.lean": "def Foo.dup := 2\n"})
+        queued = r.pull(143, {"library/MathlibExt/Ns1.lean": "namespace\n  Foo\ndef dup := 1\nend Foo\n"})
+        head = r.pull(144, {"library/MathlibExt/Ns2.lean": "def Foo.dup := 2\n"})
         self.fetch(143, 144)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 143, "position": 1, "head": queued}], head)["found"]
@@ -3403,47 +3772,47 @@ class GitTests(unittest.TestCase):
 
     def test_structure_fields_collide(self):
         r = self.remote
-        queued = r.pull(41, {"MathlibExt/St.lean": "namespace N\nstructure S where\n  x : Nat\nend N\n"})
-        head = r.pull(42, {"MathlibExt/Sx.lean": "namespace N.S\ndef x : Nat := 0\nend N.S\n"})
+        queued = r.pull(41, {"library/MathlibExt/St.lean": "namespace N\nstructure S where\n  x : Nat\nend N\n"})
+        head = r.pull(42, {"library/MathlibExt/Sx.lean": "namespace N.S\ndef x : Nat := 0\nend N.S\n"})
         self.fetch(41, 42)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 41, "position": 1, "head": queued}], head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("N.S.x", "#41", "MathlibExt/St.lean")])
+                         [("N.S.x", "#41", "library/MathlibExt/St.lean")])
 
     def test_duplicates_in_libraries_only(self):
         main = self.git.rev_parse("refs/preflight/main")
         result = self.duplicates(main, self.entries[:2], self.head)
         self.assertEqual(result["names"], 1)
         self.assertEqual([(d["name"], d["source"], d["path"], d["other_path"]) for d in result["found"]],
-                         [("Foo.dup", "#1", "MathlibExt/C.lean", "MathlibExt/B.lean")])
+                         [("Foo.dup", "#1", "library/MathlibExt/C.lean", "library/MathlibExt/B.lean")])
 
     def test_renames_and_namespaces_in_the_merge(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         with_shared = "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])
-        head = r.pull(15, {"MathlibExt/S.lean": with_shared})
+        head = r.pull(15, {"library/MathlibExt/S.lean": with_shared})
         git(r.path, "checkout", "-q", "--detach", r.main)
-        git(r.path, "mv", "MathlibExt/S.lean", "MathlibExt/Renamed.lean")
-        r.write({"MathlibExt/Extra.lean": "namespace Foo\ndef shared := 1\nend Foo\n"})
+        git(r.path, "mv", "library/MathlibExt/S.lean", "library/MathlibExt/Renamed.lean")
+        r.write({"library/MathlibExt/Extra.lean": "namespace Foo\ndef shared := 1\nend Foo\n"})
         renamed = r.commit("rename S and add Foo.shared elsewhere")
         git(r.path, "update-ref", "refs/pull/16/head", renamed)
         git(r.path, "checkout", "-q", "main")
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renamespaced = r.pull(17, {"MathlibExt/S.lean": bar, "MathlibExt/Extra.lean": "namespace Bar\ndef shared := 1\nend Bar\n"})
+        renamespaced = r.pull(17, {"library/MathlibExt/S.lean": bar, "library/MathlibExt/Extra.lean": "namespace Bar\ndef shared := 1\nend Bar\n"})
         self.fetch(15, 16, 17)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 16, "position": 1, "head": renamed}], head)["found"]
         self.assertEqual([(d["name"], d["path"], d["source"], d["other_path"]) for d in found],
-                         [("Foo.shared", "MathlibExt/Renamed.lean", "#16", "MathlibExt/Extra.lean")])
+                         [("Foo.shared", "library/MathlibExt/Renamed.lean", "#16", "library/MathlibExt/Extra.lean")])
         found = self.duplicates(main, [{"number": 17, "position": 1, "head": renamespaced}], head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Bar.shared", "#17", "MathlibExt/Extra.lean")])
+                         [("Bar.shared", "#17", "library/MathlibExt/Extra.lean")])
 
     def test_anonymous_instances_and_generated_names(self):
         r = self.remote
-        queued = r.pull(18, {"MathlibExt/I1.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨0⟩⟩\nend Foo\n"})
-        head = r.pull(19, {"MathlibExt/I2.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨1⟩⟩\n"
+        queued = r.pull(18, {"library/MathlibExt/I1.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨0⟩⟩\nend Foo\n"})
+        head = r.pull(19, {"library/MathlibExt/I2.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨1⟩⟩\n"
                                                  "@[simps] def e : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
         self.fetch(18, 19)
         main = self.git.rev_parse("refs/preflight/main")
@@ -3451,7 +3820,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual([(d.get("instance", False), d["name"], d["source"]) for d in result["found"]],
                          [(False, "Foo.instInhabitedPt", "#18")])  # the same approximate name, reported once
         self.assertEqual(result["unpredictable"], ["@[simps] on Foo.e"])
-        other = r.pull(20, {"MathlibExt/I3.lean": "namespace Foo\ninstance : Inhabited (Option Pt) := ⟨none⟩\nend Foo\n"})
+        other = r.pull(20, {"library/MathlibExt/I3.lean": "namespace Foo\ninstance : Inhabited (Option Pt) := ⟨none⟩\nend Foo\n"})
         self.fetch(20)
         result = self.duplicates(main, [{"number": 20, "position": 1, "head": other}], head)
         self.assertEqual([(d.get("instance", False), d["name"], d["source"]) for d in result["found"]],
@@ -3459,54 +3828,56 @@ class GitTests(unittest.TestCase):
 
     def test_names_that_only_the_merge_creates(self):
         r = self.remote
-        r.write({"MathlibExt/Old.lean": "namespace Bar\ndef shared := 0\nend Bar\n"})
+        r.write({"library/MathlibExt/Old.lean": "namespace Bar\ndef shared := 0\nend Bar\n"})
         git(r.path, "commit", "-q", "-m", "Merge pull request #21 from x")
         base = git(r.path, "rev-parse", "HEAD")
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(22, {"MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])}, base=base)
+        head = r.pull(22, {"library/MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])}, base=base)
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renamespaced = r.pull(23, {"MathlibExt/S.lean": bar}, base=base)
+        renamespaced = r.pull(23, {"library/MathlibExt/S.lean": bar}, base=base)
         self.fetch(22, 23)
         result = self.duplicates(base, [{"number": 23, "position": 1, "head": renamespaced}], head)
-        self.assertIn("names that the head does not add (Bar.shared)", result["incomplete"])
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in result["found"]],
+                         [("Bar.shared", "main", "library/MathlibExt/Old.lean")])  # looked up in all of main
 
-    def test_tested_names_come_from_the_merge_into_since(self):
+    def test_a_name_the_queue_gives_it_is_looked_up_in_main(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(30, {"MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])})
+        head = r.pull(30, {"library/MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])})
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        r.write({"MathlibExt/S.lean": bar, "MathlibExt/Old.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
+        r.write({"library/MathlibExt/S.lean": bar, "library/MathlibExt/Old.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
         since = r.commit("Merge pull request #31 from x")  # the head merged into this main: Bar.shared
-        back = r.pull(32, {"MathlibExt/S.lean": "".join(lines)}, base=since)  # Bar back to Foo
+        back = r.pull(32, {"library/MathlibExt/S.lean": "".join(lines)}, base=since)  # Bar back to Foo
         self.fetch(30, 32)
         alone = self.duplicates(since, [], head, since=since)
-        self.assertEqual((alone["found"], alone["incomplete"]), ([], None))  # its merge into `since` is fine
+        self.assertEqual(alone["found"], [])  # its merge into this main is fine
         queued = self.duplicates(since, [{"number": 32, "position": 1, "head": back}], head, since=since)
-        self.assertIn("names that the head does not add (Foo.shared)", queued["incomplete"])
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in queued["found"]],
+                         [("Foo.shared", "main", "library/MathlibExt/Old.lean")])
 
     def test_left_out_entries_meet_main_since_the_merge_base(self):
         r = self.remote
         base = r.main
-        r.write({"MathlibExt/Added.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
+        r.write({"library/MathlibExt/Added.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
         main = r.commit("Merge pull request #33 from x")
         removes = r.pull(34, {"lakefile.toml": 'name = "removes"\n'}, base=main)
         git(r.path, "checkout", "-q", "--detach", removes)
-        git(r.path, "rm", "-q", "MathlibExt/Added.lean")
+        git(r.path, "rm", "-q", "library/MathlibExt/Added.lean")
         removes = r.commit("remove main's copy")
         git(r.path, "update-ref", "refs/pull/34/head", removes)
         git(r.path, "checkout", "-q", "main")
         keeps = r.pull(35, {"lakefile.toml": 'name = "keeps"\n'}, base=main)
-        head = r.pull(36, {"MathlibExt/N.lean": "namespace Foo\ndef shared := 1\nend Foo\n"}, base=base)
+        head = r.pull(36, {"library/MathlibExt/N.lean": "namespace Foo\ndef shared := 1\nend Foo\n"}, base=base)
         self.fetch(34, 35, 36)
         entries = [{"number": 34, "position": 1, "head": removes}, {"number": 35, "position": 2, "head": keeps}]
         found = self.duplicates(main, entries, head, since=base)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Foo.shared", "main", "MathlibExt/Added.lean")])
+                         [("Foo.shared", "main", "library/MathlibExt/Added.lean")])
 
     def test_names_generated_on_the_other_side(self):
         r = self.remote
-        queued = r.pull(24, {"MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
-        head = r.pull(25, {"MathlibExt/G2.lean": "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"})
+        queued = r.pull(24, {"library/MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
+        head = r.pull(25, {"library/MathlibExt/G2.lean": "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"})
         self.fetch(24, 25)
         main = self.git.rev_parse("refs/preflight/main")
         result = self.duplicates(main, [{"number": 24, "position": 1, "head": queued}], head)
@@ -3514,8 +3885,8 @@ class GitTests(unittest.TestCase):
 
     def test_paired_alias_collides(self):
         r = self.remote
-        paired = r.pull(9, {"MathlibExt/P.lean": "namespace Foo\nalias ⟨fwd, bwd⟩ := Iff.rfl\nend Foo\n"})
-        head = r.pull(14, {"MathlibExt/Q.lean": "namespace Foo\ntheorem bwd : True := trivial\nend Foo\n"})
+        paired = r.pull(9, {"library/MathlibExt/P.lean": "namespace Foo\nalias ⟨fwd, bwd⟩ := Iff.rfl\nend Foo\n"})
+        head = r.pull(14, {"library/MathlibExt/Q.lean": "namespace Foo\ntheorem bwd : True := trivial\nend Foo\n"})
         self.fetch(9, 14)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 9, "position": 1, "head": paired}], head)["found"]
@@ -3531,14 +3902,14 @@ class GitTests(unittest.TestCase):
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         top = "".join(lines[:2] + ["def shared := 1\n"] + lines[2:])
         bottom = "".join(lines[:-1] + ["def shared := 2\n"] + lines[-1:])
-        early = r.pull(4, {"MathlibExt/S.lean": top})
-        late = r.pull(11, {"MathlibExt/S.lean": bottom})
-        same = r.pull(5, {"MathlibExt/S.lean": bottom})
+        early = r.pull(4, {"library/MathlibExt/S.lean": top})
+        late = r.pull(11, {"library/MathlibExt/S.lean": bottom})
+        same = r.pull(5, {"library/MathlibExt/S.lean": bottom})
         self.fetch(4, 5, 11)
         main = self.git.rev_parse("refs/preflight/main")
         twice = self.duplicates(main, [{"number": 4, "position": 1, "head": early}], late)
         self.assertEqual([(d["name"], d["path"], d["other_path"]) for d in twice["found"]],
-                         [("Foo.shared", "MathlibExt/S.lean", "MathlibExt/S.lean")])
+                         [("Foo.shared", "library/MathlibExt/S.lean", "library/MathlibExt/S.lean")])
         once = self.duplicates(main, [{"number": 5, "position": 1, "head": same}], late)
         self.assertEqual(once["found"], [])
 
@@ -3547,14 +3918,14 @@ class GitTests(unittest.TestCase):
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         without = "".join(line for line in lines if not line.startswith("def filler3 "))
         moved = "namespace Foo\ndef filler3 := 3\nend Foo\n"
-        first = r.pull(8, {"MathlibExt/S.lean": without, "MathlibExt/Y.lean": moved})
-        second = r.pull(12, {"MathlibExt/S.lean": without, "MathlibExt/Z.lean": moved})
-        alone = r.pull(13, {"MathlibExt/S.lean": without, "MathlibExt/Y.lean": moved})
+        first = r.pull(8, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Y.lean": moved})
+        second = r.pull(12, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Z.lean": moved})
+        alone = r.pull(13, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Y.lean": moved})
         self.fetch(8, 12, 13)
         main = self.git.rev_parse("refs/preflight/main")
         both = self.duplicates(main, [{"number": 8, "position": 1, "head": first}], second)
         self.assertEqual([(d["name"], d["path"], d["other_path"]) for d in both["found"]],
-                         [("Foo.filler3", "MathlibExt/Z.lean", "MathlibExt/Y.lean")])
+                         [("Foo.filler3", "library/MathlibExt/Z.lean", "library/MathlibExt/Y.lean")])
         self.assertEqual(self.duplicates(main, [], alone)["found"], [])
 
     def test_duplicates_on_main_since_the_merge_base(self):
@@ -3564,9 +3935,248 @@ class GitTests(unittest.TestCase):
         self.fetch()
         result = self.duplicates(main, [], self.head, since=r.main)
         self.assertEqual([(d["source"], d["main_pr"]) for d in result["found"]], [("main", 1)])
-        self.assertEqual(self.duplicates(main, [], self.head, since=main)["found"], [])
-        with mock.patch.object(preflight, "MAX_MAIN_CHANGES", 0):
-            self.assertIn("main changed 1 library", self.duplicates(main, [], self.head, since=r.main)["incomplete"])
+        # Main's index holds every copy, whatever the merge base: no pull request changed it on main since this one.
+        again = self.duplicates(main, [], self.head, since=main)["found"]
+        self.assertEqual([(d["source"], d["main_pr"]) for d in again], [("main", None)])
+
+    def test_an_old_merge_base_needs_no_merge_of_main(self):
+        """A pull request whose merge base is far behind main: main has since added thousands of library files. Its
+        names are looked up in main's index of all of them, with no limit on how many main changed: a new name passes,
+        and one that main declares in a file added since the merge base is found (made-up files)."""
+        r = self.remote
+        base = r.main
+        r.write({f"library/MathlibExt/Gen/F{i}.lean": f"namespace Gen{i}\ndef f := {i}\nend Gen{i}\n" for i in range(3001)})
+        main = r.commit("Merge pull request #400 from x")
+        fresh = r.pull(401, {"library/MathlibExt/Fresh.lean": "namespace Fresh\ndef only := 1\nend Fresh\n"}, base=base)
+        clash = r.pull(402, {"library/MathlibExt/Clash.lean": "namespace Gen7\ndef f := 2\nend Gen7\n"}, base=base)
+        self.fetch(401, 402)
+        with contextlib.redirect_stderr(io.StringIO()) as note:
+            passing = self.duplicates(main, [], fresh, since=base)
+        self.assertEqual((passing["names"], passing["found"], passing["unpredictable"]), (1, [], []))
+        self.assertNotIn("unavailable", passing)
+        self.assertIn("of main's files", note.getvalue())  # read once; the store serves the next runs
+        self.assertEqual(preflight.evaluate(ready_facts(duplicates=passing), NOW)["verdict"], "READY")
+        with contextlib.redirect_stderr(io.StringIO()) as note:
+            found = self.duplicates(main, [], clash, since=base)["found"]
+        self.assertEqual(note.getvalue(), "")
+        self.assertEqual([(d["name"], d["source"], d["other_path"], d["main_pr"]) for d in found],
+                         [("Gen7.f", "main", "library/MathlibExt/Gen/F7.lean", 400)])
+
+    def test_a_renamed_declaration_meets_main(self):
+        """A name the pull request renames a declaration to counts as added: one that main declares is found, even in
+        the file it changes. A declaration moved to another file under its own name is no duplicate."""
+        r = self.remote
+        lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
+        renamed = r.pull(410, {"library/MathlibExt/S.lean": "".join(lines[:4] + ["def filler4 := 3\n"] + lines[5:])})
+        moved = r.pull(411, {"library/MathlibExt/A.lean": "", "library/MathlibExt/Moved.lean": "namespace Foo\ndef a := 1\nend Foo\n"})
+        self.fetch(410, 411)
+        main = self.git.rev_parse("refs/preflight/main")
+        found = self.duplicates(main, [], renamed)["found"]
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
+                         [("Foo.filler4", "main", "library/MathlibExt/S.lean")])
+        self.assertEqual(self.duplicates(main, [], moved)["found"], [])
+
+    def test_main_names_are_kept_between_runs(self):
+        r = self.remote
+        main = self.git.rev_parse("refs/preflight/main")
+        real = preflight.declarations
+
+        def at(commit: str) -> dict:
+            return preflight.main_names(self.git, commit, commit)[0]
+        with mock.patch.object(preflight, "declarations", side_effect=real) as parse:
+            first = at(main)
+            self.assertIn(("Foo.filler3", 5), first["library/MathlibExt/S.lean"])
+            self.assertEqual(parse.call_count, 2)  # main's two library files, MathlibExtTest's aside
+            self.assertEqual(at(main), first)
+            self.assertEqual(parse.call_count, 2)  # from the store
+            r.write({"library/MathlibExt/A.lean": "namespace Foo\ndef a := 1\ndef b := 2\nend Foo\n"})
+            moved = r.commit("Merge pull request #420 from x")
+            self.fetch()
+            self.assertIn(("Foo.b", 3), at(moved)["library/MathlibExt/A.lean"])
+            self.assertEqual(parse.call_count, 3)  # the one file that changed
+            store = Path(f"{self.git.dir}.names.json")
+            saved = json.loads(store.read_text())
+            emptied = {oid: [[], tag] for oid, (_, tag) in saved["blobs"].items()}  # well formed, its tags kept
+            forged = {oid: [[], preflight.hmac.new(b"another key", json.dumps(  # tagged without the token's key
+                [saved["reader"], oid, []], ensure_ascii=False, separators=(",", ":")).encode(), "sha256").hexdigest()]
+                for oid in saved["blobs"]}
+            odd_tag = {oid: [found, "é" * 64] for oid, (found, _) in saved["blobs"].items()}  # not a hex digest
+            unencodable = {oid: [[["Foo.\ud800", 1]], tag] for oid, (_, tag) in saved["blobs"].items()}
+            for broken in ("{", dict(saved, reader="another reader"), dict(saved, blobs=emptied),
+                           dict(saved, blobs=forged), dict(saved, blobs=odd_tag), dict(saved, blobs=unencodable)):
+                with self.subTest(broken=str(broken)[:60]):
+                    store.write_text(broken if isinstance(broken, str) else json.dumps(broken))
+                    calls = parse.call_count
+                    self.assertIn(("Foo.b", 3), at(moved)["library/MathlibExt/A.lean"])  # read again from the blobs
+                    self.assertEqual(parse.call_count, calls + 2)
+            store.write_text(json.dumps(dict(saved, blobs=emptied)))  # what an unverified entry would hide
+            head = r.pull(421, {"library/MathlibExt/H.lean": "namespace Foo\ndef b := 3\nend Foo\n"}, base=moved)
+            self.fetch(421)
+            self.assertEqual([(d["name"], d["source"]) for d in self.duplicates(moved, [], head)["found"]],
+                             [("Foo.b", "main")])
+            self.git.names_key = None  # no key, no store: each run reads every file
+            store.unlink()
+            calls = parse.call_count
+            at(moved)
+            at(moved)
+            self.assertEqual((parse.call_count, store.exists()), (calls + 4, False))
+
+    def test_main_s_files_are_read_a_bounded_batch_at_a_time(self):
+        main = self.git.rev_parse("refs/preflight/main")
+        self.git.names_key = None
+        whole = preflight.main_names(self.git, main, main)[0]
+        with mock.patch.object(preflight, "NAME_BATCH_BYTES", 1), \
+                mock.patch.object(self.git, "blobs", wraps=self.git.blobs) as blobs:
+            self.assertEqual(preflight.main_names(self.git, main, main)[0], whole)
+        self.assertEqual(sorted(len(c.args[0]) for c in blobs.call_args_list), [1, 1])  # one file a read
+
+    def test_a_library_entry_it_cannot_read_leaves_no_index(self):
+        r = self.remote
+        for kind, add in (("symbolic link", lambda: (r.path / "library/MathlibExt" / "L.lean").symlink_to("A.lean")),
+                          ("submodule", lambda: None)):
+            with self.subTest(kind=kind):
+                git(r.path, "checkout", "-q", "main")
+                add()
+                git(r.path, "add", "-A")
+                if kind == "submodule":  # a gitlink, which no working tree holds
+                    git(r.path, "update-index", "--add", "--cacheinfo", f"160000,{r.main},library/MathlibExt/Sub")
+                main = r.commit(f"Merge pull request #42{len(kind)} from x")
+                head = r.pull(430 + len(kind), {"library/MathlibExt/H.lean": "namespace Foo\ndef h := 1\nend Foo\n"}, base=main)
+                self.fetch(430 + len(kind))
+                result = self.duplicates(main, [], head)
+                self.assertIn(f"a {kind}, whose declarations preflight does not read", result["unavailable"])
+                git(r.path, "rm", "-q", "--cached", {"symbolic link": "library/MathlibExt/L.lean"}.get(kind, "library/MathlibExt/Sub"))
+                if kind == "symbolic link":
+                    (r.path / "library/MathlibExt" / "L.lean").unlink()
+                r.commit(f"Merge pull request #44{len(kind)} from x")
+
+    def test_private_names_in_a_file_the_merge_changes(self):
+        """Main and the pull request each add the same private name to one file, which merges cleanly: a clash in
+        that module, which main's copy of the file shows; the same private name in another file is none."""
+        r = self.remote
+        lines = f"namespace K\n{FILLER}end K\n".splitlines(keepends=True)
+        r.write({"library/MathlibExt/S.lean": "".join(lines)})
+        base = r.commit("Merge pull request #439 from x")
+        r.write({"library/MathlibExt/S.lean": "".join(lines[:2] + ["private def dup := 0\n"] + lines[2:])})
+        main = r.commit("Merge pull request #440 from x")
+        head = r.pull(441, {"library/MathlibExt/S.lean": "".join(lines[:-1] + ["private def dup := 1\n"] + lines[-1:])},
+                      base=base)
+        apart = r.pull(442, {"library/MathlibExt/P.lean": "namespace K\nprivate def dup := 2\nend K\n"}, base=base)
+        self.fetch(441, 442)
+        self.assertEqual([(d["name"], d["source"]) for d in self.duplicates(main, [], head, since=base)["found"]],
+                         [("K.dup", "main")])
+        self.assertEqual(self.duplicates(main, [], apart, since=base)["found"], [])
+
+    def test_markers_main_added_since_the_merge_base(self):
+        """The names that main's attributes and syntax commands may generate, added since the pull request's merge
+        base, however far back, are compared with the names it adds: hand checks, as for the queue's markers."""
+        r = self.remote
+        base = r.main
+        r.write({"library/MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n",
+                 "library/MathlibExt/P1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        main = r.commit("Merge pull request #460 from x")
+        simps = r.pull(461, {"library/MathlibExt/G2.lean":
+                             "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"}, base=base)
+        parser = r.pull(462, {"library/MathlibExt/P2.lean": "namespace N\ndef termQuuxprobe := 2\nend N\n"}, base=base)
+        self.fetch(461, 462)
+        self.assertEqual(self.duplicates(main, [], simps, since=base)["unpredictable"],
+                         ["@[simps] on Foo.simpleBox (main), next to Foo.simpleBox_apply"])
+        self.assertEqual(self.duplicates(main, [], parser, since=base)["unpredictable"],
+                         ["the parser that a syntax command on main adds, named N.termQuuxprobe or N.termQuuxprobe_n, "
+                          "next to N.termQuuxprobe"])
+
+    def test_the_store_is_written_through_a_file_of_its_own(self):
+        """A link where a temporary file of the store might be is never followed: the store is written through a
+        file created under a fresh name, which is gone afterwards."""
+        main = self.git.rev_parse("refs/preflight/main")
+        store = Path(f"{self.git.dir}.names.json")
+        target = store.parent / "elsewhere.txt"
+        target.write_text("untouched")
+        store.with_name(store.name + ".tmp").symlink_to(target)
+        self.assertIn(("Foo.a", 2), preflight.main_names(self.git, main, main)[0]["library/MathlibExt/A.lean"])
+        self.assertEqual(target.read_text(), "untouched")
+        self.assertIn("blobs", json.loads(store.read_text()))
+        self.assertEqual(sorted(p.name for p in store.parent.glob(f"{store.name}.*")), [f"{store.name}.tmp"])
+
+    def test_a_file_main_deleted_is_not_read(self):
+        """Main's additions since the merge base come from the files it changed; one it deleted adds nothing, so its
+        old copy is not read, whatever it holds."""
+        r = self.remote
+        r.write({"library/MathlibExt/Big.lean": "namespace Foo\n" + "-- filler\n" * 400 + "end Foo\n"})
+        base = r.commit("Merge pull request #470 from x")
+        git(r.path, "rm", "-q", "library/MathlibExt/Big.lean")
+        main = r.commit("Merge pull request #471 from x")
+        head = r.pull(472, {"library/MathlibExt/H.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"}, base=base)
+        self.fetch(472)
+        with mock.patch.object(preflight, "MAX_BLOB_BYTES", 2000):  # the deleted file is bigger than that
+            result = self.duplicates(main, [], head, since=base)
+        self.assertEqual((result.get("unavailable"), result["found"], result["unpredictable"]), (None, [], []))
+
+    def test_a_marker_both_sides_add_to_one_file(self):
+        """Main and the pull request each add the same syntax to one file, which merges cleanly: main's copy still
+        counts, beside the pull request's; a merge that removes main's copy leaves none."""
+        r = self.remote
+        lines = f"namespace N\n{FILLER}end N\n".splitlines(keepends=True)
+        r.write({"library/MathlibExt/P.lean": "".join(lines)})
+        base = r.commit("Merge pull request #480 from x")
+        r.write({"library/MathlibExt/P.lean": "".join(lines[:2] + ['syntax "quuxprobe" : term\n'] + lines[2:])})
+        main = r.commit("Merge pull request #481 from x")
+        both = r.pull(482, {"library/MathlibExt/P.lean": "".join(lines[:-1] + ['syntax "quuxprobe" : term\n'] + lines[-1:])},
+                      base=base)
+        removes = r.pull(483, {"library/MathlibExt/P.lean": "".join(lines[:-1] + ["def termQuuxprobe := 2\n"] + lines[-1:])},
+                         base=main)  # main's syntax gone, its name declared
+        self.fetch(482, 483)
+        self.assertEqual(self.duplicates(main, [], both, since=base)["unpredictable"],
+                         ["the parser that a syntax command adds, named N.termQuuxprobe or N.termQuuxprobe_n, next to "
+                          "another parser named after its syntax (N.termQuuxprobe)"])
+        self.assertEqual(self.duplicates(main, [], removes, since=base)["unpredictable"], [])
+
+    def test_equation_names_of_a_definition_on_main(self):
+        """Lean reserves `f.eq_1` and the like for a definition f: declaring one where main defines f, or the
+        reverse, is a hand check, wherever main has it, unless the merge removes main's definition."""
+        r = self.remote
+        r.write({"library/MathlibExt/F.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n",
+                 "library/MathlibExt/E.lean": "namespace N\ntheorem g.eq_1 : True := trivial\nend N\n"})
+        main = r.commit("Merge pull request #450 from x")
+        explicit = r.pull(451, {"library/MathlibExt/H.lean": "namespace N\ntheorem f.eq_1 : True := trivial\nend N\n"},
+                          base=main)
+        defines = r.pull(452, {"library/MathlibExt/G.lean": "namespace N\ndef g : Nat := 0\nend N\n"}, base=main)
+        removes = r.pull(453, {"library/MathlibExt/F.lean": "namespace N\ntheorem f.eq_1 : True := trivial\nend N\n"},
+                         base=main)
+        self.fetch(451, 452, 453)
+        for head, said in ((explicit, "N.f.eq_1, a name Lean reserves for the definition N.f"),
+                           (defines, "N.g.eq_1, a name Lean reserves for the definition N.g")):
+            with self.subTest(said=said):
+                self.assertIn(said, self.duplicates(main, [], head)["unpredictable"])
+        self.assertEqual(self.duplicates(main, [], removes)["unpredictable"], [])  # its own file, main's f gone
+
+    @NEEDS_GIT_245
+    def test_main_s_files_are_read_without_the_run_s_budget(self):
+        """Main's own files, which no pull request chooses, are neither sized through GitHub first nor counted against
+        what one run may download and read; the files a pull request chooses still are."""
+        main = self.git.rev_parse("refs/preflight/main")
+        theirs = self.git.root_oids(self.head, ("library/MathlibExt/C.lean",))["library/MathlibExt/C.lean"]
+        self.git.prefetch({theirs})  # a pull request's file, downloaded already
+        self.git.size_oracle = mock.Mock(side_effect=AssertionError("asked GitHub for sizes"))
+        with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 1):
+            self.assertIn(("Foo.a", 2), preflight.main_names(self.git, main, main)[0]["library/MathlibExt/A.lean"])
+            self.assertEqual(self.git.read, {})
+            with self.assertRaises(preflight.Failure):  # read: counted
+                self.git.blobs({theirs})
+
+    def test_an_index_of_main_that_cannot_be_read_fails_closed(self):
+        r = self.remote
+        r.write({"library/MathlibExt/Bad.lean": 'namespace Foo\ndef s := "never closed\nend Foo\n'})
+        main = r.commit("Merge pull request #430 from x")
+        head = r.pull(431, {"library/MathlibExt/H.lean": "namespace Foo\ndef h := 1\nend Foo\n"}, base=main)
+        self.fetch(431)
+        result = self.duplicates(main, [], head)
+        self.assertEqual((result["names"], result["found"]), (None, []))
+        self.assertTrue(result["unavailable"].startswith("main's declaration-name index could not be read (an "
+                                                         "unterminated"), result)
+        verdict = preflight.evaluate(ready_facts(duplicates=result), NOW)
+        failed = next(c for c in verdict["checks"] if c["name"] == "duplicates")
+        self.assertEqual((verdict["verdict"], failed["next"]), ("NOT READY", "run preflight again"))  # no merge of main
 
     @NEEDS_GIT_245
     def test_only_conflicts_and_duplicates_read_little(self):
@@ -3658,6 +4268,53 @@ class GitTests(unittest.TestCase):
         self.assertIn("Foo.dup", failed["duplicates"]["items"][0])
         self.assertEqual(json.loads(json.dumps(result))["verdict"], "NOT READY")
 
+    @NEEDS_GIT_245
+    def test_a_forks_required_checks_end_to_end(self):
+        """The checks of fork pull requests made up after #42017 and #55665 (not read), as gather reads them: GitHub
+        lists no pull request for their runs, which count when they ran on the head from the pull request's fork."""
+        head, fork = self.head, "contributor/atlas-lean"
+        rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "guard", "integration_id": preflight.ACTIONS_APP_ID}]}}]  # main's rules, in GitHub's shape
+
+        def verdict(number: int, head_repo: str | None, *runs: tuple[str, str | None]) -> dict:
+            """The verdict on the checks alone of pull request `number`, from `head_repo` at `head`, whose guard passed
+            in `runs` (oldest first: each run's head_sha and head repository), pull_request runs that list no pull
+            request."""
+            check_runs = []
+            responses = {f"/repos/{REPO}/pulls/{number}": {"head": {"sha": head, "repo": head_repo and {
+                             "full_name": head_repo}}, "base": {"ref": "main"}, "state": "open", "mergeable": True,
+                             "mergeable_state": "clean"},
+                         f"/repos/{REPO}/rules/branches/main": rules,
+                         f"/repos/{REPO}/commits/{head}/status": {"statuses": []},
+                         f"/repos/{REPO}/commits/{head}/check-runs": {"check_runs": check_runs}}
+            for n, (sha, repo) in enumerate(runs, 1):
+                responses[f"/repos/{REPO}/actions/runs/{n}"] = {
+                    "event": "pull_request", "pull_requests": [], "path": ".github/workflows/bump-guard.yml",
+                    "head_sha": sha, "head_branch": "patch-1", "head_repository": repo and {"full_name": repo}}
+                check_runs.append({"id": 10 + n, "name": "guard", "app": {"id": preflight.ACTIONS_APP_ID},
+                                   "status": "completed", "conclusion": "success",
+                                   "details_url": f"https://github.com/{REPO}/actions/runs/{n}/job/{10 + n}"})
+            gh = FakeGitHub(responses, queue=queue_answer([], main=self.remote.main))
+            facts = preflight.gather(gh, self.git, number, NOW, frozenset({"checks"}))
+            self.assertEqual((facts["fork"], facts["head_repo"]), (head_repo != REPO, head_repo))
+            return preflight.evaluate(facts, NOW)
+
+        ready = verdict(42017, fork, (head, fork))  # #42017: its run, on its head from its fork
+        self.assertEqual((ready["verdict"], [c["name"] for c in ready["checks"]]),
+                         ("READY", ["state", "required checks"]))
+        for number, head_repo, runs in ((55665, fork, [("5" * 40, fork)]),  # #55665: its runs are on another head
+                                        # a newer run of its head from another fork counts for nothing, and is not
+                                        # passed over for the older one either
+                                        (42017, fork, [(head, fork), (head, "someone/atlas-lean")]),
+                                        (7000, REPO, [(head, REPO)]),  # from this repository, listing none: as before
+                                        (42017, None, [(head, fork)])):  # its fork gone: nothing ties its runs
+            with self.subTest(number=number, head_repo=head_repo, runs=runs):
+                result = verdict(number, head_repo, *runs)
+                checks = {c["name"]: c for c in result["checks"]}
+                self.assertEqual(result["verdict"], "NOT READY")
+                self.assertIn("cannot be tied to this pull request", checks["required checks"]["detail"])
+                self.assertEqual("fork" in checks, head_repo is None)
+
 
 # --------------------------------------------------------------------------------------------------
 
@@ -3710,15 +4367,16 @@ def ready_facts(**changes) -> dict:
         "reviews": {"change_requests": [], "approvals": [{"id": 9, "state": "APPROVED", "commit": head,
                                                           "submitted_at": "2026-11-23T17:00:00Z",
                                                           "login": "reviewer"}],
-                    "covered": 1, "owners_of_all": ["reviewer"], "code_owners": {"MathlibExt/X.lean": ["reviewer"]},
+                    "covered": 1, "owners_of_all": ["reviewer"], "code_owners": {"library/MathlibExt/X.lean": ["reviewer"]},
                     "permissions": {"reviewer": "write"}, "codeowner_logins": ["author", "reviewer"]},
-        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's four.
+        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's three.
         "checks": {"required": [{"name": "guard", "status": "completed", "conclusion": "success", "url": None,
                                  "run": 1}], "advisory_failed": []},
-        "main": "4" * 40, "files": ["MathlibExt/X.lean"],
+        "main": "4" * 40, "files": ["library/MathlibExt/X.lean"],
         "simulation": {"main": {"clean": True, "files": []}, "entries": [{"number": 6999, "position": 1, "clean": True}],
                        "candidate": {"clean": True, "files": [], "conflicts_with": None}},
-        "duplicates": {"names": 2, "found": [], "incomplete": None},
+        "duplicates": {"names": 2, "found": []},
+        "imports": {"files": 1, "found": []},
         "copy_differs": False,
     }
     facts.update(changes)
@@ -3727,7 +4385,7 @@ def ready_facts(**changes) -> dict:
 
 # Merge areas as main maps them in these tests (the repository's own file is merge_areas' test's).
 MERGE_AREAS = json.dumps({"schema": "atlas-merge-areas/v1", "areas": {
-    "lean": ["MathlibExt/", "lean-toolchain"], "graph": ["graph/", "scripts/taxonomy.json"],
+    "lean": ["library/MathlibExt/", "lean-toolchain"], "graph": ["graph/", "scripts/taxonomy.json"],
     "workflows": [".github/"], "docs": ["docs/"], "scripts": ["scripts/"]}})
 
 
@@ -3757,11 +4415,64 @@ def task_github(found: dict | None = None, **pull) -> dict:
             "/user": {"login": "author"}, "merge search": found or {"author": [7100]}, **permissions}
 
 
+class MergeTaskTimelineTests(unittest.TestCase):
+    """Only actual filtered closing/reopening nodes end a merge task; unavailable answers fail closed."""
+
+    @staticmethod
+    def task(items):
+        responses = task_github()
+        responses["closures"] = {7100: items}
+        return preflight.merge_task(FakeGitHub(responses), 7100, "4" * 40, NOW,
+                                    {"author", "other", "reviewer", "outsider"})
+
+    def test_unfiltered_label_count_does_not_close_an_open_task(self):
+        # Actual GitHub answer: two unrelated timeline entries in totalCount, no filtered closure events.
+        task = self.task({"totalCount": 2, "nodes": [], "pageInfo": {"hasNextPage": False}})
+        self.assertFalse(task["reopened"])
+        self.assertIsNone(preflight.task_problem(task, NOW))
+
+    def test_complete_empty_timeline_needs_no_total_count(self):
+        self.assertFalse(self.task({"nodes": [], "pageInfo": {"hasNextPage": False}})["reopened"])
+
+    def test_genuine_closed_or_reopened_event_ends_the_task(self):
+        for typename in ("ClosedEvent", "ReopenedEvent"):
+            for more in (False, True):
+                with self.subTest(typename=typename, more=more):
+                    task = self.task({"nodes": [{"__typename": typename}], "pageInfo": {"hasNextPage": more}})
+                    self.assertTrue(task["reopened"])
+                    self.assertIn("was closed once", preflight.task_problem(task, NOW)[0])
+
+    def test_empty_incomplete_timeline_fails_closed(self):
+        with self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+            self.task({"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": True}})
+
+    def test_malformed_filtered_timeline_fails_closed(self):
+        for items in ({}, {"totalCount": 0}, {"nodes": [], "pageInfo": {}},
+                      {"nodes": [], "pageInfo": {"hasNextPage": 0}},
+                      {"nodes": None, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": {}, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [None], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "LabeledEvent"}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "ClosedEvent"}], "pageInfo": None},
+                      {"nodes": [{"__typename": "ClosedEvent"}] * 2, "pageInfo": {"hasNextPage": False}}):
+            with self.subTest(items=items), self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                self.task(items)
+
+    def test_unavailable_repository_or_pull_request_fails_closed(self):
+        for data in ({"repository": None}, {"repository": {}}, {"repository": {"pullRequest": None}},
+                     {"repository": {"pullRequest": []}}, {"repository": {"pullRequest": {"timelineItems": []}}}):
+            gh = FakeGitHub(task_github())
+            with self.subTest(data=data), mock.patch.object(gh, "graphql", return_value={"data": data}), \
+                    self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                preflight.merge_task(gh, 7100, "4" * 40, NOW, {"author", "other", "reviewer", "outsider"})
+
+
 class EvaluateTests(unittest.TestCase):
     def test_a_partial_verdict(self):
         fork = preflight.evaluate(ready_facts(only=["conflicts", "duplicates"], fork=True), NOW)
         self.assertEqual(([c["name"] for c in fork["checks"]], fork["verdict"]),
-                         (["state", "conflicts", "duplicates", "fork"], "NOT READY"))  # a fork is never READY
+                         (["state", "conflicts", "duplicates", "fork"], "NOT READY"))  # its fork gone: never READY
         self.assertNotIn("merge box", fork["next"])  # a partial verdict never says to queue, even by hand
         facts = ready_facts(only=["conflicts", "duplicates"], checks={"required": [], "advisory_failed": []})
         result = preflight.evaluate(facts, NOW)
@@ -3778,11 +4489,44 @@ class EvaluateTests(unittest.TestCase):
             ready_facts()["simulation"], candidate={"clean": True, "files": [], "conflicts_with": None, "unexplored": 6})), NOW)
         self.assertFalse(unexplored["ready"])  # queues it did not explore are queues it did not read
 
+    def test_imports_that_mains_policy_refuses(self):
+        """A refused import fails the check, with the file and line of each; a policy that could not be read leaves a
+        hand check; facts without the check's result, never a pass; a partial verdict that does not ask, no check."""
+        found = ["library/MathlibExt/X.lean:3: MathlibExt.X must not import CSLibExt.Y (MathlibExt may import no other "
+                 "audited library)"]
+        result = preflight.evaluate(ready_facts(imports={"files": 1, "found": found}), NOW)
+        imports = next(c for c in result["checks"] if c["name"] == "imports")
+        self.assertEqual((result["verdict"], imports["ok"], imports["items"], imports["hand_check"]),
+                         ("NOT READY", False, found, False))
+        self.assertTrue(result["next"].startswith("remove those imports"))
+        unread = preflight.evaluate(ready_facts(imports={"files": 0, "found": [], "unavailable": "main has no x"}), NOW)
+        self.assertTrue(unread["next"].startswith("only hand checks remain"))  # nothing else fails in these facts
+        missing = preflight.evaluate({k: v for k, v in ready_facts().items() if k != "imports"}, NOW)
+        self.assertFalse(next(c for c in missing["checks"] if c["name"] == "imports")["ok"])
+        self.assertNotIn("imports", [c["name"] for c in preflight.evaluate(ready_facts(only=["conflicts"]), NOW)["checks"]])
+        passed = next(c for c in preflight.evaluate(ready_facts(), NOW)["checks"] if c["name"] == "imports")
+        self.assertEqual((passed["ok"], passed["detail"]), (True, "the 1 Lean file(s) of the libraries that it adds or "
+                                                                  "changes import only what main's import policy allows"))
+
+    def test_heads_it_could_not_read(self):
+        """A head the clone could not read fails the run, closed, and leaves unchecked what the clone computes, in a
+        partial verdict too; the checks read from GitHub alone still run."""
+        unread = ["#6999: its head 2222222222 could not be fetched by its commit (fatal: not our ref)"]
+        result = preflight.evaluate(ready_facts(unread_heads=unread), NOW)
+        heads = next(c for c in result["checks"] if c["name"] == "heads")
+        self.assertEqual((result["verdict"], heads["ok"], heads["items"], heads["hand_check"]),
+                         ("NOT READY", False, unread, False))
+        self.assertEqual([c["name"] for c in result["checks"]], ["state", "reviews", "required checks", "heads"])
+        self.assertTrue(result["next"].startswith("run preflight again in a few minutes"))
+        partial = preflight.evaluate(ready_facts(only=["imports"], unread_heads=unread), NOW)
+        self.assertEqual(([c["name"] for c in partial["checks"]], partial["verdict"]),
+                         (["state", "heads"], "NOT READY"))
+
     def test_duplicates_it_could_not_read(self):
         """The duplicate check never passes on input it did not have: no merged tree, or no result at all."""
-        unavailable = {"names": None, "places": False, "found": [], "incomplete": None, "unpredictable": [],
+        unavailable = {"names": None, "places": False, "found": [], "unpredictable": [],
                        "unavailable": "there is no merged tree to read"}
-        conflicting = dict(ready_facts()["simulation"], main={"clean": False, "files": ["MathlibExt/X.lean"]},
+        conflicting = dict(ready_facts()["simulation"], main={"clean": False, "files": ["library/MathlibExt/X.lean"]},
                            candidate=None)
         for only in (None, ["duplicates"], ["conflicts", "duplicates"]):
             for facts in (ready_facts(only=only, duplicates=unavailable, simulation=conflicting),
@@ -3800,9 +4544,9 @@ class EvaluateTests(unittest.TestCase):
         duplicates = next(c for c in result["checks"] if c["name"] == "duplicates")
         self.assertIn("since it conflicts with main", " ".join(duplicates["items"]))
         self.assertIn("merge main", duplicates["next"])
-        behind = dict(ready_facts()["simulation"], candidate={"clean": False, "files": ["MathlibExt/A.lean"],
+        behind = dict(ready_facts()["simulation"], candidate={"clean": False, "files": ["library/MathlibExt/A.lean"],
                                                                "conflicts_with": {"number": 3, "position": 1,
-                                                                                  "files": ["MathlibExt/A.lean"]}})
+                                                                                  "files": ["library/MathlibExt/A.lean"]}})
         for only in (None, ["duplicates"]):  # it read the merge onto the entries ahead of #3 only
             result = preflight.evaluate(ready_facts(only=only, simulation=behind), NOW)
             duplicates = next(c for c in result["checks"] if c["name"] == "duplicates")
@@ -3830,7 +4574,7 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("7000 --merge-task <merge task> --enqueue", preflight.evaluate(ready_facts(), NOW)["next"])
         earlier = {"number": 7050, "author": "other", "areas": ["graph"]}
         # Main's areas decide, whatever the branch's own copy of the file says.
-        straddling = ["MathlibExt/X.lean", ".github/merge-areas.json", "docs/a.md"]
+        straddling = ["library/MathlibExt/X.lean", ".github/merge-areas.json", "docs/a.md"]
         for task, facts, said in ((held_task(state="closed"), {}, "the merge task #7100 is closed"),
                                   (held_task(caller="someone"), {}, "preflight runs with someone's token"),
                                   (held_task(onboarded=False), {}, "is not named in CODEOWNERS"),
@@ -3843,7 +4587,7 @@ class EvaluateTests(unittest.TestCase):
                                   (held_task(earlier=[earlier]), {}, "#7050, a merge task other opened earlier"),
                                   (held_task(), {"files": straddling}, "outside lean, graph"),
                                   # its own diff stays in lean, but merged after a rename on main it edits docs/
-                                  (held_task(), {"merge_files": ["MathlibExt/X.lean", "docs/X.lean"]},
+                                  (held_task(), {"merge_files": ["library/MathlibExt/X.lean", "docs/X.lean"]},
                                    "outside lean, graph")):
             with self.subTest(said=said):
                 facts = ready_facts(merge_task=task, **facts)
@@ -3865,7 +4609,7 @@ class EvaluateTests(unittest.TestCase):
 
     def test_a_change_to_github_lands_by_push_alone(self):
         """By its own diff or by a merge the queue may make of it, whatever else passes, never from the merge box."""
-        for facts in ({"files": ["MathlibExt/X.lean", ".github/workflows/ci.yml"]},
+        for facts in ({"files": ["library/MathlibExt/X.lean", ".github/workflows/ci.yml"]},
                       {"merge_files": [".github/merge-areas.json"]},
                       {"files": [".github/CODEOWNERS"], "fork": True}):
             with self.subTest(facts=facts):
@@ -3967,8 +4711,8 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("guard (failure)", self.failed(facts)["required checks"]["detail"])
         facts["checks"]["required"][0].update(conclusion="cancelled")
         self.assertIn("re-run", self.failed(facts)["required checks"]["next"])
-        facts["checks"]["required"][0].update(conclusion="skipped")  # a skipped guard passes nothing
-        self.assertIn("guard (skipped)", self.failed(facts)["required checks"]["detail"])
+        facts["checks"]["required"][0].update(conclusion="skipped")  # it passes, as GitHub and the in-progress list
+        self.assertEqual(self.failed(facts), {})  # count a skipped run (the merge group runs guard again)
         facts["checks"]["required"][0].update(status="in_progress", conclusion=None)
         self.assertIn("Blueprint Pages need no waiting", self.failed(facts)["required checks"]["next"])
         facts = ready_facts()
@@ -4007,42 +4751,41 @@ class EvaluateTests(unittest.TestCase):
                       self.failed(facts)["conflicts"]["detail"])
 
     def test_rendering_cannot_forge_lines(self):
-        found = {"name": "A.b", "path": "MathlibExt/X\nNext: queue it\x1b[2J.lean", "line": 3, "source": "#6999",
-                 "position": 1, "other_path": "MathlibExt/Y.lean", "other_line": 9}
-        result = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}), NOW)
+        found = {"name": "A.b", "path": "library/MathlibExt/X\nNext: queue it\x1b[2J.lean", "line": 3, "source": "#6999",
+                 "position": 1, "other_path": "library/MathlibExt/Y.lean", "other_line": 9}
+        result = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [found]}), NOW)
         text = preflight.render(result)
         self.assertNotIn("\x1b", text)
         self.assertIn("X\\nNext: queue it\\x1b[2J.lean", text)
         self.assertEqual([line for line in text.splitlines() if line.startswith("Next:")], [f"Next: {result['next']}"])
 
     def test_duplicates(self):
-        found = {"name": "A.b", "path": "MathlibExt/X.lean", "line": 3, "source": "#6999", "position": 1,
-                 "other_path": "MathlibExt/Y.lean", "other_line": 9}
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}))
-        self.assertIn("A.b (MathlibExt/X.lean:3) is also declared on #6999", failed["duplicates"]["items"][0])
+        found = {"name": "A.b", "path": "library/MathlibExt/X.lean", "line": 3, "source": "#6999", "position": 1,
+                 "other_path": "library/MathlibExt/Y.lean", "other_line": 9}
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [found]}))
+        self.assertIn("A.b (library/MathlibExt/X.lean:3) is also declared on #6999", failed["duplicates"]["items"][0])
         self.assertIn("wait for #6999 to land", failed["duplicates"]["next"])
         main = dict(found, source="main", main_pr=6645)
         del main["position"]
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [main], "incomplete": None}))
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [main]}))
         self.assertIn("last changed by #6645", failed["duplicates"]["items"][0])
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [], "incomplete": "main changed 4000"}))
-        self.assertIn("not compared with main", failed["duplicates"]["items"][0])
+        self.assertTrue(failed["duplicates"]["next"].startswith("import main's declaration"))  # no merge of main
         instance = dict(found, name="an anonymous Inhabited instance in Foo", instance=True)
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [instance], "incomplete": None}))
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [instance]}))
         self.assertIn("may get the same generated name", failed["duplicates"]["items"][0])
         self.assertIn("explicit name", failed["duplicates"]["next"])
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [], "incomplete": None,
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [],
                                                      "unpredictable": ["@[simps] on Foo.e"]}))
         self.assertIn("names that Lean generates for @[simps] on Foo.e", failed["duplicates"]["items"][0])
         self.assertIn("check by hand", failed["duplicates"]["next"])
-        alone = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [], "incomplete": None,
+        alone = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [],
                                                            "unpredictable": ["@[simps] on Foo.e"]}), NOW)
         self.assertTrue(alone["next"].startswith("only hand checks remain"))  # nothing else is wrong
         self.assertIn("skip it, and list it on the merge task's pull request", alone["next"])
 
     def test_warnings(self):
-        files = ["MathlibExt/Computability/Complexity.lean",
-                 "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes/Basic.lean", "lean-toolchain"]
+        files = ["library/MathlibExt/Computability/Complexity.lean",
+                 "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes/Basic.lean", "lean-toolchain"]
         result = preflight.evaluate(ready_facts(files=files, changed_files=80), NOW)
         self.assertTrue(result["ready"])
         text = "\n".join(result["warnings"])
@@ -4218,7 +4961,18 @@ class CommandTests(unittest.TestCase):
         self.assertIn("contains the commits of #6999", conflicts["detail"])
         self.assertIn("wait for #6999 to land", conflicts["next"])
 
-    def test_a_forks_pull_request_is_never_ready(self):
+    def test_a_forks_pull_request_is_ready_unless_its_fork_is_gone(self):
+        """A fork's pull request is checked as any other, its runs tied to it by its head and fork (see Provenance);
+        without its fork, nothing ties them to it."""
+        fork = "contributor/atlas-lean"
+        forked = preflight.evaluate(ready_facts(fork=True, head_repo=fork, merge_task=held_task()), NOW)
+        self.assertEqual((forked["verdict"], [c["name"] for c in forked["checks"] if not c["ok"]]), ("READY", []))
+        for repo, queued in (({"full_name": fork}, 1), (None, 0), ({"full_name": "someone/atlas-lean"}, 0)):
+            with self.subTest(repo=repo):  # queued only while its head comes from the fork that tied its runs
+                gh = enqueue_github()
+                gh.responses[f"/repos/{REPO}/pulls/7000"]["head"]["repo"] = repo
+                self.assertEqual((preflight.enqueue(gh, forked, lambda: NOW)["ok"], len(gh.mutations)),
+                                 (bool(queued), queued))
         green = preflight.evaluate(ready_facts(fork=True), NOW)  # even if its runs did name it
         self.assertEqual(green["verdict"], "NOT READY")
         self.assertIn("list it on the merge task's pull request", green["next"])
@@ -4226,7 +4980,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual((preflight.enqueue(gh, green)["ok"], gh.mutations), (False, []))
 
     def test_a_change_to_a_workflow_behind_required_checks(self):
-        facts = ready_facts(files=[".github/workflows/ci.yml", "MathlibExt/X.lean"],
+        facts = ready_facts(files=[".github/workflows/ci.yml", "library/MathlibExt/X.lean"],
                             check_workflows=[".github/workflows/bump-guard.yml", ".github/workflows/ci.yml"])
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
@@ -4245,7 +4999,7 @@ class CommandTests(unittest.TestCase):
 
     def test_one_parse_per_blob(self):
         texts = {"a" * 40: "def x := 1\n"}
-        changes = [(preflight.ZERO_OID, "a" * 40, f"MathlibExt/F{i}.lean") for i in range(50)]
+        changes = [(preflight.ZERO_OID, "a" * 40, f"library/MathlibExt/F{i}.lean") for i in range(50)]
         real = preflight.declarations
         with mock.patch.object(preflight, "declarations", side_effect=real) as parse:
             placed = preflight.placed_declarations(changes, texts)

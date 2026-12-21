@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-signed-measure-subspace-and-continuous-i/regular-signed-measure-submodule.md"}], "id": "af_3a56c668c21c8472873d9b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.regularSignedMeasureSubmodule"}}]}

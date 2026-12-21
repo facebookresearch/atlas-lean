@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/system-t-syntax-and-substitution/subst-succ.md"}], "id": "af_16b4b9938ea6ebf653ccf85c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Tm.subst_succ"}}]}

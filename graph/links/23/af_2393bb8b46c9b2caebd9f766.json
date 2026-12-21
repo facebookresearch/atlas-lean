@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-homology-functor-coherence/homology-cycle-section-map.md"}], "id": "af_2393bb8b46c9b2caebd9f766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homologyCycleSection_map"}}]}

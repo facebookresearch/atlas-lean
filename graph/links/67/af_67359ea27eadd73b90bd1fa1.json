@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/nat-card-subtype-eq-add.md"}], "id": "af_67359ea27eadd73b90bd1fa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.natCard_subtype_eq_add"}}]}

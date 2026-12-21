@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/partial-correctness-and-loop-invariants-for-pdl/while-do.md"}], "id": "af_201215c1e7fad3e5ca1f9b71", "object": [{"location": {"declaration": "Cslib.PDL.Program.whileDo"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/computational-social-choice/exists-is-approval-committee-winner.md"}], "id": "af_032c8aab6278911a8cbe0b45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.exists_isApprovalCommitteeWinner"}}]}

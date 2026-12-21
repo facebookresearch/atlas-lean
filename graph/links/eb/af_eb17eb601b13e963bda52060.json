@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/mem-roc-iff-of-norm-eq.md"}], "id": "af_eb17eb601b13e963bda52060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.mem_roc_iff_of_norm_eq"}}]}
