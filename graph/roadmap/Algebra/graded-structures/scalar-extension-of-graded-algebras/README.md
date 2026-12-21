@@ -15,7 +15,6 @@ A graded map out of the scalar extension is determined by its values on the elem
 ## Statements
 
 - [The universal property of scalar extension for graded algebra maps](universal-property.md)
-- [Degree-preserving algebra homomorphisms](degree-preserving-algebra-homomorphisms.md) — specifies the two sets of morphisms in the correspondence.
 - [Homogeneous components after extending the scalars](components-after-extending-scalars.md) — defines the grading on the source of the extended map.
 - [The new scalars lie in degree zero](scalars-in-degree-zero.md) — explains why scalar multiplication preserves the degree.
 - [The canonical graded map into the scalar extension](canonical-map-to-the-base-change.md) — gives the inclusion used for restriction.
