@@ -6,11 +6,17 @@ as a module over itself. A Noetherian ring is Gorenstein if all of its localizat
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings; Ext groups of modules.
+- Define the Ext groups $\operatorname{Ext}^i_R(M, N)$ of modules $M$, $N$ over a commutative ring $R$ (The Stacks Project, Section 10.71, Tag 00LO).
 
 ## Depends on
 
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Injective dimension of an object](../../syzygies-and-resolutions/projective-and-global-dimension/injective-dimension.md)
+
+## Proof depends on
+
+None.
 
 ## Remarks
 
