@@ -20,8 +20,8 @@ open scoped BigOperators
 /-- **Increasing cube scores have zero covariance exactly when their active bits are disjoint.**
 Call a bit active if changing only that bit can change the score at some site. For any bit,
 the covariance of two increasing real scores is at least one quarter of the product of their
-mean increases from fixing the bit low to fixing it high. Hence a shared active bit makes
-the covariance strictly positive; the two scores need not change at the same site.
+mean increases from fixing the bit low to fixing it high. A shared active bit makes
+the covariance nonzero; the two scores need not change at the same site.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.8, p. 45, gives the coordinatewise monotonicity convention.
