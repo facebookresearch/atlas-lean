@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # One-row perturbations of transient payoffs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk transition rows, pp. 35–36. Vadhan describes transition matrices for finite walks. The exact payoff update and singular alternatives are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk transition rows, pp. 35–36. Vadhan describes transition matrices for finite walks. Off unit feedback, the payoff update is the Sherman–Morrison formula for a rank-one change: J. Sherman and W. J. Morrison, Ann. Math. Statist. 20 (1949) 621 and 21 (1950) 124–127, and M. S. Bartlett, Ann. Math. Statist. 22 (1951) 107–111 (not read; unverified). The singular alternatives at unit feedback are proved here. -/
 
 open MathlibExt.Probability.OneRowWalkFeedback
 namespace OneRowWalkFeedbackTest

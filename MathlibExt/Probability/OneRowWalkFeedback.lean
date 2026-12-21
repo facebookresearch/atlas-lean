@@ -18,7 +18,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36. Vadhan describes transition matrices for finite
-walks. The exact payoff update and singular alternatives are proved here.
+walks. Off unit feedback, the payoff update is the Sherman–Morrison formula for a rank-one change:
+J. Sherman and W. J. Morrison, Ann. Math. Statist. 20 (1949) 621 and 21 (1950) 124–127, and
+M. S. Bartlett, Ann. Math. Statist. 22 (1951) 107–111 (not read; unverified). The singular
+alternatives at unit feedback are proved here.
 -/
 
 @[expose] public section
@@ -46,7 +49,10 @@ also for signed matrices; a singular changed system need not be transient.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36. The source introduces finite walk transition
-matrices. The one-row solution classification is proved here. -/
+matrices. The clause off unit feedback ($u\ne1$) is the Sherman–Morrison formula for a rank-one
+change: J. Sherman and W. J. Morrison, Ann. Math. Statist. 20 (1949) 621 and 21 (1950) 124–127,
+and M. S. Bartlett, Ann. Math. Statist. 22 (1951) 107–111 (not read; unverified). The
+alternatives at unit feedback are proved here. -/
 theorem solve (P G : Matrix I I ℝ) (a : I) (d b : I → ℝ)
     (l : (1 - P) * G = 1) (r : G * (1 - P) = 1) :
     let e := fun i ↦ if i=a then (1:ℝ) else 0; let v := G.mulVec b; let h := G.mulVec e
