@@ -30,7 +30,7 @@ def prefixes (b : Bool) : Nat → Nat → List (List Bool)
   | m+1,n+1 => (prefixes b m (n+1)).map (b::·) ++ (prefixes b (m+1) n).map ((!b)::·)
 
 /-- **List the possible tails of unexamined votes of the indicated length.**
-Bits in the tail can be chosen independently once the decisive result has been read.
+`tails n` lists all Boolean words of length $n$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -58,8 +58,9 @@ theorem forced (b : Bool) (w : List Bool) (h : Nat) (fits : w.length ≤ 2 * h +
 /-- **The exact decisive-vote census is binomial times the number of arbitrary continuations.**
 For $2h+1$ total votes and a fixed winning bit, choose the $h$ earlier matching votes
 among $h+j$ slots and put the decisive matching vote immediately after them, with $j≤h$.
-Neither side has clinched earlier. The suffix of $h-j$ votes is unrestricted and cannot
-change the final majority. The enumeration counts vote strings, not a distributional
+The words obtained are exactly those of length $2h+1$ with exactly $h$ votes for the winning
+bit among the first $h+j$ and that bit at position $h+j+1$; the suffix of $h-j$ votes is
+arbitrary. The enumeration counts vote strings, not a distributional
 assumption about the randomized routine.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
