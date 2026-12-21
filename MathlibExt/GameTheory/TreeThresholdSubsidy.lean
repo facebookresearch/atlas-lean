@@ -50,8 +50,7 @@ inductive Attains (integral : Bool) : Tree → ℝ → ℝ → Prop where
 
 /-- **Threshold price.** For a target $h$, a leaf of value $z$ and unit price $p$ has price
 $p\max(0,h-z)$. A maximizer node takes the lower price of its two children; a minimizer node
-adds their prices. Thus the displayed price depends on the entire order of moves, not just
-the list of unmodified terminal rewards.
+adds their prices.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 6.1.7, p. 118, concerns finite game trees.
