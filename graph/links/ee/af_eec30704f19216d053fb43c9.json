@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/table-shapley.md"}], "id": "af_eec30704f19216d053fb43c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.tableShapley"}}]}

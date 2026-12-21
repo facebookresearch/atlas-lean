@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/neg-binomial-measure-real-singleton.md"}], "id": "af_5c6524636c68ce131c119142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.negBinomialMeasure_real_singleton"}}]}

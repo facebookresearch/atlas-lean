@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/ctmc-transition-partition-rate-mem-row-s.md"}], "id": "af_e2f9ea3fca88b12cf3df156a", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent.ctmcTransition_partitionRate_mem_rowStochastic"}}]}

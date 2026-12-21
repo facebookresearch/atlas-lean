@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/tableau-syntax-and-trees/seed.md"}], "id": "af_b1e159b7b61061afd9cae61b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.Tree.seed"}}]}

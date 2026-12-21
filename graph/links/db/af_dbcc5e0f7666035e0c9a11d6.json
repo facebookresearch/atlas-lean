@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-04/chain-run.md"}], "id": "af_dbcc5e0f7666035e0c9a11d6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.chain_run"}}]}

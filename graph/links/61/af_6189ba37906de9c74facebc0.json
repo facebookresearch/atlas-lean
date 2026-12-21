@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/kernel/ker-exterior-power-map.md"}], "id": "af_6189ba37906de9c74facebc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.ker_exteriorPower_map"}}]}

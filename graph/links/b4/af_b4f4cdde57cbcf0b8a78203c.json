@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/single-mode.md"}], "id": "af_b4f4cdde57cbcf0b8a78203c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorGSVD.singleMode"}}]}

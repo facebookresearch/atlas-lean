@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/parallel-sign-violates-counterflow-balan.md"}], "id": "af_10e124a3da4b9778ee3571fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.parallelSign_violates_counterflow_balance"}}]}

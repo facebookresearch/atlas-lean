@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/plane-poiseuille-flow-rate.md"}], "id": "af_3703d513937a4d5bf495edff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.planePoiseuille_flowRate"}}]}

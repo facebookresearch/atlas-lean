@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-coordinates/left-hom-left-position.md"}], "id": "af_d9478c8fcdf6acc03e2a3adf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_leftPosition"}}]}

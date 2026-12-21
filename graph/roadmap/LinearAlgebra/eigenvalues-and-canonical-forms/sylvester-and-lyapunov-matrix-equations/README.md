@@ -6,3 +6,4 @@
 - [The Lyapunov equation without stability](exists-transpose-mul-add-mul-eq.md)
 - [The quadratic form of `Mᵀ P + P M`](dot-product-transpose-mul-add-mul-mul-ve.md)
 - [A solution of the Lyapunov equation is positive somewhere](exists-dot-product-mul-vec-pos.md)
+- [Integral solution of the Sylvester equation for Hurwitz matrices](integral-solution-of-the-sylvester-equation-for-hurwitz-matrices.md)

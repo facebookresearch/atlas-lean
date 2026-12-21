@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/optimal-velocity/fourier-mode.md"}], "id": "af_078a6c5f20333ecb41c68693", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.OptimalVelocityWanted.fourierMode"}}]}

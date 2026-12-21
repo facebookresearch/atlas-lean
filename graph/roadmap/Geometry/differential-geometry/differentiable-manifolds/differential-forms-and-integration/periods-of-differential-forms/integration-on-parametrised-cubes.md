@@ -16,14 +16,14 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 
 ## Depends on
 
-- [Smooth global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/global-forms.md)
-- [Exterior differentiation on global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/d.md)
-- [The real de Rham complex](../../../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/real-de-rham-complex.md)
+- [Smooth global forms](../manifold-differential-forms/global-forms.md)
+- [Exterior differentiation on global forms](../manifold-differential-forms/d.md)
+- [The real de Rham complex](../real-de-rham-singular-models/real-de-rham-complex.md)
 
 ## Proof depends on
 
 - [The differential of a smooth map](../../tangent-spaces-and-point-derivations/differential-smooth-map.md)
-- [Interchanging the order of integration](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Interchanging the order of integration](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
 

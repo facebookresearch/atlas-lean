@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/sound-2.md"}], "id": "af_00becfaed2d0e93332ecec6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LovaszSchrijver.Proof.Proves.sound"}}]}

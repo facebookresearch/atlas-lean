@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/expected-field.md"}], "id": "af_41ee479d0329d9c732485b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.NonEquilibriumSpectrum.expectedField"}}]}

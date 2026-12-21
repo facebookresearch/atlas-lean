@@ -9,7 +9,7 @@ Let $T_j$ bound the size of the depth-$j$ extractor; then $T_0=t$ and $T_j\le c\
 ## Depends on
 
 - [Proof-carrying data for a compliance predicate](pcd-scheme.md)
-- [Knowledge soundness](../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Knowledge soundness](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 - [Incrementally verifiable computation scheme for an iterated function](ivc-scheme.md)
 
 ## Sources

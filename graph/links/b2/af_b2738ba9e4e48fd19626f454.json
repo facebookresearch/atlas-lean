@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/self-avoiding-walks-on-the-honeycomb-lattice/corridor-mass.md"}], "id": "af_b2738ba9e4e48fd19626f454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombBridge.corridorMass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haploid-selection-and-multiplicative-fitnesses/log-odds-iterate-select.md"}], "id": "af_cb936aa6610461f42c389ecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Selection.log_odds_iterate_select"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homogeneous-subcomplex/homogeneous-subcomplex.md"}], "id": "af_14c463fdb31a318d01bec8b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomogeneousSubcomplex"}}]}

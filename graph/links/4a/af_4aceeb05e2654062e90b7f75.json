@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/module-cat-exists-sub-eq-d-add.md"}], "id": "af_4aceeb05e2654062e90b7f75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.moduleCat_exists_sub_eq_d_add"}}]}

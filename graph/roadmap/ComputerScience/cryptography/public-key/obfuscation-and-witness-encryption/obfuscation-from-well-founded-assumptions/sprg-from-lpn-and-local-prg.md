@@ -9,7 +9,7 @@ Outputs whose input bits avoid the sparse error support are degree-$2$ (indeed l
 ## Depends on
 
 - [Structured-seed pseudorandom generators](structured-seed-prg.md)
-- [Learning parity with noise over large prime fields with sparse errors](lpn-over-large-fields.md)
+- [Sparse-error LPN over large prime fields](../sparse-error-lpn.md)
 - [Pseudorandom generators in NC0 with polynomial stretch](local-prg.md)
 
 ## Sources

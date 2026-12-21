@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a182510/exactly-eight-zeros-holds.md"}], "id": "af_ae100347d23d8b332db455fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA182510Wanted.exactlyEightZeros_holds"}}]}

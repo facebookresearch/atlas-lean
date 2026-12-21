@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/complex-tori-of-any-dimension/is-local-diffeomorph-mk.md"}], "id": "af_5a8c059dbcfd177ff01aed88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.Quotient.isLocalDiffeomorph_mk"}}]}

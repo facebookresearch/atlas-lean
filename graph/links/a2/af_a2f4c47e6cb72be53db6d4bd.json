@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/source-object-transport/weight-map-at-target.md"}], "id": "af_a2f4c47e6cb72be53db6d4bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalFunctionHEq.weightMapAtTarget"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/bit.md"}], "id": "af_f81defa59a505616ca269e5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bit"}}]}

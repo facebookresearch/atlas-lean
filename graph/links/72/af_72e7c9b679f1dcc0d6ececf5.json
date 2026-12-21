@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/bounds-for-finite-grid-row-networks/grid-row-network-total-capacity.md"}], "id": "af_72e7c9b679f1dcc0d6ececf5", "object": [{"location": {"declaration": "TensorNetwork.gridRowNetwork_totalCapacity"}}]}

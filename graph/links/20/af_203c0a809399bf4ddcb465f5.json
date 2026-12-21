@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/finite-sample-expressivity-of-relu-networks/relu-net.md"}], "id": "af_203c0a809399bf4ddcb465f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.FiniteSampleExpressivity.reluNet"}}]}

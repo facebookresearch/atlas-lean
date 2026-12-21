@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/nonunital-commutator-lie-algebras/of-non-unital-associative-algebra.md"}], "id": "af_b008605ae284100f05f7dbe5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieAlgebra.ofNonUnitalAssociativeAlgebra"}}]}

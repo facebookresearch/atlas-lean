@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/bilin-payoff-eq-row-level.md"}], "id": "af_02edcfc6ce7dfd8d4e0b2b89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportEnumeration.SupportSystem.bilinPayoff_eq_rowLevel"}}]}

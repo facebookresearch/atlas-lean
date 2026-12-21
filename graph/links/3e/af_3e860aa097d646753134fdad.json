@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep-cons-apply.md"}], "id": "af_3e860aa097d646753134fdad", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.gibbsSweep_cons_apply"}}]}

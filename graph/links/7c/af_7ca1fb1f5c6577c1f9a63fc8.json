@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/arrhenius-rate-pos-ambient.md"}], "id": "af_7ca1fb1f5c6577c1f9a63fc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.arrheniusRate_pos_ambient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/multicolor-triangle-ramsey-number-recurs.md"}], "id": "af_becb11d670af307b2b39fed6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.multicolorTriangleRamseyNumber_recursivePalette_lower"}}]}

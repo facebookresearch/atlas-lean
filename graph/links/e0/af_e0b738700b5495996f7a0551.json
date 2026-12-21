@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/codiagonal-commutativity/mul-comm.md"}], "id": "af_e0b738700b5495996f7a0551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.CodiagonalCommutativity.mul_comm"}}]}

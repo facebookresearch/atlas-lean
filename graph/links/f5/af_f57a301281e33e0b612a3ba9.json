@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/hitting-survival-succ-of-not-mem.md"}], "id": "af_f57a301281e33e0b612a3ba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hittingSurvival_succ_of_notMem"}}]}

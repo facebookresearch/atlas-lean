@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/free/free-forget-adjunction-counit.md"}], "id": "af_ce40bef7b428a850d8add02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.freeForgetAdjunction_counit"}}]}

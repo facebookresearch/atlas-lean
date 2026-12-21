@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/mul-2.md"}], "id": "af_d66a97bc9cbe9aefb2cdd548", "object": [{"location": {"declaration": "Cslib.Decidability.TM2Recognizable.mul"}}]}

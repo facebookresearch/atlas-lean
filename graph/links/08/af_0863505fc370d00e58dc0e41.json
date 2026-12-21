@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/wilson-cowan-neural-population-model/rate-field-i-deriv.md"}], "id": "af_0863505fc370d00e58dc0e41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.NeuralPopulation.Field.rate_field_I_deriv"}}]}

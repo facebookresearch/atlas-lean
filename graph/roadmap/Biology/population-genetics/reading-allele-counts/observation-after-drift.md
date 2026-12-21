@@ -18,7 +18,7 @@ Take $M=n=4$, $i=2$. With replacement the terms are $1/16$ and $3/64$, giving $7
 
 - [Neutral Wright–Fisher transition matrix](../wright-fisher-markov-chain/wright-fisher.md)
 - [Allele frequency of a Wright–Fisher state](../wright-fisher-markov-chain/coe-z.md)
-- [Binomial count from independent equal-probability draws](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-const.md)
+- [Binomial count from independent equal-probability draws](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-const.md)
 - [Variance under a finite weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/variance.md)
 
 ## Proof depends on
@@ -26,10 +26,10 @@ Take $M=n=4$, $i=2$. With replacement the terms are $1/16$ and $3/64$, giving $7
 - [Wright–Fisher rows are binomial laws](../wright-fisher-markov-chain/wright-fisher-prob-eq-binomial.md)
 - [Allele frequency of a Wright–Fisher state](../wright-fisher-markov-chain/coe-z.md)
 - [Neutral Wright–Fisher transition matrix](../wright-fisher-markov-chain/wright-fisher.md)
-- [Binomial count from independent equal-probability draws](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-const.md)
+- [Binomial count from independent equal-probability draws](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-const.md)
 - [Additivity of finite expectation](../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-add.md), applied to the $n$ observation indicators to obtain their conditional mean
 - [Variance under a finite weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/variance.md)
-- [Variance of a binomial random variable](../../../Probability/distributions/discrete/binomial-distribution/variance-of-has-law-binomial.md)
+- [Variance of a binomial random variable](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-of-has-law-binomial.md)
 - [One-step decay of heterozygosity](../wright-fisher-markov-chain/sum-prob-mul-heterozygosity.md)
 
 ## Sources
