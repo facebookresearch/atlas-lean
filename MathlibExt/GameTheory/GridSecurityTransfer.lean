@@ -59,8 +59,9 @@ is at most $U-L$, because the common undeviated payoff cancels. This statement u
 pure-response functions and therefore also covers finite lotteries on infinite action spaces.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Theorem 2.7.1, p. 48, concerns arbitrary mixed
-strategies for a continuous interval game. The finite-deviation certificate is proved here. -/
+authors' 13 December 2016 edition, §2.2, equation (2.2), p. 37: the least value of $z^\top y$
+over mixed $y$ is the least coordinate of $z$, so a bound on every pure response bounds every
+finite mixture; this gives the first two conjuncts, and the third follows by adding them. -/
 theorem lottery_bounds {X Y K H : Type*} [Fintype K] [Fintype H]
     (row : X → ℝ) (col : Y → ℝ) (L U : ℝ) (lo : ∀ y, L ≤ col y) (hi : ∀ x, row x ≤ U)
     (x : K → X) (p : K → ℝ) (hp : ∀ i, 0 ≤ p i) (P : (∑ i, p i) = 1)
