@@ -19,12 +19,9 @@ namespace MathlibExt.GameTheory.ShapleyCutoffMoments
 
 open Finset MathlibExt.GameTheory.ShapleyValue
 
-/-- **Conditional marginal credit of a veto portfolio.** A focal player is required by each
-of finitely many teams. Team $k$ has $d_k$ other required players and dividend $c_k$. Given
-the focal player's arrival time $p$ among independent uniform priorities, all of those other
-players precede it with probability $p^{d_k}$. The sum below is the conditional mean credit,
-not the realized marginal in a particular order. Dependence between overlapping teams does
-not change this mean.
+/-- **Credit polynomial of a veto portfolio.** A focal player is required by each of finitely
+many teams. Team $k$ has $d_k$ other required players and dividend $c_k$. The credit at $p$ is
+the polynomial $\sum_k c_k p^{d_k}$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.3.1, p. 206, and Theorem 12.3.5,
@@ -39,10 +36,9 @@ private theorem moment {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
   apply sum_congr rfl; intro i _
   rw [intervalIntegral.integral_const_mul, integral_pow]; simp [div_eq_mul_inv]
 
-/-- **Averaging the cutoff gives the actual Shapley share.** Suppose every required team
-contains $i$. For any real dividends, integrating the conditional-credit polynomial on
-$[0,1]$ gives $i$'s Shapley value in the sum of the corresponding unanimity games. Each
-team contributes its dividend divided by team size, including singleton teams.
+/-- **Averaging the cutoff gives the actual Shapley share.** Suppose every required team contains
+$i$. For any real dividends, integrating the credit polynomial on $[0,1]$ gives $i$'s Shapley value
+in the sum of the corresponding unanimity games.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5 and Remark 12.3.6, p. 208, express
@@ -56,12 +52,11 @@ theorem shapley_mean {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] (i : 
   rw [shapleyFormula_unanimity ⟨i, member k⟩, ite_eq_left (member k), Nat.cast_sub pos]
   push_cast; ring
 
-/-- **Variance across arrival times.** For real dividends $c_k$ and numbers $d_k$ of other
-required players, the variance of the conditional mean credit at a uniform cutoff is a
-double sum. The coefficient for degrees $a,b$ is $ab/((a+1)(b+1)(a+b+1))$. This coefficient
-is zero when either group has no other member and strictly positive when both do. With
-nonnegative dividends the variance vanishes exactly when all positive dividends have degree
-zero. This is not the variance of the realized random-order marginal within a fixed cutoff.
+/-- **Variance of the credit at a uniform point.** For real dividends $c_k$ and numbers $d_k$ of
+other required players, the variance of the credit polynomial at a point $p$ uniform on $[0,1]$,
+that is $\int_0^1 \mathrm{credit}^2 - (\int_0^1 \mathrm{credit})^2$, is a double sum. The
+coefficient for degrees $a,b$ is $ab/((a+1)(b+1)(a+b+1))$. With nonnegative dividends the variance
+vanishes exactly when all positive dividends have degree zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5, p. 208, identifies the mean of
