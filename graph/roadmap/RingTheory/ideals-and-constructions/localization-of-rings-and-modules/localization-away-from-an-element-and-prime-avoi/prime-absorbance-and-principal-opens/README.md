@@ -18,10 +18,10 @@ Prime absorbance asks what happens when an intersection of prime ideals is conta
 
 ## Related results
 
-- [Non-Jacobson rings have an isolated non-closed point](../../../commutative-rings/jacobson-rings/exists-is-prime-not-is-maximal-is-field.md), for a point isolated in its own closure, not all primes below each point.
-- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for lengths of prime chains rather than stabilization.
-- [A commutative Artinian ring has finitely many maximal ideals](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-finitely-many-maximal.md), for the distinct Artinian criterion giving a finite maximal spectrum.
-- [Reading route: core graduate commutative algebra](../../core-commutative-algebra-reading-route.md), §1, for the Zariski spectrum and its basic opens.
+- [Non-Jacobson rings have an isolated non-closed point](../../../../commutative-rings/jacobson-rings/exists-is-prime-not-is-maximal-is-field.md), for a point isolated in its own closure, not all primes below each point.
+- [Krull dimension of a commutative semiring](../../../../local-rings/krull-dimension/krull-dimension.md), for lengths of prime chains rather than stabilization.
+- [A commutative Artinian ring has finitely many maximal ideals](../../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-finitely-many-maximal.md), for the distinct Artinian criterion giving a finite maximal spectrum.
+- [Reading route: core graduate commutative algebra](../../../core-commutative-algebra-reading-route.md), §1, for the Zariski spectrum and its basic opens.
 - [Avoiding a prime and its contraction](../prime-spectrum-not-mem-comap-as-ideal-if.md)
 - [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md)
 - [Avoidance for families of radical ideals](https://github.com/facebookresearch/atlas-lean/blob/93c65f7eb0a203c915327c7267cffb6c193484fc/graph/roadmap/RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/avoidance-for-families-of-radical-ideals/README.md), for ideal unions and avoidance rather than intersections and absorbance.

@@ -9,13 +9,13 @@ The element $f$ may depend on $\mathfrak p$. The primes described are those **co
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Prime ideal of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Expansion
 

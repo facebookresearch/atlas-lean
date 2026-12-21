@@ -5,15 +5,15 @@ In a commutative ring with $1\ne0$ and prime absorbance, each descending chain o
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Radical of an ideal](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Finitely generated module](../../../../modules/finitely-generated-module.md)
+- [Prime ideal of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 - [Two topological tests for prime absorbance](open-sets-and-flat-topology.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Expansion
 
