@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.BeardwoodHaltonHammersleyConstantDefs
 public import MathlibExt.Probability.BeardwoodHaltonHammersley
 
 /-!
@@ -57,12 +58,6 @@ The bound is the exact rational $\frac{5}{8} + \frac{19}{10368}$, not a decimal 
 def steinerberger2015CorrectedSymbolicLowerBound : Prop :=
   (5 : ℝ) / 8 + 19 / 10368 ≤ β₂
 
-/-- **Statement of the Gaudio–Jaillet lower bound.** The proposition that the
-Beardwood–Halton–Hammersley constant $\beta_2$ of the unit square is at least $0.6277$, that is,
-$0.6277 \le \beta_2$. -/
-def gaudioJaillet2020LowerBound : Prop :=
-  (6277 : ℝ) / 10000 ≤ β₂
-
 /--
 **Beardwood–Halton–Hammersley upper bound.** The Beardwood–Halton–Hammersley constant $\beta_2$
 for uniform points in the unit square satisfies $\beta_2 \le 0.92117$.
@@ -90,11 +85,5 @@ constant $\beta_2$ satisfies $\frac{5}{8} + \frac{19}{10368} \le \beta_2$.
 Source: Gaudio and Jaillet (2020), correction of Steinerberger's lower coefficient. -/
 theorem_wanted steinerberger2015CorrectedSymbolicLowerBound_holds :
     steinerberger2015CorrectedSymbolicLowerBound
-
-/-- **Gaudio–Jaillet lower bound for the BHH constant.** The Beardwood–Halton–Hammersley
-constant $\beta_2$ of the unit square satisfies $0.6277 \le \beta_2$.
-
-Source: Gaudio and Jaillet, An improved lower bound for the Traveling Salesman constant. -/
-theorem_wanted gaudioJaillet2020LowerBound_holds : gaudioJaillet2020LowerBound
 
 end MathlibExt.Probability.BeardwoodHaltonHammersleyConstantWanted
