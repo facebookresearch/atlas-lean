@@ -15,9 +15,8 @@ import MathlibExt.Combinatorics.SylverFourElement
 /-!
 # Conway's bounds for 4-pairs in Sylver Coinage
 
-For odd `q` and `x` with `7 < q < x` such that `{4, x}` is an N-position and `{4, x, q}` is a
-P-position of Sylver Coinage, `2 q < x < 3 q` (Boyers et al., *INTEGERS* 24 (2024), Article G2,
-Theorem 4).
+For odd `q` and `x` with `7 < q < x` such that `{4, x, q}` is a P-position of Sylver Coinage,
+`2 q < x < 3 q` (Boyers et al., *INTEGERS* 24 (2024), Article G2, Theorem 4).
 
 The upper bound holds because `x` is a legal move of `{4, q}`. For the lower bound, write `S = q`
 and `L = x`. Once `4` has been named and each nonzero residue class modulo `4` meets the generated
@@ -38,7 +37,7 @@ finding winning replies; the argument here needs neither.
 ## Main results
 
 * `MetaMathlibExt.sylver_four_pair_bounds`: Conway's bounds `2 q < x < 3 q` for odd `q > 7`
-  and odd `x > q` with `{4, x}` an N-position and `{4, x, q}` a P-position.
+  and odd `x > q` with `{4, x, q}` a P-position.
 
 ## References
 
@@ -942,19 +941,17 @@ end SylverFourPair
 
 @[expose] public section
 
--- The N-position hypothesis holds for every odd `x ≥ 3`; the statement keeps it.
-set_option linter.unusedVariables false in
 /-- **Conway's bounds for 4-pairs.** Let $q$ and $x$ be odd natural numbers with $7 < q < x$ such
-that $\{4, x\}$ is an N-position and $\{4, x, q\}$ is a P-position of Sylver Coinage. Then
-$2q < x < 3q$.
+that $\{4, x, q\}$ is a P-position of Sylver Coinage. Then $2q < x < 3q$.
 
-By the characterization of Proposition 7, such pairs $(q, x)$ are the 4-pairs of the source.
+Every odd $x > 3$ makes $\{4, x\}$ an N-position (`sylver_four_pair_existsUnique`), so by the
+characterization of Proposition 7, such pairs $(q, x)$ are the 4-pairs of the source.
 
 Source: Morgan Boyers, Natalie Burton, Jeff Rushall, James Warner and Tara Zurick, *On Winning
 Strategies in Sylver Coinage When 4 Has Been Chosen*, INTEGERS 24 (2024), Article G2,
 Theorem 4 (`integers-2024-G2-thm-4`). -/
 public theorem sylver_four_pair_bounds {q x : ℕ} (hqo : Odd q) (hxo : Odd x) (hq : 7 < q)
-    (hqx : q < x) (hN : IsSylverNPosition {4, x}) (hP : IsSylverPPosition {4, x, q}) :
+    (hqx : q < x) (hP : IsSylverPPosition {4, x, q}) :
     2 * q < x ∧ x < 3 * q :=
   SylverFourPair.bounds hqo hxo hq hqx hP
 

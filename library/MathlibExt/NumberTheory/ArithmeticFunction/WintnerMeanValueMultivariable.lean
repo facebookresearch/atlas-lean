@@ -790,9 +790,8 @@ private lemma wF_bound (k : ℕ) (f : (Fin k → ℕ) → ℂ) (x m : (Fin k →
           apply mul_le_mul_of_nonneg_left hle_div (norm_nonneg _)
       _ = ‖wG k f (fun i => m i + 1)‖ / (∏ i, ((m i + 1 : ℕ) : ℝ)) := by ring
 
-set_option linter.unusedVariables false in
 /--
-**Wintner's mean-value theorem in several variables.** Let $k \ge 1$ and let $f$ be a
+**Wintner's mean-value theorem in several variables.** Let $k \in \mathbb{N}$ and let $f$ be a
 complex-valued function on $k$-tuples of natural numbers. For a $k$-tuple
 $n = (n_1, \dots, n_k)$ of positive integers put
 $$
@@ -814,9 +813,10 @@ Journal of Integer Sequences 27 (2024), Article 24.8.5,
 Theorem `Th_Wintner_gen`, lines 300–311,
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Toth/toth27.tex>.
 Proved by H. Ushiroya (2012) as a generalization of Wintner's classical one-variable theorem.
+The hypothesis $k \ge 1$ is dropped here because the proof does not use it.
 -/
 theorem wintner_mean_value_multivariable
-    (k : ℕ) (hk : 0 < k) (f : (Fin k → ℕ) → ℂ) :
+    (k : ℕ) (f : (Fin k → ℕ) → ℂ) :
     let mobiusConvolution : (Fin k → ℕ) → ℂ := (fun n =>
       ∑ d : (i : Fin k) → Fin (n i),
         if ∀ i, (d i : ℕ) + 1 ∣ n i then

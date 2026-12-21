@@ -28,7 +28,9 @@ collection $\tilde E^*$ for $(0, 1)$ determined by $\tilde L$ onto $(0, 1)$. The
 Expressions*, INTEGERS 25 (2025), Article A25: for every list $L$, the maximal $L^*$-blocks
 $\bar\beta_s$ satisfy
 $\sum_k (\bar\beta_s)_k \tilde Q_k = \tilde Q_0^{\,s} \sum_k (\bar\beta_0)_k \tilde Q_k$.
-The module also holds the definition `lStarCollection` of the collection $E^*$.
+The hypotheses that $L$ has length at least $2$ and a nonzero first entry are dropped here because
+the proof does not use them. The module also holds the definition `lStarCollection` of the
+collection $E^*$.
 
 The source derives the lemma from $\tilde Q_k = \tilde\omega^k$ (its Theorem 6, quoted from
 Sungkon Chang, *The weak converse of Zeckendorf's Theorem*, Research in Number Theory 7 (2021),
@@ -891,11 +893,9 @@ private theorem FundHyp.eq_pow (h : FundHyp L Q) : ∀ n, Q n = Q 0 ^ (n + 1) :=
 
 end FundamentalSequence
 
--- `hL` and `he` are hypotheses of the source's statement that the proof does not need: the
--- identity holds for every list `L` once `Q'` is geometric.
-set_option linter.unusedVariables false in
-/-- **Shifted maximal blocks scale geometrically.** Let $L = (e_1, \dots, e_N)$ and $\tilde L$ be
-lists of natural numbers of length at least $2$ with nonzero first entries, and let $\tilde Q$ be
+/-- **Shifted maximal blocks scale geometrically.** Let $L = (e_1, \dots, e_N)$ be any list of
+natural numbers (for $L = []$, $\bar\beta_s = 0$ identically), let $\tilde L$ be a list of natural
+numbers of length at least $2$ with nonzero first entry, and let $\tilde Q$ be
 a strictly decreasing sequence with values in $(0, 1)$ such that
 $\varepsilon \mapsto \sum_k \varepsilon_k \tilde Q_k$ is a bijection from $\tilde E^*$, the
 periodic Zeckendorf collection for $(0, 1)$ determined by $\tilde L$, onto $(0, 1)$. For
@@ -908,9 +908,11 @@ Indices are zero-based: $\bar\beta_s$ is the paper's $\bar\beta^{s+1}$ and $\til
 $\tilde Q_1 = \tilde\omega$.
 
 Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 16 (`integers-2025-A25-lem-16`; arXiv:2308.12872v1, Section 4.1). -/
-public theorem tsum_maxLStarBlock_mul_eq (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0) {Q' : ℕ → ℝ}
+Lemma 16 (`integers-2025-A25-lem-16`; arXiv:2308.12872v1, Section 4.1).
+The hypotheses that $L$ has length at least $2$ and a nonzero first entry are dropped here because
+the proof does not use them. -/
+public theorem tsum_maxLStarBlock_mul_eq (L L' : List ℕ)
+    (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0) {Q' : ℕ → ℝ}
     (hQ' : StrictAnti Q') (hQ'01 : ∀ n, 0 < Q' n ∧ Q' n < 1)
     (hbij' : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q' k) (lStarCollection L')
       (Set.Ioo 0 1)) (s : ℕ) :

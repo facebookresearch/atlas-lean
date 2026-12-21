@@ -29,8 +29,9 @@ The central theorems of Sinai's entropy theory, stated with the definitions of
   (Sarig, Theorem 4.4).
 * `ksEntropy_bernoulliShift`: the entropy of the Bernoulli shift with probability vector `p` is
   `-∑ pᵢ log pᵢ` (Sarig, Proposition 4.6).
-* `ksEntropy_addCircle_rotation_eq_zero`: irrational rotations have entropy zero (Sarig,
-  Proposition 4.7); this theorem is now proved in
+* `ksEntropy_addCircle_rotation_eq_zero`: circle rotations have entropy zero (Sarig,
+  Proposition 4.7, for irrational rotations; the irrationality hypothesis is dropped because the
+  proof does not use it); this theorem is now proved in
   `MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero`.
 * `ornstein_isomorphism`: Bernoulli schemes with equal entropy are isomorphic modulo null sets
   (Ornstein).

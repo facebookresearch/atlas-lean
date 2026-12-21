@@ -424,8 +424,7 @@ private theorem n_four (x : ℕ) (hx : 3 < x) (hxo : Odd x) : IsSylverNPosition 
 
 -- `(9, 19)` meets every hypothesis, so the bounds `18 < 19 < 27` follow from the theorem.
 example : 2 * 9 < 19 ∧ 19 < 3 * 9 :=
-  sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide)
-    (n_four 19 (by decide) (by decide)) p_4_19_9
+  sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide) p_4_19_9
 
 -- `19` is the unique odd partner of `9`.
 example {x : ℕ} (hx : Odd x ∧ IsSylverNPosition {4, x} ∧ IsSylverPPosition {4, x, 9}) :
@@ -440,9 +439,9 @@ example : Odd 7 ∧ Odd 13 ∧ 7 < 13 ∧ IsSylverNPosition ({4, 13} : Set ℕ) 
 
 -- For `q = 9`, the odd `x` with `9 < x < 18` in the class of the partner give no P-position.
 example : ¬ IsSylverPPosition ({4, 11, 9} : Set ℕ) ∧ ¬ IsSylverPPosition ({4, 15, 9} : Set ℕ) :=
-  ⟨fun h => absurd (sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide)
-      (n_four 11 (by decide) (by decide)) h).1 (by decide),
-    fun h => absurd (sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide)
-      (n_four 15 (by decide) (by decide)) h).1 (by decide)⟩
+  ⟨fun h => absurd (sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide) h).1
+      (by decide),
+    fun h => absurd (sylver_four_pair_bounds (by decide) (by decide) (by decide) (by decide) h).1
+      (by decide)⟩
 
 end SylverFourPairTest
