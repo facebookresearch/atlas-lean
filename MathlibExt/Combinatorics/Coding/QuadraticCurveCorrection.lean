@@ -20,10 +20,14 @@ import Mathlib.Tactic
 /-!
 # Unique local correction along random quadratic curves
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273.
-The problem asks for unique local decoding below one half by a positive margin, with polynomial
-running time at sufficiently small relative degree. The finite error, degree and query conditions
-for this formal decoder are proved here; no implementation-time bound is asserted. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273. The problem asks for unique local
+decoding below one half by a positive margin, with polynomial running time at sufficiently small
+relative degree. The construction and the argument are those of P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3 and
+Appendices A–B, which the book's chapter notes (§7.9, p. 281) cite for this problem. The
+explicit constants are given here; no implementation-time bound is asserted. -/
 
 public section
 
@@ -37,8 +41,11 @@ private abbrev Pt (F : Type*) (m : ℕ) := Fin m → F
 Let the alphabet be a field. From target $x$ and directions $(a,b)$ evaluate $x+ta+t^2b$ at the
 field parameter $t$. No condition excludes zero, equal or dependent direction vectors.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-this curve sampler is the construction used here to answer the unique-decoding question. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3 (the
+sampling scheme $D_{\hat\alpha,\hat\beta}$ and its properties 1 and 2). -/
 @[expose] def point (x : Fin m → F) (R : (Fin m → F) × (Fin m → F)) (t : F) (j : Fin m) :=
   x j + R.1 j * t + R.2 j * t ^ 2
 
@@ -60,8 +67,11 @@ For any field and any two directions, the restricted polynomial evaluates at $t$
 at the curve point. Its natural degree is at most twice the total degree; constants and the zero
 polynomial are included.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-this degree and evaluation lemma is proved here for the chosen quadratic-curve method. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3 (the
+sampling scheme $D_{\hat\alpha,\hat\beta}$ and its properties 1 and 2). -/
 theorem pull_spec (P : MvPolynomial (Fin m) F) (x : Fin m → F) (R : (Fin m → F) × (Fin m → F)) :
     (∀ t, (pull P x R).eval t = MvPolynomial.eval (point x R t) P) ∧
       (pull P x R).natDegree ≤ 2 * P.totalDegree := by
@@ -165,9 +175,11 @@ particular curve succeeds if twice its number of corrupted nonzero parameters pl
 strictly below $q-1$. This condition is on the word along the parameterization, not on a set of
 distinct points in its image.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-the strict finite-radius criterion for this curve decoder is proved here from the polynomial root
-bound. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, Appendix A,
+Problem 4 and Lemma 6. -/
 theorem correct [Fintype F] [DecidableEq F] (d : ℕ) (P : MvPolynomial (Fin m) F)
     (hd : P.totalDegree ≤ d)
     (r : (Fin m → F) → F) (x : Fin m → F) (R : (Fin m → F) × (Fin m → F))
@@ -207,8 +219,10 @@ ordered evaluations form a uniform pair of ambient points under uniform directio
 conclusion holds for any target and includes all degenerate curves in the seed space; no
 independence across triples is asserted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-the problem asks for a decoder. Pairwise uniformity for this quadratic sampler is proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3, Claim 1. -/
 theorem pair_uniform [Fintype F] (x : Fin m → F) (s t : Fˣ) (hst : s ≠ t)
     (f : ((Fin m → F) × (Fin m → F)) → ℝ) :
     univ.expect (fun R ↦ f (point x R s, point x R t)) = univ.expect f := by
@@ -238,9 +252,11 @@ marked erroneous. Counting marked evaluations with multiplicity on the $N=q-1$ n
 parameters, the centered second moment of their count is exactly $Np(1-p)$, even when the curve
 revisits a point.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-this exact finite variance for a fixed error pattern is derived here, not given in the question.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, Appendix B,
+proof of Lemma 7. -/
 theorem variance [Fintype F] [DecidableEq F] (x : Fin m → F) (E : Finset (Fin m → F)) :
     let p := (E.card : ℝ) / Fintype.card (Fin m → F)
     univ.expect (fun R ↦ (((univ.filter fun t : Fˣ ↦ point x R t ∈ E).card : ℝ) -
@@ -278,9 +294,11 @@ uniformly random direction pair $(a,b)\in(\mathbb{F}_q^m)^2$ (degenerate pairs i
 decoder with degree parameter $d$ outputs a value different from $P(x)$ with probability at most
 $N/[4(Nε-d)^2]$. The decoder makes $N$ parameter queries and uses no list-selection advice.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-this finite probability and its constants are proved here for a nearest-polynomial decoder, not
-attributed to the exercise. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3, Corollary
+3 and Theorem 4. The explicit constants are given here. -/
 theorem failure_bound [Fintype F] [DecidableEq F] (d : ℕ) (P : MvPolynomial (Fin m) F)
     (hd : P.totalDegree ≤ d) (r : (Fin m → F) → F) (x : Fin m → F) {ε : ℝ}
     (hr : ((univ.filter fun y ↦ r y ≠ MvPolynomial.eval y P).card : ℝ) / Fintype.card (Fin m → F)
@@ -320,9 +338,12 @@ $(a,b)\in(\mathbb{F}_q^m)^2$ (degenerate pairs included), the decoder with degre
 returns $P(x)$ with probability at least $2/3$. The guarantee is per point, not for one curve at
 all points.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-the exercise asks for some positive $γ$ and a polynomial-time algorithm. This explicit
-positive-degree constant and $q-1$ query construction establish the statistical guarantee only. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; P. Gemmell and M. Sudan, *Highly
+resilient correctors for polynomials*, Inform. Process. Lett. 43 (1992), 169–174, §3, Corollary
+3 and Theorem 4. The explicit positive-degree constant is given here, and the $q-1$ query
+construction establishes the statistical guarantee only. -/
 theorem positive_degree [Fintype F] [DecidableEq F] (d : ℕ) (hpos : 0 < d)
     (P : MvPolynomial (Fin m) F)
     (hd : P.totalDegree ≤ d) (r : (Fin m → F) → F) (x : Fin m → F) {ε : ℝ} (he : 0 < ε)
