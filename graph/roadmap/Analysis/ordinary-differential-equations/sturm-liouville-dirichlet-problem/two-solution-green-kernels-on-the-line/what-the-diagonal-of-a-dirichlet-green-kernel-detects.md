@@ -39,7 +39,7 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=249), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 6.A, (6.A.1)–(6.A.3), printed p. 239, and (6.A.12)–(6.A.17), pp. 240–241, for the setting: the second-order linear equation, the Wronskian of two solutions, and the Dirichlet problem with its Green kernel.
 
-The main result is derived here.
+- V. Batchenko and F. Gesztesy, *On the spectrum of Schrödinger operators with quasi-periodic algebro-geometric KdV potentials*, J. Anal. Math. 95 (2005), 333–387, Lemma 3.1, (3.2), and Lemma 3.2, (3.5), pp. 12–13 of arXiv:math/0312200v1. Their product of solutions divided by the Wronskian is the diagonal here; setting the spectral parameter to zero and the potential to $-Q$ gives its nonlinear identity. Removing the drift, recovering $Q$ at simple zeros, classifying equal diagonals and comparing full kernels are derived here.
 
 ## Related topics
 
