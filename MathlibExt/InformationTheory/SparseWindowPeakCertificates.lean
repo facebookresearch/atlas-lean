@@ -18,9 +18,9 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan discusses corruption and recovery at indexed symbols. Sparse
-realization from peak-only reports and its disjoint lower certificate are local.
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, published December 2012
+version, §5.1, Definition 5.2, p. 133. Vadhan discusses corruption and recovery at indexed symbols.
+Sparse realization from peak-only reports and its disjoint lower certificate are local.
 -/
 
 @[expose] public section
@@ -36,9 +36,9 @@ is consecutive. Window endpoints and heights need not be distinct.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012
-version, §5.1, Definition 5.2, p. 133. Vadhan discusses recovery from indexed word observations.
-The eligibility sets for these partial peak reports are defined here. -/
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, published December
+2012 version, §5.1, Definition 5.2, p. 133. Vadhan discusses recovery from indexed word
+observations. The eligibility sets for these partial peak reports are defined here. -/
 def eligible {I : Type*} (U : Finset I) (l r h : I → ℕ) (i : I) :=
   (Icc (l i) (r i)).filter (fun t ↦ ∀ j∈U, t∈Icc (l j) (r j) → h i≤h j)
 
@@ -86,9 +86,9 @@ new heights and new peak sites; it is not limited to pruning one previously fitt
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan considers worst-case recovery at indexed symbols. The disjoint
-lower certificate and joint sparse realization for peak-only reports are derived here.
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, published December 2012
+version, §5.1, Definition 5.2, p. 133. Vadhan considers worst-case recovery at indexed symbols. The
+disjoint lower certificate and joint sparse realization for peak-only reports are derived here.
 -/
 theorem budget {I : Type*} (U : Finset I) (l r h : I → ℕ)
     (positive : ∀ i ∈ U, 0 < h i) (k : ℕ) :
