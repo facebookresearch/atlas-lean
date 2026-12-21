@@ -24,7 +24,9 @@ the next window uses a new saved configuration.
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, deterministic configuration repetition, p. 77,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source notes that a repeated
-deterministic configuration loops. Defined here. -/
+deterministic configuration loops. R. P. Brent, *An improved Monte Carlo factorization
+algorithm*, BIT 20 (1980), 176–184, §2, gives this doubling-window schedule; the checkpoint
+indexing here (position $2^k-1$) differs from the paper's. -/
 def hit {Q : Type*} (x : Nat → Q) (k j : Nat) :=
   0<j ∧ j≤2^k ∧ x (2^k-1)=x (2^k-1+j)
 
@@ -39,7 +41,10 @@ are counted by this clock.
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, deterministic configuration repetition, p. 77,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source notes that a repeated
-deterministic configuration loops. Proved here. -/
+deterministic configuration loops. R. P. Brent, *An improved Monte Carlo factorization
+algorithm*, BIT 20 (1980), 176–184, §§2–3, shows that this schedule first matches at offset
+equal to the period, in the first window past the tail and at least one period wide; the
+checkpoint indexing here differs from the paper's. -/
 theorem firstHit {Q : Type*} (x : Nat → Q) (a p : Nat) (hp : 0 < p)
     (sig : ∀ i j : Nat, i < j → (x i = x j ↔ a ≤ i ∧ p ∣ j-i)) :
     let threshold := max (a+1) p
