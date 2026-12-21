@@ -17,7 +17,7 @@ Consequently $K(t)=V(t)=(K(0)+V(0))/2$ whenever $2c|t|\ge d$. This is an exact e
 ## Depends on
 
 - [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md)
-- [Test function on an open set](../../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Wave Energy](../wave-energy.md)
 - [Diameter of a set](../../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/metric-diameter.md)
 
@@ -28,7 +28,7 @@ Consequently $K(t)=V(t)=(K(0)+V(0))/2$ whenever $2c|t|\ge d$. This is an exact e
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
 - [Standard Friedrichs mollifier on Euclidean space](../../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
 - [Spherical mean](spherical-mean.md)
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Expansion
 
@@ -41,7 +41,7 @@ A good expansion links:
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
 - [Spherical mean](spherical-mean.md)
 - [Wave Energy](../wave-energy.md)
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 
