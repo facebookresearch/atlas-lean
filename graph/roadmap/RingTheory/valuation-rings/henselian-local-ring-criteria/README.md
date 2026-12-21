@@ -12,7 +12,6 @@ These pages distinguish existence of a lift, uniqueness once a lift exists, and 
 
 ## One digit over the p-adic integers
 
-- [Reduction of p-adic integers modulo a prime power](prime-power-reduction.md)
 - [Kernel of reduction of p-adic integers modulo a prime power](kernel-of-prime-power-reduction.md)
 - [Compatibility of reductions of p-adic integers](compatible-prime-power-reductions.md)
 - [Ring homomorphisms into integer residue rings are surjective](surjectivity-onto-integer-residues.md)
