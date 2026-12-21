@@ -5,7 +5,10 @@ Certain answering of conjunctive queries under [piece-wise linear sets of TGDs](
 By contrast, for warded sets of TGDs ($\mathsf{WARD}$), conjunctive query answering is EXPTIME-complete in combined complexity and PTIME-complete in data complexity (Proposition 3.2), and combining wardedness with piece-wise linearity ($\mathsf{WARD} \cap \mathsf{PWL}$, the logical core of the Vadalog system) brings the problem down to PSPACE-complete in combined complexity and NLOGSPACE-complete in data complexity (Theorem 4.2); the same bounds apply to intensionally linear sets of TGDs ($\mathsf{IL}$, Section 5). The undecidability of $\mathsf{CQAns}(\mathsf{PWL})$ establishes that piece-wise linear recursion alone does not suffice for decidable query answering without wardedness.
 
 - [Unbounded rectangle tiling systems](unbounded-rectangle-tiling-system.md)
-- [The unbounded rectangle tiling problem is undecidable](unbounded-rectangle-tiling-is-undecidable.md)
+- [Tile rules for a Turing machine computation](machine-row-tiles.md)
+- [Matching head and departure tiles in a machine row](machine-row-pairing.md)
+- [Successive tile rows trace a Turing machine computation](machine-rows-simulate-steps.md)
+- [Undecidability of unbounded rectangle tiling](undecidability-of-unbounded-rectangle-tiling.md)
 - [The oblivious chase is a universal model and computes certain answers of conjunctive queries](oblivious-chase-computes-certain-answers-of-cqs.md)
 - [Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs](unbounded-rectangle-tiling-reduces-to-pwl-cqans.md)
 - [Conjunctive query answering under piece-wise linear TGDs is undecidable](cqans-under-piece-wise-linear-tgds-is-undecidable.md)
