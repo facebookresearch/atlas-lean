@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/functor.md"}], "id": "af_ec5ffe2460a16d26270c5c5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monoidal.GrpFunctorCategoryEquivalence.functor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/single-apply-self.md"}], "id": "af_041e0d5ae1c68646cbf4a35d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.single_apply_self"}}]}

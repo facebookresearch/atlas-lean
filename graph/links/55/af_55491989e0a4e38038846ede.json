@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-lower-bounds/generic-dlog-win-prob-le.md"}], "id": "af_55491989e0a4e38038846ede", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.genericDlog_winProb_le"}}]}

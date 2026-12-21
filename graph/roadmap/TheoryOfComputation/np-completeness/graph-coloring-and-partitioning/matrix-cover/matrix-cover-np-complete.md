@@ -20,4 +20,4 @@ The proof has two independent parts: [MATRIX COVER (with `≤ K`) belongs to NP]
 - [MATRIX COVER (with `≤ K`) belongs to NP](matrix-cover-mem-np.md)
 - [SAT reduces to MATRIX COVER (with `≤ K`)](sat-dec-poly-many-one-red-matrix-cover.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

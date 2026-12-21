@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/heat-mode-time-zero.md"}], "id": "af_e38e6bb649ba0e26e008c5e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ContinuumBalances.heatMode_time_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/nesterov-smoothing/smoothed-max.md"}], "id": "af_817f2f46334ae959a8f7bc19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.NesterovSmoothing.smoothedMax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-compression/unital-quotient-map-mem-unitary.md"}], "id": "af_ea10808f65ad55af1d73906c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.unitalQuotientMap_mem_unitary"}}]}

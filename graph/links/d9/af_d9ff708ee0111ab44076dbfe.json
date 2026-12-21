@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/objective-eq-sum-residual-sq.md"}], "id": "af_d9ff708ee0111ab44076dbfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MutationCatalogueFit.objective_eq_sum_residual_sq"}}]}

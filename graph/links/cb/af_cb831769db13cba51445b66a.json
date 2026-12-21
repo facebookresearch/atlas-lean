@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rectangular-subgame-payoffs/gain.md"}], "id": "af_cb831769db13cba51445b66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RectangularSubgamePayoffs.gain"}}]}

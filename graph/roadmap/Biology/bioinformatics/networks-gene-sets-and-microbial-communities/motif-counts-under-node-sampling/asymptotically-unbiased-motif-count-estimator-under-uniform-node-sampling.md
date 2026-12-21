@@ -20,7 +20,7 @@ $$\hat N = \frac{\binom{n}{m}}{\binom{n_{\mathrm{obs}}}{m}}\,\tilde N \qquad (\h
 
 ## Depends on
 
-- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
+- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
 
 ## Expansion
 

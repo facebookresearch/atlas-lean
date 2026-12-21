@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/uniform-random-function-experiments/prf-advantage-eq-advantage-bind.md"}], "id": "af_b7885fc73e0df45f8fca5f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRF.prfAdvantage_eq_advantage_bind"}}]}

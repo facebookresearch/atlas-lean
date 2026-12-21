@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/the-weak-rank-principle/index-injective.md"}], "id": "af_a1aca12d14ed97b7e5bd1a0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.WeakRank.Var.index_injective"}}]}

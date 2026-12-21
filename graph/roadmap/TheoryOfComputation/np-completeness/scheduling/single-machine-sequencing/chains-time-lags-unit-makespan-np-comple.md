@@ -16,7 +16,7 @@ The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time 
 - [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md)
 - [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

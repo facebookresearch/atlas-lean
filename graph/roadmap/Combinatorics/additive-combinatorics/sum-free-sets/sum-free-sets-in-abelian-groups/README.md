@@ -24,6 +24,7 @@
 - [Balogh–Liu–Sharifzadeh–Treglown bound](max-indep-set-count-le-of-max-degree-le.md)
 - [Almost triangle-free bound](max-indep-set-count-le-of-almost-triangl.md)
 - [Liu–Sharifzadeh stability bound](max-indep-set-count-le-of-edge-count.md)
+- [Closed-neighborhood bound for maximal independent sets](max-indep-set-count-le-sum-closed-neighb.md)
 - [Link-graph extension lemma](maximal-is-distinct-link-indep-of-maxima.md)
 - [Maximal distinct sum-free sets in groups of type $I(p)$](two-rpow-le-max-distinct-sum-free-count.md)
 - [Random sum-free sets](tendsto-prob-largest-sum-free-card-rando.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/hi-c-scaffolding-by-weighted-matching/best-buddy-weight-spec.md"}], "id": "af_977c76751a8b3912c0ad233f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.HiCBestBuddy.bestBuddyWeight_spec"}}]}

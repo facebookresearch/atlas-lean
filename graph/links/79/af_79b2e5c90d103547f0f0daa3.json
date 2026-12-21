@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour.md"}], "id": "af_79b2e5c90d103547f0f0daa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.depthTour"}}]}

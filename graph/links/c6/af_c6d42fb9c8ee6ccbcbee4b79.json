@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/ultrafilter-aggregation-of-strict-preferences/aggregate.md"}], "id": "af_c6d42fb9c8ee6ccbcbee4b79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.UltrafilterAggregation.aggregate"}}]}

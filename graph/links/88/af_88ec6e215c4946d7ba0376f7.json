@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/decompose-mk.md"}], "id": "af_88ec6e215c4946d7ba0376f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.IsHomogeneous.decompose_mk"}}]}
