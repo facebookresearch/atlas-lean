@@ -35,14 +35,13 @@ def group : List (Option Nat) → List (Nat × Nat) × Nat
     | ([],n) => ([],n+1)
     | ((a,b)::l,n) => ((a+1,b)::l,n)
 
-/-- **Reconstruct the original token parse without forgetting the chosen boundaries.**
-Emit the loose $10$ tokens before the corresponding terminated block. After the last such
-block only loose tokens remain, even if there were no terminators at all.
+/-- **Emit the loose $10$ tokens before the corresponding terminated block.**
+After the last such block only loose tokens remain, even if there were no terminators at all.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
-$(((10)^*(00))\cup10)^*$ and asks for an NFA; this inverse is defined here. -/
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this function is defined here. -/
 def ungroup : List (Nat × Nat) → Nat → List (Option Nat)
   | [],n => List.replicate n none
   | (a,b)::l,n => List.replicate a none ++ some b :: ungroup l n
