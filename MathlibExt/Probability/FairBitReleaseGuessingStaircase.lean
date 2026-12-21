@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Guessing a secret through a nearly fair public bit
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.4, Problem 6.7, p. 206. Vadhan asks about best guessing probabilities after side information.
 Here the side information must be compressed to a nearly fair single bit.
 -/
@@ -32,6 +33,7 @@ says yes at average rates $l,h$ in the respective banks, the two returned quanti
 are its yes probability and the best probability of guessing the secret from its bit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.4, Problem 6.7, p. 206. Vadhan asks about predicting a hidden value from side information.
 Here the released information is a single bit subject to a balance constraint. -/
 noncomputable def readout (e l h : ℝ) : ℝ × ℝ :=
@@ -59,6 +61,7 @@ first tolerance step every admissible deterministic bit gives no guessing advant
 even as the randomized success tends to one when $e$ decreases to zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.4, Problem 6.7, p. 206. Vadhan's exercise asks to relate average min-entropy to best guessing
 probability. The staircase concerns the additional constraint on the marginal distribution of a
 public bit. -/

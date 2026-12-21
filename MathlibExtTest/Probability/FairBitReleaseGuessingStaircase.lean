@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Guessing a secret through a nearly fair public bit
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.4, Problem 6.7, p. 206. Vadhan asks about best guessing probabilities after side information. Here the side information must be compressed to a nearly fair single bit. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), §6.4, Problem 6.7, p. 206. Vadhan asks about best guessing probabilities after side information. Here the side information must be compressed to a nearly fair single bit. -/
 
 namespace FairBitReleaseGuessingStaircaseTest
 open MathlibExt.Probability.FairBitReleaseGuessingStaircase
