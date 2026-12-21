@@ -87301,7 +87301,6 @@
 "InformationTheory.oneHotSpecificity_eq_top_iff": "1c73d5fe53c6f1bd",
 "InformationTheory.pairwise_error_le": "4dd3dfb743e45527",
 "InformationTheory.pinsker_pmf": "728414568be5e25d",
-"InformationTheory.poissonized_sample_affinity": "7f017d67a1dd8a3d",
 "InformationTheory.prodJoint": "d6792da68ec9fcb7",
 "InformationTheory.prodJoint_apply": "53667bab9a361f60",
 "InformationTheory.quantizedConditionalEntropy": "d3ba57d1187e01aa",
