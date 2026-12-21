@@ -117,7 +117,7 @@ noncomputable def rowLayerProjection (p : ℤ) :
 lemma rowLayerInclusion_comp_projection (p : ℤ) :
     rowLayerInclusion Q k p ≫ rowLayerProjection Q k p = 𝟙 _ := by
   simp only [rowLayerInclusion, rowLayerProjection, Category.assoc,
-    HomologicalComplex₂.ι_totalDesc, dif_pos rfl, eqToHom_refl,
+    HomologicalComplex₂.ι_totalDesc, dite_eq_left rfl, eqToHom_refl,
     Category.id_comp, Category.comp_id, Iso.inv_hom_id]
 
 lemma rowLayerProjection_comp_inclusion (p : ℤ) :
@@ -130,7 +130,7 @@ lemma rowLayerProjection_comp_inclusion (p : ℤ) :
     have hu : u = p := by change u + (k : ℤ) = p + k at huv; omega
     subst u
     simp only [rowLayerInclusion, rowLayerProjection,
-      HomologicalComplex₂.ι_totalDesc_assoc, dif_pos rfl, eqToHom_refl,
+      HomologicalComplex₂.ι_totalDesc_assoc, dite_eq_left rfl, eqToHom_refl,
       Category.id_comp, Category.comp_id, Iso.hom_inv_id_assoc]
   · exact (rowLayerBicomplex_point_isZero Q k u v hv).eq_of_src _ _
 
