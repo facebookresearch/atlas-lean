@@ -28,8 +28,9 @@ variable {B : Type*} [Fintype B] [DecidableEq B]
 
 /-- **Penalty for comparing uncertain children.** For weights $p_i$, error bounds $l_i, u_i$
 and a chosen child $c$, the penalty is $\sum_{i \ne c} p_i\,(u_c - l_i)$. Theorem `sharp`
-shows that it is the largest possible loss of choosing $c$ when every reported value minus the
-true value lies in $[l_i, u_i]$ and $c$ has a maximal report.
+shows that, for nonnegative weights summing to one and nonempty intervals $[l_i, u_i]$, it is
+the largest possible loss of choosing $c$ when every reported value minus the true value lies in
+$[l_i, u_i]$ and $c$ has a maximal report.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. Vadhan compares exact conditional expectations.
