@@ -86,7 +86,9 @@ invertible matrix $S$, each ordered eigenvalue satisfies $\lambda_k(S^*HS)=\thet
 with $\sigma_{\min}(S) ^ 2\le\theta_k\le\sigma_{\max}(S) ^ 2$. Eigenvalues are ordered decreasingly,
 with multiplicity; $H$ may be indefinite or singular.
 
-Source: Proved here.
+Source: R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press,
+2013, Theorem 4.5.9 (Ostrowski), which orders eigenvalues increasingly. The proof here applies
+Courant–Fischer to pulled-back eigenspaces.
 
 See also A. M. Ostrowski, *A Quantitative Formulation of Sylvester's Law of Inertia*,
 Proc. Natl. Acad. Sci. USA 45 (1959), 740–744,
