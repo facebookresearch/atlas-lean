@@ -33,9 +33,7 @@ variable {I : Type*} [Fintype I]
 a specified finite mass function. A panel accepts when its shared and private tallies
 sum to at least its threshold. Atoms exactly at the threshold are included.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Proposition 2.22, pp. 22–23. Vadhan uses independent votes for probability amplification.
-This threshold also permits votes shared between panels. -/
+Source: Defined here. -/
 noncomputable def tail (p : I → ℝ) (v : I → ℤ) (k s : ℤ) := ∑ i,if k≤s+v i then p i else 0
 
 private theorem tailMono {X : Type*} [Fintype X] (m : X → ℝ) (u : X → ℤ) (t : ℤ)
