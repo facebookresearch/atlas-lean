@@ -27,25 +27,24 @@ namespace MathlibExt.Probability.FirstVisitGreenDowndate
 open Matrix Finset
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Visible occupation with a new absorbing site.** A finite transient array is
-indexed by ordinary states and one distinguished site. From the ordinary block of its
-Green matrix subtract the occupation removed by stopping at the distinguished site.
+/-- **Schur complement of the marked entry.** For a real matrix $G$ indexed by `Option V`,
+`avoid G i j` is `G (some i) (some j) - G (some i) none / G none none * G none (some j)`,
+the Schur complement of the `none` entry of $G$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and walk transition rows, pp. 35–36. Vadhan defines a walk by its
-transition matrix. The extra absorbing site and occupation array are the setting of this result.
+transition matrix. This Schur complement is defined here.
 -/
 noncomputable def avoid (G : Matrix (Option V) (Option V) ℝ) (i j : V) :=
   G (some i) (some j)-G (some i) none/G none none*G none (some j)
 
-/-- **Fundamental matrix and exit mass after killing at a marked state.** Assume
-a finite transient system has a two-sided Green matrix $G$ and its marked diagonal
-entry is positive. On ordinary states only, the indicated reduced array is the two-sided
-inverse for the killed transient system. Its product with the column of direct transitions
-to the marked site equals the original visit column divided by the marked diagonal.
-Under the occupation interpretation this is the probability of hitting that site before
-exit. The removed mass at every ordinary destination is this probability times the
-occupation from the marked state. Nonnegativity of $G$ ensures the correction is nonnegative.
+/-- **Block inverse after removing a marked index.** Let $P$ be a real square matrix indexed
+by `Option V`, with `none` the marked index, and let $G$ be a two-sided inverse of $1-P$ with
+nonnegative entries and `0 < G none none`. Then `avoid G` is a two-sided inverse of the block
+of $1-P$ on the indices `some i`. For every $i$,
+`∑ j, avoid G i j * P (some j) none = G (some i) none / G none none`. For all $i$ and $j$,
+`G (some i) (some j) - avoid G i j = (G (some i) none / G none none) * G none (some j)`, and
+this difference is nonnegative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and walk transition rows, pp. 35–36. Vadhan defines a finite walk
