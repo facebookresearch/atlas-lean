@@ -16,13 +16,13 @@ This map is exterior differentiation. Locality is a conclusion: if two global fo
 - [Smooth forms on the whole manifold](global-forms.md)
 - [Exterior Derivative](exterior-derivative.md)
 - [D](d.md)
-- [Wedge](../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge.md)
+- [Wedge](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge.md)
 
 ## Proof depends on
 
 - [Coordinate representative of a tangent form](chart-form.md)
-- [Smooth partitions of unity on closed sets](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
-- [Symmetry of mixed partial derivatives](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Smooth partitions of unity on closed sets](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
+- [Symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 
 ## Sources
 
