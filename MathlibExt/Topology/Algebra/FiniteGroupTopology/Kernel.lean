@@ -22,6 +22,8 @@ namespace Topology.FiniteGroupTopology
 
 variable {G : Type*} [Group G]
 
+/-- **Kernel of a group topology.** The kernel of the quotient homomorphism from $G$ to its
+separation quotient for $T$, a normal subgroup. -/
 def kernel (T : GroupTopology G) : Normals G := by
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup
   let f : G →* SeparationQuotient G := SeparationQuotient.mkMonoidHom
@@ -47,6 +49,7 @@ lemma kernel_partition (N : Normals G) : kernel (partition N) = N := by
   rw [← ind.inseparable_iff,inseparable_iff_eq]
   let _ := N.property; exact QuotientGroup.eq_one_iff x
 
+/-- **Discrete separation labels.** The separation quotient of $G$ for $T$ is discrete. -/
 @[expose]
 def DiscreteLabels (T : GroupTopology G) := letI := T.1; DiscreteTopology (SeparationQuotient G)
 

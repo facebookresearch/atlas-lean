@@ -26,6 +26,7 @@ local notation "C₂" => Multiplicative (ZMod 2)
 local notation "C₄" => Multiplicative (ZMod 4)
 local notation "G" => C₄ × C₂
 
+/-- **Parity map on $C_4\times C_2$.** The homomorphism $(u,v)\mapsto(u\bmod 2,v)$. -/
 @[expose]
 def parity : G →* C₂ × C₂ :=
   (ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)).toAddMonoidHom.toMultiplicative.prodMap (.id _)
@@ -33,9 +34,12 @@ def parity : G →* C₂ × C₂ :=
 lemma parity_onto : Surjective parity := Prod.map_surjective.mpr
   ⟨ZMod.castHom_surjective (by decide : 2 ∣ 4),surjective_id⟩
 
+/-- **Kernel of the parity map.** The normal subgroup `parity.ker` of $C_4\times C_2$. -/
 @[expose]
 def squareKernel : Normals G := ⟨parity.ker,inferInstance⟩
 
+/-- **Kernel of the first projection.** The normal subgroup of $C_4\times C_2$ that is the kernel of
+$(u,v)\mapsto u$. -/
 @[expose]
 def shortKernel : Normals G := ⟨(MonoidHom.fst C₄ C₂).ker,inferInstance⟩
 

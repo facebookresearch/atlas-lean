@@ -21,9 +21,13 @@ namespace Topology.FiniteGroupTopology
 
 local notation "G" => Multiplicative (ZMod 4) × Multiplicative (ZMod 2)
 
+/-- **Point of $C_4\times C_2$.** The element with coordinates $u$ and $v$, written
+multiplicatively. -/
 @[expose]
 def point (u : ZMod 4) (v : ZMod 2) : G := (Multiplicative.ofAdd u,Multiplicative.ofAdd v)
 
+/-- **Shuffle permutation.** The permutation of $C_4\times C_2$ that swaps $(2,0)$ with $(0,1)$ and
+$(3,0)$ with $(1,1)$ and fixes the other points. -/
 @[expose]
 def shuffle : Equiv.Perm G := (Equiv.swap (point 2 0) (point 0 1)).trans
   (Equiv.swap (point 3 0) (point 1 1))

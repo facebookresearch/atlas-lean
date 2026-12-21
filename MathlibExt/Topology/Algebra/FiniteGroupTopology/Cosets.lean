@@ -25,8 +25,11 @@ namespace Topology.FiniteGroupTopology
 
 variable {G : Type*} [Group G]
 
+/-- **Normal subgroups.** The subgroups of $G$ that are normal, as a subtype. -/
 abbrev Normals (G : Type*) [Group G] := {N : Subgroup G // N.Normal}
 
+/-- **Partition topology of a normal subgroup.** The group topology on $G$ pulled back from the
+discrete topology on $G/N$ along the quotient map. -/
 @[expose]
 def partition (N : Normals G) : GroupTopology G := by
   let _ := N.property
@@ -34,6 +37,7 @@ def partition (N : Normals G) : GroupTopology G := by
   have : DiscreteTopology (G ⧸ N.val) := ⟨rfl⟩
   exact ⟨_,isTopologicalGroup_induced (QuotientGroup.mk' N.val)⟩
 
+/-- **Left coset as a set.** The set $xN$. -/
 abbrev cell (N : Subgroup G) (x : G) : Set G := x • (N : Set G)
 
 lemma cell_fiber (N : Subgroup G) (x : G) : cell N x =

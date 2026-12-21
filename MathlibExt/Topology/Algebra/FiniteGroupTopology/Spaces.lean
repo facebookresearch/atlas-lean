@@ -37,6 +37,9 @@ private lemma unsplit_fst (N : Subgroup G) (u : (G ⧸ N) × N) :
     QuotientGroup.mk (N.groupEquivQuotientProdSubgroup.symm u) = u.1 := by
   rw [← split_fst,Equiv.apply_symm_apply]
 
+/-- **Relabeling bijection.** The bijection $G\to H$ that identifies $G$ with $G/N\times N$ and $H$
+with $H/M\times M$, using Mathlib's `Subgroup.groupEquivQuotientProdSubgroup`, and applies $q$
+to the first coordinate and $k$ to the second. -/
 @[expose]
 def relabel (N : Normals G) (M : Normals H) (q : (G ⧸ N.val) ≃ (H ⧸ M.val))
     (k : N.val ≃ M.val) : G ≃ H :=
