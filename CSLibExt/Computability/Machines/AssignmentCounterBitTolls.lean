@@ -28,9 +28,10 @@ private lemma value_cons (b : Bool) (s : List Bool) : value (b :: s) = b.toNat +
 A false low bit stops the carry. A true bit is cleared before carrying into the rest.
 The empty assignment wraps immediately at zero bit cost.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-is a concrete ripple implementation of cycling through assignments. -/
+This is a concrete ripple implementation of cycling through assignments.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§4.2, Example 4.6,
+p. 78)][arora2007complexity]. -/
 def tick : List Bool → List Bool × Nat × Nat
   | [] => ([],0,1)
   | false::s => (true::s,1,0)
@@ -40,9 +41,10 @@ def tick : List Bool → List Bool × Nat × Nat
 Each tick retains the width. This measures only assignment updates, not the cost of
 reading clauses, evaluating the verifier or physically positioning a tape head.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
-source reuses the assignment space; this ledger records update work. -/
+The source reuses the assignment space; this ledger records update work.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§4.2, Example 4.6,
+p. 78)][arora2007complexity]. -/
 def cycle : Nat → List Bool → List Bool × Nat × Nat
   | 0,s => (s,0,0)
   | n+1,s => let (t,c,o) := tick s; let (u,d,p) := cycle n t; (u,c+d,o+p)
@@ -53,10 +55,11 @@ per wrap. The write count plus the final population plus twice the number of wra
 exactly twice $n$ plus the initial population. No assumption rules out starting partway
 through the cycle, or wrapping repeatedly; the formula also covers width zero.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
-example establishes a space upper bound. The exact amortized bit-write identity and modular
-clock for this implementation are proved here. -/
+The example establishes a space upper bound. The exact amortized bit-write identity and modular
+clock for this implementation are proved here.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§4.2, Example 4.6,
+p. 78)][arora2007complexity]. -/
 theorem ledger (n : Nat) (s : List Bool) :
     let (t,c,o) := cycle n s
     t.length=s.length ∧
