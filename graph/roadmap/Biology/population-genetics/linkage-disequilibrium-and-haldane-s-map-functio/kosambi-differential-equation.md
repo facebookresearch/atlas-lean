@@ -1,16 +1,14 @@
 # Kosambi's map function solves Kosambi's differential equation
 
-[Kosambi's map function](kosambi.md) $r_K(d) = \frac12\tanh(2d)$ satisfies
+[Kosambi's map function](kosambi.md) $r_K(d) = \frac12\tanh(2d)$ is differentiable at every real $d$, with
 
-$$r_K'(d) = 1 - 4r_K(d)^2 \qquad (d \ge 0),$$
+$$r_K'(d) = 1 - 4r_K(d)^2.$$
 
-the derivative at $d = 0$ being taken from the right.
-
-## Depends on
-
-- [Kosambi's map function](kosambi.md)
+For map distances $d \ge 0$, the equation also holds with the right derivative at $d = 0$.
 
 ## Remarks
+
+The source's claims beyond the statement above.
 
 Kosambi writes the recombination fraction $y = f(x)$ of an interval of map distance $x$ and supposes, for adjacent
 intervals, the functional relation $f(x + h) = f(x) + f(h) - pf(x)f(h)$ (1), with $f(x)/x \to 1$ as $x \to 0$ and
