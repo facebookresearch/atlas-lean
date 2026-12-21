@@ -20,9 +20,7 @@ namespace MathlibExt.GameTheory.TwoClauseCashoutReserve
 $x$ and the other receives the rest. Their respective public minimum amounts in
 the realized state are $a,b$. Both must agree, including at their minimum amounts.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-payoffs. The reservation amounts and the preauthorized menu are specified here. -/
+The reservation amounts and the preauthorized menu are specified here. -/
 def accept (a b P x : ℝ) := a≤x ∧ b≤P - x
 
 /-- **Two settlement clauses have a sharp three-state budget certificate.**
@@ -35,9 +33,7 @@ to the three named states already forces the whole bound, even if two arbitrary
 new splits may be chosen for them. In contrast, any two states can each have a
 separate split at the larger of their required totals.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, gives the payoff
-comparison. The two-clause reserve and its certificate are derived here. -/
+The two-clause reserve and its certificate are derived here. -/
 theorem cover {I : Type*} (a b : I → ℝ) (i j k : I)
     (nn : ∀ s, 0 ≤ a s ∧ 0 ≤ b s) (left : ∀ s, a s ≤ a i) (right : ∀ s, b s ≤ b j)
     (hard : ∀ s, min (a s + b j) (a i + b s) ≤ min (a k + b j) (a i + b k)) :
