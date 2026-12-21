@@ -28,9 +28,8 @@ sign side averages over both signs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.15(a–b), p. 316, asks about fourth-moment comparison after
-independent sign multiplication. The exact translated moment deficit, including its strictly
-positive variance-dependent floor at the universal critical attenuation and the necessity of the
-bound already for centered two-point laws, is proved here. -/
+independent sign multiplication. The exact translated moment deficit and the necessity of the
+bound already for centered two-point laws are proved here. -/
 theorem sharp_quartic_sign_symmetrization (c : ℝ) (hc : c ∈ Set.Icc (0 : ℝ) 1) :
     let loss := fun a x : ℝ => (a+x)^4-((a+c*x)^4+(a-c*x)^4)/2
     let ok := fun (I : Type) [Fintype I] => ∀ (w X : I → ℝ), (∀ i,0≤w i) →
