@@ -2,6 +2,7 @@
 
 - [Real power of a real number](rpow.md)
 - [Real power with a natural exponent](rpow-nat-cast.md)
+- [Natural power of a real root](rpow-inv-nat-cast-pow.md)
 - [Real power with exponent zero](rpow-zero.md)
 - [Real power with exponent one](rpow-one.md)
 - [Real power with a negated exponent](rpow-neg.md)
