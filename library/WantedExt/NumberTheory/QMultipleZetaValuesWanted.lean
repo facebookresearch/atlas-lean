@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzTo
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceCircOneEqSpanBracketOkounkovBz
+public import MathlibExt.NumberTheory.QMultipleZetaValuesBiBracketMulEqSumWeightedQuasiShuffle
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -361,26 +362,6 @@ public theorem_wanted biBracketGen_eq_szGen_subst (r : ℕ) :
                 MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries))
         (biBracketGen r)
 
-/-- **Weighted quasi-shuffle product.** Let $A$ be an alphabet and let $d$ assign to any two
-letters $a, b \in A$ a finite formal $\mathbb{Q}$-linear combination
-$d(a, b) = \sum_c d(a, b)_c \, c$ of letters. The weighted quasi-shuffle product $u \ast v$ of
-two words over $A$ is the finite formal $\mathbb{Q}$-linear combination of words defined by
-recursion on total length: $\mathbf{1} \ast w = w \ast \mathbf{1} = w$ for the empty word
-$\mathbf{1}$, and for letters $a, b$ and words $u, v$,
-$a u \ast b v = a (u \ast b v) + b (a u \ast v) + \sum_c d(a, b)_c \, c (u \ast v)$, where
-prefixing a letter is extended linearly to combinations of words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-quasi-shuffle products of Section 2 (with `ℚ`-valued letter product, as for bi-brackets). -/
-public noncomputable def weightedQuasiShuffle {α : Type*} (d : α → α → (α →₀ ℚ)) :
-    List α → List α → (List α →₀ ℚ)
-  | [], v => Finsupp.single v 1
-  | a :: u, v =>
-      v.rec (Finsupp.single (a :: u) 1) fun b v rest =>
-        (weightedQuasiShuffle d u (b :: v)).mapDomain (a :: ·) +
-          rest.mapDomain (b :: ·) +
-          (d a b).sum fun c x => x • (weightedQuasiShuffle d u v).mapDomain (c :: ·)
-
 /-- **The empty word is a left unit for the weighted quasi-shuffle.** For every alphabet $A$,
 every weighted letter product $d$ on $A$ (assigning to two letters a finite formal
 $\mathbb{Q}$-linear combination of letters) and every word $v$ over $A$, the weighted
@@ -392,17 +373,6 @@ public theorem weightedQuasiShuffle_nil_left {α : Type*} (d : α → α → (α
     weightedQuasiShuffle d [] v = Finsupp.single v 1 := by
   simp [weightedQuasiShuffle]
 
-/-- **Bachmann's coefficients.** For natural numbers $a$, $b$ and $j$,
-$$\lambda_{a,b}^j = (-1)^{b-1} \binom{a + b - j - 1}{a - j} \frac{B_{a+b-j}}{(a + b - j)!},$$
-where $B_n$ is the $n$-th Bernoulli number with $B_1 = -1/2$ and every subtraction of natural
-numbers is truncated at $0$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the bi-bracket product `⊠` (after Bachmann). -/
-public noncomputable def biBracketLambda (a b j : ℕ) : ℚ :=
-  (-1) ^ (b - 1) * ((a + b - j - 1).choose (a - j) : ℚ) * bernoulli (a + b - j) /
-    (a + b - j).factorial
-
 /-- **Bachmann's coefficient $\lambda_{1,1}^1$.** Bachmann's coefficient $\lambda_{1,1}^1$ equals
 $-1/2$, the Bernoulli number $B_1$.
 
@@ -410,34 +380,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Definition of the bi-bracket product `⊠`. -/
 public theorem biBracketLambda_one_one_one : biBracketLambda 1 1 1 = -1 / 2 := by
   simp [biBracketLambda, bernoulli_one]
-
-/-- **Bachmann's product of bi-bracket letters.** Write $z_{k,d}$ for the letter indexed by a pair
-$(k, d)$ of natural numbers, and let $\lambda_{a,b}^j$ be Bachmann's coefficients. The product of
-the letters $z_{k_1,d_1}$ and $z_{k_2,d_2}$ is the formal $\mathbb{Q}$-linear combination of letters
-$$z_{k_1,d_1} \boxtimes z_{k_2,d_2} = \binom{d_1 + d_2}{d_1} \Big( \sum_{j=1}^{k_1}
-\lambda_{k_1,k_2}^j z_{j,d_1+d_2} + \sum_{j=1}^{k_2} \lambda_{k_2,k_1}^j z_{j,d_1+d_2} +
-z_{k_1+k_2,d_1+d_2} \Big).$$
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the bi-bracket product `⊠` (after Bachmann). -/
-public noncomputable def biBracketDiamond (x y : ℕ × ℕ) : (ℕ × ℕ) →₀ ℚ :=
-  ((x.2 + y.2).choose x.2 : ℚ) •
-    ((∑ j ∈ Finset.Icc 1 x.1, biBracketLambda x.1 y.1 j • Finsupp.single (j, x.2 + y.2) 1) +
-      (∑ j ∈ Finset.Icc 1 y.1, biBracketLambda y.1 x.1 j • Finsupp.single (j, x.2 + y.2) 1) +
-      Finsupp.single (x.1 + y.1, x.2 + y.2) 1)
-
-/-- **Bi-brackets form a quasi-shuffle algebra.** Let $u$ and $v$ be words in the letters $z_{k,d}$,
-indexed by pairs $(k, d)$ of natural numbers, with $k \ge 1$ in every letter. Write
-$\sum_w c_w w$ for the quasi-shuffle product of $u$ and $v$ induced by Bachmann's letter product
-$\boxtimes$, a formal $\mathbb{Q}$-linear combination of words, and $g(w)$ for the bi-bracket of a
-word $w$. Then $g(u) g(v) = \sum_w c_w g(w)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 10 (i) (`integers-2024-A6-thm-10`). -/
-public theorem_wanted biBracket_mul_eq_sum_weightedQuasiShuffle (u v : List (ℕ × ℕ))
-    (hu : ∀ p ∈ u, 1 ≤ p.1) (hv : ∀ p ∈ v, 1 ≤ p.1) :
-    biBracket u * biBracket v =
-      (weightedQuasiShuffle biBracketDiamond u v).sum fun w c => c • biBracket w
 
 /-- **The OOZ map fixes the empty word.** Let $T$ be the map of the OOZ quasi-shuffle product,
 which sends words in letters $z_k$ ($k$ a natural number) to finite formal $\mathbb{Q}$-linear
