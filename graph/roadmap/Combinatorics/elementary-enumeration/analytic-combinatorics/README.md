@@ -17,8 +17,6 @@ Analytic combinatorics uses generating functions to count discrete structures an
 
 - [Combinatorial class](combinatorial-class.md)
 
-- [Dominant Taylor Singularity](is-dominant-singularity.md)
-
 - [Entire Hayman Admissibility](is-entire-hayman-admissible.md)
 
 - [Supercritical Sequence](is-supercritical-sequence.md)

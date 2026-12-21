@@ -6,7 +6,7 @@ States are pairs $(s, h)$ of a store $s$ from variables to integers and a heap $
 
 $$p \ast q = \{(s, h \ast h') : (s, h) \in p,\ (s, h') \in q,\ h \# h'\},$$
 
-$\forall X.\, p = \{(s, h) : (s[s_X], h) \in p \text{ for all } s_X : X \to \mathbb{Z}\}$, and $X \# p$ meaning $p = \forall X.\, p$. Let $\mathrm{PT}$ be the set of [predicate transformers](../../../refinement/predicate-transformers-and-refinement.md) on these predicates, the monotone maps $\mathrm{Pred} \to \mathrm{Pred}$ ordered pointwise by inclusion; a transformer $t$ satisfies the triple $\{p\}\, t\, \{q\}$ when $p \subseteq t(q)$, and monotonicity is validity of the rule of consequence. For a set $X$ of variables, $t \in \mathrm{PT}$ is *local for* $X$ if
+$\forall X.\, p = \{(s, h) : (s[s_X], h) \in p \text{ for all } s_X : X \to \mathbb{Z}\}$, and $X \# p$ meaning $p = \forall X.\, p$. Let $\mathrm{PT}$ be the set of predicate transformers on these predicates as in [Monotone predicate transformers](../../../refinement/guarded-program-refinement/monotone-predicate-transformers.md), the monotone maps $\mathrm{Pred} \to \mathrm{Pred}$ ordered pointwise by inclusion; a transformer $t$ satisfies the triple $\{p\}\, t\, \{q\}$ when $p \subseteq t(q)$, and monotonicity is validity of the rule of consequence. For a set $X$ of variables, $t \in \mathrm{PT}$ is *local for* $X$ if
 
 $$X \# r \implies t(q) \ast r \subseteq t(q \ast r) \qquad \text{for all } q, r \in \mathrm{Pred},$$
 
@@ -21,7 +21,7 @@ and $\mathrm{wp}(C)(q)$ is defined in the same way with "must terminate normally
 ## Depends on
 
 - [Complete lattice](../../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
-- [Predicate transformers and refinement](../../../refinement/predicate-transformers-and-refinement.md)
+- [Monotone predicate transformers](../../../refinement/guarded-program-refinement/monotone-predicate-transformers.md)
 - [Safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md)
 
 ## Proof depends on

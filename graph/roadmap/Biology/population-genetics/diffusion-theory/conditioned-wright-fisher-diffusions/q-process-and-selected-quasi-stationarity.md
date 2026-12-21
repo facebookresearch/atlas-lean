@@ -9,7 +9,8 @@ that is, with mutation parameters $\theta_1 = \theta_2 = 2$. This is the Q-proce
 ## Depends on
 
 - [Beta density as Wright's stationary density](../wright-fisher-diffusion-with-mutation/beta-pdfreal-eq-wright-density.md)
-- [Quasi-stationary law of the neutral Wright–Fisher diffusion](neutral-quasi-stationary-distribution.md)
+- [The uniform law is quasi-stationary for the neutral Wright–Fisher diffusion](uniform-quasi-stationary-law-of-the-neutral-wright-fisher-diffusion.md)
+- [Yaglom limit of the neutral Wright–Fisher diffusion](yaglom-limit-of-the-neutral-wright-fisher-diffusion.md)
 
 ## Expansion
 
