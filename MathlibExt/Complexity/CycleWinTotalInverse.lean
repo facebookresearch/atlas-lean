@@ -25,10 +25,11 @@ must return to zero, and their maximum minus minimum must be strictly below one.
 conditions suffice: one shift of all prefix sums gives the unique directed edge rates,
 and all compatible strengths are then a common positive multiple of one explicit vector.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The
-feasibility criterion and normalized strength inverse for aggregate pair comparisons around one
-cycle is proved here. -/
+The reference is for the finite full-support probability convention only.
+The cycle feasibility criterion and reconstruction up to scale are derived here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Definition 8.1, p. 207)][odonnell2021boolean]. -/
 theorem cycle_win_total_inverse (n : ℕ) (hn : 3 ≤ n) (b : ℕ → ℝ) :
     let d := fun k => ∑ i∈range k,(b i-1)
     let Y := fun t k => t+d k
