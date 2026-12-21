@@ -25,10 +25,9 @@ readout gains $u,v$ the effective scale is $\theta^2uv$, so the gains themselves
 identified. The Lean starts from the two triangle integrals; it does not model random maxima
 or prove that their covariance equals $V$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.18, p. 178, poses sufficiency of a uniform sample maximum.
-Proved here: the overlap and gain calibration from a change of shared sample slots.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(Exercise I.18, p. 178)][polyanskiy2024itbook] asks about sufficiency of the sample
+maximum for a uniform endpoint. The two-overlap integral calibration is derived here. -/
 public theorem doubled_extreme_overlap_calibration (a b : ℕ) (X Y : ℝ) (xp : 0 < X) :
     let rect := fun (i j c : ℕ) => ∫ y in (0:ℝ)..1,∫ x in (0:ℝ)..y,x^i*y^(j-c)
     let V := fun c => rect a b c+rect b a c-1/(((a:ℝ)+1)*(b+1))
