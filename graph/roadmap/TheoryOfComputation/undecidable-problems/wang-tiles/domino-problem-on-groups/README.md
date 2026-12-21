@@ -15,6 +15,8 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [Wang tiles give tileset graphs with the same snakes](wang-tiles-give-tileset-graphs-with-the-same-snakes.md)
 - [The infinite snake problem on ℤ² is undecidable](infinite-snake-problem-on-z2-is-undecidable.md)
 - [The ouroboros problem on ℤ² is undecidable](ouroboros-problem-on-z2-is-undecidable.md)
+- [The Wang-tile ouroboros problem on ℤ² is undecidable](wang-tile-ouroboros-problem-is-undecidable.md)
+- [The ouroboros problem is semi-decidable on groups with solvable word problem](ouroboros-problem-is-semi-decidable-with-solvable-word-problem.md)
 - [Snake problems on ℤ^d are undecidable for every generating set](snake-problems-on-z-d-for-every-generating-set.md)
 - [Snake problems on virtually nilpotent groups are undecidable for some generating set](snake-problems-on-virtually-nilpotent-groups.md)
 - [The domino problem is undecidable on the long range graph and the Barbieri–Sablik H-graph](the-domino-problem-is-undecidable-on-the-long-ra.md)
