@@ -330,8 +330,9 @@ $F\cup\{u_n\}$ converge to $F$ in the Fell topology but not in the Wijsman topol
 The failure already occurs in the distance coordinate at $1/4$. Thus local compactness of
 the phase space does not suffice for agreement even at nonempty closed sets.
 
-Source: Derived here. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary
-Topology: Problem Textbook*, §17, 17.T, p. 95, concerns compactness of closed bounded sets in
+Source: Derived here. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, [*Elementary Topology:
+Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
+authors' undated online copy, §17, 17.T, p. 95, concerns compactness of closed bounded sets in
 Euclidean space, not compactness relative to a half-open interval or convergence of closed sets. -/
 theorem half_open_interval :
     ∃ (u : ℕ → J) (b x : J), (∀ n : ℕ, (u n : ℝ) = 1 / (n + 1 : ℝ)) ∧ (b : ℝ) = 1 ∧
