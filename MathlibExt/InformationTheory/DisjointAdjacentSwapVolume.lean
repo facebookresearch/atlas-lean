@@ -18,6 +18,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan uses words of aligned symbols and substitution
 neighborhoods. The edit channel here transposes disjoint neighboring positions; the proof counts
 reports rather than scripts.
+
+Proof outline: when the first two symbols agree, keeping them simulates their swap with no extra
+budget; otherwise the unchanged-first and swapped-first branches start with different symbols and
+cannot collide. `exactBall` uses this to identify `ball` with the reachable words and `ways` with
+their number.
 -/
 
 @[expose] public section
@@ -37,13 +42,14 @@ inductive Reach : ℕ → List A → List A → Prop where
   | keep {k x y} (a) : Reach k x y → Reach k (a::x) (a::y)
   | swap {k x y} (a b) : Reach k x y → Reach (k+1) (a::b::x) (b::a::y)
 
-/-- **Finite report set without neutral swaps.** When the first two symbols agree,
-keeping them can simulate their swap with no extra budget. Otherwise the unchanged-first
-and swapped-first branches start with different symbols and cannot collide.
+/-- **Candidate report set.** For a word of length at most one, or for budget zero, the
+set holding only the word. For `a :: b :: xs` and budget `k + 1`, the words `a :: y` for `y`
+in the set of `b :: xs` at budget `k + 1`, together with, when `a ≠ b`, the words
+`b :: a :: y` for `y` in the set of `xs` at budget `k`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. The source discusses sets of received words. This
-construction computes such a set for disjoint adjacent exchanges and removes duplicate scripts.
+recursive set is defined here.
 -/
 def ball : List A → ℕ → Finset (List A)
   | [],_ => {[]}
@@ -52,14 +58,13 @@ def ball : List A → ℕ → Finset (List A)
   | a::b::xs,k+1 => (ball (b::xs) (k+1)).image (a::·) ∪
       (if a=b then ∅ else (ball xs k).image (fun y ↦ b::a::y))
 
-/-- **Distinct report count at a bounded swap budget.** Equal neighbors cannot
-create a second distinct branch. For unequal neighbors add the report count of the suffix
-after both symbols, spending one swap, to the count obtained by fixing the first symbol.
-The boundary values are one for the empty word, a singleton or a zero budget.
+/-- **Report-count recurrence.** Equal to one for a word of length at most one or for
+budget zero; for `a :: b :: xs` and budget `k + 1`, the value of `b :: xs` at budget `k + 1`,
+plus, when `a ≠ b`, the value of `xs` at budget `k`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan defines Hamming-ball neighborhoods under
-substitutions. The recurrence here counts words, not choices of a disjoint-swap matching. -/
+substitutions. This recurrence is defined here. -/
 def ways : List A → ℕ → ℕ
   | [],_ | [_],_ | _::_::_,0 => 1
   | a::b::xs,k+1 => ways (b::xs) (k+1)+(if a=b then 0 else ways xs k)
