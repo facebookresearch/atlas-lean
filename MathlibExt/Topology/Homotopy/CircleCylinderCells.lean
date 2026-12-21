@@ -148,9 +148,9 @@ For a continuous circle map $f$ and a marked point $x$, the bottom side at param
 the source point $x+[s]$. The top side is the target point $f(x+[s])$. Both vertical sides at
 parameter $s$ are the point at height $s$ over $x$. Here $[s]$ is reduction modulo one.
 
-Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
+Source: Derived here for the CW structure posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma sides (s : I) :
     square f x (s, 0) = source f (x + (s.val : T)) ∧
       square f x (s, 1) = target f (f (x + (s.val : T))) ∧
@@ -592,10 +592,10 @@ For every continuous self-map $f$ of the circle and every choice of source verte
 structure on its entire mapping cylinder has two zero-cells, three one-cells, one two-cell and
 no cells in higher dimensions.
 
-Source: The CW assertion is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, Chapter 0,
-Exercise 17(a), printed p. 19 (not read; unverified). The counts of this marked structure are
-derived here. -/
+Source: The CW assertion is posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. The counts
+of this marked structure are derived here. -/
 lemma cell_counts :
     let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
     Nat.card (Topology.CWComplex.cell (univ : Set (MappingCylinder f)) 0) = 2 ∧
@@ -694,9 +694,9 @@ Fix $x$ on the source circle of a continuous circle self-map $f$. Three open one
 marked cylinder structure are the source circle minus its marked point $x$, the target circle
 minus its marked point $f(x)$, and the open vertical interval over $x$.
 
-Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
+Source: Derived here for the CW structure posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma marked_edges :
     letI := decomposition f x
     ∃ a b c : Topology.CWComplex.cell (univ : Set (MappingCylinder f)) 1,
@@ -749,9 +749,9 @@ For a continuous circle self-map $f$ and a choice of vertex on its source, the m
 structure on the mapping cylinder has two subcomplexes whose underlying sets are exactly the
 images of the source and target inclusions, respectively.
 
-Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
+Source: Derived here for the CW structure posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma circle_subcomplexes :
     let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
     ∃ A B : Topology.CWComplex.Subcomplex (univ : Set (MappingCylinder f)),
@@ -818,9 +818,9 @@ and a homeomorphism of the parameter square to its closed characteristic ball un
 characteristic map is $(s,t)\mapsto[(x+[s],t)]$. Brackets on $s$ denote reduction modulo one;
 the outer brackets denote a point of the mapping cylinder.
 
-Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
+Source: Derived here for the CW structure posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma characteristic :
     let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
     ∃ i : Topology.CWComplex.cell (univ : Set (MappingCylinder f)) 2,

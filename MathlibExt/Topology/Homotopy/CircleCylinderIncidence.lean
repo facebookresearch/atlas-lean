@@ -315,9 +315,9 @@ the connector. Reading the three oriented edges separately by winding gives $(1,
 bottom, target, connector order. Here $d$ is the winding of the image under $f$ of one
 positive turn starting at $x$.
 
-Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
+Source: Derived here for the CW structure posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma incidence_row :
     (incidence f x 0, incidence f x 1, incidence f x 2) = (1, -degree f x, 0) := by
   have h (i : Fin 3) :
