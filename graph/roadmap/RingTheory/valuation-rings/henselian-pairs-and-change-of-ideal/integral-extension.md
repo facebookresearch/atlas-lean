@@ -16,10 +16,7 @@ Let $(A,I)$ be a Henselian pair and let $\varphi:A\to B$ be an integral homomorp
 - [Transitivity of integrality](../../integral-extensions/integrality-transitive.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-
-## Expansion
-
-To apply the integral-algebra idempotent test to a tower $A\to B\to C$, the extended ideal $(IB)C$ must be identified with $IC$ (Stacks, proof of Lemma 15.11.8).
+- [Extending a left ideal along a composite](ideal-extension-along-a-composite.md)
 
 ## Sources
 
