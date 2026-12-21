@@ -21,9 +21,7 @@ strengths $a,b,c$, each pair plays once, independently. The first team in a matc
 wins with probability its strength divided by the sum of both strengths. Two wins
 secure the championship. If each team wins once, draw uniformly among all three.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
-randomization. The match rule and the title lottery are specific to this tournament. -/
+Source: The match rule and the title lottery are defined here. -/
 def title (a b c : ℝ) := a / (a + b) * (a / (a + c))+
   (a / (a + b) * (b / (b + c)) * (c / (c + a)) + b / (b + a) * (c / (b + c)) * (a / (a + c))) / 3
 
@@ -35,9 +33,7 @@ strengths. Above-average teams beat their strength shares, and below-average tea
 fall short. Fix a team of strength $a>1/3$ and hold the total strength of its two
 rivals fixed. Its title chance is uniquely maximized when those rivals are equal.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the independent
-randomization convention. The amplification and opponent comparison are derived here. -/
+Source: The amplification and opponent comparison are derived here. -/
 theorem amplification (a b c : ℝ) (pa : 0 < a) (pb : 0 < b) (pc : 0 < c)
     (unit : a + b + c = 1) :
     let D := (a + b) * (a + c) * (b + c); let k := 1 + a * b * c / D
