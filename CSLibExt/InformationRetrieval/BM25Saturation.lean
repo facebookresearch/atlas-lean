@@ -31,9 +31,10 @@ open Filter Topology
 
 namespace Cslib.InformationRetrieval
 
-/-- **BM25 in normalized and unnormalized frequency.** Dividing the term frequency by a
-positive length-normalization factor before applying saturation gives the same score as
-putting that factor in the denominator of the raw-frequency formula.
+/-- **BM25 in normalized and unnormalized frequency.** For a nonnegative term frequency and a
+positive saturation constant $k$, dividing the term frequency by a positive length-normalization
+factor before applying saturation gives the same score as putting that factor in the denominator
+of the raw-frequency formula.
 
 Source: Robertson and Zaragoza, [*The Probabilistic Relevance Framework*,
 §§3.4.5–3.5.1, equations (3.13)–(3.15), pp. 360–361](https://dmice.ohsu.edu/bedricks/courses/cs635/pdf/robertson_zaragoza_2009.pdf#page=30),
