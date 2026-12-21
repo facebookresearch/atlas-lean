@@ -23,10 +23,7 @@ gain $g$ or $h$, then the off-diagonal readout is this value; the module proves 
 the formula, not this model. In that reading, arc means lie strictly between zero and one, and
 a zero-length arc has product one.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§3.2, deterministic transitions, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies deterministic transitions. The conditioned clock readout is local. Defined here. -/
+Source: defined here. -/
 noncomputable def probe (g h x y : ℝ) := g*h*(x+y)/(1+x*y)
 
 /-- **Four cyclic ports reveal their crossing matching without knowing their gains.**
@@ -36,10 +33,7 @@ on disjoint pairs of ports, the product for the two crossing chords is
 strictly smaller than either noncrossing product. Any unreported sites
 inside an arc are represented by its aggregate mean.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§3.2, deterministic transitions, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies state order in a cycle. The gain-blind quartet comparison is local. Proved here. -/
+Source: proved here. -/
 theorem crossing (a b c d g h k l : ℝ) (inside : ∀ x ∈ [a, b, c, d], 0 < x ∧ x < 1)
     (gains : ∀ x ∈ [g, h, k, l], 0 < x) :
     let z:=probe g k (a*b) (c*d)*probe h l (b*c) (d*a)
@@ -95,10 +89,7 @@ compares it to the next port and the long table to the port after that.
 Successive arc products determine the two complementary means. The port
 gains multiply separately at the two ends; no diagonal self-read is given.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§3.2, deterministic transitions, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies deterministic cyclic updates. The two observation tables are local. Defined here. -/
+Source: defined here. -/
 noncomputable def tables (a g : ℕ → ℝ) (i : ℕ) : ℝ × ℝ :=
   (probe (g i) (g (i+1)) (a i) (a (i+1)*a (i+2)*a (i+3)*a (i+4)),
    probe (g i) (g (i+2)) (a i*a (i+1)) (a (i+2)*a (i+3)*a (i+4)))
@@ -179,10 +170,7 @@ unknown port gains. In the same cyclic order all one- and two-arc readings
 agree at every start exactly when both entire parameter arrays agree. No
 self-correlation, gain normalization, or common reader accuracy is given.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§3.2, deterministic transitions, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies deterministic cycles. The missing-diagonal calibration is local. Proved here. -/
+Source: proved here. -/
 theorem identify (a g b h : ℕ → ℝ) (pa : ∀ i, a (i + 5) = a i) (pg : ∀ i, g (i + 5) = g i)
     (pb : ∀ i, b (i + 5) = b i) (ph : ∀ i, h (i + 5) = h i) (ai : ∀ i, 0 < a i ∧ a i < 1)
     (bi : ∀ i, 0 < b i ∧ b i < 1) (gg : ∀ i, 0 < g i) (hh : ∀ i, 0 < h i) :
@@ -230,10 +218,7 @@ explaining the same measurements have the same undirected cycle, with no
 choice of origin or orientation required. The strict inequalities are the
 ones satisfied by the positive-gain transport model.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§3.2, deterministic transitions, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies named cyclic states. The adjacency readback is local. Proved here. -/
+Source: proved here. -/
 theorem neighbors {I : Type*} (ord : I ≃ Fin 5) (m : I → I → ℝ)
     (quad : ∀ a b c d, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
       ((min (ord a) (ord c) < ord b ∧ ord b < max (ord a) (ord c)) ↔
