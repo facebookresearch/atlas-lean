@@ -55,15 +55,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The reduction stated here is the NP-hardness obligation described in `WantedExt/README.md`:
+a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The separate membership theorem is in
+`CSLibExt.Complexity.NPComplete.SerializabilityOfDatabaseHistoriesMemNP`.
 -/
-
-/-- **SERIALIZABILITY OF DATABASE HISTORIES belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted serializabilityOfDatabaseHistories_mem_NP :
-    serializabilityOfDatabaseHistoriesDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to SERIALIZABILITY OF DATABASE HISTORIES.** The reduction is polynomial-time and
 preserves the decision on every bit string.
