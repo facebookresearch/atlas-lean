@@ -17,7 +17,7 @@
 - [No silent sequences of even order](not-silent-of-even.md)
 - [Terms of a $1$-silent sequence](one-silent-terms.md)
 - [Terms of 3-silent sequences](three-silent-terms.md)
-- [Terms of a $\sigma$-silent sequence for odd $\sigma \ge 5$](odd-silent-terms.md)
+- [Terms of a $\sigma$-silent sequence for odd $\sigma$](odd-silent-terms.md)
 - [Silent-term formulas on table (33), case $\sigma \equiv 1 \pmod 6$](silent-terms-table-one-mod-six.md)
 - [Silent-term formulas on table (33), case $\sigma \equiv 5 \pmod 6$](silent-terms-table-five-mod-six.md)
 - [The conjugate continued fraction is not purely periodic](conjugate-continued-fraction-not-purely.md)

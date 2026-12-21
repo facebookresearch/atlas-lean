@@ -83,12 +83,11 @@ namespace MetaMathlibExt
 
 open hyperbolic_floor_sum_asymptotic_additive
 
-set_option linter.unusedVariables false in
 /-- **Hyperbolic floor sums of additive functions of prime exponents.** Let $r \ge 2$ and let
 $\tau_r(n)$ be the number of ordered factorizations $n = n_1 \cdots n_r$ of $n$ into $r$ positive
 factors. Let $P(t) = \sum_j a_j t^j$ be a real polynomial with
 $\sum_{1 \le n \le x} \tau_r(n) - x P(\log x) = O(x^{1 - 1/r} (\log x)^{r-2})$ as $x \to \infty$.
-Let $g$ be a real function on the natural numbers with $g(1) \ne 0$ and $g(a) = O(2^{a/2})$ as
+Let $g$ be a real function on the natural numbers with $g(a) = O(2^{a/2})$ as
 $a \to \infty$. For $n \ge 1$ let $f(n) = \sum_{p \mid n} g(v_p(n))$, the sum over the primes $p$
 dividing $n$, where $v_p(n)$ is the exponent of $p$ in $n$, and for $i \ge 0$ let
 $$C_i = \sum_{n \ge 1} f(n) \left( \frac{(\log n)^i}{n} - \frac{(\log (n+1))^i}{n+1} \right).$$
@@ -101,14 +100,15 @@ needed.
 
 Source: Meselem Karras and Mihoub Bouderbala, *Hyperbolic Summation Involving Certain
 Arithmetic Functions and the Integer Part Function*, INTEGERS 26 (2026), Article A37,
-Proposition 1 (`integers-2026-A37-prop-1`). -/
+Proposition 1 (`integers-2026-A37-prop-1`),
+stated there for $g(1) \ne 0$; the case $g(1) = 0$ is derived here. -/
 public theorem hyperbolic_floor_sum_asymptotic_additive
     (r : ℕ) (hr : 2 ≤ r) (P : Polynomial ℝ)
     (hP : (fun x : ℝ =>
         (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((Nat.finMulAntidiag r n).card : ℝ)) -
           x * P.eval (Real.log x)) =O[atTop]
         fun x : ℝ => x ^ (1 - 1 / (r : ℝ)) * Real.log x ^ (r - 2))
-    (g : ℕ → ℝ) (hg1 : g 1 ≠ 0)
+    (g : ℕ → ℝ)
     (hg : (fun n : ℕ => g n) =O[atTop] fun n : ℕ => (2 : ℝ) ^ ((n : ℝ) / 2)) :
     (fun x : ℝ =>
         (∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
@@ -120,7 +120,6 @@ public theorem hyperbolic_floor_sum_asymptotic_additive
                 (Real.log (n + 1) ^ i / (n + 1) - Real.log (n + 2) ^ i / (n + 2))) *
               Real.log x ^ (j - i)) =O[atTop]
       fun x : ℝ => x * Real.log x ^ (r - 2) * Real.log (Real.log x) := by
-  have _ := hg1
   obtain ⟨C, hC, hfC⟩ := additive_bound hg
   have hf : (fun n : ℕ => additive g n) =O[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 4 : ℝ) := by
     apply IsBigO.of_bound C
