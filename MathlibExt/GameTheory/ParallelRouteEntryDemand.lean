@@ -72,11 +72,10 @@ theorem entry {I : Type*} [Fintype I] (k b x : I → ℝ) (hk : ∀ i, 0 < k i) 
       exact mul_le_mul_of_nonneg_left (max_le_max_left _ (by linarith)) (hk j).le
     rw [max_eq_right (sub_nonneg.mpr lt.le)]; exact mul_pos (hk i) (sub_pos.mpr lt)
 
-/-- **Exact slope between opening levels.** Suppose $L≤H$ and every route intercept lies
-outside the open interval $(L,H)$. The additional demand served is $(H-L)$ times the sum of
-inverse slopes of routes whose intercept is at most $L$. Thus the marginal increase in delay
-per unit of demand on that segment is the reciprocal of this sum when it is positive.
-An intercept equal to the upper endpoint contributes nothing during the interval.
+/-- **Exact slope between opening levels.** Suppose $L≤H$ and every route intercept lies outside the
+open interval $(L,H)$. The additional demand served is $(H-L)$ times the sum of inverse slopes of
+routes whose intercept is at most $L$. An intercept equal to the upper endpoint contributes nothing
+during the interval.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 8.1.3, p. 152, gives Wardrop's used-path
