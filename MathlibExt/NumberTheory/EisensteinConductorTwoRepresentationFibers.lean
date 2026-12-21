@@ -79,8 +79,7 @@ private noncomputable def oddFiber (n : ℕ) (hn : n % 2 ≠ 0) :
 
 /-- **The conductor-two Eisenstein norm has one or three full-form representations per pair.**
 For $n\ge1$, the number of $(x,y)\in\mathbb Z^2$ with $x^2+xy+y^2=n$ is three times the number with
-$x^2+3y^2=n$ when $n$ is odd, and equal to it when $n$ is even. The equality of the represented
-value sets is taken as known.
+$x^2+3y^2=n$ when $n$ is odd, and equal to it when $n$ is even.
 
 Source: The value-set comparison is posed as an exercise in Franz Lemmermeyer, Bilkent
 *Algebraic Number Theory*, Fall 2006, Exercise 5.5, p. 81,
