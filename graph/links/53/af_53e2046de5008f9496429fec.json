@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/to-module-cat-projective-resolution-fini.md"}], "id": "af_53e2046de5008f9496429fec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FGModuleCat.toModuleCatProjectiveResolution_finite"}}]}

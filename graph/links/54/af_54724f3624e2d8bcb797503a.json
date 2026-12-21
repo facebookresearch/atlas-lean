@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/algorithmic-fairness/slack-constraint.md"}], "id": "af_54724f3624e2d8bcb797503a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.IndividualFairness.slackConstraint"}}]}

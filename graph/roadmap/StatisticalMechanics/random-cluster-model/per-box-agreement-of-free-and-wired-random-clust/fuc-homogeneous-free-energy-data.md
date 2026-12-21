@@ -13,5 +13,5 @@ where $\theta^0_e(p)$ is the [free edge density](free-edge-density.md) of $e$ at
 - [Logistic function $e^t/(1+e^t)$](../convexity-of-the-free-energy-and-edge-densities/fsc-logistic.md)
 - [Left derivative of the pressure](../convexity-of-the-free-energy-and-edge-densities/pressure-left-deriv.md)
 - [Right derivative of the pressure](../convexity-of-the-free-energy-and-edge-densities/pressure-right-deriv.md)
-- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
-- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)
+- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
+- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)

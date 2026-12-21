@@ -13,4 +13,4 @@ of a tie can still be permuted. It includes ties with no interested outsiders.
 
 ## Sources
 
-- Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' 13 December 2016 edition, Exercise 10.10, p. 190, concerns hospital assignments. The rank count and stability probability under tie-breaking are proved here.
+- Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' 13 December 2016 edition, Exercise 10.10, p. 190, concerns hospital assignments. The stable rank placements are counted here. With no strict challenger, the stable fraction is the reciprocal of the number of placements.

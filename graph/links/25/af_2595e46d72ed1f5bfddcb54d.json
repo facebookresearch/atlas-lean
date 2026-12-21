@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/advantage-le-win-prob-of-eq-of-not-bad.md"}], "id": "af_2595e46d72ed1f5bfddcb54d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.advantage_le_winProb_of_eq_of_not_bad"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/analytic-realization/holomorphic-sheaf.md"}], "id": "af_b18d1b3ff61dff951a79fd0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AnalyticRealization.holomorphicSheaf"}}]}

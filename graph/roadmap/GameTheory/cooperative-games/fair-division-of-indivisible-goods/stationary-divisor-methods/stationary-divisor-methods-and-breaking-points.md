@@ -12,7 +12,7 @@ Each $\delta$-divisor method is a divisor method in the sense of [Signpost seque
 
 ## Depends on
 
-- [Signpost sequences, rounding rules and the divisor apportionment set](../divisor-methods-as-optimization/signpost-rounding-and-apportionment-set.md)
+None.
 
 ## Proof depends on
 

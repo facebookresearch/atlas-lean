@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/canonical-polarization-data/base-change-mul-left-fst.md"}], "id": "af_c123e764c2688af9baf807be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QMCanonicalPol.baseChange_mul_left_fst"}}]}

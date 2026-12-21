@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/eq-of-gamma-dfe-eq.md"}], "id": "af_37aabb50ccc17b27c6ff9e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.eq_of_gammaDFE_eq"}}]}

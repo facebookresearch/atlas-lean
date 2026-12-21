@@ -7,7 +7,7 @@ Hence the largest [risk-table chi-square](binary-penetrance-models-and-the-risk-
 ## Depends on
 
 - [Binary penetrance models and the risk-table chi-square test](binary-penetrance-models-and-the-risk-table-chi-square-test.md)
-- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../genomic-prediction-from-summary-statistics/pearson2x2.md)
+- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../polygenic-scores/genomic-prediction-from-summary-statistics/pearson2x2.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-basics/cosets-index-and-normality/smallest-conjugation-stable-superset.md"}], "id": "af_a8fdfeff465fe99fe27cef8f", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Group.conjugatesOfSet", "relation": "variant"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/quantum-logic/projector-class-fin-dim.md"}], "id": "af_79ff530f7fbc75fe7174fd98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PartialBooleanAlgebra.projectorClassFinDim"}}]}

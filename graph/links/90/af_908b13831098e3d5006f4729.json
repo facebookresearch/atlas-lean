@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-stone-cech/stone-cech-restrict-hom-apply.md"}], "id": "af_908b13831098e3d5006f4729", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.stoneCechRestrictHom_apply"}}]}

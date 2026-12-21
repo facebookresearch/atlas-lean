@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/grover-s-algorithm/amplitude-norm-sq-grover-iterate-uniform.md"}], "id": "af_8cdfad9e9f56fdd00caa7e9d", "object": [{"location": {"declaration": "Cslib.Grover.amplitudeNormSq_groverIterate_uniform"}}]}

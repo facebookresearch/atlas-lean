@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trace/corner-chain-map-comp-trace.md"}], "id": "af_6ff58275beb76ee2093812d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.cornerChainMap_comp_trace"}}]}

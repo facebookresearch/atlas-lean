@@ -7,7 +7,7 @@ Let $L$ be a full-rank lattice, $s > 0$, $c$ any center, and let $D_{s,c}$ be th
 Statement prerequisites:
 
 - [Smoothing parameter of a lattice](smoothing-parameter.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

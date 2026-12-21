@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/basis-approximation/tendsto-compact-sandwich.md"}], "id": "af_cda479400cde9655df9b4cab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.tendsto_compact_sandwich"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/beam-stiffness-mul-vec-rotation.md"}], "id": "af_fa63e953f41768a5f2ff7610", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.beamStiffness_mulVec_rotation"}}]}

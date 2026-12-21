@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/multicommodity-metric-duality/odd-spindle-gap.md"}], "id": "af_e5d54e7babaefc0118a644f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MetricFlow.oddSpindle_gap"}}]}

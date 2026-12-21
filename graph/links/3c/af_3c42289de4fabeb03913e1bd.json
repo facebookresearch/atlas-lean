@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/even-except-of-is-ueuler-path.md"}], "id": "af_3c42289de4fabeb03913e1bd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.evenExcept_of_isUEulerPath"}}]}

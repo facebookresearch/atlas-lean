@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a115257/central-binomial-pirreducible.md"}], "id": "af_e9cd5fdcd9ce4f0f05d9acfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA115257Wanted.centralBinomialPIrreducible"}}]}

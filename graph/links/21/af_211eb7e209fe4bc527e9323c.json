@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/unitary/norm-map.md"}], "id": "af_211eb7e209fe4bc527e9323c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.UnitaryEquiv.norm_map"}}]}

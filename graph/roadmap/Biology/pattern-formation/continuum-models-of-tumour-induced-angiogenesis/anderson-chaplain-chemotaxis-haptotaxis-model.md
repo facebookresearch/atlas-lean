@@ -1,24 +1,29 @@
 # Anderson–Chaplain chemotaxis–haptotaxis model of angiogenesis
 
-**Model.** On a bounded domain $\Omega \subset \mathbb{R}^d$ ($d = 1, 2$) between a parent vessel and a tumour, let $n(x, t)$ be the density of endothelial (tip) cells, $c(x, t)$ the concentration of tumour angiogenic factor (TAF) and $f(x, t)$ the concentration of fibronectin in the extracellular matrix. In nondimensional variables,
+The nondimensional Anderson–Chaplain model of angiogenesis couples the density of endothelial tip cells to a tumour angiogenic factor and to fibronectin in the extracellular matrix. The page defines what it means for a triple of fields to satisfy the model; it does not claim that solutions exist.
 
-$$\frac{\partial n}{\partial t} = D \nabla^2 n - \nabla \cdot \bigl(\chi(c)\, n \nabla c\bigr) - \nabla \cdot \bigl(\rho\, n \nabla f\bigr),$$
+**Setting.** Let $d \in \{1, 2\}$ and let $\Omega$ be a nonempty bounded open subset of $\mathbb{R}^d$ (see [Space](space.md)). A *parent vessel* and a *tumour* are distinct points of the boundary of $\Omega$. The boundary carries normal data $\nu$: unit vectors $\nu(x)$ at the boundary points $x$ whose inner product with every vector $v$ of the positive tangent cone of the closure of $\Omega$ at $x$ is at most $0$; at a smooth boundary point this is the outward unit normal, and at a corner it allows any choice from the outward normal cone. The parameters $D, \chi, \alpha, \rho, \beta, \gamma, \eta$ are positive. The initial profiles $n_0, c_0, f_0 : \mathbb{R}^d \to \mathbb{R}$ are nonnegative on the closure of $\Omega$, and:
 
-$$\frac{\partial f}{\partial t} = \beta n - \gamma n f, \qquad \frac{\partial c}{\partial t} = -\eta n c,$$
+- $n_0$ attains its maximum over the closure of $\Omega$ at the parent vessel, and $n_0(\text{tumour}) < n_0(\text{parent vessel})$;
+- $c_0$ attains its maximum over the closure of $\Omega$ at the tumour, and $c_0(\text{parent vessel}) < c_0(\text{tumour})$;
+- either $f_0$ is constant on the closure of $\Omega$, or $f_0$ attains its maximum over the closure of $\Omega$ at the parent vessel.
 
-with chemotactic sensitivity
+**Definition.** A triple of [fields](field.md) $(n, c, f)$, the density of endothelial tip cells, the concentration of tumour angiogenic factor (TAF) and the concentration of extracellular fibronectin, each a function of space and time, *satisfies the model* if and only if:
 
-$$\chi(c) = \frac{\chi}{1 + \alpha c},$$
+1. $n, c, f \ge 0$ at every point of the closure of $\Omega$ for all $t \ge 0$;
+2. for every $t \ge 0$ the functions $n(\cdot, t)$, $c(\cdot, t)$, $f(\cdot, t)$ are $C^2$ at every point of the closure of $\Omega$;
+3. at every point of the closure of $\Omega$ each of $n$, $c$, $f$ is continuous in time at $t = 0$ from the right;
+4. for all $t > 0$ and $x \in \Omega$,
 
-positive constants $D, \chi, \alpha, \rho, \beta, \gamma, \eta$, no-flux boundary conditions $\nu \cdot \bigl(D\nabla n - \chi(c) n \nabla c - \rho n \nabla f\bigr) = 0$ on $\partial\Omega$, and initial data in which TAF is highest at the tumour, fibronectin is roughly uniform or highest near the parent vessel, and endothelial cells are concentrated at the parent vessel.
+$$\frac{\partial n}{\partial t} = D \nabla^2 n - \nabla \cdot \bigl(\chi(c)\, n \nabla c\bigr) - \nabla \cdot \bigl(\rho\, n \nabla f\bigr), \qquad \frac{\partial f}{\partial t} = \beta n - \gamma n f, \qquad \frac{\partial c}{\partial t} = -\eta n c,$$
 
-Here $D \nabla^2 n$ is random motility, the second term chemotaxis up TAF gradients with a sensitivity that decreases as receptors saturate, and the third term haptotaxis up fibronectin gradients. Fibronectin is produced by endothelial cells ($\beta n$) and bound or degraded on contact ($\gamma n f$). TAF is consumed by the cells ($\eta n c$) and has no diffusion term: the model starts from an initially established TAF profile and neglects TAF diffusion during migration. This is a modelling assumption, not a claim derived here about physical diffusion time scales.
+with chemotactic sensitivity $\chi(c) = \chi / (1 + \alpha c)$, where $\nabla \cdot$ is the [divergence](spatial-divergence.md) of the spatial vector field at time $t$;
+5. for all $t > 0$ and every boundary point $x$, $\nu(x) \cdot \bigl(D\nabla n - \chi(c)\, n \nabla c - \rho\, n \nabla f\bigr) = 0$;
+6. $n(\cdot, 0) = n_0$, $c(\cdot, 0) = c_0$ and $f(\cdot, 0) = f_0$ on the closure of $\Omega$.
 
-## Expansion
-
-The $n$-equation is in divergence form with no proliferation term, so under the no-flux condition the total cell number $\int_\Omega n\,dx$ is conserved. For smooth solutions with nonnegative initial data, $n$ stays nonnegative, and then $c(x, t) = c(x, 0)\exp\bigl(-\eta\int_0^t n(x, s)\,ds\bigr)$ and $f$ stay nonnegative, and $c$ is nonincreasing in time at every point. Pointwise depletion does not imply a weaker chemotactic term: differentiating the $c$-equation gives $\partial_t \nabla c = -\eta\,(n \nabla c + c \nabla n)$, and the term $c\nabla n$ can steepen $\nabla c$ where cells accumulate, while the sensitivity $\chi(c)$ increases as $c$ falls. Without haptotaxis ($\rho = 0$) cells migrate up the TAF gradient toward the tumour. Because fibronectin is produced by the cells themselves, haptotaxis adds a self-generated adhesive cue that keeps migrating cells together and counteracts purely chemotactic spreading; the balance of the two taxis terms controls whether and how fast the front reaches the tumour. An explicit five-point discretization of the $n$-equation in two dimensions writes $n$ at the next time step as a combination of its values at a grid point and its four neighbours, with coefficients $P_0$ (stay) and $P_1, \dots, P_4$ (left, right, down, up) that depend on $c$, $f$ and the step sizes. These coefficients need not be probabilities: already for pure diffusion the central coefficient is $1 - 4D\Delta t/h^2$, which is negative when $\Delta t > h^2/(4D)$. When the step sizes make all five coefficients nonnegative with a positive sum, dividing each by their sum gives the probabilities of an individual tip cell staying or moving left, right, down or up, and so a biased random walk of tip cells; adding rules for branching and anastomosis and recording the trail behind each tip turns this into a discrete model of capillary networks. The same chemotaxis–haptotaxis structure was later adapted to wound-healing angiogenesis.
+The terms of the $n$-equation are random motility, chemotaxis up TAF gradients with a sensitivity $\chi / (1 + \alpha c)$ that decreases as receptors saturate, and haptotaxis up fibronectin gradients. Fibronectin is produced at rate $\beta n$ and bound or degraded at rate $\gamma n f$; TAF is consumed at rate $\eta n c$. TAF has no diffusion term: an initially established TAF profile is assumed and diffusion during migration is neglected, which is a modelling assumption about the equations.
 
 ## Sources
 
-- J. A. Flegg, S. N. Menon, H. M. Byrne et al., "A current perspective on wound healing and tumour-induced angiogenesis", Bulletin of Mathematical Biology (2020), <https://doi.org/10.1007/s11538-020-00696-0>. Section 3 (early and hybrid continuum–discrete models of angiogenesis).
 - A. R. A. Anderson and M. A. J. Chaplain, "Continuous and discrete mathematical models of tumor-induced angiogenesis", Bulletin of Mathematical Biology 60 (1998), <https://doi.org/10.1006/bulm.1998.0042>.
+- J. A. Flegg, S. N. Menon, H. M. Byrne et al., "A current perspective on wound healing and tumour-induced angiogenesis", Bulletin of Mathematical Biology (2020), Section 3, <https://doi.org/10.1007/s11538-020-00696-0>.

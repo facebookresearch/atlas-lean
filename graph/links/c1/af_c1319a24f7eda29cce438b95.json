@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/eq-convex-hull-inter-of-mem-faces.md"}], "id": "af_c1319a24f7eda29cce438b95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.eq_convexHull_inter_of_mem_faces"}}]}

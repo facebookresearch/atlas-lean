@@ -17,13 +17,24 @@ where the denominator satisfies $D(\phi) > 0$ for every $\phi \in Q^h(G) \setmin
 
 ## Proof depends on
 
+- [Gersten boundary norm](gersten-boundary-norm.md)
+- [Dual of boundaries and quasimorphisms](dual-of-boundaries-is-quasimorphisms.md)
+- [Gersten boundary norm duality](gersten-norm-duality.md)
+- [Stable commutator length equals one quarter of the filling norm](scl-equals-quarter-filling-norm.md)
+- [Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)
 - [Bavard's commutator identity for the defect of a homogeneous quasimorphism](bavard-commutator-defect-identity.md)
 - [Conjugacy invariance and abelian additivity of homogeneous quasimorphisms](conjugacy-invariance-and-commutator-bounds.md)
 - [Hahn–Banach extension with the same norm](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
 
 ## Expansion
 
-Split out: (1) easy inequality $\mathrm{scl}_G(g) \ge |\phi(g)| / (2 D(\phi))$ for every $\phi \in Q^h(G) \setminus \mathrm{Hom}(G, \mathbb{R})$, proved from $g^n = \prod_{i=1}^k [a_i, b_i]$ giving $n|\phi(g)| = |\phi(g^n)| \le (2k - 1)D(\phi) \le 2k\,D(\phi)$ via Bavard's commutator defect identity; (2) extension of $\mathrm{scl}$ to a seminorm on the real space $B_1^H(G)$ of homogenized $1$-boundaries $\ker(\partial \colon C_1(G; \mathbb{R}) \to C_0(G; \mathbb{R})) / H$ (Calegari Section 2.6, Lemma 2.69); (3) isometric identification of the topological dual of $(B_1^H(G), \mathrm{scl})$ with $(Q^h(G) / \mathrm{Hom}(G, \mathbb{R}), 2 D(\cdot))$; and (4) application of the Hahn–Banach norm-preserving extension theorem to produce a dual functional $\phi \in Q^h(G)$ with $2 D(\phi) = 1$ and $\phi(g) = \mathrm{scl}_G(g)$ (Calegari Theorem 2.70; Bavard Section 3).
+- Prove that $\|g^n\|_B=\sup\{|\phi(g^n)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$ for every $n\ge1$ ([Gersten boundary norm duality](gersten-norm-duality.md)).
+- Prove that $\mathrm{scl}_G(g)=\tfrac14\lim_{n\to\infty}\tfrac1n\sup\{|\phi(g^n)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$ (Calegari, 2009, proof of Theorem 2.70, p. 35).
+- Prove that $|\phi(h)-\bar\phi(h)|\le D(\phi)$ for every quasimorphism $\phi$ on $G$ with homogenization $\bar\phi$ and every $h\in G$ ([Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)).
+- Prove that $\mathrm{scl}_G(g)=\tfrac14\sup\{|\bar\phi(g)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$, using the previous estimate, $\bar\phi(g^n)=n\bar\phi(g)$ and a diagonal subsequence (Calegari, 2009, proof of Theorem 2.70, pp. 35–36).
+- Prove that $D(\bar\phi)\le 2D(\phi)$ for every quasimorphism $\phi$ on $G$ ([Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)).
+- Prove that $|\phi(g^n)|\le 2mD(\phi)$ for every homogeneous quasimorphism $\phi$ whenever $g^n$ is a product of $m$ commutators (stated without proof in Calegari, 2009, proof of Theorem 2.70, p. 36).
+- Prove that for every $g\in[G,G]$ the homogeneous quasimorphisms extremal for $g$, together with $0$, form a nontrivial convex cone closed in the defect and weak-$*$ topologies (Calegari, 2009, Proposition 2.88, pp. 41–42).
 
 ## Sources
 

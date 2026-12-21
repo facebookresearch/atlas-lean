@@ -13,9 +13,10 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Expansion
 
-Attach the occurrence of every irreducible in a tensor power of a faithful representation (Benkart, Remark 2.4, p. 8).
+Attach the occurrence of every irreducible in a tensor power of a faithful representation (Browne, Lemma 3.2 and the proof of Proposition 3.3, p. 6).
 
 ## Sources
 
 - A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §2.5, Lemma 2.16, p. 521: a finite-group representation is faithful exactly when its McKay graph is connected.
-- G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, p. 2, for walks from the trivial representation and multiplicities in tensor powers, and §2, Remark 2.4, p. 8, for the tensor powers of a faithful representation.
+- G. Benkart, *Poincaré Series for Tensor Invariants and the McKay Correspondence*, arXiv:1407.3997v2, §1, p. 2; §2, Remark 2.4, p. 8.
+- H. Browne, [*Connectivity properties of McKay quivers*](https://arxiv.org/pdf/2003.09502v1), *Bull. Aust. Math. Soc.* 103 (2021), 182–194; §3, Lemma 3.2 and Proposition 3.3 with proof, p. 6 in arXiv:2003.09502v1, for the tensor-power and walk criteria.

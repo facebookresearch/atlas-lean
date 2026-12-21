@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/real-limit-or-zero-of-tendsto.md"}], "id": "af_ec3a04b0c6c877cf594d9a1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NoiselessGaussianDensity.realLimitOrZero_of_tendsto"}}]}

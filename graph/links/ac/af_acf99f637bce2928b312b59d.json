@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/exact-categories/pushout-flag/pushout-quotient-map.md"}], "id": "af_acf99f637bce2928b312b59d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.pushoutQuotientMap"}}]}

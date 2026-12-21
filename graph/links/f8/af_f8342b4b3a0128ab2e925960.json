@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/gaussian-modulo-lattice-is-close-to-uniform.md"}], "id": "af_f8342b4b3a0128ab2e925960", "object": [{"location": {"declaration": "Cslib.Crypto.GaussianModLattice.gaussianModLattice_closeToUniform"}}]}

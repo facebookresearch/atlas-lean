@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-10/vertical-boundary-coeff-eq-zero-iff.md"}], "id": "af_9f1450a63bacfe939f45ddd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.vertical_boundaryCoeff_eq_zero_iff"}}]}

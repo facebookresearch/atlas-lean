@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/optimality-of-stationary-policies/n-stage-value-const.md"}], "id": "af_6ad14dcdb1e8fd7ab588ee3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.nStageValue_const"}}]}

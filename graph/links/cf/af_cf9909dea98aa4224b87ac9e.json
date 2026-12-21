@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/run-length-encoding/compress-le.md"}], "id": "af_cf9909dea98aa4224b87ac9e", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Algorithms.Lean.RunLength.encoding_encode_le"]}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RunLength.compress_le"}}]}

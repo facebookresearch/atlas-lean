@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/complex-subobject-cardinality-le.md"}], "id": "af_e24a24ffbe9eeaa8e9da0121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.complexSubobject_cardinality_le"}}]}

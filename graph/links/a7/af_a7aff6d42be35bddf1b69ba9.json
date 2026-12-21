@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-diversity/transported-fair-proportion.md"}], "id": "af_a7aff6d42be35bddf1b69ba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FairProportionShapley.transportedFairProportion"}}]}

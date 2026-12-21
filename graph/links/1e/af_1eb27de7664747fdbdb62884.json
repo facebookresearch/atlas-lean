@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment-empty/empty-inverse-root.md"}], "id": "af_1eb27de7664747fdbdb62884", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.emptyInverse_root"}}]}

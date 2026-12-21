@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lossless-codec-instances/encoding.md"}], "id": "af_974458f850d2b3f5a9059f10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.encoding"}}]}

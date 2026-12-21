@@ -8,7 +8,8 @@ In an $n$-dimensional vector space $V$ over a field $k$, a complete flag $F$ is 
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](../../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Invariant subspace of a linear operator](../../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Restriction to an invariant subspace](../../../../LinearAlgebra/linear-maps-and-duality/restriction-to-an-invariant-subspace.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Stabilizer of a point under a group action](../../../permutation-groups/group-actions/stabilizer-group-action.md)
 

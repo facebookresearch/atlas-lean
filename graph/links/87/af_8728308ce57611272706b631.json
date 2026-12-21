@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/life-expectancy.md"}], "id": "af_8728308ce57611272706b631", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.KeyfitzEntropy.lifeExpectancy"}}]}

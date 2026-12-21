@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/interface-connected-singleton/facing-dart-is-boundary.md"}], "id": "af_d6f8cf0e1c17db69ac17b851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.facingDart_isBoundary"}}]}

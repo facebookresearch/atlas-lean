@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-growth-under-parameter-uncertainty/early-prevalence.md"}], "id": "af_c4d02bb5b053071fb693bd1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.UncertainInputSIR.earlyPrevalence"}}]}

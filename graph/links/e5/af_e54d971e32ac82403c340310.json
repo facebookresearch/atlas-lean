@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/plancherel.md"}], "id": "af_e54d971e32ac82403c340310", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RepresentationTheory.FourierPlancherel.plancherel"}}]}

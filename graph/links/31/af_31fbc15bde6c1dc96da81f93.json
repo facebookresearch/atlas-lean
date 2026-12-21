@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/link-depth.md"}], "id": "af_31fbc15bde6c1dc96da81f93", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.linkDepth"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/owicki-gries-completeness/emptied-by.md"}], "id": "af_eb8c4c7284b7a241cccd19d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AuxiliaryVariablesOfParallelProgramWanted.EmptiedBy"}}]}
