@@ -118,7 +118,7 @@ private theorem scheme :
 
 -- Theorem 2.2.2 instantiated on this run: the gap at `x k` is at most `4 / (k + 2) ^ 2`.
 example (k : ℕ) : q (st k).1 ≤ 1 * min ((1 - √(0 / 1)) ^ k) (4 / ((k : ℝ) + 2) ^ 2) * 1 := by
-  have h := estimateSequence_optimal_rate scheme one_pos le_rfl zero_le_one q_convex q_diff
+  have h := estimateSequence_optimal_rate scheme one_pos le_rfl q_convex q_diff
     (by exact q_lip) (by simp [gam]) (xstar := 0)
     (fun z => by simp only [q]; nlinarith [sq_nonneg z]) k
   have hq0 : q 0 = 0 := by simp [q]
