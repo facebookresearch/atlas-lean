@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/joint-residue-discrepancy.md"}], "id": "af_90a4117023c6a715f3e07dc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ZMod.joint_residue_discrepancy"}}]}

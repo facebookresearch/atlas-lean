@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/mem-minor-counts-iff.md"}], "id": "af_bfe6711d141e34d3bf2ae26f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.AllelicStates.mem_minorCounts_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/cover-prob.md"}], "id": "af_c17bc88317e68e51b6141f60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.CorruptedReadAssembly.coverProb"}}]}

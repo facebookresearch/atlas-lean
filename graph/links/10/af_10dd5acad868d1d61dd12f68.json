@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/singular-homology-nat-iso.md"}], "id": "af_10dd5acad868d1d61dd12f68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.singularHomology₀NatIso"}}]}

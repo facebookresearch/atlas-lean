@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/identity-matrix.md"}], "id": "af_c4518443e44c787d81e63e68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.identity_matrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/state-grim-cons.md"}], "id": "af_bc1a56dd33f631af8936a7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GrimTriggerEquilibrium.state_grim_cons"}}]}

@@ -21,12 +21,12 @@ $$
 ## Depends on
 
 - [Lee's filtered cochain complex and filtered homotopy invariance](lee-filtered-chain-complex.md)
-- [D₁ class Of](../../../CategoryTheory/homological-algebra/spectral-sequences/filtered-chain-complexes/d-class-of.md)
+- [D₁ class Of](../../../CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-chain-complexes/d-class-of.md)
 
 ## Proof depends on
 
 - [Lee's filtered cochain complex and filtered homotopy invariance](lee-filtered-chain-complex.md)
-- [D₁ class Of](../../../CategoryTheory/homological-algebra/spectral-sequences/filtered-chain-complexes/d-class-of.md)
+- [D₁ class Of](../../../CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-chain-complexes/d-class-of.md)
 
 ## Sources
 

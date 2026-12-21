@@ -132,10 +132,6 @@ theorem responsiveChoice_full {p : StrictTotalOrder (Option S)} {k : ℕ} {T : F
     have hne : some t ≠ some s := fun e => hn (Option.some.inj e ▸ ht)
     exact hn (responsiveChoice_dominates ht hs ((p.total hne).resolve_left hts))
 
--- Applications only accumulate.
-theorem subset_applicationRound (A : Finset (S × C)) : A ⊆ applicationRound q sp cp A :=
-  subset_union_left
-
 -- The applications after a round: the earlier ones and those of the students held by no college.
 theorem mem_applicationRound {A : Finset (S × C)} {x : S × C} :
     x ∈ applicationRound q sp cp A ↔
@@ -190,7 +186,7 @@ theorem heldBy_applicationRound (A : Finset (S × C)) (c : C) :
   set T := applicants (applicationRound q sp cp A) c
   set U := heldBy q cp A c ∪ applicants (applicationRound q sp cp A \ A) c
   have hUT : U ⊆ T := union_subset
-    (fun s hs => applicants_mono (subset_applicationRound A) c
+    (fun s hs => applicants_mono subset_union_left c
       (mem_applicants.2 (mem_applicants_of_mem_heldBy hs)))
     (applicants_mono sdiff_subset c)
   have hCU : responsiveChoice (cp c) (q c) T ⊆ U := by
@@ -198,7 +194,7 @@ theorem heldBy_applicationRound (A : Finset (S × C)) (c : C) :
     have hsT := ((mem_responsiveChoice _ _ _ _).1 hs).1
     by_cases hA : (s, c) ∈ A
     · exact mem_union_left _ (responsiveChoice_substitutes _ _
-        (applicants_mono (subset_applicationRound A) c) (mem_applicants.2 hA) hs)
+        (applicants_mono subset_union_left c) (mem_applicants.2 hA) hs)
     · exact mem_union_right _ (mem_applicants.2 (mem_sdiff.2 ⟨mem_applicants.1 hsT, hA⟩))
   exact (responsiveChoice_irc _ _ hCU hUT).symm
 
@@ -245,7 +241,7 @@ private theorem rejected_of_mem_stage :
     · obtain ⟨hmem, hrej⟩ := ih x hx d hd
       have hsub : stage q sp cp k ⊆ stage q sp cp (k + 1) := by
         rw [stage_succ]
-        exact subset_applicationRound _
+        exact subset_union_left
       exact ⟨hsub hmem, not_mem_heldBy_of_subset hsub hmem hrej⟩
     · exact ⟨(nextCollege_eq_some_iff.1 hn).2.2 d hd, hheld d⟩
 
@@ -277,7 +273,7 @@ private theorem iterate_card_fixed {X : Type*} [Fintype X]
 -- No student applies once the procedure has stopped.
 theorem applicationRound_sosmApplications :
     applicationRound q sp cp (sosmApplications q sp cp) = sosmApplications q sp cp :=
-  iterate_card_fixed _ subset_applicationRound
+  iterate_card_fixed _ fun _ => subset_union_left
 
 -- The final applications are those after the last round.
 private theorem sosmApplications_eq_stage :

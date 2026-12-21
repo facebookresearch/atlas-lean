@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/exchangeable-quadratic-form/sq-quadratic-form.md"}], "id": "af_05df3d9250e6ef0f049c1ab4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExchangeableQuadraticForm.sq_quadraticForm"}}]}

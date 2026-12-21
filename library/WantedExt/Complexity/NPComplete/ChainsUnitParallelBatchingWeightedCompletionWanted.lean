@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` is NP-complete
+# SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i`
 
 Source:
 P. Brucker, A. Gladky, H. Hoogeveen, M. Y. Kovalyov, C. N. Potts, T. Tautenhahn and
@@ -36,7 +36,7 @@ public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedC
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion
 
 /-!
-# PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` is NP-complete
+# SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i`
 
 INSTANCE: `n` jobs, each with unit processing time `p_i = 1` and a weight `w_i ∈ ℤ₀⁺`, to be
 processed in batches on a single machine; a batch capacity `b ∈ ℤ⁺` with `b < n`; a precedence
@@ -80,15 +80,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletionMemNP`.
 -/
-
-/-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted chainsUnitParallelBatchingWeightedCompletion_mem_NP :
-    chainsUnitParallelBatchingWeightedCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.

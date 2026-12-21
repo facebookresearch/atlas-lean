@@ -62,11 +62,6 @@ from SAT (`Cslib.CookLevin.satDec`).
 
 open MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationBorda (score)
 
-/-- **UNWEIGHTED COALITIONAL MANIPULATION under Borda with two manipulators belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted bordaManipulation_mem_NP :
-    bordaManipulationDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to UNWEIGHTED COALITIONAL MANIPULATION under Borda with two manipulators.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 

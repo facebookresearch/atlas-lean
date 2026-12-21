@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-inner-sl-coeff-smul-right.md"}], "id": "af_2a3e9bd02e9aad2e6c0434df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.completionInnerSL_coeff_smul_right"}}]}

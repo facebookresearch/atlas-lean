@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/sum-load.md"}], "id": "af_5d5574c175ea2a65496cf996", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.Schedule.sum_load"}}]}

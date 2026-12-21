@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/enqueue-amortized.md"}], "id": "af_74a1b4029c8f2cc3e35b5450", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.Amortized.enqueue_amortized"}}]}

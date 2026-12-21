@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/partition-identities/perimeter-pmresidue-count-eq-card-filter.md"}], "id": "af_706183f154851e3505ad85ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.perimeterPMResidueCount_eq_card_filter_mod"}}]}

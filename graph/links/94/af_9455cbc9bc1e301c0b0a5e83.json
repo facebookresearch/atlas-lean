@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/corner/pushout-mk-is-colimit-of-eq.md"}], "id": "af_9455cbc9bc1e301c0b0a5e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PostcomposeCorners.pushoutMkIsColimitOfEq"}}]}

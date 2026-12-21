@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/identity-and-associativity-of-induction/triple-adj.md"}], "id": "af_88db6f9f3ac19e10c4ecd2d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.tripleAdj"}}]}

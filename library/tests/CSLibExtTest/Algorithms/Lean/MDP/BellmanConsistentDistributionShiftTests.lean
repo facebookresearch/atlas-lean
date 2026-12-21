@@ -142,7 +142,7 @@ theorem spectrum_weightedGram_oneFeature (μ : PMF (Bool × Unit)) :
 theorem occupancyPMF_true_ne_zero :
     occupancyPMF coinMDP_stochastic (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num) unitPolicy false
       (true, ()) ≠ 0 := by
-  rw [occupancyPMF_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+  rw [occupancyPMF, PMF.ofFintype_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le]
   simp only [MarkovDecision.occupancy, MarkovDecision.chainOccupancy, unitPolicy_prob, mul_one]
   set V := chainValue (stateKernel coinMDP unitPolicy.prob)
     (isRowStochastic_stateKernel coinMDP_stochastic unitPolicy.isRowStochastic_prob) (1 / 2)

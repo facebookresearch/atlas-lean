@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/has-sum-neg-binomial-real-mul-binomial.md"}], "id": "af_5376df6b6370e81a87684825", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasSum_negBinomialReal_mul_binomial"}}]}

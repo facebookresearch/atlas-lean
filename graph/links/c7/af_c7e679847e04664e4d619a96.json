@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/distributional-reinforcement-learning/quantile-proj-dirac.md"}], "id": "af_c7e679847e04664e4d619a96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.QuantileProjection.quantileProj_dirac"}}]}

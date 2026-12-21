@@ -138,7 +138,7 @@ public theorem rainbowFree_powDiff_iff
           refine ⟨n, m, ?_⟩
           rw [hiterate, hiterate]
           exact hmn.symm
-        exact component_monochromatic_of_rainbowFree p 3 (fun x => x ^ k) c hc hrf' a
+        exact component_monochromatic_of_rainbowFree p 3 (fun x => x ^ k) c hrf' a
           h0avoid a b ha hb
   · rintro ⟨hzero, hcomp, hneg⟩
     by_cases hk : k = 0

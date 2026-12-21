@@ -10,7 +10,7 @@ module
 
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNegOne
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNegOne
 import MathlibExt.NumberTheory.Recurrences.DegenerateLucasParameters
 
 /-! # Tests for Lucas pseudoprime candidates with unit second parameter
@@ -27,7 +27,8 @@ namespace LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNe
 
 open MetaMathlibExt
 
-private theorem nondegenerate_of_positive_discriminant (L : LucasSequenceParams)
+/-- Lucas parameters with nonzero first parameter and positive discriminant are nondegenerate. -/
+public theorem nondegenerate_of_positive_discriminant (L : LucasSequenceParams)
     (hP : L.p ≠ 0) (hD : 0 < L.p ^ 2 - 4 * L.q) :
     IsNondegenerateLucasPair L.p L.q := by
   refine ⟨L.q_ne_zero, fun α β hsum hprod hfin => ?_⟩
@@ -45,7 +46,8 @@ private theorem nondegenerate_of_positive_discriminant (L : LucasSequenceParams)
     · nlinarith [sq_nonneg M]
     · nlinarith [sq_nonneg M]
 
-private theorem lucas_pseudoprime_nine : IsLucasPseudoprime ⟨4, -1, by decide⟩ 9 := by
+/-- The composite input `9` passes the Lucas test for `(4, -1)`. -/
+public theorem lucas_pseudoprime_nine : IsLucasPseudoprime ⟨4, -1, by decide⟩ 9 := by
   have hj : jacobiSym ((4 : ℤ) ^ 2 - 4 * (-1)) 9 = 1 := by norm_num
   refine ⟨by decide, by norm_num, by norm_num, by decide, ?_⟩
   simp only [lucasPseudoprimeIndex, hj]

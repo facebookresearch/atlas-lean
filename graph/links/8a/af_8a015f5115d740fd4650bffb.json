@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/bits-to-octets-be-cons.md"}], "id": "af_8a015f5115d740fd4650bffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.bitsToOctetsBE_cons"}}]}

@@ -42,9 +42,12 @@ private lemma right_kernel_cross (B : Matrix ι ι R) (v : ι → R) (hv : B *�
   rw [adjugate_apply, show D.det = B.adjugate j i from (adjugate_apply B j i).symm] at e
   simpa only [D, updateRow_idem, ← adjugate_apply, mul_comm] using e.symm
 
-private lemma trace_adjugate_kernel (B : Matrix ι ι R) (v w : ι → R)
-    (hv : B *ᵥ v = 0) (hw : w ᵥ* B = 0) (j : ι) :
-    v j * w j * B.adjugate.trace = (w ⬝ᵥ v) * B.adjugate j j := by
+/-- For right and left null vectors `v` and `w` over a commutative ring, the outer product
+`v wᵀ` times the trace of the adjugate equals the adjugate times `wᵀ v`, entry by entry.
+This identity requires no nonzero pairing. -/
+public lemma trace_adjugate_kernel (B : Matrix ι ι R) (v w : ι → R)
+    (hv : B *ᵥ v = 0) (hw : w ᵥ* B = 0) (i j : ι) :
+    v i * w j * B.adjugate.trace = (w ⬝ᵥ v) * B.adjugate i j := by
   have ht : Bᵀ *ᵥ w = 0 := by rwa [mulVec_transpose]
   simp only [trace, diag_apply, dotProduct, Finset.mul_sum, Finset.sum_mul]
   apply Finset.sum_congr rfl
@@ -53,11 +56,13 @@ private lemma trace_adjugate_kernel (B : Matrix ι ι R) (v w : ι → R)
   rw [← adjugate_transpose] at hl
   change w j * B.adjugate k k = w k * B.adjugate k j at hl
   calc
-    _ = v j * (w j * B.adjugate k k) := mul_assoc ..
-    _ = w k * (v j * B.adjugate k j) := by rw [hl, mul_left_comm]
-    _ = _ := by rw [right_kernel_cross B v hv j j k, mul_assoc]
+    _ = v i * (w j * B.adjugate k k) := mul_assoc ..
+    _ = w k * (v i * B.adjugate k j) := by rw [hl, mul_left_comm]
+    _ = _ := by rw [right_kernel_cross B v hv j i k, mul_assoc]
 
-private lemma eval_derivative_charpoly (A : Matrix ι ι R) (r : R) :
+/-- At any scalar `r` over a commutative ring, the formal derivative of the characteristic
+polynomial of `A` evaluates to the trace of the adjugate of `r I - A`. -/
+public lemma eval_derivative_charpoly (A : Matrix ι ι R) (r : R) :
     A.charpoly.derivative.eval r = (scalar ι r - A).adjugate.trace := by
   have hder : (of fun i j => derivative (A.charmatrix i j)) = (1 : Matrix ι ι R[X]) := by
     ext i j
@@ -99,6 +104,6 @@ public theorem eigenvector_principal_minor_identity {n : ℕ}
     change (diagonal (fun _ => r)).submatrix j.succAbove j.succAbove - _ = _
     rw [submatrix_diagonal _ _ j.succAbove_right_injective]; rfl
   rw [eval_derivative_charpoly, ← hdiag]
-  exact trace_adjugate_kernel B v w h₁ h₂ j
+  exact trace_adjugate_kernel B v w h₁ h₂ j j
 
 end Matrix
