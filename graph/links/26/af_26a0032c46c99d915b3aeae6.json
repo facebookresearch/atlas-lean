@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-list-blank-nil-2.md"}], "id": "af_26a0032c46c99d915b3aeae6", "object": [{"location": {"declaration": "Cslib.Turing.StackTape.toListBlank_nil"}}]}

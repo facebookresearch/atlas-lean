@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/plane-curves-tangent-angles-and-congruence/has-deriv-at.md"}], "id": "af_4842f5b2a5d700fa90fe63f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PlaneCurve.IsContinuousTangentAngle.hasDerivAt"}}]}

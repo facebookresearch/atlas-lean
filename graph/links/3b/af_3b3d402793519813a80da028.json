@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/integral-chow-chern-models/push-basis.md"}], "id": "af_3b3d402793519813a80da028", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralChowChernModels.pushBasis"}}]}

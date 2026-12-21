@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/mul.md"}], "id": "af_8434f5b3bf971410a29c3cae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.Causal.Agree.mul"}}]}

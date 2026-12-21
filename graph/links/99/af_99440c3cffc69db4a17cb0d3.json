@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/logarithmic-market-scoring-rule-lmsr-cost-functi/tendsto-lmsr-loss-single.md"}], "id": "af_99440c3cffc69db4a17cb0d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.tendsto_lmsrLoss_single"}}]}

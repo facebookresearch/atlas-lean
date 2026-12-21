@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/speed-of-coming-down-from-infinity/psi-le.md"}], "id": "af_ff2615344045b67cb329266c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.psi_le"}}]}

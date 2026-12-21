@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/ground-sat-b.md"}], "id": "af_229587a7a6dc71910a72c7a0", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.groundSatB"}}]}

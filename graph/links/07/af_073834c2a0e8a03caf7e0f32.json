@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/herbrand-psi-eq-comp.md"}], "id": "af_073834c2a0e8a03caf7e0f32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.herbrandPsi_eq_comp"}}]}

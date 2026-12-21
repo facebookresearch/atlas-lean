@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/myhill-back-and-forth.md"}], "id": "af_0d6d163e334717bb3da5fcde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.oneOneEquiv_to_recursiveIsomorphic"}}]}

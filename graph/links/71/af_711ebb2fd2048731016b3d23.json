@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-random-phylogenies/ford-s-alpha-model/select-edge.md"}], "id": "af_711ebb2fd2048731016b3d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FordAlphaModel.selectEdge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-box/pgl-borel.md"}], "id": "af_75bc29f430788cfa59f3c9d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicCentre.pglBorel"}}]}

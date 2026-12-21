@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/upper-semicontinuous-and-le-interval-int.md"}], "id": "af_fc4cd521c19c5e8b0a3d2d47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.upperSemicontinuous_and_le_intervalIntegral_prod"}}]}

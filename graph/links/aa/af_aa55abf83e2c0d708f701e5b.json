@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/tau-prefix-weakly-bisimilar.md"}], "id": "af_aa55abf83e2c0d708f701e5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.tau_prefix_weaklyBisimilar"}}]}

@@ -9,7 +9,7 @@ In particular, a Fuchs system with $A$ not identically zero has at least two sin
 ## Depends on
 
 - [Fuchs system on the Riemann sphere in a fixed frame](fuchs-system-in-a-fixed-frame.md)
-- [Residue of a function at a point](../../residue-theorem/residue.md)
+- [Residue of a function at a point](../../isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
 - [Chart Infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 

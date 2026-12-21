@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/exists-min-pay.md"}], "id": "af_955ccac8b05ab090c74eeb4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.HiddenAction.Model.exists_minPay"}}]}

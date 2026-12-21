@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-norm/norm-parity-row-insert-linear.md"}], "id": "af_92f631c74883e823cd14f448", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.norm_parityRowInsertLinear"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/weibull-distribution/weibull-measure-iic-zero.md"}], "id": "af_5d936ed35d9de3827e236623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.weibullMeasure_Iic_zero"}}]}

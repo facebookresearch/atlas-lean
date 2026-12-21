@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/half-plane-intersection-in-o-n-log-n-time.md"}], "id": "af_0fc62b69b288ac6d79e37ed8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_halfPlaneIntersection_nlogn"}}]}

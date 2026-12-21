@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/pairwise-metric-learning/outer.md"}], "id": "af_8b6323b1a67e5dcb198b3516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseMetric.Pair.outer"}}]}

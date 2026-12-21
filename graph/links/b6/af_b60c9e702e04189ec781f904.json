@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/gen-step-generating-subset.md"}], "id": "af_b60c9e702e04189ec781f904", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.genStep_generating_subset"}}]}

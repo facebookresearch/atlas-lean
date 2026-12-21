@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/tendsto-of-forall-mem-ioc-neg.md"}], "id": "af_18d7462c75976099021a7678", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.tendsto_of_forall_mem_Ioc_neg"}}]}

@@ -13,13 +13,13 @@ The closure on the right is ordinary closure in $\mathbb R$. For a closed operat
 - [Tensor polynomial on the common power domain](tensor-polynomial-on-the-common-power-domain.md)
 - [Closedness of a partial linear map](../../partial-hilbert-operators/closed-partial-linear-map.md)
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [Self-adjoint closure of a real tensor polynomial](self-adjoint-closure-of-a-real-tensor-polynomial.md)
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): use spectral localization near the chosen factor spectral values to control powers on the approximate eigenvectors.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): use spectral localization near the chosen factor spectral values to control powers on the approximate eigenvectors.
 
 ## Expansion
 

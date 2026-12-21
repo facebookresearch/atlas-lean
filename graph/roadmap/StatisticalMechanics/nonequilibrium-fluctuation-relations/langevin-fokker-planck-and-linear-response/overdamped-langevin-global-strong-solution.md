@@ -20,7 +20,7 @@ $$
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Itô integral process](../../../Probability/stochastic-calculus/it-integral/ito-integral-2.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/directed-union/is-iso-singular-homology-directed-union.md"}], "id": "af_ddb322be748b7816cde2ba06", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isIso_singularHomology_directedUnion"}}]}

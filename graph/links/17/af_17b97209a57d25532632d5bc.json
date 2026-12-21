@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/bootstrapping-constructions/bitwise-reduction-run.md"}], "id": "af_17b97209a57d25532632d5bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.bitwiseReductionRun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/weighted-majority-algorithm/mistake-bound-nat.md"}], "id": "af_15d661eaad4d410401eb3ea1", "object": [{"location": {"declaration": "Cslib.MachineLearning.WeightedMajority.mistake_bound_nat"}}]}

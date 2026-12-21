@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/left-decalage-operators/right-block-delta.md"}], "id": "af_5a087f0ecd0c7d69546af35e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.LeftDecalage.rightBlock_delta"}}]}

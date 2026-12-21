@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/flow-in-porous-media/single-phase-reservoir-inventory/produced-mass-zero-at-initial.md"}], "id": "af_2ce507e82ffaf363a06e49d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.ReservoirBalance.produced_mass_zero_at_initial"}}]}

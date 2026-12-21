@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/powerloop/powerloop-step-eq-spec.md"}], "id": "af_a318ebbbbf77f1bb236beb47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.powerloopStep_eq_spec"}}]}
