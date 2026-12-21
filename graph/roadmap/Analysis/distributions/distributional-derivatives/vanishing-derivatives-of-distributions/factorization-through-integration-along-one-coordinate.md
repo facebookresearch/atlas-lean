@@ -11,8 +11,8 @@ Fix an integer $n\ge1$. Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a 
 
 ## Depends on
 
-- [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distribution-section-models/distribution-derivative.md)
-- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distribution-section-models/complex-distribution.md)
+- [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/distribution-derivative.md)
+- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)

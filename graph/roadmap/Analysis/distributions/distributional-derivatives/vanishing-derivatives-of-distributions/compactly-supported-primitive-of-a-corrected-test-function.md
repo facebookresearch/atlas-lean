@@ -11,7 +11,7 @@ is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\var
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distribution-section-models/complex-distribution.md)
+- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

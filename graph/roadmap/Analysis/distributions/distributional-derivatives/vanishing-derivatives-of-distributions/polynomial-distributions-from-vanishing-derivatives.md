@@ -10,8 +10,8 @@ $$
 
 ## Depends on
 
-- [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distribution-section-models/distribution-derivative.md)
-- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distribution-section-models/complex-distribution.md)
+- [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/distribution-derivative.md)
+- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
