@@ -34,7 +34,8 @@ private lemma boxSum {I : Type*} (s : Finset I) (l u : I → ℝ)
   · rw [sum_add_distrib,←mul_sum,sum_sub_distrib]; change L+a*(U-L)=t
     dsimp only [a]; rw [div_mul_cancel₀ _ d.ne']; ring
 
-/-- **Two reports have a common calibrated event exactly inside explicit cell bounds.**
+/-- **An event with prescribed row masses and first-column mass exists exactly within explicit
+cell bounds.**
 Give the masses $a_i,b_i$ of the two columns in each row, the row event totals $r_i$ and
 first-column event total $t$. A row can contribute from $l_i=\max(0,r_i-b_i)$ to
 $u_i=\min(a_i,r_i)$ in the first column. Provided each row total is feasible, a common
@@ -45,7 +46,8 @@ The second-column event total is then $\sum r_i-t$; normalization is not require
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Fact 1.21, p. 29, expresses averages under a finite cube law through its
-density. The common-event calibration criterion and sharp cell bounds are proved here. -/
+density. The feasibility criterion for prescribed row and first-column event masses and the sharp
+cell bounds are proved here. -/
 theorem two_forecast_compatibility {I : Type*} [Fintype I] [DecidableEq I]
     (a b r : I → ℝ) (pa : ∀ i, 0 ≤ a i) (pb : ∀ i, 0 ≤ b i)
     (row : ∀ i, r i ∈ Set.Icc 0 (a i + b i)) (t : ℝ) :
