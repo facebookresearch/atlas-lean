@@ -142,7 +142,9 @@ private theorem exists_move_of_remoteness (p : ℕ × ℕ) :
     exact Or.inr ⟨q, hq, by rw [hEq]⟩
   · exact Or.inl rfl
 
-private theorem remoteness_le_row {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinWilfRow k) :
+/-- **Row bound for Euclid remoteness.** For every pair in row $k$ of the Calkin–Wilf tree,
+the Smith remoteness of that position in Euclid is at most $k$. -/
+public theorem euclidRemoteness_le_row {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinWilfRow k) :
     smithRemoteness euclidGame p ≤ k := by
   induction k using Nat.strong_induction_on generalizing p with
   | ind k ih =>
@@ -169,11 +171,11 @@ private theorem move_to_parent_of_remoteness {k m n : ℕ} {q : ℕ × ℕ}
     (n < m ∧ q = (m - n, n)) ∨ (m < n ∧ q = (m, n - m)) := by
   rcases mem_euclidMoves_iff.1 hq with ⟨-, j, hj, hmul, rfl⟩ | ⟨-, j, hj, hmul, rfl⟩
   · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).1 hmul
-    have : euclidRemoteness (m - j * n, n) ≤ k - j := remoteness_le_row hrow
+    have : euclidRemoteness (m - j * n, n) ≤ k - j := euclidRemoteness_le_row hrow
     obtain rfl : j = 1 := by omega
     exact Or.inl ⟨by simpa using hmul, by rw [one_mul]⟩
   · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).2 hmul
-    have : euclidRemoteness (m, n - j * m) ≤ k - j := remoteness_le_row hrow
+    have : euclidRemoteness (m, n - j * m) ≤ k - j := euclidRemoteness_le_row hrow
     obtain rfl : j = 1 := by omega
     exact Or.inr ⟨by simpa using hmul, by rw [one_mul]⟩
 

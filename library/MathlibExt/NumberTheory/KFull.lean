@@ -182,5 +182,26 @@ public theorem isKFull_two {n : ℕ} :
     IsKFull 2 n ↔ n ≠ 0 ∧ ∀ p : ℕ, p.Prime → p ∣ n → p ^ 2 ∣ n :=
   Iff.rfl
 
+/-- **Multiplying a $k$-full number by a large prime power.** Let $p$ be a prime and let $k \le e$
+be natural numbers. If $m$ is $k$-full, then so is $p^e m$. -/
+public theorem isKFull_prime_pow_mul {k e m p : ℕ} (hp : p.Prime) (hke : k ≤ e)
+    (hm : IsKFull k m) : IsKFull k (p ^ e * m) := by
+  refine ⟨mul_ne_zero (pow_ne_zero _ hp.ne_zero) hm.1, fun q hq hd => ?_⟩
+  rcases eq_or_ne q p with rfl | hne
+  · exact (pow_dvd_pow q hke).trans (dvd_mul_right ..)
+  · have hqm : q ∣ m := (hq.dvd_mul.mp hd).resolve_left fun h => hne
+      (Nat.prime_dvd_prime_iff_eq hq hp |>.mp (hq.dvd_of_dvd_pow h))
+    exact (hm.2 q hq hqm).trans (dvd_mul_left ..)
+
+/-- **Removing a prime from a $k$-full number.** Let $p$ be a prime. If $n$ is $k$-full, then so
+is the part of $n$ coprime to $p$, that is, $n$ divided by the largest power of $p$ dividing it. -/
+public theorem isKFull_ordCompl {k n p : ℕ} (hp : p.Prime) (hn : IsKFull k n) :
+    IsKFull k (ordCompl[p] n) := by
+  apply (isKFull_iff_factorization (Nat.ordCompl_pos p hn.1).ne').mpr
+  intro q hq hd
+  have hne : q ≠ p := fun h => Nat.not_dvd_ordCompl hp hn.1 (h ▸ hd)
+  rw [Nat.factorization_ordCompl, Finsupp.erase_ne hne]
+  exact (isKFull_iff_factorization hn.1).mp hn q hq (hd.trans (Nat.ordCompl_dvd n p))
+
 end
 end Nat

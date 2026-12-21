@@ -82,7 +82,7 @@ noncomputable instance instMulActionNestedImag :
     | .inl a => .inl (RelAut.fstPerm π a)
     | .inr p => .inr (π • p)
   one_smul
-    | .inl a => congrArg Sum.inl (by simp [RelAut.fstPerm_one])
+    | .inl a => congrArg Sum.inl (RelAut.fstFun_one a)
     | .inr p => congrArg Sum.inr (one_smul _ p)
   mul_smul π σ
     | .inl a => congrArg Sum.inl (by simp [RelAut.fstPerm_mul])

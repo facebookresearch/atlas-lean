@@ -22,7 +22,8 @@ for some $r>0$. For each initial point in $\mathbb R^2$, the solution exists for
 
 ## Expansion
 
-Attach the exclusion of nonzero constant-energy orbits under the sign assumptions in Teschl, §7.2, Theorem 7.5, p. 216.
+- Prove that an orbit on which $W(x,y) = (x^2+y^2)/2$ is constant, say $W = R^2/2$, is the circle of radius $R$ about the origin (Teschl, 2012, §7.2, proof of Theorem 7.5).
+- Prove that if the circle of radius $R > 0$ about the origin is an orbit on which $W$ is constant, then $x f(x) = 0$ for $0 \le |x| \le R$ (Teschl, 2012, §7.2, proof of Theorem 7.5).
 
 ## Sources
 

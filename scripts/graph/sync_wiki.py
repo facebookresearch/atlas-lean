@@ -2699,8 +2699,12 @@ def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> lis
     """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
     file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
     tree written out for a check, or outside a checkout, the disk alone; and none is a card (*cards*, the card folders
-    the annotation rows have, read from them when not given)."""
+    the annotation rows have, read from them when not given). Git's index is read once: a folder page it lists as
+    written is tracked, and Git's own pathspec answers for any other."""
+    tracked: set[str] | None = None
+
     def has_folder_page(folder: str) -> bool:
+        nonlocal tracked
         page = wiki.ROADMAP / folder / "README.md"
         if not page.is_file() or page.is_symlink():
             return False
@@ -2708,15 +2712,31 @@ def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> lis
             # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
             # the revision's.
             return True
+        path = page.relative_to(wiki.ROOT).as_posix()
+        if tracked is None:
+            try:
+                tracked = {os.fsdecode(name) for name in git("ls-files", "-z").split(b"\0") if name}
+            except GitError:
+                tracked = set()
+        if path in tracked:
+            return True
         try:
-            return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
+            return bool(git("ls-files", "--", path).strip())
         except GitError:
             return True
     folders = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
     if cards is None and folders:
-        cards = {subject_path(a).parent for link in folder_links() if isinstance(a := link.row, dict)
-                 and subject_path(a) is not None and subject_path(a).name == "README.md"
-                 and "card" in a.get("extensions", {}).get(OWN, {})}
+        cards = set()
+        for link in folder_links():
+            if not isinstance(a := link.row, dict):
+                continue
+            own = a.get("extensions", {})
+            if isinstance(own, dict) and isinstance(own.get(OWN, {}), dict) and "card" not in own.get(OWN, {}):
+                # No card, whatever its page: its subject, the costly part of a row to read, is not needed.
+                continue
+            if ((page := subject_path(a)) is not None and page.name == "README.md"
+                    and "card" in a.get("extensions", {}).get(OWN, {})):
+                cards.add(page.parent)
     return wiki.missing_folders(folders, has_folder_page, lambda folder: wiki.ROADMAP / folder in (cards or set()))
 
 

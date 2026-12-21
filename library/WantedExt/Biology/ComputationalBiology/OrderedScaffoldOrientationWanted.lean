@@ -30,13 +30,14 @@ many-one reduction to it) and polynomial time is membership in `Cslib.Complexity
 * `oosLinearDec_npHard`: the OOS problem is NP-hard already when the assembly is the linear genome
   `(0, 1), (1, 2), …, (n - 1, n)` with unknown orientations (Lemma 6, by reduction from MAX 2-DNF;
   the proved part of the reduction is `isOOSSolution_linear_iff`).
-* `oosDec_npHard`: the OOS problem is NP-hard (Theorem 8).
 * `noosDec_mem_P`: the OOS problem restricted to non-branching orientation-imposing points, the
   NOOS problem, is decided in polynomial time (Theorem 14).
 
 NP-hardness already when the assembly is the circular genome on `n + 3` scaffolds with unknown
 orientations (Lemma 7), `oosCircularDec_npHard`, is proved in
 `Domains.Biology.ComputationalBiology.OrderedScaffoldOrientationCircularNPHard`.
+The same reduction proves NP-hardness for unrestricted OOS (`oosDec_npHard`) in
+`Domains.Biology.ComputationalBiology.OrderedScaffoldOrientationNPHard`.
 
 Not recorded: the decompositions along connected components of the orientation-imposing points
 and along their articulation vertices (Theorems 12 and 13), and the running-time bound of the
@@ -63,15 +64,6 @@ assembly, and a non-conflicting realization reaching the objective `K`), is NP-h
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Lemma 6. -/
 theorem_wanted oosLinearDec_npHard : Cslib.Complexity.NPHard oosLinearDec
-
-/-- **NP-hardness of the orientation of ordered scaffolds problem.** The decision problem
-`oosDec`, which accepts the encoded OOS instances `(A, O, K)` with `OOSAccepts A O K` (pairwise
-distinct points of `A`, positively weighted points of `O` on scaffolds of `A`, and a
-non-conflicting realization of `A` reaching the objective `K`), is NP-hard.
-
-Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
-Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Theorem 8. -/
-theorem_wanted oosDec_npHard : Cslib.Complexity.NPHard oosDec
 
 /-- **Polynomial time for non-branching orientation-imposing points.** The decision problem
 `noosDec`, which accepts the encoded OOS instances `(A, O, K)` whose orientation-imposing points
