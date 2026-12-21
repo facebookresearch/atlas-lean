@@ -10,6 +10,12 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Rising factorial values are divisible by the length factorial](rising-factorial-divisibility.md) — The binomial coefficient gives the integer quotient before reduction modulo the modulus.
 - [Alternating evaluations extract a factorial-scaled coefficient](alternating-evaluations-coefficient.md) — A signed binomial sum of values isolates the coefficient at the degree bound after multiplication by its factorial.
 
+## Factorials and units
+
+- [The product of $d$ consecutive nonnegative integers is divisible by $d!$](rising-product-divisibility.md)
+- [When a factorial is coprime to a modulus](factorial-coprimality.md)
+- [A residue is a unit exactly when its representative is coprime to the modulus](unit-residue-criterion.md)
+
 ## Describing every null polynomial
 
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
