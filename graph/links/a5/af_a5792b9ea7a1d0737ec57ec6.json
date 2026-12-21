@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/ddh-rand-reduction-true.md"}], "id": "af_a5792b9ea7a1d0737ec57ec6", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.ddhRand_reduction_true"}}]}

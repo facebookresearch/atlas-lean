@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/s-polynomial-remainder-eq-zero.md"}], "id": "af_565d667afd1be421c95168c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MvPolynomial.GroebnerBasis.IsGroebnerBasis.sPolynomial_remainder_eq_zero"}}]}

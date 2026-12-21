@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-quarantine-and-vaccination-with-distributed-delay/is-memory-kernel.md"}], "id": "af_2b409759ec3eddd93abd4bad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MemoryDrivenSVQI.IsMemoryKernel"}}]}

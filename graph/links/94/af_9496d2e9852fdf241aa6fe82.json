@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/read-depth-mixtures/count-law-eq-multinomial.md"}], "id": "af_9496d2e9852fdf241aa6fe82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ReadDepthMixture.Profile.countLaw_eq_multinomial"}}]}

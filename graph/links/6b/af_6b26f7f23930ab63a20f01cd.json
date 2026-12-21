@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md"}], "id": "af_6b26f7f23930ab63a20f01cd", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.posterior_categoricalSeqKernel_dirichletMeasure"}}]}

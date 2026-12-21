@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/axiom-four-gl.md"}], "id": "af_c6bc0a9fa25fa22f1c20f9b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.axiomFour_GL"}}]}

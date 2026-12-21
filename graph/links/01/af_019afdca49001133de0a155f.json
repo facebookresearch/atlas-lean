@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/finite-nerode-class-iff.md"}], "id": "af_019afdca49001133de0a155f", "object": [{"location": {"declaration": "Cslib.Language.finite_nerodeClass_iff"}}]}

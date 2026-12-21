@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cellular-extension/exists-unique-extension-with-cells.md"}], "id": "af_1522f5732d4c18042252b305", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.RelativeCWComplex.existsUnique_extension_with_cells"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/intervening-vs-conditioning/sum-joint-x1y.md"}], "id": "af_888dbef36dad015476328ec4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.InterveningVsConditioning.sum_joint_x1y"}}]}

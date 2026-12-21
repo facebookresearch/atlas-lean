@@ -20,7 +20,7 @@ $$\pi_{\mathrm{sel}}(n) = \frac{\pi_{\mathrm{sel}}(n-1)\,T\,I_\gamma}{\gamma\cdo
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/one-le-of-forall-qr-advantage-le.md"}], "id": "af_422ca1996356898cccf79197", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.one_le_of_forall_qrAdvantage_le"}}]}

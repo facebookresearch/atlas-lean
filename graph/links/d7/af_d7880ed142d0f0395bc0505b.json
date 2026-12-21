@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/generalized-trace-corner-tprod.md"}], "id": "af_d7880ed142d0f0395bc0505b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.generalizedTrace_corner_tprod"}}]}

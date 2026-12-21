@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/has-deriv-at-arcsin-integral-series.md"}], "id": "af_d502631d89288484ae77b5d9", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.hasDerivAt_arcsinIntegralSeries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md"}], "id": "af_e371808cd0134c33a41f7ba9", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.RiemannLebesgue.tendsto_fourierCoeffOn_cofinite"}}]}
