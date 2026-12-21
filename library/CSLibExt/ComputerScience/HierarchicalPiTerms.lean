@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.PiCalculus.Basic
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
+
+import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Hierarchical terms of the π-calculus are depth-bounded
@@ -21,8 +22,9 @@ D'Osualdo and Ong call a π-calculus term *hierarchical* if its restrictions can
 the nodes of a fixed finite forest `𝒯` of base types so that every reachable term has a
 structurally congruent representative in which nested active restrictions carry strictly
 increasing base types. Their Theorem 3 states that every hierarchical term is depth-bounded. That
-implication is stated here as a wanted theorem. The other half of Theorem 3, that the converse
-fails, is not stated here.
+implication is proved here as `Hierarchical.depthBounded`: the depth of every reachable term is
+bounded by the number of base types in the witnessing forest. The other half of Theorem 3, that
+the converse fails, is not stated here.
 
 ## The calculus
 
@@ -331,11 +333,104 @@ def Hierarchical (P : Term) : Prop :=
   ∃ (T : Type) (_ : Finite T) (H : Hierarchy T) (A₀ : Proc T) (c : ConsistentAnnotation T),
     A₀.erase = P ∧ ∀ B, ReflTransGen c.Step A₀ B → TCompatible H B
 
+section Helpers
+
+variable {T : Type}
+
+private theorem erase_rename (f : ℕ → Name → Name) (P : Proc T) (k : ℕ) :
+    (P.rename f k).erase = P.erase.rename f k := by
+  unfold Proc.erase
+  induction P using Proc.rec (motive_2 := fun M => ∀ k,
+      (M.rename f k).relabel (fun _ => ()) = (M.relabel fun _ => ()).rename f k)
+      generalizing k <;>
+    intros <;> simp_all only [Proc.rename, Choice.rename, Proc.relabel, Choice.relabel]
+
+private theorem erase_cong {P Q : Proc T} (h : Cong P Q) : Cong P.erase Q.erase := by
+  induction h using Cong.rec (motive_2 := fun M N _ =>
+      ChoiceCong (M.relabel fun _ => ()) (N.relabel fun _ => ()))
+  case refl => exact .refl _
+  case symm _ ih => exact .symm ih
+  case trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  case par_comm => exact .par_comm _ _
+  case par_assoc => exact .par_assoc _ _ _
+  case par_nil => exact .par_nil _
+  case choice_nil => exact .choice_nil
+  case nu_nil => exact .nu_nil ()
+  case nu_swap s t P =>
+    change Cong (.nu () (.nu () P.erase)) (.nu () (.nu () P.swap.erase))
+    unfold Proc.swap
+    rw [erase_rename]
+    exact .nu_swap () () _
+  case repl_unfold => exact .repl_unfold _
+  case scope t P Q =>
+    change Cong (.par P.erase (.nu () Q.erase)) (.nu () (.par (P.lift 0).erase Q.erase))
+    unfold Proc.lift
+    rw [erase_rename]
+    exact .scope () _ _
+  case nu_cong _ _ ih => exact .nu_cong () ih
+  case par_cong _ _ ih₁ ih₂ => exact .par_cong ih₁ ih₂
+  case choice_cong _ ih => exact .choice_cong ih
+  case repl_cong _ ih => exact .repl_cong ih
+  case refl => exact .refl _
+  case symm _ ih => exact .symm ih
+  case trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  case sum_comm => exact .sum_comm _ _
+  case sum_assoc => exact .sum_assoc _ _ _
+  case sum_nil => exact .sum_nil _
+  case sum_cong _ _ ih₁ ih₂ => exact .sum_cong ih₁ ih₂
+  case prefix_cong ih => exact .prefix_cong _ ih
+
+-- The available labels strictly decrease at each restriction along a path.
+private theorem nesting_le [Fintype T] (H : Hierarchy T) (P : Proc T) :
+    P.IncreasingFrom H.Lt none → P.erase.nestNu ≤ (Finset.univ : Finset T).card := by
+  classical
+  let available (b : Option T) := Finset.univ.filter fun t => ∀ s ∈ b, H.Lt s t
+  suffices ∀ b, P.IncreasingFrom H.Lt b → P.erase.nestNu ≤ (available b).card from
+    fun h => (this none h).trans (Finset.card_le_univ _)
+  induction P using Proc.rec (motive_2 := fun _ => True) with
+  | nu t P ih =>
+    intro b h
+    rw [Proc.IncreasingFrom] at h
+    have smaller : available (some t) ⊂ available b := by
+      refine ⟨?_, fun sub => H.acyclic t ?_⟩
+      · intro x hx
+        obtain ⟨hu, htx⟩ := Finset.mem_filter.mp hx
+        exact Finset.mem_filter.mpr ⟨hu, fun s hs =>
+          TransGen.trans (h.1 s hs) (htx t rfl)⟩
+      · have ht : t ∈ available b := Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.1⟩
+        exact (Finset.mem_filter.mp (sub ht)).2 t rfl
+    exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (some t) h.2)
+      (Finset.card_lt_card smaller))
+  | par P Q ihP ihQ =>
+    intro b h
+    rw [Proc.IncreasingFrom] at h
+    exact max_le (ihP b h.1) (ihQ b h.2)
+  | _ => simp [Proc.erase, Proc.relabel, Proc.nestNu]
+
+private theorem lift_reachable (c : ConsistentAnnotation T) (A : Proc T) {Q : Term}
+    (h : ReflTransGen Reduces A.erase Q) :
+    ∃ B, ReflTransGen c.Step A B ∧ B.erase = Q := by
+  induction h with
+  | refl => exact ⟨A, .refl, rfl⟩
+  | @tail R S _ step ih =>
+    obtain ⟨B, reach, rfl⟩ := ih
+    exact ⟨c.next B S step, reach.tail ⟨S, step, rfl⟩, c.erase_next B S step⟩
+
+end Helpers
+
 /-- **Hierarchical terms are depth-bounded.** If a π-term `P` is hierarchical (some annotation
 of its restrictions by a finite forest of base types, extended consistently along reductions,
 keeps every reachable term `𝒯`-compatible), then `P` is depth-bounded: some `k` bounds the
 depth of every term reachable from `P` (D'Osualdo and Ong, *On Hierarchical Communication
 Topologies in the π-calculus*, ESOP 2016, Theorem 3, the forward implication). -/
-theorem_wanted Hierarchical.depthBounded {P : Term} (h : Hierarchical P) : DepthBounded P
+public theorem Hierarchical.depthBounded {P : Term} (h : Hierarchical P) : DepthBounded P := by
+  obtain ⟨T, hT, H, A, c, rfl, compatible⟩ := h
+  let := Fintype.ofFinite T
+  refine ⟨(Finset.univ : Finset T).card, ?_⟩
+  intro Q reach
+  obtain ⟨B, steps, rfl⟩ := lift_reachable c A reach
+  obtain ⟨R, cong, inc⟩ := compatible B steps
+  exact le_trans (Nat.sInf_le (s := {n | ∃ Q' : Term, Cong B.erase Q' ∧ Q'.nestNu = n})
+    ⟨R.erase, erase_cong cong, rfl⟩) (nesting_le H R inc)
 
 end Cslib.PiCalculus.Annotated
