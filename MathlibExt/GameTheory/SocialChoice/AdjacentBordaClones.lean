@@ -69,10 +69,7 @@ theorem score_change {X : Type*} [Fintype X] (r : Option X → Option X → Bool
 /-- **Thresholds for two complementary totals.** Let $V$ be a finite set with $N$ elements and
 let $S,A$ be natural numbers. Some subset $F$ of $V$ satisfies both $S+|F|\le A$ and
 $S+(N-|F|)\le A$ exactly when $S+\lceil N/2\rceil\le A$, and every subset does exactly when
-$S+N\le A$. Read with $V$ the ballots, $F$ the ballots placing the first twin higher, $S$ the
-cloned candidate's total and $A$ an outsider's total, these are the conditions for the outsider
-to tie or beat both twins under some, or every, choice of internal orders; the theorem proves
-the arithmetic statement, not this reading.
+$S+N\le A$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 222, uses Borda score totals. The two
