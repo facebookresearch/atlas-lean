@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/wins-from-with-history.md"}], "id": "af_5c916e5e26cf15a94e13de7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ParityGame.WinsFromWithHistory"}}]}
