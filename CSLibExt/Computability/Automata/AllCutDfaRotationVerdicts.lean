@@ -20,10 +20,10 @@ namespace RotateTable
 /-- **Compute the full transition action and start-state results at all suffixes.**
 Prepending a letter precomposes the current action by a single transition. At the empty
 suffix the start state has not moved. The suffix endpoints appear in increasing cut order.
+These summaries, and the all-cuts algorithm below, are derived here.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: [J. Erickson, *Models of Computation*
+(Lecture 4, Exercise 6(i), p. 18)][erickson2018models]. -/
 def suffixes {A Q : Type*} (M : DFA A Q) : List A → (Q → Q) × List Q
   | [] => (id,[M.start])
   | a::w => let (g,qs) := suffixes M w
@@ -35,9 +35,8 @@ $i<\min(|qs|,|w|+1)$, is the state reached from $f(qs_i)$ by reading the first $
 $w$; the output stops at that bound. After consuming the next symbol the action is extended on
 its output side.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: [J. Erickson, *Models of Computation*
+(Lecture 4, Exercise 6(i), p. 18)][erickson2018models]. -/
 def scan {A Q : Type*} (M : DFA A Q) : (Q → Q) → List A → List Q → List Q
   | _,_,[] => [] | f,[],q::_ => [f q]
   | f,a::w,q::qs => f q::scan M (fun x => M.step (f x) a) w qs
@@ -52,9 +51,8 @@ positions, not distinct rotated strings. The exercise below asks about cyclic sh
 languages; this ordered endpoint table and its count, for one fixed DFA and input, are derived
 here.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: [J. Erickson, *Models of Computation*
+(Lecture 4, Exercise 6(i), p. 18)][erickson2018models]. -/
 theorem profile {A Q : Type*} (M : DFA A Q) [DecidablePred (· ∈ M.accept)] (w : List A) :
     let states := scan M id w (suffixes M w).2
     states=(List.range (w.length+1)).map (fun i => M.eval (w.rotate i)) ∧
