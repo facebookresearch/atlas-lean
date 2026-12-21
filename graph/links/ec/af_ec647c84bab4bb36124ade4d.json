@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/clock-gap-nonneg.md"}], "id": "af_ec647c84bab4bb36124ade4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TwoTypeBirthDeath.clockGap_nonneg"}}]}

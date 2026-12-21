@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/encode-eq-add.md"}], "id": "af_525dfa8983f9ffd31cb7fc5f", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.encode_eq_add"}}]}

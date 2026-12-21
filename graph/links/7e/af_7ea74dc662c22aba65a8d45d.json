@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-cone-sources/map.md"}], "id": "af_7ea74dc662c22aba65a8d45d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumConeSources.CofiberExtension.map"}}]}

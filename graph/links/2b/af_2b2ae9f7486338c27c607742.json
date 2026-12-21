@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/seed.md"}], "id": "af_2b2ae9f7486338c27c607742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.AffineHash.Seed"}}]}

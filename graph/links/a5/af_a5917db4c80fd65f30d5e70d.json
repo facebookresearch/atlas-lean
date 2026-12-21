@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/tree-diet-treewidth-reduction/restrict.md"}], "id": "af_a5917db4c80fd65f30d5e70d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.restrict"}}]}

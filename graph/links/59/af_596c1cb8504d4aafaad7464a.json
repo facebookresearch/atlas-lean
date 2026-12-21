@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/release.md"}], "id": "af_596c1cb8504d4aafaad7464a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FixedStartTwoMachineTypesCost.release"}}]}

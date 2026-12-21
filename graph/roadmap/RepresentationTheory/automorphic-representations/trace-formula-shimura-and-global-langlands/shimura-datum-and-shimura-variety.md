@@ -27,7 +27,7 @@ Prototype: taking $G = \mathrm{GL}_{2,\mathbb{Q}}$ and $X = \mathbb{H}^{\pm}$ (t
 
 - [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for adelic points $G(\mathbb{A}_f)$ and finiteness of $G(\mathbb{Q}) \backslash G(\mathbb{A}_f) / K$
 - [Hermitian symmetric spaces and their compact duals](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/hermitian-symmetric-spaces.md), for Hermitian symmetric spaces attached to real reductive groups
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for modular curves as the $\mathrm{GL}_2$ Shimura variety prototype
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for modular curves as the $\mathrm{GL}_2$ Shimura variety prototype
 
 ## Proof depends on
 

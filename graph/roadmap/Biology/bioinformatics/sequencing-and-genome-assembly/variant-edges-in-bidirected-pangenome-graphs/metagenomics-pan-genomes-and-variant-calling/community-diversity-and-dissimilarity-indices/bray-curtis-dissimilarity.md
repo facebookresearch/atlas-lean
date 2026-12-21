@@ -4,7 +4,7 @@ For two communities described by non-negative abundance vectors $x, y \in \mathb
 
 $$\mathrm{BC}(x,y) = \frac{\sum_{i=1}^{S} |x_i - y_i|}{\sum_{i=1}^{S} (x_i + y_i)} = 1 - \frac{2\sum_{i=1}^{S} \min(x_i,y_i)}{\sum_{i=1}^{S}(x_i + y_i)} .$$
 
-It satisfies $0 \le \mathrm{BC}(x,y) \le 1$, is symmetric, equals $0$ exactly when $x = y$, and equals $1$ exactly when the two communities share no type with positive abundance. It is invariant under a common positive rescaling of both vectors, $\mathrm{BC}(cx,cy) = \mathrm{BC}(x,y)$ for $c > 0$, and for vectors with equal totals $\sum_i x_i = \sum_i y_i = c > 0$ it equals the [total variation distance](../../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md) between the relative abundance distributions $x/c$ and $y/c$, which is half their $\ell^1$ distance:
+It satisfies $0 \le \mathrm{BC}(x,y) \le 1$, is symmetric, equals $0$ exactly when $x = y$, and equals $1$ exactly when the two communities share no type with positive abundance. It is invariant under a common positive rescaling of both vectors, $\mathrm{BC}(cx,cy) = \mathrm{BC}(x,y)$ for $c > 0$, and for vectors with equal totals $\sum_i x_i = \sum_i y_i = c > 0$ it equals the [total variation distance](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md) between the relative abundance distributions $x/c$ and $y/c$, which is half their $\ell^1$ distance:
 
 $$\mathrm{BC}(x,y) = \frac{1}{2} \sum_{i=1}^{S} \Bigl|\frac{x_i}{c} - \frac{y_i}{c}\Bigr| = d_{TV}(x/c,\, y/c).$$
 
@@ -12,7 +12,7 @@ For example, $(1,0)$ and $(0,1)$ have $\mathrm{BC} = 1$ and total variation dist
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Remarks
 

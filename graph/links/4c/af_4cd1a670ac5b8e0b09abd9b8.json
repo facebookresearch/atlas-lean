@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/torus-polynomial-degree-models/strict-half-degree.md"}], "id": "af_4cd1a670ac5b8e0b09abd9b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusPolynomialDegreeModels.strictHalfDegree"}}]}

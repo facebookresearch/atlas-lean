@@ -19,7 +19,7 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 ## Proof depends on
 
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): if $w$ is admissible for $G\setminus E$ on $O$, then $O\cup G$ is open and its part outside $O$ is contained in $E$. Thus $w\ge1$ almost everywhere on $O\cup G$ and is admissible for $G$.
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md): any test admissible for $G$ also tests $G\setminus E$. The two admissible classes therefore have identical infima of energies, including when they are empty.
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): any test admissible for $G$ also tests $G\setminus E$. The two admissible classes therefore have identical infima of energies, including when they are empty.
 
 ## Sources
 

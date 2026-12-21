@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/snap.md"}], "id": "af_cbf94e7adeae9e11da92a8f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.RationalSnapping.snap"}}]}

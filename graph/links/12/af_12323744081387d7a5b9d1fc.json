@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/annihilator-tuple.md"}], "id": "af_12323744081387d7a5b9d1fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.annihilator_tuple"}}]}

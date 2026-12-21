@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/col-eq-single-of-is-leading-entry.md"}], "id": "af_943d24ff541ec27ef4044045", "object": [{"location": {"declaration": "Matrix.IsReducedRowEchelon.col_eq_single_of_isLeadingEntry"}}]}

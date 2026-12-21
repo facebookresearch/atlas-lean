@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/exact-empty-and-singleton-policy-endpoints/run-span.md"}], "id": "af_5c40bf10c9456c70fae65c85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ListSortInput.runSpan"}}]}

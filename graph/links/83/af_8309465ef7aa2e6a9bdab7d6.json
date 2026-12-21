@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/language-reg-grammar.md"}], "id": "af_8309465ef7aa2e6a9bdab7d6", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.language_regGrammar"}}]}

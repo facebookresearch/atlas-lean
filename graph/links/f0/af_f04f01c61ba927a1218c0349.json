@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-mixed-cochain-models/term-map.md"}], "id": "af_f04f01c61ba927a1218c0349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.GradedMixedCochainModels.termMap"}}]}

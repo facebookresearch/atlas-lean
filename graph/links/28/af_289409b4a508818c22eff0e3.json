@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-transport-model-of-tumour-growth/weak-gradient.md"}], "id": "af_289409b4a508818c22eff0e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalChemotherapy.weakGradient"}}]}

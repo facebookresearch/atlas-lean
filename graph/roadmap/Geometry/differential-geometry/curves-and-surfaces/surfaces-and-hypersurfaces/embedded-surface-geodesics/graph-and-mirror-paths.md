@@ -4,12 +4,11 @@ On a surface given by a height function, the horizontal projection of a freely m
 
 ## Expansion
 
-- Let $f:U\to\mathbb R$ be smooth on an open $U\subset\mathbb R^2$. For $c=(u,z)$ with $z=f(u)$, normal acceleration means $u''=-z''\nabla f(u)$. Hence $c$ is an affine geodesic exactly when $(1+|\nabla f(u)|^2)u''=-D^2 f(u)[u',u']\nabla f(u)$; then $z''=D^2 f(u)[u',u']/(1+|\nabla f(u)|^2)$.
-- A straight segment contained in a smooth surface and traversed at constant speed is geodesic. Conversely, if a unit-speed geodesic is asymptotic throughout (the normal component of its acceleration vanishes), it has zero total acceleration and travels on an affine line.
-- For a reflection preserving a smooth embedded surface, reflecting an affine geodesic gives another one. A geodesic starting in the mirror with velocity parallel to the mirror is fixed by reflection, by uniqueness for the smooth graph equation with the same initial position and velocity.
-- Where the surface and its symmetry plane intersect transversely, each local intersection arc parametrised by arclength is geodesic. Shoot with the arc's unit tangent: the preceding fixed-path test puts the shot on that one-dimensional section, where unit speed and its initial direction determine the traversal. This does not turn an isolated fixed point or a whole fixed planar patch into a distinguished curve. For example, on $z=x^2+2y^2$ the section $y=0$ is geodesic in arclength, although $(t,0,t^2)$ fails the affine test wherever $t\ne0$.
-- If two shortest arcs meet in distinct points $p,q$, their portions from $p$ to $q$ coincide unless $p,q$ are the two endpoints of both arcs. Indeed one can exchange the equal-length portions; if a common tail remains, the resulting arclength minimiser must continue it with the same velocity. The uniqueness used here is for the initial-value problem, not uniqueness of a shortest path between arbitrary endpoints.
-- A shortest path between two points of a mirror-symmetric surface cannot change sides of the mirror at two interior crossings. Otherwise reflect the intervening excursion: length is unchanged, but the new shortest traversal would agree with the original before the first change and differ afterwards. In arclength both are smooth geodesics and uniqueness forbids this. Touching the plane is not the same as changing sides.
+- A straight segment contained in a smooth surface is geodesic when traversed at constant speed. Conversely, a unit-speed geodesic whose acceleration has zero normal component everywhere is a straight segment: its tangential acceleration already vanishes, so its velocity is constant.
+- An ambient reflection that preserves the surface takes affine geodesics to affine geodesics. If the initial point lies in the mirror plane and the initial velocity is parallel to it, reflection preserves both initial data. Uniqueness for the smooth graph equation therefore fixes the entire geodesic on its interval of definition.
+- At a transverse intersection of a surface with its mirror plane, the local intersection is a smooth arc. The geodesic shot along its unit tangent stays in the plane; its unit speed and initial direction identify it with the arclength traversal of the arc. This argument singles out no curve at an isolated fixed point or within a planar patch fixed pointwise. On $z=x^2+2y^2$, the section $y=0$ is geodesic in arclength, but the parametrization $t\mapsto(t,0,t^2)$ fails the affine acceleration test at every $t\ne0$.
+- If two shortest arcs contain distinct points $p,q$, their subarcs between $p$ and $q$ coincide unless $p,q$ are the endpoints of both arcs. The two subarcs have equal length and can be exchanged without losing minimality. If a nontrivial tail remains on either end of either arc, the original and the exchanged arclength minimizers agree along that tail. Smoothness gives the same velocity at the join, and initial-value uniqueness forces the subarcs to agree. This does not assert uniqueness of a shortest path from its endpoints alone.
+- A shortest path on a mirror-symmetric surface cannot change sides of the mirror at two interior crossings. Reflecting the intervening excursion preserves length and endpoints, producing a second shortest path that agrees with the first before the excursion but differs on it. In arclength the two traversals are smooth geodesics, so their agreement before the excursion contradicts initial-value uniqueness. Merely touching the mirror is not a change of side.
 
 ## Depends on
 
@@ -18,9 +17,11 @@ On a surface given by a height function, the horizontal projection of a freely m
 
 ## Proof depends on
 
+
 - [Smooth implicit graph in tangent-normal coordinates](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md) (take the third orthonormal axis normal to the smooth surface; a smooth defining equation then has nonzero vertical derivative. The implicit graph is smooth by the derivative formula, or by the $C^k$ theorem for every $k$.)
 - [Integral Grönwall estimate](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md) (local uniqueness for the graph system in position and velocity)
 - [Picard solutions for a Lipschitz right-hand side](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md) (cut off the smooth graph system outside a smaller coordinate neighbourhood and restrict to short times)
+- [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
 
 ## Sources
 

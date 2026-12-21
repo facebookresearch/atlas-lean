@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/pixton-weightings/first-betti.md"}], "id": "af_3c10066d8404527fd02564b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PixtonWeightings.firstBetti"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/b-chi-automata-for-a-fragment-of-linear-temporal/safety-automaton-wanted.md"}], "id": "af_1b866abe3d30fefc79262995", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.SafetyAutomatonWanted.safety_automaton_wanted"}}]}

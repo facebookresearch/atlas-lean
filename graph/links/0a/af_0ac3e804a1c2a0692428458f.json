@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/gowers-uniformity-norms/gowers-norm.md"}], "id": "af_0ac3e804a1c2a0692428458f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.GowersNorm.gowersNorm"}}]}

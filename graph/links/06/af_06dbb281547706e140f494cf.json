@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/upper-lebesgue-sum/exists-finite-measure-upper-partition-in.md"}], "id": "af_06dbb281547706e140f494cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.exists_finite_measure_upperPartitionIntegral_top"}}]}

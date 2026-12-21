@@ -27,8 +27,9 @@ open scoped BigOperators
 namespace Domains.Chemistry.ProcessBalances.MixerSplitter
 
 /-- Consider finitely many species, mixer inlets, and splitter outlets. Assume the
-inlet and feed species flows are nonnegative. For a stream with positive total flow,
-its composition is its species flow vector divided by its total.
+mixer inlet species flows are nonnegative, while the splitter feed is an arbitrary real
+species vector. For a stream with positive total flow, its composition is its species flow
+vector divided by its total.
 
 The ideal mixer's outlet is the sum of its inlets. If the outlet total is positive,
 its composition is a convex combination of the compositions of the positive-flow
@@ -38,10 +39,12 @@ The outlet species flows sum to the feed species flows. Each outlet with positiv
 flow has the feed's composition, and the feed total is then also positive.
 
 Source for the splitter balances: *Introduction to Chemical Engineering Processes*,
-Wikibooks, [How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System). -/
+Wikibooks, [How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System).
+The physical splitting model assumes nonnegative feed flows; the extension to an arbitrary
+real splitter feed vector is derived here. -/
 public theorem mixer_splitter_balances {S I K : Type*} [Fintype S] [Fintype I] [Fintype K]
     (inlet : I → S → ℝ) (feed : S → ℝ) (fraction : K → ℝ)
-    (hinlet : ∀ i s, 0 ≤ inlet i s) (_hfeed : ∀ s, 0 ≤ feed s)
+    (hinlet : ∀ i s, 0 ≤ inlet i s)
     (hfraction : ∀ k, 0 ≤ fraction k) (hshares : ∑ k, fraction k = 1) :
     let total (q : S → ℝ) := ∑ s, q s
     let mixed (s : S) := ∑ i, inlet i s

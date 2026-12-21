@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/fixed-label-path-maps/map-path-nil.md"}], "id": "af_a145e19825cc699f5cdb96f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FixedLabelPathMaps.mapPath_nil"}}]}

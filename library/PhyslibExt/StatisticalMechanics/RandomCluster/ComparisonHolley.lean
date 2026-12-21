@@ -272,12 +272,6 @@ lemma edgeProduct_bernoulli_lower_eq {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq 
   exact edgeFactor_bernoulli_lower_eq hp hp1 hq (a e) (b e)
 
 omit [DecidableEq V] in
-lemma qFactor_eq_pow (q : ℝ) (a b : ConfigSpace (Sym2 V)) :
-    ∏ e ∈ G.edgeFinset, (if (!(b e) && a e) = true then q else (1 : ℝ))
-      = q ^ (G.edgeFinset.filter (fun e => (!(b e) && a e) = true)).card := by
-  rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
-
-omit [DecidableEq V] in
 lemma openCount_sup (a b : ConfigSpace (Sym2 V)) :
     chOpenCount G (a ⊔ b)
       = chOpenCount G b + (G.edgeFinset.filter (fun e => (!(b e) && a e) = true)).card := by
@@ -326,8 +320,8 @@ lemma edgeProduct_cross_bernoulli_lower {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (
       ≤ edgeProduct G (reducedDensity p q) (a ⊓ b) * fkWeight G p q (a ⊔ b) := by
   have hq0 : (0 : ℝ) < q := lt_of_lt_of_le one_pos hq
   set m := (G.edgeFinset.filter (fun e => (!(b e) && a e) = true)).card with hm
-  have hqfac : ∏ e ∈ G.edgeFinset, (if (!(b e) && a e) = true then q else (1 : ℝ)) = q ^ m :=
-    qFactor_eq_pow G q a b
+  have hqfac : ∏ e ∈ G.edgeFinset, (if (!(b e) && a e) = true then q else (1 : ℝ)) = q ^ m := by
+    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
   have hclust : q ^ numClusters G b ≤ q ^ numClusters G (a ⊔ b) * q ^ m := by
     rw [← pow_add]
     exact pow_le_pow_right₀ hq (numClusters_le_sup_add_opened G a b)

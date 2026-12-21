@@ -19,7 +19,7 @@ and, when the first-stage actions equal the conjectures, each blockholder's expe
 
 ## Proof depends on
 
-- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources
 

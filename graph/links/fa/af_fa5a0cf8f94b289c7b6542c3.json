@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/finset-kron-one.md"}], "id": "af_fa5a0cf8f94b289c7b6542c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.TensorContraction.finsetKron_one"}}]}

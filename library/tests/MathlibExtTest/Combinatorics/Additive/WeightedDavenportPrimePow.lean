@@ -36,4 +36,14 @@ example : weightedDavenport {4, 7} (Fin 2 → ZMod 8) = 3 :=
     (fun _ => 3) monotone_const (by decide) (by decide) {4, 7}
     (by decide) (by decide) (by decide) (by decide)).trans (by decide)
 
+/-- The empty product has Davenport constant one. -/
+example : weightedDavenport {1} (Fin 0 → ZMod 2) = 1 :=
+  (weightedDavenport_one_pi_zmod_prime_pow 2 0 Nat.prime_two (fun _ => 1)
+    (fun _ => le_rfl)).trans (by decide)
+
+/-- Factors of orders nine and three need not be listed in increasing order. -/
+example : weightedDavenport {1} ((i : Fin 2) → ZMod (3 ^ (2 - i.val))) = 11 :=
+  (weightedDavenport_one_pi_zmod_prime_pow 3 2 Nat.prime_three (fun i => 2 - i.val)
+    (by decide)).trans (by decide)
+
 end MetaMathlibExt

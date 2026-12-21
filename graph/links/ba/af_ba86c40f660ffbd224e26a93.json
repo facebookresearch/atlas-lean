@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/money-growth-and-inflation/inflation-exact.md"}], "id": "af_ba86c40f660ffbd224e26a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.MoneyGrowthInflation.inflation_exact"}}]}

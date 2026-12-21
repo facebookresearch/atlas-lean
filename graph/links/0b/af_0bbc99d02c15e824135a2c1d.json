@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/is-zero-family-zero-family.md"}], "id": "af_0bbc99d02c15e824135a2c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.isZeroFamily_zeroFamily"}}]}

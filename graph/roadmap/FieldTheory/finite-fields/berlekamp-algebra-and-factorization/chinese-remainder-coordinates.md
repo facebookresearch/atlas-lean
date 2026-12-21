@@ -11,7 +11,7 @@ where the $i$th copy of $F$ consists of the scalar elements of $E_i$. Each coord
 ## Depends on
 
 - [The Berlekamp subalgebra](fixed-subalgebra.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
 

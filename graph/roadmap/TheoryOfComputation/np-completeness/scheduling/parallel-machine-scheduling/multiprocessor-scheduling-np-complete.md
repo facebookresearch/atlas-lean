@@ -15,8 +15,8 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING belongs to NP](p
 
 - [MULTIPROCESSOR SCHEDULING belongs to NP](part-01/multiprocessor-scheduling-mem-np.md)
 - [PARTITION reduces to MULTIPROCESSOR SCHEDULING](part-01/partition-dec-poly-many-one-red-multipro.md)
-- [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../../number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

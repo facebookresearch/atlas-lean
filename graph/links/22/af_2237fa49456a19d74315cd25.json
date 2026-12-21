@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-finite-diagrams/span-inclusion.md"}], "id": "af_2237fa49456a19d74315cd25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityFiniteDiagrams.spanInclusion"}}]}

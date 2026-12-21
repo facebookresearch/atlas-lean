@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/petersen-coloring-conjecture/petersen-edge-set.md"}], "id": "af_4a974e7f4406f5cd5d9ccfd6", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.PetersenColoringConjectureWanted.petersenEdgeSet"}}]}

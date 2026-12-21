@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/check-b-iff.md"}], "id": "af_e3048f5b02fa6a6d4fc6f59c", "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.checkB_iff"}}]}

@@ -34,30 +34,6 @@ open UniqueFactorizationMonoid
 
 namespace longestAPLength_min_of_not_squarefree_of_not_isPrimePow
 
-private theorem lower_bound (m : ℤ) {n : ℕ} (hn : n ≠ 0) :
-    n / radical n ≤ longestAPLength m n := by
-  let r := radical n
-  have hr : 0 < r := Nat.radical_pos n
-  obtain ⟨k, hk, _⟩ := existsUnique_add_zsmul_mem_Ioc (show (0 : ℤ) < r by exact_mod_cast hr) 1 m
-  change m < 1 + k * (r : ℤ) ∧ 1 + k * (r : ℤ) ≤ m + r at hk
-  unfold longestAPLength
-  refine le_csSup ⟨n, fun _ ⟨_, _, hd, ht⟩ => apLength_le hd ht⟩
-    ⟨1 + k * (r : ℤ), r, hr, fun i hi => ?_⟩
-  apply Finset.mem_filter.mpr
-  constructor
-  · have hspan : (i + 1) * r ≤ n := calc
-      (i + 1) * r ≤ (n / r) * r := Nat.mul_le_mul_right r hi
-      _ = n := Nat.div_mul_cancel radical_dvd_self
-    have hspan' : ((i : ℤ) + 1) * r ≤ n := by exact_mod_cast hspan
-    have hi₀ : 0 ≤ (i : ℤ) * r := by positivity
-    apply Finset.mem_Icc.mpr
-    constructor <;> linarith [hk.1, hk.2]
-  · have hcop : IsCoprime (1 + k * (r : ℤ) + i * r) (r : ℤ) := by
-      simp [isCoprime_one_left]
-    apply Int.isCoprime_iff_gcd_eq_one.mp
-    apply (hcop.pow_right (n := n)).of_isCoprime_of_dvd_right
-    exact_mod_cast Nat.dvd_radical_pow_self hn
-
 private theorem span_bound {m b : ℤ} {n d s : ℕ} (hd : 0 < d)
     (hmem : ∀ i < s, b + i * d ∈ reducedResidueWindow m n)
     (hsub : n.primeFactors ⊆ d.primeFactors) : s ≤ n / radical n := by
@@ -114,13 +90,14 @@ public theorem longestAPLength_min_of_not_squarefree_of_not_isPrimePow {n : ℕ}
       ∃ m : ℤ, longestAPLength m n ≤ max (n / radical n) (n.primeFactors.sup id - 1)) ∧
     (n.primeFactors.sup id - 1 ≤ n / radical n →
       IsLeast (Set.range fun m : ℤ => longestAPLength m n) (n / radical n)) := by
-  refine ⟨⟨fun m => lower_bound m (by omega), ⟨0, upper_bound_max 0 hn⟩⟩, fun h => ?_⟩
+  refine ⟨⟨fun m => div_radical_le_longestAPLength m (by omega), ⟨0, upper_bound_max 0 hn⟩⟩,
+    fun h => ?_⟩
   have heq : max (n / radical n) (n.primeFactors.sup id - 1) = n / radical n := max_eq_left h
   have hall : ∀ m : ℤ, longestAPLength m n = n / radical n := fun m =>
-    le_antisymm (heq ▸ upper_bound_max m hn) (lower_bound m (by omega))
+    le_antisymm (heq ▸ upper_bound_max m hn) (div_radical_le_longestAPLength m (by omega))
   constructor
   · exact ⟨0, hall 0⟩
   · rintro _ ⟨m, rfl⟩
-    exact lower_bound m (by omega)
+    exact div_radical_le_longestAPLength m (by omega)
 
 end MetaMathlibExt

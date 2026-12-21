@@ -18,13 +18,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Miettinen's formula under confounding
 
-This module holds the risk ratio standardized to the exposed and the proof that Miettinen's
-formula with the exposure prevalence among cases and that risk ratio equals the causal
-population attributable fraction in a finite strata model with positive normalized weights,
-exposure probabilities strictly between zero and one, and stratum-specific risks in $[0, 1]$,
-provided the exposed-weighted baseline risk $\sum_z P(z) e(z) r_0(z)$ and the
-exposed-weighted exposed risk $\sum_z P(z) e(z) r_1(z)$ are positive, with no assumption on
-confounding.
+This module holds the risk ratio standardized to the exposed and the real-valued algebraic
+identity showing that Miettinen's formula with the exposure prevalence among cases and that risk
+ratio equals the causal population attributable fraction over a finite stratum type whenever
+$P(z) > 0$, $e(z) < 1$, $r_0(z) \ge 0$, $\sum_z P(z) e(z) r_0(z) > 0$, and
+$\sum_z P(z) e(z) r_1(z) > 0$, with no assumption on confounding. The probabilistic strata model
+($\sum_z P(z) = 1$, $0 < e(z) < 1$, $r_0(z), r_1(z) \in [0, 1]$) is a special case.
 
 ## References
 
@@ -48,17 +47,18 @@ meaningful when `∑_z P(z) e(z) r₀(z) > 0`; a zero denominator gives `0` by L
 noncomputable def exposedStandardizedRR (pz e r₀ r₁ : 𝒵 → ℝ) : ℝ :=
   (∑ z, pz z * e z * r₁ z) / ∑ z, pz z * e z * r₀ z
 
-set_option linter.unusedVariables false in
-/-- **Miettinen's formula under confounding** (Miettinen 1974; Khosravi et al. 2021). In the finite
-strata model, let `P(z) > 0` with `∑_z P(z) = 1`, `0 < e(z) < 1` and `0 ≤ r₀(z), r₁(z) ≤ 1`, and
-let `∑_z P(z) e(z) r₀(z) > 0` and `∑_z P(z) e(z) r₁(z) > 0`. With no assumption on confounding,
-Miettinen's formula with the exposure prevalence among cases and the risk ratio standardized to
-the exposed equals the causal attributable fraction.
+/-- **Miettinen's formula under confounding** (Miettinen 1974; Khosravi et al. 2021). Over a
+finite stratum type, for real functions `P, e, r₀, r₁` satisfying `P(z) > 0`, `e(z) < 1`,
+`r₀(z) ≥ 0`, `∑_z P(z) e(z) r₀(z) > 0`, and `∑_z P(z) e(z) r₁(z) > 0`, Miettinen's formula with the
+exposure prevalence among cases and the risk ratio standardized to the exposed equals the causal
+attributable fraction (as a real-valued identity, with no assumption on confounding; the
+probabilistic strata model with `∑_z P(z) = 1`, `0 < e(z) < 1`, and `r₀(z), r₁(z) ∈ [0, 1]` is a
+special case).
 
 Source: Khosravi et al. (2021), on plugging in the risk ratio standardized to the exposed. -/
 public theorem miettinen_exposedRR_eq_causalPAF (pz e r₀ r₁ : 𝒵 → ℝ)
-    (hpz : ∀ z, 0 < pz z) (hsum : ∑ z, pz z = 1) (he0 : ∀ z, 0 < e z) (he1 : ∀ z, e z < 1)
-    (hr₀ : ∀ z, 0 ≤ r₀ z) (hr₀' : ∀ z, r₀ z ≤ 1) (hr₁ : ∀ z, 0 ≤ r₁ z) (hr₁' : ∀ z, r₁ z ≤ 1)
+    (hpz : ∀ z, 0 < pz z) (he1 : ∀ z, e z < 1)
+    (hr₀ : ∀ z, 0 ≤ r₀ z)
     (h₀ : 0 < ∑ z, pz z * e z * r₀ z) (h₁ : 0 < ∑ z, pz z * e z * r₁ z) :
     miettinen (casePrevalence pz e r₀ r₁) (exposedStandardizedRR pz e r₀ r₁) =
       causalPAF pz e r₀ r₁ := by
