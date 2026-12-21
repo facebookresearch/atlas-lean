@@ -128,8 +128,7 @@ There need not be a Lipschitz constant below one valid even for a single letter.
 
 Source: Derived here in the compact-family framework of A. Arbieto and A. Trilles,
 [*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
-arXiv:2009.14317v1 (2020), §2, pp. 2–3. Viro et al., *Elementary Topology: Problem Textbook*, §17,
-Problem 17.22, p. 96, asks only about a fixed point for one map. -/
+arXiv:2009.14317v1 (2020), §2, pp. 2–3. -/
 theorem shrinking (F : Maps) (h : ∀ f ∈ F, ∀ x y : X, x ≠ y → dist (f x) (f y) < dist x y) :
     Tendsto (width F) atTop (𝓝 0) := by
   obtain ⟨x⟩ := ‹Nonempty X›
