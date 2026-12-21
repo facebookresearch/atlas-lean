@@ -19,10 +19,12 @@ open scoped BigOperators
 
 /-- **Three repeated readings identify an ordered two-state binary observation channel.**
 Let a latent bit have prevalence $0<p<1$. Conditional on it, three independent readings
-have success probability $u$ or $v$, where $0\le u<v\le1$. Write $a,b,c$ for the chances
-that the first one, two or three readings respectively all succeed. The variance gap
-$b-a^2$ is positive. The sum of the two channel probabilities is $(c-ab)/(b-a^2)$, their
-product is $a(u+v)-b$, and the prevalence is $(a-u)/(v-u)$. Thus the whole model is identified.
+have success probability $u$ or $v$, where $0\le u<v\le1$; weight $p$ goes on $v$. The eight
+masses are nonnegative and sum to one. Write $a,b,c$ for the chances that the first one, two or
+three readings respectively all succeed. The variance gap $b-a^2$ is positive. The sum of the two
+channel probabilities is $(c-ab)/(b-a^2)$, their product is $a(u+v)-b$, and the prevalence is
+$(a-u)/(v-u)$. For real $q,s,t$ with $s<t$, the same formula gives identical masses exactly when
+$(q,s,t)=(p,u,v)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, discusses independent bits sampled at a latent
@@ -38,7 +40,7 @@ theorem three_repeated_bit_identification (p u v : ℝ) (hp : p ∈ Set.Ioo (0 :
     let c := law p u v true true true
     (∀ x y z,0≤law p u v x y z) ∧ (∑ x,∑ y,∑ z,law p u v x y z)=1 ∧
       0<b-a^2 ∧ (c-a*b)/(b-a^2)=u+v ∧ a*(u+v)-b=u*v ∧ (a-u)/(v-u)=p ∧
-      ∀ q s t : ℝ,q∈Set.Ioo (0:ℝ) 1 → s<t →
+      ∀ q s t : ℝ,s<t →
         ((law q s t=law p u v) ↔ q=p ∧ s=u ∧ t=v) := by
   classical
   intro bit law a b c
@@ -66,7 +68,7 @@ theorem three_repeated_bit_identification (p u v : ℝ) (hp : p ∈ Set.Ioo (0 :
   · simp [law,bit]; ring
   · rw [a0,b0]; ring
   · rw [a0]; apply (div_eq_iff (sub_pos.mpr order).ne').mpr; ring
-  · intro q s t _ st; constructor
+  · intro q s t st; constructor
     · intro eq
       have a₁ := single q s t; have b₁ := pair q s t; have c₁ := tri q s t
       rw [eq] at a₁ b₁ c₁
