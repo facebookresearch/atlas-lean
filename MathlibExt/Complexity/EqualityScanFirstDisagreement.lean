@@ -138,7 +138,7 @@ theorem clock (m d k : Nat) :
 For a finite index set, let $D$ be the positions where two fixed inputs differ. An order
 is a permutation, and the mismatch occurs at position $i$ when the permuted coordinate
 belongs to $D$. Any two candidate position sets of the same size have equally many orders
-realizing them. This includes zero fibers when their size differs from that of $D$.
+realizing them.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §12.2.1, equality as the running example, p. 222,
