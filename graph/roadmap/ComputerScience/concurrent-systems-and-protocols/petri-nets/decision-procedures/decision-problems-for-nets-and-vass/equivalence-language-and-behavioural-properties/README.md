@@ -7,7 +7,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Whether a one-counter VASS language is boundedly ambiguous is undecidable](bounded-ambiguity-of-one-counter-vass-languages.md)
 - [Bounded Petri net synthesis from modal transition systems is undecidable](bounded-petri-net-synthesis-from-modal-transition-systems.md)
 - [Equality of refined covers of vector addition systems is undecidable](equality-of-refined-covers-of-vas-undecidable.md)
-- [Fair non-termination of Petri nets is complete for the first level of the analytical hierarchy](fair-non-termination-is-highly-undecidable.md)
+- [Non-termination under fairness assumptions](non-termination-under-fairness-assumptions/README.md)
 - [First-order model checking of Petri net reachability graphs is undecidable](first-order-model-checking-of-reachability-graphs.md)
 - [A grid-free 1-safe Petri net with undecidable MSO theory](grid-free-safe-net-with-undecidable-mso-theory.md)
 - [Language and trace equivalence of labeled Petri nets are undecidable](language-and-trace-equivalence-are-undecidable.md)
