@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/the-relational-model-of-symmetric-trace/trace-of-is-empty.md"}], "id": "af_ad9d9b5a6e5eefd8300c50cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelCat.trace_of_isEmpty"}}]}

@@ -5,15 +5,15 @@ For a commutative ring $A$ with identity, write $N$ for the set of elements with
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Local ring](local-ring.md)
 
 ## Proof depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Remarks
 

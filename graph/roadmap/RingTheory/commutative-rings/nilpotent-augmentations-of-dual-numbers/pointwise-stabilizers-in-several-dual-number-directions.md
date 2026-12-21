@@ -20,7 +20,7 @@ Thus a polynomial permutation on the single direction that fixes every constant 
 
 ## Depends on
 
-- Start with a finite [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and form the [Quotient ring of a commutative ring by an ideal](../quotient-ring.md) using all quadratic products of the variables, not just their squares.
+- Start with a finite [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and form the [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md) using all quadratic products of the variables, not just their squares.
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the polynomials over $A$ whose evaluations are tested for bijectivity.
 - In the [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md), take the subgroup of polynomial permutations; applying [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) to every $r\in R$ and intersecting gives the pointwise stabilizer.
 - [Isomorphism of groups](../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) concerns these groups under composition; the individual polynomial permutations are not required to be ring homomorphisms.

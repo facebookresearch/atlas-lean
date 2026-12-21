@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/is-max-reward-consistent.md"}], "id": "af_ad95c4e953e3a7ce4c3cb193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PathConsistency.IsMaxRewardConsistent"}}]}

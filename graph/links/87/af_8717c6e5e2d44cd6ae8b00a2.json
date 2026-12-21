@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/binary-voting-rules-on-three-labeled-voters/majority.md"}], "id": "af_8717c6e5e2d44cd6ae8b00a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.BinaryRuleTables.majority"}}]}

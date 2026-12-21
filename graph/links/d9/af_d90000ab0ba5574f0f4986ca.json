@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/is-multilinear.md"}], "id": "af_d90000ab0ba5574f0f4986ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.IsMultilinear"}}]}

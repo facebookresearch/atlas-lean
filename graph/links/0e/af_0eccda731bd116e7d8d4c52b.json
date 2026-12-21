@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-truncations/top-disk-lower-iso-hom.md"}], "id": "af_0eccda731bd116e7d8d4c52b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.TruncationAt.topDiskLowerIso_hom"}}]}

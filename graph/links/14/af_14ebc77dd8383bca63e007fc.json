@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/monoidal-bar-obj-point.md"}], "id": "af_14ebc77dd8383bca63e007fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monoidalBar_obj_point"}}]}

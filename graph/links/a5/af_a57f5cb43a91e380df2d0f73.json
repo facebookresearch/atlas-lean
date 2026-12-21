@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/to-parity-graded-hom-to-alg-hom.md"}], "id": "af_a57f5cb43a91e380df2d0f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.toParityGradedHom_toAlgHom"}}]}

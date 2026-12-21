@@ -33,7 +33,7 @@ Under (BG), $\dot w/w = -(\eta - 1)(\tilde g - g)$, so $r - \dot w/w = a$. Divid
 
 *Part 2.* Put $\theta = \dot\theta = 0$.
 
-*Part 3.* The argument of part 2 of [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md) uses the equation only on the open interval where it holds, together with the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on closed subintervals. Run on $(0, \bar t)$, it gives the representation on $[0, \bar t]$. For uniqueness, if $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ on $[0, \bar t]$, then evaluating at $0$ and at $\bar t$ gives $d_1 + d_2 = 0$ and $d_1(e^{r_1\bar t} - e^{r_2\bar t}) = 0$, so $d_1 = d_2 = 0$. The three equations are $S(0) = S_0$, $S(\bar t) = \bar S$ and $\dot S(\bar t) = 0$ in this form.
+*Part 3.* The argument of part 2 of [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md) uses the equation only on the open interval where it holds, together with the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) on closed subintervals. Run on $(0, \bar t)$, it gives the representation on $[0, \bar t]$. For uniqueness, if $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ on $[0, \bar t]$, then evaluating at $0$ and at $\bar t$ gives $d_1 + d_2 = 0$ and $d_1(e^{r_1\bar t} - e^{r_2\bar t}) = 0$, so $d_1 = d_2 = 0$. The three equations are $S(0) = S_0$, $S(\bar t) = \bar S$ and $\dot S(\bar t) = 0$ in this form.
 
 This is the exact content of the source's Appendix E: the modified equation (45), and the three boundary conditions for $(k_1, k_2, \bar t)$ in the regime where the constraint is slack on $[0, \bar t)$ and binds from $\bar t$ on. Three points are not claimed here and are held:
 
@@ -48,7 +48,7 @@ This is the exact content of the source's Appendix E: the modified equation (45)
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

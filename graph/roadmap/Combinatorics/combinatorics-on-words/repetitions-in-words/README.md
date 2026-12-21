@@ -10,3 +10,5 @@ Squares, overlaps, cubes and fractional powers in words: square-free and overlap
 - [Dejean's theorem on repetition thresholds](dejean-repetition-threshold.md)
 - [Exponential lower bound for ternary abelian-cube-free words](abelian-cube-free.md)
 - [Kurosaki's words are $(7/4)^+$-power-free](kurosaki-phi-pow-power-free.md)
+- [The seven square-free binary words](binary-square-free-word/README.md)
+- [Thue–Morse word is overlap-free and cube-free](thue-morse-overlap-free/README.md)

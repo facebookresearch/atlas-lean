@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/precedence-constrained-multiprocessor-scheduling/well-formed-8.md"}], "id": "af_ad3644b1f11aeef39499a829", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UetUctScheduling.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/collision-count-le-card.md"}], "id": "af_241cf62241aead8039bba9e3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.collisionCount_le_card"}}]}

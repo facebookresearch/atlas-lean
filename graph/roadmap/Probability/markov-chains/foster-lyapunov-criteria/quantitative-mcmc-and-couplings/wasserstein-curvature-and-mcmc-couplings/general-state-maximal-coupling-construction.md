@@ -23,13 +23,13 @@ For any measurable $A \in \mathcal{B}$, in the case $0 < \gamma < 1$, $\mathbb{P
 ## Depends on
 
 - [Maximal couplings realize statistical distance](../../../../foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Coupling of two probability measures](../../../../../MeasureTheory/optimal-transport/kantorovich-duality/is-coupling.md)
 
 ## Proof depends on
 
 - [Maximal couplings realize statistical distance](../../../../foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Coupling of two probability measures](../../../../../MeasureTheory/optimal-transport/kantorovich-duality/is-coupling.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/randomized-incremental-construction/prefix-minimum-count.md"}], "id": "af_1ef8e826008461398e4487d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.prefixMinimumCount"}}]}

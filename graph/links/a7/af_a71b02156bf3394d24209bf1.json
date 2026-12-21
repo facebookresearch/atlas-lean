@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/exists-cost-shares-balanced-weights-tota.md"}], "id": "af_a71b02156bf3394d24209bf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.exists_costShares_balancedWeights_total_eq"}}]}

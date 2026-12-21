@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/best-packing-eq-bot-iff.md"}], "id": "af_a56ed56924040066490b79bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.bestPacking_eq_bot_iff"}}]}

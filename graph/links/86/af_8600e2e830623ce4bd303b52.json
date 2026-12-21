@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sphere-pointed/pointed-sphere.md"}], "id": "af_8600e2e830623ce4bd303b52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.pointedSphere"}}]}

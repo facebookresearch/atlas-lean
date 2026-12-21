@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/population-contests/is-equilibrium-strategy-iff.md"}], "id": "af_8c5e0d1ab0fc5f2ed8364624", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PopulationContest.isEquilibriumStrategy_iff"}}]}

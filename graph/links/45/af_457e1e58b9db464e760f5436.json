@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/search-all-eq-map-lower-bound.md"}], "id": "af_457e1e58b9db464e760f5436", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.searchAll_eq_map_lowerBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/has-deriv-at-deriv-vd-wpressure.md"}], "id": "af_ae427381239f0acbd9f651e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.hasDerivAt_deriv_vdWPressure"}}]}
