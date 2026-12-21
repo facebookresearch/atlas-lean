@@ -252,7 +252,7 @@ private lemma gibbs_product (N : ℕ) [NeZero N] (K : ℝ) (h : ℂ)
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For real $K$, complex $h$ and
+including the one-site self-bond and twice-counted two-site bond. For real $K$, complex $h$ and
 $s,s^{\prime}\in\{-1,1\}$, let $T(K,h)_{s,s^{\prime}}=\exp(Kss^{\prime}+h(s+s^{\prime})/2)$,
 indexed by Boolean spins with true equal to $1$ and false equal to $-1$. For every such
 $N,K,h$, $Z_N(K,h)=\operatorname{Tr}(T(K,h)^N)$.
@@ -268,7 +268,7 @@ theorem partition_eq_trace (N : ℕ) [NeZero N] (K : ℝ) (h : ℂ) :
 
 /-- For real $K$, complex $h$ and $s,s^{\prime}\in\{-1,1\}$, let
 $T(K,h)_{s,s^{\prime}}=\exp(Kss^{\prime}+h(s+s^{\prime})/2)$, indexed by Boolean spins with
-true equal to $1$ and false equal to $-1$.For real $t,\theta$, let $A(t,\theta)$ be the
+true equal to $1$ and false equal to $-1$. For real $t,\theta$, let $A(t,\theta)$ be the
 Boolean-indexed complex matrix with diagonal entries $A_{s,s}=\exp(i\theta s)$ and off-diagonal
 entries $t$, where true has spin $1$ and false has spin $-1$. For arbitrary real $K,\theta$,
 $T(K,i\theta)=e^K A(e^{-2K},\theta)$.
@@ -287,7 +287,7 @@ lemma transfer_imaginary (K θ : ℝ) :
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For real $t,\theta$, let
+including the one-site self-bond and twice-counted two-site bond. For real $t,\theta$, let
 $A(t,\theta)$ be the Boolean-indexed complex matrix with diagonal entries $A_{s,s}=\exp(i\theta
 s)$ and off-diagonal entries $t$, where true has spin $1$ and false has spin $-1$. For every
 $N>0$ and real $K,\theta$, $Z_N(K,i\theta)=e^{KN}\operatorname{Tr}(A(e^{-2K},\theta)^N)$.
@@ -517,7 +517,7 @@ lemma zeroPhase_cos (N k : ℕ) [NeZero N] :
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For $K\in\mathbb R$ and
+including the one-site self-bond and twice-counted two-site bond. For $K\in\mathbb R$ and
 $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$, $\phi_{N,k}=\pi(2k+1)/(2N)$ and
 $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real square root and principal real
 arccosine. The real square root is zero on negative inputs and division by zero is zero. For
@@ -538,7 +538,7 @@ theorem partition_zeroAngle (N : ℕ) [NeZero N] (K : ℝ) (hK : 0 ≤ K) (k : �
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For $K\in\mathbb R$ and
+including the one-site self-bond and twice-counted two-site bond. For $K\in\mathbb R$ and
 $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$, $\phi_{N,k}=\pi(2k+1)/(2N)$ and
 $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real square root and principal real
 arccosine. The real square root is zero on negative inputs and division by zero is zero. For
@@ -568,7 +568,7 @@ lemma edge_pos (K : ℝ) : 0 < edge K := Real.arcsin_pos.mpr (Real.exp_pos _)
 /-- For $K\in\mathbb R$ and $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$,
 $\phi_{N,k}=\pi(2k+1)/(2N)$ and $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real
 square root and principal real arccosine. The real square root is zero on negative inputs and
-division by zero is zero.For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
+division by zero is zero. For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
 real arcsine, which is $\pi/2$ on inputs at least $1$. For every real $K$, $e(K)=\arccos r(K)$,
 including the value $\pi/2$ at $K\leq0$.
 
@@ -586,7 +586,7 @@ lemma edge_eq_arccos_radius (K : ℝ) : edge K = Real.arccos (radius K) := by
 /-- For $K\in\mathbb R$ and $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$,
 $\phi_{N,k}=\pi(2k+1)/(2N)$ and $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real
 square root and principal real arccosine. The real square root is zero on negative inputs and
-division by zero is zero.For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
+division by zero is zero. For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
 real arcsine, which is $\pi/2$ on inputs at least $1$. For every real $K$ and $N,k\in\mathbb
 N$, $e(K)\leq\theta_{N,k}(K)$. This is an angle inequality; the actual-zero interpretation
 requires $N>0$ and $K\geq0$.
@@ -604,7 +604,7 @@ lemma edge_le_zeroAngle (K : ℝ) (N k : ℕ) : edge K ≤ zeroAngle K N k := by
 /-- For $K\in\mathbb R$ and $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$,
 $\phi_{N,k}=\pi(2k+1)/(2N)$ and $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real
 square root and principal real arccosine. The real square root is zero on negative inputs and
-division by zero is zero.For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
+division by zero is zero. For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
 real arcsine, which is $\pi/2$ on inputs at least $1$. For every real $K$,
 $\theta_{n+1,0}(K)\to e(K)$ as $n\to\infty$. For $K\geq0$ these angles give actual Gibbs zeros.
 For $K<0$, the radius is zero and both the angles and the edge are $\pi/2$.
@@ -630,7 +630,7 @@ theorem leading_zero_tendsto (K : ℝ) :
 /-- For $K\in\mathbb R$ and $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$,
 $\phi_{N,k}=\pi(2k+1)/(2N)$ and $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real
 square root and principal real arccosine. The real square root is zero on negative inputs and
-division by zero is zero.For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
+division by zero is zero. For $K\in\mathbb R$, put $e(K)=\arcsin(e^{-2K})$, using the principal
 real arcsine, which is $\pi/2$ on inputs at least $1$. For every real $K$, $\cos e(K)=r(K)$.
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
@@ -644,7 +644,7 @@ lemma cos_edge (K : ℝ) : Real.cos (edge K) = radius K := by
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For $K\in\mathbb R$, put
+including the one-site self-bond and twice-counted two-site bond. For $K\in\mathbb R$, put
 $e(K)=\arcsin(e^{-2K})$, using the principal real arcsine, which is $\pi/2$ on inputs at least
 $1$. For $N>0$, $K\geq0$ and real $\theta$ with $|\theta|<e(K)$, $Z_N(K,i\theta)\ne0$.
 
@@ -744,7 +744,7 @@ lemma zeroAngle_first_le_pi_div_two (K : ℝ) (N : ℕ) [NeZero N] :
 /-- For $N\in\mathbb N$ with $N>0$, $K\in\mathbb R$ and $h\in\mathbb C$, let $\sigma_i\in\{-1,1\}$
 be the spin of a Boolean configuration on $\mathbb Z/N\mathbb Z$ and define
 $Z_N(K,h)=\sum_\sigma\exp(K\sum_i\sigma_i\sigma_{i+1}+h\sum_i\sigma_i)$. Indices are periodic,
-including the one-site self-bond and twice-counted two-site bond.For $K\in\mathbb R$ and
+including the one-site self-bond and twice-counted two-site bond. For $K\in\mathbb R$ and
 $N,k\in\mathbb N$, put $r(K)=\sqrt{1-e^{-4K}}$, $\phi_{N,k}=\pi(2k+1)/(2N)$ and
 $\theta_{N,k}(K)=\arccos(r(K)\cos\phi_{N,k})$, using the real square root and principal real
 arccosine. The real square root is zero on negative inputs and division by zero is zero. For
