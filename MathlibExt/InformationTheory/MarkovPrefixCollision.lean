@@ -20,10 +20,7 @@ Starting from $(1,1)$, define pairs $S_{n+1}=(aS_n^{(1)}+bS_n^{(2)},\,cS_n^{(1)}
 Then $r=\max(a+b,c+d)<1$, $D>0$, both coordinates of $S_n$ lie in $[0,r^n]$, and the series of
 first and second coordinates sum to $(1-d+b)/D$ and $(1-a+c)/D$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §33.4, pp. 637–638 (Markov transitions).
-Proved here: the independent prefix collision bound and the two starting-state means.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: the bound and the two sums are proved here. -/
 public theorem markov_prefix_collision (p q : ℝ) (hp : p ∈ Set.Ioo 0 1) (hq : q ∈ Set.Ioo 0 1) :
     let a := (1-p)^2; let b := p^2; let c := (1-q)^2; let d := q^2
     let S := Nat.rec (motive := fun _ => ℝ × ℝ) (1,1)
