@@ -16,17 +16,7 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MealyUndo
 
-/-- **Run a letter-output machine on an input word, returning its output and ending state.**
-There is one output for each input, emitted before processing the rest of the word. No
-hypothesis on reachable or unreachable states is needed for this reference function.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Mealy-machine exercise, pp. 17–18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These are the
-recursive Mealy output and transition semantics of the exercise. -/
-def emit {Q A B : Type*} (next : Q → A → Q) (out : Q → A → B) (q : Q) : List A → List B × Q
-  | [] => ([],q)
-  | a::w => let (s,t) := emit next out (next q a) w; (out q a::s,t)
+open Cslib.Automata
 
 /-- **Read the output by choosing the first input letter with the prescribed emission.**
 If no input produces the next output, reject. The decoder steps in the original machine
@@ -37,17 +27,18 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 Mealy-machine exercise, pp. 17–18,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is a partial
 inverse built from the source's letter-output semantics. -/
-def decode {Q A B : Type*} [DecidableEq B] (letters : List A) (next : Q → A → Q)
-    (out : Q → A → B) (q : Q) : List B → Option (List A)
+def decode {Q A B : Type*} [DecidableEq B] (letters : List A) (M : MealyMachine Q A B) (q : Q) :
+    List B → Option (List A)
   | [] => some []
-  | b::s => (letters.find? (fun a => out q a==b)).bind (fun a =>
-      (decode letters next out (next q a) s).map (a::·))
+  | b::s => (letters.find? (fun a => (M.step q a).2==b)).bind (fun a =>
+      (decode letters M (M.step q a).1 s).map (a::·))
 
 /-- **Global injectivity of the output is equivalent to single-step recoverability.**
 The condition is tested only after prefixes starting in the designated initial state.
 If two input letters collide there, ending just after that letter gives different inputs
 with identical outputs. Conversely the first matching letter is then forced, establishing
-both left inversion and rejection of exactly the strings outside the output image.
+both left inversion and rejection of exactly the strings outside the output image. The input
+dictionary must include every letter, while states and outputs need not form finite types.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Mealy-machine exercise, pp. 17–18,
@@ -55,69 +46,61 @@ Mealy-machine exercise, pp. 17–18,
 describes the output word of a Mealy machine. The reachable-state criterion and exact partial
 decoder are derived here for exhaustive input dictionaries. -/
 theorem inverse {Q A B : Type*} [DecidableEq B] (letters : List A) (allA : ∀ a, a ∈ letters)
-    (next : Q → A → Q) (out : Q → A → B) (start : Q) :
-    let E := emit next out
-    let D := decode letters next out
-    let localOk := ∀ p : List A, Function.Injective (out (E start p).2)
-    (Function.Injective (fun w => (E start w).1) ↔ localOk) ∧
-      (localOk → ∀ y w, D start y=some w ↔ (E start w).1=y) := by
-  intro E D ok
-  have cat (p s : List A) (q : Q) :
-      E q (p++s)=((E q p).1++(E (E q p).2 s).1,(E (E q p).2 s).2) := by
-    induction p generalizing q with | nil => rfl | cons a p ih => simp [E,emit,ih] at *
-  have sound (q : Q) (y : List B) (w : List A) : D q y=some w → (E q w).1=y := by
+    (M : MealyMachine Q A B) :
+    let localOk := ∀ p : List A,
+      Function.Injective (fun a => (M.step (M.runState M.start p) a).2)
+    (Function.Injective M.transduce ↔ localOk) ∧
+      (localOk → ∀ y w, decode letters M M.start y = some w ↔ M.transduce w = y) := by
+  intro ok
+  have catO (p s : List A) (q : Q) :
+      M.runOut q (p ++ s) = M.runOut q p ++ M.runOut (M.runState q p) s := by
+    induction p generalizing q with
+    | nil => rfl
+    | cons a p ih => simp [MealyMachine.runOut_cons, MealyMachine.runState_cons, ih]
+  have catS (p s : List A) (q : Q) : M.runState q (p ++ s) = M.runState (M.runState q p) s := by
+    induction p generalizing q with
+    | nil => rfl
+    | cons a p ih => simp [MealyMachine.runState_cons, ih]
+  have sound (q : Q) (y : List B) (w : List A) :
+      decode letters M q y = some w → M.runOut q w = y := by
     induction y generalizing q w with
-    | nil => intro m; have e : ([] : List A)=w := Option.some.inj m; subst w; rfl
+    | nil => intro m; have e : ([] : List A) = w := Option.some.inj m; subst w; rfl
     | cons b y ih =>
-      cases e : letters.find? (fun a => out q a==b) with
-      | none => simp [D,decode,e]
-      | some a => simp only [D,decode,e,Option.bind_some,Option.map_eq_some_iff]; rintro ⟨u,d,rfl⟩
-                  have o := List.find?_some e; simp [E,emit,ih _ _ d,beq_iff_eq.mp o]
-  have left (h : ok) (p w : List A) : D (E start p).2 (E (E start p).2 w).1=some w := by
+      cases e : letters.find? (fun a => (M.step q a).2 == b) with
+      | none => simp [decode, e]
+      | some a =>
+        simp only [decode, e, Option.bind_some, Option.map_eq_some_iff]; rintro ⟨u, d, rfl⟩
+        have o := List.find?_some e
+        rw [MealyMachine.runOut_cons, ih _ _ d, beq_iff_eq.mp o]
+  have left (h : ok) (p w : List A) :
+      decode letters M (M.runState M.start p) (M.runOut (M.runState M.start p) w) = some w := by
     induction w generalizing p with
     | nil => rfl
     | cons a w ih =>
-      let q := (E start p).2
-      have hit : letters.find? (fun x => out q x==out q a)=some a := by
-        cases e : letters.find? (fun x => out q x==out q a) with
+      let q := M.runState M.start p
+      have hit : letters.find? (fun x => (M.step q x).2 == (M.step q a).2) = some a := by
+        cases e : letters.find? (fun x => (M.step q x).2 == (M.step q a).2) with
         | none => have no := List.find?_eq_none.mp e a (allA a); simp at no
         | some v => exact congrArg some ((h p) (by simpa using List.find?_some e))
-      have sub := ih (p++[a]); rw [cat] at sub
-      change (letters.find? _).bind _=some _; rw [hit]; simpa [E,emit,D,q] using sub
+      have rs : M.runState q [a] = (M.step q a).1 := rfl
+      have sub := ih (p ++ [a]); rw [catS] at sub
+      change decode letters M q (M.runOut q (a :: w)) = some (a :: w)
+      rw [MealyMachine.runOut_cons, decode, hit, Option.bind_some]
+      change M.runState q [a] = _ at rs
+      rw [rs] at sub; rw [sub]; rfl
+  have ro (s : Q) (x : A) : M.runOut s [x] = [(M.step s x).2] := rfl
   constructor
   · constructor
-    · intro h p a b eq
-      have tails : (E start (p++[a])).1=(E start (p++[b])).1 := by
-        rw [cat,cat]; simp [E,emit,eq]
-      have := h tails; simpa using this
-    · intro h u v eq; have lu := left h [] u; have lv := left h [] v
-      change D start (E start u).1=some u at lu; change D start (E start v).1=some v at lv
-      change (E start u).1=(E start v).1 at eq
-      rw [eq,lv] at lu; exact (Option.some.inj lu).symm
-  · intro h y w; refine ⟨sound start y w,?_⟩; rintro rfl; exact left h [] w
-
-/-- **For a Mealy machine the test concerns precisely the states reached from its own start.**
-The input dictionary must include every letter, while states and outputs need not form
-finite types. Equal emissions of different letters at an unreachable state impose no
-restriction on injectivity of the transduction.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Mealy-machine exercise, pp. 17–18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This specializes
-the criterion to the repository's synchronous Mealy semantics. -/
-theorem nativeCriterion {Q A B : Type*} (M : Cslib.Automata.MealyMachine Q A B)
-    (letters : List A) (allA : ∀ a, a ∈ letters) :
-    Function.Injective M.transduce ↔ ∀ p : List A,
-      Function.Injective (fun a => (M.step (M.runState M.start p) a).2) := by
-  classical
-  let next := fun q a => (M.step q a).1; let out := fun q a => (M.step q a).2
-  have agree (q : Q) (w : List A) : emit next out q w=(M.runOut q w,M.runState q w) := by
-    induction w generalizing q with
-    | nil => rfl
-    | cons a w ih => simp [emit,next,out,ih,Cslib.Automata.MealyMachine.runOut_cons,
-        Cslib.Automata.MealyMachine.runState_cons]
-  change Function.Injective (fun w => M.runOut M.start w) ↔ _
-  simpa only [agree,out] using
-    (inverse letters allA next out M.start).1
+    · intro hinj p a b eq
+      have tails : M.transduce (p ++ [a]) = M.transduce (p ++ [b]) := by
+        change M.runOut M.start (p ++ [a]) = M.runOut M.start (p ++ [b])
+        rw [catO, catO, ro, ro]; simp only at eq; rw [eq]
+      have := hinj tails; simpa using this
+    · intro h u v eq
+      have lu := left h [] u; have lv := left h [] v
+      change decode letters M M.start (M.transduce u) = some u at lu
+      change decode letters M M.start (M.transduce v) = some v at lv
+      rw [eq, lv] at lu; exact (Option.some.inj lu).symm
+  · intro h y w; refine ⟨sound M.start y w, ?_⟩; rintro rfl; exact left h [] w
 
 end MealyUndo

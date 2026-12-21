@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Automata.MealyReachableLetterInverse
 public meta import CSLibExt.Computability.Automata.MealyReachableLetterInverse
 
 open MealyUndo
-#guard decode [false,true] (fun _ b => b) (fun q b => xor q b) false [true,false] ==
-  some [true,true]
-#guard decode [false] (fun _ _ => ()) (fun _ b => b) () [true] == none
+#guard decode [false,true] ({ step := fun q b => (b, xor q b), start := false } :
+    Cslib.Automata.MealyMachine Bool Bool Bool) false [true,false] == some [true,true]
+#guard decode [false] ({ step := fun _ b => ((), b), start := () } :
+    Cslib.Automata.MealyMachine Unit Bool Bool) () [true] == none
