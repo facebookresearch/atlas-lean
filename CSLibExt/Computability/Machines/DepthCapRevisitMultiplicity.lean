@@ -50,7 +50,7 @@ accepting level. This does not charge tape-level simulation steps.
 Source: R. E. Korf, *Depth-first iterative-deepening: an optimal admissible tree search*,
 Artificial Intelligence 27 (1985), 97–109, §4, proof of Theorem 4.2, pp. 100–101 (per-depth
 generation counts and the shortest-solution property). Its iterations start at cutoff one,
-while the passes here start at cap zero, so the root is counted once more. See also
+while the passes here start at cap zero. See also
 J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December 2018,
 Lecture 9, §9.4–§9.5, pp. 2–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
