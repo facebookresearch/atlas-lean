@@ -16,7 +16,8 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Set
 
-/-- **Nesting the minority events maximizes every convex score of the four cell masses.**
+/-- **Nesting the minority events maximizes every sum of a convex function over the four cell
+masses.**
 For two binary variables name the minority value in each, with probabilities $0<p\le q<1/2$.
 Their simultaneous minority mass $x$ ranges from zero to $p$. The four masses are $x,p-x$,
 $q-x,1-p-q+x$. For every real convex function, the sum of that function over the four cells
