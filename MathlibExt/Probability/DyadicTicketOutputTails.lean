@@ -47,7 +47,7 @@ def mass : List ℕ → ℕ
 
 /-- **Dyadic packing up to a length cap.** Retain an odd leftover ticket at the current
 length, pair the rest to supply a fair bit and recurse. At the cap all remaining tickets
-are used. In particular powers of two need no shorter output until the cap is reached.
+are used.
 
 Source: P. Elias, *The efficient construction of an unbiased random sequence*, Ann. Math.
 Statist. 43(3), 865–870, 1972 (not read; unverified), packs $N$ equally likely outcomes by
