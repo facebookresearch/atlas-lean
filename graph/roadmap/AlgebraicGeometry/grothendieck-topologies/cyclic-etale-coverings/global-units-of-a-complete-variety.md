@@ -10,7 +10,7 @@ $V$ is geometrically connected over $k$
 ([A connected scheme over a separably closed field is geometrically connected](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/connected-scheme-over-separably-closed-field.md)).
 So $V$ is proper, geometrically reduced and geometrically connected over $k$, and
 $H^0(V, \mathcal{O}_V) = k$
-([Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/global-sections-of-a-proper-geometrically-reduced-connected-scheme.md)).
+([Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/constant-global-sections-over-a-field.md)).
 The units of this ring are $k^\times$. Finally $n$ is invertible in $k$, as the characteristic of
 $k$ does not divide it, so every element of the separably closed field $k$ is an $n$-th power:
 this is Mathlib's `IsSepClosed.exists_pow_nat_eq`, in `Mathlib.FieldTheory.IsSepClosed`, which
@@ -26,7 +26,7 @@ asks only that the image of $n$ in $k$ be nonzero.
 
 - [A connected scheme over a separably closed field is geometrically connected](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/connected-scheme-over-separably-closed-field.md),
   for the geometric connectedness of $V$
-- [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/global-sections-of-a-proper-geometrically-reduced-connected-scheme.md),
+- [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/constant-global-sections-over-a-field.md),
   for $H^0(V, \mathcal{O}_V) = k$
 - [Taking nth roots when the exponent is nonzero in the field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/taking-nth-roots.md)
 

@@ -29,7 +29,7 @@ has no morphism to $V'$. The lemma shows that
 
 ## Proof depends on
 
-- [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/global-sections-of-a-proper-geometrically-reduced-connected-scheme.md)
+- [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/constant-global-sections-over-a-field.md)
 - [Morphisms into the spectrum of an algebra](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/morphisms-to-the-spectrum-of-an-algebra.md)
 - [Local finite presentation over a locally noetherian base](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/local-finite-presentation-over-a-locally-noetherian-base.md)
 - [Flat morphisms locally of finite presentation are universally open](../../schemes-and-morphisms/flat-morphisms-and-descent/universal-openness-of-flat-morphisms-locally-of-finite-presentation.md)
