@@ -16,16 +16,29 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace ZagierTwists
 open Finset
+/-- **Index set** for the nine primes. -/
 public abbrev I := Fin 9
+/-- **The nine primes** $13,37,61,73,97,109,157,181,193$; the theorem proves that they are the
+primes $p<200$ with $p\equiv1\pmod{12}$. -/
 public def primes : I → ℕ := ![13,37,61,73,97,109,157,181,193]
+/-- **Each listed number is prime**, checked by the kernel. -/
 public instance primeFact (i : I) : Fact (primes i).Prime := ⟨(by decide +kernel : ∀ i:I,
     (primes i).Prime) i⟩
+/-- **The field** $\mathbb Z/p$ for the $i$-th prime $p$. -/
 public abbrev K (i : I) := ZMod (primes i)
+/-- **The chosen base residues** $2,2,2,5,5,6,5,2,5$; the theorem proves that each is the least
+primitive residue modulo its prime. -/
 public def base : I → ℕ := ![2,2,2,5,5,6,5,2,5]
+/-- **Right-hand side of the two curves**: `rhs i u x false` $=x^3+ux$ and `rhs i u x true`
+$=x^3+u$. -/
 public def rhs (i : I) (u x : K i) (sextic : Bool) := x^3+(if sextic then u else u*x)
+/-- **Number of projective points** of $y^2=$ `rhs i u x b` over $\mathbb Z/p$: the affine
+solutions plus one for the point at infinity. -/
 public def points (i : I) (u : K i) (sextic : Bool) := 1+((univ : Finset (K i × K i)).filter
   (fun xy => xy.2^2=rhs i u xy.1 sextic)).card
+/-- **The trace** $p+1-$ `points i u b`. -/
 public def trace (i : I) (u : K i) (b : Bool) := (primes i:ℤ)+1-(points i u b:ℤ)
+/-- **The pair of traces** for $y^2=x^3+ux$ and $y^2=x^3+u$ at the same $u$. -/
 public def pair (i : I) (u : K i) := (trace i u false,trace i u true)
 private def pair13 : Fin 12 → ℤ × ℤ := ![(-6,2),(4,-5),(6,-7),(-4,-2),(-6,5),(4,7),(6,2),(-4,
     -5),(-6,-7),(4,-2),(6,5),(-4,7)]
@@ -79,6 +92,8 @@ private def sq193 : Array ℕ := #[1,2,2,2,2,0,2,2,2,2,0,0,2,0,2,0,2,0,2,0,0,2,0
     2,0,0,0,0,0,2,2,0,2,2,2,2,0,2,2,0,0,0,0,0,2,2,2,2,0,2,0,0,0,0,0,2,0,0,2,0,0,2,0,2,0,2,
     2,2,2,0,0,2,0,0,2,2,2,0,0,0,2,2,2,0,2,0,0,2,2,0,0,0,0,0,2,0,0,0,2,2,0,0,2,2,0,2,2,2,0,
     2,0,0,2,0,2,0,2,0,2,0,0,2,2,2,2,0,2,2,2,2]
+/-- **Table of the twelve joint traces** at each prime: `answer i s` is the pair of traces at
+$u=g^s$ for the base $g$ = `base i`; the theorem proves this for every exponent read modulo 12. -/
 public def answer : I → Fin 12 → ℤ × ℤ := ![pair13,pair37,pair61,pair73,pair97,pair109,
     pair157,pair181,pair193]
 private def sq (i : I) (x : K i) : ℕ := ((![sq13,sq37,sq61,sq73,sq97,sq109,sq157,sq181,sq193]:I →
@@ -92,7 +107,9 @@ private lemma fast (i : I) (u : K i) (b : Bool) : trace i u b=(primes i:ℤ)-(�
     simp_rw [Finset.card_filter]; rw [Fintype.sum_prod_type]
   unfold trace points; rw [eq]; simp_rw [h]; push_cast; ring
 private def calcT (i : I) (u : K i) (b : Bool) := (primes i:ℤ)-(∑ x:K i,sq i (rhs i u x b):ℕ)
+/-- **Exponents** $0,\dots,p-2$ for the $i$-th prime $p$. -/
 public abbrev J (i : I) := Fin (primes i-1)
+/-- **Primitive residue**: every nonzero residue modulo the $i$-th prime is a power of $a$. -/
 public def primitive (i : I) (a : ℕ) := ∀ u:K i,u≠0 → ∃ j:J i,(a:K i)^j.val=u
 private def log13 : Array ℕ := #[0,0,1,4,2,9,5,11,3,8,10,7,6]
 private def missing13 : Array ℕ := #[2,2]
