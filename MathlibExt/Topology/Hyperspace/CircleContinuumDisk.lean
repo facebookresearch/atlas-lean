@@ -32,8 +32,9 @@ take the corresponding closed geodesic ball as an element of the hyperspace of s
 Radius zero gives a point and radius one half gives the whole circle.
 
 Source: Arc parameters defined here for the subcontinua described in M. Đorić and J. Katić,
-[*Polynomial entropy of induced homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1),
-§2.1, p. 3 and the proof of Proposition 3, pp. 5–6. -/
+[*Polynomial entropy of induced homeomorphisms on
+$C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), arXiv:2509.06037v1 (2025), §2.1, p. 3 and
+the proof of Proposition 3, pp. 5–6. -/
 @[expose]
 def arc (c : T) (r : R) : C₁ := by
   let K : NonemptyCompacts T := ⟨⟨closedBall c (r : ℝ),isCompact_closedBall ..⟩,
@@ -115,10 +116,11 @@ $c$ and geodesic radius $r$ goes to $(1-2r)e^{2\pi i c}$. In particular the sing
 parametrize the boundary, and the whole circle corresponds to the origin. This is a
 homeomorphism, not an isometry to the Euclidean metric of the disk.
 
-Source: Classical disk identification, formalized here with the indicated polar coordinates.
-M. Đorić and J. Katić, [*Polynomial entropy of induced homeomorphisms
-on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), §2.1, p. 3 and the proof of Proposition 3,
-pp. 5–6, describe the hyperspace and the arcs; the marked coordinate formula is derived here. -/
+Source: Classical disk identification, formalized here with the indicated polar coordinates. M.
+Đorić and J. Katić, [*Polynomial entropy of induced homeomorphisms on
+$C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), arXiv:2509.06037v1 (2025), §2.1, p. 3 and
+the proof of Proposition 3, pp. 5–6, describe the hyperspace and the arcs; the marked coordinate
+formula is derived here. -/
 theorem disk_model : ∃ e : C₁ ≃ₜ D, ∀ c r,
     (e (arc c r)).val = (1-2*(r : ℝ)) • (c.toCircle : ℂ) := by
   let a := fun p : T × R ↦ arc p.1 p.2
@@ -142,9 +144,10 @@ The Hausdorff distance from the arc of center $c$ and radius $r$ to the singleto
 is $\min(d(c,x)+r,1/2)$. The minimum of this profile is $r$. If $r<1/2$, only $x=c$
 attains it. For the whole circle the profile is constant.
 
-Source: Metric readout derived here for the geodesic circle. M. Đorić and J. Katić,
-[*Polynomial entropy of induced homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1),
-§2.1, p. 3, give the Hausdorff hyperspace convention, not this recovery formula. -/
+Source: Metric readout derived here for the geodesic circle. M. Đorić and J. Katić, [*Polynomial
+entropy of induced homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1),
+arXiv:2509.06037v1 (2025), §2.1, p. 3, give the Hausdorff hyperspace convention, not this recovery
+formula. -/
 theorem singleton_profile (c : T) (r : R) :
     let p := fun x : T ↦ dist (arc c r).val ({x} : NonemptyCompacts T)
     (∀ x, p x = min (dist c x + r) (1/2)) ∧ IsLeast (range p) (r : ℝ) ∧

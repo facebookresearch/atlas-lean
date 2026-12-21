@@ -95,9 +95,9 @@ with centers $c,d$ and radii $r,s\in[0,1 / 2]$. Their Hausdorff distance is
 $\min(d(c,d)+|r-s|,\,1 / 2-\min(r,s))$. This includes singletons and the whole circle and is
 not a formula for the Euclidean chordal metric.
 
-Source: Derived here. M. Đorić and J. Katić, [*Polynomial entropy of induced homeomorphisms
-on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), §2.1, p. 3, describe the
-Hausdorff metric and the hyperspace of subcontinua, not this distance formula. -/
+Source: Derived here. M. Đorić and J. Katić, [*Polynomial entropy of induced homeomorphisms on
+$C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), arXiv:2509.06037v1 (2025), §2.1, p. 3,
+describe the Hausdorff metric and the hyperspace of subcontinua, not this distance formula. -/
 theorem arc_distance (c d : T) (r s : R) :
     hausdorffDist (closedBall c (r : ℝ)) (closedBall d (s : ℝ)) =
       min (dist c d + |(r : ℝ)-s|) (1 / 2 - min (r : ℝ) s) := by
@@ -143,9 +143,9 @@ A nonempty compact subset of the length-one geodesic circle is connected if and 
 is a closed geodesic ball of radius between zero and one half.
 
 Source: Classical arc description; M. Đorić and J. Katić, [*Polynomial entropy of induced
-homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), §2.1, p. 3, and the
-proof of Proposition 3, pp. 5–6, use this hyperspace and its arcs. The closed-ball parameters
-in the geodesic metric are derived here. -/
+homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), arXiv:2509.06037v1
+(2025), §2.1, p. 3, and the proof of Proposition 3, pp. 5–6, use this hyperspace and its arcs. The
+closed-ball parameters in the geodesic metric are derived here. -/
 theorem classification (K : NonemptyCompacts T) :
     IsConnected (K : Set T) ↔ ∃ (c : T) (r : R), closedBall c (r : ℝ) = K := by
   have full (c : T) : closedBall c (1 / 2 : ℝ) = univ :=
@@ -183,9 +183,10 @@ Two closed geodesic balls of the circle of circumference one, with radii in $[0,
 are equal exactly when their radii agree and either their centers agree or the common
 radius is one half. The latter is the whole circle for every center.
 
-Source: Parameter equality derived here from the Hausdorff distance formula. M. Đorić and
-J. Katić, [*Polynomial entropy of induced homeomorphisms on $C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1),
-§2.1 and the proof of Proposition 3, describe the hyperspace and its arcs. -/
+Source: Parameter equality derived here from the Hausdorff distance formula. M. Đorić and J. Katić,
+[*Polynomial entropy of induced homeomorphisms on
+$C(\mathbb{S}^1)$*](https://arxiv.org/pdf/2509.06037v1), arXiv:2509.06037v1 (2025), §2.1 and the
+proof of Proposition 3, describe the hyperspace and its arcs. -/
 theorem same_arc (c d : T) (r s : R) : closedBall c (r : ℝ) = closedBall d (s : ℝ) ↔
     r = s ∧ (c = d ∨ (r : ℝ) = 1/2) := by
   have full (c : T) : closedBall c (1 / 2 : ℝ) = univ :=
