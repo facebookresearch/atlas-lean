@@ -275,8 +275,7 @@ private lemma cost_update (s v : I → Bool) (i : I) (b : Bool) :
 
 /-- **Exact potential conservation for moves toward the target corner.** Give a pebble
 at $v$ the product of the costs of the coordinates in which $v$ already agrees with $t$.
-Every directed sequence preserves the sum of these weights exactly. This is a necessary
-accounting condition, not a feasibility test for pebbles initially split among corners.
+Every directed sequence preserves the sum of these weights exactly.
 
 Source: Bergwerf, [Theorem 5.15, p. 41](https://arxiv.org/pdf/2303.04590#page=43),
 for the sharp opposite-stack obstruction. The conservation equality is the per-move
@@ -420,9 +419,8 @@ public theorem stack_demand_iff (hk : ∀ i, 1 ≤ k i) (s : I → Bool) (N : �
 
 /-- **Sharp worst-case threshold for arbitrary placements on the weighted cube.** For any
 corner $t$ and any $q\ge0$, every placement of $N$ pebbles can deliver $q$ to $t$ exactly
-when $N\ge q\prod_i k_i$. Directed moves toward $t$ suffice above threshold, and even
-unrestricted moves fail below threshold when the entire stock is placed at the opposite
-corner. This counts a multiset of $q$ simultaneous target pebbles, not $q$ separate runs.
+when $N\ge q\prod_i k_i$. Directed moves toward $t$ suffice above threshold. This counts a
+multiset of $q$ simultaneous target pebbles, not $q$ separate runs.
 
 Sources:
 - Chung,
@@ -433,7 +431,7 @@ Sources:
 - Herscovici, Hester and Hurlbert,
   [*t-Pebbling and Extensions*, Theorem 3.4 and proof, p. 19](https://arxiv.org/pdf/0905.3949v2#page=19),
   for the cost-two cube and disjoint batches. Here the arbitrary-cost directed witnesses are
-  combined, while a single opposite stack gives necessity even for unrestricted moves. -/
+  combined. -/
 public theorem sharp_threshold (hk : ∀ i, 2 ≤ k i) (q N : ℕ) :
     let D := Multiset.replicate q t
     ((∀ P : Multiset (I → Bool), P.card = N → ∃ R, ReflTransGen (Move k t) P (R + D)) ↔
@@ -543,7 +541,7 @@ omit [DecidableEq I] in
 paths of edge lengths $n_i$ and coordinate costs $k_i\ge2$, every placement of $N$ pebbles
 can supply $q$ simultaneous pebbles at every specified single target (a separate problem
 for each target) if and only if $N\ge q\prod_i k_i^{n_i}$. Sufficiency holds at interior
-targets as well as corners. Opposite corners witness necessity for the worst target.
+targets as well as corners.
 
 Sources:
 - Chung,
@@ -555,8 +553,7 @@ Sources:
   and [Lemma 6.3 and Theorem 6.5, p. 44](https://arxiv.org/pdf/2303.04590#page=46), for the
   one-pebble weighted threshold over targets and its block Hamming-weight projection. A side
   with $n_i$ edges here has $n_i+1$ vertices in his convention. The simultaneous $q$ bound
-  follows here by projecting the disjoint directed cube sequences. The lower bound uses opposite
-  corners, not each interior target. -/
+  follows here by projecting the disjoint directed cube sequences. -/
 public theorem grid_threshold (hk : ∀ i, 2 ≤ k i) (q N : ℕ) :
     (∀ (t : (i : I) → Fin (n i + 1)) (P : Multiset ((i : I) → Fin (n i + 1))), P.card = N →
       ∃ R, ReflTransGen (GridMove k n) P (R + Multiset.replicate q t)) ↔
