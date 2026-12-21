@@ -1,6 +1,6 @@
 # The coefficients of a power series are its Taylor coefficients
 
-Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$ with positive radius of convergence $R$ (possibly $R = \infty$), and let $f(z) = \sum_{k \ge 0} c_k (z - z_0)^k$ on the disc $\{z \in \mathbb{C} : |z - z_0| < R\}$. Its complex derivatives $f^{(k)}$ of all orders exist on this disc. Then for every $k \ge 0$,
+Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$ with positive radius of convergence $R$ (possibly $R = \infty$), and let $f(z) = \sum_{k \ge 0} c_k (z - z_0)^k$ on the disc $\{z \in \mathbb{C} : |z - z_0| < R\}$. Then its complex derivatives $f^{(k)}$ exist for all orders on this disc, and for every $k \ge 0$,
 
 $$
 c_k = \frac{f^{(k)}(z_0)}{k!},
