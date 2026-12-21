@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/postcritically-finite-maps/is-pcfquadratic.md"}], "id": "af_7a879eedc42f8cb91b461ae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted.IsPCFQuadratic"}}]}

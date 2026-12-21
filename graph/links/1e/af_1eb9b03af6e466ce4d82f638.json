@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/linear-arrangement/linear-arrangement-cost.md"}], "id": "af_1eb9b03af6e466ce4d82f638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.linearArrangementCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/vertex-state-de-bruijn-graph-compaction/joins.md"}], "id": "af_dc6d5bf7b7d5fddbd8718d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton.Joins"}}]}

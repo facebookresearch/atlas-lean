@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/asymmetric-communication-and-static-data-structures/bits-sent.md"}], "id": "af_f3e7a8b335e17d9a3402c65d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.Protocol.bitsSent"}}]}

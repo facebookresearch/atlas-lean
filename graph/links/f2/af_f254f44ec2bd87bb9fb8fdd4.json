@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/spine-system.md"}], "id": "af_f254f44ec2bd87bb9fb8fdd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Unification.FirstOrderTerms.spineSystem"}}]}

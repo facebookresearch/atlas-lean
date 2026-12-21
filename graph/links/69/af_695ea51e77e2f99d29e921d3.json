@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/result-executes-iff-result-mtr.md"}], "id": "af_695ea51e77e2f99d29e921d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.resultExecutes_iff_resultMtr"}}]}

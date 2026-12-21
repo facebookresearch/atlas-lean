@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/read-once-stuck-fault-normalization/key.md"}], "id": "af_c67b7525a7870e6013183ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StuckNorm.Key"}}]}

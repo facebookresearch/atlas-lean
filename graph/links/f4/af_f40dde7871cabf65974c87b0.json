@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-tendsto-of-has-deriv-at.md"}], "id": "af_f40dde7871cabf65974c87b0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PicardIterationWanted.picard_iterates_tendsto_of_hasDerivAt"}}]}

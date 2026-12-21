@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/comp-eq-comp-iff-eq-add-of-comp-eq-id.md"}], "id": "af_4a6443fca1092c51eb014717", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.comp_eq_comp_iff_eq_add_of_comp_eq_id"}}]}

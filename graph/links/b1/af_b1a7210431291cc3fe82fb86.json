@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/church-encodings-in-pure-system-f/zero-tm-typed.md"}], "id": "af_b1a7210431291cc3fe82fb86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.zeroTm_typed"}}]}

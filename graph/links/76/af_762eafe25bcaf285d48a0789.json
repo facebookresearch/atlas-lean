@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/truth-table-gate-cap/exists-nand-size-le-fourteen.md"}], "id": "af_762eafe25bcaf285d48a0789", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.exists_nand_size_le_fourteen"}}]}

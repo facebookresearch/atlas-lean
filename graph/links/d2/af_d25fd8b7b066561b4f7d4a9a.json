@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/method-of-manufactured-solutions/manufactured-central-second-diff-residua-2.md"}], "id": "af_d25fd8b7b066561b4f7d4a9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.manufactured_central_second_diff_residual_le"}}]}

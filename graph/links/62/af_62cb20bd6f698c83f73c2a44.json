@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/overdispersion-in-nebula-s-negative-binomial-gam/count-law.md"}], "id": "af_62cb20bd6f698c83f73c2a44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.NBGammaOverdispersion.countLaw"}}]}

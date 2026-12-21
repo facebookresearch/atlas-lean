@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/is-error-robust-fingerprinting-secure.md"}], "id": "af_013c6ed50ba4da3e4ab99f24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.IsErrorRobustFingerprintingSecure"}}]}

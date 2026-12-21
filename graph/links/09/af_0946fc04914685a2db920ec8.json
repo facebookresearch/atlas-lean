@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/braess-demand-thresholds/after-splits.md"}], "id": "af_0946fc04914685a2db920ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.BraessDemand.after_splits"}}]}

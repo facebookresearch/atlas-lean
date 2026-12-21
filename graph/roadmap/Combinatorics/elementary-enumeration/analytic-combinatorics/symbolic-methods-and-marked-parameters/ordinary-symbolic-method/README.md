@@ -15,6 +15,8 @@ Unlabelled classes are organised by size. These constructions turn decomposition
 - [Ordinary generating function of a finite-subset class](powerset-generating-function.md)
 - [Ordinary generating function of a multiset class](multiset-generating-function.md)
 - [Ordinary generating function of an unlabelled cycle class](cycle-generating-function.md)
+- [Diagonal class of a Cartesian square](cartesian-square-diagonal.md)
+- [Ordinary generating function of a diagonal class](cartesian-square-diagonal-ogf.md)
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/prefix-verdict-append-of-definite.md"}], "id": "af_c00d2c38ee186c91e7c046a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Word.prefixVerdict_append_of_definite"}}]}
