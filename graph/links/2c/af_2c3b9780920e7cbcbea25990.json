@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/transition-mem-row-stochastic.md"}], "id": "af_2c3b9780920e7cbcbea25990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteNetworkSIRS.transition_mem_rowStochastic"}}]}
