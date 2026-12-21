@@ -13,7 +13,7 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Worst variance of dependent inclusion tickets
+# Worst second moment of dependent inclusion tickets
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
@@ -47,12 +47,12 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 construction is for finding a worst case at fixed marginal counts. -/
 def initial (n d : ℕ) := (univ : Finset (Fin n)).filter (fun t ↦ t.val<d)
 
-/-- **Sharp worst second moment and its equality cases.**
-For nonnegative item weights, comparing an arbitrary uniform-ticket inclusion design with the
-nested one having its quotas gives an exact deficit: for each ordered pair of the finitely many
-items, its weight product times the missing intersection count. Thus the nested design maximizes
-the second moment and hence the variance, since the mean depends only on the quotas. Equality
-holds just when every pair with positive weight product attains full possible overlap;
+/-- **Sharp worst second moment and its equality cases.** For nonnegative item weights, comparing an
+arbitrary uniform-ticket inclusion design with the nested one having its quotas gives an exact
+deficit: for each ordered pair of the finitely many items, its weight product times the missing
+intersection count. In particular the second moment of the arbitrary design is at most that of the
+nested one, whose pairwise intersections all have the largest possible size $\min(|A_i|,|A_j|)$.
+Equality holds just when every pair with positive weight product attains full possible overlap;
 zero-weight items are irrelevant.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -64,6 +64,7 @@ theorem maximum (A : I → Finset (Fin n)) (w : I → ℝ) (pos : ∀ i, 0 ≤ w
     (∀ i,(B i).card=(A i).card) ∧
       moment B w-moment A w=
         (∑ i,∑ j,(w i*w j)*((min (A i).card (A j).card:ℕ)-(↑(A i ∩ A j).card:ℝ))) ∧
+      moment A w ≤ moment B w ∧
       (moment B w=moment A w ↔ ∀ i j,0<w i → 0<w j →
         (A i ∩ A j).card=min (A i).card (A j).card) := by
   classical
@@ -91,7 +92,9 @@ theorem maximum (A : I → Finset (Fin n)) (w : I → ℝ) (pos : ∀ i, 0 ≤ w
     le_min (card_le_card inter_subset_left) (card_le_card inter_subset_right)
   have non i j : 0 ≤ delta i j := mul_nonneg (mul_nonneg (pos i) (pos j))
     (sub_nonneg.mpr (by exact_mod_cast le i j))
-  refine ⟨fun i ↦ card _ (cap i),diff,⟨?_,?_⟩⟩
+  have hle : moment A w ≤ moment B w := by
+    rw [← sub_nonneg, diff]; exact sum_nonneg fun i _ ↦ sum_nonneg fun j _ ↦ non i j
+  refine ⟨fun i ↦ card _ (cap i),diff,hle,⟨?_,?_⟩⟩
   · intro h i j hi hj; rw [h,sub_self] at diff
     have row := (sum_eq_zero_iff_of_nonneg (fun i _ ↦ sum_nonneg (fun j _ ↦ non i j))).mp
       diff.symm i (mem_univ _)

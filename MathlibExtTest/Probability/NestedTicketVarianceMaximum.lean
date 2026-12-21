@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.NestedTicketVarianceMaximum
 import Mathlib.Tactic
 
-/-! # Worst variance of dependent inclusion tickets
+/-! # Worst second moment of dependent inclusion tickets
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp. 68–69. Vadhan controls averaging variance under independence conditions. The extremum here allows arbitrary dependence while keeping the inclusion frequencies fixed. -/
 
