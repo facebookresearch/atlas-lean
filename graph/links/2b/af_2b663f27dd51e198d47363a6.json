@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/even-count-p-of-forall-is-cycle.md"}], "id": "af_2b663f27dd51e198d47363a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.even_countP_of_forall_isCycle"}}]}

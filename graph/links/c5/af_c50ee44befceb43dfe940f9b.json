@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/not-yet-classified/is-dist.md"}], "id": "af_c50ee44befceb43dfe940f9b", "extensions": {"org.atlas-wiki": {"duplicates": ["MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed"]}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteDist.IsDist"}}]}

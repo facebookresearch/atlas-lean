@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/res-gap.md"}], "id": "af_7b7110350831a19557d168ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FordFulkersonIrrationalNonconvergenceWanted.resGap"}}]}

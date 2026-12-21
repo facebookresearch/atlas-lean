@@ -18,7 +18,7 @@ Taking $s(d, z) = (z_0 - E[Z_0])/\operatorname{Cov}(D, Z_0)$ recovers the known 
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the source's proof writes
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md): the source's proof writes
 
     $$
     E[s(D, Z) D Y_1] = E[s(1, Z)\mathbf{1}[U \le p(Z)]\, E[Y_1 \mid U, Z]],

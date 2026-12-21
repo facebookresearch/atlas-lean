@@ -23,7 +23,7 @@ $$dS(t)=\sqrt{D\,S(t)(1-S(t))}\,dW(t),\qquad S(0)=\nu(\mathbb R_+),\qquad \frac1
 
 ## Depends on
 
-- [Backward generator of the Wright–Fisher diffusion with selection](../../diffusion-theory/wright-fisher-diffusion/generator.md)
+- [Backward generator of the Wright–Fisher diffusion with selection](../../diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md)
 
 ## Expansion
 

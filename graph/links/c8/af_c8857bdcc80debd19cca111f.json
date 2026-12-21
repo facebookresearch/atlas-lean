@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/computable-pred-mem-fst.md"}], "id": "af_c8857bdcc80debd19cca111f", "object": [{"location": {"declaration": "Cslib.Decidability.computablePred_mem_fst"}}]}

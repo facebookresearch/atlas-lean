@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-until-iff-classical-of-serial.md"}], "id": "af_1179dbb900dc6697646b4360", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallUntil_iff_classical_of_serial"}}]}

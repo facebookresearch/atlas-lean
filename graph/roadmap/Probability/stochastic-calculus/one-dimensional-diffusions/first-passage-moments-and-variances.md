@@ -13,7 +13,7 @@ which for $n = 1$ is the equation $L\,E[\tau] = -1$ with zero boundary values (K
 - [Moment recursion for additive path functionals](kac-maruyama-kimura-moment-recursion.md)
 - [Dirichlet Green's function of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/green-function.md)
 - [Green's representation for a regular diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/diffusion-generator-integral-green-funct.md)
-- [Kimura–Ohta mean absorption time of a neutral allele](../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion/mean-absorption-time.md)
+- [Kimura–Ohta mean absorption time of a neutral allele](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/mean-absorption-time.md)
 - [Sojourn density conditioned on fixation](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/conditional-green.md)
 
 ## Expansion

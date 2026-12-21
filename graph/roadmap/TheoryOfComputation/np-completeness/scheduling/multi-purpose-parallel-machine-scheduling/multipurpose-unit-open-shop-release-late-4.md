@@ -16,7 +16,7 @@ The proof has two independent parts: [`OMPM|p_ij=1;r_i|ΣU_i` belongs to NP](mul
 - [`OMPM|p_ij=1;r_i|ΣU_i` belongs to NP](multipurpose-unit-open-shop-release-late-4-2.md)
 - [SAT reduces to `OMPM|p_ij=1;r_i|ΣU_i`](sat-dec-poly-many-one-red-multipurpose-u-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/size-insert.md"}], "id": "af_8ef6a2e95fb5c584b4dbc487", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.size_insert"}}]}

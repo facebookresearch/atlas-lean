@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/matching-ramsey/graph-pair-ramsey-matching-graph.md"}], "id": "af_911b73c30387310a56285223", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.graphPairRamsey_matchingGraph"}}]}

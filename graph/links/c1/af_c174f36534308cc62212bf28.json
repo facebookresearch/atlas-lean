@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/convolution-on-p/shift-lp-apply.md"}], "id": "af_c174f36534308cc62212bf28", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.IntConvolution.shiftLp_apply"}}]}

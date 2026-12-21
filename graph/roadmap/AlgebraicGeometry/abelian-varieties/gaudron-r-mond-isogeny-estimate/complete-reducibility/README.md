@@ -5,7 +5,7 @@ of its proof after Milne's course notes, §I.10, and §12 of his article *Abelia
 abelian subvariety $B$ of $A$ has a complement $B'$ up to isogeny, cut out by an ample invertible
 sheaf $L$ as the reduced identity component of the kernel of $A \to A^\vee \to B^\vee$, much as the
 orthogonal complement of a subspace is cut out by a positive definite form, whose part a
-[polarization](../../polarization.md) plays here. Induction on the dimension then decomposes $A$ up to
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) plays here. Induction on the dimension then decomposes $A$ up to
 isogeny into simple abelian varieties, and grouping isogenous factors into powers of pairwise
 non-isogenous ones.
 
@@ -14,4 +14,9 @@ non-isogenous ones.
 - [$\phi_L$ on an abelian subvariety](phi-l-on-an-abelian-subvariety.md)
 - [Reduced identity component of a closed subgroup of an abelian variety](reduced-identity-component-of-a-subgroup.md)
 - [Dimension of the kernel of a homomorphism of abelian varieties](dimension-of-the-kernel-of-a-homomorphism.md)
-- [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation.md)
+- [Identity and composites of isogenies](identity-and-composites-of-isogenies.md)
+- [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md)
+- [An isogeny is the quotient by its kernel](isogeny-is-the-quotient-by-its-kernel.md)
+- [Multiplication by n factors through an isogeny whose kernel it kills](multiplication-by-n-factors-through-an-isogeny.md)
+- [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation-on-abelian-varieties.md)
+- [The order of an isogeny kernel equals the degree](isogeny-kernel-order-equals-degree.md)

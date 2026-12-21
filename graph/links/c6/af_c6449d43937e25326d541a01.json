@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/residue-unit-part-ne-zero.md"}], "id": "af_c6449d43937e25326d541a01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.residueUnitPart_ne_zero"}}]}

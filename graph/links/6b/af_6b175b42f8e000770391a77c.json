@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-information-mul-vec-error-of-noise-f.md"}], "id": "af_6b175b42f8e000770391a77c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RecursiveLeastSquares.rlsInformation_mulVec_error_of_noiseFree"}}]}

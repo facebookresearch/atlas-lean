@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/log-kernel-smooth-eq-center-mass.md"}], "id": "af_c64d2c9cfb11e535d0ecbd50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.logKernelSmooth_eq_centerMass"}}]}

@@ -20,7 +20,7 @@ This map is $A^G$-linear, so its image is an ideal of $A^G$. With $H$ the identi
 - [The fixed subring of a group action](fixed-subring.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/complex-iwasawa/rad-c.md"}], "id": "af_89b6b92e31b5e9f841ce6e57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.ComplexIwasawa.radC"}}]}
