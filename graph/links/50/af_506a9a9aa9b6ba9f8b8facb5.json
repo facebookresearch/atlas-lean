@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/behavioral-replicator-dynamics-of-self-restraint/is-solution.md"}], "id": "af_506a9a9aa9b6ba9f8b8facb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SelfRestraintReplicator.IsSolution"}}]}

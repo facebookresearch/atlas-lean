@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/neg-2.md"}], "id": "af_89142de035a8f3e11ac36d9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.Certified.RatInterval.Encloses.neg"}}]}

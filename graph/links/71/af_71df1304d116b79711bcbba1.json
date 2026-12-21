@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/eq-zero-of-route.md"}], "id": "af_71df1304d116b79711bcbba1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.eq_zero_of_route"}}]}

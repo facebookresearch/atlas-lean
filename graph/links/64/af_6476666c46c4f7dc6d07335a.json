@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/mem-vars-of-imp-reach-true-false.md"}], "id": "af_6476666c46c4f7dc6d07335a", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.mem_vars_of_impReach_true_false"}}]}

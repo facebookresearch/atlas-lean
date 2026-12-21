@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/categorical-topology/compact-open-homotopy-pullbacks/homotopy-fiber-to-total.md"}], "id": "af_59fa9137b9f8a3934859c146", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.homotopyFiberToTotal"}}]}

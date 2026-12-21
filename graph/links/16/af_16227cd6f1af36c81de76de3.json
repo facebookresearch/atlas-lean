@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/algorithmic-stability/integral-risk-sub-empirical-risk-eq.md"}], "id": "af_16227cd6f1af36c81de76de3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.integral_risk_sub_empiricalRisk_eq"}}]}

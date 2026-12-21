@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-derived-spectrum-models/derived-mapping-space.md"}], "id": "af_9738fc61e8133c4373275caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeDerivedSpectrumModels.derivedMappingSpace"}}]}

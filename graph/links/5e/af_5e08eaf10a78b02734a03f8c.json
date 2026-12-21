@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/three-term-hofstadter-like-sequences/three-term-hofstadter-lookup-push.md"}], "id": "af_5e08eaf10a78b02734a03f8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.threeTermHofstadterLookup_push"}}]}

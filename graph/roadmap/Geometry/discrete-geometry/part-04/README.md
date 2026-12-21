@@ -20,3 +20,4 @@
 - [Steinhaus lattice point problem](steinhaus-lattice-point-problem/README.md)
 - [Density of sets avoiding unit distances](density-of-sets-avoiding-unit-distances/README.md)
 - [Unit squares in the complement of a set](unit-squares-in-the-complement-of-a-set/README.md)
+- [Ordinary lines forcing ordinary cliques (Erdős Problem 960, question 2)](ordinary-lines-forcing-ordinary-cliques-erd-s-pr/README.md)

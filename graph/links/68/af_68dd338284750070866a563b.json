@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/braided-and-symmetric-monoidal-categories/cochain-braiding/koszul-braiding-hom-2.md"}], "id": "af_68dd338284750070866a563b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.koszulBraiding_hom"}}]}

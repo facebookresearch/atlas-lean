@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/enhanced-perf-kmodels/exact-perfect-map.md"}], "id": "af_dfb9a2c6028312146086d0d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EnhancedPerfKModels.exactPerfectMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/non-cut-site-insertion/tnbp-reroute-avoiding.md"}], "id": "af_25bdea687d79b4b7a262285b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.tnbp_reroute_avoiding"}}]}

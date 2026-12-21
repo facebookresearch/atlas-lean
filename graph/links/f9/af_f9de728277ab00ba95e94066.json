@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r-time-le.md"}], "id": "af_f9de728277ab00ba95e94066", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftR_time_le"}}]}

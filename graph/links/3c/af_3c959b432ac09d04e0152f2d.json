@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/fermat-number-prime-iff-pepin.md"}], "id": "af_3c959b432ac09d04e0152f2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.fermatNumber_prime_iff_pepin"}}]}

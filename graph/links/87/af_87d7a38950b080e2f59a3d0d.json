@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/reduce-to-subset-sum-correct.md"}], "id": "af_87d7a38950b080e2f59a3d0d", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum_correct"}}]}

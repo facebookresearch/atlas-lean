@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/denote-congr-of-lc.md"}], "id": "af_9fb7f6918591603cd75c922f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.GraphModel.denote_congr_of_LC"}}]}

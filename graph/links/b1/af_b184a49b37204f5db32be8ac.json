@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/toeplitz-generator-ensemble/uniform-output.md"}], "id": "af_b184a49b37204f5db32be8ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToeplitzEnsemble.uniform_output"}}]}
