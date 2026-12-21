@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/theta-method-uniform-grid-iff.md"}], "id": "af_a0e6220e178a318bcf4bb994", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ODE.thetaMethod_uniformGrid_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/improvement-reach-count.md"}], "id": "af_8074bb5ea2caea1be20ba576", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.improvementReachCount"}}]}

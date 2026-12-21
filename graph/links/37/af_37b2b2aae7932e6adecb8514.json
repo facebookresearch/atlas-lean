@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/path-position-functor/interval-cut-stop-eq.md"}], "id": "af_37b2b2aae7932e6adecb8514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.Path.intervalCut_stop_eq"}}]}

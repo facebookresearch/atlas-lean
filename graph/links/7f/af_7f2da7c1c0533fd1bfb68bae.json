@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/kermack-mckendrick-sir-model/compartment-size.md"}], "id": "af_7f2da7c1c0533fd1bfb68bae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.DecoratedAgeOfInfection.compartmentSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/modular-exponentiation/modular-exponentiation-zero-modulus-one.md"}], "id": "af_3397e2437b47332de0a1f2c1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularExponentiation.modularExponentiation_zero_modulus_one"}}]}

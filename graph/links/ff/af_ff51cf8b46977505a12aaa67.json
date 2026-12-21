@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/sentinel-insert-disjoint-circular.md"}], "id": "af_ff51cf8b46977505a12aaa67", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.sentinelInsert_disjoint_circular"}}]}

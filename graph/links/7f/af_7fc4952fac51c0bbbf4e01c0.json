@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/not-is-strictly-dominated-by-mixed.md"}], "id": "af_7fc4952fac51c0bbbf4e01c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsRationalizable.not_isStrictlyDominatedByMixed"}}]}

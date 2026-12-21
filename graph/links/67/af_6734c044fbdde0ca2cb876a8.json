@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/disj-rado-set.md"}], "id": "af_6734c044fbdde0ca2cb876a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DisjunctiveRadoWanted.disjRadoSet"}}]}

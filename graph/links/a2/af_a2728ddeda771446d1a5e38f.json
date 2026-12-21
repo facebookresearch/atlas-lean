@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/gauss-likelihood.md"}], "id": "af_a2728ddeda771446d1a5e38f", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.gaussLikelihood"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/lp-relaxation/primal-feasible-iff.md"}], "id": "af_5f15cc6cb7ab0f858e24fc74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.primalFeasible_iff"}}]}

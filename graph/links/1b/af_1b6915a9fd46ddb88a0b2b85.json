@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/is-numerical-semigroup.md"}], "id": "af_1b6915a9fd46ddb88a0b2b85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup"}}]}

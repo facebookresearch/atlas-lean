@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/point-release/point-release-solves-adr.md"}], "id": "af_6aa2a4dfcc5c53546b59bdfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.point_release_solves_adr"}}]}
