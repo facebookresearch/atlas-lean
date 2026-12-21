@@ -108,8 +108,10 @@ This is not minimum independent,
 connected or edge domination: no two label-two vertices are required to be independent,
 and only zeros require a neighbor of a particular label.
 
-Source: ordinary Roman domination number in Alvarado, Dantas and Rautenbach,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1), crediting Cockayne et al. -/
+Source: ordinary Roman domination is due to E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi
+and S. T. Hedetniemi, *Roman domination in graphs*, Discrete Mathematics 278 (2004), 11–22 (not
+read; unverified). The all-vertices specialization of the `(G, X)` form is in Alvarado, Dantas
+and Rautenbach, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 @[expose] def minimumRoman := solve G univ (fun _ t => t)
 
 end Cslib.Algorithms.Lean.ForestRoman

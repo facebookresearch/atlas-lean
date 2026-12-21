@@ -33,8 +33,10 @@ is indexed by `Fin n` of the original instance. The sum is independent of the su
 decision bound. A cycle gives `none`, including when the general instance has a labeling
 within its bound. Syntactic `WellFormed` remains a separate input convention.
 
-Source: ordinary Roman domination in Alvarado, Dantas and Rautenbach,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1), instantiated at the edge-list decision model. -/
+Source: ordinary Roman domination, due to E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi and
+S. T. Hedetniemi, *Roman domination in graphs*, Discrete Mathematics 278 (2004), 11–22 (not
+read; unverified); its all-vertices form is in Alvarado, Dantas and Rautenbach, [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1), instantiated at the edge-list decision model. -/
 def encoded (i : RomanDominationInstance) := minimumRoman (Graph i)
 
 private theorem roman_iff (i : RomanDominationInstance) (f : Fin i.1 → ℕ) :
@@ -47,8 +49,10 @@ means the underlying graph is acyclic, whether connected or not. Each returned z
 a genuine original neighbor labeled two, and the sum of labels is exactly the returned
 value. In particular a zero bound is handled without a positivity proviso.
 
-Source: the classical Roman rule of Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1),
-with the original labels and encoding. -/
+Source: the classical Roman rule, due to E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi and
+S. T. Hedetniemi, *Roman domination in graphs*, Discrete Mathematics 278 (2004), 11–22 (not
+read; unverified), as stated by Alvarado et al.,
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1), with the original labels and encoding. -/
 theorem encoded_spec (i : RomanDominationInstance) :
     ((encoded i).isSome ↔ (Graph i).IsAcyclic) ∧ ∀ k f, encoded i = some (k,f) →
       (∀ v, f v ≤ 2) ∧ (∀ v, f v = 0 → ∃ u, (Graph i).Adj u v ∧ f u = 2) ∧
@@ -64,8 +68,10 @@ theorem encoded_spec (i : RomanDominationInstance) :
 the input threshold exists exactly when the underlying graph is a forest and the original
 decision predicate holds. Restricting to acyclic inputs removes just the first conjunct.
 
-Source: threshold bridge proved here for Alvarado et al.'s Roman domination number,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: threshold bridge proved here for the Roman domination number of E. J. Cockayne, P. A.
+Dreyer Jr., S. M. Hedetniemi and S. T. Hedetniemi, *Roman domination in graphs*, Discrete
+Mathematics 278 (2004), 11–22 (not read; unverified), as stated by Alvarado et al., [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem threshold_iff (i : RomanDominationInstance) :
     (∃ k f, encoded i = some (k,f) ∧ k ≤ i.2.2) ↔
       (Graph i).IsAcyclic ∧ RomanDominationFeasible i := by
