@@ -16,7 +16,9 @@ import Mathlib.Tactic
 /-!
 # Disjoint demand certificates for sparse window peaks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan discusses corruption and recovery at indexed symbols. Sparse
 realization from peak-only reports and its disjoint lower certificate are local.
 -/
@@ -32,9 +34,11 @@ inside window $i$ can carry its peak only if no other report covering the site r
 a smaller maximum. The remaining sites may have gaps, even though each query interval
 is consecutive. Window endpoints and heights need not be distinct.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan discusses recovery from indexed word observations. The
-eligibility sets for these partial peak reports are defined here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012
+version, §5.1, Definition 5.2, p. 133. Vadhan discusses recovery from indexed word observations.
+The eligibility sets for these partial peak reports are defined here. -/
 def eligible {I : Type*} (U : Finset I) (l r h : I → ℕ) (i : I) :=
   (Icc (l i) (r i)).filter (fun t ↦ ∀ j∈U, t∈Icc (l j) (r j) → h i≤h j)
 
@@ -80,9 +84,11 @@ than $k$ reports. Disjointness refers to possible peak sites, not the original w
 two intersecting windows can require separate nonzero symbols. The decoder may choose
 new heights and new peak sites; it is not limited to pruning one previously fitted tape.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan considers worst-case recovery at indexed symbols. The
-disjoint lower certificate and joint sparse realization for peak-only reports are derived here.
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
+§5.1, Definition 5.2, p. 133. Vadhan considers worst-case recovery at indexed symbols. The disjoint
+lower certificate and joint sparse realization for peak-only reports are derived here.
 -/
 theorem budget {I : Type*} (U : Finset I) (l r h : I → ℕ)
     (positive : ∀ i ∈ U, 0 < h i) (k : ℕ) :

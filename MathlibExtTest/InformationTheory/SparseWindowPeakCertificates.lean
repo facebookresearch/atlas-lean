@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Disjoint demand certificates for sparse window peaks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan discusses corruption and recovery at indexed symbols. Sparse realization from peak-only reports and its disjoint lower certificate are local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012
+version, §5.1, Definition 5.2, p. 133. Vadhan discusses corruption and recovery at indexed
+symbols. Sparse realization from peak-only reports and its disjoint lower certificate are local. -/
 
 namespace SparseWindowPeakCertificatesTest
 open Finset MathlibExt.InformationTheory.SparseWindowPeakCertificates
