@@ -76,17 +76,17 @@ theorem latest (d : ℕ) (P : Fin (d + 1) → Fin (d + 1) → ℝ) (row : ∀ i,
     refine Fin.lastCases rfl (fun j ↦ ?_) i; exact sub_eq_zero.mp (congrFun eq j)
   intro i j; exact (last i).trans (last j).symm
 
-/-- **Strictly positive transitions attain every exact forgetting horizon from two onward.**
-For each $d≥2$ there is a strictly positive doubly stochastic kernel on $d+1$ states.
+/-- **Strictly positive transitions attain every exact forgetting horizon.**
+For each $d$ there is a strictly positive doubly stochastic kernel on $d+1$ states.
 Every real score has the same expectation from every start at step $d$. At each earlier
 step the two extreme starting states still give different probabilities of seeing the
-last state. Thus a single marked-state readout certifies the delay.
-The proof does not use $d≥2$; it records the intended range of horizons.
+last state. Thus a single marked-state readout certifies the delay. The bound is of interest
+from $d=2$ on.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction under transition powers.
 The attaining finite-horizon construction is proved here. -/
-theorem attain (d : ℕ) (_hd : 2 ≤ d) : ∃ P : Fin (d+1) → Fin (d+1) → ℝ,
+theorem attain (d : ℕ) : ∃ P : Fin (d+1) → Fin (d+1) → ℝ,
     (∀ i j,0 < P i j) ∧ (∀ i, ∑ j,P i j = 1) ∧ (∀ j, ∑ i,P i j = 1) ∧
     (∀ f i j,readAt P f d i = readAt P f d j) ∧ ∀ t < d,
       let bit := fun i : Fin (d+1) ↦ if i = Fin.last d then (1:ℝ) else 0

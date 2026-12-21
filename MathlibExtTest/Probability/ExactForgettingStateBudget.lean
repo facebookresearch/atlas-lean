@@ -22,7 +22,7 @@ example : ∃ P : Fin 3 → Fin 3 → ℝ,
     (∀ i j, 0 < P i j) ∧ (∀ f i j, readAt P f 2 i = readAt P f 2 j) ∧
     let bit := fun i : Fin 3 ↦ if i = Fin.last 2 then (1 : ℝ) else 0
     readAt P bit 1 0 ≠ readAt P bit 1 (Fin.last 2) := by
-  obtain ⟨P, pos, _, _, flat, early⟩ := attain 2 (by decide)
+  obtain ⟨P, pos, _, _, flat, early⟩ := attain 2
   exact ⟨P, pos, flat, early 1 (by decide)⟩
 
 end ExactForgettingStateBudgetTest
