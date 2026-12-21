@@ -19,8 +19,9 @@ potentials satisfy the NCC for gives a canonical stationary law), symmetric
 zero-diagonal principal weights and auxiliary circuits that supply coordinate
 differences of fixed potentials along the joint evolution give, for every circuit
 selection, the Boltzmann law of the principal energy plus the selected potentials
-at inverse temperature one. The sampling property itself, like the stationarity
-data `hStationary` and `hMeasurable`, is taken as a hypothesis, not proved here.
+at inverse temperature one. The sampling property `hSampling` is taken as a hypothesis, not
+proved here; no separate measurability or stationarity equations are needed once `hSampling` is
+given.
 
 It provides `principalEnergy`, `modularEnergy`, `augmentedPotential` and
 `NeuralComputability`, and proves `modularity_principle`: the stationary distribution `p I`
@@ -203,11 +204,10 @@ subset, the stationary distribution of principal states is the Boltzmann law for
 `principalEnergy b w + ∑ i ∈ I, U i` at inverse temperature one. Auxiliary connections
 need not be symmetric.
 
-This formulation takes the network's stationary law `p` as data: `hStationary` identifies
-it with the time-independent principal-state marginals of the probability law `μ` on
-joint network sample paths, the principal state at each time being measurable (`hMeasurable`).
-Auxiliary activity and spike history can be included in `Ω`; no Markov assumption is made on binary
-principal states alone.
+This formulation takes an arbitrary family of real functions `p I : (Fin N → Fin 2) → ℝ` on
+principal states together with the joint sample-path space `(Ω, μ)`; auxiliary activity and spike
+history can be included in `Ω`, and no Markov, measurability, or stationarity hypothesis is
+assumed separately from `hSampling`.
 
 The source's stochastic dynamics and NCC sampling theorem are supplied through
 `hSampling`, a general sufficiency hypothesis for any energy and any canonical law.
@@ -218,6 +218,7 @@ Construction of that process, convergence and NCC sufficiency are not proved her
 The imported `Chemistry.FiniteEnsembles.isCanonical_boltzmannProb` supplies the canonical
 certificate used by this hypothesis; it does not itself establish sampling.
 
+
 Source: Z. Jonke, S. Habenschuss and W. Maass, "Solving constraint satisfaction problems
 with networks of spiking neurons", Frontiers in Neuroscience 10 (2016), 118,
 Equations 1–9 and Theorem 1 (Modularity Principle), DOI: 10.3389/fnins.2016.00118. -/
@@ -227,8 +228,6 @@ public theorem modularity_principle (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω
     (x : Finset (Fin L) → ℝ → Ω → (Fin N → Fin 2))
     (u : Finset (Fin L) → Fin L → ℝ → Ω → Fin N → ℝ)
     (p : Finset (Fin L) → (Fin N → Fin 2) → ℝ)
-    (hMeasurable : ∀ I t, Measurable (x I t))
-    (hStationary : ∀ I t y, p I y = μ.real {ω | x I t ω = y})
     (hSampling : ∀ I E q, Chemistry.FiniteEnsembles.IsCanonical q E 1 →
       NeuralComputability μ (x I) (augmentedPotential b w x u I) E → p I = q)
     (hSymm : ∀ k l, w k l = w l k) (hDiag : ∀ k, w k k = 0)
@@ -238,8 +237,6 @@ public theorem modularity_principle (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω
     ∀ I : Finset (Fin L),
       p I = Chemistry.FiniteEnsembles.boltzmannProb (modularEnergy b w U I) 1 := by
   intro I
-  have _ := hMeasurable
-  have _ := hStationary
   refine hSampling I (modularEnergy b w U I) _
     (Chemistry.FiniteEnsembles.isCanonical_boltzmannProb _ _) ?_
   refine Filter.Eventually.mono (hAux I) fun ω hω t k => ?_
