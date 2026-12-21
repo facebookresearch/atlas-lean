@@ -123,8 +123,8 @@ example (n : ℕ) (hn : 1 ≤ n) :
     norm_num [nodeTwoZero]
   have hsup : ⨆ x : closedDyadicTree.region nodeTwoZero.1 nodeTwoZero.2,
       meanPayoff identityEvals x = 1 / 4 := iSup_region_two_zero
-  have h := integral_count_coinRun_le (ν₂ := 1 / 2) (by norm_num) ⟨by norm_num, by norm_num⟩
-    (by norm_num) closedDyadicTree_shrinksGeometrically identityEvals_isWeaklyLipschitz
+  have h := integral_count_coinRun_le (ν₂ := 1 / 2)
+    closedDyadicTree_shrinksGeometrically identityEvals_isWeaklyLipschitz
     leftKernels (a := nodeTwoZero) (by rw [hrho, hsup, bestMeanPayoff_identityEvals]; norm_num) hn
   rw [hrho, hsup, bestMeanPayoff_identityEvals] at h
   convert h using 2

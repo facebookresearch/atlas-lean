@@ -465,7 +465,7 @@ lemma wired_outer_inner_hcov
       (FK.betaParams_lt_one (fun _ => 1) beta) hq)
     iota (boxActiveEdgeLE_injective d (n_le_two_mul n))
     (boxActiveEdge_injective d n) (boxActiveEdge_eq_endpoints d n)
-    (boxActiveEnd_adj d n) 0 l hl disc0 hdisc0sub n hn
+    (boxActiveEnd_adj d n) 0 l disc0 hdisc0sub n hn
     (innerCrossInd d n) (innerCrossInd_monotone d n)
     (innerCrossInd_idem d n) hcompute D hD
     (by simpa [mu, iota] using hsum)
