@@ -27,9 +27,9 @@ example :
       ∑ E ∈ (univ.filter fun e : Fin 2 × Fin 2 => e.1 < e.2).powersetCard j,
         (coprimalityIndicator E ![0, 0] : ℤ)) = 1 := by
   have h : coprimePairCount ![0, 0] = 0 := by decide
-  simpa [h] using (exactly_coprime_pairs_inclusion_exclusion (by decide) 0 ![0, 0]).symm
+  simpa [h] using (exactly_coprime_pairs_inclusion_exclusion 0 ![0, 0]).symm
 
 -- Asking for two coprime pairs in a two-component tuple gives an empty sum.
 example (n : Fin 2 → ℕ) : coprimePairCount n ≠ 2 := by
-  have h := exactly_coprime_pairs_inclusion_exclusion (by decide) 2 n
+  have h := exactly_coprime_pairs_inclusion_exclusion 2 n
   simpa using h
