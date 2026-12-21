@@ -6,19 +6,7 @@ $$
 \Delta_Q \;=\; \max_{\|x - x'\|_1 = 1} \|Qx - Qx'\|_1 \;=\; \max_{j} \sum_{i=1}^{m} |q_{ij}|,
 $$
 
-the largest $\ell_1$ norm of a column of $Q$. Count vectors are viewed in $\mathbb{R}^n$ when subtracted or multiplied by $Q$. Allowing identical neighbours, as in the linked histogram relation, adds only zero differences and leaves the maximum unchanged. The maximum is over a nonempty set because $n \ge 1$. For $m = 0$ every column is empty, its $\ell_1$ norm is the empty sum $0$, and $\Delta_Q = 0$.
-
-## Proof sketch
-
-If $x' = x \pm e_j$, then $Qx - Qx' = \mp Q e_j$, the $j$-th column of $Q$ up to sign. Taking the maximum over $j$ gives the formula.
-
-## Depends on
-
-- [Neighbouring histograms](../differential-privacy/histogram-adj.md)
-
-## Proof depends on
-
-No further prerequisites: the proof uses only the definition of $\Delta_Q$ and of the $\ell_1$ norm.
+the largest $\ell_1$ norm of a column of $Q$. Count vectors are viewed in $\mathbb{R}^n$ when subtracted or multiplied by $Q$. Allowing identical neighbours, as the [neighbouring-histogram relation](../differential-privacy/histogram-adj.md) does, adds only zero differences and leaves the maximum unchanged. The maximum is over a nonempty set because $n \ge 1$. For $m = 0$ every column is empty, its $\ell_1$ norm is the empty sum $0$, and $\Delta_Q = 0$.
 
 ## Sources
 
