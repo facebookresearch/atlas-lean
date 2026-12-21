@@ -234,9 +234,6 @@ theorem clampValue_of_mem {h z : ℝ} (hz : z ∈ Icc 0 h) : clampValue h z = z 
 theorem monotone_clampValue (h : ℝ) : Monotone (clampValue h) :=
   fun _ _ hab => max_le_max le_rfl (min_le_min le_rfl hab)
 
-theorem continuous_clampValue (h : ℝ) : Continuous (clampValue h) :=
-  continuous_const.max (continuous_const.min continuous_id)
-
 /-- **Virtual score** of bidder `i` at report `z`: the virtual value of the clamped report. On
 the support `[0, h i]` it is Myerson's virtual value `φᵢ(z)`. -/
 noncomputable def score {n : ℕ} (f : Fin n → ℝ → ℝ) (h : Fin n → ℝ)
@@ -285,7 +282,7 @@ theorem continuous_score (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) 
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Continuous (score f h hf1 i) :=
   (continuousOn_virtualValue (hh i) (hfc i) (hfpos i) (hf1 i)).comp_continuous
-    (continuous_clampValue (h i)) (clampValue_mem (hh i).le)
+    (continuous_const.max (continuous_const.min continuous_id)) (clampValue_mem (hh i).le)
 
 theorem monotone_score (hh : ∀ i, 0 < h i)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i))) (i : Fin n) :
