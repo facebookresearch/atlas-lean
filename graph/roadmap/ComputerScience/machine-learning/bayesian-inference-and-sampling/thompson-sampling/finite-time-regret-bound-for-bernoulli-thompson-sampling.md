@@ -2,7 +2,7 @@
 
 Let $K \ge 2$, and consider a [Bernoulli bandit](bernoulli-environment.md) with $K$ arms: arm $a$ gives rewards with the
 Bernoulli distribution $\mathcal{B}(\mu_a)$, $\mu^* = \max_a \mu_a$ and $\Delta_a = \mu^* - \mu_a$. Assume that a single
-arm has the largest mean, and that $\mu^* < 1$. Let $R(T)$ be the [regret](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+arm has the largest mean, and that $\mu^* < 1$. Let $R(T)$ be the [regret](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/regret.md)
 over $T$ rounds of [Thompson sampling](thompson-sampling.md) with uniform priors, and let
 
 $$
@@ -23,15 +23,15 @@ $$
 
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
-- [Mean of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
-- [Largest mean of a bandit](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/max-mean.md)
-- [Regret of a bandit policy](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+- [Mean of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md)
+- [Largest mean of a bandit](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/max-mean.md)
+- [Regret of a bandit policy](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/regret.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 
 ## Proof depends on
 
-- [Regret decomposition for stochastic bandits](../../reinforcement-learning/multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md)
+- [Regret decomposition for stochastic bandits](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md)
 - [Pull-count bound for Bernoulli Thompson sampling](pull-count-bound-for-bernoulli-thompson-sampling.md)
 
 ## Sources

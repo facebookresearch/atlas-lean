@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/clr-eq-clr-iff.md"}], "id": "af_66144df9bb7889cbd138d240", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Normalization.clr_eq_clr_iff"}}]}

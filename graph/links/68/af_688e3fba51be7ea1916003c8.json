@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/module-internal-hom/restr-fun.md"}], "id": "af_688e3fba51be7ea1916003c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModuleInternalHom.restrFun"}}]}

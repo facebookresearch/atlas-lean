@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/verify-prob-of-unknown.md"}], "id": "af_88fc07869116d3ffc00b8d17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Wiesner.verifyProb_of_unknown"}}]}

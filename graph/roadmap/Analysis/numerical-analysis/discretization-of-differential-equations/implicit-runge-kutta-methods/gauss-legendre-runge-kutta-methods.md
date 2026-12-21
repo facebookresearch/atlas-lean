@@ -18,13 +18,13 @@ A good expansion has separate pages for: the order of a one-step method (local e
 
 - [Runge–Kutta method with a general Butcher tableau](runge-kutta-method.md)
 - [A-stability and L-stability of a Runge–Kutta method](a-stability-and-l-stability-of-a-runge-kutta-method.md)
-- [Orthogonal polynomial for a weight](../../numerical-quadrature/orthogonal-polynomial-for-a-weight.md)
+- [Orthogonal polynomial for a weight](../../quadrature-interpolation-and-differentiation/numerical-quadrature/orthogonal-polynomial-for-a-weight.md)
 
 ## Proof depends on
 
-- [Lagrange interpolant](../../../approximation-theory/lagrange-interpolation/eval-interpolant.md): for the collocation form of the coefficients.
-- [Gaussian quadrature is exact to degree 2n + 1](../../numerical-quadrature/gaussian-quadrature-is-exact-to-degree-2n-plus-1.md)
-- [Zeros of orthogonal polynomials](../../numerical-quadrature/zeros-of-orthogonal-polynomials.md)
+- [Lagrange interpolant](../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md): for the collocation form of the coefficients.
+- [Gaussian quadrature is exact to degree 2n + 1](../../quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature-is-exact-to-degree-2n-plus-1.md)
+- [Zeros of orthogonal polynomials](../../quadrature-interpolation-and-differentiation/numerical-quadrature/zeros-of-orthogonal-polynomials.md)
 
 ## Related topics
 

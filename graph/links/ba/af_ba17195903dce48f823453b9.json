@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/nonlattice-renewal-input.md"}], "id": "af_ba17195903dce48f823453b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.NonlatticeRenewalInput"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/successive-projection-algorithm/norm-sum-smul-le.md"}], "id": "af_e38ebbf7ac0fdc91b901382c", "object": [{"location": {"declaration": "Cslib.MachineLearning.MatrixFactorization.SuccessiveProjection.norm_sum_smul_le"}}]}

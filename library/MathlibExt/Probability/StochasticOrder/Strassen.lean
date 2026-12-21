@@ -87,9 +87,6 @@ section Finite
 
 variable [Finite E]
 
-theorem measurableSet_orderSet : MeasurableSet (orderSet E) :=
-  DiscreteMeasurableSpace.forall_measurableSet _
-
 namespace MonotoneCoupling
 
 variable {μ ν : Measure (ConfigSpace E)}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/tensor-left-unit-iso-inv-hom.md"}], "id": "af_876e10526225dd79d3935543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorLeftUnitIso_inv_hom"}}]}

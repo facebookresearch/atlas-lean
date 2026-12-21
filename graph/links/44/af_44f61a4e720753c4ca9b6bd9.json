@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-canonical-power-models/total-power.md"}], "id": "af_44f61a4e720753c4ca9b6bd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicCanonicalPowerModels.totalPower"}}]}

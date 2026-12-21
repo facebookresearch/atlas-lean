@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/poisson-paint-matrix.md"}], "id": "af_ae86b3fbb16998ddd8074ffe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.poissonPaintMatrix"}}]}

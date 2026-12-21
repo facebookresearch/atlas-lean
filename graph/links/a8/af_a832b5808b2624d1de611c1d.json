@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/homological-quantum-ldpc-codes/finrank-homology-eq-cohomology.md"}], "id": "af_a832b5808b2624d1de611c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryShortComplex.finrank_homology_eq_cohomology"}}]}

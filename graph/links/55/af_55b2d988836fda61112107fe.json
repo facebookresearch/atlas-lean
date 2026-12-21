@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/mean-and-asymptotic-normality-of-tajima-s-d/has-fderiv-at-div-sqrt.md"}], "id": "af_55b2d988836fda61112107fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.hasFDerivAt_div_sqrt"}}]}

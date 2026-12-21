@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/le-poisson-extension.md"}], "id": "af_7ca87c21b83edee02b2bd953", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.le_poissonExtension"}}]}

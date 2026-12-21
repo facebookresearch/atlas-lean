@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/rank-two-seq-one-two-periodic.md"}], "id": "af_ba730317ced3f8f3bfd02ed2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.rankTwoSeq_one_two_periodic"}}]}

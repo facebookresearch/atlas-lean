@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/invariant-of-check.md"}], "id": "af_023afcd4352c19416c0ef872", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.IndexedIntervalTree.invariant_of_check"}}]}

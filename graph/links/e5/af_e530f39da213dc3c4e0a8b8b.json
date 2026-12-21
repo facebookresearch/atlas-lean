@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/outer-actions-on-balanced-tensor-products/left-module.md"}], "id": "af_e530f39da213dc3c4e0a8b8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Balanced.leftModule"}}]}

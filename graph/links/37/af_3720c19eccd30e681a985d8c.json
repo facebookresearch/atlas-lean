@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/zero-one-law-for-first-order-logic/sat-fraction-not.md"}], "id": "af_3720c19eccd30e681a985d8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.satFraction_not"}}]}

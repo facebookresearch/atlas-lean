@@ -19,7 +19,7 @@ This compares the bounds at one seed, using its initial cluster and its one-step
 - [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
 - [Standard monomials in exchange pairs](standard-monomials.md)
 - [Standard monomials span the lower bound](straightening.md)
-- [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
+- [A finite digraph is acyclic if and only if it has a topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic-iff-exists-is-topological-ord.md)
 
 ## Expansion
 

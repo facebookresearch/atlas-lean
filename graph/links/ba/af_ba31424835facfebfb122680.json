@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/binomials.md"}], "id": "af_ba31424835facfebfb122680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ToricIdeal.binomials"}}]}

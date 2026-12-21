@@ -4,7 +4,7 @@ Let $X\subseteq\mathbb C^d$ be a complex algebraic pole set with a chosen Whitne
 
 ## Depends on
 
-- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md)
+- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
 - [Whitney stratification of a closed set](whitney-stratification-of-a-closed-set.md)
 - [Stratified critical point of logarithmic height](stratified-critical-point-of-logarithmic-height.md)
 

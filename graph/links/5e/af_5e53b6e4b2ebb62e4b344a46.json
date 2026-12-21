@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/reachable-of-mem-2.md"}], "id": "af_5e53b6e4b2ebb62e4b344a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.MatrixVectorReachability.reachable_of_mem"}}]}

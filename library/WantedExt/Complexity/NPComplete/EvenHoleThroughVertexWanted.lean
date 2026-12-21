@@ -51,19 +51,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `evenHoleThroughVertexDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `evenHoleThroughVertexDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.EvenHoleThroughVertexMemNP`. The remaining target is a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT
+(`Cslib.CookLevin.satDec`) to
+`evenHoleThroughVertexDec`. The proved NP-hardness of SAT transfers along this reduction by
+`Cslib.Complexity.NPHard.of_polyManyOneRed`, and `Cslib.Complexity.NPComplete.mk` combines hardness
+with membership.
 -/
-
-/-- **EVEN HOLE THROUGH A GIVEN VERTEX belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted evenHoleThroughVertex_mem_NP :
-    evenHoleThroughVertexDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to EVEN HOLE THROUGH A GIVEN VERTEX.** The reduction is polynomial-time and
 preserves the decision on every bit string.

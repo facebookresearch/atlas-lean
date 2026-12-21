@@ -13,28 +13,25 @@ public import Domains.Biology.Biochemistry.PCRThresholdCycle
 public import Mathlib
 
 /-!
-# Observability threshold of real-time PCR: the deferred limit theorems
+# Observability threshold of real-time PCR: the deferred sequence limit
 
-Deferred limit theorems for the PCR branching process of
+The sequence limit concerns the PCR branching process of
 `Domains.Biology.Biochemistry.PCRObservabilityThreshold`. There, `density v K U z₀ n` is the
 number of DNA molecules after `n` cycles divided by the Michaelis–Menten constant `K`, the
 counts are driven by an array `U` of independent uniform variables, `limitFunction v` is the
 limit `H` of rescaled iterates of the mean map, and `linearLimit v U z₀` is the normalized
 limit `W(z₀)` of the linear replication process with constant probability `v`, driven by the
-same array. With `b = 1 + v`, the density reaches order one near cycle `log_b K`, where it
-converges in distribution to `H (W(z₀))`.
+same array. Write `b = 1 + v`.
 
-## Main statements
+## Main statement
 
-In all statements `U` is an array of independent variables uniform on `[0, 1]` under a
-probability measure, `0 < v ≤ 1` and the initial count `z₀` is fixed.
+For `U` an array of independent variables uniform on `[0, 1]` under a probability measure,
+`0 < v ≤ 1` and a fixed initial count `z₀`, `tendsto_integral_density_sequence` states that
+along `K = b ^ m`, the sequences `k ↦ density v K U z₀ (m + k)`, `k ∈ ℤ`, converge in
+distribution in `ℝ ^ ℤ` to `k ↦ H (b ^ k W(z₀))`.
 
-* `tendsto_integral_density_logb`: along `K = b ^ m`, `density v K U z₀ m → H (W(z₀))` in
-  distribution as `m → ∞`.
-* `tendsto_integral_density_sequence`: the sequences `k ↦ density v K U z₀ (m + k)`, `k ∈ ℤ`,
-  converge in distribution in `ℝ ^ ℤ` to `k ↦ H (b ^ k W(z₀))`.
-The rounded-cycle convergence in probability is proved in
-`Domains.Biology.Biochemistry.PCRThresholdCycle` and is re-exported here.
+The single-cycle result `tendsto_integral_density_logb` and the rounded-cycle convergence in
+probability are proved in `Domains.Biology.Biochemistry.PCRThresholdCycle` and re-exported here.
 
 ## References
 
@@ -50,23 +47,6 @@ namespace WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathlibExt.Probability.SizeDependentSplitting
 open Domains.Biology.Biochemistry.PCRObservabilityThreshold
-
-/-- **Observability of real-time PCR at cycle log base 1+v of K.** Let `U` be an array of
-independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1`,
-and fix the initial count `z₀`. Along the Michaelis–Menten constants `K = (1 + v) ^ m`, for
-which `log_{1+v} K = m` is an integer, the density after `m` cycles converges in distribution
-to `limitFunction v (linearLimit v U z₀)` as `m → ∞`: for every bounded continuous
-`g : ℝ → ℝ`, `∫ g (density v ((1 + v) ^ m) U z₀ m) dμ` converges to
-`∫ g (limitFunction v (linearLimit v U z₀)) dμ`.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Theorem 2,
-https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted tendsto_integral_density_logb {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
-    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (g : BoundedContinuousFunction ℝ ℝ) :
-    Tendsto (fun m : ℕ => ∫ ω, g (density v ((1 + v) ^ m) U z₀ m ω) ∂μ) atTop
-      (𝓝 (∫ ω, g (limitFunction v (linearLimit v U z₀ ω)) ∂μ))
 
 /-- **Convergence of the density sequences around the threshold cycle.** Let `U` be an array of
 independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1`, and

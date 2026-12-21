@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-fredholm-shift-comp-backward.md"}], "id": "af_93a592214a222529054ac50d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.isFredholm_shift_comp_backward"}}]}

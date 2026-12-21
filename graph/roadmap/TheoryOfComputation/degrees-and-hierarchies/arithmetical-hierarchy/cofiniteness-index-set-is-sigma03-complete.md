@@ -15,7 +15,7 @@ is $\Sigma^0_3$-m-complete (Proposition 40.3 of the notes).
 ## Depends on
 
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
-- [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
+- [Codes with finite domain](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md)
 
 ## Proof depends on
 

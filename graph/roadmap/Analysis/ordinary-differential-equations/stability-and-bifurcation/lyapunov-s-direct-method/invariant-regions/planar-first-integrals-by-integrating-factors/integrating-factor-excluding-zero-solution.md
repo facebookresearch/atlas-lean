@@ -23,10 +23,7 @@ The original equation also has the solution $y(x)=0$.
 ## Proof depends on
 
 - [Integrating factors depending on one coordinate](one-coordinate-integrating-factors.md): the factor depends on $y$ alone.
-
-## Expansion
-
-Attach the antiderivative of $1/y$ on each side of zero used to find the potential in Lebl, §1.8.2, Example 1.8.7, p. 70.
+- [Derivative of the logarithm of absolute value on each half-line](derivative-of-log-abs-on-half-lines.md)
 
 ## Sources
 

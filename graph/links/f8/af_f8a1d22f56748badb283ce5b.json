@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/well-formed.md"}], "id": "af_f8a1d22f56748badb283ce5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultipleDepotVehicleScheduling.WellFormed"}}]}

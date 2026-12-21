@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/hessian-estimates-for-the-equation/frobenius-norm.md"}], "id": "af_e539a43bf356026f9ce61b1b", "object": [{"location": {"declaration": "MathlibExt.Analysis.HessianEstimatesWanted.HessianEstimates.frobeniusNorm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-marking-coverage/parameter-pushout-product-marking-surjec.md"}], "id": "af_4bf095840db10a5440d0968d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterPushoutProduct_markingSurjective"}}]}

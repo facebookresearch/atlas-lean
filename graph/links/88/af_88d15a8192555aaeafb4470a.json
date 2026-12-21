@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vertical-transmission-and-leaky-vaccination/dfe-jacobian.md"}], "id": "af_88d15a8192555aaeafb4470a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination.dfeJacobian"}}]}

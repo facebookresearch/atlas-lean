@@ -2,7 +2,6 @@
 
 - [The method of conditional expectations on finite product spaces](method-of-conditional-expectations.md)
 - [The objective of the MAX-DICUT semidefinite relaxation](max-dicut-semidefinite-relaxation.md)
-- [The semidefinite relaxation of MAX-2SAT](max-two-sat-semidefinite-relaxation.md)
 - [A deterministic 1/2-approximation for weighted MAX-CUT](derandomized-max-cut-half.md)
 - [Goemans-Williamson rounding for MAX-2SAT](goemans-williamson-max-two-sat.md)
 - [Goemans-Williamson rounding for MAX-DICUT](goemans-williamson-max-dicut.md)
@@ -21,7 +20,7 @@
 - [Sdp Objective](sdp-objective-3.md)
 - [Vector Objective](vector-objective-3.md)
 - [Relaxation Values](relaxation-values-2.md)
-- [Relaxation Value](relaxation-value-2.md)
+- [Relaxation Value](max-two-sat-semidefinite-relaxation.md)
 - [Epsilon Optimal](epsilon-optimal-2.md)
 - [Semidefinite relaxation is Greatest and upper bound](semidefinite-relaxation-is-greatest-and.md)
 - [Beta mul arc Score le](beta-mul-arc-score-le.md)

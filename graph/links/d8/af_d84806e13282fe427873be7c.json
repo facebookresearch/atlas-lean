@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/krull-akizuki-theorem/exists-is-discrete-valuation-ring-domina-3.md"}], "id": "af_d84806e13282fe427873be7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.exists_isDiscreteValuationRing_dominating_of_essFiniteType"}}]}

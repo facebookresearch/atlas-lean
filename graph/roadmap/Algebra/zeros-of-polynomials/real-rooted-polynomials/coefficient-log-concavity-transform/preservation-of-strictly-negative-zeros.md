@@ -17,7 +17,7 @@ Then every zero of $Q(z)=\sum_{k=0}^n (L(a))_k z^k$ is again real and strictly n
 
 - Brändén’s symmetric-function identity (arXiv v3, §2, equation (5), pp. 3–4), applied to the positive parameters in the factorization of $P$ into linear factors after normalizing its constant term.
 - The Grace–Walsh–Szegő theorem, recalled as Theorem 3.1 (v3, p. 4), applied to a symmetric multi-affine polynomial in the open right half-plane.
-- [Zeros of orthogonal polynomials](../../../../Analysis/numerical-analysis/numerical-quadrature/zeros-of-orthogonal-polynomials.md), for the location of the zeros of the Jacobi polynomial $P_n^{(1,1)}$ in $(-1,1)$ used in the last identity of the proof (v3, p. 5).
+- [Zeros of orthogonal polynomials](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/zeros-of-orthogonal-polynomials.md), for the location of the zeros of the Jacobi polynomial $P_n^{(1,1)}$ in $(-1,1)$ used in the last identity of the proof (v3, p. 5).
 - [Newton's inequalities](../../../../Combinatorics/permutations/permutation-statistics/fixed-points-of-permutations-with-k-cycles/newton-inequality-of-real-roots.md), for ordinary log-concavity of the coefficients in the same-sign root setting. Applying the root-preservation statement repeatedly gives the iterated consequence.
 
 ## Expansion

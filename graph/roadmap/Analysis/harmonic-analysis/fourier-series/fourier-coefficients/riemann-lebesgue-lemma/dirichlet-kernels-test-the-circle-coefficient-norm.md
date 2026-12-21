@@ -19,7 +19,7 @@ $$
 ## Proof depends on
 
 - [Integral of a Fourier character](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md)
-- [Conditional convergence of the Dirichlet integral on $(1, \infty)$](../../../../real-functions/integration/improper-integrals/dirichlet-integral-conditionally-converg.md): it is the integral of the absolute value that diverges.
+- [Conditional convergence of the Dirichlet integral on $(1, \infty)$](../../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/dirichlet-integral-conditionally-converg.md): it is the integral of the absolute value that diverges.
 
 ## Expansion
 

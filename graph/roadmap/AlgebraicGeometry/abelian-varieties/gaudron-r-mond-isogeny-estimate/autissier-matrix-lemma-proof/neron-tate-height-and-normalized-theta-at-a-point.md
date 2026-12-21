@@ -2,7 +2,7 @@
 
 Let $k$ be a number field and $A$ an
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$, which has a
+$g \ge 1$ over $k$ with a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, which has a
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) representative
 over $k$; fix one, an invertible sheaf also written $L$, and let $E$ be the effective divisor of $A$
 associated with it. For each embedding $\sigma \colon k \hookrightarrow \mathbb{C}$, let $\tau_\sigma$
@@ -67,7 +67,7 @@ Gaudron and Rémond (p. 36) and their §6.1 (pp. 16–17):
 ## Depends on
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $a$
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for the
   symmetric representative of $L$
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian

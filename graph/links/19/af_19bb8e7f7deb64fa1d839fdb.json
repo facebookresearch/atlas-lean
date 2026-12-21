@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/is-killed-by-functor-of-components.md"}], "id": "af_19bb8e7f7deb64fa1d839fdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Preadditive.isKilledBy_functor_of_components"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/log2-heap-parent-add-one.md"}], "id": "af_d0898438dbd161a36f5f7772", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.log2_heapParent_add_one"}}]}

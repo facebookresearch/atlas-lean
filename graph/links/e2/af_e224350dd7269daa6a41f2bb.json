@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-lower-bound/kzh-cor-lower-bound.md"}], "id": "af_e224350dd7269daa6a41f2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kzh_corLowerBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/preconnected-one-skeleton-induce-of-subs.md"}], "id": "af_fbb8de42b1c513db0a5d699e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.preconnected_oneSkeleton_induce_of_subset"}}]}
