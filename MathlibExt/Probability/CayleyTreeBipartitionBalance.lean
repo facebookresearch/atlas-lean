@@ -44,10 +44,12 @@ Consequently $\operatorname{Var}(B_n)/n\to1/16$. The exact size-bias identity th
 $\mathbb E A_n-n/2\to1/8$, despite the two local limits agreeing. For two different
 fixed labels the probability of even distance is $1/2-3/(8n)+o(1/n)$.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§20.1, printed p. 445](https://www.math.cmu.edu/~af1p/Book.pdf#page=455), for the
-uniform labeled-tree model and Prüfer encoding only. The finite laws and asymptotic
-constants here are derived from the base matrix-tree and Cayley formulas.
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [DOI](https://doi.org/10.1017/CBO9781316339831), [§20.1, printed p.
+445](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified), for the uniform
+labeled-tree model and Prüfer encoding only; the section and page are not verified against this
+edition. The finite laws and asymptotic constants here are derived from the base matrix-tree and
+Cayley formulas.
 -/
 
 noncomputable section
@@ -58,7 +60,8 @@ namespace MathlibExt.Probability.CayleyTreeBipartitionBalance
 
 /-- **Labeled Cayley trees.** The vertices are fixed labels and the distribution is uniform.
 
-Source: Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015,
+[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
 private abbrev V := Fin
@@ -71,8 +74,8 @@ private lemma total {n} (hn : 2 ≤ n) : Nat.card (Tree n) = n ^ (n - 2) := by
 /-- **The root's color class.** Membership means even graph distance from the root,
 not a fair coin choice between the two sides.
 
-Source: derived for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public def side {n} (T : Tree n) (r : Fin n) := univ.filter (fun x ↦ Even (T.val.dist r x))
 
 private lemma root_mem {n} (T : Tree n) (r : V n) : r ∈ side T r := by
@@ -1046,13 +1049,15 @@ private lemma label_factor {n} (hn : 2 ≤ n) (r x : V n) (ne : x ≠ r) :
 
 /-- **Uniform tree probability.** Labels and the root are fixed; the graph itself is random.
 
-Source: Frieze–Karoński [§20.1, p. 445](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, [§20.1,
+p. 445](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public def probability {n} (P : Tree n → Prop) : ℝ := (Nat.card {T // P T} : ℝ) / Nat.card (Tree n)
 
 /-- **Spanning-tree criterion for a specified side.** A subset containing the root is its
 entire parity class precisely when every tree edge crosses the indicated cut.
 
-Source: derived for Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public theorem side_iff {n} (T : Tree n) (r : Fin n) {s : Finset (Fin n)} (hr : r ∈ s) :
     side T r = s ↔ ∀ x y, T.val.Adj x y → (x ∈ s ↔ y ∉ s) := by
   rw [colors T r hr]
@@ -1062,8 +1067,9 @@ public theorem side_iff {n} (T : Tree n) (r : Fin n) {s : Finset (Fin n)} (hr : 
 of size $a$ containing it. With $b=n-a$, the chance this subset is the even-distance class
 is $a^{b-1}b^{a-1}/n^{n-2}$. A subset missing the root or containing every label has mass zero.
 
-Source: derived here for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified).
+-/
 public theorem specified_side {n} (hn : 2 ≤ n) (r : Fin n) (s : Finset (Fin n)) :
     probability (fun T ↦ side T r = s) = if r ∈ s then (s.card ^ (n - s.card - 1) *
     (n - s.card) ^ (s.card - 1) : ℕ) / (n : ℝ) ^ (n - 2) else 0 := by
@@ -1074,8 +1080,9 @@ public theorem specified_side {n} (hn : 2 ≤ n) (r : Fin n) (s : Finset (Fin n)
 /-- **Root size law.** Choosing the other labels in the root's side contributes
 $\binom{n-1}{a-1}$; counting both sides equally would instead give half of $\binom na$.
 
-Source: derived here for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified).
+-/
 public theorem class_size {n} (hn : 2 ≤ n) (r : Fin n) {a} (ha : 0 < a) :
     probability (fun T ↦ (side T r).card = a) = ((n - 1).choose (a - 1) : ℝ) * (a ^ (n - a - 1) *
     (n - a) ^ (a - 1) : ℕ) / (n : ℝ) ^ (n - 2) := by
@@ -1089,16 +1096,18 @@ public theorem class_size {n} (hn : 2 ≤ n) (r : Fin n) {a} (ha : 0 < a) :
 /-- **Fair-side probability.** Toss an independent fair coin to choose either the
 root side or its complement. Both coin outcomes count even when their sizes coincide.
 
-Source: sampling comparison derived for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: sampling comparison derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge
+University Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read;
+unverified). -/
 public def fairSideMass {n} (r : Fin n) (a : ℕ) :=
     (probability (fun T ↦ (side T r).card = a) + probability (fun T ↦ n - (side T r).card = a)) / 2
 
 /-- **Fair-side size law.** Counting the choice of either side with probability one half
 makes the binomial factor symmetric. In particular, equal-sized sides are not undercounted.
 
-Source: derived for the uniform tree of Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for the uniform tree of Frieze–Karoński, *Introduction to Random Graphs*, Cambridge
+University Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read;
+unverified). -/
 public theorem fair_size {n} (hn : 2 ≤ n) (r : Fin n) {a : ℕ} (le : a ≤ n) :
     fairSideMass r a = (n.choose a : ℝ) * (a ^ (n - a - 1) * (n - a) ^ (a - 1) : ℕ) /
       (2 * (n : ℝ) ^ (n - 2)) := fair_law hn r le
@@ -1106,7 +1115,8 @@ public theorem fair_size {n} (hn : 2 ≤ n) (r : Fin n) {a : ℕ} (le : a ≤ n)
 /-- **Size bias.** Relative to fair sampling, the root multiplies the size-$a$ mass by
 $2a/n$. The fair law is invariant under $a\leftrightarrow n-a$.
 
-Source: derived for the [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public theorem size_bias {n} (hn : 2 ≤ n) (r : Fin n) {a} (le : a ≤ n) :
     probability (fun T ↦ (side T r).card = a) = (2 * (a : ℝ) / n) * fairSideMass r a ∧
     fairSideMass r (n - a) = fairSideMass r a := by
@@ -1117,8 +1127,8 @@ public theorem size_bias {n} (hn : 2 ≤ n) (r : Fin n) {a} (le : a ≤ n) :
 /-- **Root-class mass as a sequence in $n$.** Use label zero as the root for $n\ge2$;
 the unused small populations are assigned zero.
 
-Source: defined here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: defined here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public def rootMass (n a : ℕ) :=
   if h : 2 ≤ n then probability (fun T ↦ (side T (⟨0, by omega⟩ : Fin n)).card = a) else 0
 
@@ -1126,8 +1136,9 @@ public def rootMass (n a : ℕ) :=
 and scaled by $\sqrt n$, the root-class atom times $\sqrt n$ tends to the density of a
 centered normal with variance $1/16$.
 
-Source: derived by Stirling's formula for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived by Stirling's formula for Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
+(not read; unverified). -/
 public theorem local_limit (a : ℕ → ℕ) {x : ℝ}
     (h : Tendsto (fun n : ℕ ↦ ((a n : ℝ) - n / 2) / Real.sqrt n) atTop (𝓝 x)) :
     Tendsto (fun n : ℕ ↦ Real.sqrt n * rootMass n (a n)) atTop
@@ -1145,8 +1156,9 @@ public theorem local_limit (a : ℕ → ℕ) {x : ℝ}
 /-- **Fair-side variance.** The fair-side mean is $n/2$ for each tree. Average the squared
 deviation of each side from that midpoint, assigning both sides probability one half.
 
-Source: derived here for the uniform
-[§20.1 tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for the uniform tree of Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§20.1 tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
+(not read; unverified). -/
 public def fairVariance (n : ℕ) :=
   if h : 2 ≤ n then avgFair (⟨0, by omega⟩ : Fin n) (fun a ↦ ((a : ℝ) - n / 2) ^ 2) else 0
 
@@ -1154,14 +1166,16 @@ public def fairVariance (n : ℕ) :=
 from the fixed root, including the root. For $n<2$ the sequence is set to zero by convention,
 not to the mean size of the singleton tree's root side.
 
-Source: defined for Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: defined for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public def rootMean (n : ℕ) := if h : 2 ≤ n then mean (⟨0, by omega⟩ : Fin n) else 0
 
 /-- **Even distance for two fixed labels.** Use labels zero and one; no sampling
 with replacement and hence no diagonal term.
 
-Source: derived here for the
-[§20.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read;
+unverified). -/
 public def evenDistance (n : ℕ) :=
   if h : 2 ≤ n then probability (fun T : Tree n ↦ Even (T.val.dist ⟨0, by omega⟩ ⟨1, by omega⟩))
   else 0
@@ -1192,8 +1206,8 @@ private lemma dist_eq (n : ℕ) (hn : 2 ≤ n) : ((n : ℝ) - 1) * evenDistance 
 twice the fair-side variance divided by $n$. Removing the root from its side leaves
 $n-1$ exchangeable indicators for even distance.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public theorem finite_bias {n : ℕ} (hn : 2 ≤ n) :
     rootMean n - (n : ℝ) / 2 = 2 * (fairVariance n / n) ∧ ((n : ℝ) - 1) * evenDistance n =
     rootMean n - 1 := by
@@ -1204,8 +1218,8 @@ public theorem finite_bias {n : ℕ} (hn : 2 ≤ n) :
 the root's expected excess tends to $1/8$, and the first correction to even-distance
 probability for two different fixed labels is $-3/(8n)$.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public theorem balance_limits :
     Tendsto (fun n : ℕ ↦ fairVariance n / n) atTop (𝓝 (1 / 16)) ∧
     Tendsto (fun n : ℕ ↦ rootMean n - n / 2) atTop (𝓝 (1 / 8)) ∧
@@ -1240,8 +1254,9 @@ public theorem balance_limits :
 $n/2$. The fixed-root mean and the fair-side variance are moments of the actual
 class-size events for any designated root.
 
-Source: derived here for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified).
+-/
 public theorem moments {n} (hn : 2 ≤ n) (r : Fin n) :
     rootMean n = ∑ a ∈ range (n + 1), (a : ℝ) * probability (fun T ↦ (side T r).card = a) ∧
     (∑ a ∈ range (n + 1), (a : ℝ) * fairSideMass r a) = (n : ℝ) / 2 ∧
@@ -1276,8 +1291,8 @@ any two distinct fixed labels in a uniform tree on $n\ge2$ vertices. For a fixed
 sum of the nonroot indicators is the realized root-side size minus one; its expectation,
 not the sum itself, is the root-side mean minus one.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) (not read; unverified). -/
 public theorem two_labels {n} (hn : 2 ≤ n) (r x : Fin n) (ne : x ≠ r) :
     probability (fun T : Tree n ↦ Even (T.val.dist r x)) = evenDistance n := by
   have e := label_factor hn r x ne
