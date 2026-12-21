@@ -401,9 +401,12 @@ end Shapes
 section Wedge
 variable (L C : Type)
 
+/-- A bouquet of spheres and circles: a two-sphere for each element of `L` and a circle for each
+element of `C`, all joined at a single point, `joint`. -/
 def bouquet : TopCat :=
   Box (@block L C) rim (fixedAt block rim)
 
+/-- The common point of the bouquet. -/
 def joint : bouquet L C :=
   core (@block L C) rim _ ()
 
@@ -417,9 +420,12 @@ private lemma pin (k : L ⊕ C) (x : rim k) : branchDisk k x.val = joint L C :=
 
 variable (p : S)
 
+/-- The map of the round two-sphere onto the sphere of `i` in the bouquet, sending `p` to the
+joint. -/
 def sphereArm (i : L) : C(S, bouquet L C) :=
   readDisk rk2 p (branchDisk (.inl i)) (joint L C) (pin (.inl i))
 
+/-- The map of the unit circle onto the circle of `e` in the bouquet, sending $1$ to the joint. -/
 def circleArm (e : C) : C(Circle, bouquet L C) :=
   readDisk rk1 (1 : Circle) (branchDisk (.inr e)) (joint L C) (pin (.inr e))
 
@@ -568,6 +574,8 @@ private def flatModel (sub : T ⊆ E) : Presentation E (fun _ ↦ p) (Flat E T) 
 end Present
 
 open ContinuousMap
+/-- A loop around the unit circle: a continuous surjection from the unit interval that identifies
+only the two endpoints, both sent to $1$. -/
 def turn : C(I, Circle) :=
   (fold rk1 (1 : Circle)).comp ⟨coords.symm, coords.symm.continuous⟩
 
@@ -598,6 +606,8 @@ lemma turn_eq (s t : I) : turn s = turn t ↔ s = t ∨ (s = 0 ∨ s = 1) ∧ (t
 section Split
 variable {L J : Type} {E T : Set (L × J)}
 
+/-- The loop in the bouquet attached to an incidence `e`: constant at the joint when `e` lies in
+`T`, and once around the circle of `e` (via `circleArm` and `turn`) otherwise. -/
 def residual (e : E) : Path (joint L ↥(E \ T)) (joint L ↥(E \ T)) := by
   classical
   by_cases ht : e.val ∈ T

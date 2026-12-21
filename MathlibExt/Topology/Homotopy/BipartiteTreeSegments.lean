@@ -86,12 +86,19 @@ private lemma nonvertex (a : L × J) {s : ℝ} (hs : 0 < s ∧ s < 1) (v : L ⊕
 
 variable (F : Set (L × J))
 
+/-- The segment realization of an incidence set `F ⊆ L × J` in
+$(L\to\mathbb R)\times(J\to\mathbb R)$: the unit coordinate point of each sheet and each junction,
+together with, for each incidence $(i,j)\in F$, the straight segment from the point of $i$ to the
+point of $j$. -/
 def carrier : Set ((L → ℝ) × (J → ℝ)) :=
   range pt ∪ ⋃ e : F, range (fun t : I ↦ arc e.val t.val)
 
+/-- The point of the segment realization for a sheet or junction label. -/
 def vertex (v : L ⊕ J) : carrier F :=
   ⟨pt v, Or.inl ⟨v, rfl⟩⟩
 
+/-- The segment of an incidence $(i,j)$, parametrized by the unit interval from the point of $i$ to
+the point of $j$. -/
 def segment (e : F) : C(I, carrier F) :=
   ⟨fun t ↦ ⟨arc e.val t.val, Or.inr (mem_iUnion.mpr ⟨e, t, rfl⟩)⟩,
     ((arcC e.val).comp continuous_subtype_val).subtype_mk _⟩
@@ -249,6 +256,8 @@ private def adjacent : L ⊕ J → L ⊕ J → Prop
   | .inl i, .inr j | .inr j, .inl i => (i, j) ∈ F
   | _, _ => False
 
+/-- The bipartite incidence graph on $L\oplus J$: a sheet $i$ and a junction $j$ are adjacent
+exactly when $(i,j)\in F$. -/
 def graph : SimpleGraph (L ⊕ J) where
   Adj := adjacent F
   symm := ⟨by rintro (i | j) (k | l) h <;> exact h⟩

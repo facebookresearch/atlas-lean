@@ -25,6 +25,10 @@ variable {L J : Type} {E : Set (L × J)}
 
 -- The cover supplies joint surjectivity. Together with pasting it gives the universal
 -- property of attaching one closed interval per incidence, with no extra identifications.
+/-- A presentation of a space `Y` by round two-spheres (`sheet`), points (`hub`) and intervals
+(`edge`). Each interval runs from the marked point `m e` of its sheet to its junction (`ends`),
+every point of `Y` lies on a sheet, a hub or an interval (`cover`), and every compatible family
+of continuous maps on these pieces extends to a continuous map on `Y` (`paste`). -/
 structure Presentation (E : Set (L × J)) (m : E → S) (Y : Type)
     [TopologicalSpace Y] where
   sheet : L → C(S, Y)
@@ -147,6 +151,8 @@ end Presentation
 namespace IntervalModel
 variable {L J : Type} (E : Set (L × J)) (m : E → S)
 
+/-- The disjoint pieces of the interval model: a two-sphere for each sheet, a point for each
+junction and a unit interval for each incidence. -/
 abbrev Pieces (E : Set (L × J)) :=
   (Σ _ : L, S) ⊕ ((Σ _ : J, Unit) ⊕ (Σ _ : E, I))
 
@@ -154,6 +160,8 @@ inductive Endpoint : Pieces E → Pieces E → Prop
   | start (e : E) : Endpoint (.inr (.inr ⟨e, 0⟩)) (.inl ⟨e.val.1, m e⟩)
   | finish (e : E) : Endpoint (.inr (.inr ⟨e, 1⟩)) (.inr (.inl ⟨e.val.2, ()⟩))
 
+/-- The interval model: the quotient of `Pieces` that glues the start of each interval to the marked
+point of its sheet and its end to its junction, with the quotient topology. -/
 @[expose]
 def space : Type :=
   Quot (Endpoint E m)
@@ -175,6 +183,7 @@ private def arc (e : E) : C(I, space E m) :=
     ⟨fun t ↦ .inr (.inr ⟨e, t⟩),
       continuous_inr.comp (continuous_inr.comp continuous_sigmaMk)⟩
 
+/-- The interval model as a `Presentation`. -/
 def model : Presentation E m (space E m) where
   sheet := sh E m
   hub := atHub E m
