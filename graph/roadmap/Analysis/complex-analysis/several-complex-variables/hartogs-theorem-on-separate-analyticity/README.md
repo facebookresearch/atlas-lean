@@ -5,6 +5,7 @@
 - [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md)
 - [Removal of a closed set with countable vertical sections](removal-of-a-closed-set-with-countable-vertical-sections.md)
 - [Holomorphic dependence of Cauchy coefficients on a parameter](differentiable-on-cauchy-coefficient-of.md)
+- [Square-integrable holomorphic extension across a zero set](square-integrable-holomorphic-extension-across-a-zero-set.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
 - [Iterated integral over a polydisc](hartogs-polydisc-integral.md)
 - [The Cauchy integral on the distinguished boundary of a polydisc](the-cauchy-integral-on-the-distinguished-boundary-of-a-polydisc.md)
