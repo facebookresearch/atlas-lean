@@ -64,13 +64,13 @@ This step function is defined here. -/
   | .back k [] p => .stop k p
   | t@(.stop _ _) => t
 
-/-- **Run the local adder for a given fuel.**
-At zero fuel return the current tape configuration without performing an action. Otherwise
-take a step and continue with the remaining fuel.
+/-- **Run the list-level adder for a given number of steps.**
+With zero steps, return the current state unchanged; otherwise apply `tick` once and continue
+with one step fewer.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 4.5, p. 154, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-This is the clock convention for the implementation. -/
+This iteration of `tick` is defined here. -/
 def run : Nat → State → State
   | 0,s => s
   | n+1,s => run n (tick s)
