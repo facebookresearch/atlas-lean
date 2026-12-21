@@ -183,7 +183,7 @@ space $C([0,1])$ with the supremum norm, $A$ is closed and convex, but there is 
 $\|f\|=\inf_{g\in A}\|g\|$.
 
 Source: proved here. See also Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, Exercise 18.14, p. 195, hint p. 451. -/
+version 5.0, Exercise 18.14, p. 195, hint p. 451 (not read; unverified). -/
 theorem isClosed_convex_not_exists_norm_eq_iInf :
     let A : Set C(Icc (0 : ℝ) 1, ℝ) := {f | (∫ x in (0 : ℝ)..1 / 2, f (projIcc 0 1 zero_le_one x)) -
       ∫ x in (1 / 2 : ℝ)..1, f (projIcc 0 1 zero_le_one x) = 1}

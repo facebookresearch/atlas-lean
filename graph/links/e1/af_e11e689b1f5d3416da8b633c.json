@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/cond-interim-game.md"}], "id": "af_e11e689b1f5d3416da8b633c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.condInterim_game"}}]}

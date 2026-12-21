@@ -60,15 +60,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining statement is a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP, `collapseToOneComplex_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.CollapseToOneComplexMemNP`.
 -/
-
-/-- **COLLAPSE OF A 3-COMPLEX TO A 1-COMPLEX belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted collapseToOneComplex_mem_NP :
-    collapseToOneComplexDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to COLLAPSE OF A 3-COMPLEX TO A 1-COMPLEX.** The reduction is polynomial-time
 and preserves the decision on every bit string.

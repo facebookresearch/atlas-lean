@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/analysis-of-linear-probing/successful-search-cost.md"}], "id": "af_65a8d88f2e362933015ac0ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbing.successfulSearchCost"}}]}

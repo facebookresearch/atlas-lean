@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/erdos-problem863/conjecture-holds.md"}], "id": "af_6d3ac9b5b62a43ab9b693c9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem863Wanted.conjecture_holds"}}]}

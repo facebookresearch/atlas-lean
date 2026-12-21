@@ -8,7 +8,7 @@ $$
 
 that is, $\varphi \in \mathrm{TAUT}_{\mathcal{A}}\forall$ if and only if $\varphi^* \in \mathrm{TAUT}_{\mathcal{A}_{\mathrm{NM}}}\forall$, with the sets of first-order tautologies defined on [Gödel chains](goedel-chains.md) and on [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md).
 
-The page assumes that $\mathcal{A}$ is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md) under its order.
+The page assumes that $\mathcal{A}$ is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) under its order.
 
 ## Remarks
 
@@ -20,7 +20,7 @@ The source's claims beyond the statement above. The source states the equivalenc
 - [Connected rotation of a Gödel chain](connected-rotation-of-a-goedel-chain.md)
 - [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md)
 - [The squaring translation of formulas without existential quantifiers](squaring-translation.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Proof depends on
 

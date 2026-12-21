@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-subtype-fullness/map-ess-surj.md"}], "id": "af_a45cf6d20619821d3efc4b5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaSubtype.mapEssSurj"}}]}

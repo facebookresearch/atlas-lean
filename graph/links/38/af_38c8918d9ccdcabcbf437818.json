@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/mem-reduced-trace-set-iff-forall-local.md"}], "id": "af_38c8918d9ccdcabcbf437818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.mem_reducedTraceSet_iff_forall_local"}}]}

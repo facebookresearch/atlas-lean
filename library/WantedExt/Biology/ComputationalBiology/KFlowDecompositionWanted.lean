@@ -34,9 +34,10 @@ NP-complete. This module states, for the decision problems of
   `MetaMathlibExt.Complexity.KeyTheorems.Parameterized.FPT` (`fpt_kfdParam`);
 * no polynomial kernel for k-Flow Decomposition, U-k-Flow Decomposition or U-k-Flow Routing unless
   NP ⊆ coNP/poly (`np_subset_coNPPoly_of_hasPolyKernel_kfdParam` and its two companions);
-* NP-completeness of k-Flow Weight Assignment, split as in `WantedExt/README.md` into membership
-  in NP (`kfwaDec_mem_NP`) and a polynomial-time many-one reduction from SAT
-  (`satDec_polyManyOneRed_kfwaDec`).
+* membership of k-Flow Weight Assignment in NP (`kfwaDec_mem_NP`).
+
+The reduction from SAT to k-Flow Weight Assignment is proved in
+`Domains.Biology.ComputationalBiology.KFlowWeightAssignmentHardness`.
 
 `card_routings_le_sqrt_mul_pow` is proved in
 `Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow`.
@@ -102,16 +103,5 @@ problem `kfwaDec` has a polynomially bounded certificate checkable in polynomial
 Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
 assembly*, arXiv:1706.07851 (2017), Theorem 16. -/
 public theorem_wanted kfwaDec_mem_NP : kfwaDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to k-Flow Weight Assignment.** There is a polynomial-time many-one reduction from
-SAT (`Cslib.CookLevin.satDec`) to the k-Flow Weight Assignment problem `kfwaDec` that preserves the
-answer on every bitstring.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Theorem 16, by a reduction from Exact 3-Hitting Set, which is
-NP-hard by T. J. Schaefer, *The complexity of satisfiability problems*, Proc. 10th ACM Symposium on
-Theory of Computing (1978), 216–226. -/
-public theorem_wanted satDec_polyManyOneRed_kfwaDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec kfwaDec
 
 end WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted

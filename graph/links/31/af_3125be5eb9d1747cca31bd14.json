@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/boussinesq-point-load-on-an-elastic-half-space/integral-boussinesq-resultant-zero-load.md"}], "id": "af_3125be5eb9d1747cca31bd14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.integral_boussinesq_resultant_zero_load"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/partition-congruences/tuples-of-regular-partitions/coeff-l-regular-partition-series-pow.md"}], "id": "af_13cbd889f6b351d1b5642ad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coeff_lRegularPartitionSeries_pow"}}]}

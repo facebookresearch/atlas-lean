@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/truncated-re-lu.md"}], "id": "af_2169efc5f1788b8d22a98ff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AggregateCombineGNN.truncatedReLU"}}]}

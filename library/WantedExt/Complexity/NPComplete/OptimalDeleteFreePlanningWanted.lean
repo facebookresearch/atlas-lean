@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningDefs
+public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningMemNP
 
 @[expose] public section
 
@@ -49,15 +50,11 @@ NP-complete decision version of computing the optimal relaxed plan length `h⁺`
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `optimalDeleteFreePlanning_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningMemNP`.
 -/
-
-/-- **OPTIMAL DELETE-FREE PLANNING belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted optimalDeleteFreePlanning_mem_NP :
-    optimalDeleteFreePlanningDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to OPTIMAL DELETE-FREE PLANNING.** The reduction is polynomial-time and
 preserves the decision on every bit string.

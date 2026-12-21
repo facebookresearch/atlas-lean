@@ -26,7 +26,8 @@ In particular after time $2\pi$ it is diagonal in the initial radial and tangent
 
 ## Expansion
 
-Attach the reduction of order for the independent radial column invoked in the unit-circle example, §12.2, p. 318; the tangent column is given by (12.6).
+- Prove that $y(t) = (e^{-2t}\cos t, e^{-2t}\sin t)$ solves the first variational equation along $\gamma$ with $y(0) = (1, 0)$ (stated without proof in Teschl, 2012, §12.2, example after Theorem 12.4).
+- Prove that $y(t) = (-\sin t, \cos t) = f(\gamma(t))$ solves the first variational equation along $\gamma$ with $y(0) = (0, 1)$ (Teschl, 2012, §12.2, example after Theorem 12.4, and §12.1, (12.6)).
 
 ## Sources
 

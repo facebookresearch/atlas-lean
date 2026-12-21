@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/cascading-bloom-filters-for-de-bruijn-graphs/estimated-size.md"}], "id": "af_13a44b7665902a0f95e524d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CascadingBloomFilter.estimatedSize"}}]}

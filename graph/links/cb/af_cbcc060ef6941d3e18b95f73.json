@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/local-momentum-flux-eq-momentum-flux.md"}], "id": "af_cbcc060ef6941d3e18b95f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.localMomentumFlux_eq_momentumFlux"}}]}

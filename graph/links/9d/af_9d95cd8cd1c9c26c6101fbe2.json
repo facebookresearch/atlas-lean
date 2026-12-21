@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sub-mul-le-virtual-quantile.md"}], "id": "af_9d95cd8cd1c9c26c6101fbe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.sub_mul_le_virtualQuantile"}}]}

@@ -18,14 +18,14 @@ Then $x$ is globally optimal for (P), $(y, s)$ is globally optimal for (D), and 
 
 ## Depends on
 
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 - [Second-order cone, rotated Lorentz cone, and self-duality](second-order-cone-and-self-duality.md)
 - [Self-duality of the PSD cone and generalized Schur complement equivalence](psd-cone-self-duality-and-generalized-schur-complement.md)
-- [Zero-gap rational LP certificate gives optimality](../../../rational-lp-gap-checker/optimal-of-checks-zero.md)
+- [Zero-gap rational LP certificate gives optimality](../../../convex-programs-and-certificates/rational-lp-gap-checker/optimal-of-checks-zero.md)
 
 ## Proof depends on
 
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 - [Second-order cone, rotated Lorentz cone, and self-duality](second-order-cone-and-self-duality.md)
 - [Self-duality of the PSD cone and generalized Schur complement equivalence](psd-cone-self-duality-and-generalized-schur-complement.md)
 

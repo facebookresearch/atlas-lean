@@ -14,9 +14,9 @@ Here the edges of $H$ are identified with the same edges of $K$; no vertices are
 
 ## Proof depends on
 
-- [Conditional weighted spanning-tree law under contraction](conditional-spanning-tree-law-under-contraction.md)
+- [Conditional weighted spanning-tree law under contraction](conditional-weighted-spanning-tree-law-under-contraction.md)
 - [Kirchhoff's edge-inclusion formula on a finite multigraph](kirchhoff-edge-inclusion-finite-multigraph.md)
-- [Rayleigh's monotonicity law for effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance-anti.md)
+- [Rayleigh's monotonicity law for effective resistance](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/effective-resistance-anti.md)
 
 ## Sources
 

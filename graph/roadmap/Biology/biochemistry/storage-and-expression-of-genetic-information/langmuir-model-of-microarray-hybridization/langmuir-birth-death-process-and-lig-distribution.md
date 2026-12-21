@@ -30,7 +30,7 @@ None.
 
 ## Related topics
 
-- [Law](../../../../Probability/distributions/continuous/truncated-gamma-mixtures/law.md) defines the saturated gamma mixture ($LIG$) law governing the limiting distributions of $M_1$ and the reflected occupancy of $M_2$.
+- [Law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/law.md) defines the saturated gamma mixture ($LIG$) law governing the limiting distributions of $M_1$ and the reflected occupancy of $M_2$.
 - [Limit theorem for stationary distributions of Langmuir birth–death processes](limit-theorem-for-stationary-langmuir-birth-death-processes.md) establishes the $N \to \infty$ stationary limits for $M_1$, $M_2$, and $M_3$.
 - [Stationary law of a finite birth–death chain](../../../../Probability/markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md) gives the unique stationary distribution by detailed balance.
 - [Noise](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/noise.md) and [Generator](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/generator.md) formalize the three symmetric rate-perturbation profiles and finite-chain generator.

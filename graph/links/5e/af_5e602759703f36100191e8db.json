@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/mcgarvey-realization-of-tournaments-with-ties/card-edge-voters.md"}], "id": "af_5e602759703f36100191e8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.card_edgeVoters"}}]}

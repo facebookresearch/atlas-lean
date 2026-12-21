@@ -9,7 +9,7 @@ Here the spacetime delta evaluates a test at $x=0,t=0$. The minus sign on the ne
 ## Depends on
 
 - [Two-sided delta trace of the free Schrödinger kernel](two-sided-delta-trace-of-the-free-schrodinger-kernel.md): specifies the free Schrödinger kernel used on each open time ray.
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
 - [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 

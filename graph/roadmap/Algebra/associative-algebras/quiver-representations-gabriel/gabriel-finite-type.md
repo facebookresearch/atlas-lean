@@ -4,7 +4,7 @@ Fix a field $k$ and a finite quiver $Q$ whose underlying undirected graph is non
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
 - [Classification of the simply laced Dynkin diagrams](dynkin-diagrams.md)

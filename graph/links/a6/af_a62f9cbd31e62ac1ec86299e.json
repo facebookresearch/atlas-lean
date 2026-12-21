@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/spectral-object-map/short-complex-map.md"}], "id": "af_a62f9cbd31e62ac1ec86299e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.Hom.shortComplexMap"}}]}

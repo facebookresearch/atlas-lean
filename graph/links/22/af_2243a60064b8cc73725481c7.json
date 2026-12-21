@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/integration-of-metabolism/static-energy-balance-estimates/weight-rule.md"}], "id": "af_2243a60064b8cc73725481c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biochemistry.StaticEnergyBalance.weightRule"}}]}

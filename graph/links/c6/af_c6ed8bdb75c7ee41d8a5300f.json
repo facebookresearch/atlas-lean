@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/power-utility-bargaining/feasible-splits.md"}], "id": "af_c6ed8bdb75c7ee41d8a5300f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PowerUtilityBargaining.feasibleSplits"}}]}

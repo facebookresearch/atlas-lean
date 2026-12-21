@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-map-cone-cylinder-apply.md"}], "id": "af_1dd4f89aec0b79e3305d6d84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneMap_coneCylinder_apply"}}]}

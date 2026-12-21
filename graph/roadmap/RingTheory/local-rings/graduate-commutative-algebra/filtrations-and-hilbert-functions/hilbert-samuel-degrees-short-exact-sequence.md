@@ -33,7 +33,7 @@ maximal ideal of $R$. Then:
 ## Proof depends on
 
 - [Hilbert–Samuel functions in a short exact sequence](hilbert-samuel-functions-short-exact-sequence.md)
-- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../adic-and-derived-completion/artin-rees-lemma.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 

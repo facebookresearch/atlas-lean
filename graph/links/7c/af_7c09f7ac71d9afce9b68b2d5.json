@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/lookup-eq-some-iff.md"}], "id": "af_7c09f7ac71d9afce9b68b2d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.lookup_eq_some_iff"}}]}

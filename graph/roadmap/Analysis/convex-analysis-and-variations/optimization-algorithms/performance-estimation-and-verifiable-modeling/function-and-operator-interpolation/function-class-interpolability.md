@@ -15,12 +15,12 @@ A finite system of algebraic inequalities on the data $\{(x_i, g_i, f_i)\}_{i \i
 ## Depends on
 
 - [The class of smooth strongly convex functions](smooth-strongly-convex-function-class.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 
 - [The class of smooth strongly convex functions](smooth-strongly-convex-function-class.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

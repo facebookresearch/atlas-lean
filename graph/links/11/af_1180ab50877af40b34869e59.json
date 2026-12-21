@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/point-cutoff/point-cutoff-norm-apply-le.md"}], "id": "af_1180ab50877af40b34869e59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.pointCutoff_norm_apply_le"}}]}

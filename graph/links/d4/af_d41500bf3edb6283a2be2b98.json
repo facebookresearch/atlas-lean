@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/proof-certificates/is-rup-iff-up-conflict.md"}], "id": "af_d41500bf3edb6283a2be2b98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.isRUP_iff_upConflict"}}]}

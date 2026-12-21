@@ -69,6 +69,25 @@ namespace LaneEmden3
 
 -/
 
+/-- A function with derivative `f' x` at every point of a convex set `s`, with `f' ≥ 0` on
+the interior of `s`, is monotone on `s`. -/
+private lemma monotoneOn_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} {s : Set ℝ} (hs : Convex ℝ s)
+    (hd : ∀ x ∈ s, HasDerivAt f (f' x) x) (hnn : ∀ x ∈ interior s, 0 ≤ f' x) :
+    MonotoneOn f s :=
+  monotoneOn_of_hasDerivWithinAt_nonneg hs (fun x hx => (hd x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hd x (interior_subset hx)).hasDerivWithinAt) hnn
+
+/-- A function with derivative `f' x` at every point of a convex set `s`, with `f' ≤ 0` on
+the interior of `s`, is antitone on `s`. -/
+private lemma antitoneOn_of_hasDerivAt_nonpos {f f' : ℝ → ℝ} {s : Set ℝ} (hs : Convex ℝ s)
+    (hd : ∀ x ∈ s, HasDerivAt f (f' x) x) (hnp : ∀ x ∈ interior s, f' x ≤ 0) :
+    AntitoneOn f s := by
+  have h : MonotoneOn (fun x => -f x) s :=
+    monotoneOn_of_hasDerivAt_nonneg hs (f' := fun x => -(f' x)) (fun x hx => (hd x hx).neg)
+      (fun x hx => neg_nonneg.mpr (hnp x hx))
+  intro x hx y hy hxy
+  exact le_of_neg_le_neg (h hx hy hxy)
+
 /-- No pair `(θ, m)` with `θ' = -m / r²`, `m' = r² θ³` and `θ > 0` on all of `(0, ∞)`
 exists. -/
 lemma no_global_positive (θ m : ℝ → ℝ)
@@ -77,17 +96,10 @@ lemma no_global_positive (θ m : ℝ → ℝ)
     (hpos : ∀ r, 0 < r → 0 < θ r) : False := by
   -- Step 1: `m` monotone on `(0, ∞)`.
   have hmono : MonotoneOn m (Ioi 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi 0)
-      (f' := fun r => r ^ 2 * θ r ^ 3)
-    · intro x hx
-      exact (hm x hx).continuousAt.continuousWithinAt
-    · intro x hx
-      rw [interior_Ioi] at hx
-      exact (hm x hx).hasDerivWithinAt
-    · intro x hx
-      rw [interior_Ioi] at hx
-      have := hpos x hx
-      positivity
+    refine monotoneOn_of_hasDerivAt_nonneg (convex_Ioi 0) hm fun x hx => ?_
+    rw [interior_Ioi] at hx
+    have := hpos x hx
+    positivity
   by_cases hcase : ∃ r₀, 0 < r₀ ∧ 0 < m r₀
   · obtain ⟨r₀, hr₀, hmr₀⟩ := hcase
     have hmpos : ∀ r, r₀ ≤ r → 0 < m r := fun r hr =>
@@ -97,18 +109,11 @@ lemma no_global_positive (θ m : ℝ → ℝ)
       intro r hr
       have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
       have hanti : AntitoneOn (fun s => θ s - m r * s⁻¹) (Icc r (2 * r)) := by
-        apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc r (2 * r))
-          (f' := fun s => -(m s) / s ^ 2 - m r * (-(s ^ 2)⁻¹))
-        · intro x hx
-          have hx0 : 0 < x := lt_of_lt_of_le hr0 hx.1
-          exact (((hθ x hx0).sub ((hasDerivAt_inv hx0.ne').const_mul (m r)))).continuousAt
-            |>.continuousWithinAt
-        · intro x hx
-          rw [interior_Icc] at hx
-          have hx0 : 0 < x := lt_trans hr0 hx.1
-          exact ((hθ x hx0).sub ((hasDerivAt_inv hx0.ne').const_mul (m r))).hasDerivWithinAt
-        · intro x hx
-          rw [interior_Icc] at hx
+        refine antitoneOn_of_hasDerivAt_nonpos (convex_Icc r (2 * r))
+          (f' := fun s => -(m s) / s ^ 2 - m r * (-(s ^ 2)⁻¹)) (fun x hx => ?_) (fun x hx => ?_)
+        · have hx0 : 0 < x := lt_of_lt_of_le hr0 hx.1
+          exact (hθ x hx0).sub ((hasDerivAt_inv hx0.ne').const_mul (m r))
+        · rw [interior_Icc] at hx
           have hx0 : 0 < x := lt_trans hr0 hx.1
           have hmx : m r ≤ m x := hmono hr0 hx0 hx.1.le
           have hx2 : 0 < x ^ 2 := by positivity
@@ -134,31 +139,24 @@ lemma no_global_positive (θ m : ℝ → ℝ)
       have hm2 : m r ^ 2 ≠ 0 := by have := hmpos r hr; positivity
       exact (((hm r hr0).pow 2).inv hm2).add ((Real.hasDerivAt_log hr0.ne').div_const 4)
     have hFanti : AntitoneOn F (Ici r₀) := by
-      apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici r₀)
-        (f' := fun r => -((2 : ℕ) * m r ^ (2 - 1) * (r ^ 2 * θ r ^ 3)) / (m r ^ 2) ^ 2 + r⁻¹ / 4)
-      · intro x hx
-        exact (hFderiv x hx).continuousAt.continuousWithinAt
-      · intro x hx
-        rw [interior_Ici] at hx
-        exact (hFderiv x (le_of_lt hx)).hasDerivWithinAt
-      · intro x hx
-        rw [interior_Ici] at hx
-        have hxr : r₀ ≤ x := le_of_lt hx
-        have hx0 : 0 < x := lt_trans hr₀ hx
-        have hmx := hmpos x hxr
-        have hθx := hpos x hx0
-        have hk := hkey x hxr
-        -- `m³ ≤ 8 x (x² θ³)`
-        have hcube : m x ^ 3 ≤ 8 * x * (x ^ 2 * θ x ^ 3) := by
-          have := pow_le_pow_left₀ hmx.le hk 3
-          nlinarith [this]
-        have hrw : -((2 : ℕ) * m x ^ (2 - 1) * (x ^ 2 * θ x ^ 3)) / (m x ^ 2) ^ 2 + x⁻¹ / 4
-            = (m x ^ 3 - 8 * x * (x ^ 2 * θ x ^ 3)) / (4 * x * m x ^ 3) := by
-          field_simp
-          push_cast
-          ring
-        rw [hrw]
-        exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
+      refine antitoneOn_of_hasDerivAt_nonpos (convex_Ici r₀) hFderiv fun x hx => ?_
+      rw [interior_Ici] at hx
+      have hxr : r₀ ≤ x := le_of_lt hx
+      have hx0 : 0 < x := lt_trans hr₀ hx
+      have hmx := hmpos x hxr
+      have hθx := hpos x hx0
+      have hk := hkey x hxr
+      -- `m³ ≤ 8 x (x² θ³)`
+      have hcube : m x ^ 3 ≤ 8 * x * (x ^ 2 * θ x ^ 3) := by
+        have := pow_le_pow_left₀ hmx.le hk 3
+        nlinarith [this]
+      have hrw : -((2 : ℕ) * m x ^ (2 - 1) * (x ^ 2 * θ x ^ 3)) / (m x ^ 2) ^ 2 + x⁻¹ / 4
+          = (m x ^ 3 - 8 * x * (x ^ 2 * θ x ^ 3)) / (4 * x * m x ^ 3) := by
+        field_simp
+        push_cast
+        ring
+      rw [hrw]
+      exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
     -- Contradiction from the divergent logarithm.
     set R : ℝ := max r₀ (Real.exp (4 * |F r₀| + 4)) with hR
     have hR₀ : r₀ ≤ R := le_max_left _ _
@@ -173,31 +171,18 @@ lemma no_global_positive (θ m : ℝ → ℝ)
   · -- Step 2: `m ≤ 0` on `(0, ∞)`.
     push Not at hcase
     have hθmono : MonotoneOn θ (Ioi 0) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi 0)
-        (f' := fun r => -(m r) / r ^ 2)
-      · intro x hx
-        exact (hθ x hx).continuousAt.continuousWithinAt
-      · intro x hx
-        rw [interior_Ioi] at hx
-        exact (hθ x hx).hasDerivWithinAt
-      · intro x hx
-        rw [interior_Ioi] at hx
-        have := hcase x hx
-        exact div_nonneg (by linarith) (by positivity)
+      refine monotoneOn_of_hasDerivAt_nonneg (convex_Ioi 0) hθ fun x hx => ?_
+      rw [interior_Ioi] at hx
+      have := hcase x hx
+      exact div_nonneg (by linarith) (by positivity)
     set c := θ 1 with hc
     have hc0 : 0 < c := hpos 1 one_pos
     have hgmono : MonotoneOn (fun r => m r - c ^ 3 * r) (Ici 1) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 1)
-        (f' := fun r => r ^ 2 * θ r ^ 3 - c ^ 3 * 1)
-      · intro x hx
-        have hx0 : (0 : ℝ) < x := lt_of_lt_of_le one_pos hx
-        exact ((hm x hx0).sub ((hasDerivAt_id x).const_mul (c ^ 3))).continuousAt.continuousWithinAt
-      · intro x hx
-        rw [interior_Ici] at hx
-        have hx0 : (0 : ℝ) < x := lt_trans one_pos hx
-        exact ((hm x hx0).sub ((hasDerivAt_id x).const_mul (c ^ 3))).hasDerivWithinAt
-      · intro x hx
-        rw [interior_Ici] at hx
+      refine monotoneOn_of_hasDerivAt_nonneg (convex_Ici 1)
+        (f' := fun r => r ^ 2 * θ r ^ 3 - c ^ 3 * 1) (fun x hx => ?_) (fun x hx => ?_)
+      · have hx0 : (0 : ℝ) < x := lt_of_lt_of_le one_pos hx
+        exact (hm x hx0).sub ((hasDerivAt_id x).const_mul (c ^ 3))
+      · rw [interior_Ici] at hx
         have hx0 : (0 : ℝ) < x := lt_trans one_pos hx
         have hθx : c ≤ θ x := hθmono (mem_Ioi.mpr one_pos) hx0 hx.le
         have h3 : c ^ 3 ≤ θ x ^ 3 := pow_le_pow_left₀ hc0.le hθx 3

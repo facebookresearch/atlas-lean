@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/signature-of-a-path/has-deriv-at-signature-concat.md"}], "id": "af_dd3e6ea7ed22a063ef2215d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.hasDerivAt_signature_concat"}}]}

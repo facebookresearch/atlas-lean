@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/randomized-search-trees/expected-depth-in-random-search-trees.md"}], "id": "af_618d16dd282739c78d1610a9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.key_tree_law_and_expected_depth"}}]}
