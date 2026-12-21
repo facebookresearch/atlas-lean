@@ -196,9 +196,12 @@ private lemma residueRows {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
   exact ⟨A.1,L.1,T.1,A.2,L.2,T.2⟩
 
 /-- **The two ramified fibers and the different of the quartic of discriminant 117.**
-Let $\alpha$ be a root of $T^4+2T^2+3T+1$, whose discriminant is $117=3^2\cdot13$; the ring of
-integers is $\mathbb Z[\alpha]$. The prime above three is principal; above thirteen there is one
-repeated degree-one prime and one degree-two prime.
+Let $K$ be a number field and $\alpha\in\mathcal O_K$ a root of $T^4+2T^2+3T+1$ such that
+$1,\alpha,\alpha^2,\alpha^3$ is a $\mathbb Q$-basis of $K$, so $K=\mathbb Q(\alpha)$. Put
+$P=(3,\alpha^2+1)$, $Q=(13,\alpha-10)$ and $T=(13,\alpha^2+7\alpha+3)$. Then
+$\mathcal O_K=\mathbb Z[\alpha]$, the discriminant of $K$ is $117=3^2\cdot13$, and $P$, $Q$, $T$
+are maximal ideals with $Q\ne T$ and norms $9$, $13$, $169$. Moreover $P=(\alpha^2+1)$, $(3)=P^2$,
+$(13)=Q^2T$, and the different $\mathfrak D_{K/\mathbb Q}$ equals $PQ$, of norm $117$.
 
 Source: K. Conrad, [*Dedekind’s index theorem*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/dedekind-index-thm.pdf),
 Example 2.9, p. 4. The prime ideals $(3,\alpha^2+1)$, $(13,\alpha-10)$, $(13,\alpha^2+7\alpha+3)$
@@ -277,7 +280,10 @@ public theorem the_two_ramified_ideal_fibers_of_the_quartic_of_discriminant_117
     change span {(3:𝓞 K)}=P^2; rw [pp,square],ff.symm,dprod,dn⟩
 
 /-- **Only the zero residue vector gives an integral third of a quartic numerator.**
-This is the denominator-three saturation certificate in the power basis of discriminant 117.
+Let $K$ be a number field and $\alpha\in\mathcal O_K$ a root of $T^4+2T^2+3T+1$ such that
+$1,\alpha,\alpha^2,\alpha^3$ is a $\mathbb Q$-basis of $K$. For $v_0,\ldots,v_3\in\{0,1,2\}$, the
+element $\bigl(\sum_{j=0}^3 v_j\alpha^j\bigr)/3$ of $K$ is integral over $\mathbb Z$ if and only if
+all four $v_j$ are zero.
 
 Source: K. Conrad, [*Dedekind’s index theorem*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/dedekind-index-thm.pdf),
 Example 2.9, p. 4. The 81-case formulation is derived here. -/
