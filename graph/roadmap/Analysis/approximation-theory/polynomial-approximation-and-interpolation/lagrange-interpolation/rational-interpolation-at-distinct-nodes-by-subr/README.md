@@ -6,12 +6,15 @@ Given values at distinct elements of a field, a bound on the numerator and denom
 - [The Euclidean criterion for rational interpolation at distinct nodes](euclidean-criterion-for-rational-interpolation.md)
 - [Polynomial equality from agreement at distinct nodes](polynomial-equality-at-distinct-nodes.md)
 - [Reconstructing a rational interpolant from a subresultant](subresultant-reconstruction.md)
-- [Subset sums for the numerator and denominator of a rational interpolant](subset-sum-formulas.md)
+- [Sylvester’s single sum for the interpolation subresultant](subresultant-single-sum.md)
+- [Sylvester’s single sum for the interpolation cofactor](cofactor-single-sum.md)
+- [A node test for rational interpolation by subset sums](subset-sum-node-test.md)
 
 ## Related results
 
 - [Lagrange interpolant](../eval-interpolant.md), the polynomial interpolant for real data.
 - [The Lagrange interpolant matches the function at the nodes](../eval-interpolant-at-node.md)
+- [Barycentric weights](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/barycentric-weights.md)
 - [First barycentric formula](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/first-barycentric-formula.md), the field-valued polynomial basis formula.
 - [The subresultant determinant of two univariate polynomials](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/shifted-determinant.md)
 - [A subresultant has a polynomial combination with bounded cofactor degrees](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/bounded-cofactors.md)
