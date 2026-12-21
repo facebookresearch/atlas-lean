@@ -23,4 +23,4 @@ This is an identity of meromorphic functions on the plane: it agrees with $\int_
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=43), MAT 205A, revision of May 14, 2020, §14, Theorem 31(4)–(5), printed p. 40; the splitting and continuation argument is on p. 42.
+- Dan Romik, *Complex Analysis Lecture Notes* (not read; unverified), MAT 205A, revision of May 14, 2020, §14, Theorem 31(4)–(5), printed p. 40; the splitting and continuation argument is on p. 42.

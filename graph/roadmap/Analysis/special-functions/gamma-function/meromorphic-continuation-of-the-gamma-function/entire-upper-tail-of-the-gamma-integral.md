@@ -25,7 +25,7 @@ Attach the local integrable exponential majorants for the tail integrand and its
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=45), MAT 205A, revision of May 14, 2020, §14, proof of Theorem 31, paragraph following the split at $1$, printed p. 42.
+- Dan Romik, *Complex Analysis Lecture Notes* (not read; unverified), MAT 205A, revision of May 14, 2020, §14, proof of Theorem 31, paragraph following the split at $1$, printed p. 42.
 
 ## Related topics
 

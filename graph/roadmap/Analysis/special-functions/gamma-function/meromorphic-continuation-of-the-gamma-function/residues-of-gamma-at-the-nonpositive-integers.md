@@ -27,4 +27,4 @@ Thus the coefficient of $(s+n)^{-1}$ is nonzero and there are no higher negative
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=43), MAT 205A, revision of May 14, 2020, §14, Theorem 31(9), printed p. 40; continuation by the recurrence on pp. 41–42 and the alternative series argument on p. 42.
+- Dan Romik, *Complex Analysis Lecture Notes* (not read; unverified), MAT 205A, revision of May 14, 2020, §14, Theorem 31(9), printed p. 40; continuation by the recurrence on pp. 41–42 and the alternative series argument on p. 42.
