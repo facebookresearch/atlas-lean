@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Common rank windows under equal retention
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2, p. 169. Vadhan defines variation by the largest event discrepancy. The equal-retention score tables and their simultaneous window representation are defined and proved here. -/
+Source: The equal-retention score tables and their simultaneous window representation are
+defined and proved here. -/
 
 namespace RankWindowBalancedRetentionTest
 open MathlibExt.Probability.RankWindowBalancedRetention

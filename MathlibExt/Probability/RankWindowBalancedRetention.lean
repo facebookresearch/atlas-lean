@@ -16,10 +16,8 @@ import Mathlib.Tactic
 /-!
 # Common rank windows under equal retention
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169. Vadhan defines variation by the largest event discrepancy. The
-equal-retention score tables and their simultaneous window representation are defined and proved
-here.
+Source: The equal-retention score tables and their simultaneous window representation are
+defined and proved here.
 -/
 
 @[expose] public section
@@ -31,9 +29,7 @@ For a start $l$, width $k$ and interpolation fraction $t$, take a mixture of the
 indicators of the adjacent half-open windows $[l,l+k)$ and $[l+1,l+1+k)$, giving the
 second weight $t$. For $0≤t≤1$, only the two boundary ranks can be partly retained.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169. Vadhan defines a distinguishing event. This fractional mask on an
-ordered roster is defined here. -/
+Source: Defined here. -/
 def mask (k l : ℕ) (t : ℝ) (i : ℕ) : ℝ :=
   (1-t)*(if i ∈ Finset.Ico l (l+k) then 1 else 0) +
     t*(if i ∈ Finset.Ico (l+1) (l+1+k) then 1 else 0)
@@ -95,9 +91,7 @@ between zero and one at each rank. There exists one shared start and interpolati
 fraction: applying that same sliding window to every bank preserves both the quota and
 the combined score. This does not require preserving each bank's score separately.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169. Vadhan defines statistical distance by event probabilities. The
-equal-mass window representation is proved here. -/
+Source: Derived here. -/
 theorem compress {I : Type*} [Fintype I] (n k : ℕ) (lt : k < n)
     (a x : I → ℕ → ℝ) (sorted : ∀ j, Monotone (a j))
     (box : ∀ j i, i < n → x j i ∈ Set.Icc 0 1) (quota : ∀ j, ∑ i ∈ Finset.range n, x j i = (k :
