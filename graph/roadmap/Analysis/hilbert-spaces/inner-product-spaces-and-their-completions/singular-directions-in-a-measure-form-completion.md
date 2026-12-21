@@ -10,6 +10,7 @@ The map back to $H$, extending the inclusion of continuous functions, sends $(u,
 
 ## Depends on
 
+- [Closability and closure of a semibounded quadratic form](../../operator-theory/spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/closure-of-a-semibounded-form.md)
 - [Hilbert space](hilbert-space.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue decomposition theorem](../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
