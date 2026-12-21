@@ -31,8 +31,8 @@ Every compact subset lies in one stage, whether or not the stages themselves are
 
 Source: Follows the compact-image argument of J. P. May, *A Concise Course in Algebraic Topology*
 ([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
-Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
-final lemma on p. 67. The $T_1$ weak-topology formulation is derived here. -/
+Chicago Press (1999), Chapter 9, §4, final lemma (not read; unverified). The $T_1$ weak-topology
+formulation is derived here. -/
 public theorem capture [T1Space X] (S : ℕ →o Set X) (cover : ⋃ n, S n = univ)
     (weak : IsCoherentWith (range S)) (K : Set X) (hK : IsCompact K) : ∃ n, K ⊆ S n := by
   classical
@@ -60,8 +60,7 @@ empty coordinate set, where the classes describe path components.
 
 Source: Derived from the representative argument in J. P. May, *A Concise Course in Algebraic
 Topology* ([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-University of Chicago Press (1999); page numbers of the author's undated revised online edition,
-Chapter 9, §4, final lemma on p. 67. -/
+University of Chicago Press (1999), Chapter 9, §4, final lemma (not read; unverified). -/
 public theorem represented (S : ι → Set X) (x : X) (hx : ∀ i, x ∈ S i) (N : Type*) (cap :
     ∀ K : Set X, IsCompact K → ∃ i, K ⊆ S i)
     (a : HomotopyGroup N X x) : ∃ i, ∃ b : HomotopyGroup N (S i) ⟨x, hx i⟩,
@@ -82,8 +81,7 @@ original stage.
 
 Source: Derived here from the compact tests in J. P. May, *A Concise Course in Algebraic Topology*
 ([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
-Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
-final lemma on p. 67. -/
+Chicago Press (1999), Chapter 9, §4, final lemma (not read; unverified). -/
 public theorem eventually_eq [IsDirectedOrder ι] (N : Type*)
     (cap : ∀ K : Set X, IsCompact K → ∃ i, K ⊆ S i) {i j : ι}
     (a : HomotopyGroup N (S i) ⟨x, hx i⟩) (b : HomotopyGroup N (S j) ⟨x, hx j⟩) :

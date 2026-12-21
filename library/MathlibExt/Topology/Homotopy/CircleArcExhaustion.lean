@@ -67,8 +67,7 @@ first homotopy groups is trivial, although the first homotopy group of the circl
 cyclic. A set-theoretic increasing cover, even by closed subspaces, is not enough.
 
 Source: Derived here to distinguish the weak-topology hypothesis in J. P. May, *A Concise Course in
-Algebraic Topology*, University of Chicago Press (1999); page numbers of the author's undated
-revised online edition, Chapter 9, §4, p. 67
+Algebraic Topology*, University of Chicago Press (1999), Chapter 9, §4 (not read; unverified)
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem closed_arcs : ∃ (S : ℕ →o Set (AddCircle (1 : ℝ))) (hx : ∀ i, (0 : AddCircle
     (1 : ℝ)) ∈ S i),
