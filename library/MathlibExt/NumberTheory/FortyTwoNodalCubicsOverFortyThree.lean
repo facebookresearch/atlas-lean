@@ -11,6 +11,10 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Data.Nat.Totient
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import MathlibExt.NumberTheory.NodalCubicPointCount
 import Mathlib.Tactic
 
 namespace MetaMathlibExt
@@ -24,7 +28,6 @@ public def smooth (i : R) (x y : K) := onCurve i x y ∧ (2*y≠0 ∨ 3*x^2-3*(r
 public def coords (i : R) (t : K) : K×K := (t^2-2*r i,t*(t^2-3*r i))
 public abbrev legal (i : R) (t : K) := t^2≠3*r i
 public abbrev slopes (i : R) := Option {t:K // legal i t}
-public abbrev points (i : R) := Option {p:K×K // smooth i p.1 p.2}
 private lemma nonzero (i : R) : r i≠0 := (by decide +kernel : ∀ i:R,r i≠0) i
 private lemma on (i : R) (t : K) : onCurve i (coords i t).1 (coords i t).2 := by
   unfold onCurve coords; dsimp; ring
@@ -46,14 +49,6 @@ legal i t ∧ coords i t=(x,y) := by
   · unfold coords; rw [t2]; ext <;> dsimp
     · ring
     · field_simp [dx]; ring
-public def equiv (i : R) : slopes i ≃ points i := Equiv.optionCongr {
-  toFun:=fun ⟨t,h⟩ => ⟨coords i t,sm i t h⟩
-  invFun:=fun ⟨⟨x,y⟩,h⟩ => ⟨y/(x-r i),(recover i x y h).1⟩
-  left_inv:=by
-    rintro ⟨t,h⟩; apply Subtype.ext
-    change t*(t^2-3*r i)/(t^2-2*r i-r i)=t
-    rw [show t^2-2*r i-r i=t^2-3*r i by ring, mul_div_cancel_right₀ _ (sub_ne_zero.mpr h)]
-  right_inv:=by rintro ⟨⟨x,y⟩,h⟩; apply Subtype.ext; exact (recover i x y h).2 }
 public abbrev T := Fin 44
 public def inf : T := 43
 public def encodeSlope (t : K) : T := ⟨t.val,by have := ZMod.val_lt t; omega⟩
@@ -441,61 +436,254 @@ private lemma law (i : R) (j k : Fin (size i)) : plus i (pt i j) (pt i k)=pt i (
     · exact law41
   exact of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp h j (List.mem_finRange
     _)) k (List.mem_finRange _))
-public def chord (i : R) (t u v : K) := t*u+t*v+u*v+3*r i=0
-private lemma signed (i : R) (t u : K)
-    (h : t + u ≠ 0) : chord i t u (-((t * u + 3 * r i) / (t + u))) := by
-  unfold chord; field_simp; ring
-public def periodAt (i : R) (t : T) := size i/(size i).gcd (phase i t).val
-public def expected (i : R) (n : ℕ) := if n∣size i then n.totient else 0
-private lemma lineSection (i : R) (t u x : K) (h : t + u ≠ 0) :
-    let v:= -((t*u+3*r i)/(t+u)); let m:=t+u+v; let b:=t*u*v+2*r i*m
-    (coords i x).2-m*(coords i x).1-b=(x-t)*(x-u)*(x-v) := by
-  dsimp only [coords]; have e:=signed i t u h; unfold chord at e
-  linear_combination -x*e
-private lemma actualOrder (i : R) (j : Fin (size i)) (n : ℕ) :
-    pt i (n • j)=pt i 0 ↔ periodAt i (pt i j)∣n := by
-  have inj : Function.Injective (pt i) := fun a b h => (bij i).injective (Subtype.ext h)
-  rw [inj.eq_iff]; have e:phase i (pt i j)=j := (bij i).left_inv j
-  let h:=ZMod.finEquiv (size i)
-  have z : h j=(j.val:ZMod (size i)) := by
-    have forN (m:ℕ) [NeZero m] (t:Fin m) : ZMod.finEquiv m t=(t.val:ZMod m) := by
-      cases m with
-      | zero => exact False.elim (NeZero.ne 0 rfl)
-      | succ m => apply Fin.ext; change t.val=t.val%(m+1); exact (Nat.mod_eq_of_lt t.isLt).symm
-    exact forN _ j
-  rw [periodAt,e,←ZMod.addOrderOf_coe j.val (NeZero.ne _),←z]
-  rw [addOrderOf_dvd_iff_nsmul_eq_zero,←map_nsmul,←h.map_zero,h.injective.eq_iff]
+/-- **The nodal cubics as Weierstrass curves.** For `i : R` and $r=$ `r i`, the Weierstrass curve
+over $\mathbb F_{43}$ with $a_1=a_2=a_3=0$, $a_4=-3r^2$ and $a_6=2r^3$. Its equation is
+$y^2=x^3-3r^2x+2r^3=(x-r)^2(x+2r)$. -/
+public def W (i : R) : WeierstrassCurve.Affine K := ⟨0, 0, 0, -3 * r i ^ 2, 2 * r i ^ 3⟩
+
+private lemma W_equation (i : R) (x y : K) : (W i).Equation x y ↔ onCurve i x y := by
+  rw [WeierstrassCurve.Affine.equation_iff]; unfold onCurve W; dsimp only
+  constructor <;> intro h <;> linear_combination h
+
+private lemma W_nonsingular (i : R) (x y : K) : (W i).Nonsingular x y ↔ smooth i x y := by
+  rw [WeierstrassCurve.Affine.nonsingular_iff', W_equation]; unfold smooth W; dsimp only
+  constructor
+  · rintro ⟨h, h'⟩; refine ⟨h, h'.symm.imp (fun e z => e (by linear_combination z))
+      (fun e z => e (by linear_combination -z))⟩
+  · rintro ⟨h, h'⟩; refine ⟨h, h'.symm.imp (fun e z => e (by linear_combination -z))
+      (fun e z => e (by linear_combination z))⟩
+
+private def splus (i : R) (t u : K) : K := (t*u+3*r i)/(t+u)
+
+private lemma splus_legal (i : R) {t u : K} (ht : legal i t) (hu : legal i u) (h : t + u ≠ 0) :
+    legal i (splus i t u) := by
+  unfold splus; intro e
+  have key : ((t*u+3*r i)/(t+u))^2 - 3*r i = (t^2-3*r i)*(u^2-3*r i)/(t+u)^2 := by
+    field_simp; ring
+  rw [e, sub_self] at key
+  exact (div_ne_zero (mul_ne_zero (sub_ne_zero.mpr ht) (sub_ne_zero.mpr hu))
+    (pow_ne_zero 2 h)) key.symm
+
+private def pt0 (i : R) (t : K) (h : legal i t) : (W i).Point :=
+  .some _ _ ((W_nonsingular i _ _).mpr (sm i t h))
+
+private lemma add_pt (i : R) (t u : K) (ht : legal i t) (hu : legal i u) :
+    pt0 i t ht + pt0 i u hu =
+      if h : t+u=0 then 0 else pt0 i (splus i t u) (splus_legal i ht hu h) := by
+  unfold pt0
+  by_cases h : t+u=0
+  · simp only [h, ↓reduceDIte]
+    have hu' : u = -t := by linear_combination h
+    subst hu'
+    apply WeierstrassCurve.Affine.Point.add_of_Y_eq
+    · simp [coords]
+    · simp [coords, W]
+  · simp only [h, ↓reduceDIte]
+    have hxy : ¬((coords i t).1 = (coords i u).1 ∧
+        (coords i t).2 = (W i).negY (coords i u).1 (coords i u).2) := by
+      rintro ⟨hx, hy⟩
+      simp only [coords, W, WeierstrassCurve.Affine.negY] at hx hy
+      have tu : (t-u)*(t+u) = 0 := by linear_combination hx
+      rcases mul_eq_zero.mp tu with a | a
+      · have : t = u := by linear_combination a
+        subst this
+        have : 2*(t*(t^2-3*r i)) = 0 := by linear_combination hy
+        have t0 : t = 0 := by
+          rcases mul_eq_zero.mp this with b | b
+          · exact absurd b (by decide)
+          · rcases mul_eq_zero.mp b with c | c
+            · exact c
+            · exact absurd (sub_eq_zero.mp c) ht
+        apply h; rw [t0]; ring
+      · exact h a
+    rw [WeierstrassCurve.Affine.Point.add_some hxy, WeierstrassCurve.Affine.Point.some.injEq]
+    have hl : (W i).slope (coords i t).1 (coords i u).1 (coords i t).2 (coords i u).2 =
+        t + u - splus i t u := by
+      by_cases tu : t = u
+      · subst tu
+        have t0 : t ≠ 0 := by rintro rfl; exact h (by ring)
+        have y0 : (coords i t).2 ≠ (W i).negY (coords i t).1 (coords i t).2 := by
+          intro e; apply hxy; exact ⟨rfl, e⟩
+        rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl y0]
+        simp only [coords, W, WeierstrassCurve.Affine.negY, splus, zero_mul, sub_zero,
+          mul_zero, add_zero]
+        have d : t * (t ^ 2 - 3 * r i) ≠ 0 := mul_ne_zero t0 (sub_ne_zero.mpr ht)
+        have two : (2 : K) ≠ 0 := by decide
+        have d2 : t * (t ^ 2 - 3 * r i) - -(t * (t ^ 2 - 3 * r i)) ≠ 0 := by
+          intro e; apply d
+          have e2 : 2 * (t * (t ^ 2 - 3 * r i)) = 0 := by linear_combination e
+          exact (mul_eq_zero.mp e2).resolve_left two
+        have tt : t + t ≠ 0 := h
+        rw [eq_sub_iff_add_eq, div_add_div _ _ d2 tt, div_eq_iff (mul_ne_zero d2 tt)]
+        ring
+      · have xne : (coords i t).1 ≠ (coords i u).1 := by
+          intro e; simp only [coords] at e
+          have : (t-u)*(t+u) = 0 := by linear_combination e
+          rcases mul_eq_zero.mp this with a | a
+          · exact tu (by linear_combination a)
+          · exact h a
+        rw [WeierstrassCurve.Affine.slope_of_X_ne xne]
+        simp only [coords, splus] at xne ⊢
+        have d : t ^ 2 - 2 * r i - (u ^ 2 - 2 * r i) ≠ 0 := sub_ne_zero.mpr xne
+        rw [eq_sub_iff_add_eq, div_add_div _ _ d h, div_eq_iff (mul_ne_zero d h)]
+        ring
+    rw [hl]
+    simp only [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.addY,
+      WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.negY, coords, W, splus]
+    constructor
+    · field_simp; ring
+    · field_simp; ring
+
+private abbrev W' (i : R) : WeierstrassCurve.Affine K := ⟨0, 3 * r i, 0, 0, 0⟩
+
+private lemma shift_nonsingular (i : R) (x y : K) :
+    (W i).Nonsingular x y ↔ (W' i).Nonsingular (x - r i) y := by
+  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.nonsingular_iff',
+    WeierstrassCurve.Affine.equation_iff, WeierstrassCurve.Affine.equation_iff]
+  simp only [W]
+  have e1 : (x ^ 3 + 0 * x ^ 2 + -3 * r i ^ 2 * x + 2 * r i ^ 3) =
+      ((x - r i) ^ 3 + 3 * r i * (x - r i) ^ 2 + 0 * (x - r i) + 0) := by ring
+  have e2 : (0 * y - (3 * x ^ 2 + 2 * 0 * x + -3 * r i ^ 2)) =
+      (0 * y - (3 * (x - r i) ^ 2 + 2 * (3 * r i) * (x - r i) + 0)) := by ring
+  rw [e1, e2]; simp only [zero_mul, add_zero]
+
+private noncomputable def shiftEquiv (i : R) : (W i).Point ≃ (W' i).Point :=
+  ((W i).nonsingularPointEquiv.trans (Equiv.optionCongr
+    { toFun := fun p => ⟨(p.1.1 - r i, p.1.2), (shift_nonsingular i _ _).mp p.2⟩
+      invFun := fun p => ⟨(p.1.1 + r i, p.1.2), (shift_nonsingular i _ _).mpr (by simpa using p.2)⟩
+      left_inv := fun p => by ext <;> simp
+      right_inv := fun p => by ext <;> simp })).trans (W' i).nonsingularPointEquiv.symm
+
+private lemma IsSquare_iff (a : K) : IsSquare a ↔ ∃ t : K, t ^ 2 = a := by
+  constructor
+  · rintro ⟨t, ht⟩; exact ⟨t, by rw [ht]; ring⟩
+  · rintro ⟨t, ht⟩; exact ⟨t, by rw [← ht]; ring⟩
+
+private lemma cyclic_facts {G : Type*} [AddCommGroup G] (n : ℕ) [NeZero n] (e : ZMod n ≃+ G) :
+    Nat.card G = n ∧
+      ∀ d, d ∣ n → Nat.card {P : G // addOrderOf P = d} = d.totient := by
+  have card : Nat.card G = n := by rw [← Nat.card_congr e.toEquiv, Nat.card_zmod]
+  refine ⟨card, fun d hd => ?_⟩
+  let : Fintype G := Fintype.ofEquiv _ e.toEquiv
+  have : IsAddCyclic G := isAddCyclic_of_surjective e.toAddMonoidHom e.surjective
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  apply IsAddCyclic.card_addOrderOf_eq_totient
+  rwa [← Nat.card_eq_fintype_card, card]
+
+
+private def toPt (i : R) : slopes i → (W i).Point
+  | none => 0
+  | some t => pt0 i t.1 t.2
+
+private lemma toPt_bij (i : R) : Function.Bijective (toPt i) := by
+  constructor
+  · rintro (_ | ⟨t, ht⟩) (_ | ⟨u, hu⟩) e
+    · rfl
+    · exact absurd e.symm (by simp [toPt, pt0])
+    · exact absurd e (by simp [toPt, pt0])
+    · simp only [toPt, pt0, WeierstrassCurve.Affine.Point.some.injEq] at e
+      have key (t : K) (ht : legal i t) : (coords i t).2 / ((coords i t).1 - r i) = t := by
+        simp only [coords]; rw [show t ^ 2 - 2 * r i - r i = t ^ 2 - 3 * r i by ring]
+        exact mul_div_cancel_right₀ _ (sub_ne_zero.mpr ht)
+      have tu : t = u := by rw [← key t ht, ← key u hu, e.1, e.2]
+      subst tu; rfl
+  · rintro (_ | ⟨x, y, h⟩)
+    · exact ⟨none, rfl⟩
+    · have hs := (W_nonsingular i x y).mp h
+      obtain ⟨leg, co⟩ := recover i x y hs
+      refine ⟨some ⟨_, leg⟩, ?_⟩
+      simp only [toPt, pt0]; congr 1 <;> simp [co]
+
+private def oplus (i : R) : slopes i → slopes i → slopes i
+  | none, b => b
+  | a, none => a
+  | some t, some u => if h : t.1 + u.1 = 0 then none else
+      some ⟨splus i t.1 u.1, splus_legal i t.2 u.2 h⟩
+
+private lemma toPt_oplus (i : R) (a b : slopes i) : toPt i (oplus i a b) = toPt i a + toPt i b := by
+  rcases a with _ | ⟨t, ht⟩ <;> rcases b with _ | ⟨u, hu⟩
+  · simp [oplus, toPt]
+  · simp [oplus, toPt]
+  · simp [oplus, toPt]
+  · simp only [oplus, toPt]; rw [add_pt]
+    by_cases h : t + u = 0 <;> simp [h]
+
+private lemma cast_encode (t : K) : ((encodeSlope t).val : K) = t := ZMod.natCast_zmod_val t
+
+private lemma encode_ne (t : K) : encodeSlope t ≠ inf := by
+  intro e; have v := congrArg Fin.val e; change t.val = 43 at v; have := ZMod.val_lt t; omega
+
+private lemma slopeMap_none (i : R) : (slopeMap i none).1 = inf := rfl
+
+private lemma slopeMap_some (i : R) (t : {t : K // legal i t}) :
+    (slopeMap i (some t)).1 = encodeSlope t.1 := rfl
+
+private lemma slopeMap_oplus (i : R) (a b : slopes i) :
+    (slopeMap i (oplus i a b)).1 = plus i (slopeMap i a).1 (slopeMap i b).1 := by
+  rcases a with _ | ⟨t, ht⟩ <;> rcases b with _ | ⟨u, hu⟩
+  · rfl
+  · rfl
+  · simp only [oplus, slopeMap_none, slopeMap_some, plus, encode_ne, ite_false, ite_true]
+  · simp only [oplus, slopeMap_some, plus, encode_ne, ite_false, cast_encode]
+    by_cases h : t + u = 0
+    · simp [h, slopeMap_none]
+    · simp [h, slopeMap_some, splus]
+
+private noncomputable def ptEquiv (i : R) : Fin (size i) ≃ (W i).Point :=
+  (bij i).trans ((slopeMap i).symm.trans (Equiv.ofBijective _ (toPt_bij i)))
+
+private lemma ptEquiv_add (i : R) (j k : Fin (size i)) :
+    ptEquiv i (j + k) = ptEquiv i j + ptEquiv i k := by
+  simp only [ptEquiv, Equiv.trans_apply, Equiv.ofBijective_apply]
+  rw [← toPt_oplus]; congr 1
+  apply (slopeMap i).injective; apply Subtype.ext
+  rw [slopeMap_oplus, Equiv.apply_symm_apply, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact (law i j k).symm
+
+private noncomputable def ptAddEquiv (i : R) : ZMod (size i) ≃+ (W i).Point :=
+  (ZMod.finEquiv (size i)).toAddEquiv.symm.trans (AddEquiv.mk' (ptEquiv i) (ptEquiv_add i))
+
+private lemma card_W (i : R) : Nat.card (W i).Point = if IsSquare (3 * r i) then 42 else 44 := by
+  obtain ⟨-, h⟩ := WeierstrassCurve.Affine.nodal_cubic_nonsingular_point_count (p := 43)
+    (by decide) (3 * r i) (mul_ne_zero (by decide) (nonzero i))
+  have h' : (Nat.card (W' i).Point : ℤ) =
+      if IsSquare (3 * r i) then (43 : ℤ) - 1 else 43 + 1 := h
+  rw [Nat.card_congr (shiftEquiv i)]
+  split_ifs at h' ⊢ <;> omega
+
+private lemma card_eq_size (i : R) : Nat.card (W i).Point = size i := by
+  rw [card_W, size]; simp only [IsSquare_iff]
 end SteinNodes
 open SteinNodes
 
-/-- **Smooth group orders on forty-two nodal cubics over the field of forty-three elements.**
-For every nonzero $r\in\mathbb F_{43}$ the cubic $y^2=(x-r)^2(x+2r)$ has just one
-singular affine point, $(r,0)$. The smooth points correspond to infinity and to slopes
-$t$ with $t^2\ne 3r$, via $(t^2-2r,t(t^2-3r))$. The group law on slopes is
-$(tu+3r)/(t+u)$ if $t+u\ne0$ and infinity otherwise, with infinity as identity. The
-21 split cubics give cyclic groups of order 42; the other 21 give cyclic groups of order
-44. For each divisor $n$ of the group order there are $\varphi(n)$ elements of order $n$.
-This describes the smooth group after the singular point is removed.
+/-- **Groups of nonsingular points on forty-two nodal cubics over the field of forty-three
+elements.** For every nonzero $r\in\mathbb F_{43}$, written $r=$ `r i` with `i : Fin 42`, let
+`W i` be the Weierstrass curve $y^2=(x-r)^2(x+2r)$ and `(W i).Point` its group of nonsingular
+points, including the point at infinity. Then:
+* the only affine point of the curve that is not nonsingular is $(r,0)$;
+* the group has $42$ elements when $3r$ is a square in $\mathbb F_{43}$ and $44$ otherwise, and
+  each case occurs for $21$ values of $r$;
+* the group is cyclic: it is isomorphic to `ZMod` of its order;
+* for each divisor $n$ of the order, exactly $\varphi(n)$ points have order $n$.
+
+The orders come from `WeierstrassCurve.Affine.nodal_cubic_nonsingular_point_count` after the
+translation $x\mapsto x-r$. Cyclicity is proved by an explicit isomorphism, checked by the kernel
+against tables of the group law in the slope coordinate $t=y/(x-r)$.
 
 Source: The underlying problem is posed as an exercise in William Stein,
 *Elementary Number Theory: Primes, Congruences, and Secrets*,
 [Exercise 6.1, p. 146](https://wstein.org/ent/ent.pdf#page=153). -/
 public theorem
     smooth_group_orders_on_forty_two_nodal_cubics_over_the_field_of_forty_three_elements :
-    (∀ (i:R) (x y:K),onCurve i x y → (¬smooth i x y ↔ x=r i ∧ y=0)) ∧
-    (∀ i:R,Nonempty (Fin (size i) ≃ points i)) ∧
-    (∀ (i:R) (j k:Fin (size i)),plus i (pt i j) (pt i k)=pt i (j+k)) ∧
-    (∀ (i:R) (t u:K),t+u≠0 → chord i t u (-((t*u+3*r i)/(t+u)))) ∧
-    (∀ (i:R) (t u x:K),t+u≠0 → let v:= -((t*u+3*r i)/(t+u)); let m:=t+u+v
-      (coords i x).2-m*(coords i x).1-(t*u*v+2*r i*m)=(x-t)*(x-u)*(x-v)) ∧
-    (∀ (i:R) (j:Fin (size i)) (n:ℕ),pt i (n • j)=pt i 0 ↔ periodAt i (pt i j)∣n) ∧
-    (Finset.univ.filter fun i:R => size i=42).card=21 ∧ (Finset.univ.filter fun i:R => size
-      i=44).card=21 ∧
-    ∀ (i:R) (n:Fin 45),((List.finRange (size i)).filter fun j => decide (periodAt i
-      (pt i j)=n.val)).length=expected i n.val := by
-  refine ⟨?_,fun i => ⟨(bij i).trans ((slopeMap i).symm.trans (equiv i))⟩,law,signed,
-    lineSection,actualOrder,by decide +kernel,by decide +kernel,?_⟩
-  · intro i x y h; constructor
+    (∀ (i : R) (x y : K), (W i).Equation x y → (¬ (W i).Nonsingular x y ↔ x = r i ∧ y = 0)) ∧
+    (∀ i : R, Nat.card (W i).Point = if IsSquare (3 * r i) then 42 else 44) ∧
+    (Finset.univ.filter fun i : R => Nat.card (W i).Point = 42).card = 21 ∧
+    (Finset.univ.filter fun i : R => Nat.card (W i).Point = 44).card = 21 ∧
+    (∀ i : R, Nonempty ((W i).Point ≃+ ZMod (Nat.card (W i).Point))) ∧
+    ∀ (i : R) (n : ℕ), n ∣ Nat.card (W i).Point →
+      Nat.card {P : (W i).Point // addOrderOf P = n} = n.totient := by
+  refine ⟨?_, card_W, ?_, ?_, fun i => ?_, fun i n hn => ?_⟩
+  · intro i x y h; rw [W_equation] at h; rw [W_nonsingular]; constructor
     · intro ne; by_contra! notBoth
       apply ne; refine ⟨h,?_⟩; by_contra! z
       have hy : y=0 := (mul_eq_zero.mp z.1).resolve_left (by decide)
@@ -506,7 +694,8 @@ public theorem
         have zz:=z.2; rw [ex] at zz; have e:9*(r i)^2=0 := by linear_combination zz
         exact (mul_ne_zero (by decide : (9:K)≠0) (pow_ne_zero _ (nonzero i))) e
     · rintro ⟨rfl,rfl⟩; simp [smooth]
-  · intro i n
-    exact (by decide +kernel : ∀ (i:R) (n:Fin 45),((List.finRange (size i)).filter fun j =>
-      decide (periodAt i (pt i j)=n.val)).length=expected i n.val) i n
+  · simp only [card_eq_size]; decide +kernel
+  · simp only [card_eq_size]; decide +kernel
+  · rw [card_eq_size]; exact ⟨(ptAddEquiv i).symm⟩
+  · rw [card_eq_size] at hn; exact (cyclic_facts _ (ptAddEquiv i)).2 n hn
 end MetaMathlibExt
