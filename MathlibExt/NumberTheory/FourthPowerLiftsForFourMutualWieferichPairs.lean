@@ -155,10 +155,10 @@ in the theorem: $t\equiv l+ph\pmod{p^2}$. For example, for $b=4871,p=83$ the dig
 $2,74$, and in the opposite direction they are $1018,1863$. This characterizes every
 displacement, not just a single successful lift for each orientation.
 
-Source: Andrew Granville, [The latest on Catalan’s conjecture](https://dms.umontreal.ca/~andrew/PDF/catalan.pdf#page=3),
-undated preprint on the author's Université de Montréal page (no date stated), p. 3, the mutual
-Wieferich criterion and examples attributed to Grantham and Wheeler. The cross-pair comparisons
-and fourth-power displacements are derived here. -/
+Source: The mutual Wieferich criterion and its examples, attributed to Grantham and Wheeler, are
+from Andrew Granville,
+[The latest on Catalan’s conjecture](https://dms.umontreal.ca/~andrew/PDF/catalan.pdf).
+The cross-pair comparisons and fourth-power displacements are derived here. -/
 public theorem fourth_power_lifts_for_four_mutual_wieferich_pairs :
     let pr : Fin 8 → ℕ := ![5, 1645333507, 83, 4871, 2903, 18787, 911, 318917]
     let b : Fin 8 → ℕ := ![1645333507, 5, 4871, 83, 18787, 2903, 318917, 911]
