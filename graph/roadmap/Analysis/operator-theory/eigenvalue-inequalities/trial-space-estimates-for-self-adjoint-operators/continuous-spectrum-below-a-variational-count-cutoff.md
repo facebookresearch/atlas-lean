@@ -21,7 +21,7 @@ The count can therefore be infinite even when $A$ has no eigenvalues below $\lam
 ## Proof depends on
 
 - [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): disjoint spectral windows give orthogonal projections.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): since $s$ is in the spectrum but is not an eigenvalue, it is not an isolated eigenvalue of finite multiplicity, so for every $\varepsilon>0$ the spectral window $P_A((s-\varepsilon,s+\varepsilon))$ has infinite rank (Teschl, §6.4, (6.29)–(6.30)).
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): since $s$ is in the spectrum but is not an eigenvalue, it is not an isolated eigenvalue of finite multiplicity, so for every $\varepsilon>0$ the spectral window $P_A((s-\varepsilon,s+\varepsilon))$ has infinite rank (Teschl, §6.4, (6.29)–(6.30), p. 170 (not read; unverified)).
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): choose $\varepsilon$ with $s+\varepsilon<\lambda$; every $u$ in the range of that window lies in the operator domain, hence in $Q(A)$, and $q_A(u)\le(s+\varepsilon)\|u\|^2<\lambda\|u\|^2$ when $u\ne0$. Every finite-dimensional subspace of the range is therefore admissible.
 
 ## Related topics
@@ -31,4 +31,4 @@ The count can therefore be infinite even when $A$ has no eigenvalues below $\lam
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=374), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.1, (13.2.1), p. 363, and Definition 13.2.1, (13.2.2), and Remark 13.2.1, p. 364. The remark states that (13.2.2) is infinite when the open lower half-line contains a point of continuous spectrum, unlike the eigenvalue-only count (13.2.1).
-- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., §6.4, (6.29)–(6.30), p. 170, for the infinite-rank spectral windows around a point of the spectrum that is not an isolated eigenvalue of finite multiplicity (not read; unverified).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §6.4, (6.29)–(6.30), p. 170 (not read; unverified), for the infinite rank of every spectral window around a spectral point outside the discrete spectrum.
