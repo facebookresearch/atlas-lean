@@ -30,15 +30,16 @@ namespace MetaMathlibExt
 
 public section
 
-/-- **Residues mod $4$ of $s_1^-$ and $s_1^+$ when (etar) always holds.** Let $s_1 \ge 3$ be an
+/-- **Residues mod $4$ of $s_1^-$ and $s_1^+$ when (etar) always holds.** Let $s_1$ be an
 integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and $s_1 + 2$, and let
 $\Omega = \Omega(s_1^- s_1^+)$. If the number of integers $n$ with $1 \le n < \Omega$ and
 $\gcd(n, \Omega) = 1$ for which condition (etar) holds for $s_1^-$, $s_1^+$ and $n$ equals
 $\varphi(\Omega)$, then $s_1^- \equiv 1 \pmod 4$ and $s_1^+ \equiv 3 \pmod 4$.
 
 Source: E. L. Roettger and H. C. Williams, *Some Remarks Concerning the Lucas-Lehmer Primality
-Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Theorem 15. -/
-theorem minus_mod_four_of_mersenneEtaCondition_all (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
+Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Theorem 15,
+stated there for $s_1 \ge 3$; the case $s_1 \le 2$ is derived here. -/
+theorem minus_mod_four_of_mersenneEtaCondition_all (s₁ : ℤ)
     (sm sp : ℕ) (hsm : IsOddSquarefreePart (s₁ - 2) sm) (hsp : IsOddSquarefreePart (s₁ + 2) sp)
     (hq : {n | n ∈ Finset.Ico 1 (mersenneOmega (sm * sp)) ∧
         n.Coprime (mersenneOmega (sm * sp)) ∧ MersenneEtaCondition sm sp n}.ncard =
@@ -52,9 +53,9 @@ theorem minus_mod_four_of_mersenneEtaCondition_all (s₁ : ℤ) (hs₁ : 3 ≤ s
   have hspOdd : sp % 2 = 1 := Nat.odd_iff.mp hsp.1
   constructor
   · by_contra h
-    exact hno (exists_not_mersenneEtaCondition_of_minus s₁ hs₁ sm sp hsm hsp (by omega))
+    exact hno (exists_not_mersenneEtaCondition_of_minus s₁ sm sp hsm hsp (by omega))
   · by_contra h
-    exact hno (exists_not_mersenneEtaCondition_of_plus s₁ hs₁ sm sp hsm hsp (by omega))
+    exact hno (exists_not_mersenneEtaCondition_of_plus s₁ sm sp hsm hsp (by omega))
 
 end
 

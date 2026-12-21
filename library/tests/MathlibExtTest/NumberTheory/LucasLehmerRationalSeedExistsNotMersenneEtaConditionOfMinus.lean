@@ -19,7 +19,7 @@ open MetaMathlibExt
 -- and one is the only reduced residue.
 example : ¬ MersenneEtaCondition 3 1 1 := by
   obtain ⟨n, hlo, hhi, _, hn⟩ :=
-    exists_not_mersenneEtaCondition_of_minus 14 (hs₁ := by decide) 3 1
+    exists_not_mersenneEtaCondition_of_minus 14 3 1
       ⟨by decide, Nat.prime_three.prime.squarefree, 2, 1, by decide⟩
       ⟨by decide, squarefree_one, 4, 1, by decide⟩ (by decide)
   have hord : orderOf (2 : ZMod 3) = 2 := orderOf_eq_prime (by decide) (by decide)
@@ -33,7 +33,7 @@ example : ¬ MersenneEtaCondition 3 1 1 := by
 -- of the reduced residues 1 and 5 fails condition (etar).
 example : ¬ MersenneEtaCondition 3 7 1 ∨ ¬ MersenneEtaCondition 3 7 5 := by
   obtain ⟨n, hlo, hhi, hcop, hn⟩ :=
-    exists_not_mersenneEtaCondition_of_minus 5 (hs₁ := by decide) 3 7
+    exists_not_mersenneEtaCondition_of_minus 5 3 7
       ⟨by decide, Nat.prime_three.prime.squarefree, 0, 1, by decide⟩
       ⟨by decide, Nat.prime_seven.prime.squarefree, 0, 1, by decide⟩ (by decide)
   have hord : orderOf (2 : ZMod 21) = 6 := by
