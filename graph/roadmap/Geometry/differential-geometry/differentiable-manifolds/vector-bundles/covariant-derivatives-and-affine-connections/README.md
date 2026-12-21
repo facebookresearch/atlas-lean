@@ -4,6 +4,7 @@ An affine connection differentiates tangent vector fields along tangent directio
 
 - [Covariant derivative](covariant-derivative/README.md)
 - [Torsion of a tangent connection](torsion-of-a-tangent-connection/README.md)
+- [Parallel transport, holonomy and Lie derivatives](parallel-transport-and-lie-derivatives/README.md)
 
 ## Sources
 
