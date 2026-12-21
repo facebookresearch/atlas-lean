@@ -349,15 +349,16 @@ quadratic case. The level-24 character and integral-basis calculations are deriv
 public theorem the_four_even_characters_at_twenty_four_account_for_the_real_cyclotomic_discriminant
     {K : Type} [Field K] [NumberField K] [IsCyclotomicExtension {24} ℚ K]
     (z : K) (Z : IsPrimitiveRoot z 24) :
-    let t := z+z⁻¹; let R := ℚ⟮t⟯; let θ : R := ⟨t,mem_adjoin_simple_self ℚ t⟩
+    let t := z + z⁻¹; let R := ℚ⟮t⟯; let θ : R := ⟨t, mem_adjoin_simple_self ℚ t⟩
     ∃ c : Fin 4 → DirichletCharacter ℂ 24, Function.Injective c ∧
-      (∀ χ, χ (-1)=1 ↔ ∃ i, χ=c i) ∧ (∀ i, (c i).conductor=![1,8,12,24] i) ∧
-      (t^3-3*t)^2=2 ∧ (t^2-2)^2=3 ∧ ℚ⟮t^3-3*t,t^2-2⟯=R ∧ minpoly ℚ t=X^4-4*X^2+1 ∧
-      (∃ b : Basis (Fin 4) ℤ (𝓞 R), ∀ i, (b i:R)=θ^i.val) ∧
-      NumberField.discr R=2304 ∧ NumberField.discr R=(∏ i, ((c i).conductor:ℤ)) ∧
-      ∀ (σ : K ≃ₐ[ℚ] K) (a : (ZMod 24)ˣ), σ z=z^a.val.val →
-        let x := t^3-3*t; let y := t^2-2
-        (σ x=x ↔ c 1 a=1) ∧ (σ y=y ↔ c 2 a=1) ∧ (σ (x*y)=x*y ↔ c 3 a=1) := by
+      (∀ χ, χ (-1) = 1 ↔ ∃ i, χ = c i) ∧ (∀ i, (c i).conductor = ![1, 8, 12, 24] i) ∧
+      (t ^ 3 - 3 * t) ^ 2 = 2 ∧ (t ^ 2 - 2) ^ 2 = 3 ∧ ℚ⟮t ^ 3 - 3 * t, t ^ 2 - 2⟯ = R ∧
+      minpoly ℚ t = X ^ 4 - 4 * X ^ 2 + 1 ∧
+      (∃ b : Basis (Fin 4) ℤ (𝓞 R), ∀ i, (b i : R) = θ ^ i.val) ∧
+      NumberField.discr R = 2304 ∧ NumberField.discr R = (∏ i, ((c i).conductor : ℤ)) ∧
+      ∀ (σ : K ≃ₐ[ℚ] K) (a : (ZMod 24)ˣ), σ z = z ^ a.val.val →
+        let x := t ^ 3 - 3 * t; let y := t ^ 2 - 2
+        (σ x = x ↔ c 1 a = 1) ∧ (σ y = y ↔ c 2 a = 1) ∧ (σ (x * y) = x * y ↔ c 3 a = 1) := by
   obtain ⟨mp,I,S,T,gen⟩ := realData z Z
   let t := z+z⁻¹
   let R := ℚ⟮t⟯
