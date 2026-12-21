@@ -58,10 +58,14 @@ private lemma local_form (p : Nat.Primes) (n : ℕ) (t : ℂ) (ht : ‖t‖ * (p
 For projective $n$-space over $\mathbb Z$, $\zeta(\mathbb P^n,s)=\zeta(s)\zeta(s-1)\cdots\zeta(s-n)$
 for $\operatorname{Re}s>n+1$. The local factors are defined by exponentiating the logarithmic series
 of actual projective point counts. Replacing T by p⁻ˢ and taking the prime product is justified for
-Re(s)>n+1.
+Re(s)>n+1. The theorem also states two local facts. For each prime $p$ and $m\ge 1$, the number
+$N_m$ of points of $\mathbb P^n$ over $\mathbb F_{p^m}$ is $\sum_{j=0}^n p^{jm}$. For complex $T$
+with $|T|p^n<1$, the exponential of $\sum_{m\ge1}N_mT^m/m$ equals $\prod_{j=0}^n(1-p^jT)^{-1}$.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
-edition, IV §10, p. 163 (the projective-space example). -/
+edition, IV §10, p. 163 (the projective-space example), gives the point counts, the exponential
+definition and the global product for $\operatorname{Re}s>n+1$. The explicit local identity on
+the disk $|T|p^n<1$ is derived here. -/
 public theorem projective_space_global_zeta_shifted_riemann_product (n : ℕ) :
     letI : ∀ p : Nat.Primes, Fact p.val.Prime := fun p => ⟨p.prop⟩
     let cardP := fun (p : Nat.Primes) (m : ℕ) =>
