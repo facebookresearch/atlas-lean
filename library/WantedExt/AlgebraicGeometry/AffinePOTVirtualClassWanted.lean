@@ -51,14 +51,6 @@ public theorem_wanted cone_atlas_closed [IsNoetherianRing B]
     (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
     (_pot : IsObstructionTheory F) : Function.Surjective (atlasHom F)
 
-/-- Every actual degree-zero dual translation preserves the concrete atlas
-image, giving its affine quotient-cone presentation. -/
-public theorem_wanted cone_translation_stability [IsNoetherianRing B]
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) (C : Type) [CommRing C] [Algebra B C]
-    (a : AtlasPoint F C) (t : (Fin F.zeroRank → B) →ₗ[B] C) :
-    ∃ b : AtlasPoint F C, coordinates F C b = coordinates F C a + t ∘ₗ F.differential
-
 /-- Changing the actual splitting preserves the literal closed cone ideal. -/
 public theorem_wanted splitting_ideal_independence [IsNoetherianRing B]
     (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))

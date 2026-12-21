@@ -4,7 +4,7 @@
 
 $$T_{ij} = \theta\, \frac{N_i^{\tau_f}\, N_j^{\tau_t}}{d_{ij}^{\rho}},$$
 
-with proportionality constant $\theta > 0$, exponents $\tau_f, \tau_t \ge 0$ tuning the dependence on donor and recipient sizes, and distance exponent $\rho > 0$. The probability that a commuter resident in $i$ works or studies in $j$ is then $T_{ij}/\sum_{l \ne i} T_{il}$. Fitted to Italian census commuting data, $\tau_f = 0.28$, $\tau_t = 0.66$ and $\rho = 2.95$; an exponential distance decay $e^{-d_{ij}/r}$ is a common alternative.
+with proportionality constant $\theta > 0$, donor and distance exponents $\tau_f, \rho \in \mathbb{R}$, and recipient exponent $\tau_t \ge 0$. The probability that a commuter resident in $i$ works or studies in $j$ is then $T_{ij}/\sum_{l \ne i} T_{il}$. Fitted to Italian census commuting data, $\tau_f = 0.28$, $\tau_t = 0.66$ and $\rho = 2.95$; an exponential distance decay $e^{-d_{ij}/r}$ is a common alternative.
 
 **Properties.**
 
@@ -24,3 +24,5 @@ Properties 1–3 follow directly from the multiplicative form. In spatial epidem
 
 - Ajelli M, Gonçalves B, Gonçalves B, Balcan D, Colizza V, Hu H, Ramasco JJ, Merler S, Vespignani A, "Comparing large-scale computational approaches to epidemic modeling: agent-based versus structured metapopulation models" (2010), Methods, Equation (1) (gravity model and fitted exponents) and the description of the distance kernel and the metapopulation mobility layers, <https://doi.org/10.1186/1471-2334-10-190>, PMCID PMC2914769.
 - D. Balcan, V. Colizza, B. Gonçalves, H. Hu, J. J. Ramasco and A. Vespignani, "Multiscale mobility networks and the spatial spreading of infectious diseases", Proceedings of the National Academy of Sciences USA 106 (2009) 21484–21489, <https://doi.org/10.1073/pnas.0906910106>.
+
+Ajelli et al. (2010), Eq. (1), fit the power-law commuting model with $\tau_f \ge 0$ and $\rho > 0$; the algebraic conclusions for arbitrary real exponents $\tau_f, \rho$ are derived here.

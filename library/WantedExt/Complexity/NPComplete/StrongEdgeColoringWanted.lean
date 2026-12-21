@@ -18,6 +18,7 @@ Information Processing Letters 113 (2013), 836-843, doi:10.1016/j.ipl.2013.07.02
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.StrongEdgeColoringMemNP
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -27,8 +28,6 @@ public import WantedExt.Complexity.NPComplete.EdgeColoringWanted
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.StrongEdgeColoring
-
-open MetaMathlibExt.Complexity.NPComplete.EdgeColoring (EdgeColoringInstance WellFormed)
 
 /-!
 # STRONG EDGE COLORING is NP-complete
@@ -59,40 +58,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The two halves of NP-completeness described in `WantedExt/README.md` are membership in
+`Cslib.Complexity.NP` (in `StrongEdgeColoringMemNP`) and the polynomial-time many-one reduction
+from SAT (`Cslib.CookLevin.satDec`) below.
 -/
-
-/-- The edges `e` and `f` (vertex pairs) are within distance one in the graph with edge list
-`es`: they share an endpoint, or some edge of `es` joins an endpoint of `e` to an endpoint of
-`f`. -/
-def Near (es : List (ℕ × ℕ)) (e f : ℕ × ℕ) : Prop :=
-  e.1 = f.1 ∨ e.1 = f.2 ∨ e.2 = f.1 ∨ e.2 = f.2 ∨
-    ∃ g ∈ es, ((g.1 = e.1 ∨ g.1 = e.2) ∧ (g.2 = f.1 ∨ g.2 = f.2)) ∨
-      ((g.2 = e.1 ∨ g.2 = e.2) ∧ (g.1 = f.1 ∨ g.1 = f.2))
-
-/-- A strong edge coloring with at most `K` colors: one color below `K` per listed edge, distinct
-on any two distinct positions whose edges are `Near`. -/
-def StrongEdgeColoringFeasible (i : EdgeColoringInstance) : Prop :=
-  ∃ coloring : List ℕ, coloring.length = i.2.1.length ∧ (∀ c ∈ coloring, c < i.2.2) ∧
-    ∀ a < i.2.1.length, ∀ b < i.2.1.length, a ≠ b →
-      Near i.2.1 (i.2.1.getD a (0, 0)) (i.2.1.getD b (0, 0)) →
-        coloring.getD a 0 ≠ coloring.getD b 0
-
-open Classical in
-/-- STRONG EDGE COLORING as a decision problem over bitstrings. -/
-noncomputable def strongEdgeColoringDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EdgeColoringInstance) x with
-  | some i => decide (WellFormed i ∧ StrongEdgeColoringFeasible i)
-  | none => false
-
-/-- **STRONG EDGE COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted strongEdgeColoring_mem_NP :
-    strongEdgeColoringDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to STRONG EDGE COLORING.** The reduction is polynomial-time and preserves the
 decision on every bit string.

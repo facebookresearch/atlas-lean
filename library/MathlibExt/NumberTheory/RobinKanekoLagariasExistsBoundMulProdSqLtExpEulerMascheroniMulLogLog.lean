@@ -377,8 +377,12 @@ private lemma monotone_aSum_sub_recip : Monotone fun n => aSum n - recip n := by
       positivity
     linarith
 
-private lemma tendsto_recip_sub_log_log :
-    Tendsto (fun n : ℕ => recip n - log (log n)) atTop (𝓝 meisselMertensConstant) := by
+/-- The sum of the reciprocals of primes up to `n`, minus `log (log n)`, tends to the
+Meissel–Mertens constant as `n` tends to infinity through the natural numbers. -/
+public theorem tendsto_sum_primesLE_one_div_sub_log_log :
+    Tendsto (fun n : ℕ => (∑ p ∈ n.primesLE, 1 / (p : ℝ)) - log (log n))
+      atTop (𝓝 meisselMertensConstant) := by
+  change Tendsto (fun n : ℕ => recip n - log (log n)) atTop (𝓝 meisselMertensConstant)
   obtain ⟨L, hL⟩ := exists_tendsto_aSum_sub_log_log
   have hD := tendsto_atTop_ciSup monotone_aSum_sub_recip
     ⟨1, by rintro _ ⟨n, rfl⟩; exact aSum_sub_recip_le n⟩
@@ -572,7 +576,7 @@ private lemma meisselMertensConstant_le :
     rw [← log_div (by positivity) hl.ne']
     congr 1
     field_simp
-  have key := le_of_tendsto_of_tendsto tendsto_recip_sub_log_log hlim hev
+  have key := le_of_tendsto_of_tendsto tendsto_sum_primesLE_one_div_sub_log_log hlim hev
   have hγ : 0 ≤ eulerMascheroniConstant := by linarith [one_half_lt_eulerMascheroniConstant]
   have hexp : 1 ≤ exp eulerMascheroniConstant := one_le_exp hγ
   have h7 : log (exp eulerMascheroniConstant + ε) ≤ eulerMascheroniConstant + ε := by

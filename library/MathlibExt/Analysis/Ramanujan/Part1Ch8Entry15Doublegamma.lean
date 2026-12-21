@@ -39,28 +39,6 @@ noncomputable section
 def chapter8RealDigamma (x : ℝ) : ℝ :=
   deriv Real.Gamma x / Real.Gamma x
 
-private theorem ch8Entry15_digamma_ofReal {x : ℝ} (hx : 0 < x) :
-    Complex.digamma (x : ℂ) = (chapter8RealDigamma x : ℂ) := by
-  rw [Complex.digamma_def, logDeriv_apply, Complex.deriv_Gamma_ofReal x hx,
-    Complex.Gamma_ofReal]
-  unfold chapter8RealDigamma
-  exact (Complex.ofReal_div _ _).symm
-
-/-- The real digamma recurrence on the positive half-line. -/
-private theorem ch8Entry15_chapter8RealDigamma_add_one {x : ℝ} (hx : 0 < x) :
-    chapter8RealDigamma (x + 1) = chapter8RealDigamma x + 1 / x := by
-  have hrec := Complex.digamma_apply_add_one (x : ℂ) (fun m hm => by
-    have hre := congrArg Complex.re hm
-    simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at hre
-    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    linarith)
-  rw [← Complex.ofReal_one, ← Complex.ofReal_add] at hrec
-  rw [ch8Entry15_digamma_ofReal hx,
-    ch8Entry15_digamma_ofReal (by linarith : 0 < x + 1)] at hrec
-  have hr : chapter8RealDigamma (x + 1) = chapter8RealDigamma x + x⁻¹ := by
-    exact_mod_cast hrec
-  simpa only [one_div] using hr
-
 private theorem ch8Entry15_hasDerivAt_logGamma {x : ℝ} (hx : 0 < x) :
     HasDerivAt (Real.log ∘ Real.Gamma) (chapter8RealDigamma x) x := by
   have hdiff : DifferentiableAt ℝ Real.Gamma x :=
@@ -134,7 +112,9 @@ private theorem ch8Entry15_step_eq {y : ℝ} (hy : 0 < y) :
     ch8Entry15_step y =
       Real.log (1 + 1 / y) - ch8Entry15_rationalStep (1 / y) := by
   have hyh : 0 < y + 1 / 2 := by linarith
-  have hrec := ch8Entry15_chapter8RealDigamma_add_one hyh
+  have hrec : chapter8RealDigamma (y + 1 / 2 + 1) =
+      chapter8RealDigamma (y + 1 / 2) + 1 / (y + 1 / 2) :=
+    Real.deriv_Gamma_div_Gamma_add_one _ hyh
   have harg : y + 1 + 1 / 2 = (y + 1 / 2) + 1 := by ring
   have hrec' : chapter8RealDigamma (y + 1 + 1 / 2) =
       chapter8RealDigamma (y + 1 / 2) + 1 / (y + 1 / 2) := by

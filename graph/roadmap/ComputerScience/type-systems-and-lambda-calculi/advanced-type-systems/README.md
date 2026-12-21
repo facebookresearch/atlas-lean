@@ -1,6 +1,9 @@
 # Advanced type systems
 
-- [Type safety of the linear lambda calculus](type-safety-of-the-linear-lambda-calculus.md)
+For the linear lambda calculus, see [Progress](../linear-lambda-calculus-typing/progress.md),
+[Preservation](../linear-lambda-calculus-typing/preservation.md) and
+[Type safety: closed typed terms reach only values or reducible terms](../linear-lambda-calculus-typing/value-or-step-of-refl-trans-gen.md).
+
 - [Pure type systems and the calculus of constructions](pure-type-systems-and-the-calculus-of.md)
 - [Algorithmic subtyping for kernel F-sub](algorithmic-subtyping-for-kernel-f-sub.md)
 - [Encoding two-counter machines in full F-sub subtyping](encoding-two-counter-machines-in-full-f-sub.md)

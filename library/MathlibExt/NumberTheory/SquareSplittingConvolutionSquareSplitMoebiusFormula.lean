@@ -14,7 +14,6 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Zeta
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import MathlibExt.NumberTheory.SquareSplittingConvolution.DivisorProperties
 import MathlibExt.NumberTheory.SquareSplittingConvolution.MoebiusInversion
-import Mathlib.Data.Nat.Factorization.Root
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
@@ -29,29 +28,11 @@ with its values at prime powers and its Euler product `1 / (ζ(s) * ζ(2 * s))`.
 namespace MetaMathlibExt
 namespace squareSplitMoebius_proof
 
-/-- Coordinates of `u * v ^ 2` with `u` squarefree split back into `u` and `v`. -/
-private theorem split_coords {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
-    squareSplitU (u * v ^ 2) = u ∧ squareSplitV (u * v ^ 2) = v := by
-  have hn := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv)
-  have hroot : Nat.floorRoot 2 (u * v ^ 2) = v := by
-    apply Nat.eq_of_factorization_eq (Nat.floorRoot_ne_zero.mpr ⟨by decide, hn⟩) hv
-    intro p
-    rw [Nat.factorization_floorRoot, Finsupp.floorDiv_apply, Nat.factorization_mul hu.ne_zero
-      (pow_ne_zero 2 hv), Nat.factorization_pow]
-    change (u.factorization p + 2 * v.factorization p) / 2 = v.factorization p
-    have := hu.natFactorization_le_one p
-    omega
-  have hV : squareSplitV (u * v ^ 2) = v := by
-    simpa [Nat.floorRoot, hn, squareSplitV] using hroot
-  have h := squareSplitU_mul_squareSplitV_sq hn
-  rw [hV] at h
-  exact ⟨Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hv)) h, hV⟩
-
 /-- The squarefree part of a positive integer is squarefree. -/
 private theorem squarefree_U {n : ℕ} (hn : n ≠ 0) : Squarefree (squareSplitU n) := by
   obtain ⟨a, b, _, hb, h, ha⟩ := Nat.sq_mul_squarefree_of_pos (Nat.pos_of_ne_zero hn)
   rw [mul_comm] at h
-  rw [← h, (split_coords ha hb.ne').1]
+  rw [← h, (squareSplit_coords_of_squarefree ha hb.ne').1]
   exact ha
 
 /-- The square-splitting coordinates of a prime power. -/
@@ -139,10 +120,10 @@ private theorem zeta_conv_moebiusStar :
       rintro ⟨a₁, b₁⟩ h₁ ⟨a₂, b₂⟩ h₂ h
       obtain ⟨ha₁, hb₁⟩ := Finset.mem_product.mp h₁
       obtain ⟨ha₂, hb₂⟩ := Finset.mem_product.mp h₂
-      have H₁ := split_coords
+      have H₁ := squareSplit_coords_of_squarefree
         (Squarefree.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha₁) hUsq)
         (Nat.pos_of_mem_divisors hb₁).ne'
-      have H₂ := split_coords
+      have H₂ := squareSplit_coords_of_squarefree
         (Squarefree.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha₂) hUsq)
         (Nat.pos_of_mem_divisors hb₂).ne'
       change a₁ * b₁ ^ 2 = a₂ * b₂ ^ 2 at h
@@ -168,7 +149,8 @@ private theorem zeta_conv_moebiusStar :
       have hVb : squareSplitV n / b ≠ 0 :=
         (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hV0) hbv)
           (Nat.pos_of_mem_divisors hb)).ne'
-      rw [hdiv, (split_coords hUa hVb).1, (split_coords hUa hVb).2]
+      rw [hdiv, (squareSplit_coords_of_squarefree hUa hVb).1,
+        (squareSplit_coords_of_squarefree hUa hVb).2]
     · rw [← Finset.sum_mul_sum, sum_moebius_divisors, sum_moebius_divisors]
       simp only [ArithmeticFunction.one_apply]
       by_cases hU : squareSplitU n = 1

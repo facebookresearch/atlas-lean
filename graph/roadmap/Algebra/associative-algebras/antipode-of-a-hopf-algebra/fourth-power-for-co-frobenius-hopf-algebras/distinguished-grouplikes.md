@@ -34,7 +34,7 @@ Formalize the left-integral identities defining $g$ and $\chi$, then state the f
 ## Related results
 
 - [Trace series of the antipode](https://github.com/facebookresearch/atlas-lean/blob/8c3272348e6e6b6e30bd92c73e773b9a725a72ab/graph/roadmap/Algebra/associative-algebras/antipode-of-a-hopf-algebra/trace-series-of-the-antipode.md) studies traces on homogeneous components under grading and characteristic hypotheses, rather than a formula for the image of each element.
-- [Bounds on powers of the difference between the identity and the antipode square](https://github.com/facebookresearch/atlas-lean/blob/3ba7d7d41356564f7fc8097c3b5713348bd1aa58/graph/roadmap/Algebra/associative-algebras/antipode-of-a-hopf-algebra/unipotence-from-commuting-degree-one-elements/powers-of-the-antipode-square-difference.md) bounds iterates of a difference of endomorphisms for a connected graded algebra.
+- [Unipotence from commuting degree-one elements](../unipotence-from-commuting-degree-one-elements/README.md) bounds iterates of a difference of endomorphisms for a connected graded algebra.
 
 ## Sources
 

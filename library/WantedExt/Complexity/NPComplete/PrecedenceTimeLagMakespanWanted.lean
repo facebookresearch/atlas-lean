@@ -67,11 +67,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`1|prec(l); pᵢ = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted precedenceTimeLagMakespan_mem_NP :
-    precedenceTimeLagMakespanDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to `1|prec(l); pᵢ = 1|C_max`.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 

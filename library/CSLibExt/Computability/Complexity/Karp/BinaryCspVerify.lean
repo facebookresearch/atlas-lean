@@ -2333,8 +2333,152 @@ theorem dom_run : ∀ (p w : List Bool) (pre : List ℕ) (v : Bool) (St : ∀ _ 
               rw [fr4 .S2 (by decide), fr3 .S2 (by decide) (by decide), hS22]
             obtain ⟨v₅, S₅, r5, hfr5⟩ :=
               el_run false (decodeNat e) q v₄ S₄ hE4 hR4 hY4 hS14 hS24
-            cases hmem : memRaw (decodeNat e) q with
-            | none =>
+            have g0 : RunLe prog 1 ⟨some .dom, v, St⟩
+                ⟨some .domRd, v₀, St⟩ := Run.le r0 (by omega)
+            have g1 : RunLe prog (q.length + 1) ⟨some .domRd, v₀, St⟩
+                ⟨some .domMv, v₁, S₁⟩ := Run.le r1 (by omega)
+            have g2 : RunLe prog (q.length + 1) ⟨some .domMv, v₁, S₁⟩
+                ⟨some .certRd, v₂, S₂⟩ := Run.le r2 (by omega)
+            have g3 : RunLe prog (e.length + 1) ⟨some .certRd, v₂, S₂⟩
+                ⟨some .certNrm, v₃, S₃⟩ := Run.le r3 (by omega)
+            have g4 : RunLe prog 1 ⟨some .certNrm, v₃, S₃⟩
+                ⟨some (.el false), v₄, S₄⟩ := Run.le r4 (by omega)
+            rcases hmem : memRaw (decodeNat e) q with _ | _ | _
+            pick_goal 3
+            · have hif5 : (match memRaw (decodeNat e) q with
+                  | some b => if false || b then Lab.domEmit else Lab.no
+                  | none => Lab.no) = Lab.domEmit := by simp [hmem]
+              rw [hif5] at r5
+              obtain ⟨hE5, hR5, hY5, hS15, hS25, fr5⟩ :=
+                hfr5 true hmem (by decide)
+              have hZ5 : S₅ .Z = (tbl pre).reverse := by
+                rw [fr5 .Z (by decide) (by decide) (by decide) (by decide)
+                  (by decide), fr4 .Z (by decide),
+                  fr3 .Z (by decide) (by decide), hZ2]
+              obtain ⟨v₆, S₆, r6, hR6, hZ6, fr6⟩ :=
+                emit_run (l := .domEmit) (next := .dom) (a := .R) (b := .Z)
+                  rfl (by decide) v₅ S₅
+              have hRlen : (S₅ .R).length = (rc (decodeNat e)).length := by
+                rw [hR5]
+              rw [hRlen] at r6
+              have hZ6' : S₆ .Z = (tbl (pre ++ [decodeNat e])).reverse := by
+                rw [hZ6, hR5, hZ5, cv_l2b_emit_tbl]
+              have hDp6 : S₆ .Dp = p' := by
+                rw [fr6 .Dp (by decide) (by decide),
+                  fr5 .Dp (by decide) (by decide) (by decide) (by decide)
+                  (by decide), fr4 .Dp (by decide),
+                  fr3 .Dp (by decide) (by decide), hDp2]
+              have hW6 : S₆ .W = w' := by
+                rw [fr6 .W (by decide) (by decide),
+                  fr5 .W (by decide) (by decide) (by decide) (by decide)
+                  (by decide), fr4 .W (by decide), hW3]
+              have hA6 : S₆ .A = [] := by
+                rw [fr6 .A (by decide) (by decide),
+                  fr5 .A (by decide) (by decide) (by decide) (by decide)
+                  (by decide), fr4 .A (by decide),
+                  fr3 .A (by decide) (by decide), hA2]
+              have hRv6 : S₆ .Rv = [] := by
+                rw [fr6 .Rv (by decide) (by decide),
+                  fr5 .Rv (by decide) (by decide) (by decide) (by decide)
+                  (by decide), fr4 .Rv (by decide),
+                  fr3 .Rv (by decide) (by decide), hRv2]
+              have hE6 : S₆ .E = [] := by
+                rw [fr6 .E (by decide) (by decide), hE5]
+              have hY6 : S₆ .Y = [] := by
+                rw [fr6 .Y (by decide) (by decide), hY5]
+              have hS16 : S₆ .S1 = [] := by
+                rw [fr6 .S1 (by decide) (by decide), hS15]
+              have hS26 : S₆ .S2 = [] := by
+                rw [fr6 .S2 (by decide) (by decide), hS25]
+              have hlt : p'.length + w'.length < n := by
+                have hplen : (delimit q ++ p').length =
+                    2 * q.length + 1 + p'.length := by
+                  rw [List.length_append, length_delimit]
+                have hwlen : (delimit e ++ w').length =
+                    2 * e.length + 1 + w'.length := by
+                  rw [List.length_append, length_delimit]
+                omega
+              obtain ⟨v₇, S₇, r7, hsucc7⟩ :=
+                ih (p'.length + w'.length) hlt p' w' rfl
+                  (pre ++ [decodeNat e]) v₆ S₆ hDp6 hW6 hZ6' hA6 hRv6 hE6
+                  hR6 hY6 hS16 hS26
+              have hdc : domCheck (delimit q ++ p') (delimit e ++ w') =
+                  (domCheck p' w').map (decodeNat e :: ·) := by
+                simp [domCheck_delimit, huw, hmem]
+              have hsome : (domCheck (delimit q ++ p')
+                  (delimit e ++ w')).isSome = (domCheck p' w').isSome := by
+                cases h' : domCheck p' w' <;> simp [hdc, h']
+              have g6 : RunLe prog ((rc (decodeNat e)).length + 1)
+                  ⟨some .domEmit, v₅, S₅⟩ ⟨some .dom, v₆, S₆⟩ :=
+                Run.le r6 (by omega)
+              have hrun : RunLe prog (8 * ((delimit q ++ p').length +
+                  (delimit e ++ w').length + 1) + (tbl pre).length)
+                  ⟨some .dom, v, St⟩
+                  ⟨some (if (domCheck p' w').isSome then .con else .no), v₇,
+                    S₇⟩ := by
+                have h01 := RunLe.trans g0 g1
+                have h012 := RunLe.trans h01 g2
+                have h0123 := RunLe.trans h012 g3
+                have h01234 := RunLe.trans h0123 g4
+                have h012345 := RunLe.trans h01234 r5
+                have h0123456 := RunLe.trans h012345 g6
+                have htot := RunLe.trans h0123456 r7
+                have htbl : (tbl (pre ++ [decodeNat e])).length =
+                    (tbl pre).length + (2 * (rc (decodeNat e)).length + 1) := by
+                  rw [cv_l2b_tbl_snoc, List.length_append, length_delimit]
+                have hrc := cv_rc_decodeNat_length_le e
+                have hplen : (delimit q ++ p').length =
+                    2 * q.length + 1 + p'.length := by
+                  rw [List.length_append, length_delimit]
+                have hwlen : (delimit e ++ w').length =
+                    2 * e.length + 1 + w'.length := by
+                  rw [List.length_append, length_delimit]
+                have hle : 1 + (q.length + 1) + (q.length + 1) +
+                    (e.length + 1) + 1 + (8 * q.length + 2) +
+                    ((rc (decodeNat e)).length + 1) +
+                    (8 * (p'.length + w'.length + 1) +
+                    (tbl (pre ++ [decodeNat e])).length) ≤
+                    8 * ((delimit q ++ p').length +
+                    (delimit e ++ w').length + 1) + (tbl pre).length := by
+                  omega
+                exact htot.mono hle
+              rw [hsome]
+              refine ⟨v₇, S₇, hrun, ?_⟩
+              intro a ha
+              rw [hdc] at ha
+              cases h' : domCheck p' w' with
+              | none =>
+                simp [h'] at ha
+              | some a' =>
+                have ha2 : decodeNat e :: a' = a := by simpa [h'] using ha
+                subst ha2
+                obtain ⟨hA7, hW7, hfr7⟩ := hsucc7 a' h'
+                refine ⟨?_, hW7, ?_⟩
+                · rw [hA7]
+                  simp [List.append_assoc]
+                · intro k hkDp hkW hkZ hkA hkJunk
+                  rw [hfr7 k hkDp hkW hkZ hkA hkJunk]
+                  by_cases hRk : k = .R
+                  · subst hRk
+                    rw [hR6, hR]
+                  by_cases hEk : k = .E
+                  · subst hEk
+                    rw [hE6, hE]
+                  by_cases hYk : k = .Y
+                  · subst hYk
+                    rw [hY6, hY]
+                  by_cases hS1k : k = .S1
+                  · subst hS1k
+                    rw [hS16, hS1]
+                  by_cases hS2k : k = .S2
+                  · subst hS2k
+                    rw [hS26, hS2]
+                  by_cases hRvk : k = .Rv
+                  · subst hRvk
+                    rw [hRv6, hRv]
+                  rw [fr6 k hRk hkZ, fr5 k hEk hYk hS1k hS2k hkJunk,
+                    fr4 k hRk, fr3 k hkW hRk, fr2 k hRvk hEk, fr1 k hkDp hRvk]
+            all_goals
               have hif5 : (match memRaw (decodeNat e) q with
                   | some b => if false || b then Lab.domEmit else Lab.no
                   | none => Lab.no) = Lab.no := by simp [hmem]
@@ -2347,16 +2491,6 @@ theorem dom_run : ∀ (p w : List Bool) (pre : List ℕ) (v : Bool) (St : ∀ _ 
                   .no := by
                 rw [hdc]
                 decide
-              have g0 : RunLe prog 1 ⟨some .dom, v, St⟩
-                  ⟨some .domRd, v₀, St⟩ := Run.le r0 (by omega)
-              have g1 : RunLe prog (q.length + 1) ⟨some .domRd, v₀, St⟩
-                  ⟨some .domMv, v₁, S₁⟩ := Run.le r1 (by omega)
-              have g2 : RunLe prog (q.length + 1) ⟨some .domMv, v₁, S₁⟩
-                  ⟨some .certRd, v₂, S₂⟩ := Run.le r2 (by omega)
-              have g3 : RunLe prog (e.length + 1) ⟨some .certRd, v₂, S₂⟩
-                  ⟨some .certNrm, v₃, S₃⟩ := Run.le r3 (by omega)
-              have g4 : RunLe prog 1 ⟨some .certNrm, v₃, S₃⟩
-                  ⟨some (.el false), v₄, S₄⟩ := Run.le r4 (by omega)
               have hrun : RunLe prog (8 * ((delimit q ++ p').length +
                   (delimit e ++ w').length + 1) + (tbl pre).length)
                   ⟨some .dom, v, St⟩ ⟨some .no, v₅, S₅⟩ := by
@@ -2378,197 +2512,6 @@ theorem dom_run : ∀ (p w : List Bool) (pre : List ℕ) (v : Bool) (St : ∀ _ 
               intro a ha
               rw [hdc] at ha
               simp at ha
-            | some b =>
-              cases b with
-              | false =>
-                have hif5 : (match memRaw (decodeNat e) q with
-                    | some b => if false || b then Lab.domEmit else Lab.no
-                    | none => Lab.no) = Lab.no := by simp [hmem]
-                rw [hif5] at r5
-                have hdc : domCheck (delimit q ++ p') (delimit e ++ w') =
-                    none := by
-                  simp [domCheck_delimit, huw, hmem]
-                have hlab : (if (domCheck (delimit q ++ p')
-                    (delimit e ++ w')).isSome then (.con : Lab) else .no) =
-                    .no := by
-                  rw [hdc]
-                  decide
-                have g0 : RunLe prog 1 ⟨some .dom, v, St⟩
-                    ⟨some .domRd, v₀, St⟩ := Run.le r0 (by omega)
-                have g1 : RunLe prog (q.length + 1) ⟨some .domRd, v₀, St⟩
-                    ⟨some .domMv, v₁, S₁⟩ := Run.le r1 (by omega)
-                have g2 : RunLe prog (q.length + 1) ⟨some .domMv, v₁, S₁⟩
-                    ⟨some .certRd, v₂, S₂⟩ := Run.le r2 (by omega)
-                have g3 : RunLe prog (e.length + 1) ⟨some .certRd, v₂, S₂⟩
-                    ⟨some .certNrm, v₃, S₃⟩ := Run.le r3 (by omega)
-                have g4 : RunLe prog 1 ⟨some .certNrm, v₃, S₃⟩
-                    ⟨some (.el false), v₄, S₄⟩ := Run.le r4 (by omega)
-                have hrun : RunLe prog (8 * ((delimit q ++ p').length +
-                    (delimit e ++ w').length + 1) + (tbl pre).length)
-                    ⟨some .dom, v, St⟩ ⟨some .no, v₅, S₅⟩ := by
-                  have htot := RunLe.trans (RunLe.trans (RunLe.trans
-                    (RunLe.trans (RunLe.trans g0 g1) g2) g3) g4) r5
-                  have hplen : (delimit q ++ p').length =
-                      2 * q.length + 1 + p'.length := by
-                    rw [List.length_append, length_delimit]
-                  have hwlen : (delimit e ++ w').length =
-                      2 * e.length + 1 + w'.length := by
-                    rw [List.length_append, length_delimit]
-                  have hle : 1 + (q.length + 1) + (q.length + 1) +
-                      (e.length + 1) + 1 + (8 * q.length + 2) ≤
-                      8 * ((delimit q ++ p').length +
-                      (delimit e ++ w').length + 1) + (tbl pre).length := by
-                    omega
-                  exact htot.mono hle
-                rw [hlab]
-                refine ⟨v₅, S₅, hrun, ?_⟩
-                intro a ha
-                rw [hdc] at ha
-                simp at ha
-              | true =>
-                have hif5 : (match memRaw (decodeNat e) q with
-                    | some b => if false || b then Lab.domEmit else Lab.no
-                    | none => Lab.no) = Lab.domEmit := by simp [hmem]
-                rw [hif5] at r5
-                obtain ⟨hE5, hR5, hY5, hS15, hS25, fr5⟩ :=
-                  hfr5 true hmem (by decide)
-                have hZ5 : S₅ .Z = (tbl pre).reverse := by
-                  rw [fr5 .Z (by decide) (by decide) (by decide) (by decide)
-                    (by decide), fr4 .Z (by decide),
-                    fr3 .Z (by decide) (by decide), hZ2]
-                obtain ⟨v₆, S₆, r6, hR6, hZ6, fr6⟩ :=
-                  emit_run (l := .domEmit) (next := .dom) (a := .R) (b := .Z)
-                    rfl (by decide) v₅ S₅
-                have hRlen : (S₅ .R).length = (rc (decodeNat e)).length := by
-                  rw [hR5]
-                rw [hRlen] at r6
-                have hZ6' : S₆ .Z = (tbl (pre ++ [decodeNat e])).reverse := by
-                  rw [hZ6, hR5, hZ5, cv_l2b_emit_tbl]
-                have hDp6 : S₆ .Dp = p' := by
-                  rw [fr6 .Dp (by decide) (by decide),
-                    fr5 .Dp (by decide) (by decide) (by decide) (by decide)
-                    (by decide), fr4 .Dp (by decide),
-                    fr3 .Dp (by decide) (by decide), hDp2]
-                have hW6 : S₆ .W = w' := by
-                  rw [fr6 .W (by decide) (by decide),
-                    fr5 .W (by decide) (by decide) (by decide) (by decide)
-                    (by decide), fr4 .W (by decide), hW3]
-                have hA6 : S₆ .A = [] := by
-                  rw [fr6 .A (by decide) (by decide),
-                    fr5 .A (by decide) (by decide) (by decide) (by decide)
-                    (by decide), fr4 .A (by decide),
-                    fr3 .A (by decide) (by decide), hA2]
-                have hRv6 : S₆ .Rv = [] := by
-                  rw [fr6 .Rv (by decide) (by decide),
-                    fr5 .Rv (by decide) (by decide) (by decide) (by decide)
-                    (by decide), fr4 .Rv (by decide),
-                    fr3 .Rv (by decide) (by decide), hRv2]
-                have hE6 : S₆ .E = [] := by
-                  rw [fr6 .E (by decide) (by decide), hE5]
-                have hY6 : S₆ .Y = [] := by
-                  rw [fr6 .Y (by decide) (by decide), hY5]
-                have hS16 : S₆ .S1 = [] := by
-                  rw [fr6 .S1 (by decide) (by decide), hS15]
-                have hS26 : S₆ .S2 = [] := by
-                  rw [fr6 .S2 (by decide) (by decide), hS25]
-                have hlt : p'.length + w'.length < n := by
-                  have hplen : (delimit q ++ p').length =
-                      2 * q.length + 1 + p'.length := by
-                    rw [List.length_append, length_delimit]
-                  have hwlen : (delimit e ++ w').length =
-                      2 * e.length + 1 + w'.length := by
-                    rw [List.length_append, length_delimit]
-                  omega
-                obtain ⟨v₇, S₇, r7, hsucc7⟩ :=
-                  ih (p'.length + w'.length) hlt p' w' rfl
-                    (pre ++ [decodeNat e]) v₆ S₆ hDp6 hW6 hZ6' hA6 hRv6 hE6
-                    hR6 hY6 hS16 hS26
-                have hdc : domCheck (delimit q ++ p') (delimit e ++ w') =
-                    (domCheck p' w').map (decodeNat e :: ·) := by
-                  simp [domCheck_delimit, huw, hmem]
-                have hsome : (domCheck (delimit q ++ p')
-                    (delimit e ++ w')).isSome = (domCheck p' w').isSome := by
-                  cases h' : domCheck p' w' <;> simp [hdc, h']
-                have g0 : RunLe prog 1 ⟨some .dom, v, St⟩
-                    ⟨some .domRd, v₀, St⟩ := Run.le r0 (by omega)
-                have g1 : RunLe prog (q.length + 1) ⟨some .domRd, v₀, St⟩
-                    ⟨some .domMv, v₁, S₁⟩ := Run.le r1 (by omega)
-                have g2 : RunLe prog (q.length + 1) ⟨some .domMv, v₁, S₁⟩
-                    ⟨some .certRd, v₂, S₂⟩ := Run.le r2 (by omega)
-                have g3 : RunLe prog (e.length + 1) ⟨some .certRd, v₂, S₂⟩
-                    ⟨some .certNrm, v₃, S₃⟩ := Run.le r3 (by omega)
-                have g4 : RunLe prog 1 ⟨some .certNrm, v₃, S₃⟩
-                    ⟨some (.el false), v₄, S₄⟩ := Run.le r4 (by omega)
-                have g6 : RunLe prog ((rc (decodeNat e)).length + 1)
-                    ⟨some .domEmit, v₅, S₅⟩ ⟨some .dom, v₆, S₆⟩ :=
-                  Run.le r6 (by omega)
-                have hrun : RunLe prog (8 * ((delimit q ++ p').length +
-                    (delimit e ++ w').length + 1) + (tbl pre).length)
-                    ⟨some .dom, v, St⟩
-                    ⟨some (if (domCheck p' w').isSome then .con else .no), v₇,
-                      S₇⟩ := by
-                  have h01 := RunLe.trans g0 g1
-                  have h012 := RunLe.trans h01 g2
-                  have h0123 := RunLe.trans h012 g3
-                  have h01234 := RunLe.trans h0123 g4
-                  have h012345 := RunLe.trans h01234 r5
-                  have h0123456 := RunLe.trans h012345 g6
-                  have htot := RunLe.trans h0123456 r7
-                  have htbl : (tbl (pre ++ [decodeNat e])).length =
-                      (tbl pre).length + (2 * (rc (decodeNat e)).length + 1) := by
-                    rw [cv_l2b_tbl_snoc, List.length_append, length_delimit]
-                  have hrc := cv_rc_decodeNat_length_le e
-                  have hplen : (delimit q ++ p').length =
-                      2 * q.length + 1 + p'.length := by
-                    rw [List.length_append, length_delimit]
-                  have hwlen : (delimit e ++ w').length =
-                      2 * e.length + 1 + w'.length := by
-                    rw [List.length_append, length_delimit]
-                  have hle : 1 + (q.length + 1) + (q.length + 1) +
-                      (e.length + 1) + 1 + (8 * q.length + 2) +
-                      ((rc (decodeNat e)).length + 1) +
-                      (8 * (p'.length + w'.length + 1) +
-                      (tbl (pre ++ [decodeNat e])).length) ≤
-                      8 * ((delimit q ++ p').length +
-                      (delimit e ++ w').length + 1) + (tbl pre).length := by
-                    omega
-                  exact htot.mono hle
-                rw [hsome]
-                refine ⟨v₇, S₇, hrun, ?_⟩
-                intro a ha
-                rw [hdc] at ha
-                cases h' : domCheck p' w' with
-                | none =>
-                  simp [h'] at ha
-                | some a' =>
-                  have ha2 : decodeNat e :: a' = a := by simpa [h'] using ha
-                  subst ha2
-                  obtain ⟨hA7, hW7, hfr7⟩ := hsucc7 a' h'
-                  refine ⟨?_, hW7, ?_⟩
-                  · rw [hA7]
-                    simp [List.append_assoc]
-                  · intro k hkDp hkW hkZ hkA hkJunk
-                    rw [hfr7 k hkDp hkW hkZ hkA hkJunk]
-                    by_cases hRk : k = .R
-                    · subst hRk
-                      rw [hR6, hR]
-                    by_cases hEk : k = .E
-                    · subst hEk
-                      rw [hE6, hE]
-                    by_cases hYk : k = .Y
-                    · subst hYk
-                      rw [hY6, hY]
-                    by_cases hS1k : k = .S1
-                    · subst hS1k
-                      rw [hS16, hS1]
-                    by_cases hS2k : k = .S2
-                    · subst hS2k
-                      rw [hS26, hS2]
-                    by_cases hRvk : k = .Rv
-                    · subst hRvk
-                      rw [hRv6, hRv]
-                    rw [fr6 k hRk hkZ, fr5 k hEk hYk hS1k hS2k hkJunk,
-                      fr4 k hRk, fr3 k hkW hRk, fr2 k hRvk hEk, fr1 k hkDp hRvk]
   intro p w pre v St hDp hW hZ hA hRv hE hR hY hS1 hS2
   exact key _ p w rfl pre v St hDp hW hZ hA hRv hE hR hY hS1 hS2
 

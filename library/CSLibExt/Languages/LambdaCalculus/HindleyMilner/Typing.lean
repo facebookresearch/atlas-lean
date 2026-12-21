@@ -483,9 +483,6 @@ this is the number $\max S + 1$, where the maximum of the empty set is taken to 
 strictly greater than every element of $S$. -/
 def above (S : Finset ℕ) : ℕ := S.sup id + 1
 
-theorem lt_above {S : Finset ℕ} {x : ℕ} (hx : x ∈ S) : x < above S :=
-  Nat.lt_succ_of_le (Finset.le_sup (f := id) hx)
-
 /-- **Renaming step of the substitution lemma.** Let $\Gamma$ be a typing context, $\tau$ a
 monotype and $s$ a type substitution. Write $s\Gamma$ for the context obtained by applying $s$ to
 every scheme of $\Gamma$, and let $N$ be one more than the largest free type variable of
@@ -508,7 +505,9 @@ theorem gen_subst_moreGeneral (Γ : Ctx B) (τ : Ty B) (s : Subst B) :
       refine subst_congr fun z hz ↦ ?_
       have : z ∈ (Γ.subst s).ftv := Ctx.vars_subset_ftv_subst hy hz
       simp [this]
-    · have hN : y + N ∉ (Γ.subst s).ftv := fun h ↦ absurd (lt_above h) (by omega)
+    · have hN : y + N ∉ (Γ.subst s).ftv := fun h ↦ by
+        have : y + N < N := Nat.lt_succ_of_le (Finset.le_sup (f := id) h)
+        omega
       simp [hy, hN]
   · intro z hz
     rw [vars_gen, Finset.mem_filter] at hz
@@ -521,7 +520,8 @@ theorem gen_subst_moreGeneral (Γ : Ctx B) (τ : Ty B) (s : Subst B) :
       exact ⟨hy, hyΓ⟩
     · simp only [hyΓ, ↓reduceIte, Term.vars, Finset.mem_singleton] at hzy
       subst hzy
-      exact absurd (lt_above hz₂) (by omega)
+      have : y + N < N := Nat.lt_succ_of_le (Finset.le_sup (f := id) hz₂)
+      omega
 
 /-- **Hindley–Milner typing is stable under type substitution.** Let $\Gamma$ be a typing
 context, $e$ an expression and $\tau$ a monotype with $\Gamma \vdash e : \tau$. Then for every
@@ -633,7 +633,7 @@ theorem hasType_let_id_app_id (Γ : Ctx B) (f x : String) (α : ℕ) :
       (node (Term.var α) (Term.var α)) := by
   -- type the identity at a variable `β` that is fresh for `Γ`, so `gen` quantifies it
   set β := above Γ.ftv
-  have hβ : β ∉ Γ.ftv := fun h ↦ absurd (lt_above h) (lt_irrefl _)
+  have hβ : β ∉ Γ.ftv := fun h ↦ lt_irrefl β (Nat.lt_succ_of_le (Finset.le_sup (f := id) h))
   have hid : HasType ((x, toScheme (Term.var β)) :: Γ) (.var x) (Term.var β) := by
     have h := HasType.var (Γ := (x, toScheme (Term.var β)) :: Γ) (x := x)
       (σ := toScheme (Term.var β)) (fun _ ↦ Term.var β) (by simp [Ctx.lookup])

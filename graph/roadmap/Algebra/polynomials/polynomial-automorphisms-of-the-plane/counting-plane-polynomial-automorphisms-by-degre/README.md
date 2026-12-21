@@ -9,6 +9,10 @@ An automorphism of $K[x,y]$ is specified by the two polynomials to which it send
 ## Related results
 
 - [Negation of Mazur–Orlicz Problem 79 for the plane, as a statement](../mazur-orlicz79-refuted.md), an example over the real field.
+- [Left coset representatives in the affine subgroup of plane automorphisms](affine-left-coset-representatives.md)
+- [Left coset representatives in the triangular subgroup of plane automorphisms](triangular-left-coset-representatives.md)
+- [Leading homogeneous pair for a shear with an affine tail](leading-homogeneous-pair-with-affine-tail.md)
+- [Leading homogeneous pair after prepending a normalized shear](leading-homogeneous-pair-after-prepending-a-shear.md)
 
 ## Sources
 

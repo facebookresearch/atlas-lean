@@ -72,11 +72,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **3-COLORABILITY OF (K4, CLAW, DIAMOND)-FREE GRAPHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColorabilityK4ClawDiamondFree_mem_NP :
-    threeColorabilityK4ClawDiamondFreeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to 3-COLORABILITY OF (K4, CLAW, DIAMOND)-FREE GRAPHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

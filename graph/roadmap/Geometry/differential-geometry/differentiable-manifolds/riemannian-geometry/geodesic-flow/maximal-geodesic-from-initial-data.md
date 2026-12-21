@@ -6,7 +6,8 @@ The trajectories of the geodesic vector field on $TM$ are exactly the velocity l
 
 ## Expansion
 
-Separate the coordinate equation for the geodesic field from the theorem on the open domain and smoothness of a maximal flow.
+- Prove that, in a chart $(U,\varphi)$ of $M$ with $u_i=\mathrm{pr}_i\circ\varphi\circ\gamma$ and Christoffel symbols $\Gamma^k_{ij}$ of the Levi–Civita connection, a curve $\gamma$ in $U$ is a geodesic if and only if $\dfrac{d^2u_k}{dt^2}+\sum_{i,j}\Gamma^k_{ij}\dfrac{du_i}{dt}\dfrac{du_j}{dt}=0$ for $k=1,\dots,n$ (Gallier and Quaintance, 2025, §16.1, equation (∗), p. 444).
+- Prove that the domain of the maximal flow of a smooth vector field on a smooth manifold is open in $\mathbb R\times M$ and that the flow is smooth on it (used without proof in Gallier and Quaintance, 2025, §10.3, Theorem 10.13(b), p. 309, citing Lang, 1999, and Warner, 1983).
 
 ## Depends on
 

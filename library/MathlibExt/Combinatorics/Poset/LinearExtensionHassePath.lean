@@ -207,15 +207,6 @@ def LowerSet.hassePathOfLinearExtension (m : linearExtensionLists P) : List (Low
 
 namespace LowerSet
 
-theorem length_hassePathOfLinearExtension (m : linearExtensionLists P) :
-    (hassePathOfLinearExtension m).length = m.1.length + 1 :=
-  length_ofFn
-
-theorem getElem_hassePathOfLinearExtension (m : linearExtensionLists P) {i : ℕ}
-    (hi : i < (hassePathOfLinearExtension m).length) :
-    (hassePathOfLinearExtension m)[i] = prefixLowerSet m i :=
-  List.getElem_ofFn hi
-
 omit [PartialOrder P] in
 -- The first `i + 1` entries of a list are its first `i` entries and its entry at position `i`.
 private theorem take_succ_eq {m : List P} {i : ℕ} (hi : i < m.length) :
@@ -232,7 +223,7 @@ private theorem getElem_notMem_take {m : List P} (hm : m.Nodup) {i : ℕ} (hi : 
 
 theorem hassePathOfLinearExtension_mem_hassePaths (m : linearExtensionLists P) :
     hassePathOfLinearExtension m ∈ hassePaths (LowerSet P) := by
-  have hlen := length_hassePathOfLinearExtension m
+  have hlen : (hassePathOfLinearExtension m).length = m.1.length + 1 := length_ofFn
   refine ⟨isChain_ofFn.2 fun i hi => ?_, ?_, ?_⟩
   · have hi' : i < m.1.length := by omega
     refine covBy_iff_exists_insert.2 ⟨m.1[i], getElem_notMem_take m.2.1 hi', Eq.symm ?_⟩
@@ -240,29 +231,32 @@ theorem hassePathOfLinearExtension_mem_hassePaths (m : linearExtensionLists P) :
     simp only [coe_prefixLowerSet, take_succ_eq hi', Set.mem_ofPred_eq, mem_append,
       mem_singleton, Set.mem_insert_iff]
     exact Or.comm
-  · rw [head?_eq_getElem?, getElem?_eq_getElem (by omega), getElem_hassePathOfLinearExtension]
+  · rw [head?_eq_getElem?, getElem?_eq_getElem (by omega)]
+    simp only [hassePathOfLinearExtension, List.getElem_ofFn]
     congr 1
     exact SetLike.ext fun x => by simp [← SetLike.mem_coe, coe_prefixLowerSet]
-  · rw [getLast?_eq_getElem?, getElem?_eq_getElem (by omega), getElem_hassePathOfLinearExtension]
+  · rw [getLast?_eq_getElem?, getElem?_eq_getElem (by omega)]
+    simp only [hassePathOfLinearExtension, List.getElem_ofFn]
     congr 1
     refine SetLike.ext fun x => ?_
-    simp [← SetLike.mem_coe, coe_prefixLowerSet, hlen, m.2.2.1 x]
+    simp [← SetLike.mem_coe, coe_prefixLowerSet, m.2.2.1 x]
 
 theorem hassePathOfLinearExtension_injective :
     Function.Injective (hassePathOfLinearExtension (P := P)) := by
   intro m m' h
   have hlen : m.1.length = m'.1.length := by
     have := congrArg List.length h
-    rw [length_hassePathOfLinearExtension, length_hassePathOfLinearExtension] at this
+    simp only [hassePathOfLinearExtension, length_ofFn] at this
     omega
   have hpre : ∀ i ≤ m.1.length, {x | x ∈ m.1.take i} = {x | x ∈ m'.1.take i} := by
     intro i hi
     have h1 : i < (hassePathOfLinearExtension m).length := by
-      rw [length_hassePathOfLinearExtension]; omega
+      simp only [hassePathOfLinearExtension, length_ofFn]; omega
     have h2 : i < (hassePathOfLinearExtension m').length := by
-      rw [length_hassePathOfLinearExtension]; omega
-    have := getElem_hassePathOfLinearExtension m h1
-    rw [getElem_congr_coll h, getElem_hassePathOfLinearExtension m' h2] at this
+      simp only [hassePathOfLinearExtension, length_ofFn]; omega
+    have := congrArg (fun l => l[i]?) h
+    rw [getElem?_eq_getElem h1, getElem?_eq_getElem h2, Option.some.injEq] at this
+    simp only [hassePathOfLinearExtension, List.getElem_ofFn] at this
     rw [← coe_prefixLowerSet, ← coe_prefixLowerSet, this]
   refine Subtype.ext (ext_getElem hlen fun i hi hi' => ?_)
   have hmem : m.1[i] ∈ {x | x ∈ m'.1.take (i + 1)} := by
@@ -333,9 +327,9 @@ theorem hassePathOfLinearExtension_surjective :
     obtain ⟨k, hk, hkj⟩ := mem_take_iff_getElem.1 hj'
     have := (hm.getElem_inj_iff (hi := by omega) (hj := hj)).1 hkj
     omega
-  refine ⟨⟨m, hm, hall, hpw⟩, ext_getElem (by simp [length_hassePathOfLinearExtension, hlen])
+  refine ⟨⟨m, hm, hall, hpw⟩, ext_getElem (by simp [hassePathOfLinearExtension, hlen])
     fun i hi hi' => ?_⟩
-  rw [getElem_hassePathOfLinearExtension]
+  simp only [hassePathOfLinearExtension, List.getElem_ofFn]
   exact SetLike.coe_injective (by rw [hL' i hi', coe_prefixLowerSet])
 
 /-- **Linear extensions are Hasse paths of the lattice of lower sets.** Let $P$ be a partially

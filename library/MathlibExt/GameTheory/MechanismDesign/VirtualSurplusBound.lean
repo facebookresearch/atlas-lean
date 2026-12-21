@@ -216,8 +216,6 @@ section PosMax
 
 variable {ν : ι → Measure ℝ}
 
-theorem positiveMaxVirtual_nonneg (u : ι → ℝ) : 0 ≤ positiveMaxVirtual ν u := NNReal.coe_nonneg _
-
 theorem le_positiveMaxVirtual (u : ι → ℝ) (i : ι) :
     virtualSlope ν i (u i) ≤ positiveMaxVirtual ν u :=
   (Real.le_coe_toNNReal _).trans (NNReal.coe_le_coe.2
@@ -262,8 +260,8 @@ theorem integrable_positiveMaxVirtual [∀ i, IsProbabilityMeasure (ν i)]
       (quantileProduct ι) :=
     integrable_finsetSum _ fun i _ => (integrable_virtualSlope_comp h0 hreg i).abs
   refine hsum.mono measurable_positiveMaxVirtual.aestronglyMeasurable (ae_of_all _ fun u => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (positiveMaxVirtual_nonneg u), Real.norm_eq_abs,
-    abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
+  rw [Real.norm_eq_abs, abs_of_nonneg (a := positiveMaxVirtual ν u) (NNReal.coe_nonneg _),
+    Real.norm_eq_abs, abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
   exact positiveMaxVirtual_le_sum_abs u
 
 /-- For weights `w i ≥ 0` with `∑ i, w i ≤ 1`,
@@ -274,7 +272,7 @@ theorem sum_virtual_mul_le {w : ι → ℝ} (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ 
         Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (le_positiveMaxVirtual u i) (hw0 i)
     _ = positiveMaxVirtual ν u * ∑ i, w i := by rw [Finset.mul_sum]
     _ ≤ positiveMaxVirtual ν u * 1 :=
-        mul_le_mul_of_nonneg_left hw1 (positiveMaxVirtual_nonneg u)
+        mul_le_mul_of_nonneg_left hw1 (a := positiveMaxVirtual ν u) (NNReal.coe_nonneg _)
     _ = positiveMaxVirtual ν u := mul_one _
 
 end PosMax
@@ -365,7 +363,7 @@ theorem integral_positiveMaxVirtual_eq [∀ i, IsProbabilityMeasure (ν i)]
     ∫ u, positiveMaxVirtual ν u ∂(quantileProduct ι) =
       ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic z)) := by
   rw [(integrable_positiveMaxVirtual h0 hreg).integral_eq_integral_meas_lt
-    (ae_of_all _ positiveMaxVirtual_nonneg)]
+    (ae_of_all _ fun _ => NNReal.coe_nonneg _)]
   refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
   have hset : {u : ι → ℝ | x < positiveMaxVirtual ν u} =
       (univ.pi fun i => {q | virtualSlope ν i q ≤ x})ᶜ := by

@@ -74,8 +74,8 @@ example : synthesisCost tgca [G] = 2 :=
 
 -- `G` is the third base of `(ACGT)*`, and the next `A` is two bases later.
 example : synthesisCost acgt [G, A] = 5 := by
-  rw [← Stream'.drop_zero (s := acgt), synthesisCost_acgt_drop_cons, synthesisCost_acgt_drop_cons,
-    synthesisCost_nil]
+  rw [← Stream'.drop_zero (s := acgt), synthesisCost_acgt_drop_cons, synthesisCost_acgt_drop_cons]
+  simp [synthesisCost]
   decide
 
 example : synthesisCost acgt [G, A] = 5 :=
@@ -85,7 +85,7 @@ example : synthesisCost acgt [G, A] = 5 :=
 
 -- With no base, both costs are `0`, not `4 * 0 + 1`.
 example : synthesisCost acgt [] + synthesisCost tgca [] = 0 := by
-  simp [synthesisCost_nil]
+  simp [synthesisCost]
 
 -- The homopolymer `AA` costs `5` and `8`, which add to `13`, not `4 * 2 + 1`; its complement `TT`
 -- costs `8` under `(ACGT)*`.

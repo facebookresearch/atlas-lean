@@ -9,7 +9,8 @@ The all-dimensional O(n)-action and tangential classification below are conditio
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
-- [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
+- [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
+- [Higher symmetric monoidal transformations with fixed boundaries](gamma-higher-transformations.md)
 - [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 - [Tricategories and the boundary of strictification](../tricategories-gray-boundary.md)
 

@@ -283,16 +283,12 @@ theorem bddBelow_log_sawCount_div :
   rintro _ ⟨n, rfl⟩
   exact div_nonneg (Real.log_nonneg (Nat.one_le_cast.2 (sawCount_pos n))) n.cast_nonneg
 
-theorem sawCount_rpow_eq_exp (n : ℕ) :
-    (sawCount n : ℝ) ^ (1 / n : ℝ) = Real.exp (Real.log (sawCount n) / n) := by
-  rw [Real.rpow_def_of_pos (sawCount_pos_real n), mul_one_div]
-
 theorem tendsto_sawCount_rpow_exp_lim :
     Tendsto (fun n ↦ (sawCount n : ℝ) ^ (1 / n : ℝ)) atTop
       (𝓝 (Real.exp subadditive_log_sawCount.lim)) :=
   ((Real.continuous_exp.tendsto _).comp
     (subadditive_log_sawCount.tendsto_lim bddBelow_log_sawCount_div)).congr
-    fun n ↦ (sawCount_rpow_eq_exp n).symm
+    fun n ↦ by rw [Real.rpow_def_of_pos (sawCount_pos_real n), mul_one_div]; rfl
 
 /-- The connective constant: the infimum over $n \ge 1$ of $c_n^{1/n}$, where $c_n$ is
 `sawCount n`. By `tendsto_sawCount_rpow` it is also the limit of these roots (Fekete's lemma). -/
@@ -305,7 +301,7 @@ theorem connectiveConstant_eq_exp_lim :
   have hle : ∀ n : ℕ, Real.exp subadditive_log_sawCount.lim ≤
       (sawCount (n + 1) : ℝ) ^ (1 / (n + 1 : ℝ)) := by
     intro n
-    rw [← Nat.cast_add_one, sawCount_rpow_eq_exp]
+    rw [← Nat.cast_add_one, Real.rpow_def_of_pos (sawCount_pos_real _), mul_one_div]
     exact Real.exp_le_exp.2
       (subadditive_log_sawCount.lim_le_div bddBelow_log_sawCount_div (Nat.succ_ne_zero n))
   have hT : Tendsto (fun n : ℕ ↦ (sawCount (n + 1) : ℝ) ^ (1 / (n + 1 : ℝ))) atTop

@@ -51,11 +51,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted weightedEarlinessTardinessCommonDueDate_mem_NP :
-    weightedEarlinessTardinessCommonDueDateDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

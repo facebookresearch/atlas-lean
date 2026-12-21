@@ -64,17 +64,13 @@ instance t2Space_adeleRing : T2Space (AdeleRing R K) :=
 theorem borelSpace_adeleBorel : @BorelSpace (AdeleRing R K) _ (adeleBorel R K) :=
   @BorelSpace.mk _ _ (adeleBorel R K) rfl
 
-variable [Module.Free ℤ R] [Module.Finite ℤ R]
-
-def adelicAddHaar [NumberField K] [LocallyCompactSpace (AdeleRing R K)] :
+def adelicAddHaar [LocallyCompactSpace (AdeleRing R K)] :
     @Measure (AdeleRing R K) (adeleBorel R K) := by
   letI := adeleBorel R K
   haveI := borelSpace_adeleBorel R K
   exact Measure.addHaar
 
-omit [Module.Free ℤ R] [Module.Finite ℤ R] in
-theorem isAddHaarMeasure_adelicAddHaar [NumberField K]
-    [LocallyCompactSpace (AdeleRing R K)] :
+theorem isAddHaarMeasure_adelicAddHaar [LocallyCompactSpace (AdeleRing R K)] :
     @Measure.IsAddHaarMeasure (AdeleRing R K) _ _ (adeleBorel R K) (adelicAddHaar R K) := by
   letI := adeleBorel R K
   haveI := borelSpace_adeleBorel R K
@@ -98,7 +94,7 @@ theorem borelSpace_glBorel [Fintype n] [DecidableEq n] :
     @BorelSpace (Matrix.GeneralLinearGroup n (AdeleRing R K)) _ (glBorel n R K) :=
   @BorelSpace.mk _ _ (glBorel n R K) rfl
 
-variable [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] [Fintype n] [DecidableEq n]
+variable [Fintype n] [DecidableEq n]
 
 instance locallyCompactSpace_matrix_adeleRing [LocallyCompactSpace (AdeleRing R K)] :
     LocallyCompactSpace (Matrix n n (AdeleRing R K)) :=
@@ -119,7 +115,6 @@ def adelicGLHaar
   haveI := borelSpace_glBorel n R K
   exact Measure.haar
 
-omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 theorem isHaarMeasure_adelicGLHaar
     [LocallyCompactSpace (Matrix.GeneralLinearGroup n (AdeleRing R K))] :
     @Measure.IsHaarMeasure (Matrix.GeneralLinearGroup n (AdeleRing R K)) _ _

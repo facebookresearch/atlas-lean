@@ -187,8 +187,8 @@ private theorem spin_switch {N : ℕ} (s : Fin N → Bool) (i j : Fin N) :
     spin (switchAt s j) i = if j = i then -spin s i else spin s i := by
   by_cases h : j = i
   · subst j
-    cases hs : s i <;> simp [spin, switchAt_apply_self, hs]
-  · simp [spin, switchAt_apply_of_ne (Ne.symm h), h]
+    cases hs : s i <;> simp [spin, switchAt, hs]
+  · simp [spin, switchAt, Ne.symm h, h]
 
 private theorem transition_spin {N : ℕ} (hN : 0 < N)
     (π : (Fin N → Bool) → Fin N → ℝ) (e : Fin N → ℝ) (g : Fin N → ℝ → ℝ)

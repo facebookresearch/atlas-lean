@@ -71,11 +71,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted deadlockExposurePacketSwitching_mem_NP :
-    deadlockExposurePacketSwitchingDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

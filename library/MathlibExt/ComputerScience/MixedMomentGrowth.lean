@@ -47,30 +47,31 @@ namespace ProbabilityTheory
 
 /-- **Mixed moment growth implies mixed sub-exponential tails.** If the $L^p$ norm of a real random
 variable $Y$ is at most $a p + b \sqrt{p}$ for every real $p \ge p_0$, where $a, b \ge 0$ and
-$p_0 \ge 1$, then for every $0 < \delta < 1$ the strict upper tail of the absolute value of $Y$ at
+$p_0 \ge 1$, then for every $\delta > 0$ the strict upper tail of the absolute value of $Y$ at
 $e \, (a p_\delta + b \sqrt{p_\delta})$, with $p_\delta = \max(p_0, \log(e / \delta))$, has
 probability at most $\delta$; the complementary event has probability at least $1 - \delta$.
 
-The random variable is assumed almost everywhere strongly measurable.
+No separate measurability assumption on `Y` is needed (finiteness of `eLpNorm` at `p₀` already
+implies `AEStronglyMeasurable Y μ`).
 
 Source: O. Bousquet, Y. Klochkov and N. Zhivotovskiy, *Sharper Bounds for Uniformly Stable
 Algorithms*, COLT (2020), §2.2, Lemma 1 (moment-to-tail direction),
 https://arxiv.org/abs/1910.07833. The lemma states the case $p_0 = 1$, where
 $p_\delta = \log(e/\delta)$, with the constants $a$ and $b$ swapped: it writes the moment bound
-$\sqrt{p}\,a + pb$. The arbitrary-cutoff form adapts the Markov argument in Appendix A. -/
+$\sqrt{p}\,a + pb$. The arbitrary-cutoff form adapts the Markov argument in Appendix A; the source
+takes `0 < δ < 1`, and the trivial case `δ ≥ 1` (and dropping `AEStronglyMeasurable`) is derived
+here. -/
 public theorem mixedMomentGrowth_tail_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ)
-    (hY : AEStronglyMeasurable Y μ) (a b p₀ : ℝ)
+    (a b p₀ : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hp₀ : 1 ≤ p₀)
     (hmoment : ∀ p : ℝ, p₀ ≤ p →
       eLpNorm Y (ENNReal.ofReal p) μ ≤ ENNReal.ofReal (a * p + b * Real.sqrt p))
-    (δ : ℝ) (hδ_pos : 0 < δ) (hδ_lt_one : δ < 1) :
+    (δ : ℝ) (hδ_pos : 0 < δ) :
     let pδ := max p₀ (Real.log (Real.exp 1 / δ))
     let t := Real.exp 1 * (a * pδ + b * Real.sqrt pδ)
     μ.real {ω | t < |Y ω|} ≤ δ ∧ 1 - δ ≤ μ.real {ω | |Y ω| ≤ t} := by
   intro pδ t
-  have _ := hY
-  have _ := hδ_lt_one
   have hp₀_le_pδ : p₀ ≤ pδ := le_max_left _ _
   have hlog_le_pδ : Real.log (Real.exp 1 / δ) ≤ pδ := le_max_right _ _
   have hpδ_ge_one : 1 ≤ pδ := le_trans hp₀ hp₀_le_pδ

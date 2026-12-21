@@ -178,9 +178,6 @@ lemma positivePredictiveValue_eq [IsFiniteMeasure μ] :
   congr 2
   ext ⟨x, y⟩; cases x <;> cases y <;> simp
 
-lemma positivePredictiveValue_nonneg : 0 ≤ positivePredictiveValue μ :=
-  measureReal_nonneg
-
 end Cells
 
 section Map
@@ -287,7 +284,7 @@ theorem falseNegativeRate_eq_one_or_positivePredictiveValue_eq_one
   have hv₀ : positivePredictiveValue μ ≠ 0 := fun h ↦
     hf ((falseNegativeRate_eq_one_iff μ hμ₀ hμ).2 h)
   have hvpos : 0 < positivePredictiveValue μ :=
-    (positivePredictiveValue_nonneg μ).lt_of_ne' hv₀
+    measureReal_nonneg.lt_of_ne' hv₀
   have hμe := falsePositiveRate_eq_mul μ hμ₀ hμ₁ hvpos
   have hνe := falsePositiveRate_eq_mul ν hν₀ hν₁ (hppv ▸ hvpos)
   rw [← hppv, ← hfnr, ← hfpr, hμe] at hνe

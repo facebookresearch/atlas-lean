@@ -322,10 +322,7 @@ lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_leftBoundaryPlacement_ten
     P.shift (base N) '' (P.orbitBox N : Set V)
   have hSfinite (N : Nat) : (S N).Finite :=
     (P.orbitBox N).finite_toSet.image (P.shift (base N))
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hlower : Tendsto (fun N =>
       (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) atTop (nhds 1) := by
@@ -413,10 +410,7 @@ lemma PeriodicPlaneEmbedding.exists_buffered_leftBoundaryPlacement_tendsto_one
   have hbigSubset (N : Nat) : big N ⊆ E.rightHalfPlaneVertices r := by
     rintro _ ⟨v, hv, rfl⟩
     exact hbigH N v hv
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hlower : Tendsto (fun N =>
       (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) atTop (nhds 1) := by

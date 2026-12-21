@@ -5,3 +5,4 @@ Intervals and order-connected sets, locally finite orders, the covering relation
 - [Intervals in product, sum and discrete orders](intervals-in-constructed-and-discrete-orders/README.md)
 - [Successors, covers and graded orders](successors-covers-and-graded-orders/README.md)
 - [Intervals as sets](intervals-as-sets/README.md)
+- [Locally finite orders and finite intervals](finitary-intervals/README.md)

@@ -73,10 +73,7 @@ lemma PeriodicPlaneEmbedding.exists_cofinalNormalBoundaryBandFamilies_bounded
       (_family : forall m,
         E.NormalBoundaryBandFamily mu (P.orbitBox m) (p m)),
       Tendsto p atTop (nhds 1) /\ (forall m, p m <= 1) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   let delta : Nat -> Real := fun m => 1 / (m + 1 : Real)
   let p : Nat -> Real := fun m =>
     (mu.real (P.orbitBoxHitsInfinite m)) ^ 2 - delta m

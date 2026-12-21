@@ -119,14 +119,11 @@ def bka_MergeFree (ω : ConfigSpace (Sym2 (Site d))) : Prop :=
       cluster d (removeSite 0 ω) a₁ ≠ cluster d (removeSite 0 ω) a₃ ∧
       cluster d (removeSite 0 ω) a₂ ≠ cluster d (removeSite 0 ω) a₃)
 
-lemma bka_corridor_refl (G : Finset (Sym2 (Site d))) (a : Site d) :
-    Relation.ReflTransGen (CorridorStep G) a a := Relation.ReflTransGen.refl
-
 lemma bka_distinct_clusters (ω : ConfigSpace (Sym2 (Site d)))
     (h : bka_MergeFree ω) : bcc_distinct_clusters_residue ω := by
   obtain ⟨a₁, a₂, a₃, hne, hadj, ⟨hi1, hi2, hi3⟩, hd12, hd13, hd23⟩ := h
   refine ⟨a₁, a₂, a₃, ∅, a₁, a₂, a₃, hne, hadj,
-    ⟨bka_corridor_refl ∅ a₁, bka_corridor_refl ∅ a₂, bka_corridor_refl ∅ a₃⟩, ?_, ?_⟩
+    ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩, ?_, ?_⟩
   · rw [DisjointPaths.mng_forceOpenFinset_empty]
     exact ⟨hi1, hi2, hi3⟩
   · rw [DisjointPaths.mng_forceOpenFinset_empty]

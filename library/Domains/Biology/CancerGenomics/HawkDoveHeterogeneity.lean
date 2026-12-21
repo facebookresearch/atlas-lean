@@ -247,13 +247,6 @@ theorem cast_sub_one_pos (hn : 2 ≤ n) : 0 < (n : ℝ) - 1 := by
   have : (2 : ℝ) ≤ n := by exact_mod_cast hn
   linarith
 
-/- Sums of the four shapes the payoffs take. -/
-omit [DecidableEq ι] in
-theorem sum_lin (x α β : ι → ℝ) (a b d e : ℝ) :
-    ∑ I, (a * x I + b * (x I * α I) + d * (x I * β I) + e * (x I * (β I * α I))) =
-      a * ∑ I, x I + b * ∑ I, x I * α I + d * ∑ I, x I * β I + e * ∑ I, x I * (β I * α I) := by
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-
 /- The payoff of a type in closed form. -/
 theorem typePayoff_eq (hn : 2 ≤ n) (hc : c ≠ 0) (hx : ∑ J, x J = 1) (α β : ι → ℝ) (I : ι) :
     typePayoff v c n x α β I = v / 2 * (1 - β I) +
@@ -344,7 +337,7 @@ theorem payoff_eq (hn : 2 ≤ n) (hc : c ≠ 0) (hx : ∑ K, x K = 1) (α β : �
           (((n : ℝ) * (v * (1 - 1 / (n : ℝ))) - (n : ℝ) * c * ∑ K, x K * β K) /
             (2 * ((n : ℝ) - 1))) * (x J * α J) + 0 * (x J * β J) +
           (c / (2 * ((n : ℝ) - 1))) * (x J * (β J * α J))) := by
-        rw [sum_lin, sum_lin, hx]
+        simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hx]
         field_simp
         ring
     _ = _ := by

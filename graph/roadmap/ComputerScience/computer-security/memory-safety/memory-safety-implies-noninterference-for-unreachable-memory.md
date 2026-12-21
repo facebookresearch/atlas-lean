@@ -1,6 +1,6 @@
 # Memory safety implies noninterference for unreachable memory
 
-**Corollary.** In the [memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md), let $s_1$, $s_{21}$ and $s_{22}$ be states and $c$ a command with
+**Corollary.** Under [Command evaluation in the memory-safe language](command-evaluation.md), let $s_1$, $s_{21}$ and $s_{22}$ be states and $c$ a command with
 $\mathrm{vars}(c) \subseteq \mathrm{vars}(s_1)$, $\mathrm{ids}(s_1) \# \mathrm{blocks}(s_{21})$ and $\mathrm{ids}(s_1) \# \mathrm{blocks}(s_{22})$. Then exactly one of the following holds:
 
 1. $[\![c]\!](s_1 \cup s_{21}) = [\![c]\!](s_1 \cup s_{22}) = \bot$;
@@ -12,7 +12,8 @@ reachable from $s_1$.
 
 ## Depends on
 
-- [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [Command evaluation in the memory-safe language](command-evaluation.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
 
 ## Proof depends on
 

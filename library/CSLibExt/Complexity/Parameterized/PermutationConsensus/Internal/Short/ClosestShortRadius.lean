@@ -538,8 +538,4 @@ lemma poly_le_cubic (S : ℕ) (hs : 1 ≤ S) : poly S ≤ cubicCoeff * S ^ 3 := 
     _ ≤ A * (8500 * S^3) + 111 * S^3 := Nat.add_le_add_left (by omega) _
     _ = _ := by unfold cubicCoeff A; ring
 
-lemma cost_le_cubic (r s : List ℕ) (d : ℕ) :
-    cost r s d ≤ cubicCoeff * (wireSize r s d) ^ 3 * visitCap d :=
-  Nat.mul_le_mul_right _ (poly_le_cubic _ (by unfold wireSize; omega))
-
 end Cslib.Complexity.ClosestShortRadius

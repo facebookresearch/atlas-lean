@@ -27,6 +27,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsDefs
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
@@ -61,22 +62,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance for the forbidden graph `H`: it is a well-formed GRAPH
-COLORING instance (a simple graph given by an edge list), `K` is positive, and `H` is not an
-induced subgraph of its graph. -/
-def WellFormed {h : ℕ} (H : SimpleGraph (Fin h)) (i : GraphColoring.GraphColoringInstance) :
-    Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ ¬ H.IsIndContained (GraphColoring.Graph i)
-
-open Classical in
-/-- CHROMATIC NUMBER OF `H`-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def chromaticNumberHFreeGraphsDec {h : ℕ} (H : SimpleGraph (Fin h)) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoring.GraphColoringInstance) x with
-  | some i => decide (WellFormed H i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **CHROMATIC NUMBER OF `H`-FREE GRAPHS belongs to NP for every graph `H` that is not an induced
 subgraph of `P₄` or of `P₁ + P₃`.** A yes-instance has a polynomially bounded certificate

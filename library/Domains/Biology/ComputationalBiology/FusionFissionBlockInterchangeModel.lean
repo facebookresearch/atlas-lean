@@ -414,7 +414,8 @@ theorem fusion_step {α β : Perm E} {x y : E} (hπ : (β * α⁻¹).SameCycle x
   have hjoin : SameCycle.setoid (swap x y * α) ⊔ SameCycle.setoid β =
       SameCycle.setoid α ⊔ SameCycle.setoid β := by
     rw [sameCycle_setoid_swap_mul_of_not_sameCycle hxy, sup_right_comm]
-    exact sup_sameCycle_setoid_swap_eq_self (sameCycle_setoid_mul_inv_le α β hπ)
+    exact le_antisymm
+      (sup_sameCycle_setoid_swap_le_iff.2 ⟨le_rfl, sameCycle_setoid_mul_inv_le α β hπ⟩) le_sup_left
   refine ⟨⟨x, y, hxy, rfl⟩, cycleQuotientCount_swap_mul_of_not_sameCycle hxy, hjoin,
     by unfold componentCount; rw [hjoin], ?_⟩
   rw [mul_inv_rev, swap_inv, ← mul_assoc]

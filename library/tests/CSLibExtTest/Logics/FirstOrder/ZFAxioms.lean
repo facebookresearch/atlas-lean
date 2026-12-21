@@ -234,6 +234,6 @@ example : Provable ZFTheory (ZFAxiom.separation filterBody) :=
   Provable.of_mem (ZFAxiom.separation_mem _ filter_support)
 
 example : Provable ZFTheory (ZFAxiom.replacement mapBody) :=
-  Provable.of_mem (ZFAxiom.replacement_mem _ map_support)
+  Provable.of_mem (Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨_, ⟨⟨mapBody, map_support⟩, rfl⟩⟩))
 
 end Cslib.Logic.FOL

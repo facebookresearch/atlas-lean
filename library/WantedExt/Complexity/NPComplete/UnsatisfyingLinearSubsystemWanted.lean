@@ -71,13 +71,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted unsatisfyingLinearSubsystem_mem_NP :
     unsatisfyingLinearSubsystemDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to UNSATISFYING LINEAR SUBSYSTEM.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM UNSATISFYING LINEAR SUBSYSTEM;
-Amaldi and Kann (1995). -/
-public theorem_wanted satDec_polyManyOneRed_unsatisfyingLinearSubsystem :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unsatisfyingLinearSubsystemDec
-
 end MetaMathlibExt.Complexity.NPComplete.UnsatisfyingLinearSubsystem

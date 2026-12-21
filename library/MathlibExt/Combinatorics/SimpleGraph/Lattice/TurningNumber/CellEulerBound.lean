@@ -201,15 +201,12 @@ noncomputable def openTopEdgeEquiv (S : Finset Cell) :
     apply Subtype.ext
     simp only [Sym2.attachWith_map_subtypeVal]
 
-theorem card_openTopSkeleton_edges (S : Finset Cell) :
-    Nat.card (openTopSkeleton S).edgeSet = (regEdges S \ topEdges S).card := by
-  rw [Nat.card_congr (openTopEdgeEquiv S), Nat.card_eq_fintype_card, Fintype.card_coe]
-
 /-- If the open-top skeleton is connected, it has at least as many edges as vertices minus one. -/
 theorem regVerts_card_le (S : Finset Cell) (hconn : (openTopSkeleton S).Connected) :
     (regVerts S).card ≤ (regEdges S \ topEdges S).card + 1 := by
   have h := hconn.card_vert_le_card_edgeSet_add_one
-  rw [Nat.card_eq_fintype_card, Fintype.card_coe, card_openTopSkeleton_edges] at h
+  rw [Nat.card_eq_fintype_card, Fintype.card_coe, Nat.card_congr (openTopEdgeEquiv S),
+    Nat.card_eq_fintype_card, Fintype.card_coe] at h
   exact h
 
 /-- If the open-top skeleton of `S` is connected, then `regChi S ≤ 1`. -/

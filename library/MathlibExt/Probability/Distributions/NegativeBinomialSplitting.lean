@@ -137,12 +137,11 @@ theorem hasSum_negBinomialPMF_mul_pow {r p z : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
   · rw [Real.div_rpow hp.le hxpos.le]
     ring
 
-/-- The negative binomial masses sum to one for `r > 0` and `p ∈ (0, 1]` (the binomial series
-`∑ₖ r^{(k)} xᵏ / k! = (1 - x)^{-r}` at `x = 1 - p`). -/
-theorem hasSum_negBinomialPMF {r p : ℝ} (hr : 0 < r) (hp : 0 < p) (hp1 : p ≤ 1) :
+/-- The negative binomial series sums to one for every real `r` and `p ∈ (0, 1]` (the binomial
+series `∑ₖ r^{(k)} xᵏ / k! = (1 - x)^{-r}` at `x = 1 - p`; for `r > 0`, these are probability
+masses). -/
+theorem hasSum_negBinomialPMF {r p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     HasSum (negBinomialPMF r p) 1 := by
-  -- `hr` is kept for the API only: the generating function holds for every real `r`
-  have _ := hr
   have h := hasSum_negBinomialPMF_mul_pow (r := r) (z := 1) hp hp1 (by simp)
   have hden : 1 - (1 - p) * 1 = p := by ring
   simpa [hden, div_self hp.ne'] using h

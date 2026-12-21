@@ -30,7 +30,7 @@ open _root_.StatMech _root_.StatMech.FK _root_.StatMech.Lattice
 
 -- The inclusion `Λ_1 → Λ_2` and the induced edge map are injective.
 example : Function.Injective (boxVertIncl 2 1) ∧ Function.Injective (innerEdge 2 1) :=
-  ⟨boxVertIncl_injective 2 1, innerEdge_injective 2 1⟩
+  ⟨boxVertIncl_injective 2 1, Sym2.map.injective (boxVertIncl_injective 2 1)⟩
 
 -- `crossExt` restricts back along `innerEdge`.
 example (ω : ConfigSpace (Sym2 (boxVerts 2 1))) (e : Sym2 (boxVerts 2 1)) :

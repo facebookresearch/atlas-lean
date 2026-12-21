@@ -402,6 +402,27 @@ theorem sweepScale_zero_eq {α : ℝ} (hα : 0 < α) (x : ℝ) :
     ring
   rw [hcongr, hsub, explosionScale, div_eq_inv_mul]
 
+/-- **Scale function near `0` by a squeeze.** Let `ε δ : ℝ → ℝ` with `ε_α > 0` for all large
+`α` and `δ_α → 0` as `α → ∞`, and suppose that for all large `α` and every `y ∈ [0, ε_α]` the
+negative of the exponent in `sweepScaleDensity α h y`, namely `2 h α y + α (1 - 2h) y²`, lies in
+`[0, δ_α]`. Then `S(ε_α) / ε_α → 1`, with `S = sweepScale α h`. -/
+private theorem tendsto_sweepScale_div_self {h : ℝ} {ε δ : ℝ → ℝ}
+    (hpos : ∀ᶠ α in atTop, 0 < ε α) (hδ : Tendsto δ atTop (𝓝 0))
+    (hexp : ∀ᶠ α in atTop, ∀ y ∈ Icc 0 (ε α),
+      0 ≤ 2 * h * α * y + α * (1 - 2 * h) * y ^ 2 ∧
+        2 * h * α * y + α * (1 - 2 * h) * y ^ 2 ≤ δ α) :
+    Tendsto (fun α => sweepScale α h (ε α) / ε α) atTop (𝓝 1) := by
+  have hlow : Tendsto (fun α => exp (-δ α)) atTop (𝓝 1) := by
+    simpa [Function.comp_def] using (Real.continuous_exp.tendsto _).comp hδ.neg
+  have hbounds : ∀ᶠ α in atTop, exp (-δ α) ≤ sweepScale α h (ε α) / ε α ∧
+      sweepScale α h (ε α) / ε α ≤ 1 := by
+    filter_upwards [hpos, hexp] with α hε hE
+    refine sweepScale_div_bounds hε (fun y hy => ?_) (fun y hy => ?_)
+    · exact exp_le_exp.2 (neg_le_neg (hE y hy).2)
+    · exact exp_le_one_iff.2 (neg_nonpos.2 (hE y hy).1)
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds
+    (hbounds.mono fun _ hb => hb.1) (hbounds.mono fun _ hb => hb.2)
+
 /-- **Fixation probability of a recessive allele (analytic form).** Let `h = 0` and let
 `ε : ℝ → ℝ` satisfy `ε_α > 0` for all large `α` and `ε_α √α → 0` as `α → ∞`. Then the scale
 ratio `S(ε_α) / S(1)` of the sweep diffusion, that is `fixationProb` of the drift
@@ -423,29 +444,14 @@ theorem fixationProb_recessive_isEquivalent {ε : ℝ → ℝ} (hpos : ∀ᶠ α
     nlinarith
   -- `S(ε) / ε → 1`
   have hA : Tendsto (fun α => sweepScale α 0 (ε α) / ε α) atTop (𝓝 1) := by
-    have hlow : Tendsto (fun α => exp (-(ε α * √α) ^ 2)) atTop (𝓝 1) := by
-      have := (Real.continuous_exp.tendsto _).comp ((hlim.pow 2).neg)
-      simpa [Function.comp_def] using this
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-    · filter_upwards [hgood] with α ⟨h1, h2, _, _⟩
-      refine (sweepScale_div_bounds h2 (fun y hy => ?_) (fun y _ => ?_)).1
-      · simp only [sweepScaleDensity]
-        apply exp_le_exp.2
-        have hsq : √α ^ 2 = α := sq_sqrt (by linarith)
-        have : α * y ^ 2 ≤ α * ε α ^ 2 := by
-          apply mul_le_mul_of_nonneg_left _ (by linarith)
-          exact pow_le_pow_left₀ hy.1 hy.2 2
-        nlinarith [hsq]
-      · simp only [sweepScaleDensity]
-        rw [exp_le_one_iff]
-        have : 0 ≤ α * y ^ 2 := by positivity
-        linarith
-    · filter_upwards [hgood] with α ⟨h1, h2, _, _⟩
-      refine (sweepScale_div_bounds (c := 0) h2 (fun y _ => (exp_pos _).le) (fun y _ => ?_)).2
-      simp only [sweepScaleDensity]
-      rw [exp_le_one_iff]
-      have : 0 ≤ α * y ^ 2 := by positivity
-      linarith
+    have hδ : Tendsto (fun α => (ε α * √α) ^ 2) atTop (𝓝 0) := by simpa using hlim.pow 2
+    refine tendsto_sweepScale_div_self hpos hδ ?_
+    filter_upwards [hgood] with α ⟨h1, _, _, _⟩ y hy
+    have hsq : √α ^ 2 = α := sq_sqrt (by linarith)
+    have hle : α * y ^ 2 ≤ α * ε α ^ 2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy.1 hy.2 2) (by linarith)
+    have hnn : 0 ≤ α * y ^ 2 := by positivity
+    exact ⟨by linarith, by nlinarith [hsq]⟩
   -- `√α S(1) → √π / 2`
   have hB : Tendsto (fun α => √α * sweepScale α 0 1) atTop (𝓝 (√π / 2)) := by
     refine (tendsto_explosionScale.comp Real.tendsto_sqrt_atTop).congr' ?_
@@ -570,26 +576,11 @@ theorem fixationProb_isEquivalent {h : ℝ} (hh0 : 0 < h) (hh1 : h ≤ 1) {ε : 
     rw [hrw]
     exact ⟨mul_nonneg hay hk0, by nlinarith⟩
   have hA : Tendsto (fun α => sweepScale α h (ε α) / ε α) atTop (𝓝 1) := by
-    have hlow : Tendsto (fun α => exp (-(2 * (ε α * α)))) atTop (𝓝 1) := by
-      have := (Real.continuous_exp.tendsto _).comp ((hlim.const_mul 2).neg)
-      simpa [Function.comp_def] using this
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-    · filter_upwards [hgood] with α ⟨h1, h2, h3⟩
-      refine (sweepScale_div_bounds h2 (fun y hy => ?_) (fun y hy => ?_)).1
-      · simp only [sweepScaleDensity]
-        apply exp_le_exp.2
-        have := (hdens α y (by linarith) ⟨hy.1, hy.2.trans h3⟩).2
-        nlinarith [hy.2]
-      · simp only [sweepScaleDensity]
-        rw [exp_le_one_iff]
-        have := (hdens α y (by linarith) ⟨hy.1, hy.2.trans h3⟩).1
-        linarith
-    · filter_upwards [hgood] with α ⟨h1, h2, h3⟩
-      refine (sweepScale_div_bounds (c := 0) h2 (fun y _ => (exp_pos _).le) (fun y hy => ?_)).2
-      simp only [sweepScaleDensity]
-      rw [exp_le_one_iff]
-      have := (hdens α y (by linarith) ⟨hy.1, hy.2.trans h3⟩).1
-      linarith
+    have hδ : Tendsto (fun α => 2 * (ε α * α)) atTop (𝓝 0) := by simpa using hlim.const_mul 2
+    refine tendsto_sweepScale_div_self hpos hδ ?_
+    filter_upwards [hgood] with α ⟨h1, _, h3⟩ y hy
+    have hd := hdens α y (by linarith) ⟨hy.1, hy.2.trans h3⟩
+    exact ⟨hd.1, by nlinarith [hy.2, hd.2]⟩
   have hB := tendsto_mul_sweepScale_one hh0
   have hc : 2 * h * (1 / (2 * h)) ≠ 0 := by field_simp; norm_num
   refine isEquivalent_of_tendsto_one ?_

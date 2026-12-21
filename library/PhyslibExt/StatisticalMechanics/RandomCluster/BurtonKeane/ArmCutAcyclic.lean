@@ -50,6 +50,7 @@ vacuous.
 ## ii. Key results
 
 - `bc38_exists_rootedArmForest` : a rooted arm forest from the spanning condition.
+- `bc38_exists_rootedArmForest_mem` : the same forest, with every parent a trifurcation of the box.
 - `bc38_Tcount_le_boundary_of_spanning_cutGeometry` : the trifurcation count bound.
 
 ## iii. Table of contents
@@ -122,13 +123,19 @@ def bc38_ArmAdjSpanning (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
   ∀ a b : {x : Site d // x ∈ tfc_trifFinset ω n},
     Connected d ω a.1 b.1 → (bc37_armAdjGraph ω n).Reachable a b
 
-lemma bc38_exists_rootedArmForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+/-- If the arm-adjacency graph of the box spans every cluster (`bc38_ArmAdjSpanning`), there are
+a rank `rank : Site d → ℕ ×ₗ ℕ` and a parent map `par : Site d → Site d` such that distinct
+connected trifurcations of the box have distinct ranks, and whenever `x` and `y` are distinct
+connected trifurcations of the box with `rank x < rank y`, the parent `par y` is a trifurcation of
+the box (`par y ∈ tfc_trifFinset ω n`), is arm-adjacent to `y`, and has a smaller rank than `y`. -/
+lemma bc38_exists_rootedArmForest_mem (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hspan : bc38_ArmAdjSpanning ω n) :
     ∃ (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d),
       (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
         x ≠ y → Connected d ω x y → rank x ≠ rank y) ∧
       (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
         x ≠ y → Connected d ω x y → rank x < rank y →
+          par y ∈ tfc_trifFinset ω n ∧
           bc37_ArmAdjacent ω n y (par y) ∧ rank (par y) < rank y) := by
   classical
   set G := bc37_armAdjGraph ω n with hG
@@ -184,7 +191,7 @@ lemma bc38_exists_rootedArmForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
       rw [hpary]; exact (bc38_parentTo G root ⟨y, hyT⟩).2
     have hpar_pack : (⟨par y, hparyT⟩ : {x : Site d // x ∈ tfc_trifFinset ω n})
         = bc38_parentTo G root ⟨y, hyT⟩ := Subtype.ext hpary
-    refine ⟨?_, ?_⟩
+    refine ⟨hparyT, ?_, ?_⟩
     · have : G.Adj ⟨y, hyT⟩ ⟨par y, hparyT⟩ := by rw [hpar_pack]; exact hadj
       exact this
     · have hyparreach : G.Reachable ⟨y, hyT⟩ (bc38_parentTo G root ⟨y, hyT⟩) := hadj.reachable
@@ -196,6 +203,18 @@ lemma bc38_exists_rootedArmForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
       have hdepy : dep y = G.dist (root ⟨y, hyT⟩) ⟨y, hyT⟩ := by simp only [hdep, dite_eq_left hyT]
       have hdeplt : dep (par y) < dep y := by rw [hdeppary, hdepy]; exact hdlt
       exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl hdeplt)
+
+lemma bc38_exists_rootedArmForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (hspan : bc38_ArmAdjSpanning ω n) :
+    ∃ (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d),
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        x ≠ y → Connected d ω x y → rank x ≠ rank y) ∧
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        x ≠ y → Connected d ω x y → rank x < rank y →
+          bc37_ArmAdjacent ω n y (par y) ∧ rank (par y) < rank y) := by
+  obtain ⟨rank, par, hinj, hpar⟩ := bc38_exists_rootedArmForest_mem ω n hspan
+  exact ⟨rank, par, hinj, fun x hxbox htri y hybox htriy hxy hconn hlt =>
+    (hpar x hxbox htri y hybox htriy hxy hconn hlt).2⟩
 
 /-- The arm-adjacency graph of the box is acyclic. -/
 def bc38_ArmAdjAcyclic (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=

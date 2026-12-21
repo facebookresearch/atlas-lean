@@ -18,15 +18,15 @@ Because $\omega$ forgets how a place grows, the coverability tree does not decid
 
 ## Proof depends on
 
-- [König's lemma for finitely branching graphs](konig-s-lemma-for-finitely-branching-graphs.md)
-- [Dickson's lemma for finite products of well-quasi-orders](dickson-s-lemma.md)
+- [Termination of the coverability tree construction](coverability-tree-tests/termination.md)
+- [Coverability tree labels cover all reachable markings](coverability-tree-tests/reachable-markings.md)
+- [Boundedness from the coverability tree](coverability-tree-tests/boundedness.md)
+- [Safeness from the coverability tree](coverability-tree-tests/safeness.md)
+- [Dead transitions in the coverability tree](coverability-tree-tests/dead-transitions.md)
 
 ## Expansion
 
-This page becomes ready once the rest of its proof is linked:
-
-- the step combining Kőnig's and Dickson's lemmas: along an infinite path of the tree no label repeats an earlier one, so Dickson's lemma, applied to the places that are not yet $\omega$, gives a strictly larger later label and with it a new $\omega$, which can happen at most once per place (proof of termination); the same argument proves that the [coverability graph construction terminates](coverability-graph-construction-terminates.md)
-- the soundness and completeness arguments for properties 1–4, relating firing sequences of the net to paths of the tree (proof of the properties)
+- Extend termination and properties 1 to 4 to nets with isolated places or transitions, including nets with no arcs.
 
 ## Sources
 

@@ -13,7 +13,7 @@ import Mathlib.Order.BourbakiWitt
 
 /-! # Boundary cases for guarded widening and narrowing -/
 
-open Cslib.StaticAnalysis OmegaCompletePartialOrder
+open Cslib.AbstractInterpretation Cslib.StaticAnalysis OmegaCompletePartialOrder
 open scoped Classical
 
 private abbrev State := Set Bool
@@ -25,11 +25,12 @@ private def jumpToTop (_ _ : State) : State := ⊤
 private theorem jumpToTop_bounds (a b : State) : a ≤ jumpToTop a b ∧ b ≤ jumpToTop a b :=
   ⟨le_top, le_top⟩
 
-private theorem jumpToTop_chain (x y : ℕ → State) (_ : Monotone x) (_ : y 0 = x 0)
-    (hy : ∀ n, y (n + 1) = jumpToTop (y n) (x (n + 1))) : ∃ n, ¬ y n < y (n + 1) := by
-  refine ⟨1, ?_⟩
-  rw [hy 1, hy 0]
-  exact lt_irrefl _
+private theorem jumpToTop_widening : IsWidening jumpToTop := by
+  refine ⟨jumpToTop_bounds, ?_⟩
+  intro _ _ y _ hy hstrict
+  have h := hstrict (show 1 < 2 by decide)
+  rw [hy 1, hy 0] at h
+  exact lt_irrefl _ h
 
 private theorem middle_lt_top : ({false} : State) < ⊤ := by
   apply lt_of_le_of_ne le_top
@@ -62,7 +63,7 @@ example : ∃ n, let a := guardedWidenIterate toMiddle jumpToTop n
     toMiddle a < a ∧ toMiddle.lfp < a ∧
       ∀ m, n ≤ m → guardedWidenIterate toMiddle jumpToTop m = a := by
   obtain ⟨n, hn, -, hstay⟩ :=
-    guardedWidenIterate_stabilizes toMiddle jumpToTop jumpToTop_bounds jumpToTop_chain
+    guardedWidenIterate_stabilizes toMiddle jumpToTop jumpToTop_widening
   have hn1 : 1 ≤ n := by
     cases n with
     | zero => exact (guard_fails_at_bottom hn).elim
@@ -90,17 +91,18 @@ private theorem lowerTop_bounds (a b : State) (h : b ≤ a) :
   · exact ⟨le_rfl, h⟩
   · exact ⟨h, le_rfl⟩
 
-private theorem lowerTop_chain (x y : ℕ → State) (_ : Antitone x) (_ : y 0 = x 0)
-    (hy : ∀ n, y (n + 1) = lowerTop (y n) (x (n + 1))) : ∃ n, ¬ y (n + 1) < y n := by
+private theorem lowerTop_narrowing : IsNarrowing lowerTop := by
+  refine ⟨lowerTop_bounds, ?_⟩
+  intro _ _ y _ hy hstrict
   by_cases h0 : y 0 = ⊤
   · by_cases h1 : y 1 = ⊤
-    · exact ⟨0, fun h => h.ne (h1.trans h0.symm)⟩
-    · refine ⟨1, ?_⟩
-      rw [hy 1, lowerTop, ite_eq_right h1]
-      exact lt_irrefl _
-  · refine ⟨0, ?_⟩
-    rw [hy 0, lowerTop, ite_eq_right h0]
-    exact lt_irrefl _
+    · exact (hstrict Nat.zero_lt_one).ne (h1.trans h0.symm)
+    · have h := hstrict (show 1 < 2 by decide)
+      rw [hy 1, lowerTop, ite_eq_right h1] at h
+      exact lt_irrefl _ h
+  · have h := hstrict Nat.zero_lt_one
+    rw [hy 0, lowerTop, ite_eq_right h0] at h
+    exact lt_irrefl _ h
 
 /-- Starting at an independently supplied bound, narrowing can improve it strictly and all
 iterates still lie above their own images, which lie above the least fixed point. -/
@@ -108,7 +110,7 @@ example : let v := narrowIterate toMiddle lowerTop ⊤
     v 1 < v 0 ∧ (∀ n, toMiddle.lfp ≤ toMiddle (v n) ∧ toMiddle (v n) ≤ v n) ∧
       ∃ n, ∀ m, n ≤ m → v m = v n := by
   obtain ⟨-, hsound, hstay⟩ :=
-    narrowIterate_stabilizes toMiddle lowerTop lowerTop_bounds lowerTop_chain le_top le_top
+    narrowIterate_stabilizes toMiddle lowerTop lowerTop_narrowing le_top le_top
   refine ⟨?_, hsound, hstay⟩
   rw [narrowIterate_succ, narrowIterate_zero]
   change lowerTop (⊤ : State) {false} < ⊤

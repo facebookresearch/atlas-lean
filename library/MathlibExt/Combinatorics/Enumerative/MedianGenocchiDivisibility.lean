@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.MedianGenocchiNumber
 import MathlibExt.Combinatorics.Enumerative.EulerSeidelMatrix
 import MathlibExt.NumberTheory.GenocchiBernoulli
+import MathlibExt.RingTheory.PowerSeries.BinomialProduct
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Int.ModEq
@@ -33,38 +34,6 @@ namespace MetaMathlibExt
 
 @[expose]
 public section
-
-private theorem mgen_coeff_mul_egf (f g : ℕ → ℚ) (n : ℕ) :
-    PowerSeries.coeff n
-      (PowerSeries.mk (fun k => f k / (k.factorial : ℚ)) *
-        PowerSeries.mk (fun k => g k / (k.factorial : ℚ))) =
-      (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) * f k * g (n - k)) /
-        (n.factorial : ℚ) := by
-  rw [PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i _ * PowerSeries.coeff j _) n,
-    Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  simp only [PowerSeries.coeff_mk]
-  have hkn : k ≤ n := by omega
-  have hchoose : ((n.choose k : ℕ) : ℚ) * ((k.factorial : ℕ) : ℚ) *
-      ((((n - k).factorial : ℕ)) : ℚ) = ((n.factorial : ℕ) : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
-  have hd1 : ((k.factorial : ℕ) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero k
-  have hd2 : ((((n - k).factorial : ℕ)) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (n - k)
-  have hfact : ((n.factorial : ℕ) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  field_simp
-  linear_combination (-(f k * g (n - k))) * hchoose
-
-private theorem mgen_exp_eq_mk : PowerSeries.exp ℚ =
-    PowerSeries.mk fun k => 1 / (k.factorial : ℚ) := by
-  ext n
-  rw [PowerSeries.coeff_exp, PowerSeries.coeff_mk, Algebra.algebraMap_self_apply]
 
 private theorem mgen_genocchi_eq_mk : genocchiPowerSeries =
     PowerSeries.mk fun k => genocchiNumberViaBernoulli k / (k.factorial : ℚ) := by
@@ -91,8 +60,8 @@ private theorem mgen_genocchi_reflection_sum (n : ℕ) :
       genocchiNumberViaBernoulli k) =
       (-1 : ℚ) ^ (n + 1) * genocchiNumberViaBernoulli n := by
   have hcoeff := congrArg (PowerSeries.coeff n) mgen_genocchi_mul_exp
-  rw [mgen_genocchi_eq_mk, mgen_exp_eq_mk,
-    mgen_coeff_mul_egf (fun k => genocchiNumberViaBernoulli k) (fun _ => 1) n] at hcoeff
+  rw [mgen_genocchi_eq_mk, exp_rat_eq_mk,
+    coeff_mul_egf (fun k => genocchiNumberViaBernoulli k) (fun _ => 1) n] at hcoeff
   rw [map_sub] at hcoeff
   simp only [mul_one, PowerSeries.coeff_mk] at hcoeff
   have h2 : (2 : PowerSeries ℚ) = PowerSeries.C 2 := (map_ofNat _ _).symm

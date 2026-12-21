@@ -310,30 +310,28 @@ private theorem error_free (p : PMF Bool) :
   simp
   ring
 
+/-- `error_free_ibd p` evaluates an error-free IBD probability `(errorFreeIBD p g).toReal` as
+a polynomial in the allele frequencies of `p`, after rewriting `frequency p true` as
+`1 - frequency p false`, and closes the goal with `ring`. -/
+local macro "error_free_ibd " p:term:max : tactic => `(tactic| (
+  have hp : frequency $p true = 1 - frequency $p false := by linarith [frequency_sum $p]
+  simp only [errorFreeIBD, ibdAlleles, PMF.map_bind,
+    offspring_eq_iidGenotype, gamete_iidGenotype, bind_real, map_real,
+    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
+    ENNReal.toReal_mul, genotypePair, genotype, frequency]
+  simp only [frequency] at hp
+  simp only [hp, Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and,
+    ite_true, ite_false, mul_zero, add_zero, zero_add]
+  ring))
+
 private theorem true_AAAB (p : PMF Bool) :
     (errorFreeIBD p (.AA, .AB)).toReal =
     frequency p true ^ 2 * frequency p false := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  simp only [errorFreeIBD, ibdAlleles, PMF.map_bind,
-    offspring_eq_iidGenotype, gamete_iidGenotype, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp
-  simp only [hp, Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and,
-    ite_true, ite_false, mul_zero, add_zero, zero_add]
-  ring
+  error_free_ibd p
 
 private theorem true_ABAB (p : PMF Bool) :
     (errorFreeIBD p (.AB, .AB)).toReal = frequency p true * frequency p false := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  simp only [errorFreeIBD, ibdAlleles, PMF.map_bind,
-    offspring_eq_iidGenotype, gamete_iidGenotype, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp
-  simp only [hp, Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and,
-    ite_true, ite_false, mul_zero, add_zero, zero_add]
-  ring
+  error_free_ibd p
 
 private theorem true_AABB (p : PMF Bool) :
     (errorFreeIBD p (.AA, .BB)).toReal = 0 := by
@@ -349,27 +347,29 @@ private theorem true_AABB (p : PMF Bool) :
 private theorem true_ABBB (p : PMF Bool) :
     (errorFreeIBD p (.AB, .BB)).toReal =
     frequency p true * frequency p false ^ 2 := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  simp only [errorFreeIBD, ibdAlleles, PMF.map_bind,
-    offspring_eq_iidGenotype, gamete_iidGenotype, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp
-  simp only [hp, Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and,
-    ite_true, ite_false, mul_zero, add_zero, zero_add]
-  ring
+  error_free_ibd p
 
 private theorem true_BBBB (p : PMF Bool) :
     (errorFreeIBD p (.BB, .BB)).toReal = frequency p false ^ 3 := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  simp only [errorFreeIBD, ibdAlleles, PMF.map_bind,
-    offspring_eq_iidGenotype, gamete_iidGenotype, bind_real, map_real,
+  error_free_ibd p
+
+/-- `observed_ibd p error` evaluates an observed IBD probability `ibdProbability p error g h`
+as a polynomial in the allele frequencies of `p` and the error frequencies of `error`, after
+rewriting `frequency p true` as `1 - frequency p false` and `frequency error false` as
+`1 - frequency error true`, and closes the goal with `ring`. -/
+local macro "observed_ibd " p:term:max error:term:max : tactic => `(tactic| (
+  have hp : frequency $p true = 1 - frequency $p false := by linarith [frequency_sum $p]
+  have he : frequency $error false = 1 - frequency $error true := by linarith [frequency_sum $error]
+  simp only [ibdProbability, observedIBD, ibdAlleles, observePair,
+    offspring_eq_iidGenotype, gamete_iidGenotype, PMF.map_bind, PMF.map_comp, PMF.bind_bind,
+    PMF.bind_map, Function.comp_def, bind_real, map_real,
     Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
     ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp
-  simp only [hp, Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and,
-    ite_true, ite_false, mul_zero, add_zero, zero_add]
-  ring
+  simp only [frequency] at hp he
+  simp only [hp, he, patternWeight, Bool.xor_true, Bool.xor_false, Bool.not_true, Bool.not_false,
+    Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and, ite_true, ite_false,
+    add_zero, zero_add]
+  ring))
 
 private theorem observed_AAAA (p error : PMF Bool) :
     let a := frequency p true
@@ -378,18 +378,7 @@ private theorem observed_AAAA (p error : PMF Bool) :
     ibdProbability p error .AA .AA =
       e 0 * a ^ 3 + 2 * e 1 * a ^ 2 * b + e 2 * a * b +
         (2 * e 3 * a * b ^ 2 + e 4 * b ^ 3) := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  have he : frequency error false = 1 - frequency error true := by linarith [frequency_sum error]
-  simp only [ibdProbability, observedIBD, ibdAlleles, observePair,
-    offspring_eq_iidGenotype, gamete_iidGenotype, PMF.map_bind, PMF.map_comp, PMF.bind_bind,
-    PMF.bind_map, Function.comp_def, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp he
-  simp only [hp, he, patternWeight, Bool.xor_true, Bool.xor_false, Bool.not_true, Bool.not_false,
-    Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and, ite_true, ite_false,
-    add_zero, zero_add]
-  ring
+  observed_ibd p error
 
 private theorem observed_AAAB (p error : PMF Bool) :
     let a := frequency p true
@@ -398,18 +387,7 @@ private theorem observed_AAAB (p error : PMF Bool) :
     ibdProbability p error .AA .AB =
       e 0 * a ^ 2 * b + (e 1 + 3 * e 2) * a * b + 2 * e 1 * a ^ 3 +
         (e 3 * (a * b + 2 * b ^ 3) + e 4 * a * b ^ 2) := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  have he : frequency error false = 1 - frequency error true := by linarith [frequency_sum error]
-  simp only [ibdProbability, observedIBD, ibdAlleles, observePair,
-    offspring_eq_iidGenotype, gamete_iidGenotype, PMF.map_bind, PMF.map_comp, PMF.bind_bind,
-    PMF.bind_map, Function.comp_def, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp he
-  simp only [hp, he, patternWeight, Bool.xor_true, Bool.xor_false, Bool.not_true, Bool.not_false,
-    Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and, ite_true, ite_false,
-    add_zero, zero_add]
-  ring
+  observed_ibd p error
 
 private theorem observed_AABB (p error : PMF Bool) :
     let a := frequency p true
@@ -417,18 +395,7 @@ private theorem observed_AABB (p error : PMF Bool) :
     let e := patternWeight (frequency error true)
     ibdProbability p error .AA .BB =
       (e 1 + e 2 + e 3) * a * b + e 2 * (a ^ 3 + b ^ 3) := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  have he : frequency error false = 1 - frequency error true := by linarith [frequency_sum error]
-  simp only [ibdProbability, observedIBD, ibdAlleles, observePair,
-    offspring_eq_iidGenotype, gamete_iidGenotype, PMF.map_bind, PMF.map_comp, PMF.bind_bind,
-    PMF.bind_map, Function.comp_def, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp he
-  simp only [hp, he, patternWeight, Bool.xor_true, Bool.xor_false, Bool.not_true, Bool.not_false,
-    Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and, ite_true, ite_false,
-    add_zero, zero_add]
-  ring
+  observed_ibd p error
 
 private theorem observed_ABAB (p error : PMF Bool) :
     let a := frequency p true
@@ -437,18 +404,7 @@ private theorem observed_ABAB (p error : PMF Bool) :
     ibdProbability p error .AB .AB =
       (e 0 + 4 * e 1 + 2 * e 2) * a * b + 4 * e 2 * (a ^ 3 + b ^ 3) +
         ((4 * e 3 + e 4) * a * b) := by
-  have hp : frequency p true = 1 - frequency p false := by linarith [frequency_sum p]
-  have he : frequency error false = 1 - frequency error true := by linarith [frequency_sum error]
-  simp only [ibdProbability, observedIBD, ibdAlleles, observePair,
-    offspring_eq_iidGenotype, gamete_iidGenotype, PMF.map_bind, PMF.map_comp, PMF.bind_bind,
-    PMF.bind_map, Function.comp_def, bind_real, map_real,
-    Fintype.sum_prod_type, Fintype.sum_bool, iidGenotype_apply,
-    ENNReal.toReal_mul, genotypePair, genotype, frequency]
-  simp only [frequency] at hp he
-  simp only [hp, he, patternWeight, Bool.xor_true, Bool.xor_false, Bool.not_true, Bool.not_false,
-    Prod.mk.injEq, reduceCtorEq, and_self, and_true, true_and, ite_true, ite_false,
-    add_zero, zero_add]
-  ring
+  observed_ibd p error
 
 private theorem allele_symmetry (p error : PMF Bool) :
     ∀ g h : Genotype,

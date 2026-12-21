@@ -60,11 +60,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted precedenceConstrainedSequencingWithDelays_mem_NP :
-    precedenceConstrainedSequencingWithDelaysDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

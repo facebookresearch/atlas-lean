@@ -213,8 +213,7 @@ theorem hasSum_negBinomialReal_mul_binomial {θ μ : ℝ} (hθ : 0 < θ) (hμ : 
   have hp1 : (θ + b * μ) / (θ + μ) ≤ 1 := by
     rw [div_le_one hs]
     nlinarith
-  have hθk : 0 < θ + k := by positivity
-  have h := (hasSum_negBinomialPMF hθk hp hp1).mul_left (negBinomialReal θ (b * μ) k)
+  have h := (hasSum_negBinomialPMF (r := θ + k) hp hp1).mul_left (negBinomialReal θ (b * μ) k)
   rw [mul_one] at h
   convert h using 1
   funext m

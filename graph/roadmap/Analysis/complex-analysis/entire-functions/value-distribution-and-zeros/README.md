@@ -16,6 +16,7 @@ Zeros and value distribution of entire and meromorphic functions: Jensen's formu
 - [Zeros and ones of entire functions on lines](zeros-and-ones-of-entire-functions-on-lines/README.md)
 - [Zeros of the entire function 1 + Σ (z/n)ⁿ](zeros-of-the-entire-function-1-z-n/README.md)
 - [A nonzero entire power series with infinitely many zeros](exists-entire-power-series-infinite-zero.md)
+- [Circle mean of the log modulus of a zero-free analytic function](circle-mean-of-the-log-modulus-without-zeros.md)
 - [Jensen's formula](jensen-formula.md)
 - [The Bank–Laine conjecture on zeros of products of solutions, refuted](amr22-problem2070/README.md)
 - [Jensen's inequality for the logarithm of an analytic function](log-norm-le-circle-average-log-norm.md)

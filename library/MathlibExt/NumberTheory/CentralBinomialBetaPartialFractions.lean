@@ -122,9 +122,8 @@ private lemma hasDerivAt_betaHalf_one_half :
     HasDerivAt betaHalf (-(2 * π * Real.log 2)) (1 / 2) := by
   have hh : (0 : ℝ) < 1 / 2 := by norm_num
   have hd (a : ℝ) (ha : 0 < a) :
-      Complex.digamma (a : ℂ) = ((deriv Real.Gamma a / Real.Gamma a : ℝ) : ℂ) := by
-    rw [Complex.digamma_def, logDeriv_apply, Complex.deriv_Gamma_ofReal _ ha,
-      Complex.Gamma_ofReal, Complex.ofReal_div]
+      Complex.digamma (a : ℂ) = ((deriv Real.Gamma a / Real.Gamma a : ℝ) : ℂ) :=
+    Complex.digamma_ofReal_of_pos a ha
   have hdiff : deriv Real.Gamma (1 / 2) / Real.Gamma (1 / 2) - deriv Real.Gamma 1 =
       -2 * Real.log 2 := by
     apply Complex.ofReal_injective

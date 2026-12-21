@@ -187,19 +187,13 @@ where
       rest + ((S.getD i ∅ ∩ P.getD j ∅) : Finset α).val
   termination_by i j => i + j
 
-/-- For in-bounds indices of two pairwise disjoint block families, their block intersection
- consists exactly of the common labels whose two membership indices equal those indices. -/
-theorem mem_cell_iff {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
-    (hp : P.Pairwise Disjoint) {i j : ℕ} (hi : i < S.length) (hj : j < P.length) {a : α} :
-    a ∈ S[i] ∩ P[j] ↔ position S a = i ∧ position P a = j := by
-  rw [Finset.mem_inter, position_eq_iff hs hi, position_eq_iff hp hj]
-
 private lemma extend_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j r t : ℕ} (hi : i < S.length) (hj : j < P.length)
     (hr : r ≤ i + 1) (ht : t ≤ j + 1) (hprev : r ≤ i ∨ t ≤ j) {A : Finset α}
     (hA : Feasible S P r t A) :
     Feasible S P (i + 1) (j + 1) (A ∪ (S[i] ∩ P[j])) ∧ Disjoint A (S[i] ∩ P[j]) := by
-  have hc := fun {a : α} => (mem_cell_iff hs hp hi hj (a := a)).mp
+  have hc : ∀ {a : α}, a ∈ S[i] ∩ P[j] → position S a = i ∧ position P a = j := fun h => by
+    rwa [Finset.mem_inter, ← position_eq_iff hs hi, ← position_eq_iff hp hj] at h
   refine ⟨⟨?_, ?_⟩, Finset.disjoint_left.mpr ?_⟩
   · intro a ha
     rcases Finset.mem_union.mp ha with h | h
@@ -226,13 +220,14 @@ private lemma strip_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
   by_cases row : ∃ a ∈ B, position S a = i
   · obtain ⟨a, ha, hai⟩ := row
     have hcorner := (Finset.mem_sdiff.mp ha).2
-    have hja : position P a ≠ j := fun e => hcorner ((mem_cell_iff hs hp hi hj).mpr ⟨hai, e⟩)
+    have hja : position P a ≠ j := fun e => hcorner
+      (Finset.mem_inter.mpr ⟨(position_eq_iff hs hi).mp hai, (position_eq_iff hp hj).mp e⟩)
     have hba := hA.1 a (sub ha)
     refine Or.inr ⟨fun b hb => ?_, order⟩
     have hbb := hA.1 b (sub hb)
     have hnb := (Finset.mem_sdiff.mp hb).2
-    have hx : ¬ (position S b = i ∧ position P b = j) :=
-      fun e => hnb ((mem_cell_iff hs hp hi hj).mpr e)
+    have hx : ¬ (position S b = i ∧ position P b = j) := fun e => hnb
+      (Finset.mem_inter.mpr ⟨(position_eq_iff hs hi).mp e.1, (position_eq_iff hp hj).mp e.2⟩)
     have hab := order b hb a ha
     omega
   · refine Or.inl ⟨fun b hb => ?_, order⟩

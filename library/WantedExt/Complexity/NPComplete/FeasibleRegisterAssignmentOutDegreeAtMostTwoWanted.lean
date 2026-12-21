@@ -58,11 +58,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **FEASIBLE REGISTER ASSIGNMENT belongs to NP for out-degree at most 2.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feasibleRegisterAssignmentOutDegreeAtMostTwo_mem_NP :
-    feasibleRegisterAssignmentOutDegreeAtMostTwoDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to FEASIBLE REGISTER ASSIGNMENT for out-degree at most 2.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

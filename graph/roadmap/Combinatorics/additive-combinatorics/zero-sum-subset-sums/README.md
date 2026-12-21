@@ -2,6 +2,8 @@
 
 Davenport and weighted Davenport constants, zero-sum subsequences and cross numbers, Erdős–Ginzburg–Ziv-type results, perfect subset-sum covers, zero subset sums and balanced subset sums in finite abelian groups, and subset sums with bounded numbers of terms.
 
+- [Erdős–Ginzburg–Ziv theorem](erd-s-ginzburg-ziv-theorem/README.md)
+- [Subset sums in commutative monoids](subset-sums-in-commutative-monoids/README.md)
 - [A payload form of Chung's pebbling theorem for weighted directed cubes](a-payload-form-of-chung-s-pebbling-theorem-for-w/README.md)
 - [Balanced subset sums in finite abelian groups](balanced-subset-sums-in-finite-abelian-groups/README.md)
 - [Computing bounded subset sums with a small upper cutoff](computing-bounded-subset-sums-with-a-small-upper/README.md)

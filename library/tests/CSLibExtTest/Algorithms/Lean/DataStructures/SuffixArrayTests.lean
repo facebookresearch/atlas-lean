@@ -103,7 +103,6 @@ end Cslib.Algorithms.Lean.SuffixArrayTests
 #print axioms Cslib.Algorithms.Lean.SuffixArray.mem_suffixArray_iff
 #print axioms Cslib.Algorithms.Lean.SuffixArray.suffixArray_nodup
 #print axioms Cslib.Algorithms.Lean.SuffixArray.pairwise_suffix_suffixArray
-#print axioms Cslib.Algorithms.Lean.SuffixArray.lcp_le_min
 #print axioms Cslib.Algorithms.Lean.SuffixArray.lcp_comm
 #print axioms Cslib.Algorithms.Lean.SuffixArray.take_lcp_eq
 #print axioms Cslib.Algorithms.Lean.SuffixArray.take_eq_of_le_lcp

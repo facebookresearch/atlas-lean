@@ -977,26 +977,8 @@ theorem BranchingType.Branches.PermEquiv.exists_mem {S L : Type}
       · intro _ _ _ _; exact True.intro
       · intro label1 label2 head1 head2 tail _hne
         refine ⟨?_, ?_⟩
-        · intro l hd hmem
-          simp only [BranchingType.Branches.entries, List.mem_cons] at hmem
-          cases hmem with
-          | inl heq =>
-            simp only [Prod.mk.injEq] at heq; obtain ⟨rfl, rfl⟩ := heq
-            refine ⟨hd, ?_, BranchingType.PermEquiv.refl hd⟩
-            simp only [BranchingType.Branches.entries, List.mem_cons]
-            exact Or.inr (Or.inl True.intro)
-          | inr hmem2 =>
-            cases hmem2 with
-            | inl heq =>
-              simp only [Prod.mk.injEq] at heq; obtain ⟨rfl, rfl⟩ := heq
-              refine ⟨hd, ?_, BranchingType.PermEquiv.refl hd⟩
-              simp only [BranchingType.Branches.entries, List.mem_cons]
-              exact Or.inl True.intro
-            | inr hmem3 =>
-              refine ⟨hd, ?_, BranchingType.PermEquiv.refl hd⟩
-              simp only [BranchingType.Branches.entries, List.mem_cons]
-              exact Or.inr (Or.inr hmem3)
-        · intro l hd hmem
+        all_goals
+          intro l hd hmem
           simp only [BranchingType.Branches.entries, List.mem_cons] at hmem
           cases hmem with
           | inl heq =>
@@ -1437,122 +1419,15 @@ theorem BranchingType.Branches.WellFormed.permEquiv {S L : Type}
     {bs cs : BranchingType.Branches S L} :
     BranchingType.Branches.PermEquiv bs cs →
       (bs.WellFormed ↔ cs.WellFormed) := by
-  have step_wf : ∀ {bs cs : BranchingType.Branches S L},
-      BranchingType.Branches.SwapStep bs cs →
-      (bs.WellFormed ↔ cs.WellFormed) := by
-    intro bs cs hstep
-    refine BranchingType.Branches.SwapStep.rec
-      (motive_1 := fun t u _ => (t.WellFormed ↔ u.WellFormed))
-      (motive_2 := fun bs cs _ => (bs.WellFormed ↔ cs.WellFormed))
-      ?_ ?_ ?_ ?_ ?_ ?_ ?_ hstep
-    · intro payload next next' step ih
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | send h => exact BranchingType.WellFormed.send (ih.mp h)
-      · intro hw
-        cases hw with
-        | send h => exact BranchingType.WellFormed.send (ih.mpr h)
-    · intro payload next next' step ih
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | recv h => exact BranchingType.WellFormed.recv (ih.mp h)
-      · intro hw
-        cases hw with
-        | recv h => exact BranchingType.WellFormed.recv (ih.mpr h)
-    · intro branches branches' step ih
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | select h => exact BranchingType.WellFormed.select (ih.mp h)
-      · intro hw
-        cases hw with
-        | select h => exact BranchingType.WellFormed.select (ih.mpr h)
-    · intro branches branches' step ih
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | branch h => exact BranchingType.WellFormed.branch (ih.mp h)
-      · intro hw
-        cases hw with
-        | branch h => exact BranchingType.WellFormed.branch (ih.mpr h)
-    · intro label1 label2 head1 head2 tail hne
-      have hlab1 : (BranchingType.Branches.cons label1 head1 tail).labels
-          = label1 :: tail.labels := rfl
-      have hlab2 : (BranchingType.Branches.cons label2 head2 tail).labels
-          = label2 :: tail.labels := rfl
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | cons h1not hw1 hwrest =>
-          cases hwrest with
-          | cons h2not hw2 hwt =>
-            rw [hlab2] at h1not
-            simp only [List.mem_cons] at h1not
-            have h1tail : label1 ∉ tail.labels := fun hm => h1not (Or.inr hm)
-            have hne21 : label2 ≠ label1 := fun he => hne he.symm
-            have hout : label2 ∉
-                (BranchingType.Branches.cons label1 head1 tail).labels := by
-              rw [hlab1]
-              intro hm
-              simp only [List.mem_cons] at hm
-              cases hm with
-              | inl he => exact hne21 he
-              | inr hm2 => exact h2not hm2
-            exact BranchingType.Branches.WellFormed.cons hout hw2
-              (BranchingType.Branches.WellFormed.cons h1tail hw1 hwt)
-      · intro hw
-        cases hw with
-        | cons h2not hw2 hwrest =>
-          cases hwrest with
-          | cons h1not hw1 hwt =>
-            rw [hlab1] at h2not
-            simp only [List.mem_cons] at h2not
-            have h2tail : label2 ∉ tail.labels := fun hm => h2not (Or.inr hm)
-            have hout : label1 ∉
-                (BranchingType.Branches.cons label2 head2 tail).labels := by
-              rw [hlab2]
-              intro hm
-              simp only [List.mem_cons] at hm
-              cases hm with
-              | inl he => exact hne he
-              | inr hm2 => exact h1not hm2
-            exact BranchingType.Branches.WellFormed.cons hout hw1
-              (BranchingType.Branches.WellFormed.cons h2tail hw2 hwt)
-    · intro label head head' tail step ih
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | cons hnotin hwhead hwtail =>
-          exact BranchingType.Branches.WellFormed.cons hnotin (ih.mp hwhead) hwtail
-      · intro hw
-        cases hw with
-        | cons hnotin hwhead hwtail =>
-          exact BranchingType.Branches.WellFormed.cons hnotin (ih.mpr hwhead) hwtail
-    · intro label head tail tail' step ih
-      have hp : BranchingType.Branches.PermEquiv tail tail' :=
-        Relation.EqvGen.rel _ _ step
-      have hlab := hp.labels_perm
-      refine ⟨?_, ?_⟩
-      · intro hw
-        cases hw with
-        | cons hnotin hwhead hwtail =>
-          have hnotin' : label ∉ tail'.labels :=
-            fun hm => hnotin (hlab.symm.subset hm)
-          exact BranchingType.Branches.WellFormed.cons hnotin' hwhead (ih.mp hwtail)
-      · intro hw
-        cases hw with
-        | cons hnotin hwhead hwtail =>
-          have hnotin' : label ∉ tail.labels :=
-            fun hm => hnotin (hlab.subset hm)
-          exact BranchingType.Branches.WellFormed.cons hnotin' hwhead (ih.mpr hwtail)
   intro h
-  induction h with
-  | rel x y hstep => exact step_wf hstep
-  | refl x => exact Iff.rfl
-  | symm x y _ ih => exact ih.symm
-  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
+  have hsel := BranchingType.WellFormed.permEquiv (BranchingType.PermEquiv.select h)
+  constructor
+  · intro hw
+    cases hsel.mp (BranchingType.WellFormed.select hw) with
+    | select h' => exact h'
+  · intro hw
+    cases hsel.mpr (BranchingType.WellFormed.select hw) with
+    | select h' => exact h'
 
 /-- Embed the payload-free `SessionType` with one passive sort. -/
 def BranchingType.ofSessionType {S L : Type} (passive : S)

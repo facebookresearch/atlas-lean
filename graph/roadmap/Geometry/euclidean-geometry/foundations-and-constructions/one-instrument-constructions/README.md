@@ -4,4 +4,8 @@ Which points can one construct with a compass alone, or with a straightedge alon
 
 - [Points and circles in compass constructions](compass-only-point-constructions/README.md)
 - [Mohr–Mascheroni theorem](mohr-mascheroni-theorem.md)
-- [Poncelet–Steiner theorem](poncelet-steiner-theorem.md)
+- [Straightedge stages with a supplied circle](straightedge-stages-with-a-supplied-circle.md)
+- [A dense obstruction to straightedge construction](dense-obstruction-to-straightedge-construction.md)
+- [Density from four auxiliary points in general position](density-from-four-auxiliary-points.md)
+- [Straightedge constructibility and dense obstructions](straightedge-construction-and-dense-obstructions.md)
+- [Poncelet–Steiner theorem](straightedge-constructions-with-a-centered-circle.md)

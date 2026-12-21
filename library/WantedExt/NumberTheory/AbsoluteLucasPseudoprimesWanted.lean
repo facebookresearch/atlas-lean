@@ -236,56 +236,6 @@ public theorem_wanted universal_fiveThirteen_forms
     {z : ℕ | (390 * z + 137).Prime ∧ (390 * z + 139).Prime ∧ (2340 * z + 827).Prime ∧
       (2340 * z + 829).Prime}.Infinite
 
-/-- **Schinzel's Hypothesis H gives numbers that are primary $5$- and $(-11)$-Carmichael.**
-Suppose Schinzel's Hypothesis H holds in the following form: for every finite set $F$ of integer
-polynomials, each satisfying the Bunyakovsky condition, such that $F$ satisfies the Schinzel
-condition, there are infinitely many natural numbers $n$ for which $|f(n)|$ is prime for every
-$f \in F$. Then there are infinitely many natural numbers $n$ that are both primary
-$5$-Carmichael and primary $(-11)$-Carmichael and have exactly three prime factors
-$p_1 \le p_2 \le p_3$ counted with multiplicity, with Jacobi symbols
-$\left(\frac{5}{p_1}\right) = 1$, $\left(\frac{5}{p_2}\right) = \left(\frac{5}{p_3}\right) = -1$,
-$\left(\frac{-11}{p_1}\right) = \left(\frac{-11}{p_3}\right) = -1$ and
-$\left(\frac{-11}{p_2}\right) = 1$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 11 (`integers-2026-A102-thm-11`). -/
-public theorem_wanted infinite_primary_five_negEleven_of_schinzelH
-    (hH : ∀ fs : Finset (Polynomial ℤ), (∀ f ∈ fs, Polynomial.BunyakovskyCondition f) →
-      Polynomial.SchinzelCondition fs →
-      {n : ℕ | ∀ f ∈ fs, (f.eval (n : ℤ)).natAbs.Prime}.Infinite) :
-    {n : ℕ | IsPrimaryDCarmichael 5 n ∧
-      n.primeFactorsList.map (fun p => jacobiSym 5 p) = [1, -1, -1] ∧
-      IsPrimaryDCarmichael (-11) n ∧
-      n.primeFactorsList.map (fun p => jacobiSym (-11) p) = [-1, 1, -1]}.Infinite
-
-/-- **Bi-Carmichael numbers for signatures of opposite signs.** Let $D$ and $D'$ be integers and
-let $n$ be both a $D$-Carmichael and a $D'$-Carmichael number whose Jacobi symbols satisfy
-$\left(\frac{D}{n}\right) \ne \left(\frac{D'}{n}\right)$. Then
-$\left(\frac{D'}{p}\right) = -\left(\frac{D}{p}\right)$ for every prime $p \mid n$, the number of
-distinct prime factors of $n$ is odd, and $3 \nmid n$.
-
-This reads the paper's $n \in C(\sigma) \cap C(\sigma')$ as $n$ being $D$-Carmichael with
-signature $\sigma$ and $D'$-Carmichael with signature $\sigma'$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 12 (`integers-2026-A102-thm-12`). -/
-public theorem_wanted isDCarmichael_opposite_signs {D D' : ℤ} {n : ℕ} (h : IsDCarmichael D n)
-    (h' : IsDCarmichael D' n)
-    (hs : jacobiSym D n ≠ jacobiSym D' n) :
-    (∀ p ∈ n.primeFactors, jacobiSym D' p = -jacobiSym D p) ∧ Odd n.primeFactors.card ∧
-      ¬ 3 ∣ n
-
-/-- **Three-prime-factor $D$-Carmichael numbers have a single Jacobi sign.** Let $D$ and $D'$ be
-integers and let $n$ be a natural number with exactly three distinct prime factors. If $n$ is both
-$D$-Carmichael and $D'$-Carmichael, then the Jacobi symbols agree:
-$\left(\frac{D}{n}\right) = \left(\frac{D'}{n}\right)$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 13 (`integers-2026-A102-thm-13`). -/
-public theorem_wanted jacobiSym_eq_of_isDCarmichael_three {D D' : ℤ} {n : ℕ}
-    (h3 : n.primeFactors.card = 3) (h : IsDCarmichael D n) (h' : IsDCarmichael D' n) :
-    jacobiSym D n = jacobiSym D' n
-
 end
 
 end MetaMathlibExt

@@ -34,7 +34,7 @@ example {d L ρ s : ℝ} (hd : 0 ≤ d) (hL : 0 < L) (hρ : ρ ∈ Set.Icc (0 : 
     (0 ≤ cededLoss d L ρ s ∧ cededLoss d L ρ s ≤ min s (ρ * L)) ∧
     0 ≤ retainedLoss d L ρ s ∧ retainedLoss d L ρ s + cededLoss d L ρ s = s :=
   ⟨cededLoss_eq_callSpread d hL.le ρ s, cededLoss_bounds hd hL.le hρ.1 hρ.2 hs,
-    retainedLoss_nonneg hd hL.le hρ.1 hρ.2 hs, retainedLoss_add_cededLoss d L ρ s⟩
+    retainedLoss_nonneg hd hL.le hρ.1 hρ.2 hs, sub_add_cancel _ _⟩
 
 -- Loss 3 with probability 1/4; loss 11 with probability 3/4.
 private def loss (high : Bool) : ℝ := if high then 11 else 3

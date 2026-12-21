@@ -115,10 +115,6 @@ theorem coe_ofAnalyticAt (f : (Fin n → ℂ) → ℂ) (hf : AnalyticAt ℂ f 0)
     ((ofAnalyticAt f hf : holomorphicGerms n) : Germ (𝓝 (0 : Fin n → ℂ)) ℂ) = f :=
   rfl
 
-theorem ofAnalyticAt_eq_ofAnalyticAt_iff {f g : (Fin n → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
-    (hg : AnalyticAt ℂ g 0) : ofAnalyticAt f hf = ofAnalyticAt g hg ↔ f =ᶠ[𝓝 0] g := by
-  rw [← Subtype.coe_inj, coe_ofAnalyticAt, coe_ofAnalyticAt, Germ.coe_eq]
-
 /-- Every element of `holomorphicGerms n` is the germ of a function analytic at `0`. -/
 theorem exists_eq_ofAnalyticAt (g : holomorphicGerms n) :
     ∃ (f : (Fin n → ℂ) → ℂ) (hf : AnalyticAt ℂ f 0), g = ofAnalyticAt f hf := by

@@ -178,24 +178,6 @@ private lemma intDegree_cubicRat (W : WeierstrassCurve F) :
   rw [cubicRat, RatFunc.intDegree_polynomial, cubic_natDegree]
   norm_num
 
-private lemma intDegree_pow {x : RatFunc F} (hx : x ≠ 0) (n : ℕ) :
-    (x ^ n).intDegree = (n : ℤ) * x.intDegree := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, RatFunc.intDegree_mul (pow_ne_zero n hx) hx, ih]
-      push_cast
-      ring
-
-private lemma intDegree_add_le_of_le {x y : RatFunc F} {m : ℤ}
-    (hm : 0 ≤ m) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ m) :
-    (x + y).intDegree ≤ m := by
-  by_cases hxy : x + y = 0
-  · simp [hxy, hm]
-  by_cases hy0 : y = 0
-  · simpa [hy0] using hx
-  exact (RatFunc.intDegree_add_le hxy).trans (max_le hx hy)
-
 private lemma intDegree_add_sub_le_of_le {x y z : RatFunc F} {m : ℤ}
     (hm : 0 ≤ m) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ m)
     (hz : z.intDegree ≤ m) : (x + y - z).intDegree ≤ m := by
@@ -204,16 +186,6 @@ private lemma intDegree_add_sub_le_of_le {x y z : RatFunc F} {m : ℤ}
   · exact intDegree_add_le_of_le (x := x) (y := y) hm hx hy
   · rw [RatFunc.intDegree_neg]
     exact hz
-
-private lemma intDegree_mul_le_of_le {x y : RatFunc F} {m n : ℤ}
-    (hmn : 0 ≤ m + n) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ n) :
-    (x * y).intDegree ≤ m + n := by
-  by_cases hx0 : x = 0
-  · simp [hx0, hmn]
-  by_cases hy0 : y = 0
-  · simp [hy0, hmn]
-  rw [RatFunc.intDegree_mul hx0 hy0]
-  exact add_le_add hx hy
 
 private def twist (W : WeierstrassCurve F) : WeierstrassCurve (RatFunc F) :=
   ⟨0, RatFunc.C W.a₂ * cubicRat W, 0, RatFunc.C W.a₄ * cubicRat W ^ 2,
@@ -347,13 +319,6 @@ private lemma paper_coordinates_equation (W : WeierstrassCurve F)
   unfold paperX paperY
   field_simp [cubicRat_ne_zero W]
   linear_combination heq
-
-private lemma intDegree_pow_le_zero {x : RatFunc F} (hx : x.intDegree ≤ 0) (n : ℕ) :
-    (x ^ n).intDegree ≤ 0 := by
-  by_cases hx0 : x = 0
-  · cases n <;> simp [hx0]
-  rw [intDegree_pow hx0]
-  exact mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg n) hx
 
 private lemma intDegree_cubic_paperX_le_zero (W : WeierstrassCurve F)
     {x : RatFunc F} (hx : x.intDegree ≤ 0) :
@@ -1815,12 +1780,6 @@ private lemma X_mul_denom_sub_num_ne_zero {r : RatFunc F}
   rw [hnum] at hmap
   apply (mul_eq_zero.mp ?_).resolve_right hden
   linear_combination hmap
-
-private lemma ratFunc_ne_zero_of_num_degree_gt {r : RatFunc F}
-    (hdegree : r.denom.natDegree < r.num.natDegree) : r ≠ 0 := by
-  intro hzero
-  rw [hzero] at hdegree
-  simp at hdegree
 
 private lemma four_ne_zero_of_ringChar_ne_two (hchar : ringChar F ≠ 2) :
     (4 : F) ≠ 0 := by

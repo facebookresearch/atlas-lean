@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/adwords-problem-and-lp.md"}], "id": "af_4852779bf530d8fe6dadea5d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/adwords-problem-and-lp.md"}], "id": "af_4852779bf530d8fe6dadea5d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance"}}]}

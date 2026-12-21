@@ -212,11 +212,13 @@ private theorem btSine_ne_zero_of_circle_separated {ι : Type*}
 private theorem btCross_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (N : ℕ) (x δ : ι → ℝ) (v : ι → ℂ) (hδ : ∀ r, 0 < δ r)
     (hsep : ∀ r s, r ≠ s →
-      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
+      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) (K : ℝ)
+    (hH : ∀ z : ι → ℂ, ‖∑ r, ∑ s ∈ Finset.univ.erase r,
+        z r * conj (z s) / Real.sin (Real.pi * (x r - x s))‖ ≤ K * ∑ r, ‖z r‖ ^ 2 / δ r) :
     ‖∑ r, ∑ s ∈ Finset.univ.erase r,
         v r * conj (v s) *
           ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))‖ ≤
-      3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
+      K * ∑ r, ‖v r‖ ^ 2 / δ r := by
   let c₀ : ℝ := -1 / 2
   let c₁ : ℝ := N - 1 / 2
   let z₀ : ι → ℂ := fun r => v r * btAddChar (c₀ * x r)
@@ -227,10 +229,10 @@ private theorem btCross_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     z₁ r * conj (z₁ s) / Real.sin (Real.pi * (x r - x s))
   have norm_twist (c : ℝ) (r : ι) : ‖v r * btAddChar (c * x r)‖ = ‖v r‖ := by
     simp only [norm_mul, btAddChar_norm, mul_one]
-  have hH₀ : ‖H₀‖ ≤ 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₀, z₀, norm_twist] using weightedHilbertCosecant x δ z₀ hδ hsep
-  have hH₁ : ‖H₁‖ ≤ 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₁, z₁, norm_twist] using weightedHilbertCosecant x δ z₁ hδ hsep
+  have hH₀ : ‖H₀‖ ≤ K * ∑ r, ‖v r‖ ^ 2 / δ r := by
+    simpa only [H₀, z₀, norm_twist] using hH z₀
+  have hH₁ : ‖H₁‖ ≤ K * ∑ r, ‖v r‖ ^ 2 / δ r := by
+    simpa only [H₁, z₁, norm_twist] using hH z₁
   have hcross :
       (∑ r, ∑ s ∈ Finset.univ.erase r,
           v r * conj (v s) *
@@ -281,22 +283,24 @@ private theorem btCross_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     _ ≤ 1 / 2 * (‖H₀‖ + ‖H₁‖) := by
       gcongr
       exact norm_sub_le H₀ H₁
-    _ ≤ 1 / 2 * ((3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r) +
-        3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r) := by gcongr
-    _ = 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by ring
+    _ ≤ 1 / 2 * ((K * ∑ r, ‖v r‖ ^ 2 / δ r) +
+        K * ∑ r, ‖v r‖ ^ 2 / δ r) := by gcongr
+    _ = K * ∑ r, ‖v r‖ ^ 2 / δ r := by ring
 
-private theorem btSynthesis_le {ι : Type*} [Fintype ι]
+private theorem btSynthesis_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (N : ℕ) (x δ : ι → ℝ) (v : ι → ℂ) (hδ : ∀ r, 0 < δ r)
     (hsep : ∀ r s, r ≠ s →
-      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
+      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) (K : ℝ)
+    (hH : ∀ z : ι → ℂ, ‖∑ r, ∑ s ∈ Finset.univ.erase r,
+        z r * conj (z s) / Real.sin (Real.pi * (x r - x s))‖ ≤ K * ∑ r, ‖z r‖ ^ 2 / δ r) :
     ∑ n ∈ Finset.range N, ‖∑ r, v r * btAddChar (n * x r)‖ ^ 2 ≤
-      ∑ r, (N + 3 / (2 * δ r)) * ‖v r‖ ^ 2 := by
+      ∑ r, (N + K / δ r) * ‖v r‖ ^ 2 := by
   classical
   let C : ℂ := ∑ r, ∑ s ∈ Finset.univ.erase r,
     v r * conj (v s) *
       ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))
-  have hC : ‖C‖ ≤ 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [C] using btCross_sum_le N x δ v hδ hsep
+  have hC : ‖C‖ ≤ K * ∑ r, ‖v r‖ ^ 2 / δ r := by
+    simpa only [C] using btCross_sum_le N x δ v hδ hsep K hH
   have hdiag (r : ι) :
       v r * conj (v r) *
           (∑ n ∈ Finset.range N, btAddChar (n * (x r - x r))) =
@@ -351,8 +355,8 @@ private theorem btSynthesis_le {ι : Type*} [Fintype ι]
       gcongr
       exact Complex.re_le_norm C
     _ ≤ (N : ℝ) * ∑ r, ‖v r‖ ^ 2 +
-        3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by gcongr
-    _ = ∑ r, (N + 3 / (2 * δ r)) * ‖v r‖ ^ 2 := by
+        K * ∑ r, ‖v r‖ ^ 2 / δ r := by gcongr
+    _ = ∑ r, (N + K / δ r) * ‖v r‖ ^ 2 := by
       rw [Finset.mul_sum]
       simp_rw [add_mul, Finset.sum_add_distrib]
       apply congrArg₂ (· + ·) rfl
@@ -361,32 +365,53 @@ private theorem btSynthesis_le {ι : Type*} [Fintype ι]
       intro r _
       field_simp [(hδ r).ne']
 
+/-- The Hilbert form at the points `-x` is the negative of the form at `x`. -/
+private theorem hilbert_form_neg {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (x : ι → ℝ) (z : ι → ℂ) :
+    ‖∑ r, ∑ s ∈ Finset.univ.erase r,
+        z r * conj (z s) / Real.sin (Real.pi * (-x r - -x s))‖ =
+      ‖∑ r, ∑ s ∈ Finset.univ.erase r,
+        z r * conj (z s) / Real.sin (Real.pi * (x r - x s))‖ := by
+  have h (r s : ι) : z r * conj (z s) / (Real.sin (Real.pi * (-x r - -x s)) : ℂ) =
+      -(z r * conj (z s) / (Real.sin (Real.pi * (x r - x s)) : ℂ)) := by
+    rw [show Real.pi * (-x r - -x s) = -(Real.pi * (x r - x s)) by ring, Real.sin_neg]
+    push_cast
+    rw [div_neg]
+  simp only [h, Finset.sum_neg_distrib, norm_neg]
+
 /--
-**The Montgomery–Vaughan weighted large sieve.** Let $N$ be a natural number, let $a_n$ be complex
+**The large sieve from a Hilbert inequality.** Let $N$ be a natural number, let $a_n$ be complex
 numbers, let $\iota$ be a finite index set and for $r \in \iota$ let $x_r$ and $\delta_r > 0$ be
 real numbers. Write $\|t\|$ for the distance from a real number $t$ to the nearest integer, and
-suppose that $\delta_r \le \|x_r - x_s\|$ for all $r \ne s$. Then
+suppose that $\delta_r \le \|x_r - x_s\|$ for all $r \ne s$. Let $K > 0$ be such that
 $$
-\sum_{r} \left( N + \frac{3}{2 \delta_r} \right)^{-1}
+\left| \sum_{r} \sum_{s \ne r} \frac{z_r \overline{z_s}}{\sin(\pi (x_r - x_s))} \right| \le
+K \sum_{r} \frac{|z_r|^2}{\delta_r}
+$$
+for all complex numbers $z_r$. Then
+$$
+\sum_{r} \left( N + \frac{K}{\delta_r} \right)^{-1}
 \left| \sum_{n=0}^{N-1} a_n e^{2 \pi i n x_r} \right|^2 \le \sum_{n=0}^{N-1} |a_n|^2.
 $$
+`weightedLargeSieve` is the case $K = 3/2$, by `weightedHilbertCosecant`.
 
-Source: Montgomery–Vaughan, *The large sieve* (1973), Theorem 1, equations
-(1.5)–(1.6) and (2.4), lines 227–321. The proof uses duality, the exact
-geometric sum, and `weightedHilbertCosecant`.
+Source: derived here. This is the proof of `weightedLargeSieve`, by duality and the exact
+geometric sum, with the constant of the Hilbert inequality left as a parameter.
 -/
-public theorem weightedLargeSieve {ι : Type*} [Fintype ι]
+public theorem largeSieve_of_hilbert {ι : Type*} [Fintype ι] [DecidableEq ι]
     (N : ℕ) (x δ : ι → ℝ) (a : ℕ → ℂ) (hδ : ∀ r, 0 < δ r)
     (hsep : ∀ r s, r ≠ s →
-      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
-    ∑ r, (N + 3 / (2 * δ r))⁻¹ *
+      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) {K : ℝ} (hK : 0 < K)
+    (hH : ∀ z : ι → ℂ, ‖∑ r, ∑ s ∈ Finset.univ.erase r,
+        z r * conj (z s) / Real.sin (Real.pi * (x r - x s))‖ ≤ K * ∑ r, ‖z r‖ ^ 2 / δ r) :
+    ∑ r, (N + K / δ r)⁻¹ *
         ‖∑ n ∈ Finset.range N, a n *
           Complex.exp (((2 * Real.pi * (n * x r) : ℝ) : ℂ) * Complex.I)‖ ^ 2 ≤
       ∑ n ∈ Finset.range N, ‖a n‖ ^ 2 := by
   classical
-  change ∑ r, (N + 3 / (2 * δ r))⁻¹ *
+  change ∑ r, (N + K / δ r)⁻¹ *
       ‖∑ n ∈ Finset.range N, a n * btAddChar (n * x r)‖ ^ 2 ≤ _
-  let D : ι → ℝ := fun r => N + 3 / (2 * δ r)
+  let D : ι → ℝ := fun r => N + K / δ r
   let S : ι → ℂ := fun r => ∑ n ∈ Finset.range N, a n * btAddChar (n * x r)
   let w : ι → ℝ := fun r => (D r)⁻¹
   let v : ι → ℂ := fun r => w r * S r
@@ -396,9 +421,8 @@ public theorem weightedLargeSieve {ι : Type*} [Fintype ι]
   let B : ℝ := ∑ n ∈ Finset.range N, ‖T n‖ ^ 2
   have hD (r : ι) : 0 < D r := by
     simp only [D]
-    have hthree : 0 < 3 / (2 * δ r) :=
-      div_pos (by norm_num) (mul_pos (by norm_num) (hδ r))
-    exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg N) hthree
+    have hKδ : 0 < K / δ r := div_pos hK (hδ r)
+    exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg N) hKδ
   have hw (r : ι) : 0 < w r := by
     exact inv_pos.mpr (hD r)
   have hL0 : 0 ≤ L := by
@@ -420,7 +444,8 @@ public theorem weightedLargeSieve {ι : Type*} [Fintype ι]
     rw [heq, norm_neg]
     exact h
   have hSynth : B ≤ ∑ r, D r * ‖v r‖ ^ 2 := by
-    simpa only [B, T, D] using btSynthesis_le N (fun r => -x r) δ v hδ hsepNeg
+    simpa only [B, T, D] using btSynthesis_le N (fun r => -x r) δ v hδ hsepNeg K
+      fun z => (hilbert_form_neg x z).trans_le (hH z)
   have hDv : ∑ r, D r * ‖v r‖ ^ 2 = L := by
     apply Finset.sum_congr rfl
     intro r _
@@ -501,5 +526,32 @@ public theorem weightedLargeSieve {ι : Type*} [Fintype ι]
     · have hLpos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hLzero)
       nlinarith
   simpa only [L, w, D, S, A] using hLA
+
+/--
+**The Montgomery–Vaughan weighted large sieve.** Let $N$ be a natural number, let $a_n$ be complex
+numbers, let $\iota$ be a finite index set and for $r \in \iota$ let $x_r$ and $\delta_r > 0$ be
+real numbers. Write $\|t\|$ for the distance from a real number $t$ to the nearest integer, and
+suppose that $\delta_r \le \|x_r - x_s\|$ for all $r \ne s$. Then
+$$
+\sum_{r} \left( N + \frac{3}{2 \delta_r} \right)^{-1}
+\left| \sum_{n=0}^{N-1} a_n e^{2 \pi i n x_r} \right|^2 \le \sum_{n=0}^{N-1} |a_n|^2.
+$$
+
+Source: Montgomery–Vaughan, *The large sieve* (1973), Theorem 1, equations
+(1.5)–(1.6) and (2.4), lines 227–321. The proof uses duality, the exact
+geometric sum, and `weightedHilbertCosecant`.
+-/
+public theorem weightedLargeSieve {ι : Type*} [Fintype ι]
+    (N : ℕ) (x δ : ι → ℝ) (a : ℕ → ℂ) (hδ : ∀ r, 0 < δ r)
+    (hsep : ∀ r s, r ≠ s →
+      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
+    ∑ r, (N + 3 / (2 * δ r))⁻¹ *
+        ‖∑ n ∈ Finset.range N, a n *
+          Complex.exp (((2 * Real.pi * (n * x r) : ℝ) : ℂ) * Complex.I)‖ ^ 2 ≤
+      ∑ n ∈ Finset.range N, ‖a n‖ ^ 2 := by
+  classical
+  have h := largeSieve_of_hilbert N x δ a hδ hsep (K := 3 / 2) (by norm_num)
+    fun z => weightedHilbertCosecant x δ z hδ hsep
+  simpa only [div_div] using h
 
 end MathlibExt.NumberTheory.PrimeCounting

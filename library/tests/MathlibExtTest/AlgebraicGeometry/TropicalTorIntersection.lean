@@ -27,7 +27,7 @@ open MathlibExt.AlgebraicGeometry.FiniteToricCoordinates
 /-- Vanishing Tor modules have length zero. -/
 example (I J : Ideal ℤ) (q : ℕ) (h : CategoryTheory.Limits.IsZero (torModule ℤ I J q)) :
     Module.length ℤ (torModule ℤ I J q) = 0 :=
-  torLength_zero ℤ h
+  Module.length_eq_zero_iff.mpr (ModuleCat.isZero_iff_subsingleton.mp h)
 
 /-- An intersection with the unit ideal has length coefficient zero. -/
 example (J : Ideal ℤ) : schemeCoefficient ℤ ⊤ J = 0 := by

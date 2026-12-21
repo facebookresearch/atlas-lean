@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Sheared criterion for quadratic packing polynomials
 
-For positive coprime `m` and `n`, put `l = gcd (m - 1) n`. Suppose `n / l ∣ l` and the
+For positive `m` and `n`, put `l = gcd (m - 1) n`. Suppose `n / l ∣ l` and the
 positive step difference `k` satisfies `k ≡ (m - 1) / l [MOD n / l]`. For any real constant
 term `F`, the polynomial in the standard sheared form packs the sheared lattice of slope
 `n / m` exactly when its values at the first steps of the first `k` staircases are
@@ -760,8 +760,7 @@ end isQuadraticPackingPolynomial_sheared_iff
 
 open isQuadraticPackingPolynomial_sheared_iff
 
-set_option linter.unusedVariables false in
-/-- **Sheared criterion for quadratic packing polynomials.** Let $m, n$ be coprime positive
+/-- **Sheared criterion for quadratic packing polynomials.** Let $m, n$ be positive
 integers, let $l = \gcd(m - 1, n)$, and assume that $n/l$ divides $l$. Let $k$ be a positive
 integer with $k \equiv (m - 1)/l \pmod{n/l}$, let $F$ be a real number, and let
 $\hat P(x, y) = \frac{n}{2} x \left(x - \frac{k}{n/l}\right) + x + \frac{k}{n/l} y + F$. Let
@@ -776,7 +775,7 @@ The divisibility $n/l \mid l$ is a standing assumption of the source, made expli
 Source: Brandt and Gjaldbæk, *Classification of Quadratic Packing Polynomials on Sectors of
 R^2*, INTEGERS 25 (2025), Article A81, Lemma 4 (`integers-2025-A81-lem-4`). -/
 public theorem isQuadraticPackingPolynomial_sheared_iff {m n k : ℕ} (hm : 0 < m)
-    (hn : 0 < n) (hmn : Nat.Coprime m n) (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
+    (hn : 0 < n) (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
     (hk : 0 < k) (hkm : k ≡ (m - 1) / Nat.gcd (m - 1) n [MOD n / Nat.gcd (m - 1) n])
     (F : ℝ) :
     let l : ℝ := Nat.gcd (m - 1) n
@@ -1394,7 +1393,7 @@ public theorem quadraticPackingPolynomial_constant_term {m n k : ℕ} (hm : 0 < 
     rw [← hshear]
     exact (isQuadraticPackingPolynomial_image_shear_iff _).mpr hP
   have hset : start '' Set.Iio k = ((↑) : ℕ → ℝ) '' Set.Iio k :=
-    (isQuadraticPackingPolynomial_sheared_iff hm hn hmn hl hk hkm F).mp hSheared
+    (isQuadraticPackingPolynomial_sheared_iff hm hn hl hk hkm F).mp hSheared
   have hmem (i : ℕ) : ((i : ℝ) / ((n : ℝ) / l), (y i : ℝ)) ∈
       (fun p : ℝ × ℝ => (p.1 - ((m : ℝ) - 1) / n * p.2, p.2)) ''
         sectorLatticePoints ((n : ℝ) / m) := by
