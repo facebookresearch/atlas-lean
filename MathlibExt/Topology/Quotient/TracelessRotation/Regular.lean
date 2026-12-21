@@ -59,8 +59,9 @@ on the first and second axes; their product is the sign on the third axis.
 
 Source: Derived here for the isotropy groups posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.10x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+-/
 def klein_chart (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) :
     (C₂ × C₂) ≃* MulAction.stabilizer G (sectionMatrix u) := by
   let f (p : C₂ × C₂) : MulAction.stabilizer G (sectionMatrix u) := ⟨signed p, signed_mem u p⟩

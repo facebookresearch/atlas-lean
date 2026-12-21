@@ -76,8 +76,9 @@ including the origin.
 
 Source: Derived here for the orbit and isotropy problems posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.10x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+-/
 theorem discriminant (A : space) :
     let g := quadrant (Quotient.mk _ A)
     4*(powerSum A)^3 - 27*A.val.det^2 = ((g.1 : ℝ)*g.2*(g.1+g.2))^2 ∧

@@ -56,8 +56,9 @@ product one.
 
 Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.10x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+-/
 theorem interior_signs (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) (Q : G) :
     Q ∈ MulAction.stabilizer G (sectionMatrix u) ↔
     Q.val ∈ ({signs 1 1,signs 1 (-1),signs (-1) 1,signs (-1) (-1)} : Set M) := by
@@ -90,8 +91,9 @@ frame, the entries between different eigenlevels vanish.
 
 Source: Derived here for the isotropy groups posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.10x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+-/
 theorem transported (A : space) : let u := quadrant (Quotient.mk _ A)
     ∃ R : G, R • sectionMatrix u = A ∧ ∀ Q : G, Q ∈ MulAction.stabilizer G A ↔
       ∀ i j, levels u i ≠ levels u j → (R⁻¹*Q*R).val i j = 0 := by
