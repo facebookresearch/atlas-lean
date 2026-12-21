@@ -15,23 +15,49 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Accessible fidelity of pure signal ensembles
 
-## i. A finite strategy in every dimension
+The mean fidelity of a measure-and-prepare strategy, its supremum over strategies, a universal
+lower bound and its attainment for symmetric informationally complete ensembles.
 
-Average over the computational basis and flat vectors with independent fourth-root phases.
-The coordinate fourth moments give the two pairings of the identity and the swap. The
-basis contribution supplies the missing copy when all four coordinates agree.
+## i. Overview
 
-## ii. Symmetric informationally complete ensembles
+A pure signal drawn from a finite ensemble is measured by a finite POVM, and a replacement
+density state is prepared from the outcome. The mean fidelity averages the overlap of the
+signal with the replacement; the accessible fidelity is its supremum over strategies.
 
-For an equiprobable SIC the two-copy moment is supported on the symmetric subspace.
-Its squared Hilbert–Schmidt norm, computed from the pairwise overlaps, forces it to be
-constant on that subspace.
+For the lower bound, average over the computational basis and flat vectors with independent
+fourth-root phases. The coordinate fourth moments give the two pairings of the identity and the
+swap. The basis contribution supplies the missing copy when all four coordinates agree.
+
+For an equiprobable SIC the two-copy moment is supported on the symmetric subspace. Its squared
+Hilbert–Schmidt norm, computed from the pairwise overlaps, forces it to be constant on that
+subspace.
+
+## ii. Key results
+
+- `PhyslibExt.QuantumInfo.AccessibleFidelity.meanFidelity` : the mean reconstruction fidelity.
+- `PhyslibExt.QuantumInfo.AccessibleFidelity.accessibleFidelity` : its supremum.
+- `PhyslibExt.QuantumInfo.AccessibleFidelity.universal_lower_bound` : the floor $2/(d+1)$.
+- `PhyslibExt.QuantumInfo.AccessibleFidelity.sic_equality` : equality and attainment for SIC
+  ensembles.
+
+## iii. Table of contents
+
+- A. Phases and two-copy algebra
+- B. A finite measurement in every dimension
+- C. Mean and accessible fidelity
+- D. Symmetric informationally complete ensembles
+
+## iv. References
+
+- C. A. Fuchs, *On the Quantumness of a Hilbert Space*, arXiv:quant-ph/0404122v1.
 -/
 
 noncomputable section
 open Matrix Ensemble
 open scoped Kronecker Matrix MatrixOrder ComplexOrder InnerProductSpace
 namespace PhyslibExt.QuantumInfo.AccessibleFidelity
+
+/-! ## A. Phases and two-copy algebra -/
 
 private abbrev M (n : Type) := Matrix n n ℂ
 private abbrev phases (n : Type) := n → Fin 4
@@ -137,6 +163,8 @@ private lemma contraction {k : Type} [Fintype k] (w : k → ℝ) (v : k → Ket 
   change _ = (w i : ℂ) * (((MState.pure (v i)).M.mat * A.mat).trace *
     ((MState.pure (v i)).M.mat * B.mat).trace); ring
 
+/-! ## B. A finite measurement in every dimension -/
+
 variable [Nonempty n]
 /-- A flat, independently phased unit ket. -/
 private def flat (z : phases n) : Ket n where
@@ -230,6 +258,8 @@ private def design : POVM (n ⊕ phases n) n :=
   ⟨fun i ↦ gain i • (MState.pure (rays i)).M,
     fun i ↦ smul_nonneg (gain_nn i) (MState.pure (rays i)).nonneg, complete⟩
 
+/-! ## C. Mean and accessible fidelity -/
+
 variable {ι k : Type} [Fintype ι] [Fintype k]
 /-- **Mean reconstruction fidelity.** For each pure signal, average its overlap with the
 replacement density state over the probabilities of the measurement outcomes, then average
@@ -292,6 +322,8 @@ public theorem universal_lower_bound (e : PEnsemble n ι) :
   apply le_csSup
   · refine ⟨1, ?_⟩; rintro t ⟨k, _, E, σ, rfl⟩; exact score_le_one e E σ
   · exact ⟨_, inferInstance, design, fun i ↦ MState.pure (rays i), (design_score e).symm⟩
+
+/-! ## D. Symmetric informationally complete ensembles -/
 
 omit [Nonempty n] in
 /-- Multiply two rank-one projectors and take the trace. -/
