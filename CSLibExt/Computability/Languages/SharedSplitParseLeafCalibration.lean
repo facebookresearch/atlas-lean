@@ -80,7 +80,8 @@ theorem fit {I : Type*} [DecidableEq I] (T : Tree I) :
       (∀ p,Matches p 1 T ↔ ∀ e ∈ evidence T,p e.1=e.2) ∧
       ((∃ p,valid p ∧ Matches p 1 T) ↔ ∀ i a b,(i,a) ∈ evidence T → (i,b) ∈ evidence T → a=b) ∧
       ∀ p,valid p → Matches p 1 T → ∀ i v,0 ≤ v → v ≤ 1 →
-        (Matches (Function.update p i v) 1 T ↔ ∀ z,(i,z) ∈ evidence T → z=v) := by
+        (valid (Function.update p i v) ∧ Matches (Function.update p i v) 1 T ↔
+          ∀ z,(i,z) ∈ evidence T → z=v) := by
   classical
   intro nonneg valid nn one
   have positive (S : Tree I) (n : nonneg S) : 0 ≤ mass S := by
@@ -123,10 +124,14 @@ theorem fit {I : Type*} [DecidableEq I] (T : Tree I) :
       norm_num
     · rintro ⟨i,z⟩ m; have h : ∃ y,(i,y) ∈ evidence T := ⟨z,m⟩
       simp only [p,dite_eq_left h]; exact agree _ _ _ h.choose_spec m
-  · intro p _ h i v _ _; rw [law]; constructor
-    · intro eq z m; simpa using (eq (i,z) m).symm
-    · rintro fit' ⟨j,z⟩ m; by_cases same : j=i
-      · subst j; simpa using (fit' z m).symm
-      · simpa [Function.update_of_ne same] using (law _).1 h (j,z) m
+  · intro p vp h i v v0 v1; rw [law]; constructor
+    · rintro ⟨_, eq⟩ z m; simpa using (eq (i,z) m).symm
+    · intro fit'; refine ⟨?_, ?_⟩
+      · intro j; by_cases same : j=i
+        · subst j; simpa using And.intro v0 v1
+        · simpa [Function.update_of_ne same] using vp j
+      · rintro ⟨j,z⟩ m; by_cases same : j=i
+        · subst j; simpa using (fit' z m).symm
+        · simpa [Function.update_of_ne same] using (law _).1 h (j,z) m
 
 end SharedFork
