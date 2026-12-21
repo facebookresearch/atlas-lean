@@ -8,7 +8,7 @@ Priceability: the payments made in each step define $\pi_i$, all equal to $p = 1
 
 ## Depends on
 
-- [Method of Equal Shares for approval committees](method-of-equal-shares-approval.md)
+- [Method of Equal Shares for approval committees](is-mesoutput.md)
 - [Priceable committee in an approval election](priceable-committee.md)
 - [Extended justified representation](../extended-and-proportional-justified-representation/extended-justified-representation.md)
 
