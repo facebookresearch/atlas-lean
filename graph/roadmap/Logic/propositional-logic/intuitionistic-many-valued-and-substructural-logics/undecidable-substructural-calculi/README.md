@@ -22,7 +22,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Undecidable word problem for spineless extensions of CRL](spineless-crl-word-problem/README.md)
 - [Expansive spineless extensions of FLe have undecidable theoremhood](expansive-spineless-extensions-of-fle-have.md)
 - [Positive relevant logics and Routley–Meyer frames](positive-relevant-logics-and-routley-meyer-frames.md)
-- [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](positive-relevant-logics-above-twj-are.md)
+- [Undecidability of positive relevant logics between TWJ⁺ and the logic of finite sets](positive-relevant-logics-undecidability/README.md)
 - [The semilattice relevant logic S](semilattice-relevant-logic/README.md)
 - [Undecidability of the logic of bunched implications](bunched-implications-undecidability/README.md)
 - [Subst](subst-2.md)
