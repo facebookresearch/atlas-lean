@@ -317,8 +317,8 @@ end ShortNF
 
 /-! ### The main statement -/
 
-/-- **Computing $2P+Q$ without the $y$-coordinate of $P+Q$.** Let $F$ be a field of characteristic
-other than $2$ and $3$, let $W$ be an elliptic curve over $F$ in short Weierstrass form
+/-- **Computing $2P+Q$ without the $y$-coordinate of $P+Q$.** Let $F$ be a field, let $W$ be an
+elliptic curve over $F$ in short Weierstrass form
 $y^2 = x^3 + ax + b$ (`W.IsShortNF`; $a$ and $b$ are `W.a₄` and `W.a₆`), and let
 $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ be points of $W$, given by solutions of its equation
 (`WeierstrassCurve.Affine.Point.mk`), with $x_1 \ne x_2$. Put
@@ -340,15 +340,16 @@ $y_3 = (x_1 - x_3)\lambda_1 - y_1$ (`ℓ₁`, `x₃` and `y₃`). Then:
 
 Costs are those of Cslib's cost monad `TimeM` with `FieldOpCount` records: each field
 multiplication, squaring or division counts once, and additions, subtractions, negations,
-multiplications by the constants $2$ and $3$, and comparisons are free. The hypothesis on the
-characteristic is not needed: the formulas hold over every field.
+multiplications by the constants $2$ and $3$, and comparisons are free. Eisenträger, Lauter and
+Montgomery assume a finite field with $\gcd(q, 6) = 1$; the formulas
+over any field (without characteristic restrictions) are proved here.
 
 Source: K. Eisenträger, K. Lauter and P. L. Montgomery, "Fast elliptic curve arithmetic and improved
 Weil pairing evaluation", CT-RSA 2003, LNCS 2612, numbering from arXiv:math/0208038v2: Section 3.1
 (the formulas, for $x_1 \ne x_2$ and $x_3 \ne x_1$, on curves $y^2 = x^3 + ax + b$ over a finite
 field $\mathbb{F}_q$ with $\gcd(q, 6) = 1$), and Sections 2 and 3 with Table 1 (the operation
 counts, not counting multiplications by $2$ or $3$). -/
-theorem two_nsmul_add_of_X_ne (_hchar : ringChar F ≠ 2 ∧ ringChar F ≠ 3)
+theorem two_nsmul_add_of_X_ne
     (W : WeierstrassCurve F) [W.IsElliptic] [W.IsShortNF] {x₁ y₁ x₂ y₂ : F}
     (h₁ : W.toAffine.Equation x₁ y₁) (h₂ : W.toAffine.Equation x₂ y₂) (hx : x₁ ≠ x₂) :
     let P := Point.mk h₁
