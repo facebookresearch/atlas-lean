@@ -24,11 +24,12 @@ $f(x)\chi_S(x)/(Np_x)$, with $x$ drawn from $p$, has mean $\widehat f(S)$, and i
 $(L/N)^2-\widehat f(S)^2$ plus $N^{-2}\sum_x(|f(x)|-Lp_x)^2/p_x$. The variance equals
 $(L/N)^2-\widehat f(S)^2$ exactly when $p = q$.
 
-Sources: the optimal importance law, its minimum variance and the variance formula are the
-result A. B. Owen, [*Monte Carlo theory, methods and examples*](https://artowen.su.domains/mc/Ch-var-is.pdf)
-(2013), Chapter 9, §9.1, Theorem 9.1, p. 5, and the optimality argument on p. 6, attributes to
-Kahn and Marshall (1953); this theorem applies it to the estimators of all Walsh coefficients at
-once (the law does not depend on $S$ because $|f\chi_S|=|f|$). R. O'Donnell,
+Sources: the optimal importance law, its minimum variance and the variance formula are in
+A. B. Owen, [*Monte Carlo theory, methods and examples*](https://artowen.su.domains/mc/Ch-var-is.pdf)
+(2013), Chapter 9, §9.1 (Theorem 9.1, p. 5, and the optimality argument on p. 6), which
+attributes the optimal law to Kahn and Marshall (1953); this theorem applies them to the
+estimators of all Walsh coefficients at once (the law does not depend on $S$ because
+$|f\chi_S|=|f|$). R. O'Donnell,
 [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
 Proposition 3.30, p. 80, estimates a coefficient of a sign table using uniform labeled samples. -/
 theorem walsh_importance_sampling_optimum {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x ≠ 0) :
