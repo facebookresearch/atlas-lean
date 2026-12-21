@@ -13,6 +13,8 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Kernel identity for a function with both support constraints](kernel-identity-for-joint-support-constraints.md)
 - [Finite dimensionality under joint compact support](finite-dimensionality-under-joint-compact-support.md)
 - [Compact support on both sides of the Fourier transform](compact-support-on-both-sides-of-the-fourier-transform.md)
+- [Pushforward of Haar measure by an invertible linear map](linear-pushforward-of-haar-measure.md)
+- [Steinhaus's theorem for difference sets](steinhaus-difference-sets.md)
 - [Lieb's uncertainty principle for the Short-Time Fourier Transform](lieb-uncertainty-principle-for-stft.md)
 - [Minimax recovery across a missing time window](minimax-recovery-across-a-missing-time-window.md)
 - [Essential-support concentration uncertainty for the STFT](stft-essential-support-uncertainty.md)
