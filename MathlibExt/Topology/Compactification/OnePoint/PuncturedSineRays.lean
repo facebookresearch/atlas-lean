@@ -101,10 +101,7 @@ every compact subset of $D$, and even has a ray from $w$ proper in that componen
 is not joined to infinity in $D^*$. Nevertheless
 $(w,w)$ is joined to infinity in the one-point compactification of $D\times D$.
 
-Source: Puncture and product example derived here in connection with O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, §14′7, 14.N/P,
-p. 79, which uses the positive oscillating graph with just the origin adjoined, not the
-full limit segment or this product. -/
+Source: Puncture and product example derived here. -/
 theorem punctured_square : LocallyCompactSpace D ∧ ∃ x : D, x.val.val = w ∧
     (∃ u : ℕ → D, (∀ n, Joined x (u n)) ∧ Tendsto u atTop (cocompact D)) ∧
     (∃ r : CocompactMap ℝ≥0 (pathComponent x), (r 0).val = x) ∧

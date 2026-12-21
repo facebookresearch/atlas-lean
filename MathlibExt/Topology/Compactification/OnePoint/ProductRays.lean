@@ -64,9 +64,7 @@ subset of $X$, and the path component of $y$ contains such a sequence in $Y$, th
 continuous ray starting at $(x,y)$ that escapes every compact subset of $X\times Y$.
 The two coordinate projections of the resulting ray need not themselves be proper rays.
 
-Source: Product construction derived here. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-*Elementary Topology: Problem Textbook*, §19′3x, 19.Nx, p. 102, concerns the extension of
-proper maps, not this construction from escaping sequences. -/
+Source: Product construction derived here. -/
 theorem staircase [TopologicalSpace X] [TopologicalSpace Y] {x : X} {y : Y} {u : ℕ → X} {v : ℕ → Y}
     (hu : ∀ n, Joined x (u n)) (hv : ∀ n, Joined y (v n))
     (eu : Tendsto u atTop (cocompact X)) (ev : Tendsto v atTop (cocompact Y)) :
@@ -124,9 +122,7 @@ one-point extension of $X$; $y$ is joined to infinity in the one-point extension
 both ordinary path components, of $x$ and of $y$, have noncompact closure in their respective
 ambient spaces. No local path connectedness is required.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-*Elementary Topology: Problem Textbook*, §19′2x–3x, pp. 101–102. The proper-map extension test
-19.Nx does not assert this product criterion. -/
+Source: Derived here. -/
 theorem product_iff [MetricSpace X] [MetricSpace Y] (x : X) (y : Y) :
     Joined ((x,y) : OnePoint (X × Y)) ∞ ↔ Joined (x : OnePoint X) ∞ ∨ Joined (y : OnePoint Y) ∞ ∨
       (¬ IsCompact (closure (pathComponent x)) ∧ ¬ IsCompact (closure (pathComponent y))) := by

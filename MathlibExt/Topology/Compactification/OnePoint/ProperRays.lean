@@ -49,9 +49,7 @@ of $X$ if and only if there is a continuous ray $r:[0,\infty)\to X$ starting at 
 eventually leaves every compact subset of $X$. Equivalently compact sets have compact inverse
 images under $r$. The ray need not be an embedding; properness is required in the ambient space.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-*Elementary Topology: Problem Textbook*, §19′2x–3x, 19.Kx and 19.Nx, p. 102, on one-point
-compactifications and extension of proper maps. Those exercises do not state this path test. -/
+Source: Derived here. -/
 theorem joined_infty_iff [T2Space X] (x : X) : Joined (x : OnePoint X) OnePoint.infty ↔
     ∃ r : CocompactMap ℝ≥0 X, r 0 = x := by
   constructor
@@ -100,8 +98,7 @@ exactly when they are already joined in $X$ or both start continuous rays proper
 Thus adjoining infinity merges the ray-accessible components into one component with the
 added point. This is about paths, not connected components of complements of compact cuts.
 
-Source: Derived here from the ray criterion in connection with Viro et al., *Elementary
-Topology: Problem Textbook*, §19′2x–3x, pp. 101–102 (ordinary one-point and proper-map context). -/
+Source: Derived here from the ray criterion. -/
 theorem joined_finite_iff [T2Space X] (x y : X) : Joined (x : OnePoint X) (y : OnePoint X) ↔
     Joined x y ∨ ((∃ r : CocompactMap ℝ≥0 X, r 0 = x) ∧ ∃ r : CocompactMap ℝ≥0 X, r 0 = y) := by
   constructor
