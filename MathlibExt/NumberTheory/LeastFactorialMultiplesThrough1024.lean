@@ -344,7 +344,7 @@ $2s(n)>n$ are $s(4)=4$ and $s(9)=6$. These finite refinements concern the first 
 factorial rather than just the divisibility of $(n-1)!$.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, version of January 23, 2017,
 [Exercise 2.14, p. 46](https://wstein.org/ent/ent.pdf#page=53). -/
 public theorem least_factorial_multiples_of_composite_integers_through_1024 :
     (∀ i∈composites,(∀ k:ℕ,n i∣k.factorial ↔ threshold i≤k) ∧ (largest i).Prime ∧
