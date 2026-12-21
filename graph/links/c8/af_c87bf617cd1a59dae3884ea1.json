@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/nonempty-alg-equiv-of-forall-mem-iff-for.md"}], "id": "af_c87bf617cd1a59dae3884ea1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.nonempty_algEquiv_of_forall_mem_iff_forall_apply_eq"}}]}

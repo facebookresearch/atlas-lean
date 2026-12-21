@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/kimura-two-parameter-model/kimura-distance-jukes-cantor.md"}], "id": "af_edee4c6ae488d564f015a6be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.SubstitutionModels.kimuraDistance_jukesCantor"}}]}

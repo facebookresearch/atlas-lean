@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a105210/sum-relevant-prime-factors.md"}], "id": "af_687c12585ced90c6c5767b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA105210Wanted.sumRelevantPrimeFactors"}}]}

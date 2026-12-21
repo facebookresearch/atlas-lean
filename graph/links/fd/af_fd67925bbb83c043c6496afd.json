@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/lookup-empty.md"}], "id": "af_fd67925bbb83c043c6496afd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.lookup_empty"}}]}

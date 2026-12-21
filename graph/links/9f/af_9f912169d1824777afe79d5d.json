@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/eventually-nonnegative-powers/eventually-pow-coeff-nonneg.md"}], "id": "af_9f912169d1824777afe79d5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.EventuallyPowCoeffNonneg"}}]}

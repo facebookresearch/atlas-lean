@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/hecke-operators/hecke-tq-apply-of-eq-one.md"}], "id": "af_b7e66b254ff4f99d9e43d249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuspForm.heckeTq_apply_of_eq_one"}}]}

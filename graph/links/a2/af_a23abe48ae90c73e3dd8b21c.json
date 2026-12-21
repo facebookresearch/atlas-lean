@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/automorphic-forms-on-adelic-gl/chi-det.md"}], "id": "af_a23abe48ae90c73e3dd8b21c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.chiDet"}}]}

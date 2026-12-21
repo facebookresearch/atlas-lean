@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/ajtai-success.md"}], "id": "af_daf08be7188e13800c054c1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.ajtaiSuccess"}}]}

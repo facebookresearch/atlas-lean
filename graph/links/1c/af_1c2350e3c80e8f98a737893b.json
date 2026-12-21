@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/module/day-structure-map-naturality.md"}], "id": "af_1c2350e3c80e8f98a737893b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.dayStructureMap_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/weighted-lex-gt.md"}], "id": "af_7a6edcdc20c202d7be0cb97b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StringRewriting.WeightedLexGT"}}]}

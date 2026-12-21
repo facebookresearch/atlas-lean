@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/sos-value.md"}], "id": "af_549c0a1e55b6340a56c9dfdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.sosValue"}}]}

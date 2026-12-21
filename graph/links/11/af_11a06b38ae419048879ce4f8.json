@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/finite-dimensional-normed-spaces/injective-iff-finrank-range-eq.md"}], "id": "af_11a06b38ae419048879ce4f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.injective_iff_finrank_range_eq"}}]}

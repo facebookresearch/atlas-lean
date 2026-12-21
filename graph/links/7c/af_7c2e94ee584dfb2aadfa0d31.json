@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/modified-nodal-analysis/nodal-capacitance.md"}], "id": "af_7c2e94ee584dfb2aadfa0d31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LinearMNAStamping.nodalCapacitance"}}]}

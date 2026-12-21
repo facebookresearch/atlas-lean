@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/iso-recursive-types/iso-recursive-types-a-closed-term-of-every-type/unroll.md"}], "id": "af_f267054a6e6feec22d073165", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.IsoRecursive.unroll"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/pattern-match-iff-bounded.md"}], "id": "af_26d96a21ca4a8457e0cf567e", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.patternMatch_iff_bounded"}}]}

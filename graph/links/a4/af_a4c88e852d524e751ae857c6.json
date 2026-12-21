@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/sample-complexity-and-exploration/gram-matrix.md"}], "id": "af_a4c88e852d524e751ae857c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.LSVIUCB.gramMatrix"}}]}

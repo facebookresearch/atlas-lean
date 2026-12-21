@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/acyclic-mapping-cocone-id.md"}], "id": "af_f300b9eb838f7d999710c112", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.acyclic_mappingCocone_id"}}]}

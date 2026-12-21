@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/mem-iff-remainder-eq-zero.md"}], "id": "af_dd8b86df2e7f022f17f934dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MvPolynomial.GroebnerBasis.IsGroebnerBasis.mem_iff_remainder_eq_zero"}}]}

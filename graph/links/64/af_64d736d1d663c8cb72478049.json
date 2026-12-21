@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/weibull-distribution/neg-log-weibull-measure-real-ioi.md"}], "id": "af_64d736d1d663c8cb72478049", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.neg_log_weibullMeasure_real_Ioi"}}]}

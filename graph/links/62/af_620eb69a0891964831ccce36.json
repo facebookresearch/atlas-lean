@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/dot-product-weighted-laplacian-mul-vec.md"}], "id": "af_620eb69a0891964831ccce36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.dotProduct_weightedLaplacian_mulVec"}}]}
