@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-model/squid-valid.md"}], "id": "af_9e4ed0e3f387cf0ee31aceda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.squid_valid"}}]}

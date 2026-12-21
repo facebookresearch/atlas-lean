@@ -2,7 +2,7 @@
 
 Let $(A, L)$ be a polarized
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md). Make $t_A$,
+$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../rigidity-line-bundles-and-duality/polarization.md). Make $t_A$,
 the tangent space at the origin, an adelic hermitian vector bundle $\overline{t_A}$ over $k$: at
 the finite places through the tangent space of the [Néron model](../../neron-model.md) of $A$, and
 at an archimedean place through the norm $\lVert \cdot \rVert_{L,\sigma}$ of the
@@ -45,7 +45,7 @@ and Rémond (pp. 10–11):
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [Néron model of an abelian variety](../../neron-model.md), for the integral structure of $t_A$
 - [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
   the convention on slopes

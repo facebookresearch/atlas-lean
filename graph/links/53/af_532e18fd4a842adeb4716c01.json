@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/the-law-of-the-jump-chain-of-a-finite-continuous/ctmc-jump-path.md"}], "id": "af_532e18fd4a842adeb4716c01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ctmcJumpPath"}}]}

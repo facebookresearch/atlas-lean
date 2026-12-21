@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-codes/code-projector-mul-self.md"}], "id": "af_e4888c5175c51ceb9402e95b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.StabilizerCode.codeProjector_mul_self"}}]}

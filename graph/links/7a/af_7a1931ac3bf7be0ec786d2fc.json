@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/identity-and-associativity-of-induction/composition-associativity.md"}], "id": "af_7a1931ac3bf7be0ec786d2fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.composition_associativity"}}]}

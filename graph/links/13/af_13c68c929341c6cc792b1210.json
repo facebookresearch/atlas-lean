@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-inv-diagonal-mul-vec-member-co.md"}], "id": "af_13c68c929341c6cc792b1210", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_invDiagonal_mulVec_memberCoefficient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/jacobian-conjecture-and-polynomial-automorphisms/conjecture.md"}], "id": "af_fe7718effbc53e9471550ffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.ZhaoVanishingConjectureQuarticWanted.conjecture"}}]}

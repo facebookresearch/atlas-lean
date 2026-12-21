@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-of-random-variables/cauchy-schwarz.md"}], "id": "af_ab155dd36ceb3bb4d46bb3fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.cauchy_schwarz"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/frequency-pass.md"}], "id": "af_7dbbd3aed58978af04fc5c01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.SetCoverDeterministicRounding.frequencyPass"}}]}

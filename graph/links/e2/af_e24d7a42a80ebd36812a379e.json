@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/computation-of-the-derived-associator-and-unitor/derived-triangle-cofibrant.md"}], "id": "af_e24d7a42a80ebd36812a379e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.derivedTriangle_cofibrant"}}]}

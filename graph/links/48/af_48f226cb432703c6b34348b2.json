@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/paint-matrix-nonneg.md"}], "id": "af_48f226cb432703c6b34348b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.paintMatrix_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/tendsto-rate-error-bound.md"}], "id": "af_710a616bd7d87bbc8deb4b70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.tendsto_rateErrorBound"}}]}

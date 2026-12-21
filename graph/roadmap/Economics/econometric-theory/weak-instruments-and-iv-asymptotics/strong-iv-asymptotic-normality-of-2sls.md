@@ -32,7 +32,7 @@ By the weak law of large numbers, $n^{-1} Z^\top Z \xrightarrow{p} Q_{ZZ} \succ 
 - [Hansen optimal GMM weighting matrix and asymptotic efficiency bound](../gmm-and-moment-conditions/hansen-optimal-weighting-and-efficiency-bound.md)
 - [L² weak law of large numbers](../../../Probability/laws-of-large-numbers/l2-weak-law-of-large-numbers/l2-weak-law.md)
 - [Multivariate central limit theorem](../../../Probability/central-limit-theorems/multivariate-central-limit-theorem/tendsto-in-distribution-inv-sqrt-smul-su.md)
-- [Slutsky's theorem (product form)](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/mul-of-tendsto-in-measure-const.md)
+- [Slutsky's theorem (product form)](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/mul-of-tendsto-in-measure-const.md)
 
 ## Sources
 

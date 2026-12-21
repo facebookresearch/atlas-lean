@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/arithmetic-and-lookup-garbling/affine-wire-labels.md"}], "id": "af_dc72e135bafe9f419865db96", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.Garbling.affineWireLabel"}}]}

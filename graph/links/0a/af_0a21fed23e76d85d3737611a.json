@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/irreducibility-and-connectivity/is-concave-homogeneous.md"}], "id": "af_0a21fed23e76d85d3737611a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConcavePerronFrobenius.IsConcaveHomogeneous"}}]}

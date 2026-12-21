@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/localizing-the-favored-mutation-in-a-sweep/total-haf-mass-pos-iff.md"}], "id": "af_fcbd1944599a5ffdb07112c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.SAFE.total_hafMass_pos_iff"}}]}

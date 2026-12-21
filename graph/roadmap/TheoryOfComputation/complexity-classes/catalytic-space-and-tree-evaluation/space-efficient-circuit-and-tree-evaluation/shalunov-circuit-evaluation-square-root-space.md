@@ -15,7 +15,7 @@ Apply the partition lemma with $d=2$ and $b=\Theta(\sqrt{s\log s})$: the quotien
 ## Depends on
 
 - [The Circuit Value Problem](../../../completeness-other-classes/circuit-value-problem/cvp-dec.md)
-- [Deterministic space classes on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/dspace.md)
+- [Deterministic space classes on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md)
 
 ## Proof depends on
 

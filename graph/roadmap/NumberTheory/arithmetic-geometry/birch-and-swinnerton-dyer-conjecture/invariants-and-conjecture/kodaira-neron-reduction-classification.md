@@ -27,14 +27,14 @@ Decompose the proof into dedicated sub-results following Silverman ATAEC Chapter
 ## Depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{E}$ of an elliptic curve over a DVR
-- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/smooth-locus.md), for the smooth locus of an integral Weierstrass model
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant valuation $v(\Delta_{\min})$
+- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for the smooth locus of an integral Weierstrass model
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant valuation $v(\Delta_{\min})$
 
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for existence of the Néron model
 - [Uniqueness of Néron models](../../../../AlgebraicGeometry/arithmetic-geometry/neron-models/exists-unique-iso.md), for uniqueness identifying $\mathcal{C}^{\mathrm{sm}}$ with $\mathcal{E}$
-- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/smooth-locus.md), for smoothness of the nonsingular locus of a Weierstrass model
+- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for smoothness of the nonsingular locus of a Weierstrass model
 
 ## Sources
 

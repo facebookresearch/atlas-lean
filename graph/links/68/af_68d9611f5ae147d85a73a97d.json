@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/eq-zero-of-prime-smul-eq-zero-of-is-node.md"}], "id": "af_68d9611f5ae147d85a73a97d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.Point.eq_zero_of_prime_smul_eq_zero_of_isNode"}}]}

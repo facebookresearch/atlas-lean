@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bisulfite-aware-de-bruijn-hashing/match-at-text-hash.md"}], "id": "af_ec6594e9a809aa3c82671817", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.BisulfiteDeBruijnHash.matchAt_textHash"}}]}

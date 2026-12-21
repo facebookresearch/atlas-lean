@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/certified-neural-network-verification/interval-bound-propagation-for-affine-and-monotone-layers.md"}], "id": "af_f34ac70a8f6957fbcd31c46d", "object": [{"location": {"declaration": "Cslib.MachineLearning.IntervalBoundPropagation.interval_bound_propagation"}}]}

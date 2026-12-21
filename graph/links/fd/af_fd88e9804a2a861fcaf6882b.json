@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/finite-birth-death-weight.md"}], "id": "af_fd88e9804a2a861fcaf6882b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.finiteBirthDeathWeight"}}]}

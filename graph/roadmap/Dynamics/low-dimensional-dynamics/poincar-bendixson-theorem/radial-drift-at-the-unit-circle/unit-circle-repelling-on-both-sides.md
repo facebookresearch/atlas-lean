@@ -10,13 +10,13 @@ The unit circle is a repelling limit cycle. Every solution with initial radius s
 
 - [The Euclidean plane](../plane.md)
 - [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): for $r>0$ the corresponding radius satisfies $\dot r=r(r^2-1)$ with the same clockwise angular velocity. The radius strictly decreases between zero and one and increases above one. Any possible positive interior limit or finite exterior limit would leave $|\dot r|$ bounded away from zero.
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded interior trajectory continues for all forward times; an exterior trajectory cannot have finite radius limit at a finite maximal endpoint.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): for $r>0$ the corresponding radius satisfies $\dot r=r(r^2-1)$ with the same clockwise angular velocity. The radius strictly decreases between zero and one and increases above one. Any possible positive interior limit or finite exterior limit would leave $|\dot r|$ bounded away from zero.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded interior trajectory continues for all forward times; an exterior trajectory cannot have finite radius limit at a finite maximal endpoint.
 
 ## Related topics
 

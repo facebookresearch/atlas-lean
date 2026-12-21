@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/pigou-dalton-principle-of-transfers/sum-transfer.md"}], "id": "af_e11fe91e514c36b7688a8e7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Inequality.sum_transfer"}}]}

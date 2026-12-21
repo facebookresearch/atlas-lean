@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/retardation-of-sorbing-solutes/stored-mass-nonneg.md"}], "id": "af_7c30e06e4f21fdba3176f48a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.storedMass_nonneg"}}]}

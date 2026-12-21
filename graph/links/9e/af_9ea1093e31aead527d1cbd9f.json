@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-singleton-cell.md"}], "id": "af_9ea1093e31aead527d1cbd9f", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_singleton_cell"}}]}

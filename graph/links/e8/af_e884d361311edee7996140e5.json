@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/top-level-listsort-termination-and-safety/list-sort-scan-invariant.md"}], "id": "af_e884d361311edee7996140e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ListSortScanInvariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-homotopy-inverse/exists-homotopy-inverse-rel.md"}], "id": "af_14be297876983e82e44bc3b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Set.HasHomotopyExtensionProperty.exists_homotopyInverse_rel"}}]}
