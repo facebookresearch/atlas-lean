@@ -10,7 +10,11 @@ module
 
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-! # A central bidding quota for a common auction proxy -/
 
@@ -22,13 +26,40 @@ open Finset
 two classes of second-price purchase. In the low class the value is zero and the
 rival density is $3(1-z)²$. In the high class the value is one and the density is
 $3z²$. The first loss integrates the price on wins and the second integrates the
-missed surplus on losses. Both compare with bidding the true class-specific value.
+missed surplus on losses; `loss_eq_integrals` proves both integral formulas. Both compare with
+bidding the true class-specific value.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.2.2 and Theorem 14.2.3,
 p. 237, specify second-price payments and truthful unrestricted bidding. The two laws are local. -/
 def loss (x : ℝ) : ℝ × ℝ :=
   (3 * x ^ 2 / 2 - 2 * x ^ 3 + 3 * x ^ 4 / 4, 1 / 4 - x ^ 3 + 3 * x ^ 4 / 4)
+
+/-- **The two regrets are the stated integrals.** The low-class regret of bid $x$ is
+$\int_0^x z\cdot3(1-z)^2\,dz$, the price paid on wins against the rival density $3(1-z)^2$, and
+the high-class regret is $\int_x^1(1-z)\cdot3z^2\,dz$, the surplus missed on losses against the
+rival density $3z^2$.
+
+Source: derived here by the fundamental theorem of calculus. -/
+theorem loss_eq_integrals (x : ℝ) :
+    (loss x).1 = ∫ z in (0 : ℝ)..x, z * (3 * (1 - z) ^ 2) ∧
+      (loss x).2 = ∫ z in x..1, (1 - z) * (3 * z ^ 2) := by
+  constructor
+  · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun z : ℝ => 3 * z ^ 2 / 2 - 2 * z ^ 3 + 3 * z ^ 4 / 4)
+      (fun z _ => by
+        have h := ((((hasDerivAt_pow 2 z).const_mul 3).div_const 2).sub
+          ((hasDerivAt_pow 3 z).const_mul 2)).add (((hasDerivAt_pow 4 z).const_mul 3).div_const 4)
+        convert h using 1; push_cast; ring)
+      (by apply Continuous.intervalIntegrable; fun_prop)]
+    simp [loss]
+  · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun z : ℝ => z ^ 3 - 3 * z ^ 4 / 4)
+      (fun z _ => by
+        have h := (hasDerivAt_pow 3 z).sub (((hasDerivAt_pow 4 z).const_mul 3).div_const 4)
+        convert h using 1; push_cast; ring)
+      (by apply Continuous.intervalIntegrable; fun_prop)]
+    simp [loss]; ring
 
 /-- **The price of requiring central bids and the isolated two-quote optimum.**
 Let $0<r<1/2$ and $0<t<1$. Require at least fraction $t$ of a finite bid lottery
