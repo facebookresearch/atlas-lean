@@ -8,6 +8,7 @@ The quotient being expanded at zero is $N/E$, which is regular there. Dividing $
 
 ## Depends on
 
+- [Units of the power series ring](../../../../RingTheory/formal-power-series/units-order-and-completion/unit-criterion.md), since the nonzero constant coefficient of $E$ makes division by $E$ possible in $K[[t]]$.
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the algebraically closed field setting.
