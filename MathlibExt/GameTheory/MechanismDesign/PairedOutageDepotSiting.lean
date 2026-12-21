@@ -23,9 +23,7 @@ Relative to the frequency with both open, write $a,b$ for the frequencies with
 only the first or only the second open. The cost below integrates absolute travel
 distance in these three states. Any charge when both close is independent of siting.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares own-payoff
-alternatives. The available-desk rule and spatial cost are specified here. -/
+Source: derived here; the available-desk rule and spatial cost are specified here. -/
 def travel (a b x y : ℝ) :=
   (1 / 2 - x) ^ 2 / 2 + (x + y) ^ 2 / 4 + (1 / 2 - y) ^ 2 / 2
     +a * (1 / 4 + x ^ 2) + b * (1 / 4 + y ^ 2)
@@ -40,9 +38,7 @@ frequency is $(X+Y)/4$. The two offsets uniquely determine $a,b$. For any observ
 nonzero service fraction at most one there is exactly one compatible joint-service
 frequency, and hence exactly one law on the four availability states.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, concerns comparisons
-with alternative choices. The two-desk optimum and reliability readout are derived here. -/
+Source: derived here. -/
 theorem sites (a b : ℝ) (an : 0 ≤ a) (bn : 0 ≤ b) :
     let s := 3 + 4 * a; let t := 3 + 4 * b
     let X := (t - 1) / (s * t - 1); let Y := (s - 1) / (s * t - 1)
