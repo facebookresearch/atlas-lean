@@ -23,9 +23,7 @@ report. Require zero total charge when the reports agree. Then the two offsets
 have opposite signs at each common report, leaving one unrestricted real function
 $F$. The net intake is the following expression; a negative amount is a deficit.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares a choice
-with unilateral alternatives. The class of settlement charges is specified here. -/
+Source: specified here; the class of settlement charges is not taken from a source. -/
 def intake (k : ℝ) (F : ℝ → ℝ) (x y : ℝ) := 2 * k * (x - y) ^ 2 + F y - F x
 
 /-- **A small deficit permits a sharp square-root tilt with rigidity at intermediate reports.**
@@ -36,9 +34,7 @@ rise by exactly $4k/n²$ on each successive step of the grid of mesh $1/n$; no
 continuity or monotonicity is imposed. If *no* deficit is permitted the offset is
 constant on the entire unit interval, not merely at the endpoints.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, states the
-unilateral comparison. The variation bound and rigidity of optimal offsets are proved here. -/
+Source: proved here, the variation bound and the rigidity of optimal offsets. -/
 theorem tilt (k : ℝ) (positive : 0 < k) (n : ℕ) (many : 0 < n) :
     let N := (n : ℝ); let E := 2 * k / N ^ 2; let G := 4 * k / N; let I := Set.Icc (0 : ℝ) 1
     let safe := fun (F : ℝ → ℝ) e => ∀ x ∈ I,∀ y ∈ I,-e ≤ intake k F x y
