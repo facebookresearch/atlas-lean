@@ -33,8 +33,7 @@ def Feasible (u v x y a b : ℕ) := ∃ s t i j k l : ℕ,
 
 /-- **Exact crossing-count region.** A pair of requested increments is attainable if and
 only if $a≤u+x+y$, $b≤v+x+y$, $a≤b+u+x$ and $b≤a+v+y$. This accounts for the order of the
-opponents, not just the initial number of ballots on which each beats the target. The cost
-of attaining exact increments is $a+b$, including when either increment is zero.
+opponents, not just the initial number of ballots on which each beats the target.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5, p. 220, gives the pairwise winner criterion.
@@ -53,8 +52,6 @@ theorem crossing (u v x y a b : ℕ) : Feasible u v x y a b ↔
 needs at least $a$ extra votes against its first opponent and $b$ against its second, where
 neither deficit exceeds the total crossable votes against that opponent. Its minimum cost
 is $\max(a,b-v-y)+\max(b,a-u-x)$, with each natural subtraction truncated at zero.
-In particular the individual deficits alone need not sum to the correct cost. The excess
-is forced by ballots that put the needed opponent two positions above the target.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5, p. 220, describes pairwise contests; the Chapter 13
