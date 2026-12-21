@@ -62,8 +62,7 @@ private theorem bounds {H : ℕ} {m s : ℝ} (p : evenLaw H m s) : 2*m≤s ∧ s
 
 /-- **Parity balance through quadratic moments gives an exact deadline-dependent delay interval.**
 Fix an odd deadline $K=2H+1≥5$. A clock gives equal probability to each parity and has
-the same conditional first and second raw moments on either parity. Equivalently its
-probability-generating polynomial has a zero of order at least three at minus one.
+the same conditional first and second raw moments on either parity.
 The attainable expected delays form the entire closed interval from $K/(K-1)$ to its
 reflection $K-K/(K-1)$. In the formalization the odd ages are reflected onto the even
 grid: if their first two moments are $m,s$, the reflected ones are $K-m,K^2-2Km+s$.
