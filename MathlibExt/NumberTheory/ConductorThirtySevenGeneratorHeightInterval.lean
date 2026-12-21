@@ -358,7 +358,7 @@ private noncomputable abbrev pt : E37.toAffine.Point :=
 private abbrev rep (s : ℤ × ℤ) (p : E37.toAffine.Point) : Prop :=
   p.xRep 0 * (s.2 : ℚ) = p.xRep 1 * (s.1 : ℚ)
 
-private lemma rawRep {s : ℤ × ℤ} {p : E37.toAffine.Point} (primitive : s.1.gcd s.2 = 1)
+private lemma rawRep {s : ℤ × ℤ} {p : E37.toAffine.Point}
     (ok : rep s p) : rep (raw s) (2 • p) := by
   obtain ⟨a, b⟩ := s
   cases p with
@@ -409,7 +409,7 @@ private lemma repStep {s : ℤ × ℤ} {P : E37.toAffine.Point} (h : s.1.gcd s.2
     exact_mod_cast (Nat.pos_of_dvd_of_pos (gcdBound s h) (by decide)).ne'
   have xx : g * (step s).1 = (raw s).1 := Int.mul_ediv_cancel' (Int.gcd_dvd_left ..)
   have yy : g * (step s).2 = (raw s).2 := Int.mul_ediv_cancel' (Int.gcd_dvd_right ..)
-  have eq := rawRep h ok; dsimp only [rep] at eq ⊢
+  have eq := rawRep ok; dsimp only [rep] at eq ⊢
   rw [← xx, ← yy, Int.cast_mul, Int.cast_mul] at eq
   apply mul_left_cancel₀ (by exact_mod_cast gn : (g : ℚ) ≠ 0); linear_combination eq
 
