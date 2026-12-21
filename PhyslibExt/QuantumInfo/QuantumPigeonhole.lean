@@ -58,9 +58,9 @@ Proc. Natl. Acad. Sci. USA 113 (2016), no. 3, 532–535,
 [DOI](https://doi.org/10.1073/pnas.1522411112), read in
 [arXiv:1407.3194v1](https://arxiv.org/pdf/1407.3194v1), titled *The quantum pigeonhole
 principle and the nature of quantum correlations*: (1)–(7), pp. 1–2; (8)–(9), p. 2;
-(13)–(16), p. 3; (17)–(22), pp. 5–6. Their (13) credits Y. Aharonov, P. Bergmann and
-J. Lebowitz, reference [4], for the conditional rule (as attributed, not read). The explicit
-joint-parity probabilities are derived here.
+(13)–(16), p. 3; (17)–(22), pp. 5–6. The conditional rule is their (13), p. 3, which they credit
+to Y. Aharonov, P. Bergmann and J. Lebowitz (their reference [4]). The explicit joint-parity
+probabilities are derived here.
 -/
 
 @[expose] public section
@@ -151,7 +151,8 @@ Source: Y. Aharonov, F. Colombo, S. Popescu, I. Sabadini, D. C. Struppa and J. T
 Proc. Natl. Acad. Sci. USA 113 (2016), no. 3, 532–535,
 [DOI](https://doi.org/10.1073/pnas.1522411112), read in
 [arXiv:1407.3194v1, (13)–(16), p. 3](https://arxiv.org/pdf/1407.3194v1#page=3).
-Aharonov, Bergmann and Lebowitz [4], as attributed (not read). -/
+The conditional rule is their (13), p. 3, which they credit to Aharonov, Bergmann and Lebowitz
+(their reference [4]). -/
 def conditionalLaw {d o : Type*} [Fintype d] [Fintype o] (x y : Ket d) (P : o → Matrix d d ℂ)
     (h : 0 < totalWeight x y P) : ProbDistribution o :=
   ProbDistribution.mk' (fun k ↦ Complex.normSq (transition x y (P k)) / totalWeight x y P)
@@ -168,7 +169,8 @@ Source: Y. Aharonov, F. Colombo, S. Popescu, I. Sabadini, D. C. Struppa and J. T
 Proc. Natl. Acad. Sci. USA 113 (2016), no. 3, 532–535,
 [DOI](https://doi.org/10.1073/pnas.1522411112), read in
 [arXiv:1407.3194v1, (13)–(16), p. 3](https://arxiv.org/pdf/1407.3194v1#page=3).
-Aharonov–Bergmann–Lebowitz [4], as attributed (not read). -/
+The conditional rule is their (13), p. 3, which they credit to Aharonov, Bergmann and Lebowitz
+(their reference [4]). -/
 theorem abl_rule {d o : Type*} [Fintype d] [Fintype o] (x y : Ket d) (P : o → Matrix d d ℂ)
     (h : 0 < totalWeight x y P) :
     (∀ k, (conditionalLaw x y P h k : ℝ) =
