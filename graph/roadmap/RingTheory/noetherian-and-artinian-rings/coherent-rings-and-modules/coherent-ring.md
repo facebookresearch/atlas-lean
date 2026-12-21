@@ -9,18 +9,11 @@ Let $R$ be a commutative ring with identity. It is a **coherent ring** when its 
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Coherent module over a commutative ring](coherent-module.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-The remaining prerequisite is a local statement defining finite presentation of a module.
-
-## Related results
-
-- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
 
