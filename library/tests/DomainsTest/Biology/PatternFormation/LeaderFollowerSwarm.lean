@@ -36,7 +36,7 @@ example (p : Parameters) (d : Densities) (hp : Admissible p)
     (hu : followerMass d 2 1 = 5) (hv : leaderMass d 2 1 = 7) :
     followerMass d 2 0 = 5 ∧ followerMass d 2 2 = 5 ∧ followerMass d 2 3 = 5 ∧
       leaderMass d 2 0 = 7 ∧ leaderMass d 2 2 = 7 ∧ leaderMass d 2 3 = 7 := by
-  have h := (leaderFollower_model_conservation p d 2 3 (by norm_num) (by norm_num)
+  have h := (leaderFollower_model_conservation p d 2 3 (by norm_num)
     hp hsolution).1
   have h₀ := h 1 (by norm_num) 0 (by norm_num)
   have h₂ := h 1 (by norm_num) 2 (by norm_num)
@@ -47,7 +47,7 @@ example (p : Parameters) (d : Densities) (hp : Admissible p)
 example (p : Parameters) (d : Densities) (hp : Admissible p)
     (hsolution : IsSolution p d 2 3) (hresponse : 0 < p.lambda2) :
     turningRate p (p.y0 - 1) < turningRate p (p.y0 + 1) := by
-  have hmono := (leaderFollower_model_conservation p d 2 3 (by norm_num) (by norm_num)
+  have hmono := (leaderFollower_model_conservation p d 2 3 (by norm_num)
     hp hsolution).2.1
   have hle := hmono (show p.y0 - 1 ≤ p.y0 + 1 by linarith)
   apply lt_of_le_of_ne hle
@@ -70,7 +70,7 @@ example (p : Parameters) (d : Densities) (hp : Admissible p)
         ∫ s in Set.Ioi (0 : ℝ), p.Kl s *
           ((d.u .plus (x - s) 2 + d.v .plus (x - s) 2) -
             (d.u .minus (x + s) 2 + d.v .minus (x + s) 2)) := by
-  have h := (leaderFollower_model_conservation p d 2 3 (by norm_num) (by norm_num)
+  have h := (leaderFollower_model_conservation p d 2 3 (by norm_num)
     hp hsolution).2.2 hplus hminus
   constructor
   · rw [h .plus x 1 (by norm_num)]

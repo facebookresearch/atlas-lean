@@ -72,13 +72,12 @@ private theorem twoRegionFacts :
       removedRHS 0 0 1 1 1 (atHome i) (atHome z) =
         atHome (fun a => 1 * i a - (1 + 1) * z a)) :=
   visitAndReturn_reproductionNumber (Fin 2) (fun _ => 3) transmission travelRates 1 1 1 1
-    susceptibleState (by intro i; norm_num)
+    susceptibleState
     (by intro i; fin_cases i <;> norm_num [transmission])
     (by intro i j; unfold travelRates; split_ifs <;> norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
     (by rintro ⟨i, j⟩; dsimp [susceptibleState]; split_ifs <;> norm_num)
     (by intro i; fin_cases i <;> norm_num [susceptibleState, Fin.sum_univ_two])
-    susceptible_stationary
 
 /-- The infected derivative includes both travel directions at the stationary two-region state. -/
 theorem two_region_linearization :
@@ -147,11 +146,11 @@ theorem no_travel_reproductionNumber :
     reproductionNumber (fun _ => 6) (atHome (fun _ : Fin 2 => 2)) diagonalTravel 0 1 1 1 = 2 := by
   have hf := visitAndReturn_reproductionNumber (Fin 2) (fun _ => 2) (fun _ => 6)
     diagonalTravel 0 1 1 1
-    (atHome (fun _ => 2)) (by intro i; norm_num) (by intro i; norm_num)
+    (atHome (fun _ => 2)) (by intro i; norm_num)
     (by intro i j; unfold diagonalTravel; split_ifs <;> norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
     (by rintro ⟨i, j⟩; dsimp [atHome]; split_ifs <;> norm_num)
-    (by intro i; fin_cases i <;> norm_num [atHome, Fin.sum_univ_two]) home_stationary
+    (by intro i; fin_cases i <;> norm_num [atHome, Fin.sum_univ_two])
   have h := hf.2.2.2.2.2.2.2.2.2.1 6 (by intro i; rfl)
     (by intro i j hij; simp [diagonalTravel, hij]) rfl
   norm_num at h
