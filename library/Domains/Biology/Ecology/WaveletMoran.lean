@@ -20,6 +20,9 @@ Finite complex wavelet arrays, their mean fields, powers, coherence, and driver 
 The relation uses vanishing cross moments at every pair of locations and spatially
 orthogonal residual noise. It also describes normalized rescaling and phase ensembles.
 
+No separate `0 < K`, per-driver unit power `power (w k) = 1`, or coherence-maximizing fit
+condition is needed beyond `power (driverModel w β c) = 1`.
+
 Source: L. W. Sheppard, E. J. Defriez, P. C. Reid and D. C. Reuman, "Synchrony is more than
 its top-down and climatic parts: interacting Moran effects on phytoplankton in British
 seas", PLoS Computational Biology 15 (2019), e1006744, Methods Eq. 2, Appendix S14 theorem 1,
@@ -465,15 +468,11 @@ seas", PLoS Computational Biology 15 (2019), e1006744, Methods Eq. 2, Appendix S
 Appendix S17 theorem 2, and Results Figs. 1 and 3,
 https://doi.org/10.1371/journal.pcbi.1006744. -/
 public theorem wavelet_moran
-    {N T K : ℕ} (hN : 0 < N) (hT : 0 < T) (hK : 0 < K)
+    {N T K : ℕ} (hN : 0 < N) (hT : 0 < T)
     (response : Fin N → Fin T → ℂ) (w : Fin K → Fin N → Fin T → ℂ)
     (β : Fin K → ℂ) (c : ℝ) (hc : 0 < c)
     (h_response_power : power response = 1)
-    (h_driver_power : ∀ k, power (w k) = 1)
     (h_model_power : power (driverModel w β c) = 1)
-    (h_fit : ∀ (γ : Fin K → ℂ) (d : ℝ), 0 < d → power (driverModel w γ d) = 1 →
-      Complex.normSq (spatialCoherence response (driverModel w γ d)) ≤
-        Complex.normSq (spatialCoherence response (driverModel w β c)))
     (a : ℂ) (extra noise : Fin N → Fin T → ℂ)
     (h_response : ∀ n t, response n t = a * driverModel w β c n t + extra n t + noise n t)
     (h_model_extra : ∀ n m, timeCross (driverModel w β c n) (extra m) = 0)
@@ -523,9 +522,6 @@ public theorem wavelet_moran
           c ^ 2 * ∑ k, Complex.normSq (β k) * synchrony (w k)))
     := by
   classical
-  have _ := hK
-  have _ := h_driver_power
-  have _ := h_fit
   dsimp only
   let model := driverModel w β c
   have hm : power model = 1 := h_model_power

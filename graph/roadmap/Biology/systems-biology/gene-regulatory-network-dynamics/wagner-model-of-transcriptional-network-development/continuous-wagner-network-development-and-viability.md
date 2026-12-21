@@ -1,6 +1,6 @@
 # Continuous Wagner network development and viability
 
-**Model.** A network of $N$ transcription factors is an $N\times N$ real matrix $W = (w_{ij})$ with entries in $[-1,1]$, where $w_{ij}$ is the effect of the product of gene $j$ on the production of gene $i$ (positive for activation, negative for repression). An individual has initial expression vector $S(0)\in[-1,1]^N$ and develops by
+**Model.** A network of $N$ transcription factors is an $N\times N$ real matrix $W = (w_{ij})$ (no entry bound $w_{ij} \in [-1, 1]$ is needed for the proposition below), where $w_{ij}$ is the effect of the product of gene $j$ on the production of gene $i$ (positive for activation, negative for repression). An individual has initial expression vector $S(0)\in[-1,1]^N$ and develops by
 
 $$s_i(t+1) = f\Big(\sum_{j=1}^{N} w_{ij}\,s_j(t)\Big),\qquad f(x) = \frac{2}{1+e^{-a x}} - 1 = \tanh\!\Big(\frac{a x}{2}\Big),$$
 
