@@ -21,15 +21,14 @@ namespace MathlibExt.GameTheory.AtomicRouteTieMultiplicity
 open Finset
 
 /-- **No profitable single-driver move.** For parallel routes a driver on route $i$ with
-load $x_i>0$ pays $c_i(x_i)$; entering route $j$ would cost $c_j(x_j+1)$. Weak inequalities
-allow an indifferent driver to stay put. With strictly increasing route costs the included
-comparison for $j=i$ is automatic.
+load $x_i>0$ pays $c_i(x_i)$; entering another route $j\ne i$ would cost $c_j(x_j+1)$. Weak
+inequalities allow an indifferent driver to stay put.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §8.4, p. 160, introduces atomic routing.
 This equilibrium predicate on parallel-route loads is defined here. -/
 def NashLoad {I : Type*} (c : I → ℕ → ℝ) (x : I → ℕ) :=
-  ∀ i, 0 < x i → ∀ j, c i (x i) ≤ c j (x j + 1)
+  ∀ i, 0 < x i → ∀ j, j ≠ i → c i (x i) ≤ c j (x j + 1)
 
 /-- **Load vector selected by tied slots.** Given base loads $a_i$ and a finite set $S$ of
 routes, put one extra driver on each member of $S$ and keep all other base loads unchanged.
@@ -76,7 +75,7 @@ theorem classify {I : Type*} [Fintype I] [DecidableEq I] (c : I → ℕ → ℝ)
   refine ⟨?_, ?_⟩
   · intro x; constructor
     · rintro hx; obtain ⟨S, hs, rfl⟩ := mem_image.mp hx; obtain ⟨sub, num⟩ := mem_powersetCard.mp hs
-      exact ⟨fun i h j => ((bounds S sub i).1 h).trans (bounds S sub j).2, by rw [total, num]⟩
+      exact ⟨fun i h j _ => ((bounds S sub i).1 h).trans (bounds S sub j).2, by rw [total, num]⟩
     · rintro ⟨eqm, mass⟩; obtain ⟨S, sub, num⟩ := exists_subset_card_eq enough
       let y := selectLoad a S
       have byY (i) : (0 < y i → c i (y i) ≤ L) ∧ L ≤ c i (y i + 1) := bounds S sub i
@@ -85,11 +84,13 @@ theorem classify {I : Type*} [Fintype I] [DecidableEq I] (c : I → ℕ → ℝ)
         constructor
         · intro pos; by_cases more : y i < x i
           · obtain ⟨j, hj⟩ := other x y same i more
-            exact (eqm i pos j).trans (((strict j).monotone hj).trans ((byY j).1 (by omega)))
+            have ne : j ≠ i := by rintro rfl; omega
+            exact (eqm i pos j ne).trans (((strict j).monotone hj).trans ((byY j).1 (by omega)))
           · exact ((strict i).monotone (le_of_not_gt more)).trans ((byY i).1 (by omega))
         · by_cases less : x i < y i
           · obtain ⟨j, hj⟩ := other y x same.symm i less
-            exact ((byY j).2.trans ((strict j).monotone hj)).trans (eqm j (by omega) i)
+            have ne : i ≠ j := by rintro rfl; omega
+            exact ((byY j).2.trans ((strict j).monotone hj)).trans (eqm j (by omega) i ne)
           · exact (byY i).2.trans ((strict i).monotone (by omega))
       let E := univ.filter (fun i => a i < x i)
       have base (i) : a i ≤ x i := by
