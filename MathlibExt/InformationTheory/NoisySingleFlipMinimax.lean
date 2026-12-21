@@ -14,13 +14,16 @@ import Mathlib.Tactic
 namespace InformationTheory
 
 /-- **Minimax squared error from one randomized-response bit has two noise regimes.**
-A Bernoulli bit with unknown success probability $p$ is independently flipped with
-probability $(1-k)/2$, where $0\le k\le1$ is known. Estimate the original bias from the one
-reported bit, with unrestricted real-valued estimates. Report $1/2-d$ or $1/2+d$, where
-$d=k/2$ for $2k^2\le1$ and $d=1/(4k)$ otherwise. In the first regime the exact minimax
-risk is $(1-k^2)/4$; in the second it is $1/(16k^2)$. No asymmetric pair of reported
-estimates improves this guarantee. The higher-information regime equalizes all biases,
-whereas the lower-information regime has worst cases at the endpoints.
+For $0\le k\le1$ put $q(p)=1/2+k(p-1/2)$, and for estimates $x,y$ put
+$R(x,y,p)=(1-q(p))(x-p)^2+q(p)(y-p)^2$. Let $V=(1-k^2)/4$ and $d=k/2$ if $2k^2\le1$, and
+$V=1/(16k^2)$ and $d=1/(4k)$ otherwise. Then $V$ is the least $z$ such that some real pair
+$(x,y)$ has $R(x,y,p)\le z$ for every $p\in[0,1]$. For observed bits 0 and 1 return $1/2-d$
+and $1/2+d$, respectively. This pair has risk at most $V$ for every $p\in[0,1]$. When
+$2k^2>1$, the same quadratic expression equals $V$ for every real $p$.
+
+Read as randomized response, a Bernoulli bit with success probability $p$ is flipped
+independently with probability $(1-k)/2$; then $q(p)$ is the chance that the reported bit is 1
+and $R(x,y,p)$ is the squared-error risk of the rule reporting $x$ on 0 and $y$ on 1.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.7, pp. 662–663, asks for minimax estimation of a coin bias
