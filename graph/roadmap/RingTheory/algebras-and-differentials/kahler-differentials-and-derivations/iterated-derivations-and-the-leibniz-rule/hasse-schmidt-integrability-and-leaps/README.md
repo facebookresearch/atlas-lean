@@ -17,8 +17,11 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 
 ## Polynomial presentations and early lengths
 
+For a polynomial presentation $R/I$, two questions arise at each length. Which integrable derivations of $R/I$ lift to logarithmically integrable derivations of $R$? Which logarithmically integrable derivations of $R$ reduce to zero?
+
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
 - [Lifting higher derivations through a polynomial presentation](sequences-on-a-quotient.md)
+- [Extending higher derivations with coefficients in ideal powers](ideal-power-integrals.md)
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
 - [Extension by one when the length is invertible in the base](invertible-length.md)
 - [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
