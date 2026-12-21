@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical distance and its event
-test. The ordered subgroup convolution law and exact support deficit are derived here.
+test. The exact support deficit is derived here.
 -/
 
 @[expose] public section

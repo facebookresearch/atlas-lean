@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Uniform subgroup products as finite sources
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical distance and its event test. The ordered subgroup convolution law and exact support deficit are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical distance and its event test. The exact support deficit is derived here. -/
 
 open MathlibExt.Probability.UniformSubgroupProductLaw Finset
 namespace UniformSubgroupProductLawTest
