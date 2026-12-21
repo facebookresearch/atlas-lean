@@ -443,7 +443,7 @@ private noncomputable abbrev quad (R : Type*) [CommRing R] : R[X] :=
 private lemma qDeg (R : Type*) [CommRing R] [Nontrivial R] : (quad R).natDegree = 2 := by
   dsimp only [quad]; compute_degree; exact one_ne_zero
 
-private lemma qMon (R : Type*) [CommRing R] [Nontrivial R] : (quad R).Monic := by
+private lemma qMon (R : Type*) [CommRing R] : (quad R).Monic := by
   dsimp only [quad]; monicity; decide
 
 private lemma qIrr {R : Type*} [Field R] (h : ∀ x : R, x ^ 2 + x + 1 ≠ 0) :
