@@ -5,7 +5,7 @@ $\nu \colon \widetilde{\mathcal{X}} \to \mathcal{X}$ of the base-point subscheme
 \nu^*(\mathcal{B}_{\mathcal{F}})$ and $i \colon \widetilde{\mathcal{X}} \to \mathbb{P}(\mathcal{F})$
 be as for the [blow-up of the base points](blow-up-of-the-base-points-of-a-linear-system.md), and
 let $\overline{\mathcal{O}(1)}$ be the
-[hermitian line bundle](../../../arakelov-geometry/arithmetic-variety.md) on
+[hermitian line bundle](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md) on
 $\mathbb{P}(\mathcal{F})$ of the [base-point multiplicities](base-point-multiplicities.md). Let
 $\lVert \cdot \rVert$ be the hermitian metric on $\mathcal{O}(E)$ defined on $\mathcal{X}_\sigma$,
 for each embedding $\sigma \colon K \to \mathbb{C}$, by
@@ -25,7 +25,7 @@ $$\nu^* \overline{\mathcal{L}} \cong i^* \overline{\mathcal{O}(1)} \otimes (\mat
   for $\nu$, $E$ and $i$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $\overline{\mathcal{O}(1)}$ and $i_K$
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md),
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md),
   for hermitian line bundles and their isometries
 
 ## Proof depends on

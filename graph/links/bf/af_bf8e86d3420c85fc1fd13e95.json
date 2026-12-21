@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-one-iff.md"}], "id": "af_bf8e86d3420c85fc1fd13e95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.RelativeActivityPotential.activity_eq_one_iff"}}]}

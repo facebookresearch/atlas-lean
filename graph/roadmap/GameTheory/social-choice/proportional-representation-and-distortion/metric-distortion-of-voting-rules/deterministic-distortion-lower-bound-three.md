@@ -8,7 +8,9 @@ Take candidates $a, b$ and an even number of voters split equally between $a \su
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Ranking profile consistent with a pseudometric](is-consistent.md)
+- [Social cost of a candidate](social-cost.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
 
 ## Sources
 

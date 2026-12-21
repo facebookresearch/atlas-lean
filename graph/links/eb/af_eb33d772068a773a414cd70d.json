@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/connected-components-size.md"}], "id": "af_eb33d772068a773a414cd70d", "object": [{"location": {"declaration": "Batteries.UnionFind.connectedComponents_size"}}]}

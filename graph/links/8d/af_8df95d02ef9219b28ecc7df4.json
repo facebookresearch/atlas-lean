@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/cox-processes-and-survival-hazards/survival-eq-exp-neg-integral-hazard.md"}], "id": "af_8df95d02ef9219b28ecc7df4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.survival_eq_exp_neg_integral_hazard"}}]}

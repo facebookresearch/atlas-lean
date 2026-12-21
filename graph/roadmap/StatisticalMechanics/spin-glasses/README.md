@@ -26,3 +26,4 @@ established the upper bound by Gaussian interpolation.
 - [Gaussian comparison inequalities and the Convex Gaussian Min-Max Theorem](gaussian-comparison-and-cgmt/README.md)
 - [Ruelle cascades, cavity schemes, and the spherical Parisi formula](spherical-parisi-and-cavity-bridge/README.md)
 - [Approximate message passing, adaptive interpolation, and Bayes-optimal inference](amp-and-bayes-optimal-inference/README.md)
+- [Gaussian interpolation, replica symmetry, and ultrametricity](interpolation-and-cavity-methods/README.md)

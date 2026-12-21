@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/not-next.md"}], "id": "af_3fdc0fb457f762c495492532", "object": [{"location": {"declaration": "Cslib.LTL.Word.Satisfies.not_next"}}]}

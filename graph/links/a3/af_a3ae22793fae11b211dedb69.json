@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/strong-normalization-of-pure-f-type-operators/red-iff-steps.md"}], "id": "af_a3ae22793fae11b211dedb69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.red_iff_steps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/safety-of-sorting-routines-and-merge-memory/merge-hi-safety/merge-hi-safety-post.md"}], "id": "af_e0c42a948471d0563905d010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeHiSafetyPost"}}]}

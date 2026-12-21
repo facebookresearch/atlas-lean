@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/hilbert-kernel-nonneg.md"}], "id": "af_2d9a6c7a3b49225bd0ad8a05", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.hilbertKernel_nonneg"}}]}

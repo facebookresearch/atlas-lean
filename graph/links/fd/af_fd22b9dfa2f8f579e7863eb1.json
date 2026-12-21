@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/modigliani-miller-theorems/weighted-value-congr.md"}], "id": "af_fd22b9dfa2f8f579e7863eb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.ModiglianiMiller.weightedValue_congr"}}]}

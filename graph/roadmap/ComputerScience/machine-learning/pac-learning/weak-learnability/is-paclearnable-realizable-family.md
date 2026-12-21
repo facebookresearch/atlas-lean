@@ -6,7 +6,7 @@ This is the sample-complexity form of Schapire's Theorem 1, the equivalence of w
 
 ## Background
 
-- [The fundamental theorem of PAC learning](../is-paclearnable-realizable-family-iff-ha.md): the characterization of PAC learnability over the same realizable family, in the same setting.
+- [The fundamental theorem of PAC learning](../sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md): the characterization of PAC learnability over the same realizable family, in the same setting.
 - [AdaBoost](../../online-learning-and-boosting/adaboost/README.md): the later, adaptive boosting algorithm, whose training-error bound gives a direct proof of the boosting step.
 
 ## Sources

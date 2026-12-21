@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/lift-periodic-continuous-map.md"}], "id": "af_0d7fcfadc17c33fc4b3cff49", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.liftPeriodicContinuousMap"}}]}

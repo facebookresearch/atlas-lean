@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/has-expected-swap-regret.md"}], "id": "af_e0fd9ec27f94a4e63c07f180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.HasExpectedSwapRegret"}}]}

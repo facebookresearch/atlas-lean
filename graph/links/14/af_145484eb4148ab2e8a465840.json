@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/lehmer-pierce-realizability/is-realizable-lehmer-pierce.md"}], "id": "af_145484eb4148ab2e8a465840", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isRealizable_lehmerPierce"}}]}

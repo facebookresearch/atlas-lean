@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/map-cochain-complex-bounded-obj-x.md"}], "id": "af_c0b2c8bac810b20d51aa2d0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapCochainComplexBounded_obj_X"}}]}

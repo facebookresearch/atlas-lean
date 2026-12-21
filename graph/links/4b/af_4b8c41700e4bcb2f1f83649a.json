@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/tensor-products-of-module-sheaves/monoidal/module-tensor-iso.md"}], "id": "af_4b8c41700e4bcb2f1f83649a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.moduleTensorIso"}}]}
