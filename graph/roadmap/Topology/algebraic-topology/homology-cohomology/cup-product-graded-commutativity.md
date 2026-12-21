@@ -23,4 +23,4 @@ $p+q$ to recover the sign on cohomology.
 ## Sources
 
 - Frédéric Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=170), ENS 2009–10 preliminary notes, §7.3, pp. 170–172: Proposition 7.5, the three product types on pp. 171–172, and Proposition 7.6 (the sign for two relative classes). Paulin refers elsewhere for its proof.
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=218), §3.2, printed pp. 209–212: relative products on p. 209, naturality in Proposition 3.10, and graded commutativity in Theorem 3.11 and its proof on pp. 210–212 (Theorem 3.14 in the original numbering).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=218), 2015 reprinting, §3.2, printed pp. 209–212: relative products on p. 209, naturality in Proposition 3.10, and graded commutativity in Theorem 3.11 and its proof on pp. 210–212 (Theorem 3.14 in the original numbering).
