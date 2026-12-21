@@ -206,8 +206,9 @@ over a fresh uniform map that the true restriction advice gives a wrong vote at 
 $x$ is at most $1/(4Kε^2)$. This is not yet a simultaneous guarantee for a single map.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(2), p. 276;
-the hint specifies a random map and a dimension scale. The finite second-moment estimate and
-constant are proved here. -/
+the hint specifies a random map and a dimension scale. The bound applies the Pairwise Independent
+Tail Inequality, §3.5.4, Proposition 3.28, p. 68, in the form of Problem 3.7, p. 76, with
+$\mu(1-\mu)\le1/4$, to the $2^d-1$ nonzero parameters. -/
 theorem fixed_failure {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε) (r : (Fin m → ZMod 2) → ZMod 2)
     (c : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) (hr : dist r c ≤ 1 / 2 - ε) (x : Fin m → ZMod 2) :
     𝔼 V : Fin d → Fin m → ZMod 2,
