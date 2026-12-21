@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex/to-sset-top-hom-naturality-simplex.md"}], "id": "af_3c84f4da3fec701c6c1482c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.toSSetTopHom_naturality_simplex"}}]}

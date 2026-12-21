@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/has-eigenvector-comp.md"}], "id": "af_52373494cddc5eeb7b145fd6", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Eigenspace.MulComm.End.hasEigenvector_comp"}}]}

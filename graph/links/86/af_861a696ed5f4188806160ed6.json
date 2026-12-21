@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cutwidth-and-impedance-of-vertex-orderings/min-bisection.md"}], "id": "af_861a696ed5f4188806160ed6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.Impedance.minBisection"}}]}

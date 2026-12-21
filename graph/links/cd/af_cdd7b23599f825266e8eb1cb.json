@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/run-succ-of-le-2.md"}], "id": "af_cdd7b23599f825266e8eb1cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.FixedStream.run_succ_of_le"}}]}

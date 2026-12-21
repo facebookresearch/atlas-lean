@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/row.md"}], "id": "af_7de8604ea8a18a25f5528963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreGaps.Row"}}]}

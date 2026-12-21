@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/upper-bound-lemma.md"}], "id": "af_0a6e4cfb8c50c2ac924c0d81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomWalkFiniteGroup.upper_bound_lemma"}}]}

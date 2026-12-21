@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/extend.md"}], "id": "af_e699aeac491b353ecf18bc5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4OneDegreeFunctorPreflight.extend"}}]}

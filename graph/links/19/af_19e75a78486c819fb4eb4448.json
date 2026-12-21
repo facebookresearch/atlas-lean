@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/facility-location/planar-kmeans-feasible.md"}], "id": "af_19e75a78486c819fb4eb4448", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PlanarKMeans.PlanarKMeansFeasible"}}]}

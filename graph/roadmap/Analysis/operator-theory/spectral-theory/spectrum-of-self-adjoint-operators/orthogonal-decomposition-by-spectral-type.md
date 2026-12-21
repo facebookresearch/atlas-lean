@@ -15,9 +15,9 @@ is an orthogonal direct sum. For $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ t
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](spectral-subspaces-of-the-three-measure-types.md)
 - [Maximal spectral vectors and measures](maximal-spectral-vectors.md)
 - [Reducing subspace of a partially defined operator](reducing-subspace-of-a-partially-defined-operator.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
-- [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
-- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Finite complex coefficient measure of a PVM](../spectral-measures-and-integrals/scalar-measure/scalar-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
 - [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
@@ -32,7 +32,10 @@ is an orthogonal direct sum. For $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ t
 
 ## Expansion
 
-Attach the cyclic representation of §3.1, Lemma 3.4, p. 106, with the componentwise formula for scalar measures used in the proof of Lemma 3.18, p. 119.
+- Prove that for a self-adjoint operator $A$ on a separable complex Hilbert space $H$ there are at most countably many unit vectors $\psi_n$ such that $H$ is the orthogonal direct sum of the closed cyclic subspaces $H_{\psi_n}=\overline{\{f(A)\psi_n: f \text{ bounded Borel}\}}$ (Teschl, 2014, Lemma 3.4, (3.39), p. 106).
+- Prove that there is a unitary $U:H\to\bigoplus_n L^2(\mathbb R,\mu_{\psi_n})$ with $U\,f(A)=f\,U$ for every bounded Borel function $f$ (Teschl, 2014, Lemma 3.4, (3.40)–(3.41), p. 106).
+- Prove that for $u=\sum_n u_n$ with $u_n\in H_{\psi_n}$ and $f_n=Uu_n$, $\mu_u=\sum_n|f_n|^2\mu_{\psi_n}$ (Teschl, 2014, proof of Lemma 3.18, p. 119).
+- Prove that the $j$-part of $\mu_u$ is $\sum_n|f_n|^2\mu_{\psi_n,j}$ for $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ (Teschl, 2014, proof of Lemma 3.18, p. 119).
 
 ## Sources
 

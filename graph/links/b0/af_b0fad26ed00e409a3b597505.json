@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/do-node.md"}], "id": "af_b0fad26ed00e409a3b597505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.FiniteSCM.doNode"}}]}

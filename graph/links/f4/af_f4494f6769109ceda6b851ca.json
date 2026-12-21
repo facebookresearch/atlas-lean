@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/bracketed-price-adjustment/locally-nonsatiated-of-lt-of-forall-lt.md"}], "id": "af_f4494f6769109ceda6b851ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.locallyNonsatiated_of_lt_of_forall_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/sheaf-overlap-is-pullback.md"}], "id": "af_2f9af4b9c4595911913b853c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.sheaf_overlap_isPullback"}}]}

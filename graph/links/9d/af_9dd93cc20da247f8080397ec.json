@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/unary-negation-fragment/well-formed.md"}], "id": "af_9dd93cc20da247f8080397ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnaryNegation.Formula.WellFormed"}}]}

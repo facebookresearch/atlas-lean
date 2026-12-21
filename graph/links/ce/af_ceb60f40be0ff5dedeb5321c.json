@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/augmented-inverse-probability-weighting/aipw-score-and-identifying-assumptions/aipw-score-of-mem.md"}], "id": "af_ceb60f40be0ff5dedeb5321c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.aipwScore_of_mem"}}]}

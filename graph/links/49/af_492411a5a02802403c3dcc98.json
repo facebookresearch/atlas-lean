@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/common-prefix-eq-of-append.md"}], "id": "af_492411a5a02802403c3dcc98", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.commonPrefix_eq_of_append"}}]}

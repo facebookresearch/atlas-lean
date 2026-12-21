@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/is-memoryless.md"}], "id": "af_e078e4c17407de1252c032eb", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairHMM.IsMemoryless"}}]}

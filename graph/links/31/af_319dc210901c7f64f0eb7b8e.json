@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/arrow-pratt-measures-of-risk-aversion/crra-utility.md"}], "id": "af_319dc210901c7f64f0eb7b8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.crraUtility"}}]}

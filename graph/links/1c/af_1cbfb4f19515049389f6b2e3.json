@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/tsum-edist-sq-le.md"}], "id": "af_1cbfb4f19515049389f6b2e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.ScatteringCascade.tsum_edist_sq_le"}}]}

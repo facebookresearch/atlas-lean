@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/point-restriction-comp-ihom-map.md"}], "id": "af_09a725fa731dbafaa3fb1168", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.pointRestriction_comp_ihom_map"}}]}

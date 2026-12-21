@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue-of-has-eigenva.md"}], "id": "af_e3b9ae8ec52c1f32c52b5d22", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum.isApproximateEigenvalue_of_hasEigenvalue"}}]}

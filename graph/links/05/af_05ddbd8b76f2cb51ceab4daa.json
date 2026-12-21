@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/exists-mem-principal-units-coe-sub-one-e.md"}], "id": "af_05ddbd8b76f2cb51ceab4daa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.exists_mem_principalUnits_coe_sub_one_eq"}}]}

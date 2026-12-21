@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/interleavings-of-register-operations/filter-shuffle-left.md"}], "id": "af_a70d9ec049a8fe757d20271f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.Interleaving.filter_shuffle_left"}}]}

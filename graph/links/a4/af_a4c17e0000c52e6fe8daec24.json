@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/length-of-step-2.md"}], "id": "af_a4c17e0000c52e6fe8daec24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CyclicTagSystem.length_of_step"}}]}

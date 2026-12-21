@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-algebra-shuffle/shuffle-algebra-model.md"}], "id": "af_32efdfdeba83847a388a197a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle.ShuffleAlgebraModel"}}]}

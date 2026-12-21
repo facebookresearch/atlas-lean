@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/has-deriv-at-pseudo-helmholtz.md"}], "id": "af_a19e67f3b6e38c49f25ae639", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.hasDerivAt_pseudoHelmholtz"}}]}

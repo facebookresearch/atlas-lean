@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/bppamplification/bpp-majority-amplify.md"}], "id": "af_b4b526690be223c801c9b0ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.BPPAmplification.bpp_majority_amplify"}}]}

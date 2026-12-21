@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/opinion-driven-risk-perception-in-sis-epidemics/opinion-rate.md"}], "id": "af_196de8766da7a52ba6b5c61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.OpinionDrivenSIS.Params.opinionRate"}}]}

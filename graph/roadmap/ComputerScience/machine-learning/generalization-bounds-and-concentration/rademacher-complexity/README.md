@@ -100,6 +100,6 @@ risk bound that turns it into a generalization guarantee.
 
 - [Concentration of the uniform deviation](../bounded-differences-uniform-deviation.md): the bounded-differences half of the risk bound.
 - [Rademacher type and cotype](../../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/README.md): the same uniform averages over sign vectors, in Banach-space geometry.
-- [Hedge algorithm](../../online-learning-and-boosting/hedge-algorithm/README.md): the online counterpart, where regret replaces generalization error.
+- [Hedge algorithm](../../online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md): the online counterpart, where regret replaces generalization error.
 - [Two-layer neural networks and Barron space](../../supervised-learning/two-layer-neural-networks-and-barron-space/README.md): homogeneity, contraction and Massart's lemma combine into the bound $2 Q \sqrt{2 \log(2d) / n}$ for path-norm balls of two-layer ReLU networks, independent of the width.
 - [AdaBoost](../../online-learning-and-boosting/adaboost/README.md): voting classifiers whose training margins AdaBoost drives up; the margin-cost bounds here are the complexity side of the margins explanation.

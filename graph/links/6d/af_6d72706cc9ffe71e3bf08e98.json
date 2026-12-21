@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/storage-registers-and-deadlock/deadlock-recovery-free.md"}], "id": "af_6d72706cc9ffe71e3bf08e98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DeadlockRecovery.free"}}]}

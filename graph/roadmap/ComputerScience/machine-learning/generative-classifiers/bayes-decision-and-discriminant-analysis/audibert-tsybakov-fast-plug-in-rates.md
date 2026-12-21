@@ -18,13 +18,15 @@ Define Hölder classes, the strong density assumption and the margin condition. 
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Bernstein class condition for fast excess-risk rates](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/localized-rademacher-and-fast-rates/bernstein-class-condition.md)
-- [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Kernel True Prob](../../pac-learning/bayes-optimal-predictor/kernel-true-prob.md)
+- [Binary Bayes Classifier](../../pac-learning/1-nearest-neighbor-rule/binary-bayes-classifier.md)
 
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Bernstein class condition for fast excess-risk rates](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/localized-rademacher-and-fast-rates/bernstein-class-condition.md)
-- [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Binary excess risk as weighted disagreement](binary-excess-risk-identity.md)
+- [Disagreement at the binary classification threshold](binary-threshold-disagreement.md)
 
 ## Sources
 

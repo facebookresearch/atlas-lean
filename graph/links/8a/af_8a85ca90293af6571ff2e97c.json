@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/water-hammer/discharge-wave.md"}], "id": "af_8a85ca90293af6571ff2e97c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.WaterHammer.discharge_wave"}}]}

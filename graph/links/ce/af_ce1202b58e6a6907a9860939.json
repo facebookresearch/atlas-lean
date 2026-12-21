@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/minimal-absent-words/enumerate.md"}], "id": "af_ce1202b58e6a6907a9860939", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.MinimalAbsentWords.enumerate"}}]}

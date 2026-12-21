@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-coaugmentation-exact/coaugmentation-exact-succ.md"}], "id": "af_9c81161afbc261bbe8f12dab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.coaugmentation_exact_succ"}}]}

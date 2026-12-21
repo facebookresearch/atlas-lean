@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/is-banded-of-gap-columns-le.md"}], "id": "af_d58f53c94288df3df465ffc1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isBanded_of_gapColumns_le"}}]}
