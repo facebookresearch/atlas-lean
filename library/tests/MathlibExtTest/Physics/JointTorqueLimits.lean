@@ -68,8 +68,7 @@ interval endpoints on the three-joint path. -/
 public theorem positive_interval : {u : ℝ | -1 ≤ u + 1 ∧ u + 1 ≤ 3} = Icc (-2) 2 := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 1]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have h := (result.2.1 0).1
   convert! h (by norm_num [path_deriv, direction]) using 1
@@ -78,8 +77,7 @@ public theorem positive_interval : {u : ℝ | -1 ≤ u + 1 ∧ u + 1 ≤ 3} = Ic
 example : {u : ℝ | -4 ≤ -2 * u ∧ -2 * u ≤ 2} = Icc (-1) 2 := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 1]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have h := (result.2.1 1).2.1
   convert! h (by norm_num [path_deriv, direction]) using 1
@@ -89,8 +87,7 @@ example : {u : ℝ | -4 ≤ -2 * u ∧ -2 * u ≤ 2} = Icc (-1) 2 := by
 example : {u : ℝ | 2 ≤ 0 * u + 3 ∧ 0 * u + 3 ≤ 4} = univ := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 1]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have h := (result.2.1 2).2.2
   convert! (h (by norm_num [path_deriv, direction])).1 (by norm_num [curvature]) using 1
@@ -99,8 +96,7 @@ example : {u : ℝ | 2 ≤ 0 * u + 3 ∧ 0 * u + 3 ≤ 4} = univ := by
 example : {u : ℝ | 2 ≤ 0 * u + 5 ∧ 0 * u + 5 ≤ 4} = ∅ := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 3]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have h := (result.2.1 2).2.2
   convert! (h (by norm_num [path_deriv, direction])).2 (by norm_num [curvature]) using 1
@@ -113,8 +109,7 @@ example (u : ℝ) :
       u ∈ Icc (-1) 2 := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 1]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have membership := result.2.2.2 u
   simp only [path_deriv, mul_zero, zero_smul, add_zero, one_pow, one_smul,
@@ -139,8 +134,7 @@ example :
       (u • direction + (2 : ℝ) • curvature + ![1, 0, 3] : Fin 3 → ℝ) i ≤ ![3, 2, 4] i} = ∅ := by
   have result := MathlibExt.Physics.joint_torque_limits_path_acceleration
     (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => ![1, 0, 3]) path 0 1
-    (path_hasDerivAt 0).differentiableAt (path_deriv_hasDerivAt 0).differentiableAt
-    (by norm_num) ![-1, -4, 2] ![3, 2, 4] (by intro i; fin_cases i <;> norm_num)
+    ![-1, -4, 2] ![3, 2, 4]
   simp only [(path_deriv_hasDerivAt 0).deriv] at result
   have intersection := result.2.2.1
   have empty := ((result.2.1 2).2.2 (by norm_num [path_deriv, direction])).2
