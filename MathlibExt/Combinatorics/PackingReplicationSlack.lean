@@ -38,7 +38,7 @@ def rep (B : I → Finset V) (x : V) := #{i | x ∈ B i}
 /-- **Exact packing-budget slack with integral replications.** Every block has
 size $k$ and every distinct ordered pair meets in at most $a$ points. Choose any integer
 $q$ (in particular the floor of the mean point replication). The intersection budget
-minus its adjacent-integer replication lower bound splits into two nonnegative sums.
+minus its adjacent-integer replication lower bound splits into two sums.
 One is unused intersection allowance, the other is the sum of $(r-q)(r-q-1)$ over points
 with replication $r$. Equality occurs precisely when all distinct intersections saturate
 and all replications belong to $\{q,q+1\}$. No positive block size is required.
