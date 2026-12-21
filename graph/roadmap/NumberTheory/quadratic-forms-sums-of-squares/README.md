@@ -12,6 +12,8 @@ Representations by quadratic forms: sums of two, three and four squares, binary 
 - [Legendre's theorem on $a x^2 + b y^2 + c z^2 = 0$](exists-ternary-eq-zero-iff.md)
 - [Hermitian lattices and their mass formulas](hermitian-lattices/README.md)
 - [Local-global facts about the rationals](local-global-facts-about-the-rationals/README.md)
+- [Finite isometry group of a definite integral Hermitian lattice](definite-hermitian-lattice-finite-isometries.md)
+- [Normalized point count of a connected reductive group over a finite field](normalized-reductive-quotient-count.md)
 - [Universal mixed sums of squares, polygonal numbers and powers](universal-mixed-sums/README.md)
 - [Aubry–Davenport–Cassels descent over the integers](aubry-davenport-cassels.md)
 - [Points on a smooth plane conic](card-smooth-projective-conic.md)
