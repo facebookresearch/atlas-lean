@@ -333,9 +333,8 @@ counting each inverse query once. Its syntax gives $q_0=0$ and $q_{k+1}=3q_k+1$.
 Source: L. K. Grover, *Fixed-Point Quantum Search*, Phys. Rev. Lett. 95 (2005), 150501,
 [DOI](https://doi.org/10.1103/PhysRevLett.95.150501), read in
 [arXiv:quant-ph/0503205v1, §4, (3)–(4), p. 5](https://arxiv.org/pdf/quant-ph/0503205v1#page=5).
-Grover gives the depth and query exponents, citing [13] for the query form (as attributed, not
-read). The count of forward and adjoint marked-phase calls is proved here from the recursive
-circuit. -/
+Grover gives the depth and query exponents. The count of forward and adjoint marked-phase calls
+is proved here from the recursive circuit. -/
 theorem query_count (k : ℕ) : (circuit 0).queries = 0 ∧
     (circuit (k + 1)).queries = 3 * (circuit k).queries + 1 ∧
     2 * (circuit k).queries + 1 = 3^k ∧ (circuit k).queries = (3^k - 1)/2 := by
@@ -355,9 +354,8 @@ At depth zero the initial preparation is used unchanged.
 Source: L. K. Grover, *Fixed-Point Quantum Search*, Phys. Rev. Lett. 95 (2005), 150501,
 [DOI](https://doi.org/10.1103/PhysRevLett.95.150501), read in
 [arXiv:quant-ph/0503205v1, §4, (3)–(4), p. 5](https://arxiv.org/pdf/quant-ph/0503205v1#page=5).
-Grover gives the depth and query exponents, citing [13] for the query form (as attributed, not
-read). The count of forward and adjoint marked-phase calls is proved here from the recursive
-circuit.
+Grover gives the depth and query exponents. The count of forward and adjoint marked-phase calls
+is proved here from the recursive circuit.
 The operator formulation for arbitrary marked subspaces is proved here. -/
 theorem recursive_failure {d : Type*} [Fintype d] [DecidableEq d] (U : Matrix.unitaryGroup d ℂ)
     (s : Ket d) (P : Matrix d d ℂ) (hp : IsStarProjection P) (k : ℕ) :
