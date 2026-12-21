@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-cmatch/bcm-subcritical-set.md"}], "id": "af_574a66e1eae7e60fa1e6890c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaCMatch.bcm_subcriticalSet"}}]}

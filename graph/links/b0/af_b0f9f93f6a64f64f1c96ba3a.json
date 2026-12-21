@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/is-symmetric-line.md"}], "id": "af_b0f9f93f6a64f64f1c96ba3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.WuStructure.IsSymmetricLine"}}]}

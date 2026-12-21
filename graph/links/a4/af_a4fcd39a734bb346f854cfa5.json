@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/strict-mono-kimura-fixation.md"}], "id": "af_a4fcd39a734bb346f854cfa5", "extensions": {"org.atlas-wiki": {"module": "MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess", "name": "strictMono_kimuraFixation"}}}

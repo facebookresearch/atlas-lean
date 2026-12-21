@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/nominal-and-real-values/price-index-eq-nominal-div-real.md"}], "id": "af_eada0b6762783d3e919e67f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.NominalRealDeflator.priceIndex_eq_nominal_div_real"}}]}

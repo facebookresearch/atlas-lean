@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/realize-numeral.md"}], "id": "af_d3b63cb04b95b3aaa4ed29e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.Arithmetic.realize_numeral"}}]}

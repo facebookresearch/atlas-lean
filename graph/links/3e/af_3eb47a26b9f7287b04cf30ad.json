@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/total-flow-time-srpt-schedule-le.md"}], "id": "af_3eb47a26b9f7287b04cf30ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.Preemptive.totalFlowTime_srptSchedule_le"}}]}

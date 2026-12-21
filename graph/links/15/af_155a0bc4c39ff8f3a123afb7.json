@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/mem-domain-natural-comp-2.md"}], "id": "af_155a0bc4c39ff8f3a123afb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SemilinearPMap.mem_domain_naturalComp"}}]}

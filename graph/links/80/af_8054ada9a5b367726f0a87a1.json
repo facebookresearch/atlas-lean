@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/memoized-cut-rod-aux.md"}], "id": "af_8054ada9a5b367726f0a87a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.memoizedCutRodAux"}}]}

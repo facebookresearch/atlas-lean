@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/mac-game-hmac-scheme-on-of-uniform.md"}], "id": "af_a8f9740ca5c4b8081a094782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.macGame_hmacSchemeOn_of_uniform"}}]}

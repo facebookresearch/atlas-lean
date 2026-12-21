@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered/exists-is-strongly-cocartesian.md"}], "id": "af_e48a75e8daec9bc27ba58f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.exists_isStronglyCocartesian"}}]}

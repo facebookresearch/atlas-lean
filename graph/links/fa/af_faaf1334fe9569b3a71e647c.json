@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/induced-pair-filter-map-snd.md"}], "id": "af_faaf1334fe9569b3a71e647c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.inducedPair_filterMap_snd"}}]}

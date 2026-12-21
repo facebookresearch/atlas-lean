@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/derivatives-of-model-trigonometry/model-cos-div-model-sin-zero-left.md"}], "id": "af_d18f1cbc3bc3aa85340266fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelCos_div_modelSin_zero_left"}}]}

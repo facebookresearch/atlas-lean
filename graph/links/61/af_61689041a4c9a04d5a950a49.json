@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/homotopy-limit.md"}], "id": "af_61689041a4c9a04d5a950a49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits.homotopyLimit"}}]}

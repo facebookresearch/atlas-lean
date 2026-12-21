@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-ring-inverse-images/inverse-scalar.md"}], "id": "af_886874c7750541878a7aa5ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRingInverseImages.inverseScalar"}}]}

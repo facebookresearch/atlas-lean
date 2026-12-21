@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-order-opposite/spectral-order-unop-nonneg.md"}], "id": "af_330a94bb04f5d88358b8e0f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulOpposite.spectralOrder_unop_nonneg"}}]}

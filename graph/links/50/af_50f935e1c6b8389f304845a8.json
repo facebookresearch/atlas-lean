@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/exists-integral-mul-eq-of-lies-over-prim.md"}], "id": "af_50f935e1c6b8389f304845a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.exists_integral_mul_eq_of_liesOverPrime"}}]}

@@ -10,3 +10,4 @@ Number fields and rings of integers: quadratic and cyclotomic fields, discrimina
 - [Number fields and embeddings](number-fields-embeddings/README.md)
 - [Shanks cubic polynomial](shanks-cubic-polynomial.md)
 - [Undecidable theories of number fields and rings of integers](undecidable-theories-of-number-fields/README.md)
+- [Computations in explicit number fields of higher degree](explicit-number-fields/README.md)

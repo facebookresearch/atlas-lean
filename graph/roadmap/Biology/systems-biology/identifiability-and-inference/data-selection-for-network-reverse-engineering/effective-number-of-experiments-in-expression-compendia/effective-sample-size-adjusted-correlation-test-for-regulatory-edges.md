@@ -4,7 +4,7 @@ Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-ge
 
 1. compute the Fisher transforms $z_{ii'} = \frac12 \log \frac{1 + \hat\Sigma_{ii'}}{1 - \hat\Sigma_{ii'}}$ for all gene pairs $i < i'$;
 2. compute a two-sided p-value for each gene pair from the reference law $z_{ii'} \sim N\big(0, (n_{\mathrm{eff}} - 3)^{-1}\big)$;
-3. apply the [Benjamini–Hochberg procedure](../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) at level $q$ to the family of all $m$ gene-pair p-values: with $p_{(1)} \le \dots \le p_{(m)}$ and $k^* = \max\{k : p_{(k)} \le q k / m\}$, reject the pairs with the $k^*$ smallest p-values (none when no $k$ qualifies);
+3. apply the [Benjamini–Hochberg procedure](../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md) at level $q$ to the family of all $m$ gene-pair p-values: with $p_{(1)} \le \dots \le p_{(m)}$ and $k^* = \max\{k : p_{(k)} \le q k / m\}$, reject the pairs with the $k^*$ smallest p-values (none when no $k$ qualifies);
 4. report as edges the rejected pairs that are transcription factor–gene pairs.
 
 (Eqs. (7)-(10) and step 5 of the algorithm in the source, which selects the threshold on the full gene–gene matrix before restricting to transcription factor–gene pairs.) With independent experiments the classical null is $N(0, (n-3)^{-1})$; replacing $n$ by $n_{\mathrm{eff}}$ widens the reference law to account for dependence between microarrays. The law in step 2 is the source's approximate calibration, not an exact null distribution, and the procedure carries no unconditional guarantee of false discovery rate control.
@@ -18,7 +18,7 @@ Statement prerequisites:
 - [Doubly Standardized](doubly-standardized.md)
 - [Sample second-moment matrix](../../../../../Probability/linear-models-multivariate/gaussian-graphical-models/sample-cov.md)
 - [N Eff](n-eff.md)
-- [Benjamini–Hochberg rejection set](../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [Benjamini–Hochberg rejection set](../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 ## Sources
 

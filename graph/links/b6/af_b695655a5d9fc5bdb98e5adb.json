@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/add-two-pow-lt-of-test-bit-eq-false.md"}], "id": "af_b695655a5d9fc5bdb98e5adb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.add_two_pow_lt_of_testBit_eq_false"}}]}

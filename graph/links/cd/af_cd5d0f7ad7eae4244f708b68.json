@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/simplex-subinterval/subinterval-zero-eq-id.md"}], "id": "af_cd5d0f7ad7eae4244f708b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.SimplexCategory.subinterval_zero_eq_id"}}]}
