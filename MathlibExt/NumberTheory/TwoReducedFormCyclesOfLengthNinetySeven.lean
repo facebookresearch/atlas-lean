@@ -1277,7 +1277,8 @@ $[1,1,1380]$ and $[1,1,460631]$ return.
 
 Source: Frank Calegari, “The class number 100 problem”, *Persiflage* blog post, 19 January
 2017, in [*Persiflage: Math Blog Posts*](https://www.math.uchicago.edu/~fcale/papers/blog.pdf)
-(compiled PDF, July 2024), §85, pp. 172–173. The cycle construction is derived here. -/
+(a compilation of posts 2012–2024; no version stated), §85, pp. 172–173. The cycle construction
+is derived here. -/
 public theorem two_cycles_of_ninety_seven_reduced_quadratic_forms :
     (∀ s k,rootCond s k (mid s k) ∧ ∀ b,rootCond s k b → b=mid s k) ∧
     (∀ s k,(witness s k).det=1 ∧ changeVars (source s k) (witness s k)=rep s k) ∧
