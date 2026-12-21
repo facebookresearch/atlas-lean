@@ -16,9 +16,8 @@ import Mathlib.Tactic
 /-!
 # Uncertainty of a signed contrast under faulty probes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan asks for uniform oracle-average estimation. The
-signed contrast, metric constraint and two possible fault patterns considered here are local.
+Source: The signed contrast, metric constraint and two fault patterns are defined here, and the
+bound is proved here.
 -/
 
 @[expose] public section
@@ -31,9 +30,7 @@ variable {X I : Type*} [PseudoMetricSpace X]
 At a site $z$, take the lesser of the absolute amplitude cap and all numbers
 $e_i+d(z,x_i)$ for the listed probes. An empty list gives the cap.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan asks about oracle sampling. The metric probe
-envelope with nonuniform precision is defined here. -/
+Source: Defined here. -/
 noncomputable def roof (B : ℝ) (x : I → X) (e : I → ℝ) : List I → X → ℝ
   | [], _ => B
   | i :: s, z => min (e i + dist z (x i)) (roof B x e s z)
@@ -70,9 +67,7 @@ the largest difference of the two signed $u$-minus-$v$ contrasts is twice the le
 of $d(u,v)$ and the sum of the two endpoint envelopes from the common probes $A∩C$.
 This value is attained by two scores and a single report, even if no probe is common.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan formulates uniform mean estimation. Shared faulty
-reports and signed target contrasts are treated here. -/
+Source: Proved here. -/
 theorem diameter [DecidableEq I] (B : ℝ) (hB : 0 ≤ B) (x : I → X) (e : I → ℝ)
     (he : ∀ i, 0 ≤ e i) (A C : Finset I) (u v : X) :
     let R := roof B x e (A ∩ C).toList

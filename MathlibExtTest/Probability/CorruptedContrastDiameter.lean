@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Uncertainty of a signed contrast under faulty probes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3, Computational Problem 2.23, p. 24. Vadhan asks for uniform oracle-average estimation. The signed contrast, metric constraint and two possible fault patterns considered here are local. -/
+Source: The signed contrast, metric constraint and two fault patterns are defined here, and the
+bound is proved here. -/
 
 namespace CorruptedContrastDiameterTest
 open MathlibExt.Probability.CorruptedContrastDiameter
