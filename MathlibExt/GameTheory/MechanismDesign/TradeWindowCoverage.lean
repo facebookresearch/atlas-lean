@@ -23,8 +23,10 @@ open Finset
 into $m$ blocks of $k$ levels each, numbering from zero. At a price drawn from a joint
 lottery over the block and its within-block position, the buyer and seller trade exactly
 when the price index lies between their two reservation indices, inclusively. Thus each
-fixed acceptable window is an interval of integers. An affine rescaling of prices does not
-change these comparisons.
+fixed acceptable window is an interval of integers. Explicitly, `coverage p a b` sums the
+real weights $p_{i,j}$ over the grid points whose index $ik+j$ satisfies $a\le ik+j\le b$; it
+is a trade probability when the weights are nonnegative and sum to one, which the definition
+does not require.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 15.1, pp. 284–285, poses a bilateral
