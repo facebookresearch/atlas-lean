@@ -120,7 +120,7 @@ variable {R : Type*} [CommSemiring R]
 
 /-- **Vertex-weight spanning-tree enumerator.** On a finite simple graph, multiply the two
 endpoint labels on each tree edge, then sum the resulting tree monomials. The labels can lie
-in any commutative semiring. Vertices appear with exponent equal to their degree in the tree.
+in any commutative semiring.
 
 Source: R. Ehrenborg and S. van Willigenburg, *Enumerative properties of Ferrers graphs*,
 [§2, p. 2](https://arxiv.org/pdf/0706.2918#page=2), for vertex variables on Ferrers graphs.
