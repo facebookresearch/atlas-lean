@@ -64,8 +64,9 @@ theorem excursion {K : Type*} (S : Finset K) (A B : ℝ) (a b : K → ℝ) (lo h
 /-- **A unit-loss horizon limits the switching advantage.** For two loss streams and a cut
 with $k$ rounds before it and $l$ after it, let $a,b∈[0,k]$ and $c,d∈[0,l]$ be the block
 totals. One optional switch saves at most $\min(k,l)$ versus the best constant comparator,
-so no more than $\lfloor(k+l)/2\rfloor$. The bound is attained for each cut: use losses
-zero and one on the prefix and exchange their roles on the suffix. This includes empty blocks.
+so no more than $\lfloor(k+l)/2\rfloor$. The bound $\min(k,l)$ is attained at each cut: use
+losses zero and one on the prefix and exchange their roles on the suffix. This includes empty
+blocks.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definitions 18.3.2 and 18.3.4, pp. 317–318, use
