@@ -16,22 +16,20 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset
 
-/-- **Even flip continuations locate both ends of a hidden rolling-majority width range.**
-Choose a component with positive mass, then use independent binary votes of its fixed
-bias $0<p<1$ throughout the record. Each window of $2k+1$ votes announces its majority
-and slides by one position. In a streak of changes the departing votes alternate and
-their replacements are opposite. The first window must be within one vote of balance.
-Once the changing segment covers a window, only completely alternating words remain.
-For $2a+1$ changes the two possible starting signs contribute equally; for $2a+2$ they
-pool as shown below. Given the odd streak, the chance it continues is exactly one fourth
-when all half-widths exceed $a$, and exactly one half when none do. A mixture spanning
-the cutoff lies strictly between. Thus the first depth leaving the lower boundary and
-the first reaching the upper one determine the minimum and maximum half-widths, even
-when bias and width are dependent. Here a bit takes the integer value zero or one.
+/-- **Forced bits in a majority-change streak, and bounds on a continuation ratio.**
+For a bit stream $b$ with values in $\{0,1\}$ and window counts $z$ of width $2k+1$ satisfying the
+slide identity, the majority changes at every step $t<n$ exactly when the first window is within one
+vote of balance, each departing bit is replaced by its opposite, and consecutive departing bits
+alternate.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, describes independent product sampling. The
-forced bits in a changing window and the continuation bounds are derived here. -/
+For components $i$ with positive weights $w_i$, half-widths $K_i$ and biases $0<p_i<1$, let
+`odd i a` be $2\binom{2(K_i-a)}{K_i-a}(p_i(1-p_i))^{K_i+a+1}$, let `even i a` be
+$\binom{2(K_i-a)-1}{K_i-a-1}(p_i(1-p_i))^{K_i+a+1}$, and let $F(a)$ be the ratio of the
+$w$-weighted sums of `even` and `odd`. Then $F(a)$ lies in $[1/4,1/2]$. It equals $1/4$ exactly
+when every $K_i$ exceeds $a$, and $1/2$ exactly when every $K_i$ is at most $a$. When some
+$K_i\le a$ and some $K_j>a$, it lies strictly between.
+
+Source: The forced bits in a changing window and the bounds on the ratio are derived here. -/
 theorem rolling_majority_even_continuation {I : Type*} [Fintype I] [Nonempty I]
     (K : I → ℕ) (p w : I → ℝ) (hw : ∀ i, 0 < w i)
     (bias : ∀ i, p i ∈ Set.Ioo (0 : ℝ) 1) :
