@@ -112,9 +112,11 @@ private lemma doubles (n : ℕ) :
     refine ⟨Z,U'.trans ?_⟩; rw [Point.some.injEq]; exact ⟨X,Y⟩
 
 /-- **The point $(-7/4,19/8)$ on $y^2=x^3+11$ has a dyadic doubling orbit.**
-The valuations of both coordinates determine the doubling index. On $Y^2=X^3+704$, via
-$(X,Y)=(4x,8y)$, the initial point $(-7,19)$ is integral, whereas every later point has a
-nonintegral abscissa at two. The $2$-adic valuations of $2^nP$ are $-2(n+1)$ and $-3(n+1)$.
+Let $P=(-7/4,19/8)$ on $y^2=x^3+11$ and $Q=(-7,19)$ on $Y^2=X^3+704$. Then $P$ has infinite
+order and the points $[2^n]P$ are pairwise distinct. For every integer $n\ge0$, the affine
+points $[2^n]P=(x,y)$ and $[2^n]Q=(4x,8y)$ have $2$-adic valuation pairs $(-2(n+1),-3(n+1))$
+and $(-2n,-3n)$ respectively. In particular the abscissa $4x$ of $[2^n]Q$ is an integer
+exactly when $n=0$.
 
 Source: K. Conrad, [*Examples of Mordell’s equation*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/mordelleqn1.pdf),
 Remark 2.9, p. 5, and §4, pp. 10, 12, for these points. The doubling orbit is derived here. -/
