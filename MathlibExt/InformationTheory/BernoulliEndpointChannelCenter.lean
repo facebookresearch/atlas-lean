@@ -43,10 +43,9 @@ chord through the two row entropies. The unique maximum occurs at the logistic t
 of the negative chord slope, strictly between the rows. The reference output at this bias
 also has equal KL divergence from both channel rows.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.23(a), pp. 178–179, relates channel capacity to covering its rows
-by relative-entropy balls. The explicit bias and uniqueness for two Bernoulli rows are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(Exercise I.23(a), pp. 178–179)][polyanskiy2024itbook] relates capacity to KL covers of the
+channel rows. The explicit bias and uniqueness for two Bernoulli rows are derived here. -/
 public theorem bernoulli_endpoint_channel_center (a b : ℝ) (ha : 0 < a) (hab : a < b) (hb : b < 1) :
     let s := (binEntropy b - binEntropy a)/(b-a)
     let r := 1/(1+exp s)
