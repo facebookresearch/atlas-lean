@@ -14,17 +14,16 @@ import Mathlib.Tactic
 namespace InformationTheory
 open MeasureTheory intervalIntegral
 
-/-- **Location risk from two uniform readings: the value of observing their gap.**
-Two independent readings are uniform on $[\theta,\theta+1]$. A translation-equivariant
-symmetric rule subtracts $f(g)$ from the smaller reading, where $g$ is the observed gap.
-Its squared risk equals $1/24$ plus the mean squared departure of $f(g)$ from $(1-g)/2$
-under the gap density $2(1-g)$. That choice gives the corrected midrange. If the correction
-is restricted to a constant, the optimum is $1/3$ with risk $1/18$; forgetting the gap
-therefore costs exactly $1/72$. The integral is over the ordered unit-square triangle.
+/-- **A triangular double integral for a gap-dependent correction, and the best constant.**
+For $f:\mathbb R\to\mathbb R$ let $R(f)=2\int_0^1\int_0^{1-g}(x-f(g))^2\,dx\,dg$, an integral over
+the triangle $0\le x\le1-g$, $0\le g\le1$. For continuous $f$,
+$R(f)=1/24+2\int_0^1(1-g)(f(g)-(1-g)/2)^2\,dg$, so $1/24$ is the least value of $R$ over continuous
+$f$, attained at $f(g)=(1-g)/2$. For a constant $c$, $R(c)=1/18+(c-1/3)^2$, and every constant
+exceeds the value at $f(g)=(1-g)/2$ by at least $1/72$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §28.1, pp. 558–560 (estimation under a loss function).
-Proved here: the two uniform location risks and the value of the gap.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §28.1, pp. 558–560 (estimation under a loss function). Proved here: the integral
+identity, its least value and the comparison with constant corrections.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem uniform_gap_location_risk :
     let R := fun f : ℝ → ℝ => 2*(∫ g in (0:ℝ)..1, ∫ x in (0:ℝ)..(1-g),(x-f g)^2)
