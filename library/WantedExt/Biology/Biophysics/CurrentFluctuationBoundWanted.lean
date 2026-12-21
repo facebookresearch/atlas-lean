@@ -36,12 +36,13 @@ reciprocal-curvature form of the thermodynamic uncertainty relation,
 `I''(j_d^π) ≤ Σ^π / (2 (j_d^π)²)` on the rate function; reading `1 / I''` as the variance is the
 second-order expansion of the rate function and is not stated.
 
-`I(p, j)` and its contraction are defined in
-`Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe`.
-The theorem `psi_le_quadratic` is proved in
-`Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic`.
-That this contraction is the rate function of the empirical currents is the level-2.5 large
-deviation principle, which the source cites and which is not stated here. Edges with zero
+`Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe` defines `I(p, j)` and its
+contraction and proves `currentRate_le` and the edge entropy identity `meanCurrent_mul_force`.
+`Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic` proves `psi_le_quadratic`.
+Only the generalized-current bound `generalizedRate_le` remains wanted below.
+
+The source cites the level-2.5 large deviation principle to identify this contraction as the
+rate function of the empirical currents; that principle is not stated here. Edges with zero
 stationary current are excluded by hypothesis. The rate functions take values in `[0, ∞]`: a
 non-conservative current, or a value `j_d = x` attained by no conservative current, has rate
 `+∞`, as in the source.
@@ -70,21 +71,6 @@ open Finset Filter Topology
 open scoped ENNReal
 
 variable {N : ℕ}
-
-/-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
-`Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
-edge of positive rate), on every edge of positive rate, `r(y, z) > 0`, the stationary current and
-the force satisfy
-`j^π(y, z) F(y, z) = 2 j^π(y, z) arsinh (j^π(y, z) / a^π(y, z))`: the source's
-`σ^π = 2 j^π arcsinh (j^π / a^π)` for the steady state. `Setting` gives `r(z, y) > 0`
-(`r_symm_pos`) and `π(y), π(z) > 0` (`π_pos`).
-
-Source: Gingrich, Horowitz, Perunov and England (2016), text after Eq. (12), in the setting of
-p. 1. -/
-theorem_wanted meanCurrent_mul_force (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) (h : Setting r π)
-    (y z : Fin N) (hyz : 0 < r y z) :
-    meanCurrent r π y z * force r π y z =
-      2 * meanCurrent r π y z * Real.arsinh (meanCurrent r π y z / traffic r π y z)
 
 /-- **Dissipation bounds every generalized current** (Gingrich et al. 2016, Eqs. (4)–(5)). In
 the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
