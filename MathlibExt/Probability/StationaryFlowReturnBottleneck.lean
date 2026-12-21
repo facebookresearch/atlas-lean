@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Logic.Relation
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 import Mathlib.Tactic
 
 /-!
@@ -26,18 +27,8 @@ $|S|\cdot|S^c|\le N^2$; this example is not stated as a separate theorem.
 
 @[expose] public section
 namespace MathlibExt.Probability.StationaryFlowReturnBottleneck
-open Finset
+open Finset MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 variable {V : Type*} [Fintype V] [DecidableEq V]
-
-/-- **Flow leaving a set.** Count directed mass from a chosen set to its complement,
-not including flow between two vertices on the same side. For a stationary walk the flow
-on an ordered pair is the stationary mass at its start times its transition probability.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89.
-Vadhan counts directed edge boundaries. Here the weights may be arbitrary nonnegative balanced
-flows. -/
-noncomputable def outflow (F : V → V → ℝ) (S : Finset V) := ∑ i ∈ S,∑ j ∈ Sᶜ,F i j
 
 /-- **A balanced directed table has equal cut flows.** Over a finite vertex set, if
 each row total equals the same vertex's column total, the outgoing and incoming flows of
@@ -48,13 +39,14 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 source describes regular digraphs and stationary rows. The weighted cut identity is used here to
 quantify a return route. -/
 theorem cut (F : V → V → ℝ) (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (S : Finset V) :
-    outflow F S=outflow F Sᶜ := by
+    cutCapacity F S=cutCapacity F Sᶜ := by
   have e := sum_congr (s₁ := S) rfl (fun i _ ↦ bal i)
   simp_rw [← sum_add_sum_compl S (fun j ↦ F _ j)] at e
   have split i : (∑ j,F j i)=(∑ j ∈ S,F j i)+(∑ j ∈ Sᶜ,F j i) := (sum_add_sum_compl ..).symm
   simp_rw [split,sum_add_distrib] at e
   rw [sum_comm (s := S) (t := S) (f := fun i j ↦ F j i)] at e
-  unfold outflow; rw [compl_compl,sum_comm (s := Sᶜ) (t := S)]; linarith
+  unfold cutCapacity; simp only [← Finset.compl_eq_univ_sdiff]
+  rw [compl_compl,sum_comm (s := Sᶜ) (t := S)]; linarith
 
 /-- **Quantitative return path.** Let $F$ be a finite nonnegative real table whose row and
 column totals agree at each vertex, let $u,v$ be any vertices and $t$ any real number. If
@@ -79,8 +71,9 @@ theorem returnPath (F : V → V → ℝ) (nn : ∀ i j, 0 ≤ F i j)
     apply sum_lt_sum_of_nonempty ne; intro j hj; apply lt_of_not_ge; intro heavy
     exact (mem_compl.mp hj) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hi).2.tail heavy⟩)
   have strict := sum_lt_sum_of_nonempty (show S.Nonempty from ⟨v,sv⟩) bound
-  have incoming : F u v ≤ outflow F Sᶜ := by
-    unfold outflow; rw [compl_compl]; apply le_trans _ (single_le_sum (f := fun i ↦ ∑ j ∈ S,F i j)
+  have incoming : F u v ≤ cutCapacity F Sᶜ := by
+    unfold cutCapacity; simp only [← Finset.compl_eq_univ_sdiff]; rw [compl_compl]
+    apply le_trans _ (single_le_sum (f := fun i ↦ ∑ j ∈ S,F i j)
       (fun i _ ↦ sum_nonneg (fun j _ ↦ nn i j)) (mem_compl.mpr su))
     exact single_le_sum (fun j _ ↦ nn u j) sv
   rw [← cut F bal] at incoming
