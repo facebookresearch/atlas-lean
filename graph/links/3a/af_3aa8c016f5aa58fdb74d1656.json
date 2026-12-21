@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgyoneda/is-iso-map-dg-yoneda.md"}], "id": "af_3aa8c016f5aa58fdb74d1656", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.isIso_map_dgYoneda"}}]}

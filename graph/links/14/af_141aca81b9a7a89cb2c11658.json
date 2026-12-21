@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/toeplitz-hausdorff-general.md"}], "id": "af_141aca81b9a7a89cb2c11658", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.toeplitz_hausdorff_general"}}]}

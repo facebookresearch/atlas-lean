@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/majority-eq-default.md"}], "id": "af_20a9b959f81c4353ad11abbb", "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.OralMessages.majority_eq_default"}}]}

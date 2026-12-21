@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/galerkin-error-of-a-two-cell-bar/two-cells-interior-system.md"}], "id": "af_2658d1dce6083fff7bbf6904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalGalerkinError.twoCells_interior_system"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/back-extrapolated-size-exp-growth-path.md"}], "id": "af_1e83ded85442d0efa04a8f76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ClonalGrowthRate.backExtrapolatedSize_expGrowthPath"}}]}

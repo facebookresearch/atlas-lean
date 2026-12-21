@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/residue-units-map-injective.md"}], "id": "af_5a107621d664bbd7f0c5a94b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.residueUnitsMap_injective"}}]}

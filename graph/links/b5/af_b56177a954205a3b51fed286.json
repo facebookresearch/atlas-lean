@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/comp-rules.md"}], "id": "af_b56177a954205a3b51fed286", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.compRules"}}]}

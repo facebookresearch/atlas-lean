@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/is-negative-lorentz-map.md"}], "id": "af_5c95e42446a74c41865e8a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsNegativeLorentzMap"}}]}

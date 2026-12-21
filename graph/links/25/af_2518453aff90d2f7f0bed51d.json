@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/can-reach-sink.md"}], "id": "af_2518453aff90d2f7f0bed51d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.Intersection.canReachSink"}}]}

@@ -12,9 +12,11 @@ The first block has $n-d$ rows and the second has $m-d$; a block of size zero is
 
 ## Depends on
 
+
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../rings-and-fields/commutative-ring-with-identity.md)
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The shifted coefficient block for a subresultant](shifted-coefficient-block.md)
 
 ## Proof depends on
 
@@ -22,7 +24,7 @@ None; this is a definition.
 
 ## Expansion
 
-The local prerequisites still need the degree of a nonzero coefficient polynomial and the ordered coefficient block for the shifted inputs in D’Andrea–Hong–Krick–Szanto, §2, formula (1). The ordinary fixed-size Sylvester matrix uses different row and column conventions.
+The remaining prerequisite is a definition of the degree of a nonzero univariate polynomial in terms of its coefficients. The ordered shifted coefficient block is a separate prerequisite; the ordinary fixed-size Sylvester matrix does not replace it.
 
 ## Related results
 

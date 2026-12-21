@@ -2,7 +2,7 @@
 
 Let $k$ be a number field and $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over $k$, with a [polarization](../../polarization.md) $L$, the class in the Néron–Severi
+$g \ge 1$ over $k$, with a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, the class in the Néron–Severi
 group of an ample invertible sheaf on $A$, and let $\deg_L A = (L^g)$ be the degree of $A$ for $L$.
 For an embedding $\sigma \colon k \hookrightarrow \mathbb{C}$, let $A_\sigma$ be the complex abelian
 variety obtained by [extension of scalars](../../stable-faltings-height/field-base-change.md),
@@ -52,7 +52,7 @@ $$\frac{1}{[k : \mathbb{Q}]} \sum_{\sigma} \delta(A_\sigma, L_\sigma)^{-2} \le 2
 \max\bigl(1, h(A), \log \deg_L A\bigr),$$
 
 with $h(A) = h_F(A) + \frac{g}{2} \log \pi$ and $x$ the [degree ratio](degree-ratio.md) of $(A,
-L)$. By Riemann–Roch ([line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md),
+L)$. By Riemann–Roch ([line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md),
 item 2, with item 3 for $\chi(L) = h^0(A, L)$), $\deg_L A = g!\, h^0(A, L) \ge g!$, and the
 [estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md) $g \le 2 \max(1, \log g!)$ gives $\frac{g}{2} \le \max(1, \log
 \deg_L A)$, hence $h(A) \le \log(\pi e) \max(1, h_F(A), \log \deg_L A)$. As $23 \log(\pi e) \le 50$
@@ -62,7 +62,7 @@ and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $A_\sigma$
 - [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
@@ -79,7 +79,7 @@ and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 - [Mean of the inverse squares of the essential minima](mean-of-the-essential-minima.md)
   (Corollaire 4.6)
 - [The degree ratio of a polarized abelian variety](degree-ratio.md), for $x \le (\deg_L A)^{-1/g}$
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\deg_L A =
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $\deg_L A =
   g!\, h^0(A, L)$
 - [Two numerical estimates for the period theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md)
 

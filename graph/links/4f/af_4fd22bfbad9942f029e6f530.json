@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/precedence-constrained-list-scheduling/span-le-iff.md"}], "id": "af_4fd22bfbad9942f029e6f530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrecedenceSchedule.span_le_iff"}}]}

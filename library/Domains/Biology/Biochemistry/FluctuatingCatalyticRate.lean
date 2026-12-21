@@ -535,8 +535,10 @@ private theorem prefix_eq {n : ℕ} (t : Fin (n + 1) → ℝ≥0) (ht : Monotone
     rw [← add_sum_erase _ _ (mem_Iic.mpr le_rfl), herase, ih, Fin.cons_succ]
     rw [tsub_add_cancel_of_le (ht (Fin.castSucc_le_succ j))]
 
-/-- Sum over paths equals a matrix power. -/
-private theorem sum_paths {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) (n : ℕ)
+/-- For a finite state space, summing the initial weight times the product of `n` successive
+matrix entries over all paths gives the pairing of the initial weights with the row sums of
+`A ^ n`. -/
+theorem sum_paths {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) (n : ℕ)
     (w : ι → ℝ) :
     ∑ j : Fin (n + 1) → ι, w (j 0) * ∏ k : Fin n, A (j k.castSucc) (j k.succ) =
       w ⬝ᵥ (A ^ n *ᵥ 1) := by

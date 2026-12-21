@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-pushforward/fiber-pushforward-functor.md"}], "id": "af_be0c918a1c5d48fabacc903b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.fiberPushforwardFunctor"}}]}

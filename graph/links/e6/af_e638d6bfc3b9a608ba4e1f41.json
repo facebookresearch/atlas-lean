@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-xor-entropy-gap/xor-prob.md"}], "id": "af_e638d6bfc3b9a608ba4e1f41", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.BinaryXorEntropyGap.xorProb"}}]}

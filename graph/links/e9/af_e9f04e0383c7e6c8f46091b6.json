@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/change-base-change-base-symm.md"}], "id": "af_e9f04e0383c7e6c8f46091b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.changeBase_changeBase_symm"}}]}

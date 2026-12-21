@@ -13,7 +13,7 @@ A Bernoulli($q$) coin dominates a Bernoulli($p$) coin when $p \le q$, and domina
 ## Depends on
 
 - [First-order stochastic domination](first-order-stochastic-domination.md)
-- [Poisson-binomial mass function](../../distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md)
+- [Poisson-binomial mass function](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md)
 
 ## Proof depends on
 

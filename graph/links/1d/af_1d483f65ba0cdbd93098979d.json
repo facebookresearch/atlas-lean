@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-shortfall/lift-cost.md"}], "id": "af_1d483f65ba0cdbd93098979d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedShortfall.liftCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/information-gain-in-decision-trees/info-gain-nonneg.md"}], "id": "af_e64db6a2c6953935e76df7b5", "object": [{"location": {"declaration": "Cslib.MachineLearning.InformationTheory.infoGain_nonneg"}}]}

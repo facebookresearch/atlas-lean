@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/one-le-sum-weight.md"}], "id": "af_052c0007dbcfa1bc69fbe01e", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PartitionFunction.one_le_sum_weight"}}]}

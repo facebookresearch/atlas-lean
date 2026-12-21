@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/scale-and-speed-of-one-dimensional-diffusions/scale-function-from.md"}], "id": "af_8979d4a0ebdd5d913699e93f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.scaleFunctionFrom"}}]}

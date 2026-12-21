@@ -16,7 +16,7 @@ Theorem 8 of the source (p. 21): once $\mathcal{C} \ne \varnothing$, that is, on
 ## Proof depends on
 
 - [A subexponential allowing contraction encodes an r.e.-complete word rewriting system in the Lambek calculus with the unit](rewriting-encoding.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

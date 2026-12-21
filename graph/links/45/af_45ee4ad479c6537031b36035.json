@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/genus-one-place-gate-and-the-point-class-equival/point-divisor.md"}], "id": "af_45ee4ad479c6537031b36035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.pointDivisor"}}]}

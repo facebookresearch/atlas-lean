@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/is-controllable-on-iff-bijective-gramian.md"}], "id": "af_2221761e6fa8dddaf5d990a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.isControllableOn_iff_bijective_gramian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/randomized-rounding-for-max-sat/rounding-factor.md"}], "id": "af_b00269e300b3f4fd7e2096c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.MaxSat.roundingFactor"}}]}

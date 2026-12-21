@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/calkin/subsingleton-of-finite-dimensional.md"}], "id": "af_940b8341bd505fd9bb395c5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CalkinAlgebra.subsingleton_of_finiteDimensional"}}]}

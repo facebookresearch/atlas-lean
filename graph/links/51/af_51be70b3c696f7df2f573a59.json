@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/commuting-families-and-joint-eigenvectors/exists-eq-sum-smul-pow-of-diagonal-conj.md"}], "id": "af_51be70b3c696f7df2f573a59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_eq_sum_smul_pow_of_diagonal_conj"}}]}

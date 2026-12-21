@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/exists-of-fermat-counterexample.md"}], "id": "af_49100d195b311c0d64f65ba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FreyPackage.exists_of_fermat_counterexample"}}]}

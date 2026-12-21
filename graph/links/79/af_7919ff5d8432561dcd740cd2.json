@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-canonical-optimal-dual-canonical-iff.md"}], "id": "af_7919ff5d8432561dcd740cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isCanonicalOptimalDual_canonical_iff"}}]}

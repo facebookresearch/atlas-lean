@@ -29,8 +29,8 @@ from which, with Mumford's theory of theta structures, Pazuki states these remar
 
 ## Proof depends on
 
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../rigidity-line-bundles-and-duality/theorem-of-the-cube.md)
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md)
 
 ## Sources
 

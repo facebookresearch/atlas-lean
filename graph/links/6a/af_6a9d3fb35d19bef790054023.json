@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/universal-confidence-set-2.md"}], "id": "af_6a9d3fb35d19bef790054023", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.UniversalInference.universalConfidenceSet"}}]}

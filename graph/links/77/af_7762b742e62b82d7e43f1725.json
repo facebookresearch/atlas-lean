@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/two-mul-finrank-le.md"}], "id": "af_7762b742e62b82d7e43f1725", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsTotallyIsotropic.two_mul_finrank_le"}}]}

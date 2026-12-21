@@ -97,7 +97,9 @@ end
 
 private abbrev IntegerBlock := (ℕ →₀ ℕ) × ℕ × ℕ
 
-private theorem periodicTheta_apply (L : List ℕ) (m j : ℕ) :
+/-- The digit of the maximal block at `j` is the reflected periodic digit if `j < m`,
+and zero otherwise. -/
+public theorem periodicTheta_apply (L : List ℕ) (m j : ℕ) :
     periodicTheta L m j = if j < m then L.getD ((m - 1 - j) % L.length) 0 else 0 := by
   classical
   simp [periodicTheta, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq',
@@ -114,7 +116,8 @@ private theorem IsLBlock.digit_eq {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j :
   · rfl
   · simpa only [Finsupp.filter_apply, ite_eq_left hj] using DFunLike.congr_fun hfilter j
 
-private theorem IsLBlock.digit_zero {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j : ℕ}
+/-- Outside its interval `[lo, u)` an integer block has zero digits. -/
+public theorem IsLBlock.digit_zero {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j : ℕ}
     (h : IsLBlock L δ lo u) (hj : j ∉ Set.Ico lo u) : δ j = 0 := by
   by_cases hjlo : j < lo
   · rcases h.2.2 with ⟨rfl, _⟩ | ⟨_, _, hfilter⟩
@@ -157,6 +160,41 @@ private theorem exists_finset_integerBlocks {L : List ℕ} {μ : ℕ →₀ ℕ}
   · intro j
     rw [hsum, ← List.sum_toFinset Prod.fst hnodup, Finsupp.finsetSum_apply]
 
+/-- A positive-width maximal block belongs to the periodic collection as a single block. -/
+public theorem periodicTheta_mem {L : List ℕ} {m : ℕ} (hm : 0 < m) :
+    periodicTheta L m ∈ periodicZeckendorfCollection L := by
+  refine ⟨[(periodicTheta L m, 0, m)], ?_, by simp, by simp⟩
+  intro t ht
+  obtain rfl := List.mem_singleton.mp ht
+  exact ⟨hm, hm, Or.inl ⟨rfl, rfl⟩⟩
+
+/-- Every digit in a periodic Zeckendorf collection is bounded by the sum of the entries
+of its defining list. -/
+public theorem periodicZeckendorfCollection_digit_le_sum {L : List ℕ} {μ : ℕ →₀ ℕ}
+    (hμ : μ ∈ periodicZeckendorfCollection L) (i : ℕ) : μ i ≤ L.sum := by
+  have hbound (k : ℕ) : L.getD k 0 ≤ L.sum := by
+    rw [List.getD_eq_getElem?_getD]
+    by_cases hk : k < L.length
+    · rw [List.getElem?_eq_getElem hk, Option.getD_some]
+      exact List.le_sum_of_mem (List.getElem_mem hk)
+    · simp [List.getElem?_eq_none (not_lt.mp hk)]
+  obtain ⟨S, hS, hd, hsum⟩ := exists_finset_integerBlocks hμ
+  rw [hsum]
+  by_cases h : ∃ b ∈ S, i ∈ Set.Ico b.2.1 b.2.2
+  · obtain ⟨b, hb, hi⟩ := h
+    rw [Finset.sum_eq_single_of_mem b hb fun c hc hcb =>
+      (hS c hc).digit_zero fun hj => Set.disjoint_left.mp (hd hc hb hcb) hj hi]
+    refine le_trans (b := periodicTheta L b.2.2 i) ?_ ?_
+    · rcases hi.1.eq_or_lt with heq | hlt
+      · rw [← heq]
+        exact (hS b hb).first_digit_le
+      · exact ((hS b hb).digit_eq hlt).le
+    · rw [periodicTheta_apply, ite_eq_left hi.2]
+      exact hbound _
+  · push Not at h
+    rw [Finset.sum_eq_zero fun b hb => (hS b hb).digit_zero (h b hb)]
+    exact Nat.zero_le _
+
 -- The list-length, leading digit of L, nonzero-block, and strictness conditions are kept
 -- as in Lemma 9. The finite argument only needs inclusion and the nonzero leading digit of L'.
 set_option linter.unusedVariables false in
@@ -183,11 +221,7 @@ public theorem exists_lStarBlockSum_of_properLStarBlock (L L' : List ℕ)
     simpa only [hstart] using periodicTheta_reflect L hmb hj
   have hlast : ζ b < periodicTheta L m 0 := by
     simpa only [htheta 0 hm, Nat.sub_zero] using hend
-  have hmem : periodicTheta L m ∈ periodicZeckendorfCollection L := by
-    refine ⟨[(periodicTheta L m, 0, m)], ?_, by simp, by simp⟩
-    intro t ht
-    obtain rfl := List.mem_singleton.mp ht
-    exact ⟨hm, hm, Or.inl ⟨rfl, rfl⟩⟩
+  have hmem : periodicTheta L m ∈ periodicZeckendorfCollection L := periodicTheta_mem hm
   obtain ⟨S, hS, hdisj, hsum⟩ := exists_finset_integerBlocks (hsub.subset hmem)
   have hdigit (t : IntegerBlock) (ht : t ∈ S) {j : ℕ} (hj : j ∈ Set.Ico t.2.1 t.2.2) :
       periodicTheta L m j = t.1 j := by
@@ -272,15 +306,17 @@ public theorem exists_lStarBlockSum_of_properLStarBlock (L L' : List ℕ)
     exact Nat.sub_le ..
   · exact ⟨(reflect last).1, by simpa [reflect, hlastlo'] using hlastI⟩
 
--- The open block start can be recovered by reading digits from the left. An uncovered
--- zero resets the start just as a one-place zero block does.
-private def blockStartAfter (L : List ℕ) (x : ℕ → ℕ) : ℕ → ℕ
+/-- Starting index of the open block after reading the first `i` digits. Initially `0`,
+the start resets to `j + 1` just when digit `j` differs from the open maximal block. -/
+@[expose] public def blockStartAfter (L : List ℕ) (x : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | i + 1 => if x i = maxLStarBlock L (blockStartAfter L x i) i then blockStartAfter L x i
     else i + 1
 
-private theorem start_at_boundary {L : List ℕ} (he : L.getD 0 0 ≠ 0) {I : Set (ℕ × ℕ)}
-    {x : ℕ → ℕ} (h : IsLStarBlockSum L I x) (i : ℕ) :
+/-- For a block sum with nonzero first list entry, the start computed from the first `i`
+digits is the start of the block containing `i`, or `i` if there is no such block. -/
+public theorem blockStartAfter_eq_of_isLStarBlockSum {L : List ℕ} (he : L.getD 0 0 ≠ 0)
+    {I : Set (ℕ × ℕ)} {x : ℕ → ℕ} (h : IsLStarBlockSum L I x) (i : ℕ) :
     (∀ p ∈ I, i ∈ Set.Icc p.1 p.2 → blockStartAfter L x i = p.1) ∧
       ((∀ p ∈ I, i ∉ Set.Icc p.1 p.2) → blockStartAfter L x i = i) := by
   induction i with
@@ -317,7 +353,8 @@ private theorem start_at_boundary {L : List ℕ} (he : L.getD 0 0 ≠ 0) {I : Se
       by_contra! hn
       exact hnone q hq ⟨hqi.1.trans (Nat.le_succ _), by have := hqi.2; omega⟩
 
-private theorem blockStartAfter_congr {L : List ℕ} {x y : ℕ → ℕ} (b : ℕ)
+/-- Equal prefixes give the same open block start. -/
+public theorem blockStartAfter_congr {L : List ℕ} {x y : ℕ → ℕ} (b : ℕ)
     (h : ∀ i < b, x i = y i) : blockStartAfter L x b = blockStartAfter L y b := by
   induction b with
   | zero => rfl
@@ -440,9 +477,9 @@ public theorem mem_lStarCollection_of_lStarBar_decomposition (L L' : List ℕ)
   have hbfree : ∀ p ∈ J, b ∉ Set.Icc p.1 p.2 := fun p hp hi => (hend p hp).not_ge hi.2
   have hbstart : blockStartAfter L' ε b = b :=
     (blockStartAfter_congr b (fun i hi => (ite_eq_left hi).symm : ∀ i < b, ε i = preDigits i)).trans
-      ((start_at_boundary he' hJ b).2 hbfree)
+      ((blockStartAfter_eq_of_isLStarBlockSum he' hJ b).2 hbfree)
   have hcut (p : ℕ × ℕ) (hp : p ∈ K) (hi : b ∈ Set.Icc p.1 p.2) : p.1 = b :=
-    ((start_at_boundary he' hK b).1 p hp hi).symm.trans hbstart
+    ((blockStartAfter_eq_of_isLStarBlockSum he' hK b).1 p hp hi).symm.trans hbstart
   have hmax : maxLStarBlock L b b ≠ 0 := by
     rw [maxLStarBlock_of_le le_rfl]; simpa using he
   refine ⟨?_, {p ∈ K | b ≤ p.1}, ?_, ?_, ?_, ?_⟩

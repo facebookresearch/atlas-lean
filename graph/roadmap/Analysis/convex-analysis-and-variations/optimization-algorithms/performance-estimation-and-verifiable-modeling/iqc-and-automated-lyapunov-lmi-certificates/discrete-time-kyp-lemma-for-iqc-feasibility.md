@@ -26,7 +26,7 @@ When $A$ is Schur stable ($\rho(A) < 1$), the non-strict version ($\preceq 0$) h
 ## Proof depends on
 
 - [The bounded-real lemma](../../../../control-theory/optimal-robust-and-adaptive-control/robust-and-h-infinity-control/the-bounded-real-lemma.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Sources
 

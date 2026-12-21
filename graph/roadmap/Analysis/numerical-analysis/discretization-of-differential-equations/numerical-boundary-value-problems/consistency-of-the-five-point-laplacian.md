@@ -17,7 +17,7 @@ Each of the two second differences differs from the corresponding second derivat
 
 ## Proof depends on
 
-- [Error of the second difference quotient](../../numerical-differentiation/second-difference-quotient-error.md)
+- [Error of the second difference quotient](../../quadrature-interpolation-and-differentiation/numerical-differentiation/second-difference-quotient-error.md)
 
 ## Sources
 

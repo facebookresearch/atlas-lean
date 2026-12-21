@@ -30,7 +30,7 @@ and dividing every statistic by $\lambda$ restores a $\chi^2_1$ null distributio
 
 ## Proof depends on
 
-- [The square of a standard normal variable is chi-square with one degree of freedom](../../../../Probability/distributions/continuous/chi-square-distribution/gaussian-real-map-sq.md): the squared Gaussian frequency difference
+- [The square of a standard normal variable is chi-square with one degree of freedom](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/gaussian-real-map-sq.md): the squared Gaussian frequency difference
 
 ## Expansion
 

@@ -27,7 +27,7 @@ Proof: since $x$ solves every equation, $x_{k+1} - x$ is orthogonal to $x_{k+1} 
 
 ## Related topics
 
-- [Projection methods for linear systems](../../../Analysis/numerical-analysis/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods.
+- [Projection methods for linear systems](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods.
 - [Randomized range finder](../randomized-range-finder/README.md)
 - [Conjugate gradient method](../iterative-methods-for-linear-systems/conjugate-gradient-method/README.md): the comparison the source makes for overdetermined systems, through the normal equations.
 

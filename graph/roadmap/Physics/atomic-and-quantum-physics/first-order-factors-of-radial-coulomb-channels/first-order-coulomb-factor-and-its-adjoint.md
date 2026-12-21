@@ -17,7 +17,7 @@ The normalization is for the reduced radial measure $dr$.
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): on every compact interval away from zero the kernel equations have the integrating factors for $f'=w_\ell f$ and $h'=-w_\ell h$. They give multiples of $r^{\ell+1}e^{-c_\ell r}$ and $r^{-\ell-1}e^{c_\ell r}$, respectively; the latter is not square integrable.
-- [Euler's gamma integral](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): for the normalization, integrate $r^{2\ell+2}e^{-2c_\ell r}$ with shape $2\ell+3$ and rate $2c_\ell$.
+- [Euler's gamma integral](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): for the normalization, integrate $r^{2\ell+2}e^{-2c_\ell r}$ with shape $2\ell+3$ and rate $2c_\ell$.
 - [Recurrence of the gamma function](../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md): the integer gamma value here is $\Gamma(2\ell+3)=(2\ell+2)!$, using $\Gamma(1)=1$ from its defining integral.
 
 ## Expansion

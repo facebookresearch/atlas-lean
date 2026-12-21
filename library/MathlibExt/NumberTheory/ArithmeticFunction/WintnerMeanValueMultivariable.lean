@@ -280,11 +280,21 @@ private lemma moebius_inv_1d (N : ℕ) (hN : 0 < N) (Q : ℕ → ℂ) :
   have hmem : N ∈ N.divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hNne⟩
   simp only [hmem, ite_true]
 
-/-- Multivariable Möbius inversion: `f` is recovered from its `wG`-transform. -/
-private lemma wG_inversion (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : (Fin k → ℕ))
+/-- Multivariable Möbius inversion: for a tuple `n` of positive integers, `f n` is the sum
+of the Möbius convolution of `f` over all tuples of positive divisors of `n`. The tuples
+in each sum are indexed from zero, so the divisor in coordinate `i` is `d i + 1`. -/
+theorem moebius_inversion_multivariable (k : ℕ) (f : (Fin k → ℕ) → ℂ) (n : Fin k → ℕ)
     (hn : ∀ i, 0 < n i) :
+    let conv := fun m : Fin k → ℕ =>
+      ∑ d : (i : Fin k) → Fin (m i),
+        if ∀ i, (d i : ℕ) + 1 ∣ m i then
+          (∏ i, (ArithmeticFunction.moebius ((d i : ℕ) + 1) : ℂ)) *
+            f (fun i => m i / ((d i : ℕ) + 1))
+        else 0
     f n = ∑ d : (i : Fin k) → Fin (n i),
-      if ∀ i, (d i : ℕ) + 1 ∣ n i then wG k f (fun i => (d i : ℕ) + 1) else 0 := by
+      if ∀ i, (d i : ℕ) + 1 ∣ n i then conv (fun i => (d i : ℕ) + 1) else 0 := by
+  change f n = ∑ d : (i : Fin k) → Fin (n i),
+    if ∀ i, (d i : ℕ) + 1 ∣ n i then wG k f (fun i => (d i : ℕ) + 1) else 0
   induction k with
   | zero =>
     have hwG0 : ∀ m : Fin 0 → ℕ, wG 0 f m = f n := by
@@ -478,7 +488,9 @@ private lemma box_avg_eq_tsum (k : ℕ) (f : (Fin k → ℕ) → ℂ) :
           wG k f (fun i => (d i : ℕ) + 1) else 0) := by
     intro n
     have hpos : ∀ i, 0 < (n i : ℕ) + 1 := fun i => Nat.succ_pos _
-    have hinv := wG_inversion k f (fun i => (n i : ℕ) + 1) hpos
+    have hinv : f (fun i => (n i : ℕ) + 1) = ∑ d : (i : Fin k) → Fin ((n i : ℕ) + 1),
+        if ∀ i, (d i : ℕ) + 1 ∣ (n i : ℕ) + 1 then wG k f (fun i => (d i : ℕ) + 1) else 0 :=
+      moebius_inversion_multivariable k f _ hpos
     set φ : ((i : Fin k) → Fin ((n i : ℕ) + 1)) → ((i : Fin k) → Fin (x i)) :=
       fun e i => (⟨(e i : ℕ), lt_of_lt_of_le (e i).2 (Nat.succ_le_of_lt (n i).2)⟩ : Fin (x i))
     have hφval : ∀ e : (i : Fin k) → Fin ((n i : ℕ) + 1), ∀ i, ((φ e i : Fin (x i)) : ℕ)

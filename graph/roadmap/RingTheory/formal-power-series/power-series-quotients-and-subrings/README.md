@@ -18,3 +18,4 @@ Quotients of power-series rings and their base change, two-variable initial form
 - [Integrality of power-series coefficients](mem-range-map-of-monic-of-mul-mem-range.md)
 - [A prime monic polynomial over a power-series ring](prime-and-is-domain-adjoin-root-of-monic.md)
 - [Base change to integral power series is injective and detects coefficient submodules](integral-series-base-change.md)
+- [Bases of finite quotients of power series rings over a Noetherian local ring](subst-basis/README.md)

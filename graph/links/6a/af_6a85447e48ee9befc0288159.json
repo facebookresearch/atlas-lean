@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/upper-lebesgue-sum/upper-partition-integral.md"}], "id": "af_6a85447e48ee9befc0288159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.upperPartitionIntegral"}}]}

@@ -19,12 +19,12 @@ so $f$ is strictly convex on $\mathbb{R}$.
 ## Depends on
 
 - [Soundness of DCP syntactic curvature verification](soundness-of-dcp-curvature-verification.md)
-- [Positive semidefinite Hessian implies convexity](../../../second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md)
+- [Positive semidefinite Hessian implies convexity](../../../convex-functions/second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md)
 
 ## Proof depends on
 
 - [Soundness of DCP syntactic curvature verification](soundness-of-dcp-curvature-verification.md)
-- [Positive semidefinite Hessian implies convexity](../../../second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md)
+- [Positive semidefinite Hessian implies convexity](../../../convex-functions/second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md)
 
 ## Sources
 
