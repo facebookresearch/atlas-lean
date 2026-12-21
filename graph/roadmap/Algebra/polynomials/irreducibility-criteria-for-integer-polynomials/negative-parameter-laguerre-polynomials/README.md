@@ -7,6 +7,7 @@ Here the Laguerre parameter varies with the degree as $-1-n-r$. The two articles
 - [Finite degree ranges for the Laguerre Galois computation](finite-galois-degree-ranges.md)
 - [A Laguerre Newton polygon edge of slope one over a prime](laguerre-newton-slope-one-over-p.md)
 - [Nonsquare products in a short progression of odd integers](odd-progression-nonsquare-products.md)
+- [The rightmost Newton slope of a negative-parameter Laguerre polynomial](rightmost-newton-slope.md)
 
 ## Related results
 
