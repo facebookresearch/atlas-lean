@@ -19,11 +19,12 @@ open Finset Matrix
 open scoped BigOperators
 
 /-- **Independent flips of a binary sign give orthogonal innovations and a factored determinant.**
-Start with a fair sign and multiply by independent signs with means in $[-1,1]$. All path
-values have mean zero, and the covariance of two sites is the product of the intervening
-means. Subtracting each one-step prediction gives a residual orthogonal to every earlier
-site and with variance $1-r^2$ at an edge of mean $r$. The covariance determinant is the
-product of these variances, including when an edge is deterministic.
+For $n\ge0$, $q_0=0$ and $|q_i|\le1$, the weights $p(s)=\prod_{i=0}^n((1+q_is_i)/2)$ on
+$s\in\{-1,1\}^{n+1}$ are nonnegative and sum to one. Under these weights let
+$X_i=\prod_{t=0}^is_t$. All $X_i$ have mean zero, and for $i\le j$ the correlation of $X_i$
+and $X_j$ is $\prod_{i<t\le j}q_t$. The residual $X_{k+1}-q_{k+1}X_k$ is orthogonal to every
+$X_j$ with $j\le k$ and has second moment $1-q_{k+1}^2$. The determinant of the correlation
+matrix is $\prod_{k=1}^n(1-q_k^2)$, including when an edge is deterministic.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.56, p. 66, considers broadcasts of a uniform sign through
