@@ -17,8 +17,10 @@ import Mathlib.Tactic
 @[expose] public section
 namespace ParseDirectory
 
-/-- **A terminal occurrence is a labelled leaf and a binary production occurrence an ordered pair.**
-Tree equality retains the entire bracketing and all leaf labels, not just the terminal word.
+/-- **A tree has labelled leaves and unlabelled ordered binary internal nodes.**
+Internal nodes carry no nonterminal label, so two subtrees with the same children are equal even
+when a grammar would derive them from different nonterminals. Tree equality retains the entire
+bracketing and all leaf labels, not just the terminal word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, binary production shapes, p. 15,
