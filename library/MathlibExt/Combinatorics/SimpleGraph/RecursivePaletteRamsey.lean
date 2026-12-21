@@ -723,7 +723,6 @@ theorem recursiveCrossColour_changes_membership {K : Type*} [DecidableEq K]
 theorem recursiveCrossColour_same_left_coordinate
     {K : Type*} [DecidableEq K] {H s : ℕ}
     (P Q : Finset K) (a b : Fin s ↪ K)
-    (_ha : ∀ d, a d ∈ Q \ P)
     (hb : ∀ d, b d ∈ P \ Q)
     (f g : (Fin s → Fin H) → (Fin s → Fin H))
     (hcover : IsCoordinateCovering f g)
@@ -843,7 +842,7 @@ theorem paletteCrossColour_same_left_label
     paletteBlockLabel C hC P hP colour hactive u =
       paletteBlockLabel C hC P hP colour hactive u' := by
   obtain ⟨d, hd, hequal⟩ :=
-    recursiveCrossColour_same_left_coordinate P Q a b ha hb f g hcover
+    recursiveCrossColour_same_left_coordinate P Q a b hb f g hcover
       (paletteBlockVector C hC hj P hP a
         (fun d => (Finset.mem_sdiff.mp (ha d)).2) u)
       (paletteBlockVector C hC hj P hP a
