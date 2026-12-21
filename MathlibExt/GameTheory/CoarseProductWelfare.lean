@@ -29,8 +29,7 @@ use joint action probabilities. This expected-payoff notation is defined here. -
 def pay {I J : Type*} [Fintype I] [Fintype J] (μ u : I → J → ℝ) := ∑ i, ∑ j, μ i j * u i j
 
 /-- **Exact coarse-to-product deviation transfer.** Compare a joint action law with its
-independent marginals. For any fixed row and fixed column deviations, their expected reward
-terms are unchanged. The sum of their two deviation gains under independent play equals
+independent marginals. The sum of the two fixed-deviation gains under independent play equals
 the sum under joint play plus joint expected welfare minus independent expected welfare.
 Hence any terms of welfare depending only on one player's action can be removed from this
 correction. Neither independence of the original recommendations nor obedience is assumed.
