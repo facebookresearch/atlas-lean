@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/optimal-likelihood.md"}], "id": "af_d9601e83c8dcc537cfafb265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonMutationTreeLikelihood.optimalLikelihood"}}]}

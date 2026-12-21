@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/functoriality-of-the-two-sided-bar-in-its-module/bar-data-hom.md"}], "id": "af_7f3deecf738310ed4b473edd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barDataHom"}}]}

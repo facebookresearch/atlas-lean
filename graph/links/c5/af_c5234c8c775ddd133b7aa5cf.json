@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/decoder-inclusion.md"}], "id": "af_c5234c8c775ddd133b7aa5cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaComponent.decoder_inclusion"}}]}

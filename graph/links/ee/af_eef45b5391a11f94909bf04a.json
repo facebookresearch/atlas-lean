@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/decidability-of-validity-for-the-extende.md"}], "id": "af_eef45b5391a11f94909bf04a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Henkin.HasDecidableValidity"}}]}

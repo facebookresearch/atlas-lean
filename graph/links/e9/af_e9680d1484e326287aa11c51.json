@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/le-of-comma-path.md"}], "id": "af_e9680d1484e326287aa11c51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_of_comma_path"}}]}

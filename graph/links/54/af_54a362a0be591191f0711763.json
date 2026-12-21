@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/binding-laws-for-scoped-f-terms/ty-subst-id.md"}], "id": "af_54a362a0be591191f0711763", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.tySubst_id"}}]}

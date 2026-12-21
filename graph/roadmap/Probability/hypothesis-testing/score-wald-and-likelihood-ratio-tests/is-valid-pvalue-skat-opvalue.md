@@ -4,7 +4,7 @@ Let `X` be a real `n × q` covariate matrix and `V` a real `n × n` matrix such 
 invertible, where `V⁻¹` is the inverse of `V`, or `0` when `V` is singular. Let `G` be a real
 `n × m` genotype matrix, `a ∈ ℝᵐ` variant weights, `ρ` any real number and `α ∈ ℝ^q`. Under the
 null model `y ~ N(X α, V)` the [SKAT-O p-value](skat-opvalue.md) `p_ρ` is
-[valid](../valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md):
+[valid](../multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md):
 
 `ℙ₀(p_ρ(y) ≤ t) ≤ t` for every `t ∈ [0, 1]`.
 

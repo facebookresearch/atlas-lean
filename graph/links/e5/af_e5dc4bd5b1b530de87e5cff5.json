@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/discrete-topological-representations-from-group/of-carrier.md"}], "id": "af_e5dc4bd5b1b530de87e5cff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiscreteAbelianAction.of_carrier"}}]}

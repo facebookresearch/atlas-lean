@@ -4,6 +4,11 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Expansion
 
+- Prove that the successive return times to $A$ satisfy $r_0=0$ and $r_{k+1}-r_k=r\circ I^k$ on $A$ for every $k\ge0$, where $I$ is the [induced map](return-clock-and-section-law.md) and $r$ the [first return time](return-clock-and-section-law.md) (Zweimüller, 2009, Section 3, (3.6), p. 14).
+- Prove that for nonnegative $f$ in [$L^1(\mu)$](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), with [integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md) $\int_X f\,d\mu$ and with $r_m$ the time of the $m$th return to $A$, $S_{r_m}f/m\to(\int_X f\,d\mu)/\mu(A)$ for [almost every](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(ii), (3.13), p. 15).
+- Prove that for nonnegative $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(iii), pp. 15–16).
+- Prove that for nonnegative $f\in L^1(\mu)$ the convergence $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ holds for almost every point of $X$ (Zweimüller, 2009, Section 3, proof of Theorem 3(i), p. 15).
+
 - Write $I$ for the induced map and $r$ for the positive return time to $A$. For $a\in A$ on a recurrent orbit define $F(a)=\sum_{j=0}^{r(a)-1}f(T^ja)$, the sum from the current visit up to but **not including** the next. This is measurable, with an arbitrary measurable convention on the null exceptional set. If $r_0=0$ and $r_k$ is the time of the $k$th positive visit, then $r_{k+1}-r_k=r(I^ka)$ and $S_{r_k}f(a)=\sum_{j=0}^{k-1}F(I^ja)$.
 - For nonnegative measurable $f$ the occupation identity is $\int_A F\,dm_A=\int_X f\,d\mu$ with the **unnormalised restriction** $m_A$. For $f=1_B$ and $B\cap A=\varnothing$ of finite measure, induce first on $A\cup B$. Its clock between two $A$-visits is one plus the number of $B$-visits in that excursion. Kac’s formula on the finite section gives $\int_A(1+F)\,dm_A=\mu(A\cup B)$. For $B\subseteq A$ one has $F=1_B$ on $A$; splitting sets and using monotone convergence proves the general identity. For integrable signed $f$ the excursion is integrable by domination by the excursion of $|f|$.
 - For $B\subseteq A$ measurable and $r_k<n\le r_{k+1}$ on an orbit starting at $a\in A$, time zero contributes a visit, giving $N_n=k+1$ and $S_n1_B(a)=\sum_{j=0}^k1_B(I^ja)$. The two boundary conventions matter at an actual return time.
@@ -18,7 +23,12 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Proof depends on
 
-- [Pointwise convergence for an integrable real observable on an ergodic probability system](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Pointwise convergence for an integrable real observable on an ergodic probability system](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Summing an observable over one excursion](induced-function.md)
+- [Induced sums and the occupation identity](induced-sums-and-occupation.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Sources
 

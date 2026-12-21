@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/expansions-of-presburger-arithmetic/sentence-to-real.md"}], "id": "af_f17a4459856d730688abf311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.sentenceToReal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/discrete-topological-representations-from-group/hom-equiv.md"}], "id": "af_93b539f4903864a770075ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiscreteAbelianAction.homEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-kpp-travelling-waves/mem-trapping-triangle-of-is-front.md"}], "id": "af_665955e26204436c07828429", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.mem_trappingTriangle_of_isFront"}}]}

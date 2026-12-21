@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tate-module/coe-level-proj-map.md"}], "id": "af_131abd1d05d594ebb167e6d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Module.Torsion.TateModule.coe_levelProj_map"}}]}

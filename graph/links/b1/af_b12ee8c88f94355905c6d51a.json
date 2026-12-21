@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/theta-q-series-partitions/hyperbolicity-of-jensen-polynomials/coef-eq-integral.md"}], "id": "af_b12ee8c88f94355905c6d51a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ColoredPartitionsJensen.coef_eq_integral"}}]}

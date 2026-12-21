@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/exponential-time-k-sat-algorithms/satisfies-of-mem-walk-support.md"}], "id": "af_1ffd51fd6206838aad7007d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.Schoening.satisfies_of_mem_walk_support"}}]}

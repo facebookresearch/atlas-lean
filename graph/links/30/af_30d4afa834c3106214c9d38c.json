@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/tendsto-roots.md"}], "id": "af_30d4afa834c3106214c9d38c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.FloorRescaling.tendsto_roots"}}]}

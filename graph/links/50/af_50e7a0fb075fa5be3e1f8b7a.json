@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/walk-bottleneck.md"}], "id": "af_50e7a0fb075fa5be3e1f8b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinimumSpanningTree.walkBottleneck"}}]}

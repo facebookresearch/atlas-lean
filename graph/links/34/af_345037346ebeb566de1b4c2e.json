@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/bloom-filter/may-contain-insert-all-empty-iff.md"}], "id": "af_345037346ebeb566de1b4c2e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BloomFilter.mayContain_insertAll_empty_iff"}}]}
