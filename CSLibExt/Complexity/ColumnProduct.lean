@@ -117,10 +117,9 @@ uses counters and a carry; it never constructs either input integer or its whole
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states that the language is in **L**, suggests checking this with the gradeschool
-method for arithmetic, and leaves the verification to the reader; that membership in **L** is not
-proved here. This checker adds the bits of the gradeschool partial products column by column,
-with a carry. -/
+The text states that the language is in **L**, suggests checking this with ordinary schoolbook
+arithmetic, and leaves that check to the reader; that membership in **L** is not proved here.
+This checker adds the bits of the schoolbook partial products column by column, with a carry. -/
 @[no_expose] def check (x y z : List Bool) : Bool := sweep x y z (width x y z) 0 0
 
 /-- **The column scan recognizes exactly the multiplication triples.**
