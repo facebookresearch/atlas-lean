@@ -22,12 +22,13 @@ component variance. Under a common location shift, Fisher information is the int
 squared density derivative divided by the density. Its deficit from one equals the average
 posterior variance of the center. The deficit vanishes precisely when all centers coincide.
 Writing $f$ for the mixture density and $b(x)$ for the posterior mean of the center given the
-observation $x$, we also have $f'(x)/f(x)=b(x)-x$ for every real $x$.
+observation $x$, we also have $f'(x)/f(x)=b(x)-x$ for every real $x$. The source gives the
+standard Gaussian density; the exact loss of location Fisher information from hiding a finite
+Gaussian component label of unit component variance, and the strictness criterion, are derived
+here.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density. The exact
-loss of location Fisher information from hiding a finite Gaussian component label of unit
-component variance, and the strictness criterion, are proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Notation 11.1,
+p. 328)][odonnell2021boolean]. -/
 theorem gaussian_mixture_missing_location_information {I : Type*} [Fintype I] [Nonempty I]
     (w m : I → ℝ) (hw : ∀ i, 0 < w i) (mass : (∑ i, w i) = 1) :
     let k := fun i x => w i*gaussianPDFReal (m i) 1 x
