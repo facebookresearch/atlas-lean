@@ -1,38 +1,32 @@
 # Kempter–Gerstner–van Hemmen averaged STDP weight equation
 
-In the slow-learning adiabatic regime on jointly stationary spike trains, all-to-all pair-based STDP averages to a deterministic ODE decomposing weight drift into firing-rate products weighted by the window integral and a temporal convolution of the window with pre–post spike covariance.
+The identity below concerns the mean drift, not convergence of individual weight paths.
 
-**Theorem.** Suppose synapse $j$ ($j = 1, \dots, N$) updates by unclipped all-to-all pair-based STDP (clipped and unclipped updates agree while every weight stays inside $(0, w_{\max})$) with integrable kernel $W \in L^1(\mathbb{R})$, optional non-Hebbian spike-triggered drifts $w^{\mathrm{in}}, w^{\mathrm{out}} \in \mathbb{R}$, and small learning rate $\eta > 0$. Let the presynaptic spike train $S_j(t) = \sum_m \delta(t - t_j^{(m)})$ and postsynaptic spike train $S_{\mathrm{post}}(t) = \sum_k \delta(t - t_{\mathrm{post}}^{(k)})$ be jointly stationary point processes with finite mean rates $\nu_j, \nu_{\mathrm{post}} \ge 0$ and bounded cross-covariance density
+**Theorem.** Fix a synapse $j$ among $N$ inputs. On a probability space let $S_j$ and $S_{\mathrm{post}}$ be jointly stationary spike trains: their joint law is invariant under simultaneous time translations. Model them as s-finite random measures on $\mathbb{R}$, almost surely locally finite sums of unit point masses, with mean measures $\nu_j\,dt$ and $\nu_{\mathrm{post}}\,dt$ for finite rates $\nu_j,\nu_{\mathrm{post}}\ge 0$.
 
-$$
-C_j(s) = \mathbb{E}\bigl[S_{\mathrm{post}}(t)\, S_j(t - s)\bigr] - \nu_{\mathrm{post}} \nu_j.
-$$
-
-Then the expected instantaneous rate of change of $w_j$ equals
+Let $M_j$ count all pre–post pairs, with multiplicity, in coordinates $(u,s)=(\max(t_{\mathrm{pre}},t_{\mathrm{post}}),t_{\mathrm{post}}-t_{\mathrm{pre}})$. Suppose its mean measure is $du\,\rho_j(s)\,ds$ for a measurable density $\rho_j:\mathbb{R}\to[0,\infty)$, with bounded cross-covariance density
 
 $$
-\mathbb{E}\bigl[\dot{w}_j\bigr] = \eta\left[w^{\mathrm{in}}\nu_j + w^{\mathrm{out}}\nu_{\mathrm{post}} + \bar{W}\, \nu_{\mathrm{post}} \nu_j + \int_{-\infty}^{\infty} W(s)\, C_j(s)\, ds\right],
+C_j(s) = \rho_j(s) - \nu_{\mathrm{post}}\nu_j.
 $$
 
-where $\bar{W} = \int_{-\infty}^{\infty} W(s)\, ds$.
-
-**Derivation.** Write the formal weight derivative as
+Use an integrable learning window $W\in L^1(\mathbb{R})$ with area $\bar W=\int_{\mathbb{R}}W(s)\,ds$, or specify the [pair-based exponential window](pair-based-stdp-window-and-weight-update.md) with positive amplitudes and time constants, $W(0)=0$ and $\bar W=A_+\tau_+-A_-\tau_-$. For learning rate $\eta>0$ and optional single-spike drifts $w^{\mathrm{in}},w^{\mathrm{out}}\in\mathbb{R}$, the unclipped all-to-all update on $(a,b]$ is
 
 $$
-\dot{w}_j(t) = \eta\!\left[w^{\mathrm{in}} S_j(t) + w^{\mathrm{out}} S_{\mathrm{post}}(t) + S_{\mathrm{post}}(t)\int_0^\infty W(s)S_j(t-s)\,ds + S_j(t)\int_0^\infty W(-s)S_{\mathrm{post}}(t-s)\,ds\right].
+\Delta w_j(a,b)=\eta\left[w^{\mathrm{in}} S_j((a,b])+w^{\mathrm{out}} S_{\mathrm{post}}((a,b])+\int_{(a,b]\times\mathbb R} W(s)\,M_j(du,ds)\right].
 $$
 
-Taking expectations under stationarity and decomposing the second-order product density into $\nu_{\mathrm{post}}\nu_j + C_j(s)$ via Fubini's theorem (valid because $W \in L^1$ and $C_j$ is bounded) combines the two half-line integrals into the single convolution $\int_{-\infty}^{\infty} W(s)C_j(s)\, ds$ plus $\bar{W}\nu_{\mathrm{post}}\nu_j$.
+For every $t>a$, the expected instantaneous rate, understood as $\mathbb E[\dot w_j]=\left.\frac{d}{db}\mathbb E[\Delta w_j(a,b)]\right|_{b=t}$, is
 
-## Depends on
+$$
+\mathbb{E}\bigl[\dot{w}_j\bigr] = \eta\left[w^{\mathrm{in}}\nu_j + w^{\mathrm{out}}\nu_{\mathrm{post}} + \bar{W}\, \nu_{\mathrm{post}} \nu_j + \int_{-\infty}^{\infty} W(s)\, C_j(s)\, ds\right].
+$$
 
-- [Pair-based spike-timing-dependent plasticity (STDP) learning window](pair-based-stdp-window-and-weight-update.md)
+## Remarks
 
-## Proof depends on
-
-- [Pair-based spike-timing-dependent plasticity (STDP) learning window](pair-based-stdp-window-and-weight-update.md)
+Clipped and unclipped updates agree while every updated weight stays in $(0, w_{\max})$, by the clipping rule on the [pair-based spike-timing-dependent plasticity (STDP) learning window](pair-based-stdp-window-and-weight-update.md).
 
 ## Sources
 
-- R. Kempter, W. Gerstner, and J. L. van Hemmen, "Hebbian learning and spiking neurons," *Physical Review E* 59(4) (1999), 4498–4514, Eq. (4), with the correlation function of Eq. (3). <https://doi.org/10.1103/PhysRevE.59.4498>
+- R. Kempter, W. Gerstner, and J. L. van Hemmen, "Hebbian learning and spiking neurons," *Physical Review E* 59(4) (1999), 4498–4514, Eq. (4), with the correlation function of Eq. (3) (not read; unverified). <https://doi.org/10.1103/PhysRevE.59.4498>
 - W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.3. <https://doi.org/10.1017/CBO9781107447615>
