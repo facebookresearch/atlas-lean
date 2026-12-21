@@ -8,9 +8,19 @@ For the simply typed lambda calculus with iso-recursive types, the step-indexed 
 
 ## Expansion
 
-This page becomes ready once:
+Two statement prerequisites remain:
 
-- Call-by-value λ-calculus with iso-recursive types: syntax, typing, evaluation relation and contextual approximation (statement prerequisite; not yet stated)
+- Contextual approximation for this calculus: specify the well-typed one-hole program contexts that close both terms. The first term approximates the second when, in every such context, termination with the first term plugged into the hole implies termination with the second plugged into the same hole. See D. Dreyer, A. Ahmed, and L. Birkedal, "Logical Step-Indexed Logical Relations", Logical Methods in Computer Science 7(2:16), 2011, doi:10.2168/LMCS-7(2:16)2011, Section 2.1, Definition 2.1, pp. 4–5.
+- The step-indexed binary logical relation for this calculus: specify the value and term relations at each type and index, including $\mathcal{E}_k[A]$, and their extension to open terms using pairs of closing substitutions that assign related values. For the corresponding constructions in the polymorphic calculus, see Section 4.3 and Definition 4.20 of the same article.
+
+## Depends on
+
+- [Types with iso-recursive types](../iso-recursive-types/ty.md)
+- [Terms of the lambda calculus with iso-recursive types](../iso-recursive-types/tm.md)
+- [Values of the lambda calculus with iso-recursive types](../iso-recursive-types/value.md)
+- [Typing for the lambda calculus with iso-recursive types](../iso-recursive-types/has-type.md)
+- [Call-by-value reduction with fold and unfold](../iso-recursive-types/step.md)
+- [Call-by-value termination for iso-recursive types](../iso-recursive-types/cbv-termination-for-iso-recursive-types.md)
 
 ## Sources
 
