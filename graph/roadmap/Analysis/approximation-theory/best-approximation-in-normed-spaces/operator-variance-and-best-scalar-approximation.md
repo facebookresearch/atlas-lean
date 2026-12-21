@@ -18,7 +18,7 @@ These assertions do not assume $T$ is normal, compact, or norm attaining. The be
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): every norm of an operator on the page, on $H$ or, for $D_T$, on $\mathcal B(H)$, is this operator norm.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): every norm of an operator on the page, on $H$ or, for $D_T$, on $\mathcal B(H)$, is this operator norm.
 - [Normalized variance of an observable](../../operator-theory/bounded-operators/robertson-schr-dinger-uncertainty-relation/variance.md): at a unit vector $x$ it agrees with $v_T(x)$ exactly when $\langle x,Tx\rangle$ is real, for example for self-adjoint $T$; for other $T$ the page means $v_T$ as defined in the statement.
 - [Orthogonal projection onto the line of a unit vector](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
 
