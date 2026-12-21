@@ -59,11 +59,7 @@ lemma ons_gInt_pos_of_ne_betaC (β : ℝ) (hβ : 0 ≤ β) (hcrit : β ≠ ons_b
     (k₁ k₂ : ℝ) : 0 < ons_gInt β k₁ k₂ := by
   have hsinh : Real.sinh (2 * β) ≠ 1 := by
     intro hs
-    by_cases hβ0 : β = 0
-    · subst β
-      norm_num at hs
-    · have hβpos : 0 < β := lt_of_le_of_ne hβ (Ne.symm hβ0)
-      exact hcrit ((ons_betaC_unique β hβpos).mp hs)
+    exact hcrit ((ons_betaC_unique β).mp hs)
   have hzero : 0 < ons_gInt β 0 0 := by
     rw [ons_gInt_zero]
     exact sq_pos_of_ne_zero (sub_ne_zero.mpr hsinh)

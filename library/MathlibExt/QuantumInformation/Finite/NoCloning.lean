@@ -45,16 +45,20 @@ open TensorProduct
 
 namespace MathlibExt.QuantumInformation.Finite.NoCloning
 
-/-- **No-cloning theorem for two states.** Let $H$ be a complex inner product space and let
-$\psi, \varphi, b \in H$ be unit vectors with $0 < |\langle \psi, \varphi \rangle| < 1$. Then there
-is no $\mathbb{C}$-linear isometric isomorphism $U$ of $H \otimes_{\mathbb{C}} H$ onto itself with
-$U(\psi \otimes b) = \psi \otimes \psi$ and $U(\varphi \otimes b) = \varphi \otimes \varphi$.
+/-- **No-cloning theorem for two states.** Let $H$ be a complex inner product space, let
+$b \in H$ be a unit vector, and let $\psi, \varphi \in H$ satisfy
+$0 < |\langle \psi, \varphi \rangle| < 1$ (unit norms for $\psi, \varphi$ are not needed). Then
+there is no $\mathbb{C}$-linear isometric isomorphism $U$ of $H \otimes_{\mathbb{C}} H$ onto itself
+with $U(\psi \otimes b) = \psi \otimes \psi$ and $U(\varphi \otimes b) = \varphi \otimes \varphi$.
+
+Wootters and Zurek state this for unit quantum states $\psi, \varphi$; the extension to arbitrary
+vectors with $0 < |\langle \psi, \varphi \rangle| < 1$ is derived here.
 
 Source: W. K. Wootters and W. H. Zurek, "A single quantum cannot be cloned",
 Nature 299 (1982), 802-803, DOI 10.1038/299802a0. -/
 public theorem no_cloning_two_state
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (ψ φ b : H) (_hψ : ‖ψ‖ = 1) (_hφ : ‖φ‖ = 1) (hb : ‖b‖ = 1)
+    (ψ φ b : H) (hb : ‖b‖ = 1)
     (hpos : 0 < ‖⟪ψ, φ⟫_ℂ‖) (hlt : ‖⟪ψ, φ⟫_ℂ‖ < 1) :
     ¬ ∃ (U : (H ⊗[ℂ] H) ≃ₗᵢ[ℂ] (H ⊗[ℂ] H)),
       U (ψ ⊗ₜ[ℂ] b) = ψ ⊗ₜ[ℂ] ψ ∧ U (φ ⊗ₜ[ℂ] b) = φ ⊗ₜ[ℂ] φ := by
