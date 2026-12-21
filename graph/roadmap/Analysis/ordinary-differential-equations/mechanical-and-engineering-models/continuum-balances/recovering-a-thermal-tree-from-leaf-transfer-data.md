@@ -28,6 +28,13 @@ No bound on the degrees other than finiteness is needed. A common rescaling of a
 - [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 - [Split decomposition of a tree metric and uniqueness of lengths](../../../../Biology/phylogenetics/distance-methods/neighbor-joining/split-decomposition-of-a-tree-metric-and-uniquen.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- The large-frequency transfer asymptotics as a sum over walks between leaves.
+- Tree-metric reconstruction from path lengths and recovery of conductance ratios from leading amplitudes.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.2, Example 1.4.5, (1.4.10)–(1.4.12), printed pp. 18–19, for the conductive flux, heat capacity and constant-coefficient rod equation. The junction hypotheses are part of the model. The main result is derived here.
