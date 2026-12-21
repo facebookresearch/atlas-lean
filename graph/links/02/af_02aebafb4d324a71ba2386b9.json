@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/exactly-one-wins.md"}], "id": "af_02aebafb4d324a71ba2386b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.exactly_one_wins"}}]}

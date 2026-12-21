@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dynamic-graph/succ-iff.md"}], "id": "af_73f37214d408f9f348c0558b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TemporalPath.succ_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/plane-curves-tangent-angles-and-congruence/signed-curvature-eq-det2.md"}], "id": "af_49a6b1cbfde2bf7c8e777cab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PlaneCurve.signedCurvature_eq_det2"}}]}

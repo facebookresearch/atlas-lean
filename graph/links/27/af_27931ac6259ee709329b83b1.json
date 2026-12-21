@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/greenshields-shock-speed.md"}], "id": "af_27931ac6259ee709329b83b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.greenshields_shock_speed"}}]}

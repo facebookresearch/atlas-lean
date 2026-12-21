@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/sweeps-in-structured-populations/forward-rate.md"}], "id": "af_a26a47a52acaded6aae6883d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.StructuredSweep.forwardRate"}}]}

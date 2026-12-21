@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/tendsto-div-of-abs-sub-mul-le.md"}], "id": "af_43fc2aef5223b9aac34227f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le"}}]}

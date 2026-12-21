@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/skat-q-of-det-eq-zero.md"}], "id": "af_0b3e3f6866a0a8be1a033ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.skatQ_of_det_eq_zero"}}]}

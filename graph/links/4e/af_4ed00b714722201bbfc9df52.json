@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/splits-cl-supp-card-le.md"}], "id": "af_4ed00b714722201bbfc9df52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.splits_clSupp_card_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification/unifiable-nominal-iff.md"}], "id": "af_7c6bc96cf1d5ef76b0b92f22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.unifiable_nominal_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/manifold-graph-connectivity/one-skeleton-is-vertex-connected.md"}], "id": "af_d67aa48f149f956ae0637bca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AbstractSimplicialComplex.oneSkeleton_isVertexConnected"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/is-parking-function-iff-card-filter-ge.md"}], "id": "af_0dddf5639f76bc960161cb2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isParkingFunction_iff_card_filter_ge"}}]}

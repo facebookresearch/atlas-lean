@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/eventually-map-eval-eq.md"}], "id": "af_44e5280b7099a5ccd685f7f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.holomorphicGerms.eventually_map_eval_eq"}}]}

@@ -12,8 +12,8 @@ The policy quantifiers choose deterministic functions from finite local state-ac
 
 - [Strict-cutpoint emptiness for probabilistic automata with an absorbing accepting state](absorbing-pfa-strict-cutpoint-emptiness.md)
 - [The two-component last-letter MDP of a probabilistic automaton](pfa-last-letter-mdp.md)
-- [Markov decision processes and adversaries](../../../../Logic/temporal-logic/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
-- [Discrete-time Markov chains](../../../../Logic/temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Markov decision processes and adversaries](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
+- [Discrete-time Markov chains](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
 
 ## Proof depends on

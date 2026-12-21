@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/reachable-state-rank-bounds-for-canonical-union/component.md"}], "id": "af_3721a89afe162a922ed21098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Batteries.UnionFind.component"}}]}

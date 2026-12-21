@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/monotone-on-sub-id-of-c1.md"}], "id": "af_9c26f0c6a49e2a35ca2258e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.monotoneOn_sub_id_of_C1"}}]}

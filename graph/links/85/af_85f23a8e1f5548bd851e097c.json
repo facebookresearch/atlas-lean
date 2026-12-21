@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/ideal-inclusion.md"}], "id": "af_85f23a8e1f5548bd851e097c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarPairCat.idealInclusion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/satisfies-wage-bill-boundary.md"}], "id": "af_bc4e8ae8dd2e680b63308f22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.StoleZwiebelWageWanted.satisfiesWageBillBoundary"}}]}

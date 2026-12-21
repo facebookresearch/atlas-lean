@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/subset-sum-dp-np-complete.md"}], "id": "af_5bfe4cc355d063811d9705c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.subsetSumDP_npComplete"}}]}

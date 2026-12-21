@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-power/sum-complex-power-reactive.md"}], "id": "af_296fd76d779ce43fda0eb2e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedThreePhase.sum_complexPower_reactive"}}]}

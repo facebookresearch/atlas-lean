@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/carry-of-gp-spec.md"}], "id": "af_2f0f3ede916f305a0adb7674", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.carry_of_gpSpec"}}]}

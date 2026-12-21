@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/exists-linear-code-finrank-eq.md"}], "id": "af_d053ca8bce740836e0a027a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GilbertVarshamov.exists_linearCode_finrank_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/priced-consumer-surplus-eq-sum.md"}], "id": "af_a35bc4796432cc47a07bd2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.pricedConsumerSurplus_eq_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/soulmate-pair-count-eq-card-of-latin-men.md"}], "id": "af_38ccfedb691d371945d82eb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.soulmatePairCount_eq_card_of_latin_men"}}]}

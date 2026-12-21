@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/decremental-sssp-and-dynamic-vertex-sparsifiers/scan-finished.md"}], "id": "af_1e303e3aa8299bc64c780b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EvenShiloach.ScanFinished"}}]}

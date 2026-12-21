@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/decrease-key-card-elements.md"}], "id": "af_94745389debe4795b1bca129", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.decreaseKey_card_elements"}}]}

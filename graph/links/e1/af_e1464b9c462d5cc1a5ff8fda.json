@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/left-hyper-derived-of-int.md"}], "id": "af_e1464b9c462d5cc1a5ff8fda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftHyperDerivedOfInt"}}]}

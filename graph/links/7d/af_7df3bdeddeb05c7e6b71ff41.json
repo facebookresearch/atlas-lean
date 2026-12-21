@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/hom-image.md"}], "id": "af_7df3bdeddeb05c7e6b71ff41", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.homImage"}}]}

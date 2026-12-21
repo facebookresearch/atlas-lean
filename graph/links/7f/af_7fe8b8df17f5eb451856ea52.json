@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/metric-simplices/tetrahedra-and-simplices/monge-point-mem-altitude.md"}], "id": "af_7fe8b8df17f5eb451856ea52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.IsOrthocentricTetrahedron.mongePoint_mem_altitude"}}]}

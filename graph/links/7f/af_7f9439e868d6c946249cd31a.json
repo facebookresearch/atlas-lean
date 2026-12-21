@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-natural-deduction/cut.md"}], "id": "af_7f9439e868d6c946249cd31a", "object": [{"location": {"declaration": "Cslib.Logic.FOL.Derivable.cut"}}]}

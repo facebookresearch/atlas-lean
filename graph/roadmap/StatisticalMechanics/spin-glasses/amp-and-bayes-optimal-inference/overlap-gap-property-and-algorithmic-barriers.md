@@ -31,7 +31,7 @@ $$
 ## Proof depends on
 
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): concentration of overlaps of Lipschitz algorithms along interpolated disorder paths $G_N(t)$
-- [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): verification that fixed-iteration AMP with Lipschitz denoisers is overlap-concentrated/stable
+- [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): verification that fixed-iteration AMP with Lipschitz denoisers is overlap-concentrated/stable
 
 ## Background
 

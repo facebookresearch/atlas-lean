@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-02/cell-multiplicity-eq-one-iff.md"}], "id": "af_c1c05cd3504a4d3200858b4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.cellMultiplicity_eq_one_iff"}}]}

@@ -11,12 +11,12 @@ $(r,u)(s,v)=(rs,rv+su)$ and the structure map is $r\mapsto(r,0)$.
 
 ## Depends on
 
-- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Proof depends on
 

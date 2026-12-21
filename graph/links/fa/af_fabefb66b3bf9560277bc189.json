@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/markov-set-integral-shift.md"}], "id": "af_fabefb66b3bf9560277bc189", "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovPropertyChain.markov_setIntegral_shift"}}]}

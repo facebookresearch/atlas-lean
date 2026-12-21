@@ -1,0 +1,26 @@
+# Perfect obstruction theories and virtual classes
+
+Perfect obstruction theories and their comparison with the cotangent complex, virtual fundamental classes and virtual pullbacks, localization of virtual classes by cosections, and the virtual localization formula for torus actions. Vector bundle stacks and intrinsic normal cones are under algebraic spaces and stacks.
+
+- [Normal cone atlases of affine perfect obstruction theories](affine-cone-atlas/README.md)
+- [Two-term finite-free obstruction complexes over the naive cotangent complex](affine-obstruction-complexes/README.md)
+- [Obstructions to square-zero lifts from an affine perfect obstruction theory](affine-perfect-obstruction-theory/README.md)
+- [Intrinsic cone atlas and virtual class of an affine perfect obstruction theory](affine-potvirtual-class/README.md)
+- [Inverse Euler classes of moving parts for torus localization](algebraic-moving-euler-models/README.md)
+- [Equivariant Cotangent Diagram Models](cotangent-diagram.md)
+- [Two-term perfect obstruction theories and their cochain presentations](derived-two-term-obstruction-models/README.md)
+- [Equivariance of a derived obstruction morphism under a torus action](equivariant-derived-obstruction-models/README.md)
+- [The quotient of the negative-dual obstruction bundle for equivariant classes](equivariant-dual-bundle-source-models/README.md)
+- [Equivariant perfect obstruction theories and their fixed parts](equivariant-perfect-obstruction-theory-models/README.md)
+- [Projective pushes from fixed loci and localization of coefficients](equivariant-projective-push-models/README.md)
+- [Ordinary and equivariant virtual classes from the same intrinsic cone](equivariant-virtual-class-models/README.md)
+- [The fixed part of an equivariant derived obstruction map](fixed-derived-obstruction-maps/README.md)
+- [Obstruction morphisms from locally perfect two-term complexes](global-obstruction-morphisms/README.md)
+- [Perfect obstruction theories normalized on affine charts](global-perfect-obstruction-theory/README.md)
+- [Virtual fundamental class of a global perfect obstruction theory](global-potvirtual-class/README.md)
+- [Cosection localization of the virtual class of a perfect obstruction theory](potcosection-localization/README.md)
+- [Cosections of affine perfect obstruction theories and their degeneracy schemes](potcosections/README.md)
+- [Manolache's virtual pullbacks on Kresch Chow groups](stack-virtual-pullbacks/README.md)
+- [POTVirtual Pullback](virtual-class.md)
+- [Algebraic virtual localization formula for Gm-equivariant obstruction theories](virtual-localization-models/README.md)
+- [The algebraic virtual localization theorem and the compatibility data it uses](virtual-localization-sources/README.md)

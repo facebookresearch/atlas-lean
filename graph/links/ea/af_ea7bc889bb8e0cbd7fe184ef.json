@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/has-law-interarrival.md"}], "id": "af_ea7bc889bb8e0cbd7fe184ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsPoissonProcess.hasLaw_interarrival"}}]}

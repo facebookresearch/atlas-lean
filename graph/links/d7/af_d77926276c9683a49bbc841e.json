@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/remove-min-with-cost-entries-perm.md"}], "id": "af_d77926276c9683a49bbc841e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.removeMinWithCost_entries_perm"}}]}

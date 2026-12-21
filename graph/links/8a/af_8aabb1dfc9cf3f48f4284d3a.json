@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/mem-boyer-moore-matches-iff.md"}], "id": "af_8aabb1dfc9cf3f48f4284d3a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.mem_boyerMooreMatches_iff"}}]}

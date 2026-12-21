@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/incentives-and-participation-in-contract-markets/card-choose-eq-of-is-stable.md"}], "id": "af_47bcadb2f399eb60ecab51a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.card_choose_eq_of_isStable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/value-of-information-for-finite-decisions/evii-eq-zero-iff.md"}], "id": "af_7e4682acb5458908a4c31ddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.ValueOfInformation.evii_eq_zero_iff"}}]}

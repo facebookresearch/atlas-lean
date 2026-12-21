@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/hakimi-orientation/exists-orientation-out-degree-le-iff.md"}], "id": "af_85baf36a90d1db2b71d97a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_orientation_outDegree_le_iff"}}]}

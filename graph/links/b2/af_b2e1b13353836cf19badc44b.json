@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/graph-balancing-with-makespan-2/well-formed.md"}], "id": "af_b2e1b13353836cf19badc44b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.GraphBalancingMakespanTwo.WellFormed"}}]}

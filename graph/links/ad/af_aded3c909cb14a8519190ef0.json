@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/one-exponential-divided-by-a-sum-of-independent/beta-measure-one-nat-iic.md"}], "id": "af_aded3c909cb14a8519190ef0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.betaMeasure_one_nat_Iic"}}]}

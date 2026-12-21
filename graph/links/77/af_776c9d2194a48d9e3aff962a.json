@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/duality-gap-eq-zero-of-omwu-step-eq.md"}], "id": "af_776c9d2194a48d9e3aff962a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.dualityGap_eq_zero_of_omwuStep_eq"}}]}

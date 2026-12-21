@@ -13,7 +13,7 @@ $\mathfrak{p}^k \, (\omega^{\otimes 12} \otimes_{\mathcal{O}_L} \mathcal{O}_{L,\
 
 **Theorem.** For every maximal ideal $\mathfrak{p}$ of $\mathcal{O}_L$,
 $\operatorname{ord}_\mathfrak{p}(\beta_E) = v_\mathfrak{p}(\Delta_{E/L})$, the exponent of
-$\mathfrak{p}$ in the [minimal discriminant](../reduction-of-elliptic-curves/minimal-discriminant.md) $\Delta_{E/L}$. Hence
+$\mathfrak{p}$ in the [minimal discriminant](../reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md) $\Delta_{E/L}$. Hence
 
 $$\sum_{\mathfrak{p}} \operatorname{ord}_\mathfrak{p}(\beta_E) \log \#(\mathcal{O}_L / \mathfrak{p})
   = \log N_{L/\mathbb{Q}}(\Delta_{E/L}).$$
@@ -45,7 +45,7 @@ $\mathfrak{p}$ gives $\log \prod_\mathfrak{p} \#(\mathcal{O}_L/\mathfrak{p})^{v_
   for $\operatorname{ord}_\mathfrak{p}$
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for $\beta_E$
-- [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
+- [Minimal discriminant of an elliptic curve over a number field](../reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$
 
 ## Proof depends on

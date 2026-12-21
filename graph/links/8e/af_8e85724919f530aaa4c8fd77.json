@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/whisker-left-tensor-tensor-desc.md"}], "id": "af_8e85724919f530aaa4c8fd77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.whiskerLeft_tensorπ_tensorDesc"}}]}

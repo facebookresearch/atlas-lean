@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/elongated-path-load.md"}], "id": "af_2880b6e8da96ed748acaebc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CanonicalPaths.elongatedPathLoad"}}]}

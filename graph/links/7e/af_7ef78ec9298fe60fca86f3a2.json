@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/tracer-kinetics-and-the-central-volume-principle/pbpk-and-compartmental-identifiability/blood-rate.md"}], "id": "af_7ef78ec9298fe60fca86f3a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PerfusionLimitedPBPKWanted.bloodRate"}}]}

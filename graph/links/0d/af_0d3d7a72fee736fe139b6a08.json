@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/parity-coin/receiver-predictor.md"}], "id": "af_0d3d7a72fee736fe139b6a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ParityCoin.receiver_predictor"}}]}
