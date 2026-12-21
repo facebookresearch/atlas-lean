@@ -24,7 +24,8 @@ is in $[0,1)$. Stop on a one whenever the remaining odds sum is at most one. Thi
 is optimal even against randomized rules depending on the entire observed history. At a
 one, stopping is strictly better for a remaining sum below one and ties at one. For some
 terminal suffix the optimum is its all-failure probability times its odds sum; the suffix
-is the whole sequence or crosses one for the first time. Empty horizons are included.
+is the whole sequence or the shortest one whose odds sum exceeds one. Empty horizons are
+included.
 
 Source: F. T. Bruss, *Sum the odds to one and stop*, Ann. Probab. 28 (2000), 1384–1391,
 Theorem 1, gives this stopping rule for stopping on the last success and its optimal value;
@@ -39,7 +40,7 @@ theorem last_success_odds_threshold (p : ℕ → ℝ) (hp : ∀ i, p i ∈ Set.I
     let stop := fun n (_ : ℕ) => if R n≤1 then (1:ℝ) else 0
     (∀ n,(V n<Q n ↔ R n<1) ∧ (V n=Q n ↔ R n=1)) ∧
       (∀ n h,pay stop n h=V n ∧ ∀ s,(∀ j i,s j i∈Set.Icc (0 : ℝ) 1) → pay s n h≤V n) ∧
-      ∀ n,∃ k≤n,V n=Q k*R k ∧ (k=n ∨ 1≤R k) ∧ (∀ j<k,R j≤1) := by
+      ∀ n,∃ k≤n,V n=Q k*R k ∧ (k=n ∨ 1<R k) ∧ (∀ j<k,R j≤1) := by
   intro Q o R V pay stop
   have pos n : 0<Q n := prod_pos fun i _ => sub_pos.mpr (hp i).2
   have nn i : 0≤o i := div_nonneg (hp i).1 (sub_pos.mpr (hp i).2).le
@@ -96,7 +97,7 @@ theorem last_success_odds_threshold (p : ℕ → ℝ) (hp : ∀ i, p i ∈ Set.I
       · obtain ⟨k,b,e,g,u⟩ := ih; refine ⟨k,by omega,?_,Or.inr ?_,u⟩
         · rw [step,max_eq_right (le_of_not_ge (fun v => l ((c n).mp v)))]; linear_combination e
         · rcases g with rfl|h
-          · exact (lt_of_not_ge l).le
+          · exact lt_of_not_ge l
           · exact h
 
 end MathlibExt.Probability
