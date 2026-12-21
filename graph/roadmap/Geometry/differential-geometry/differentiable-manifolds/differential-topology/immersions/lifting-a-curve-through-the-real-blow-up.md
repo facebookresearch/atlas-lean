@@ -13,7 +13,7 @@ Let $C\subset\mathbb R^n$ be a smooth embedded curve without boundary through $0
 
 ## Proof depends on
 
-- [Hadamard's lemma](../../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-apply-sub.md)
+- [Hadamard's lemma](../../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-apply-sub.md)
 - [Affine Chart](../../standard-examples/real-projective-space/affine-chart.md)
 - [Atlas eq range affine Chart](../../standard-examples/real-projective-space/atlas-eq-range-affine-chart.md)
 - [Cont Diff On affine Chart affine Chart symm](../../standard-examples/real-projective-space/cont-diff-on-affine-chart-affine-chart-s.md)
