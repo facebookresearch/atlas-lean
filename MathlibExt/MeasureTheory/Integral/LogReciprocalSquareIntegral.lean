@@ -57,8 +57,8 @@ For $p\ge0$ and $0\le r\le1$, the series with terms $r^n/(p+n+1)^2$ for $n\ge0$
 converges to the integral over $(0,1)$ of $(-\log x)x^p/(1-rx)$.
 
 Source: the case $r=1$, $p>0$ is R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
-§7.5, Exercise 7.19, p. 66; the weighted form uses the geometric expansion and termwise
-integration of its hint, p. 426. -/
+§7.5, Exercise 7.19, p. 66 (not read; unverified); the weighted form uses the geometric
+expansion and termwise integration of its hint, p. 426. -/
 theorem hasSum_weighted_reciprocal_sq_log_integral {p r : ℝ} (hp : 0 ≤ p) (hr : r ∈ Icc 0 1) :
     HasSum (fun n : ℕ ↦ r ^ n / (p + n + 1) ^ 2)
       (∫ x in Ioo (0 : ℝ) 1, x ^ p * -log x / (1 - r * x)) := by
@@ -97,7 +97,7 @@ For each real $p>0$, the function $x\mapsto -x^p\log(x)/(1-x)$ is Lebesgue integ
 on the unit interval, and its integral from zero to one equals $\sum_{k=1}^\infty (p+k)^{-2}$.
 
 Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5, Exercise 7.19, p. 66;
-hint p. 426. -/
+hint p. 426 (not read; unverified). -/
 theorem integral_log_div_one_sub_eq_tsum_shifted_squares {p : ℝ} (hp : 0 < p) :
     IntervalIntegrable (fun x : ℝ ↦ x ^ p * -log x / (1 - x)) volume 0 1 ∧
       (∫ x in (0 : ℝ)..1, x ^ p * -log x / (1 - x)) = ∑' n : ℕ, 1 / (p + n + 1) ^ 2 := by
