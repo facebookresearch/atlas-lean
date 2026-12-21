@@ -16,11 +16,20 @@ The thresholds are sharp in the source's sense: the $\Sigma_{1,2}$ fragment is d
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Piecewise testable languages are quantifier-free definable](piecewise-testable-quantifier-free.md)
+- [Strict letter-count comparison via a unary subword](strict-letter-count-comparison.md)
+- [A unary word and its marked predecessor are definably related](unary-to-marked-predecessor.md)
+- [Equal letter counts on binary words with a final marker](equal-letter-counts-on-marked-words.md)
 
 ## Expansion
 
-By the Davis–Putnam–Robinson–Matiyasevich theorem, every r.e. set is the projection of the solutions of a finite system of equations of the forms $x_i = x_j + x_k$, $x_i = x_j \cdot x_k$, $x_i = 1$. Numbers are coded as words $a^k$, and the proof defines in $\Sigma_{1,3}$ the predicates needed to express such equations: membership in piecewise testable languages (quantifier-free with constants), and, using primitive words and the fact that $pw = wp$ forces $w \in p^*$ for primitive $p$, enough of concatenation to express addition and multiplication of exponents. Taking $S$ r.e. and not recursive gives undecidability. The arXiv version also shows, in Section 3.1 (Theorem 3.5), that a single constant $W \in \{a,b\}^*$ suffices for undecidability of $\Sigma_{1,3}$ truth. Earlier, the $\Sigma_2$ theory was known to be undecidable (Karandikar and Schnoebelen).
+The proof codes a nonnegative integer $k$ by the word $a^k$. Its initial steps are quantifier-free tests for piecewise testable languages, strict comparison of letter counts, a marked-predecessor relation for unary words, and equality of letter counts for binary words ending in $b$.
+
+The remaining steps of Theorem 3.3 are to pass from DPRM to the equation normal form of Theorem 3.2 (projection onto $x_0$ of a finite system over $x_0,\ldots,x_m$ with equations $x_i=x_j+x_k$, $x_i=x_j\cdot x_k$, and $x_i=1$, where all indices lie between $0$ and $m$); to build unary successor, unrestricted same-letter counting, and the concatenation predicates; and to obtain the exponent arithmetic within the three-variable alternation budget. Multiplication uses both equality of counts of different letters and Fact 3.1: if a nonempty word $p$ is not a proper power, then $pw=wp$ exactly when $w$ is a nonnegative power of $p$. The resulting predicates are assembled into the finite equation system, and membership in a recursively enumerable nonrecursive set is reduced to sentence truth.
+
+The single-constant refinement is a separate argument in Section 3.1, Theorem 3.5. It replaces the finitely many constants needed by the arithmetic formulas with definitions from a fixed binary word $W$, using reconstruction from length and strict subwords, and gives a reduction to $\Sigma_{1,3}$ truth with $W$ as the only named word. The earlier undecidability result of Karandikar and Schnoebelen concerns [the pure $\Sigma_2$ theory](sigma-2-theory-of-the-subword-ordering-is.md) and is historical context, not a premise of the existential result.
 
 ## Sources
 
