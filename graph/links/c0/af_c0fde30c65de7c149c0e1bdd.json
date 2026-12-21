@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/qbfarithmetization/lit-poly.md"}], "id": "af_c0fde30c65de7c149c0e1bdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.QBFArithmetization.litPoly"}}]}

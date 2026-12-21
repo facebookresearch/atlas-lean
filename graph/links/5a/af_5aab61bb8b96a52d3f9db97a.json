@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/mod-prime-hash-eq-iff.md"}], "id": "af_5aab61bb8b96a52d3f9db97a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.modPrimeHash_eq_iff"}}]}

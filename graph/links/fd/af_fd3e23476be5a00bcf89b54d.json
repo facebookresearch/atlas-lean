@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-eq-zero-of-ae-eq.md"}], "id": "af_fd3e23476be5a00bcf89b54d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.EnsembleMomentum.reynoldsStress_eq_zero_of_ae_eq"}}]}

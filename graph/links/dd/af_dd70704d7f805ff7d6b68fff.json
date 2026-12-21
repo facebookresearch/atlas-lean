@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/eq-and-div-eq-of-scaled-dfe-eq.md"}], "id": "af_dd70704d7f805ff7d6b68fff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.eq_and_div_eq_of_scaledDFE_eq"}}]}

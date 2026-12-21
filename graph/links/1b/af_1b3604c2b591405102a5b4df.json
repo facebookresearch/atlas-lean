@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/local-complement-adj.md"}], "id": "af_1b3604c2b591405102a5b4df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.localComplement_adj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/chapman-kolmogorov-equations/switch-coeff.md"}], "id": "af_b64061ab7c265e3deff9e756", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.switchCoeff"}}]}

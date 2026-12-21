@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/growing-perpetuities/growing-perpetuity.md"}], "id": "af_2194b7ff89400e98446e0648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.growingPerpetuity"}}]}

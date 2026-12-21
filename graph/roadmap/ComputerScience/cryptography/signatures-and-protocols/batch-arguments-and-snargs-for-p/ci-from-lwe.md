@@ -10,7 +10,7 @@ The hash key is an FHE encryption of a circuit computing the searchable relation
 
 - [Correlation-intractable hash families](correlation-intractability.md)
 - [Learning with errors](../../public-key/hardness-assumptions/learning-with-errors.md)
-- [Zero-knowledge interactive proofs](../zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 
 ## Sources
 

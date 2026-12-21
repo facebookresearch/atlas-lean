@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-functor/map-cochain-complex-bounded-comp-iso-2.md"}], "id": "af_58ce3808d9753fcbd4cf43b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapCochainComplexBoundedCompIso"}}]}

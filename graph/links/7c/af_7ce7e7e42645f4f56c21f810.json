@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/orientation/of-global-class.md"}], "id": "af_7ce7e7e42645f4f56c21f810", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.HomologicalOrientation.ofGlobalClass"}}]}

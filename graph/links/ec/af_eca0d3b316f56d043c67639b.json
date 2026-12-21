@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/partial-recursion-for-matrix-pencil-powers/pencil-coeff-succ-succ.md"}], "id": "af_eca0d3b316f56d043c67639b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PencilPowerCoefficients.pencilCoeff_succ_succ"}}]}

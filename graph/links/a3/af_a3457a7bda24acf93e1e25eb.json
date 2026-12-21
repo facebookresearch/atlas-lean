@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/heyting-arithmetic/predecessor-axiom.md"}], "id": "af_a3457a7bda24acf93e1e25eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Logic.HeytingArithmeticWanted.predecessorAxiom"}}]}

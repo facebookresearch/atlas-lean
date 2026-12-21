@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/avl-height-and-operation-counts/time-erase-min-t-le.md"}], "id": "af_82477e7faf438110a901a2b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.time_eraseMinT_le"}}]}

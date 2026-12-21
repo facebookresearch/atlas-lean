@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/pullback/pullback-generator-invariant.md"}], "id": "af_0343d2a058de63e7301514e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.pullback_generator_invariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/projecting-and-normalizing-a-pair-of-binary-natu/decoded-payload-length-le.md"}], "id": "af_294b1a290083f89b9a0c3433", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.NatPair.decoded_payload_length_le"}}]}

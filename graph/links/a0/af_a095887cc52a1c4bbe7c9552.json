@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/pow-card-le-mul-card.md"}], "id": "af_a095887cc52a1c4bbe7c9552", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Words.pow_card_le_mul_card"}}]}

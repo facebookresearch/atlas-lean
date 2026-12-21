@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/auc-distinct-amount.md"}], "id": "af_61c906c97dbe064ebef6f927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Absorption.AUC.auc_distinct_amount"}}]}

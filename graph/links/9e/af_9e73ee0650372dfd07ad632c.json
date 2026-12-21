@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/finite-support-randomized-mark-step.md"}], "id": "af_9e73ee0650372dfd07ad632c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.RandomizedMarkingPaging.finite_support_randomizedMarkStep"}}]}

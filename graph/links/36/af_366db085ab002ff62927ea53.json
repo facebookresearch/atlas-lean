@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/binder-transport-of-finite-ownership-maps/lookup-bind-negative.md"}], "id": "af_366db085ab002ff62927ea53", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lookup_bind_negative"}}]}

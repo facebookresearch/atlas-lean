@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/is-self-adjoint-toeplitz-operator-of-for.md"}], "id": "af_5eaed1f010f5d2ad4ff6deae", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.isSelfAdjoint_toeplitzOperator_of_forall_star"}}]}

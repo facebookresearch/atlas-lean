@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/sub-one-mul-mul-add-one-div-two-le-lcm.md"}], "id": "af_fe749b86847483171a8ba90e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sub_one_mul_mul_add_one_div_two_le_lcm"}}]}

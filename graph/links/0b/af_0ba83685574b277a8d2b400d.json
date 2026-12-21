@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/loo-mean.md"}], "id": "af_0ba83685574b277a8d2b400d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BlockJackknife.looMean"}}]}

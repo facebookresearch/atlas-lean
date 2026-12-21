@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/exists-norm-time-map-sub-le.md"}], "id": "af_f34a9f8de8ad307d2d9e6c9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.exists_norm_timeMap_sub_le"}}]}

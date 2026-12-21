@@ -22,7 +22,7 @@ At $s = 1$ these reduce to the neutral results. For $M_1(0) > 0$ the mean copy n
 
 ## Proof depends on
 
-- [Second moment of the binomial law](../../../Probability/distributions/discrete/binomial-distribution/integral-sq-map-cast-binomial.md): with $n = 2i$ and $p = 1/2$, the second moment $i^2 + i/2$.
+- [Second moment of the binomial law](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/integral-sq-map-cast-binomial.md): with $n = 2i$ and $p = 1/2$, the second moment $i^2 + i/2$.
 
 ## Expansion
 

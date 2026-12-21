@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a002407/cuban-primes-infinite.md"}], "id": "af_11ac5097acc2d6a1ac37df3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA002407Wanted.cubanPrimesInfinite"}}]}

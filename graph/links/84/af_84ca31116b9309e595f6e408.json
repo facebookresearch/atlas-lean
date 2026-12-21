@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-induction-and-invariant-principles-for/temporal-induction-at.md"}], "id": "af_84ca31116b9309e595f6e408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.temporal_induction_at"}}]}

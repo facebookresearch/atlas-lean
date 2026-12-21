@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/is-list-decodable-of-johnson.md"}], "id": "af_3a8d96159f6fbb9327afe28a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ListDecoding.isListDecodable_of_johnson"}}]}

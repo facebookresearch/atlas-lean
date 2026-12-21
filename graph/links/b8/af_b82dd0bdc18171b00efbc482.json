@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/gram-mul-vec-ols-estimator.md"}], "id": "af_b82dd0bdc18171b00efbc482", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.gram_mulVec_olsEstimator"}}]}

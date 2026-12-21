@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-to-cochain-homology/quasi-iso-cochain-complex-equivalence-ma.md"}], "id": "af_878aa013c1ec85b7bc209fd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.quasiIso_cochainComplexEquivalence_map_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/kemperman-s-inequality-and-monotonicity/hset-pow-set.md"}], "id": "af_eb12db498c0f0d19b529fb04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ErdosProblem1125.HSetPowSet"}}]}

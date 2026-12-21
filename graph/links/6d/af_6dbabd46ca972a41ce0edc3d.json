@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/core-step-eq-of-core-eq.md"}], "id": "af_6dbabd46ca972a41ce0edc3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Turing.core_step_eq_of_core_eq"}}]}

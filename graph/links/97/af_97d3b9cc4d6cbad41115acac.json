@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/the-real-list-sort-impl-policy-trace-replays/top-level-formed-lengths.md"}], "id": "af_97d3b9cc4d6cbad41115acac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.topLevelFormedLengths"}}]}

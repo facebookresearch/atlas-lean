@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/satisfiable.md"}], "id": "af_dfd45b8d550dc1c1e0c3a987", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCTL.Satisfiable"}}]}

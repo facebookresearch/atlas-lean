@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonicalization-of-the-concrete-binary-list-nat/map-m-decode-nat.md"}], "id": "af_20588bbd0e1615effcd71f07", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.mapM_decode_nat"}}]}

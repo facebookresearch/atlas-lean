@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/carpenter-s-ruler-folding/well-formed.md"}], "id": "af_e6db4749dd5c9b307a95934c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CarpentersRulerFolding.WellFormed"}}]}

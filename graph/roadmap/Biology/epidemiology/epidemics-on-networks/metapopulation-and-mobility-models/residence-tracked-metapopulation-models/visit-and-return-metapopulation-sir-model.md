@@ -31,7 +31,7 @@ Let $S^*$ be a disease-free state with $S^*_{ij}\ge 0$, positive local totals $\
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Isdory, Mureithi and Sumpter, Methods, after Theorem 1: "it can be observed that the basic reproduction number depends on the travel rates, demographic and the epidemic parameters." Abstract: "We found that movement between different regions appears to have a relatively small overall effect on the total increase in HIV cases in Kenya. However, the most important consequence of movement patterns was transmission of the disease from high infection to low prevalence areas. Mobility slightly increases HIV incidence rates in regions with initially low HIV prevalences and slightly decreases incidences in regions with initially high HIV prevalence."
+**The source's claims beyond the statement above.** Isdory, Mureithi and Sumpter, Methods, after Theorem 1: the basic reproduction number depends on the travel rates and on the demographic and epidemic parameters. Abstract: movement between regions seems to have little overall effect on how much Kenya's HIV caseload grows; what matters most is that it carries infection from areas where it is common to areas of low prevalence, slightly raising HIV incidence where prevalence starts low and slightly lowering it where prevalence starts high.
 
 ## Sources
 

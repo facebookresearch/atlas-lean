@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle-product/is-quotient-map-sigma-closed-ball.md"}], "id": "af_fa0bfc55f409fa362806f344", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.CWComplex.isQuotientMap_sigmaClosedBall"}}]}

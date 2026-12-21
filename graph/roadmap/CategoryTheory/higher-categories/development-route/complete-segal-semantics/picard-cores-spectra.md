@@ -10,7 +10,9 @@ Pic(C) is already grouplike, so group completion of this core is equivalent to i
 
 - [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
-- [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
+- [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
+- [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 - [Stable models for general T-spectra](../../../../Topology/homotopical-algebra/model-category-development/stable-spectrum-models.md)
 - [Derived mapping objects and stable invariants](../../../../Topology/homotopical-algebra/model-category-development/derived-mappings.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/exists-affine-map-eq-on-of-concave-on-of.md"}], "id": "af_aa63835332c1e236b299c678", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConvexOn.exists_affineMap_eqOn_of_concaveOn_of_isOpen"}}]}
