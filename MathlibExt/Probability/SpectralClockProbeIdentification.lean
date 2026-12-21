@@ -17,7 +17,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and walk eigenvalues, pp. 37–39. Vadhan describes spectral expansion for
-regular walk matrices. The bounded-clock identification criterion is proved here.
+regular walk matrices. The identification half is the uniqueness of polynomial interpolation,
+which follows from the root bound for a nonzero one-variable polynomial (Vadhan, §2.1, Lemma 2.4
+and the remark after it, p. 14). The ambiguity half, with nonnegative normalized witnesses, is
+proved here.
 -/
 
 @[expose] public section
@@ -42,7 +45,10 @@ every probe. No claim that a particular chain realizes the given spectrum is req
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and walk eigenvalues, pp. 37–39. The source analyzes the spectrum of a
-finite walk. This identification threshold for normalized clock polynomials is proved here. -/
+finite walk. The identification half is the uniqueness of polynomial interpolation, which
+follows from the root bound for a nonzero one-variable polynomial (Vadhan, §2.1, Lemma 2.4 and
+the remark after it, p. 14). The ambiguity half, with nonnegative normalized witnesses, is proved
+here. -/
 theorem threshold (d : ℕ) (S : Finset ℝ) (one : 1 ∈ S) :
     let clock := fun p : ℝ[X] ↦ p.natDegree ≤ d ∧ (∀ i,0 ≤ p.coeff i) ∧ response p 1=1
     (d < S.card → ∀ p q : ℝ[X],clock p → clock q → (∀ r ∈ S,response p r=response q r) → p=q) ∧

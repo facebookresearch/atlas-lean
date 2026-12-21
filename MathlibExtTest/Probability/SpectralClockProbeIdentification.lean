@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Identifying a bounded observation clock
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and walk eigenvalues, pp. 37–39. Vadhan describes spectral expansion for regular walk matrices. The bounded-clock identification criterion is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and walk eigenvalues, pp. 37–39. Vadhan describes spectral expansion for regular walk matrices. The identification half is the uniqueness of polynomial interpolation (Vadhan, §2.1, Lemma 2.4 and the remark after it, p. 14); the ambiguity half is proved here. -/
 
 open MathlibExt.Probability.SpectralClockProbeIdentification
 namespace SpectralClockProbeIdentificationTest
