@@ -131,7 +131,6 @@ with a capable model.
   private, so that private copies do not crowd out a public result. The check
   does not search Mathlib, definitions as declarations, or theorems that
   attributes such as `@[simps]`, `@[reassoc]` or `@[to_additive]` generate:
-  `scripts/checks/check_duplicate_defs.py` reports same-named definitions, and
   [reviewing.md](../../../docs/contributing/reviewing.md) asks for a search of
   the pinned dependencies.
 - It reads Lean source, not the elaborated environment: a statement's
