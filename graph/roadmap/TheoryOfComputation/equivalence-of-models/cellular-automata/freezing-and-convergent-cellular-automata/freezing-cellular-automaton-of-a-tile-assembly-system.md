@@ -2,7 +2,7 @@
 
 A finite abstract tile assembly system can be presented as a two-dimensional cellular automaton on the tiles together with an empty state, whose local rule fills each empty cell whenever its four cardinal neighbors make at least one tile compatible.
 
-Let $\mathcal{T} = (T, \sigma, \tau)$ be a finite [tile assembly system](abstract-tile-assembly-model.md) (so $T$ and $\mathrm{dom}\,\sigma$ are finite and $\tau \in \mathbb{N}$). Choose a fresh symbol $\epsilon \notin T$ representing an empty cell and set $Q = T \cup \{\epsilon\}$, equipped with the flat [partial order](../../../../Order/ordered-sets/partial-order.md) $\preceq$ in which $t \preceq \epsilon$ for every $t \in T$ and distinct elements of $T$ are incomparable. Let $V = \{(x, y) \in \mathbb{Z}^2 : |x| + |y| \le 1\}$ be the von Neumann neighborhood and $U = V \setminus \{(0, 0)\} = U_2$.
+Let $\mathcal{T} = (T, \sigma, \tau)$ be a finite [tile assembly system](abstract-tile-assembly-model.md) (so $T$ and $\mathrm{dom}\,\sigma$ are finite and $\tau \in \mathbb{N}$). Choose a fresh symbol $\epsilon \notin T$ representing an empty cell and set $Q = T \cup \{\epsilon\}$, equipped with the flat [partial order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md) $\preceq$ in which $t \preceq \epsilon$ for every $t \in T$ and distinct elements of $T$ are incomparable. Let $V = \{(x, y) \in \mathbb{Z}^2 : |x| + |y| \le 1\}$ be the von Neumann neighborhood and $U = V \setminus \{(0, 0)\} = U_2$.
 
 **Monotone local compatibility rules.** A *monotone local compatibility rule* on $(Q, \preceq)$ is a relation $R \subseteq Q^U \times Q$ such that $(m, \epsilon) \in R$ for all $m \in Q^U$, and whenever $(m, t) \in R$ and $m' \preceq m$ pointwise on $U$, also $(m', t) \in R$.
 
@@ -31,7 +31,7 @@ Any $T$-configuration $\alpha : \mathbb{Z}^2 \rightharpoonup T$ is identified wi
 
 - [Abstract tile assembly model](abstract-tile-assembly-model.md)
 - [Cellular automata on ℤ^d](../cellular-automata-on-z-d.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 

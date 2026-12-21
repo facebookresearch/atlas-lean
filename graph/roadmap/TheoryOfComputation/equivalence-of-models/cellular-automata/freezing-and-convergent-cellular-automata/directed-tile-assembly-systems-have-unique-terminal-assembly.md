@@ -5,13 +5,13 @@ In the abstract tile assembly model, single-tile additions preserve stability ex
 **Theorem (Lathrop, Lutz and Summers).** Let $T$ be a set of tile types and $\tau \in \mathbb{N}$ a temperature in the [abstract tile assembly model](abstract-tile-assembly-model.md).
 
 1. For every $\alpha \in \mathcal{A}_T^\tau$, every $\vec m \in \mathbb{Z}^2 \setminus \mathrm{dom}\,\alpha$, and every $t \in T$, $\alpha + (\vec m \mapsto t) \in \mathcal{A}_T^\tau$ if and only if $\vec m \in \partial_t^\tau\alpha$; in particular, an assembly $\alpha \in \mathcal{A}_T^\tau$ is terminal if and only if $\partial^\tau\alpha = \emptyset$. Moreover, for every $\tau$-$T$-assembly sequence $\vec\alpha$, its result satisfies $\mathrm{res}(\vec\alpha) \in \mathcal{A}_T^\tau$.
-2. The reachability relation $\to_{\tau,T}$ is a [partial order](../../../../Order/ordered-sets/partial-order.md) on $\mathcal{A}_T^\tau$, and for every $\alpha \in \mathcal{A}_T^\tau$ there exists a terminal assembly $\alpha' \in \mathcal{A}_T^\tau$ such that $\alpha \to_{\tau,T} \alpha'$.
+2. The reachability relation $\to_{\tau,T}$ is a [partial order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md) on $\mathcal{A}_T^\tau$, and for every $\alpha \in \mathcal{A}_T^\tau$ there exists a terminal assembly $\alpha' \in \mathcal{A}_T^\tau$ such that $\alpha \to_{\tau,T} \alpha'$.
 3. For any generalized tile assembly system $\mathcal{T} = (T, \sigma, \tau)$, $\mathcal{T}$ is directed if and only if $|\mathcal{A}_\square[\mathcal{T}]| = 1$, that is, $\mathcal{T}$ has a unique terminal assembly.
 
 ## Depends on
 
 - [Abstract tile assembly model](abstract-tile-assembly-model.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 
