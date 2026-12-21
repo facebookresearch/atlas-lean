@@ -33,7 +33,7 @@ def counts {I : Type*} [Fintype I] (x y : I → Bool × Bool) : Nat × Nat :=
 /-- **The bit count exceeds the symbol count by exactly the doubly changed pairs.**
 For any words indexed by the same finite set of pairs, count separately the positions where
 both components differ. Adding this correction to the grouped distance gives the raw bit
-distance. Equality with the grouped count means no pair was changed twice.
+distance.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §17.5.2, Definition 17.16, p. 333 and Chapter 17 exercises, Exercise 8, p. 349,
@@ -49,14 +49,15 @@ theorem correction {I : Type*} [Fintype I] (x y : I → Bool × Bool) :
 /-- **Grouped relative distance lies between bit relative distance and twice that distance.**
 For a nonempty word of $m$ pairs, normalize symbol count by $m$ and bit count by $2m$.
 Both bounds are sharp: toggling both components of every pair leaves relative distance
-unchanged; toggling just the first component doubles it. This is a pairwise result and
-therefore applies to every pair of codewords of the same even binary length.
+unchanged; toggling just the first component doubles it.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §17.5.2, Definition 17.16, p. 333 and Chapter 17 exercises, Exercise 8, p. 349,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The exercise asks about alphabet
-conversion; the normalizations and sharp examples are proved here directly from Hamming
-counts. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. Definition 17.16 gives the normalized
+Hamming distance, here applied to each alphabet; Exercise 8 asks to compare distances under the
+obvious conversion between binary and four-symbol words, including an example where the distance
+changes by a factor of 2. Definition 17.16 normalizes each alphabet by its own length, so in the
+second witness the four-symbol relative distance is twice the binary one. -/
 theorem distortion {I : Type*} [Fintype I] [Nonempty I] (x y : I → Bool × Bool) :
     let m : ℚ := Fintype.card I
     let b := (counts x y).1/(2*m)
