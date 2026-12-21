@@ -41,6 +41,13 @@ at terminal shocks, meaning points where the left slope $U'_-(x)$ strictly excee
 - [Subdifferential of a convex function](../../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
 - [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Reachability and the least Hopf–Lax ancestor of a periodic snapshot.
+- Contact points and the parabolic fillings between the two feet of a shock.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=361), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §12.1, (12.1.6), printed pp. 351–352, for the conservation form of the equation. The main result is derived here.
