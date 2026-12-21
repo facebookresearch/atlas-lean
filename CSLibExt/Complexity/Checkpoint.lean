@@ -33,7 +33,8 @@ optional bits, the input-head and work-head moves.
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. The
-finite table and bounded binary tapes are specified here. -/
+finite state set and the transition function are those of the source's Turing machines (§1.2,
+pp. 16–17). The bounded binary tapes are specified here. -/
 structure Machine (q : ℕ) where
   start : Fin q
   table : Fin q → Option Bool → Bool → Fin (q + 2) × Bool × Option Bool × Option Bool
@@ -79,9 +80,11 @@ live label yields false.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source verifies a deterministic computation by checking successive configurations. The
-fixed-clock acceptance predicate for this bounded-work machine, with its clamped head movement
-and absorbing halting labels, is defined here. -/
+The source verifies a deterministic computation by checking successive configurations. Staying
+in place on a left move from the leftmost cell, and halting states that the transition function
+cannot leave, are the source's Turing machine conventions (§1.2, p. 17). The fixed-clock
+acceptance predicate for this bounded-work machine, including the clamp at the right end of
+its bounded tapes, is defined here. -/
 @[no_expose] def acceptsAt (w t : ℕ) : Bool := yes ((tick M x)^[t] (start (n := n) (w := w) M))
 
 -- One-hot headers allow a simple serial decoder. Invalid encodings never pass all comparisons.
