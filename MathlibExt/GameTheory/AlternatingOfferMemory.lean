@@ -65,7 +65,10 @@ This formula includes a zero rate and a horizon of zero pairs.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 12.2, p. 215, asks about the
-constant-discount model. The asymmetric pair solution and its terminal error are proved here. -/
+constant-discount model. The fixed point $p=(1-a)/(1-ab)$ is the first proposer's
+perfect-equilibrium share in A. Rubinstein, *Perfect equilibrium in a bargaining model*,
+Econometrica 50 (1982), Conclusion 2, p. 108, with $a=\delta_2$ and $b=\delta_1$; its proof
+(p. 109) obtains it as the solution of $x=1-\delta_2+\delta_1\delta_2x$. -/
 theorem two_rounds (a b : ℝ) (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1)
     (contract : a * b < 1) (k : ℕ) (z : ℝ) : let p := (1 - a) / (1 - a * b)
     p ∈ Set.Icc (0 : ℝ) 1 ∧ (∀ x, share [a, b] x=x ↔ x=p) ∧
