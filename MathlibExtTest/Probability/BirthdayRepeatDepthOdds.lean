@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # How the first repeated label changes with depth
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2, p. 180. Vadhan uses a collision between two independent draws. Here the collision follows a prefix of distinct labels and only its length is observed. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §6.2, p. 180. Vadhan uses a collision between two independent draws. Here
+the collision follows a prefix of distinct labels and only its length is observed. -/
 
 namespace BirthdayRepeatDepthOddsTest
 open MathlibExt.Probability.BirthdayRepeatDepthOdds
