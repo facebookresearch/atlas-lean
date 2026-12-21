@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
-import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FactorialSuccessor
-import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2LastBars
+import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2LastBars
 
 /-! # Marking repeated magnitudes in signed inversion sequences
 
@@ -155,8 +154,13 @@ private lemma allowed_pairs {n} (rev single : Bool) (R : ℕ → ℕ → Prop) (
 private abbrev tag (x y : Entry) : SignedPattern2 := ⟨compare x.1 y.1, x.2, y.2⟩
 
 private lemma avoided {n} (w : W n) (P : Finset SignedPattern2) :
-    (∀ p ∈ P, ¬ SignedInvSeqContains w p) ↔ ∀ i j, i < j → tag (w i) (w j) ∉ P :=
-  SignedInvFactorialSuccessor.avoids_iff_pair w
+    (∀ p ∈ P, ¬ SignedInvSeqContains w p) ↔ ∀ i j, i < j → tag (w i) (w j) ∉ P := by
+  constructor
+  · intro h i j hij hm
+    exact h _ hm ((signedInvSeqContains_iff _ _).mpr ⟨i, j, hij, rfl, rfl, rfl⟩)
+  · intro h p hp hc
+    obtain ⟨i, j, hij, h₁, h₂, h₃⟩ := (signedInvSeqContains_iff _ _).mp hc
+    exact h i j hij (by simpa only [tag, h₁, h₂, h₃] using hp)
 
 private lemma count_pair (P Q : Finset SignedPattern2) (rev : Bool) (R : ℕ → ℕ → Prop)
     (hP : ∀ x y, tag x y ∉ P ↔ pairOK rev false R x y)
