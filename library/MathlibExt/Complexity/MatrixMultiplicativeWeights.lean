@@ -19,7 +19,7 @@ import MathlibExt.LinearAlgebra.Matrix.PosSemidefDeterminant
 /-!
 # Matrix multiplicative weights with losses in the unit interval
 
-For any positive learning rate, the normalized exponential update on a finite, nonempty
+For any real learning rate `η`, the normalized exponential update on a finite, nonempty
 complex matrix index type satisfies a regret bound with coefficient `1 - exp (-η)` when
 all losses lie between zero and the identity in the Loewner order. The comparator is an
 arbitrary positive semidefinite matrix of trace one, including singular matrices.
@@ -126,7 +126,7 @@ private theorem trace_exp_comparator [Nonempty ι] {A σ : Matrix ι ι ℂ} (hA
   exact (Real.exp_le_exp.mpr (by simpa using hm)).trans he
 
 /-- **Regret of matrix multiplicative weights.** Let `M` be `T` losses on a finite nonempty
-index type of cardinality `D`, with `0 ⪯ M t ⪯ I` for each round. For any real `η > 0` and any
+index type of cardinality `D`, with `0 ⪯ M t ⪯ I` for each round. For any real `η` and any
 positive semidefinite comparator `σ` of trace one, the sum of the learner's losses, multiplied by
 `1 - exp (-η)`, is at most `η` times the comparator's cumulative loss plus `log D`. Each loss
 pairing is the real part of the trace of the matrix product. The normalized exponential iterate
@@ -135,7 +135,7 @@ positive-loss chord version of the potential argument discussed in Arora, Hazan 
 pp. 156–157, using the update of Figure 4. Unlike the bound stated in Theorem 5.1 there, it
 has an exact exponential coefficient and does not require an upper bound on `η`. The
 comparator need not be invertible. -/
-theorem regret [Nonempty ι] (M : Fin T → Matrix ι ι ℂ) (η : ℝ) (_hη : 0 < η)
+theorem regret [Nonempty ι] (M : Fin T → Matrix ι ι ℂ) (η : ℝ)
     (hM : ∀ t, 0 ≤ M t ∧ M t ≤ 1) {σ : Matrix ι ι ℂ} (hσ : σ.PosSemidef)
     (htr : σ.trace = 1) :
     (1 - Real.exp (-η)) * (∑ t, (M t * iterate M η t.val).trace.re) ≤
