@@ -46,4 +46,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=117), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.1, (3.2.1)–(3.2.5), printed pp. 106–107, for the half-line heat equation with a zero-temperature or insulated endpoint and its two reflected Gaussian kernels. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=117), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.1, (3.2.1)–(3.2.5), printed pp. 106–107, for the half-line heat equation with a zero-temperature or insulated endpoint and its two reflected Gaussian kernels.
+
+- M. van den Berg and P. B. Gilkey, *Heat content asymptotics of a Riemannian manifold with boundary*, J. Funct. Anal. 120 (1994), 48–71, Theorem 1.1(b)–(c), p. 49, gives the first two boundary coefficients for smooth data in the compact Dirichlet setting. The exact complementary-error-function deficit and the half-line conclusion for integrable data with only a two-term expansion at zero are derived here.
