@@ -44,7 +44,7 @@ sequence assume the score of one pair has mean zero. Write $e$ for its second mo
 and $c$ for the product moment of neighboring pair scores. The sum over $n+1$ pairs has
 mean zero and second moment $e+n(e+2c)$. The coefficient $e+2c$ is nonnegative and
 vanishes exactly when the score on every supported pair equals the difference of the
-two row means. In that case the sum depends only on the first and last observations.
+two row means.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, pp. 68–69. Vadhan gives
