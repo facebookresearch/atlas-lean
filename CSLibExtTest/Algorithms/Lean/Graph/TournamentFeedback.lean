@@ -16,7 +16,7 @@ meta import CSLibExt.Algorithms.Lean.Graph.TournamentFeedback
 namespace Cslib.Algorithms.Lean.TournamentFeedback.TestsSolve
 
 private def arc (x y : Fin 5) := (y-x : Fin 5) ∈ ([1,2] : List (Fin 5))
-private instance : DecidableRel arc := fun x y => inferInstanceAs
+private instance instDecidableRelArc : DecidableRel arc := fun x y => inferInstanceAs
   (Decidable ((y-x : Fin 5) ∈ ([1,2] : List (Fin 5))))
 private def check : IO Unit := do
   let (D,ord) := solve arc Finset.univ
