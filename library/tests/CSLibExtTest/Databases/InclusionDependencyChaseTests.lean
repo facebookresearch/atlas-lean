@@ -18,7 +18,8 @@ On the schema of `INDChase.InfiniteExample`, one relation `R` with two positions
 `R[1] ⊆ R[1]` has a chase of one step from `{R(a, b)}`: it adds `R(a, x)`, and the fresh variable
 `x` depends only on the projected tuple `(a)`, so applying the dependency to `R(a, x)` gives
 `R(a, x)` again and the chase stops. The zero-step sequence is not a chase sequence, and the
-result satisfies the dependency. The infinite example `R[2] ⊆ R[1]` is checked in the library.
+result satisfies the dependency and is a result of the chase. The infinite example `R[2] ⊆ R[1]`
+is checked in the library.
 -/
 
 namespace Cslib.Databases.INDChase.Tests
@@ -133,10 +134,22 @@ example (s : FiniteChaseSequence {self₀} start) : s.length ≠ 0 := by
 example (σ : IND schema) (hσ : σ.arity = 0) (s : FiniteChaseSequence {σ} start) : False :=
   absurd (s.arity_pos σ rfl) (by omega)
 
+/-- The result of the one-step chase is a result of the chase of `{R(a, b)}` under `R[1] ⊆ R[1]`. -/
+example : IsChaseResult {self₀} start {R a b, R a x} := Or.inl ⟨oneStep, rfl⟩
+
+/-- A dependency of arity zero leaves no result of the chase. -/
+example (σ : IND schema) (hσ : σ.arity = 0) (X : Set (Atom schema (Term schema Bool Empty))) :
+    ¬ IsChaseResult {σ} start X := by
+  rintro (⟨s, -⟩ | ⟨s, -⟩) <;> exact absurd (s.arity_pos σ rfl) (by omega)
+
 /-- The infinite example from the library: no finite chase sequence, and an infinite result. -/
 example : ¬ Nonempty (FiniteChaseSequence {ind} start) := not_nonempty_finiteChaseSequence
 
 example : infiniteChaseSequence.result.Infinite := infinite_result
+
+/-- The result of the infinite example is an infinite result of the chase. -/
+example : IsChaseResult {ind} start infiniteChaseSequence.result :=
+  Or.inr ⟨infiniteChaseSequence, rfl⟩
 
 /-- Each transition of the growing chain remains legal when there is a second dependency. -/
 example (i : ℕ) : Step {ind, self₀} (chain i) (chain (i + 1)) := by
