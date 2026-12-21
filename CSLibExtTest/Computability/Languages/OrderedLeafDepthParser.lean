@@ -12,6 +12,6 @@ public import CSLibExt.Computability.Languages.OrderedLeafDepthParser
 public meta import CSLibExt.Computability.Languages.OrderedLeafDepthParser
 
 open LeafDepthParser
-#guard readOne 3 0 [1,2,2,7] == some (.fork .leaf (.fork .leaf .leaf),[7])
+#guard readOne 3 0 [1,2,2,7] == some (.node () .nil (.node () .nil .nil),[7])
 #guard readOne 3 0 [2,1,2] == none
-#guard readOne 1 0 [0] == some (.leaf,[])
+#guard readOne 1 0 [0] == some (.nil,[])
