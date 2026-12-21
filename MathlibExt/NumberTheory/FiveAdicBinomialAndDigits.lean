@@ -115,9 +115,12 @@ private lemma digits (n : ℕ) (c : ℕ) (hc : c % 5 = 2) (hm : 5 ^ (n + 1) ∣ 
   obtain ⟨d,hd,uniq⟩ := ex
   exact ⟨d,((equiv d).trans (tst d)).mpr hd,fun y hy => uniq y (((equiv y).trans (tst y)).mp hy)⟩
 
-/-- **The five-adic binomial square root of minus one is opposite the digit lift starting at two.**
-The half-binomial series selects the root congruent to three; negating it gives the root
-congruent to seven modulo twenty-five. At each later stage exactly one next digit works.
+/-- **The half-binomial series sums to a five-adic root of minus one; digit lifts are unique.**
+The half-binomial series converges to a square root $S$ of $-1$ in $\mathbb Z_5$ that is congruent
+to three modulo five, and $-S$ is congruent to seven modulo twenty-five. The roots of $x^2=-1$ in
+$\mathbb Q_5$ are exactly $\pm S$. For a natural number $c$ congruent to two modulo five with
+$5^{n+1}\mid c^2+1$, exactly one digit $d$ gives $5^{n+2}\mid(c+d\,5^{n+1})^2+1$. The canonical
+approximants of $-S$ converge to $-S$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Example 7.28, p. 118, gives the digit recursion and the binomial series; the explicit
