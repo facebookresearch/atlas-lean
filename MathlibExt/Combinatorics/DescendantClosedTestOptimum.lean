@@ -70,6 +70,17 @@ inductive BooleanScore : Tree → ℝ → Prop where
   | take (w l r) : BooleanScore (.branch w l r) (values (.branch w l r)).1
   | skip {w l r s t} : BooleanScore l s → BooleanScore r t → BooleanScore (.branch w l r) (s+t)
 
+/-- **No Boolean descendant-closed score exceeds the recursion optimum.** Every score
+obtained by taking whole subtrees, or skipping a node and choosing in its children, is at most
+the second component of `values`.
+
+Source: proved here. -/
+theorem booleanScore_le {T : Tree} {s : ℝ} (h : BooleanScore T s) : s ≤ (values T).2 := by
+  induction h with
+  | nil => exact le_rfl
+  | take w l r => exact le_max_left _ _
+  | skip _ _ hl hr => exact (add_le_add hl hr).trans (le_max_right _ _)
+
 /-- **Sign condition on whole subtrees.** Every rooted subtree must have total
 mass at most zero, including the complete tree; the empty tree satisfies the condition.
 
@@ -80,12 +91,13 @@ def nonpos : Tree → Prop
   | .nil => True
   | .branch w l r => (values (.branch w l r)).1 ≤ 0 ∧ nonpos l ∧ nonpos r
 
-/-- **Randomized monotone acceptance gives no additional signed advantage.** At
-floor zero the recurrence optimum is attained by a Boolean descendant-closed event, and
-no feasible randomized score is larger. More generally at floor $a\in[0,1]$ the upper
-bound is $a$ times total plus $(1-a)$ times the Boolean optimum. The optimum is zero
-exactly when every rooted subtree has nonpositive total: otherwise one whole subtree
-already has positive discrepancy. This is signed advantage, not its absolute value.
+/-- **Randomized monotone acceptance gives no additional signed advantage.** At floor zero the
+recurrence optimum is attained by a Boolean descendant-closed event, no Boolean
+descendant-closed score exceeds it, and no feasible randomized score is larger. More generally
+at floor $a\in[0,1]$ the upper bound is $a$ times total plus $(1-a)$ times the Boolean optimum.
+The optimum is zero exactly when every rooted subtree has nonpositive total: otherwise one
+whole subtree already has positive discrepancy. This is signed advantage, not its absolute
+value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §6.1.1, Definition 6.2, p. 169. Vadhan defines advantage through
@@ -93,7 +105,11 @@ acceptance gaps. The attainment, randomized bound and zero criterion for this cl
 here. -/
 theorem optimum (T : Tree) : BooleanScore T (values T).2 ∧ Feasible 0 T (values T).2 ∧
     (∀ a s,0 ≤ a → a ≤ 1 → Feasible a T s → s ≤ a*(values T).1+(1-a)*(values T).2) ∧
-    ((values T).2=0 ↔ nonpos T) := by
+    ((values T).2=0 ↔ nonpos T) ∧ (∀ s, BooleanScore T s → s ≤ (values T).2) := by
+  suffices H : BooleanScore T (values T).2 ∧ Feasible 0 T (values T).2 ∧
+      (∀ a s,0 ≤ a → a ≤ 1 → Feasible a T s → s ≤ a*(values T).1+(1-a)*(values T).2) ∧
+      ((values T).2=0 ↔ nonpos T) from
+    ⟨H.1, H.2.1, H.2.2.1, H.2.2.2, fun _ h => booleanScore_le h⟩
   have full (U : Tree) (a : ℝ) (ha : a≤1) : Feasible a U (values U).1 := by
     induction U generalizing a with
     | nil => exact .nil _
