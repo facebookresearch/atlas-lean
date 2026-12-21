@@ -107,7 +107,7 @@ private theorem checked (a : Fin 10) : valid a := by
 
 /-- **Dual side lengths of five normalized lattice triangles**
 
-Normalize a lattice triangle to $(1,0),(1,a),(1-h,-b)$ with $a,b,h>0$ and put
+Consider the lattice triangle with vertices $(1,0),(1,a),(1-h,-b)$, where $a,b,h>0$ and
 $c=ah-a-b>0$. Assume $a+b+c\le9$. Its three side lengths equal the corresponding
 oriented determinants precisely when $b$ and $c$ both divide $h$. Equivalently the sorted
 determinants form one of five triples.
@@ -117,8 +117,9 @@ The lengths $1,2,3$ are self-dual. Each case occurs. Dual lengths are computed b
 differences between consecutive primitive side steps and then the gcd of their coordinates.
 
 Source: Bjorn Poonen and Fernando Rodriguez-Villegas, [Lattice polygons and the number 12](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=3),
-§2 p. 1 and §5 pp. 3–4. This gives the triangle part of the authors’ request to pair the
-polygons of Figure 2 with their duals, including each individual side length. -/
+§2 p. 1 and §5 pp. 3–4. The authors ask to pair the polygons of their Figure 2 with their
+duals. The reduction of arbitrary legal triangles to the form above, the equivalence of the
+determinant condition with legality, and the pairing up to equivalence are not proved here. -/
 public theorem dual_side_lengths_of_five_normalized_lattice_triangles :
     let sort3 (a b c : ℕ) : List ℕ :=
       [min a (min b c), max (min a b) (min (max a b) c), max a (max b c)]
