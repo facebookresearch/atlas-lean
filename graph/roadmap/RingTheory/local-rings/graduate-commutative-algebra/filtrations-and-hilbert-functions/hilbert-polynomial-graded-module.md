@@ -29,13 +29,20 @@ numerical polynomial is one itself.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: graded rings and graded modules; local rings; Noetherian rings.
+- Define a graded ring: a ring $S$ with a direct sum decomposition $S=\bigoplus_{d\ge0}S_d$ of its additive group such that $S_dS_e\subseteq S_{d+e}$ (The Stacks Project, Section 10.56, tag 00JL).
+- Define a graded module over a graded ring $S$: an $S$-module $M$ with a direct sum decomposition $M=\bigoplus_{n\in\mathbb Z}M_n$ of its additive group such that $S_dM_e\subseteq M_{d+e}$ (The Stacks Project, Section 10.56, tag 00JL).
 
 ## Depends on
 
 - [Length of a module](module-length.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
