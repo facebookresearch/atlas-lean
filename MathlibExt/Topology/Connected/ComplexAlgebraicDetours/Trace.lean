@@ -38,10 +38,7 @@ def detour (x y : E) (t : ℝ) : Path x y :=
 The path from $x$ to $y$ with bend $x+(1/2+it)(y-x)$ has image exactly the complex affine
 image under $w\mapsto x+w(y-x)$ of the two real segments from $0$ and $1$ to $1/2+it$.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here. -/
 theorem trace (x y : E) (t : ℝ) : range (detour x y t) = lineMap (k := ℂ) x y '' track t := by
   let g := lineMap (k := ℂ) x y
   let f : ℂ →ᵃ[ℝ] E := { toFun := g, linear := g.linear.restrictScalars ℝ,
@@ -66,11 +63,7 @@ For two surviving coordinate tuples $x,y$ in a complex coordinate space, only co
 real $t$ make either leg of the detour via $x+(1/2+it)(y-x)$ hit a prescribed countable union
 of common zero loci of polynomial ideals.
 
-Source: Derived here for the polygonal-connectivity problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here. -/
 theorem countable_blocked (I : ι → Ideal (MvPolynomial σ ℂ)) {x y : σ → ℂ}
     (hx : ∀ i, x ∉ MvPolynomial.zeroLocus ℂ (I i)) (hy : ∀ i, y ∉ MvPolynomial.zeroLocus ℂ (I i)) :
     (blocked I x y).Countable := by

@@ -45,11 +45,7 @@ set $H$ remove the parabola $z_2=z_1^2-(1/2+ih)^2$. Neither endpoint is removed.
 for which the marked triangular path hits the union are exactly $H$. Thus a countable family
 can have a dense countable set of exceptional heights, not merely finitely many.
 
-Source: Derived here to test the exceptional-height bound in connection with O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here to test the exceptional-height bound. -/
 theorem prescribed (H : Set ℝ) :
     let x : Fin 2 → ℂ := ![0, 0]
     let y : Fin 2 → ℂ := ![1, 0]

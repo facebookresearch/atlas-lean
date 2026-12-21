@@ -34,10 +34,7 @@ polynomial zero loci. All but countably many real heights $t$ work simultaneousl
 pair $x,y$ the two segments through $x+(1/2+it)(y-x)$ stay in the complement. The shared value
 is the height parameter, not necessarily a shared point of the coordinate space.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here. -/
 theorem common_heights [Countable κ] (x y : κ → σ → ℂ)
     (hx : ∀ j i, x j ∉ MvPolynomial.zeroLocus ℂ (I i))
     (hy : ∀ j i, y j ∉ MvPolynomial.zeroLocus ℂ (I i)) :
@@ -62,11 +59,7 @@ sets, there is a polygonal path in the complement, with two real straight segmen
 in the complex line through the points. For equal endpoints the path may be constant. Each
 obstacle may be specified by an arbitrary ideal of polynomials, not just a single equation.
 
-Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
-The two-segment form on the joining line is derived here. -/
+Source: Derived here, in the two-segment form on the joining line. -/
 theorem algebraic_complement {n : ℕ} (J : ι → Ideal (MvPolynomial (Fin n) ℂ))
     {x y : Fin n → ℂ} (hx : x ∉ ⋃ i, MvPolynomial.zeroLocus ℂ (J i))
     (hy : y ∉ ⋃ i, MvPolynomial.zeroLocus ℂ (J i)) :

@@ -25,10 +25,7 @@ In a complex normed space, the real segments from $x$ to $x+(1/2+it)(y-x)$ and t
 have total length $\sqrt{1+4t^2}\,d(x,y)$. No avoidance assumption or division by the distance
 between the endpoints is needed.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here. -/
 theorem length_factor {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℂ E]
     (x y : E) (t : ℝ) : dist x (bend x y t) + dist (bend x y t) y =
       Real.sqrt (1 + 4 * t ^ 2) * dist x y := by
@@ -47,10 +44,7 @@ For a countable list of pairs of surviving points in complex $n$-space outside c
 algebraic sets, and each $\varepsilon>0$, one real height gives two-segment paths for all pairs
 in the complement, of lengths at most $(1+\varepsilon)$ times the respective endpoint distances.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
--/
+Source: Derived here. -/
 theorem simultaneous_short {n : ℕ} {ι κ : Type*} [Countable ι] [Countable κ]
     (I : ι → Ideal (MvPolynomial (Fin n) ℂ)) (x y : κ → Fin n → ℂ)
     (hx : ∀ j i, x j ∉ MvPolynomial.zeroLocus ℂ (I i))

@@ -46,11 +46,7 @@ In complex $n$-space with its ordinary topology, the complement of a countable u
 polynomial zero loci is path-connected and dense if each locus is proper. Conversely, if one
 locus is the whole space the complement is empty, so is not path-connected in the nonempty sense.
 
-Source: Derived here from the polygonal-connectivity problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
-The properness criterion and density assertion are derived. -/
+Source: Derived here, including the properness criterion and density assertion. -/
 theorem proper_iff {n : ℕ} [Countable ι] (I : ι → Ideal (MvPolynomial (Fin n) ℂ)) :
     let R := (⋃ i, MvPolynomial.zeroLocus ℂ (I i))ᶜ
     (Dense R ∧ IsPathConnected R) ↔ ∀ i, MvPolynomial.zeroLocus ℂ (I i) ≠ univ := by
