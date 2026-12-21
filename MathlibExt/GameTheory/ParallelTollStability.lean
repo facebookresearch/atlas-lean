@@ -35,8 +35,9 @@ def Cert {I : Type*} [Fintype I] (K : Set (I → ℝ)) (a b p x : I → ℝ) (e 
 common affine delays and the same feasible set. Suppose $x,y$ have variational residuals $e,f$
 under tolls $p,q$, respectively. Their slope-weighted squared displacement is bounded by the
 work of the toll change plus $e+f$. With equal total demand, subtracting any constant from the
-toll difference leaves this bound unchanged. The identity permits zero slopes; uniqueness at
-unchanged tolls requires strictly positive slopes on the routes being compared.
+toll difference leaves this bound unchanged. The bound permits zero slopes; strictly positive
+slopes suffice for uniqueness at fixed demand and unchanged tolls with zero residuals, as in
+`common_shift`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 8.1.7, p. 152, gives a one-flow variational
