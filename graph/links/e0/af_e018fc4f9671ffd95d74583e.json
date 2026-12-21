@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/to-canonical-degree-eq.md"}], "id": "af_e018fc4f9671ffd95d74583e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.toCanonical_degree_eq"}}]}

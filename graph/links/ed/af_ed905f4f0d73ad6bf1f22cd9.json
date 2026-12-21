@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/mul-eq-zero-of-disjoint.md"}], "id": "af_ed905f4f0d73ad6bf1f22cd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.mul_eq_zero_of_disjoint"}}]}

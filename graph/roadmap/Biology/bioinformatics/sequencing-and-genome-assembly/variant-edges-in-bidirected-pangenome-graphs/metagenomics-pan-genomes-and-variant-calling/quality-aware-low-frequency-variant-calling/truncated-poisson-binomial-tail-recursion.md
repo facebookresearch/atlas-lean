@@ -3,14 +3,14 @@
 Let $p_1, \dots, p_N \in [0, 1]$ be the error probabilities of the
 [Poisson-binomial null for variant bases](poisson-binomial-null-for-variant-bases-from-base-qualities.md),
 fix an observed count $K \ge 1$, and write $\pi_n$ and $S_n = T_K(p_1, \dots, p_n)$ for the
-[Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md) and
-[upper tail](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail.md) of the first $n$ trials. Then
+[Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md) and
+[upper tail](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail.md) of the first $n$ trials. Then
 
 $$S_n = S_{n-1} + p_n\, \pi_{n-1}(K - 1), \qquad S_0 = 0 .$$
 
 **Algorithm and its cost.** The tail $p$-value $S_N$ is therefore computed by updating only the
 masses $\pi_n(k)$ with $k < K$, each by the
-[first-step recurrence](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-cons-succ.md), and accumulating $S_n$; this takes
+[first-step recurrence](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-cons-succ.md), and accumulating $S_n$; this takes
 $O(KN)$ arithmetic operations instead of the $O(N^2)$ of the full mass function. Since every increment
 $p_n \pi_{n-1}(K-1)$ is nonnegative, $S_n$ is nondecreasing in $n$, so if $S_n > t$ for some $n \le N$
 then $S_N > t$, and the computation can stop as soon as the partial tail exceeds the significance

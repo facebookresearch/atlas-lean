@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-module-curve-extension/minimal-de-rham-complex.md"}], "id": "af_c79d332c07f22227e3b0fc2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension.minimalDeRhamComplex"}}]}

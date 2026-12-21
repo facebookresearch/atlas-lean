@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/multi-pair.md"}], "id": "af_9e01396899be313f7b13fb36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorGSVD.MultiPair"}}]}

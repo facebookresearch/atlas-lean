@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-accept-fami/cell-from.md"}], "id": "af_95de8c8030426d1950777fb1", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Accept.GL.cellFrom"}}]}

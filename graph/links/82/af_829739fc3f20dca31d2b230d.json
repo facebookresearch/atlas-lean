@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/integral-root-enumeration/root-exists-re.md"}], "id": "af_829739fc3f20dca31d2b230d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IntegerRootSearch.root_exists_re"}}]}

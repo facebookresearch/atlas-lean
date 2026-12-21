@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/matrix-jacobi-equations/has-deriv-at-expansion.md"}], "id": "af_87e59d496baf21ef125ec2a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScreenJacobi.hasDerivAt_expansion"}}]}

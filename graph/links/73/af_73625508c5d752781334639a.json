@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-scalar-composition-sources/composition-source.md"}], "id": "af_73625508c5d752781334639a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeScalarCompositionSources.CompositionSource"}}]}

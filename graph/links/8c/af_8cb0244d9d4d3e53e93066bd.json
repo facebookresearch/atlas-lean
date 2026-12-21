@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/adic-derived-contracts/base-change-comp.md"}], "id": "af_8cb0244d9d4d3e53e93066bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdicDerivedContracts.baseChangeComp"}}]}

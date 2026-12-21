@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/is-admissible-control.md"}], "id": "af_4233d88a0126ff2701acbfed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SKBrownianControlValueWanted.IsAdmissibleControl"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/take-grant-protection-model/label-mk.md"}], "id": "af_9ca2cd60a1a7cc2043fcc495", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.TakeGrant.ProtectionGraph.label_mk"}}]}

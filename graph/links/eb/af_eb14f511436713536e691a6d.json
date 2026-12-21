@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/exists-forall-tendsto.md"}], "id": "af_eb14f511436713536e691a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingAsymptoticallyStable.exists_forall_tendsto"}}]}

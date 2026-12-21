@@ -16,7 +16,7 @@ The proof has two independent parts: [ALGEBRAIC EQUATIONS OVER GF(2) with at mos
 - [ALGEBRAIC EQUATIONS OVER GF(2) with at most two variables per term belongs to NP](quadratic-equations-over-gf2-mem-np.md)
 - [SAT reduces to ALGEBRAIC EQUATIONS OVER GF(2) with at most two variables per term](sat-dec-poly-many-one-red-quadratic-equa.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

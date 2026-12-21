@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/potential-g-charge-bridge.md"}], "id": "af_82cf1c0493e59ec1d0f7b005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.GouyChapmanWanted.potential_g_charge_bridge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/tip-of-edge.md"}], "id": "af_ed9091d2409d838ce08e61d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.TriangleExpansion.tipOfEdge"}}]}

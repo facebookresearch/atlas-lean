@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/boosting-and-the-minimax-theorem/weighted-vote.md"}], "id": "af_305de1e9c9313c2868bb801b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.BoostingMinimax.weightedVote"}}]}

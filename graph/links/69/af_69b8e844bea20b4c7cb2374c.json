@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/exists-norm-coeff-le-mul-pow-of-is-algeb.md"}], "id": "af_69b8e844bea20b4c7cb2374c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.exists_norm_coeff_le_mul_pow_of_isAlgebraic_complex"}}]}

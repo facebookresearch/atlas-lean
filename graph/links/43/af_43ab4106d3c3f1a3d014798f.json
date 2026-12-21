@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/f-closing-instances-in-the-single-existing-term/close-var.md"}], "id": "af_43ab4106d3c3f1a3d014798f", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.close_var"}}]}

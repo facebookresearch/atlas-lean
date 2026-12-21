@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-globally-iff-reachable.md"}], "id": "af_68a22d395cc2dccee7327d77", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallGlobally_iff_reachable"}}]}

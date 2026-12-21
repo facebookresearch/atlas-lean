@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/exists-defective-coloring.md"}], "id": "af_0e424e63fee98e9614ba6a48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_defectiveColoring"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/integral-semicircle-real.md"}], "id": "af_a6c10fb6867c8f788855ef06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_semicircleReal"}}]}

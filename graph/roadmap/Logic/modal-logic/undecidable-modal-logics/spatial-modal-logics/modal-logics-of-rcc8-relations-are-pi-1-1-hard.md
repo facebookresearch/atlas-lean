@@ -13,7 +13,10 @@ By contrast, the logics of substructures of these concrete region structures are
 
 ## Proof depends on
 
-- [Modal logics of RCC8 relations over Euclidean regions are undecidable](modal-logics-of-rcc8-relations-are-undecidable.md)
+- [The reduction formula of a domino system](undecidability-of-rcc8-modal-logics/domino-reduction-formula.md)
+- [A satisfiable reduction formula gives a tiling of the quadrant](undecidability-of-rcc8-modal-logics/satisfiable-reduction-formula-gives-tiling.md)
+- [A tiling of the quadrant makes the reduction formula satisfiable on a domino-ready structure](undecidability-of-rcc8-modal-logics/domino-ready-structures-satisfy-reduction-formula.md)
+- [Region structures of ℝⁿ that contain all closed hyper-rectangles are domino ready](undecidability-of-rcc8-modal-logics/euclidean-rectangle-structures-are-domino-ready.md)
 
 ## Expansion
 

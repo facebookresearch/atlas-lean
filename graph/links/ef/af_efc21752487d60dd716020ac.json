@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/three-point-inequality-for-the-binary-relative-entropy.md"}], "id": "af_efc21752487d60dd716020ac", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ereal_binaryRelativeEntropy_three_point"}}]}

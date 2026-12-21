@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/limits-and-colimits-of-sheaves/automorphism-inclusion-one.md"}], "id": "af_301d7dcdeb8d4de8ce2d3f27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.automorphismInclusion_one"}}]}

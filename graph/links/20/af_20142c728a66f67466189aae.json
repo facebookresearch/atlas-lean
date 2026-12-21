@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/mem-denote-everywhere.md"}], "id": "af_20142c728a66f67466189aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SpatialDistanceLogic.Term.mem_denote_everywhere"}}]}

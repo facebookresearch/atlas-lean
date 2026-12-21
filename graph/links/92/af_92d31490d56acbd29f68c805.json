@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/payment-linear-wage.md"}], "id": "af_92d31490d56acbd29f68c805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.BinaryContracts.payment_linearWage"}}]}

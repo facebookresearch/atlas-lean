@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-michaelis-menten-elimination/bolus-auc-eq-integral-linear-add.md"}], "id": "af_35b01f75712384ebd177f057", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.bolusAUC_eq_integral_linear_add"}}]}

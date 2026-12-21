@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-coarse-correlated-eq-diagonal-law.md"}], "id": "af_b0f9bce3166fb52625fbb3ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CyclicRecommendation.isCoarseCorrelatedEq_diagonalLaw"}}]}

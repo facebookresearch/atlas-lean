@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-attractors-and-repetitiveness-measures/is-factorization.md"}], "id": "af_c4c66ba93b35513a36c7d4c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ77.IsFactorization"}}]}

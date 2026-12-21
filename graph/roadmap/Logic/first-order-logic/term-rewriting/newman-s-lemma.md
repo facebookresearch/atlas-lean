@@ -12,7 +12,7 @@ Let $(A, \to)$ be an [abstract reduction system](abstract-reduction-system.md). 
 ## Proof depends on
 
 - [Termination via well-founded orderings](termination-via-well-founded-orderings.md)
-- [Well-founded induction](../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Sources
 

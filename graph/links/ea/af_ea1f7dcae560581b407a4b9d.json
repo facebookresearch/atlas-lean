@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/cnf-grammar-output-ne-nil.md"}], "id": "af_ea1f7dcae560581b407a4b9d", "object": [{"location": {"declaration": "Cslib.Language.cnfGrammar_output_ne_nil"}}]}

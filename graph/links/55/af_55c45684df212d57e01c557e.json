@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/mem-pi-icc-of-is-distribution.md"}], "id": "af_55c45684df212d57e01c557e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.mem_pi_Icc_of_isDistribution"}}]}

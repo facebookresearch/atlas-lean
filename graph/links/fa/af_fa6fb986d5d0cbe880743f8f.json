@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/query-communication-and-boolean-frontiers/talagrand-variance-inequality-boolean-cube.md"}], "id": "af_fa6fb986d5d0cbe880743f8f", "object": [{"location": {"declaration": "Cslib.TalagrandVarianceWanted.talagrand_variance_inequality"}}]}

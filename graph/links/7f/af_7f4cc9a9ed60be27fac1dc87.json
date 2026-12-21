@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/adaptive-control/scalar-mraccontrol.md"}], "id": "af_7f4cc9a9ed60be27fac1dc87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.ScalarModelReferenceAdaptiveTrackingWanted.scalarMRACControl"}}]}

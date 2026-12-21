@@ -85,7 +85,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [A cross-population extended haplotype-based homozygosity score test to detect positive selection in genome-wide scans](<https://doi.org/10.4310/sii.2011.v4.n1.a6>). *Statistics and Its Interface*.
 - [Distinguishing Positive Selection From Neutral Evolution: Boosting the Performance of Summary Statistics](<https://doi.org/10.1534/genetics.110.122614>). *Genetics*.
-- [The effects of linkage and gene flow on local adaptation: A two-locus continent–island model](<https://doi.org/10.1016/j.tpb.2011.07.002>). *Theoretical Population Biology*. Cited on the roadmap: [Boundary equilibria of the two-locus continent–island model](../../population-genetics/selection-migration-and-transmission/migration-and-selection/two-locus-continent-island-model/boundary-equilibria-of-the-two-locus-continent-island-model.md).
+- [The effects of linkage and gene flow on local adaptation: A two-locus continent–island model](<https://doi.org/10.1016/j.tpb.2011.07.002>). *Theoretical Population Biology*. Cited on the roadmap: [Boundary equilibria of the two-locus continent–island model](../../population-genetics/selection-migration-and-transmission/migration-hybrid-zones-and-introgression/migration-and-selection/two-locus-continent-island-model/boundary-equilibria-of-the-two-locus-continent-island-model.md).
 
 ### 2012
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/depth-three-formal-degree-le-iff.md"}], "id": "af_f52a1fa408ceb9d7cfafa631", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DepthFourCircuit.depthThreeFormalDegree_le_iff"}}]}
