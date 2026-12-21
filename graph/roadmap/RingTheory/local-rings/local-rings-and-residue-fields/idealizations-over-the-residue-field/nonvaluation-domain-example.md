@@ -4,6 +4,7 @@ Start with a commutative local domain $(A,\mathfrak m)$ in which divisibility is
 
 ## Depends on
 
+- [Gaussian polynomials and Gaussian rings](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/gaussian.md)
 - [Valuation domain: divisibility is total](../../../valuation-rings/valuation-domain-divisibility.md)
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)

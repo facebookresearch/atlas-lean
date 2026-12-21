@@ -4,6 +4,8 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 ## Depends on
 
+- [Gaussian polynomials and Gaussian rings](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/gaussian.md)
+- [The content ideal of a polynomial](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md)
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)

@@ -4,6 +4,7 @@ Take the square-zero extension of a field $K$ by a vector space $E$ of dimension
 
 ## Depends on
 
+- [Gaussian polynomials and Gaussian rings](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/gaussian.md)
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
