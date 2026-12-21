@@ -17,6 +17,7 @@
 - [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-is-undecid.md)
 - [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
 - [Lock-sharing systems](lock-sharing-systems/README.md)
+- [Symmetric synthesis](symmetric-synthesis/README.md)
 
 ## Deterministic parity specifications (Church's problem)
 
