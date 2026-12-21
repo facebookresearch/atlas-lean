@@ -21,6 +21,6 @@ private def fitsAt (k : ℕ) :=
   let fixed := 2*misses 17 k
   32*((mix-fixed)+(fixed-mix))≤2*32^k
 
-private instance (k : ℕ) : Decidable (fitsAt k) := by unfold fitsAt; infer_instance
+private instance fitsAtDecidable (k : ℕ) : Decidable (fitsAt k) := by unfold fitsAt; infer_instance
 
 example : fitsAt 1 ∧ fitsAt 2 ∧ ¬fitsAt 3 := by decide
