@@ -159,8 +159,8 @@ Run the path from a point of the subspace to the marked point, with time one at 
 marked disk endpoint. Homotopies fixing both path endpoints induce the same disk class.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §4.1, pp. 343–344 (relative one-disks and their
-boundary) (not read; unverified). -/
+Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022, §4.1, pp.
+343–344 (relative one-disks and their boundary). -/
 public def fromPath {a : A} (p : Path.Homotopic.Quotient a.val x.val) : DiskClass s x :=
   Quotient.liftOn p (ofPath s x) (fun _ _ h ↦ ofPath_congr s x h)
 
@@ -201,10 +201,10 @@ An ambient loop based at the mark acts by traversing the relative path first and
 the loop. This is a left action with right-factor-first multiplication in the native
 fundamental group. It does not require either space to be path-connected.
 
-Source: Derived here using the path model on pp. 343–344 of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the exactness posed as an exercise there in §4.1, Exercise 8,
-p. 358 (not read; unverified). -/
+Source: Derived here using the path model on pp. 343–344 of A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, for the exactness posed as an exercise there
+in §4.1, Exercise 8, p. 358. -/
 public def loopAction : FundamentalGroup X x.val →* Function.End (DiskClass s x) where
   toFun := append s x
   map_one' := by
@@ -229,8 +229,8 @@ The boundary in degree one is the path component in the subspace of the endpoint
 opposite the fixed mark, not its path component in the ambient space.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §4.1, pp. 343–344 (the boundary of a relative
-disk) (not read; unverified). -/
+Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022, §4.1, pp.
+343–344 (the boundary of a relative disk). -/
 public def boundary (c : DiskClass s x) : ZerothHomotopy A := .mk (pick s x c)
 
 public theorem boundary_path {a : A} (p : Path.Homotopic.Quotient a.val x.val) :
@@ -246,7 +246,8 @@ For a map of triples on a one-dimensional Euclidean disk, evaluate it at the neg
 of the marked rim point. Its path component in the subspace is the boundary class.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §4.1, pp. 343–344 (not read; unverified). -/
+Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022, §4.1, pp.
+343–344. -/
 public theorem boundary_disk (d : DiskMap s x) : boundary s x d.toClass =
     ZerothHomotopy.mk (⟨d.val ⟨-s.val.val, mem_closedBall_zero_iff.mpr (by rw [norm_neg, s.2])⟩,
       d.2.1 (by change ‖-s.val.val‖ = 1; rw [norm_neg, s.2])⟩ : A) := by
@@ -290,10 +291,10 @@ Two relative one-disks lie in the same orbit precisely when their moving endpoin
 in the same path component of the subspace. No connectedness of the subspace or ambient
 space is required; this also describes fibers away from the distinguished component.
 
-Source: Derived here using the path description on pp. 343–344 of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the exactness posed as an exercise there in §4.1, Exercise 8,
-p. 358 (not read; unverified). -/
+Source: Derived here using the path description on pp. 343–344 of A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, for the exactness posed as an exercise there
+in §4.1, Exercise 8, p. 358. -/
 public theorem orbit_eq (c : DiskClass s x) : MulAction.orbit G c =
     (boundary s x) ⁻¹' {boundary s x c} := by
   obtain ⟨a, p, rfl⟩ := represents s x c
@@ -323,10 +324,10 @@ Its stabilizer under the ambient loop action at $x$ is the image of the subspace
 at $a$, after inclusion and change of basepoint along that very path. This applies to
 any reachable subspace component, not just the marked one.
 
-Source: Derived here using the path description on pp. 343–344 of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the exactness posed as an exercise there in §4.1, Exercise 8,
-p. 358 (not read; unverified). -/
+Source: Derived here using the path description on pp. 343–344 of A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, for the exactness posed as an exercise there
+in §4.1, Exercise 8, p. 358. -/
 public theorem stabilizer_path : MulAction.stabilizer G (fromPath s x (.mk p)) =
     ((FundamentalGroup.fundamentalGroupMulEquivOfPath p).toMonoidHom.comp
       (FundamentalGroup.map (ContinuousMap.subtypeVal A) a)).range := by

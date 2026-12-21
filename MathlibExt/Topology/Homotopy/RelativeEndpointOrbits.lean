@@ -24,9 +24,10 @@ marked subspace component. The boundary image in turn consists exactly of the su
 components mapping to the marked ambient component. These are pointed-set assertions,
 with no connectedness or normality assumptions.
 
-Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 8, p. 358; see also Theorem 4.3, p. 344 (not read; unverified). -/
+Source: Posed as an exercise in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §4.1, Exercise 8, p. 358; see also Theorem
+4.3, p. 344. -/
 public theorem low_exact : range (fun g : G ↦ fromPath s x g.toPath) =
       (boundary s x) ⁻¹' {ZerothHomotopy.mk x} ∧
     range (boundary s x) = (TopCat.zerothHomotopyMap (TopCat.ofHom
@@ -52,9 +53,9 @@ The quotient of the relative one-disk set by the ambient loop action bijects wit
 path components of the subspace that map to the marked path component of the ambient
 space. The bijection reads the component of the disk's moving endpoint.
 
-Source: Derived here for the exactness posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 8, p. 358 (not read; unverified). -/
+Source: Derived here for the exactness posed as an exercise in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §4.1, Exercise 8, p. 358. -/
 public def orbitComponents : MulAction.orbitRel.Quotient G (DiskClass s x) ≃
     {b : ZerothHomotopy A // TopCat.zerothHomotopyMap (TopCat.ofHom
       (ContinuousMap.subtypeVal A)) b =
@@ -82,10 +83,10 @@ of $a$. The coset of $g$ represents first traversing $p$ and then $g$; left tran
 on cosets corresponds to the ambient loop action. The quotient is a set, not in general
 a quotient group.
 
-Source: Derived here using the orbit description for the exactness posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §4.1, Exercise 8, p. 358; compare Exercise 5 for the marked
-fiber (not read; unverified). -/
+Source: Derived here using the orbit description for the exactness posed as an exercise in A.
+Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, §4.1, Exercise 8, p.
+358; compare Exercise 5 for the marked fiber (not read; unverified). -/
 public theorem fiber_cosets :
     let H := ((FundamentalGroup.fundamentalGroupMulEquivOfPath p).toMonoidHom.comp
       (FundamentalGroup.map (ContinuousMap.subtypeVal A) a)).range
