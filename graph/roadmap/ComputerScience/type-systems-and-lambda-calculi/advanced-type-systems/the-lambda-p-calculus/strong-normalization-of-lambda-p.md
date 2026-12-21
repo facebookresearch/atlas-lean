@@ -1,34 +1,27 @@
 # Strong normalization of λP
 
-In the presentation of [λP](the-calculus-lambda-p.md) without λ-abstractions in constructors, every typable term is strongly β-normalizing, by erasing dependencies.
-For the full system of the λ-cube, strong normalization is a case of the [metatheory of pure type systems](../pure-type-systems-and-the-calculus-of.md), and β-reduction is
-[confluent on all pseudo-terms](../../calculus-of-constructions/beta-reduction-on-pure-type-system-pseudo-terms.md), typable or not.
-
-The proof for the restricted presentation erases dependencies. Map constructors to simple types by $\overline{\alpha} = \alpha$, $\overline{(\forall x{:}\tau)\sigma} = \overline{\tau} \to \overline{\sigma}$ and
-$\overline{\varphi\, M} = \overline{\varphi}$, and translate constructors and terms of λP into simply typed terms by a map $(\cdot)^\bullet$ that keeps the terms occurring
-inside types as arguments of fresh variables, so that they are not lost. If $\Gamma \vdash M : \tau$ in λP then $M^\bullet$ has type $\overline{\tau}$ in an extension of
-$\overline{\Gamma}$, and every β-step $M \to_\beta M_1$ is matched by at least one step $M^\bullet \to_\beta^+ M_1^\bullet$; an infinite reduction from $M$ would give one in the
-simply typed λ-calculus.
+In the Church-style presentation of λP without λ-abstractions in constructors, every typable term is strongly β-normalizing.
 
 ## Depends on
 
 - [The calculus λP](the-calculus-lambda-p.md)
+
+## Proof depends on
+
+- [Translating λP into simple types](translating-lambda-p-into-simple-types.md)
+- [Strong normalization of full beta reduction in the simply typed lambda calculus](../../simply-typed-lambda-calculus-semantics-typing-normalization/strong-normalization-of-full-beta-reduction-in-t/full-beta-strongly-normalizing.md)
 
 ## Related topics
 
 - [Pure type systems and the calculus of constructions](../pure-type-systems-and-the-calculus-of.md): strong normalization for every system of the λ-cube
 - [Beta reduction on pure type system pseudo-terms is confluent](../../calculus-of-constructions/beta-reduction-on-pure-type-system-pseudo-terms.md)
 
-## Proof depends on
-
-- [Translating λP into simple types](translating-lambda-p-into-simple-types.md)
-
 ## Expansion
 
-This page becomes ready once:
-
-- Strong normalization of full β-reduction in the simply typed λ-calculus (proof prerequisite; not yet stated as a page)
+- The proof needs subject reduction for restricted Church-style λP to reapply clause 3 of [Translating λP into simple types](translating-lambda-p-into-simple-types.md): given $\Gamma \vdash M : \tau$ and $M \to_\beta N$, establish $\Gamma \vdash N : \tau$, including for steps inside type annotations.
+- The simulation must use one fixed target context throughout: an extension of the erased context in which clause 2 types the initial translation.
 
 ## Sources
 
-- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Definitions 10.3.1 and 10.3.2, Lemma 10.3.3, Corollary 10.3.4 (strong normalization), for the presentation of Remark 10.1.2.
+- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Definitions 10.3.1 and 10.3.2, Lemma 10.3.3, Corollary 10.3.4 (strong normalization), for the presentation of Remark 10.1.2 (not read; unverified).
+- R. Harper, F. Honsell and G. Plotkin, [*A framework for defining logics*](https://homepages.inf.ed.ac.uk/gdp/publications/Framework_Def_Log.pdf), *Journal of the ACM* 40(1), 1993, Appendix A, Table 7 (p. 29), Theorem A.7, Definition A.9 and Lemmas A.12 and A.13 with the argument following A.13 (pp. 31–33 of Plotkin's copy): the use of strong normalization at simple types in the proof for LF, which also allows abstractions in type families.
