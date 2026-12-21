@@ -24,9 +24,8 @@ regular walk matrices. The bounded-clock identification criterion is proved here
 namespace MathlibExt.Probability.SpectralClockProbeIdentification
 open Finset Polynomial
 
-/-- **Clock response on a real eigenmode.** The coefficient at time $t$ is the
-probability of observing after $t$ transitions. The response at eigenvalue $r$ is the
-sum of these probabilities times $r^t$. Normalization says that the response at one is one.
+/-- **Clock response.** `response p r` is the value of the real polynomial $p$ at the real
+point $r$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and walk eigenvalues, pp. 37–39. Vadhan describes walk eigenvalues for
