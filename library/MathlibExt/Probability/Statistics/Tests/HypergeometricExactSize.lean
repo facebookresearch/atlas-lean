@@ -44,16 +44,18 @@ private lemma sum_hypergeometricReal_fin (N K m : ℕ) (hK : K ≤ N) (hm : m �
   rw [Fin.sum_univ_eq_sum_range]
   exact h
 
-/-- **Exact-size most powerful test for generic hypergeometric laws.** For two fully
-specified hypergeometric laws `H₀ = hypergeometricReal N K₀ m` and
-`H₁ = hypergeometricReal N K₁ m` on `{0, …, m}` (`K₀, K₁ ≤ N` and `m ≤ N`, the boundary draw
-counts `m = 0` and `m = N` included) and any level `α ∈ (0,1)`, there are a
-threshold `k ≥ 0`, a tie value `γ ∈ [0,1]` and a `[0,1]`-valued test with the
-Neyman–Pearson shape, exact null size `α`, and power at least that of every test of null
-size at most `α`. Generic consumer: the two laws are not claimed to live inside one Fisher
-conditional model. -/
+/-- **Exact-size most powerful test for a hypergeometric null and hypergeometric weights.** For
+`K₀, m ≤ N` (including `m = 0` and `m = N`), any `K₁ : ℕ`, and any level `α ∈ (0, 1)`, let
+`H₀ = hypergeometricReal N K₀ m` be the hypergeometric null probability law on `{0, …, m}` and let
+`H₁ j = hypergeometricReal N K₁ m j = (K₁.choose j * (N - K₁).choose (m - j) : ℝ) / N.choose m`
+(using truncated natural subtraction when `K₁ > N`, giving a nonnegative weight function that is a
+hypergeometric probability law when `K₁ ≤ N`). Then there are a threshold `k ≥ 0`, a tie value
+`γ ∈ [0, 1]` and a `[0, 1]`-valued test with the Neyman–Pearson shape, exact null size `α`, and
+`H₁`-weighted rejection sum (power when `K₁ ≤ N`) at least that of every test of null size at most
+`α`. Generic consumer: `H₀` and `H₁` are not claimed to live inside one Fisher conditional model.
+-/
 theorem hypergeometric_exact_size_most_powerful (N K₀ K₁ m : ℕ)
-    (hK₀ : K₀ ≤ N) (hK₁ : K₁ ≤ N) (hm : m ≤ N)
+    (hK₀ : K₀ ≤ N) (hm : m ≤ N)
     (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ k : ℝ, 0 ≤ k ∧ ∃ γ : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 ∧
       ∃ φstar : Fin (m + 1) → Set.Icc (0 : ℝ) 1,
@@ -77,10 +79,7 @@ theorem hypergeometric_exact_size_most_powerful (N K₀ K₁ m : ℕ)
   have hp_sum : ∑ j : Fin (m + 1),
       ProbabilityTheory.hypergeometricReal N K₀ m (j.val : ℕ) = 1 :=
     sum_hypergeometricReal_fin N K₀ m hK₀ hm
-  have hq_sum : ∑ j : Fin (m + 1),
-      ProbabilityTheory.hypergeometricReal N K₁ m (j.val : ℕ) = 1 :=
-    sum_hypergeometricReal_fin N K₁ m hK₁ hm
   exact MathlibExt.Probability.Statistics.NeymanPearson.exists_exact_size_most_powerful_finite
-    _ _ hp_nonneg hq_nonneg hp_sum hq_sum α hα0 hα1
+    _ _ hp_nonneg hq_nonneg hp_sum α hα0 hα1
 
 end MathlibExt.Probability.Statistics.Tests
