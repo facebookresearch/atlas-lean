@@ -27,7 +27,11 @@ and costs large enough that $r$ lies below every score.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent coordinates of a finite
-product law. The repeated-observation stopping price and horizon bound are proved here. -/
+product law. T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 4, §4.1, equation (3)
+and the paragraph on recall, gives the reservation level as the unique root of the
+expected-excess equation, the threshold rule (continue below it, stop at or above it) and its
+optimality when recall is allowed. The finite-horizon error bound and the convergence of the
+finite-horizon values are proved here. -/
 theorem finite_recall_reservation_price {I : Type*} [Fintype I] [Nonempty I]
     (w z : I → ℝ) (pos : ∀ i, 0 < w i) (one : (∑ i, w i) = 1) (c : ℝ) (pc : 0 < c) :
     let E := fun (g : I → ℝ) => ∑ i,w i*g i
