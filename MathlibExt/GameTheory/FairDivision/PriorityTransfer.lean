@@ -21,9 +21,11 @@ namespace MathlibExt.GameTheory.PriorityTransfer
 $P$ and estate $E$, pay the smaller of the claim and the positive part of $E-P$. This formula
 also applies when earlier creditors exhaust the estate. Write all amounts in the same currency.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Chapter 11 Notes, p. 203, describes the sequential
-payout in the random-arrival rule. This prefix-sum formula represents its individual awards. -/
+The source describes the sequential payout in the random-arrival rule. This prefix-sum formula
+represents its individual awards.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Chapter 11 Notes,
+p. 203)][karlin2016alive]. -/
 noncomputable def award (E P a : ℝ) := min a (max 0 (E - P))
 
 /-- **Transfer under an adjacent priority swap.** For nonnegative consecutive claims $a,b$
@@ -33,9 +35,11 @@ $\max(0,\min(a,b,r,a+b-r))$. Every subsequent creditor has an unchanged award, w
 claims occur between this pair and that creditor. Thus the loss from priority is positive
 exactly when both claims are positive and the residual is strictly between zero and their sum.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Chapter 11 Notes, p. 203, describes the arrival
-procedure. The local swap amount and its strictness criterion are derived here. -/
+The source describes the arrival procedure. The local swap amount and its strictness criterion
+are derived here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Chapter 11 Notes,
+p. 203)][karlin2016alive]. -/
 theorem swap_transfer (E P a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     let r := E - P; let T := max 0 (min a (min b (min r (a + b - r))))
     award E P a - award E (P + b) a = T ∧ award E P b - award E (P + a) b = T ∧
@@ -60,9 +64,11 @@ When the $w_i$ are nonnegative weights on arrival orders, with each reversed ord
 its partner's weight, this says that the mean awards at the estates $E$ and $C-E$ sum to the
 full claim.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Chapter 11 Notes, p. 203, averages payouts over
-arrival orders. Complementary-estate duality via reversal is proved here. -/
+The source averages payouts over arrival orders. Complementary-estate duality via reversal is
+derived here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Chapter 11 Notes,
+p. 203)][karlin2016alive]. -/
 theorem reverse_mean {I : Type*} [Fintype I] (a E C : ℝ) (ha : 0 ≤ a) (P S w : I → ℝ)
     (hC : ∀ i, P i + a + S i = C) (mass : (∑ i, w i) = 1) :
     (∀ i, award E (P i) a + award (C - E) (S i) a = a) ∧
