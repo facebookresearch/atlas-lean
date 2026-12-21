@@ -29,7 +29,7 @@ For a class $\mathcal{C}$ of TGDs, the decision problem *hom-conservativity for 
 ## Depends on
 
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Guarded and weakly guarded tuple-generating dependencies](../guarded-tgds/guarded-and-weakly-guarded-tgds.md)
 
 ## Proof depends on

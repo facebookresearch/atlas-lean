@@ -10,7 +10,7 @@ The result of any fair restricted chase of an instance leaving infinitely many n
 
 ## Proof depends on
 
-- [Conjunctive queries are preserved under homomorphisms](../../conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Conjunctive queries are preserved under homomorphisms](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
 
 ## Sources
 

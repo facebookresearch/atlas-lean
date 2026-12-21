@@ -14,7 +14,7 @@ No algorithm decides, given two finite sets of linear tuple-generating dependenc
 - [Stopping of Conway functions is undecidable](../../../../TheoryOfComputation/computability/generalized-collatz-problem/stopping-of-conway-functions-is-undecidable.md)
 - [Reduction from Conway function stopping to conservativity for linear TGDs](reduction-from-conway-stopping-to-linear-tgd-conservativity.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

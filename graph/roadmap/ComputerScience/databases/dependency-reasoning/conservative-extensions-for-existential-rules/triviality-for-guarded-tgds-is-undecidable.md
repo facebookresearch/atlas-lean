@@ -15,7 +15,7 @@ No algorithm decides, given a finite set of guarded tuple-generating dependencie
 - [Reduction from Conway function stopping to triviality for guarded TGDs](reduction-from-conway-stopping-to-guarded-tgd-triviality.md)
 - [Hom-triviality and CQ-triviality coincide](hom-triviality-and-cq-triviality-coincide.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
