@@ -16,7 +16,7 @@ Here a point is regular of dimension $k$ if, after permuting the ambient coordin
 
 ## Related topics
 
-- [The nonsingular points of the cuspidal cubic y^2 = x^3 form the group (Q, +)](../../../../NumberTheory/arithmetic-geometry/birch-and-swinnerton-dyer-conjecture/congruent-number-capstone/singular-cuspidal-degeneration-n-zero.md): the projective cuspidal cubic over the rationals has an additive group law on its smooth rational points. That is a different assertion from the local complex-analytic dimension at the cusp.
+- [The nonsingular points of the cuspidal cubic over a field form its additive group](../../../../NumberTheory/arithmetic-geometry/birch-and-swinnerton-dyer-conjecture/congruent-number-capstone/singular-cuspidal-degeneration-n-zero.md): over any field $K$, the nonsingular points of the projective cubic $y^2=x^3$ form a group isomorphic to $(K,+)$. This identifies a group law, not the local analytic dimension at the cusp.
 
 ## Sources
 
