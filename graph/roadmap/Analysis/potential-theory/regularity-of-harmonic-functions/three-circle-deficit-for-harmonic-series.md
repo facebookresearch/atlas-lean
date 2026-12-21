@@ -38,4 +38,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.10), printed p. 227, for the regular disk expansion in homogeneous sine and cosine modes, the convention that the homogeneous components above follow. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.10), printed p. 227, for the regular disk expansion in homogeneous sine and cosine modes, the convention that the homogeneous components above follow.
+
+- G. Lippner and D. Mangoubi, *Harmonic functions on the lattice: absolute monotonicity and propagation of smallness*, Duke Math. J. 164 (2015), 2577–2595, Theorem 1.1 (arXiv:1312.4550), attributes logarithmic convexity of the spherical mean square to Agmon. In the plane this is the nonnegativity of the deficit on this page.
+
+The quantitative deficit bound, its optimal constant and the characterisations of zero deficit and equality are derived here.
