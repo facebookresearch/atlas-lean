@@ -19,12 +19,13 @@ The second case includes points in holes of $X$; there is no asserted value on a
 
 ## Proof depends on
 
-- [Boundary integral as a sum over triangles](boundary-integral-as-a-sum-over-triangles.md): for a fixed interior pole choose the triangulation so exactly one triangle contains it in its interior and no subdivision edge passes through it. For a pole outside the filled set, every triangle misses it.
-- [Argument principle on a piecewise-smooth Jordan contour](../../isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md): use its winding-number interpretation on each triangle separately. By Proposition 6.2 the reciprocal integral divided by $2\pi i$ is the net change of argument in turns. The three counterclockwise sides wind once about an interior point and zero times about an exterior point.
+- [Boundary integral as a sum over triangles](boundary-integral-as-a-sum-over-triangles.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 
-Attach the triangulation of a general closed polygonal set with no subdivision edge through the chosen interior point used in §6.2, Corollary 6.3, printed p. 58.
+- A triangulation of a closed polygonal set into triangles meeting only at common vertices or along full common edges, with no edge through the prescribed point $w\notin\partial X$ and exactly one triangle containing $w$ in its interior when $w\in\operatorname{int}X$.
+- The winding number of a counterclockwise triangle about a point off its boundary: one in the interior and zero outside the closed triangle.
 
 ## Sources
 
