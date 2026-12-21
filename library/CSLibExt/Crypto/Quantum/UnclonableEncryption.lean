@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PublicKey.SemanticSecurity
 public import CSLibExt.Probability.PMF
 public import MathlibExt.QuantumInformation.Finite.NoCloning
@@ -85,7 +84,7 @@ Source: Anne Broadbent and Sébastien Lord, "Uncloneable Quantum Encryption via 
 LIPIcs 158, Article 4, https://doi.org/10.4230/LIPIcs.TQC.2020.4; ATLAS roadmap, "Unclonable
 encryption". The fixed-message-pair formulation with unrestricted finite channels and measurements
 is an adaptation, not the exact Broadbent–Lord experiment. -/
-public def_wanted unclonableSecurity (κ ℓ d : ℕ → ℕ)
+def unclonableSecurity (κ ℓ d : ℕ → ℕ)
     (gen : (n : ℕ) → PMF (Fin (κ n + 1)))
     (enc : (n : ℕ) → Fin (κ n + 1) → (Fin (ℓ n) → Bool) → MState (Fin (d n + 1))) :
     { notions : Prop × Prop //
@@ -108,6 +107,7 @@ public def_wanted unclonableSecurity (κ ℓ d : ℕ → ℕ)
           ∃ ε : ℕ → ℝ, (∀ n, 0 ≤ ε n) ∧
             Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ)) ε ∧
             ∀ n, indistinguishabilityWinProb (gen n) (enc n) (m₀ n) (m₁ n)
-              (split n) (left n) (right n) ≤ 1 / 2 + ε n) }
+              (split n) (left n) (right n) ≤ 1 / 2 + ε n) } :=
+  ⟨(_, _), Iff.rfl, Iff.rfl⟩
 
 end Cslib.Crypto.UnclonableEncryption
