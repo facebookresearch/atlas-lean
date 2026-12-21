@@ -25,11 +25,12 @@ probabilities are proved here.
 namespace MathlibExt.Probability.MergedReservoirSplitLaw
 open Finset
 
-/-- **Probability of a prescribed subset after reservoir subsampling.** Keep a
-uniform $r$-subset of a finite shard, then retain a uniform subset of the desired size
-from that reservoir. The numerator counts reservoirs containing the prescribed answer.
-The probabilistic interpretation requires the requested size to fit and $r$ not to
-exceed the shard size.
+/-- **Probability of a prescribed subset after reservoir subsampling.** For a shard $F$, a target
+$U$ and a size $r$, the value is the number of $r$-subsets of $F$ containing $U$ divided, in the
+reals, by $\binom{|F|}{r}\binom{r}{|U|}$, with division by zero giving zero. Thus it is zero if
+$|U|>r$, $r>|F|$, or $U\not\subseteq F$. When $U\subseteq F$ and $|U|\le r\le|F|$, it is the
+probability of obtaining $U$ by keeping a uniform $r$-subset of $F$ and then a uniform subset of
+size $|U|$ of that reservoir.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples oracle inputs
@@ -49,13 +50,13 @@ private theorem atomLaw {X : Type*} [DecidableEq X] (F U : Finset X) (m : ℕ)
   exact_mod_cast (by simpa [Nat.mul_comm] using id.symm)
 
 /-- **Unique split probabilities for merging two independent uniform reservoirs.**
-Fix one feasible split $i+j=k$ of a sample between two disjoint finite shards, each
-with its own uniform reservoir of sufficient capacity. Conditional on that split the
-specified pair of subsets has probability inverse to the product of the two binomial
-counts, regardless of the reservoir sizes. If the split is chosen independently with
-probability $b$, its contribution equals the uniform global $k$-subset atom precisely
-when $b$ is the hypergeometric mass at that split. This applies to each feasible split,
-including empty parts; a global merge must support every split with positive target mass.
+For labelled sides with $S\subseteq L$, $T\subseteq R$, $i=|S|\le r\le|L|$ and
+$j=|T|\le t\le|R|$, set $C=\binom{|L|}{i}\binom{|R|}{j}$ and $N=\binom{|L|+|R|}{i+j}$. The
+product of the two `atom` values is $1/C$, and for every real weight $b$ its multiple by $b$ is
+$1/N$ exactly when $b=C/N$. So at each feasible split the weight is unique, and when it is read
+as the probability of that split it is the hypergeometric mass. In the motivating merge of two
+uniform reservoirs, every split with positive target mass must be supported; that requirement
+is context, not a conclusion of this pointwise theorem.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan estimates an oracle average
