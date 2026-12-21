@@ -4383,7 +4383,8 @@ degree 56. The first has two components of size 240, the second one component of
 and 480 have twenty-eight. No other value occurs for orthogonal pairs. This distinguishes
 the two root configurations despite equality of their norm counts.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
+Source: Don Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Universitext, Springer (2008),
 [§3.2, the rank-eight and rank-sixteen lattices and isospectral tori, pp. 34–36](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=34). -/
 public theorem orthogonal_root_pairs_distinguish_the_two_rank_sixteen_lattices :
     (∀ (b:Bool) (x y:I),dot b x y=∑ j:J,vector b x j*vector b y j) ∧
