@@ -34,7 +34,8 @@ $$u^{k+1} = \bar u^{k} - \frac{E_x (E_x \bar u^{k} + E_y \bar v^{k} + E_t)}{\bet
 
 ## Depends on
 
-None.
+
+- [Horn–Schunck flow as an energy minimizer](horn-schunck-energy-minimizer.md)
 
 ## Proof depends on
 
@@ -42,7 +43,7 @@ None.
 
 ## Expansion
 
-Split the node into a definition page for the Horn–Schunck energy and flow, and a theorem page for the Euler–Lagrange equations with their natural boundary conditions. The theorem's proof varies a minimizer along an admissible direction (φ, ψ), sets the first variation to zero, and integrates the gradient terms by parts with Green's first identity on Ω: compactly supported directions give the equations in Ω, and arbitrary ones then give the boundary conditions. That identity on a bounded domain with piecewise smooth boundary is the prerequisite still to add. The expansion should make no existence or uniqueness claim: if E_y ≡ 0 on Ω, then v enters 𝓔 only through α²|∇v|², so with (u, v) every (u, v + c), c a constant, is also a minimizer.
+The remaining theorem is that every Horn–Schunck minimizer satisfies the two interior Euler–Lagrange equations and has zero outward normal derivative in both components at each smooth boundary point. Its proof must show that the derivative of $s\mapsto\mathcal E(u+s\phi,v+s\psi)$ at $s=0$ vanishes for every admissible direction $(\phi,\psi)$, then apply Green’s first identity on a bounded planar domain with piecewise smooth boundary. That identity is the missing prerequisite. Compactly supported directions give the interior equations; arbitrary admissible directions then give the boundary conditions. The theorem should assert neither existence nor uniqueness. In particular, if $E_y\equiv0$ on $\Omega$ and $(u,v)$ is a minimizer, then $(u,v+c)$ is also a minimizer for every real constant $c$, because the energy depends on $v$ only through $\nabla v$.
 
 ## Sources
 
