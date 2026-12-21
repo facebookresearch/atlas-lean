@@ -21,6 +21,7 @@ local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
 local notation "S" => Icc (-1:ℝ) 1
 local notation "Ambient" => T × ℝ × ℂ
+/-- The map sending $t$ in the unit interval to its class in $\mathbb R/\mathbb Z$. -/
 def clock : C(I, T) :=
   ⟨fun t ↦ (t.val : T), (AddCircle.continuous_mk' 1).comp continuous_subtype_val⟩
 
@@ -105,15 +106,23 @@ private lemma embC (j : Fin 3) : Continuous (Function.uncurry (emb j)) := by
     · exact (continuous_subtype_val.comp continuous_fst).neg
 
 local notation "Ribbon" => Fin 3 × I × I
+/-- The coordinate point of arm $j$ at radius $r$ and time $t$, in
+$(\mathbb R/\mathbb Z)\times\mathbb R\times\mathbb C$: it is $([t],r,0)$ for $j=0$,
+$([t],0,re^{\pi it})$ for $j=1$ and $([t],0,-re^{\pi it})$ for $j=2$. -/
 def raw (p : Ribbon) : Ambient :=
   emb p.1 p.2.1 p.2.2
 
+/-- The image of `raw`, with the subspace topology. `torusModel` identifies it with the mapping
+torus `MappingTorus`. -/
 abbrev Space :=
   ↥(range raw)
 
+/-- The point `raw (j, r, t)` of `Space`: radius $r$ on arm $j$ at time $t$. -/
 def point (j : Fin 3) (r t : I) : Space :=
   ⟨emb j r t, ⟨(j, r, t), rfl⟩⟩
 
+/-- The continuous map from three parameter rectangles onto `Space` sending $(j,r,t)$ to
+`point j r t`. -/
 def parametrization : C(Ribbon, Space) :=
   ⟨fun p ↦ point p.1 p.2.1 p.2.2,
     (continuous_prod_of_discrete_left.mpr embC).subtype_mk _⟩
@@ -142,6 +151,7 @@ private lemma arms {i j : Fin 3} {r s : I} (a : realArm i r = realArm j s)
       | exfalso; simp [realArm, signArm, hn] at a b
     all_goals exact hn (by linarith)
 
+/-- The permutation of the arm labels that fixes $0$ and exchanges $1$ and $2$. -/
 @[expose]
 def flip (j : Fin 3) : Fin 3 :=
   ![0, 2, 1] j
@@ -204,16 +214,20 @@ lemma point_eq (i j : Fin 3) (r s t u : I) :
 private lemma hub_eq (i j : Fin 3) (t : I) : point i 0 t = point j 0 t :=
   (same ..).mpr ⟨rfl, Or.inl rfl⟩
 
+/-- The point $(1-s)r$ of the unit interval. -/
 def shrink (s r : I) : I :=
   Set.Icc.convexComb r 0 s
 
 private def retain (ann : Bool) (x : Space) : Prop :=
   if ann then x.val.2.2 = 0 else x.val.2.1 = 0
 
--- True selects the untwisted arm; false selects the two exchanged arms.
+/-- The two target subspaces of `Space`. `surface true` is the set of points whose complex
+coordinate is zero, and `surface false` is the set of points whose real coordinate is zero. -/
 def surface (ann : Bool) :=
   {x : Space | retain ann x}
 
+/-- Whether arm $j$ is left unchanged by the deformation onto `surface ann`: true exactly when
+"$j=0$" and `ann` have the same truth value. -/
 def keep (ann : Bool) (j : Fin 3) :=
   (j == 0) == ann
 
@@ -248,6 +262,9 @@ private lemma ambientC (ann : Bool) :
             (continuous_const.sub (continuous_subtype_val.comp continuous_fst))).mul
         (continuous_snd.comp v)
 
+/-- The point of `Space` obtained from $x$ by multiplying by $1-s$ the coordinate that
+`surface ann` requires to vanish: the complex coordinate when `ann` is true, the real
+coordinate when it is false. -/
 def move (ann : Bool) (s : I) (x : Space) : Space :=
   ⟨ambientH ann s x.val, by
     obtain ⟨_, ⟨j, r, t⟩, rfl⟩ := x
@@ -276,10 +293,13 @@ private lemma fixes (ann : Bool) (x : Space) (hx : x ∈ surface ann) (s : I) :
     change (x.val.1, x.val.2.1, ((1 - s.val : ℝ) : ℂ) * x.val.2.2) = x.val
     rw [hx, mul_zero, ← hx]
 
+/-- The map from `Space` to `surface ann` sending $x$ to `move ann 1 x`. -/
 def retract (ann : Bool) : C(Space, surface ann) :=
   ⟨fun x ↦ ⟨move ann 1 x, move1 ..⟩,
     ((moveC ann).comp (continuous_const.prodMk continuous_id)).subtype_mk _⟩
 
+/-- The homotopy from the identity of `Space` to `retract ann` followed by the inclusion of
+`surface ann`, given by $(s,x)\mapsto$ `move ann s x`. -/
 def deformation (ann : Bool) :
     (ContinuousMap.id Space).Homotopy
       ((ContinuousMap.subtypeVal (surface ann)).comp (retract ann)) where
@@ -300,6 +320,7 @@ private def zeroPoint (t : T) : Space :=
     obtain ⟨s, hs⟩ := clock_onto t
     exact ⟨(0, 0, s), Prod.ext hs (by simp [raw, emb, realArm, signArm])⟩⟩
 
+/-- The map from $\mathbb R/\mathbb Z$ to `Space` sending $t$ to $(t,0,0)$. -/
 def core : C(T, Space) :=
   ⟨zeroPoint, (continuous_id.prodMk continuous_const).subtype_mk _⟩
 
@@ -323,6 +344,8 @@ private def straight (p : T × I) : surface true :=
 private lemma straight_pt (r t : I) : (straight (clock t, r)).val = point 0 r t := by
   apply Subtype.ext; change (clock t, r.val, 0) = emb 0 r t; simp [emb, realArm, signArm]
 
+/-- The homeomorphism from $(\mathbb R/\mathbb Z)\times[0,1]$ onto `surface true` sending $(t,r)$
+to $(t,r,0)$. -/
 def annulus : T × I ≃ₜ surface true := by
   let f := straight
   apply Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ?_) ?_
@@ -371,6 +394,7 @@ private def signedMap : C(S × I, surface false) :=
           _).subtype_mk
       _⟩
 
+/-- The point $-a$ of $[-1,1]$. -/
 def negS (a : S) : S :=
   ⟨-a.val, by constructor <;> linarith [a.property.1, a.property.2]⟩
 
@@ -378,9 +402,11 @@ def negS (a : S) : S :=
 inductive ReverseEnds : S × I → S × I → Prop where
   | seam (a : S) : ReverseEnds (a, 1) (negS a, 0)
 
+/-- The quotient of $[-1,1]\times[0,1]$ that identifies $(a,1)$ with $(-a,0)$ for every $a$. -/
 abbrev Mobius :=
   Quot ReverseEnds
 
+/-- The class of $(a,t)$ in `Mobius`. -/
 def rectangle (a : S) (t : I) : Mobius :=
   Quot.mk _ (a, t)
 
@@ -422,6 +448,8 @@ private def toMobius : C(Mobius, surface false) :=
   ⟨Quot.lift signedMap (by rintro _ _ ⟨a⟩; exact signed_seam a),
     continuous_quot_lift _ signedMap.continuous⟩
 
+/-- The homeomorphism from `Mobius` onto `surface false` sending the class of $(a,t)$ to
+$([t],0,ae^{\pi it})$. -/
 def mobius : Mobius ≃ₜ surface false := by
   apply
     Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective toMobius ?_)
@@ -459,12 +487,16 @@ lemma all_surfaces : surface true ∪ surface false = univ := by
     | exact Or.inl ((membership ..).mpr (.inr rfl))
     | exact Or.inr ((membership ..).mpr (.inr rfl))
 
+/-- The point of arm $j$ at radius $r$ in $\mathbb R\times\mathbb R$: $(r,0)$ for $j=0$, $(0,r)$
+for $j=1$ and $(0,-r)$ for $j=2$. -/
 def legVec (p : Fin 3 × I) :=
   (realArm p.1 p.2, signArm p.1 p.2)
 
+/-- The image of `legVec`, with the subspace topology: three unit segments joined at the origin. -/
 abbrev Tripod :=
   ↥(range legVec)
 
+/-- The point at radius $r$ on arm $j$ of `Tripod`. -/
 def arm (j : Fin 3) (r : I) : Tripod :=
   ⟨_, ⟨(j, r), rfl⟩⟩
 
@@ -473,6 +505,8 @@ private def invol (x : Tripod) : Tripod :=
     obtain ⟨_, ⟨j, r⟩, rfl⟩ := x
     exact ⟨(flip j, r), Prod.ext (flip_a ..) (flip_b ..)⟩⟩
 
+/-- The homeomorphism of `Tripod` sending $(a,b)$ to $(a,-b)$. `monodromy_arm` shows that it fixes
+arm $0$ and exchanges arms $1$ and $2$. -/
 def monodromy : Tripod ≃ₜ Tripod where
   toFun := invol
   invFun := invol
@@ -493,6 +527,8 @@ lemma monodromy_arm (j : Fin 3) (r : I) : monodromy (arm j r) = arm (flip j) r :
 inductive Ends : Tripod × I → Tripod × I → Prop where
   | join (x : Tripod) : Ends (x, 1) (monodromy x, 0)
 
+/-- The quotient of `Tripod` times $[0,1]$ that identifies $(x,1)$ with $(\mathrm{monodromy}\,x,0)$
+for every $x$. -/
 abbrev MappingTorus :=
   Quot Ends
 
@@ -523,6 +559,8 @@ private lemma arm_join {i j : Fin 3} {r : I} (h : r = 0 ∨ i = j) : arm i r = a
     fin_cases i <;> fin_cases j <;> simp [arm, legVec, realArm, signArm]
   · rfl
 
+/-- A homeomorphism from `MappingTorus` onto `Space`; `torus_point` gives its value on each
+representative. -/
 def torusModel : MappingTorus ≃ₜ Space := by
   let par : C(Fin 3 × I, Tripod) :=
     ⟨fun p ↦ arm p.1 p.2,

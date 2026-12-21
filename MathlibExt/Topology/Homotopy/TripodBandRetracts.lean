@@ -191,6 +191,8 @@ private instance decRefines (p q : Ptn) : Decidable (refines p q) :=
 
 private lemma drop : ∀ p q : Ptn, refines p q → q ≠ p → dim q < dim p := by decide
 
+/-- The index type of the $n$-cells of `decomposition`: the normalized face labels of dimension
+$n$. -/
 def Index (n : ℕ) :=
   { c : Code // dim (code c) = n }
 
@@ -371,6 +373,8 @@ private lemma disjoint_cells :
 private instance finiteIndex (n : ℕ) : Fintype (Index n) :=
   inferInstanceAs (Fintype { c : Code // dim (code c) = n })
 
+/-- A CW structure on the whole of `Space` with cells indexed by `Index`. `cell_counts` and
+`finite_cells` give its cell counts and finiteness. -/
 @[implicit_reducible]
 def decomposition : CWComplex (univ : Set Space) where
   cell := Index
