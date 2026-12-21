@@ -114,8 +114,8 @@ lifts, and the diagonal lift is different from all four.
 
 Source: Derived here. N. Dobrinen and S. Navarro Flores,
 [*Ramsey degrees of ultrafilters, pseudointersection numbers, and the tools of topological
-Ramsey spaces*](https://arxiv.org/pdf/1911.09225), §1, equation (1), p. 1, gives the classical
-partition relation; it is not a statement about Stone–Čech fibers. -/
+Ramsey spaces*](https://arxiv.org/pdf/1911.09225v1), arXiv:1911.09225v1 (2019), §1, equation (1),
+p. 1, gives the classical partition relation; it is not a statement about Stone–Čech fibers. -/
 theorem five_of_not_ramsey (p : Ultrafilter ℕ) (hp : (p : Filter ℕ) ≤ cofinite)
     (hn : ¬ IsRamseyUltrafilter p) : 5 ≤ (marginals ⁻¹' {(p,p)}).encard := by
   obtain ⟨d,hd,dt,_⟩ := sectors hp
@@ -146,8 +146,8 @@ no existence of a free Ramsey ultrafilter is asserted.
 
 Source: Fiber criterion derived here. N. Dobrinen and S. Navarro Flores,
 [*Ramsey degrees of ultrafilters, pseudointersection numbers, and the tools of topological
-Ramsey spaces*](https://arxiv.org/pdf/1911.09225), §1, equation (1), p. 1, recalls the classical
-homogeneous-set formulation, not the Stone–Čech comparison. -/
+Ramsey spaces*](https://arxiv.org/pdf/1911.09225v1), arXiv:1911.09225v1 (2019), §1, equation (1),
+p. 1, recalls the classical homogeneous-set formulation, not the Stone–Čech comparison. -/
 theorem three_iff_ramsey (p : Ultrafilter ℕ) (hp : (p : Filter ℕ) ≤ cofinite) :
     3 ≤ (marginals ⁻¹' {(p,p)}).encard ∧
     ((marginals ⁻¹' {(p,p)}).encard = 3 ↔ IsRamseyUltrafilter p) := by

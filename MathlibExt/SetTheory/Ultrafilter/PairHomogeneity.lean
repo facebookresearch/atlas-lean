@@ -111,8 +111,9 @@ $H\in p$ has either all its strictly increasing pairs in $R$ or none of them in 
 
 Source: The classical Ramsey homogeneous-set formulation is recalled in N. Dobrinen and
 S. Navarro Flores, [*Ramsey degrees of ultrafilters, pseudointersection numbers, and the tools
-of topological Ramsey spaces*](https://arxiv.org/pdf/1911.09225), §1, p. 1, equation (1).
-Here the two-color pair formulation is compared to the existing partition-selector definition. -/
+of topological Ramsey spaces*](https://arxiv.org/pdf/1911.09225v1), arXiv:1911.09225v1 (2019),
+§1, p. 1, equation (1). Here the two-color pair formulation is compared to the existing
+partition-selector definition. -/
 theorem isRamseyUltrafilter_iff_pairs (p : Ultrafilter ℕ) : IsRamseyUltrafilter p ↔
     ∀ R : Set (ℕ × ℕ), ∃ H ∈ p, (∀ x ∈ H, ∀ y ∈ H, x < y → (x,y) ∈ R) ∨
       (∀ x ∈ H, ∀ y ∈ H, x < y → (x,y) ∉ R) := by
