@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all MathlibExt.Combinatorics.Enumerative.Partition.OvercubicOddProgressions
-import all MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
-import all MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
+import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
 
 /-! # The modulus can be doubled on one odd progression but not on another -/
 
