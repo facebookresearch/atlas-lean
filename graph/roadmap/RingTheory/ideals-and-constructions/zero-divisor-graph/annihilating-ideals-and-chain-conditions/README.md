@@ -14,7 +14,7 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [The ideal vertices of an Artinian ring](artinian-vertices.md)
 - [Finiteness detected by the neighbors of every ideal vertex](finite-neighbor-sets.md)
 - [A positive finite count of ideal vertices](counting-proper-ideals.md)
-- [A maximal ideal vertex is an element annihilator](maximal-vertex-witness.md)
+- [A maximal ideal vertex is an element annihilator](maximal-ideal-as-annihilator.md)
 - [When all proper nonzero ideals are vertices in a Noetherian ring](finitely-many-maximal-ideals.md)
 - [Existence of a prime ideal vertex over a Noetherian ring](a-prime-vertex.md)
 

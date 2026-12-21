@@ -2,6 +2,7 @@
 
 Flat and faithfully flat modules and algebras: tensor criteria, the local criterion, generic flatness, openness of the flat locus, Noetherian approximation, miracle flatness, and descent of finiteness and of algebras along faithfully flat maps.
 
+- [Flatness of a ring map follows from flatness of its local maps at all target primes](flatness-of-a-ring-map-follows-from-flatness-of/README.md)
 - [Flat Closure](flat-closure/README.md)
 - [Flat modules and exact tensor products](flat-modules-and-exact-tensor-products/README.md)
 - [The initial tensor Čech sequence for a faithfully flat algebra](the-initial-tensor-ech-sequence-for-a-faithfully/README.md)
