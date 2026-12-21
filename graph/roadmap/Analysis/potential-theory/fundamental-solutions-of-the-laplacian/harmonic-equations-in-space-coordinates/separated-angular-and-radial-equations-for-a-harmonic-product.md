@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [Harmonic equation in spherical coordinates](harmonic-equation-in-spherical-coordinates.md)
+- [Radial and unit-sphere parts of the Euclidean Laplacian](../euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md)
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 
 ## Expansion
