@@ -112,9 +112,9 @@ characteristic divides $M$.
 
 Source: D. S. Kim, *A family of sequences with large size and good correlation property arising
 from $M$-ary Sidelnikov sequences of period $q^d-1$*,
-[arXiv:1009.1225v1](https://arxiv.org/pdf/1009.1225v1#page=3), Proposition 2, p. 3. Kim identifies
-the factors for the norm-one exponent $(q^d-1)/(q-1)$ with Frobenius orbits. The divisor-sum
-identity for arbitrary positive exponents is derived here. -/
+[arXiv:1009.1225v1 (2010)](https://arxiv.org/pdf/1009.1225v1#page=3), Proposition 2, p. 3. Kim
+identifies the factors for the norm-one exponent $(q^d-1)/(q-1)$ with Frobenius orbits. The
+divisor-sum identity for arbitrary positive exponents is derived here. -/
 public theorem sum_degrees_irreducible_factors_X_pow_sub_one (K : Type*) [Field K] [Finite K]
     {M d : ℕ} (hM : 0 < M) (hd : 0 < d) :
     (∑ e ∈ d.divisors, e * Nat.card {f : K[X] // f.Monic ∧ Irreducible f ∧
@@ -130,7 +130,7 @@ Repeated factors are counted once, including when the characteristic divides $M$
 
 Source: D. S. Kim, *A family of sequences with large size and good correlation property arising
 from $M$-ary Sidelnikov sequences of period $q^d-1$*,
-[arXiv:1009.1225v1](https://arxiv.org/pdf/1009.1225v1#page=4), Proposition 2, p. 3, and
+[arXiv:1009.1225v1 (2010)](https://arxiv.org/pdf/1009.1225v1#page=4), Proposition 2, p. 3, and
 Theorem 6, (14), pp. 4–5. Kim counts the factors for the norm-one exponent $(q^d-1)/(q-1)$
 by grouping by degree and multiplicative order. The degree-wise Möbius formula is derived here. -/
 public theorem natCard_irreducible_factors_X_pow_sub_one_degree (K : Type*) [Field K] [Finite K]
