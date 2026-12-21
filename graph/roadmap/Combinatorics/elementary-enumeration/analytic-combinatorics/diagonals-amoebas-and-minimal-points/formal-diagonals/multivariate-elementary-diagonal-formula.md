@@ -4,7 +4,7 @@ Let $g$ be a complex algebraic power series in $d\ge1$ variables that is holomor
 
 $$R(\boldsymbol x,y)=\frac{y^2\,\sigma(\partial_yP)}{m\,\sigma(P)}.$$
 
-Here $\partial_yP$ is the derivative in the last argument of $P$, taken before substitution. Then $g$ is the [elementary diagonal](../../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md) of $R$ in $x_d,y$: for each $\boldsymbol k\in\mathbb N^d$, $[\boldsymbol x^{\boldsymbol k}]g=[\boldsymbol x^{\boldsymbol k}y^{k_d}]R$, where $R$ is expanded at the origin.
+Here $\partial_yP$ is the derivative in the last argument of $P$, taken before substitution. Then $g$ is the [elementary diagonal](../../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/elementary-diagonal.md) of $R$ in $x_d,y$: for each $\boldsymbol k\in\mathbb N^d$, $[\boldsymbol x^{\boldsymbol k}]g=[\boldsymbol x^{\boldsymbol k}y^{k_d}]R$, where $R$ is expanded at the origin.
 
 ## Furstenberg’s univariate specialization
 
