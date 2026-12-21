@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/iid-prob-empirical-type-class-le.md"}], "id": "af_ecb6f0b864ff2b4f62eef951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.iidProb_empirical_typeClass_le"}}]}

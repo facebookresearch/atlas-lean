@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exists-factor-submodule-of-apply-eq-zero.md"}], "id": "af_d7c905a5a7e7b111423fd2b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.exists_factor_submodule_of_apply_eq_zero"}}]}

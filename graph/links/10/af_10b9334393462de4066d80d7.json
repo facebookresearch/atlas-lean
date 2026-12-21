@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/seir-field-infected-eq.md"}], "id": "af_10b9334393462de4066d80d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.seirField_infected_eq"}}]}

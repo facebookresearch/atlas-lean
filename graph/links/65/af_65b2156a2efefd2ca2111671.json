@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/integral-anonymous-receipt-shift-le.md"}], "id": "af_65b2156a2efefd2ca2111671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_anonymousReceipt_shift_le"}}]}

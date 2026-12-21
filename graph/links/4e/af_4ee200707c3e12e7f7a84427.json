@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/isometry-weighted-shift-clm-iff.md"}], "id": "af_4ee200707c3e12e7f7a84427", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.isometry_weightedShiftCLM_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-fredholm-shift-sub-smul-one-of-one-lt.md"}], "id": "af_fc382edf7f6af1a83627b43f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.isFredholm_shift_sub_smul_one_of_one_lt_norm"}}]}

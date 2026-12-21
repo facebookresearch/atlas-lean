@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/argument-of-a-complex-number.md"}], "id": "af_5852c36f0832795af9adf7eb", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Complex.arg", "relation": "variant"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-free-graphs-of-small-diameter/flip-grid-adj-or-exists-common-neighbor.md"}], "id": "af_0b8c92a9f0b54206ac5bb019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.flipGrid_adj_or_exists_common_neighbor"}}]}

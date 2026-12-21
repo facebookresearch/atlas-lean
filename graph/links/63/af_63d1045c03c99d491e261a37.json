@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/integral-exp-neg.md"}], "id": "af_63d1045c03c99d491e261a37", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.integral_exp_neg"}}]}

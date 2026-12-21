@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/range-comp-succ-above-of-eq.md"}], "id": "af_bedd96740839fefd09bc61a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.range_comp_succAbove_of_eq"}}]}

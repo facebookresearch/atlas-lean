@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/joint-law-apply-of-run-eq-pure.md"}], "id": "af_3a4f632e542a20c95d368bfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteKernelLearner.jointLaw_apply_of_run_eq_pure"}}]}

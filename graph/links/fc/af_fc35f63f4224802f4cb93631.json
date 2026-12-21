@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-to-cnf-iff.md"}], "id": "af_fc35f63f4224802f4cb93631", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.satisfies_toCNF_iff"}}]}

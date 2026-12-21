@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/guy-problem-a8a/conjecture-holds.md"}], "id": "af_5c4929b35cda2be2923b89d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GuyProblemA8aWanted.conjecture_holds"}}]}

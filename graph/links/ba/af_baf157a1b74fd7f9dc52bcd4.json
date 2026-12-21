@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-yoneda-cochain-pairing-associativity/linear-yoneda-cochain-comparison-f-apply.md"}], "id": "af_baf157a1b74fd7f9dc52bcd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearYonedaCochainComparison_f_apply"}}]}

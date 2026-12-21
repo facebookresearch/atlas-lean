@@ -16,7 +16,10 @@ None.
 
 ## Expansion
 
-Isolate the stabilization of a descending sequence of powers once adjacent powers agree, and the residual comparison used separately for $n+1<m$ and $n+1=m$.
+- Prove that if $n+1<m$ and $a^{n+1}=a^{m}$, then $a^{m+1}=a^{n+2}=a^{n+1}=a^{m}$ (Vidal, 2022, proof of Lemma 3.6).
+- Prove that if $n+1<m$ and $a^{m+1}<a^{m}$, then $a^{n+1}>a^{m}$ (Vidal, 2022, proof of Lemma 3.6).
+- Prove that if $a^{n+1}>a^{m}$, then $a^{n}\to a^{m}<a$ (Vidal, 2022, proof of Lemma 3.6).
+- Prove that $b=a^{n}\to a^{n+1}$ satisfies $b^{2}\le a^{n}\to a^{n+2}$ (Vidal, 2022, proof of Lemma 3.6).
 
 ## Sources
 

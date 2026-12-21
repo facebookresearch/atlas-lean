@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/liveness-and-dead-assignment-elimination-for-imp/mem-live-before-ite.md"}], "id": "af_bcce03d3944a60c17df783ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Cmd.mem_liveBefore_ite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/bin-search-eq-none-iff.md"}], "id": "af_e398d15f28f5d995f2b22a19", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.binSearch_eq_none_iff"}}]}

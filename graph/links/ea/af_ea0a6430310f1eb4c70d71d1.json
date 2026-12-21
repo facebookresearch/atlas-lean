@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/exists-zero-near-of-nondegenerate.md"}], "id": "af_ea0a6430310f1eb4c70d71d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_zero_near_of_nondegenerate"}}]}

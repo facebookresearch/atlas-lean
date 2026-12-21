@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-predictive-dirichlet-measure.md"}], "id": "af_fd2ae63903efa7cab6503b12", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.posterior_predictive_dirichletMeasure"}}]}
