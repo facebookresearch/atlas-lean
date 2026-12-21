@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/constructions/standard-even-matrix-generator.md"}], "id": "af_f87f71f03457d0829738d264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.standardEvenMatrixGenerator"}}]}

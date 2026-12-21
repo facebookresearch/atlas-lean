@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/left-regular.md"}], "id": "af_19865a4cd1347cc5d52cd31d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.leftRegular"}}]}

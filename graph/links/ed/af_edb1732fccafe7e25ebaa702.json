@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/star-alg-hom/of-linear-map.md"}], "id": "af_edb1732fccafe7e25ebaa702", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.ofLinearMap"}}]}

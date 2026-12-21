@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stabilization/curry-free-evaluation-adjunction-hom-equ.md"}], "id": "af_fca5664923b99a31d78b9b3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.curry_freeEvaluationAdjunction_homEquiv_stabilization"}}]}

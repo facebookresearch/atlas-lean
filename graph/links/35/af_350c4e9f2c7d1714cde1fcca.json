@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/simulation-of-random-variables/box-muller-subst.md"}], "id": "af_350c4e9f2c7d1714cde1fcca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.boxMuller_subst"}}]}

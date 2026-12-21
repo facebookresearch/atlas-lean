@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/equiv-of-expr-iff.md"}], "id": "af_b5dbab9bb86d2124b1689b5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConstExpr.equiv_ofExpr_iff"}}]}

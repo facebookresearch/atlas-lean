@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/kronecker-coefficients-of-the-symmetric-group/kronecker-coefficient-eq-of-relabel.md"}], "id": "af_c441337ef8491ef9f6d9ce09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CharacterTheory.kroneckerCoefficient_eq_of_relabel"}}]}

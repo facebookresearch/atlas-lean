@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/per-unit-system-for-three-phase-quantities/impedance-base.md"}], "id": "af_643ed5ea718b65829e07087f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PerUnitBases.impedanceBase"}}]}

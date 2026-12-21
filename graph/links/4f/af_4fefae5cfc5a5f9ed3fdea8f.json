@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/boundary/lower-matching-diagram-restrict.md"}], "id": "af_4fefae5cfc5a5f9ed3fdea8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.lowerMatchingDiagram_restrict"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/mul-tensor-smul-right.md"}], "id": "af_c16a7f155bcb5879128fc65e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WithConv.mulTensor_smul_right"}}]}

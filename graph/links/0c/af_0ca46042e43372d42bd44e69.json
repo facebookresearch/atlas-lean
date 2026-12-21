@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md"}], "id": "af_0ca46042e43372d42bd44e69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDistributions.variance_sampleMean"}}]}

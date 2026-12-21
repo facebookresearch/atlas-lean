@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/untilting-sheaf-sources/theta-teichmuller.md"}], "id": "af_d2e57f1333153f3b90fc558e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.UntiltingSheafSources.UntiltingData.theta_teichmuller"}}]}

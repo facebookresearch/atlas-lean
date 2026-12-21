@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-homology-opcycles/map-homology-iso-hom-comp-homology.md"}], "id": "af_d43c07c0db7b27fe1fb5fcd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.mapHomologyIso_hom_comp_homologyι"}}]}

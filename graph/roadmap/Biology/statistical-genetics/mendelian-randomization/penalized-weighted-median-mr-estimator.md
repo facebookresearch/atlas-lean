@@ -8,7 +8,7 @@ IVW estimate,
 $$Q_j = w'_j \bigl(\hat\beta_j - \hat\beta_{\mathrm{IVW}}\bigr)^2,$$
 
 and let $q_j = \mathbb{P}(\chi_1^2 \ge Q_j) \in (0, 1]$ be its upper-tail probability under the
-[chi-square law](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+[chi-square law](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 with one degree of freedom.
 The **penalized weights** are
 

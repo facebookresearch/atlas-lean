@@ -19,15 +19,15 @@ A good expansion adds a page for the reduction the source's two-layer constructi
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Remarks
 
-**The source's version.** Sälzer, Köcher, Kozachinskiy, Zetzsche and Lin state their Theorem 1.4 (Section 1) as: "Given a $\mathsf{NoPE\text{-}AHAT}[\mathsf{U}]$ or $\mathsf{SMAT}$ (with just two attention layers), it is undecidable whether its language is empty" (italics not reproduced).
+**The source's version.** In Sälzer, Köcher, Kozachinskiy, Zetzsche and Lin's Theorem 1.4 (Section 1), emptiness of the language of a $\mathsf{NoPE\text{-}AHAT}[\mathsf{U}]$ or an $\mathsf{SMAT}$ is undecidable, already with two attention layers.
 
 **The source's claims beyond the statement above.**
 
-For a single attention layer they state their Theorem B.2 (Appendix B): "$\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1}]=\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1,U}]=\mathsf{QFPA}$", and continue: "This means, with a single attention layer, NoPE-AHAT can recognize precisely those counting properties expressible using quantifier-free Presburger formulas." They add: "However, we leave open whether $\mathsf{SMAT}$ with one attention layer have a decidable emptiness problem." (Appendix B).
+For one attention layer, their Theorem B.2 (Appendix B) gives $\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1}]=\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1,U}]=\mathsf{QFPA}$: a one-layer NoPE-AHAT recognizes exactly the counting properties definable by quantifier-free Presburger formulas. Whether emptiness is decidable for one-layer $\mathsf{SMAT}$ is left open (Appendix B).
 
 ## Sources
 

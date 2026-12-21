@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/vertex-cover-2-approximation/card-approx-vertex-cover-le-two-mul.md"}], "id": "af_0b7797242aa6a717a9fc8f65", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.card_approxVertexCover_le_two_mul"}}]}

@@ -8,7 +8,7 @@ Let $M$ be a real continuous martingale with $M_0=0$ for a filtration satisfying
 
 ## Proof depends on
 
-- [Taking out a measurable factor in conditional expectation](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
+- [Taking out a measurable factor in conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
 
 ## Sources
 

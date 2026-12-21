@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/valid-singleton.md"}], "id": "af_2b5f9fbcde773cac36fbc94b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialTree.valid_singleton"}}]}

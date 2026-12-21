@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-and-circle-chains/inversion-to-concentric-circles.md"}], "id": "af_71e1f55e2f13448aaa117e02", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Complex.exists_smul_sphere_eq_concentric_of_disjoint", "relation": "weaker"}]}}}

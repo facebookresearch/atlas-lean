@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/affine-coeffs-eq.md"}], "id": "af_4e3408095ab2a0f8f372380a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpectedUtility.IsExpectedUtilityRepresentation.affine_coeffs_eq"}}]}

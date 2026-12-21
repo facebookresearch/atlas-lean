@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/scan-from-time.md"}], "id": "af_fa8268e1d5ac9fe6841292fe", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.scanFrom_time"}}]}

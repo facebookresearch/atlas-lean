@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tm2-decidable-implies-multi-tape-decidab.md"}], "id": "af_5407d76d8f13d77d89f390ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeBridgeWanted.tm2Decidable_implies_multiTapeDecidable"}}]}
