@@ -530,9 +530,9 @@ lemma hemisphere_iff (n : ℕ) (b : Bool) (p : limit) :
 In the weak union of the coordinate spheres, the closed positive and negative hemispheres in
 stage $S^{n+1}$ intersect in exactly the embedded stage $S^n$, for every $n\geq0$.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, “Cell Complexes,” printed p. 7 (not read; unverified). -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+“Cell Complexes,” printed p. 7. -/
 lemma equator (n : ℕ) :
     hemisphere (n + 1) true ∩ hemisphere (n + 1) false = range (stage n) := by
   ext p; constructor
@@ -554,9 +554,9 @@ hemispherical CW structure there are exactly two $n$-cells for each $n\geq0$. Th
 is the embedded coordinate sphere $S^n$. The closed cells labeled positive and negative are
 the subsets of $S^n$ where the final coordinate is nonnegative and nonpositive, respectively.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, “Cell Complexes,” printed p. 7 (not read; unverified). -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+“Cell Complexes,” printed p. 7. -/
 lemma skeletal_cells (n : ℕ) :
     Nat.card (Topology.CWComplex.cell (univ : Set limit) n) = 2 ∧
       (Topology.CWComplex.skeleton (univ : Set limit) n : Set limit) = range (stage n) ∧

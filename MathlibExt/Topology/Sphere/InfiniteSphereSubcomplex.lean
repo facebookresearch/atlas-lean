@@ -240,9 +240,9 @@ spheres $S^n$, or is one of the two closed hemispheres of a finite $S^n$. Here $
 zero: the two closed zero-dimensional hemispheres are the individual vertices.
 
 Source: Posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 15, printed p. 19, for the cell structure on printed p. 7
-(not read; unverified). -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 15, printed p. 19, for the
+cell structure on printed p. 7. -/
 lemma subcomplex_carriers (A : Set limit) :
     (∃ B : Sub, (B : Set limit) = A) ↔
       A = ∅ ∨ A = univ ∨ (∃ n, A = range (stage n)) ∨ ∃ n b, A = hemisphere n b := by
@@ -317,10 +317,10 @@ lower-dimensional one is contained in the higher-dimensional one. At equal dimen
 containment exactly when the larger profile is the entire sphere at that stage or the two
 profiles agree. There are no other inclusions.
 
-Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
-(not read; unverified). -/
+Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 15, printed p. 19, using the
+hemispherical cells on printed p. 7. -/
 lemma classification_le (u v : Profile) :
     classification u ≤ classification v ↔ u.Below v := by
   rw [below_test]; constructor
@@ -389,10 +389,10 @@ In the hemispherical CW structure on $S^\infty$, exactly $1+3(n+1)$ subcomplexes
 in its $n$-skeleton, for each $n\geq0$. For $n=0$ the count includes the empty subcomplex,
 both individual vertices and their union.
 
-Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
-(not read; unverified). -/
+Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 15, printed p. 19, using the
+hemispherical cells on printed p. 7. -/
 lemma finite_stage_count (n : ℕ) :
     Nat.card { B : Sub // B ≤ Topology.CWComplex.skeleton SphereSet n } =
       1 + 3 * (n + 1) := by
@@ -413,10 +413,10 @@ A subcomplex of the hemispherical CW structure on $S^\infty$ is the whole sphere
 if for every natural number $k$ it includes at least one of the two cells in some dimension
 strictly greater than $k$.
 
-Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
-(not read; unverified). -/
+Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 15, printed p. 19, using the
+hemispherical cells on printed p. 7. -/
 lemma unbounded_cells (A : Sub) : (A : Set limit) = univ ↔
     ∀ k : ℕ, ∃ n > k, ∃ b : Bool, index n b ∈ A.I n := by
   constructor
