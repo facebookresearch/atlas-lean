@@ -1015,7 +1015,8 @@ The unique components of maximum diameter have diameters $4,4,5$ and least verti
 $5,7,22$. Repeated rational roots are detected by the derivative with respect to $y$;
 these need not be loops. Only rational neighbors in these three fields are counted.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
+Source: Don Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Universitext, Springer, 2008,
 [§6.1, eqs. (80)–(81), p. 70](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=70). -/
 public theorem three_finite_graphs_of_the_second_modular_polynomial :
     (∀ (i : I) (x y : V i),connected i x y ↔ least i x=least i y) ∧
