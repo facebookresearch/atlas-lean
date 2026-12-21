@@ -20,21 +20,21 @@ namespace InformationTheory
 open Finset
 
 /-- **Threshold weights for least worst-case squared error under bounded local bias.**
-Consider nonnegative weights on finitely many observations summing to one. Observation $i$ may have
-mean offset at most $d_i$ in absolute value, and independent centered errors have common variance
-$v>0$.
-This includes pointwise averaging of a Lipschitz signal when $d_i$ is the Lipschitz constant
-times distance to the target. The worst squared bias is attained by taking all offsets at
-their upper bounds. If $t$ solves $\sum_i d_i(t-d_i)_+=v$, the unique optimal weights are
-proportional to $(t-d_i)_+$. The worst-case mean squared error is then $vt/\sum_i(t-d_i)_+$.
-The result is conditional on the scalar threshold equation, not an assertion of its solvability.
+For real $d_i \ge 0$ indexed by a finite type, $v > 0$, and $t$ with $\sum_i d_i (t-d_i)_+ = v$ and
+$\sum_i (t-d_i)_+ > 0$, let $u_i = (t-d_i)_+ / \sum_j (t-d_j)_+$ and
+$R(w) = (\sum_i w_i d_i)^2 + v \sum_i w_i^2$. Then $u$ is nonnegative and sums to one, and
+$R(u) = vt / \sum_i (t-d_i)_+$. For every nonnegative $w$ summing to one, $R(w)$ is the greatest
+value of $(\sum_i w_i e_i)^2 + v \sum_i w_i^2$ over all $e$ with $|e_i| \le d_i$, $R(u) \le R(w)$,
+and $R(w) = R(u)$ holds exactly when $w = u$. The result is conditional on the scalar threshold
+equation, not an assertion of its solvability.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.11(a), p. 665, asks for the minimax risk of a common mean
 under a variance bound. The bounded-offset linear problem and its optimal weights are derived
-here; the restriction to normalized nonnegative linear estimates is essential to this statement.
+here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem lipschitz_threshold_weights {X : Type*} [Fintype X] (d : X → ℝ)
+public theorem threshold_weights_minimize_worst_case_quadratic_risk {X : Type*} [Fintype X]
+    (d : X → ℝ)
     (hd : ∀ i, 0 ≤ d i) (v t : ℝ) (hv : 0 < v) (ht : ∑ i, d i * max (t - d i) 0 = v)
     (hz : 0 < ∑ i, max (t - d i) 0) :
     let Z := ∑ i, max (t - d i) 0

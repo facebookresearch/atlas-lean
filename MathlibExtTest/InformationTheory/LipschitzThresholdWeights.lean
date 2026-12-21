@@ -21,7 +21,8 @@ example : let d := fun b : Bool => if b then (1:ℝ) else 0
     (∀ w : Bool → ℝ, (∀ b, 0 ≤ w b) → (∑ b, w b) = 1 → 2/3 ≤ risk w) ∧
       risk (fun _ => 1/2) = 3/4 := by
   intro d risk
-  have h := lipschitz_threshold_weights d (by intro i; cases i <;> norm_num [d]) 1 2
+  have h := threshold_weights_minimize_worst_case_quadratic_risk d
+    (by intro i; cases i <;> norm_num [d]) 1 2
     (by norm_num) (by norm_num [d,Fintype.sum_bool]) (by norm_num [d,Fintype.sum_bool])
   refine ⟨?_,by norm_num [d,risk,Fintype.sum_bool]⟩
   intro w hw wn; have cmp := (h.2.2.2 w hw wn).2.1
