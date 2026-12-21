@@ -85,10 +85,11 @@ $a+b$ and $c+d$, and mixture weight $t∈[0,1]$, the value gained by mixing firs
 $t(1-t)(ad-bc)^2$ divided by $(a+b)(c+d)$ and by the sum of the mixed branch values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Claim 3.1.5, p. 57, evaluates the game via resistance. The
-inequality contained in this identity is Lehman's series-parallel inequality (A. Lehman, SIAM Review
-4 (1962), 150–151) (not read; unverified). The two-scenario squared-determinant identity is proved
-here; whether that paper states it has not been checked. -/
+authors' 13 December 2016 edition, Claim 3.1.5, p. 57, evaluates the game via resistance. Only
+for positive $a$, $b$, $c$ and $d$, the inequality contained in this identity is the two-pair case
+of Lehman's series-parallel inequality (A. Lehman, SIAM Review 4 (1962), 150–151) (not read;
+unverified). The two-scenario squared-determinant identity is proved here; whether that paper
+states it has not been checked. -/
 theorem pair_deficit (a b c d t : ℝ) (ha : 0 < a + b) (hc : 0 < c + d)
     (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     let A := t * a + (1 - t) * c; let B := t * b + (1 - t) * d
