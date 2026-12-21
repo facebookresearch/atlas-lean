@@ -110,7 +110,7 @@ of length $n$ with `Equilibrium false w false`, and the product of `{false, true
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, gives binary consensus.
-The equilibrium count for paths is proved here. -/
+This count is proved here. -/
 theorem count (n : ℕ) : (∀ w, w ∈ words n ↔ w.length=n ∧ Equilibrium false w false) ∧
     (({false, true} : Finset Bool) ×ˢ words n).card = 2 * Nat.fib (n + 2) := by
   have cardinal (k : ℕ) : (words k).card = Nat.fib (k + 2) := by
@@ -153,8 +153,7 @@ private theorem invertProfile (b : Bool) (w : List Bool) : cuts (realize b w)=w 
     rw [realize, step, ih]; cases b <;> cases q <;> rfl
 
 /-- **Distinct equilibrium vertex profiles.** For $n+3$ vertices, the set of actual bit
-lists obtained from the stable edge words with both endpoints agreeing has exactly
-$2F_{n+2}$ members. The enumeration is injective also on the initial vertex color.
+lists obtained from the stable edge words has exactly $2F_{n+2}$ members.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, defines the original
