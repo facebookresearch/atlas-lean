@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/read-based-single-individual-haplotyping/obs-prob.md"}], "id": "af_19fa375c2383727094e98669", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.obsProb"}}]}

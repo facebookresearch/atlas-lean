@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/buchi-kosaraju-emptiness/list-mem-c.md"}], "id": "af_0ce944989d2a8b9191d605e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BuchiKosarajuEmptiness.listMemC"}}]}

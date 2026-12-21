@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/expected-social-cost-le.md"}], "id": "af_93358182c0ef9e57c8fddf40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.expected_socialCost_le"}}]}

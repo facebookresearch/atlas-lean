@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-groups-as-smooth-manifolds/exists-unique-mul-equiv.md"}], "id": "af_a75fc5d996f5dffb3f026d13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.existsUnique_mulEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/network-calculus-arrival-curves-service-curves-a/is-service-curve.md"}], "id": "af_88d99c581aac88510393e913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.IsServiceCurve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/sprague-grundy-theorem/equiv-nim-heap-iff-eq-of-equiv-nim-heap.md"}], "id": "af_23a84864438bd4cbadefd303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.equiv_nimHeap_iff_eq_of_equiv_nimHeap"}}]}

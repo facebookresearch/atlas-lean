@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-drift-of-population-genetic-values/centered-drift.md"}], "id": "af_8db2bded18119498ccf9d646", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GeneticValueDrift.centeredDrift"}}]}

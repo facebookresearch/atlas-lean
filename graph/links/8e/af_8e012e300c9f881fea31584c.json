@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-covering-graphs-and-path-lifting/free-groupoid-cover-quiver/cover-arrow.md"}], "id": "af_8e012e300c9f881fea31584c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.CoverArrow"}}]}

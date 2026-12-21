@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/convex-on-glm-loss.md"}], "id": "af_8d2fcb3eefc8c03554604e66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GLM.convexOn_glmLoss"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/weighted-membership.md"}], "id": "af_cbc9246449bdb65738ef8f5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RankedAUC.weightedMembership"}}]}

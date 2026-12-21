@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/relative-effect.md"}], "id": "af_9c73be90f987de62340839b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EpistasisPropagationWanted.relativeEffect"}}]}

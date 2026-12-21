@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/conserved-moieties-from-atom-transitions/atom-conservation-vector.md"}], "id": "af_c677612026686621a1ed02be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoietyVectorsWanted.atomConservationVector"}}]}

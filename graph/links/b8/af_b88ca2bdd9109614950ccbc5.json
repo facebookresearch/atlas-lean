@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/exists-fires-iff.md"}], "id": "af_b88ca2bdd9109614950ccbc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DenseChoice.Label.exists_fires_iff"}}]}

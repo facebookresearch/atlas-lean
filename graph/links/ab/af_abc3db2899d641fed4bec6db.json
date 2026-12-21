@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/encoded-word-problem.md"}], "id": "af_abc3db2899d641fed4bec6db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.InverseSemigroupPresentation.EncodedWordProblem"}}]}

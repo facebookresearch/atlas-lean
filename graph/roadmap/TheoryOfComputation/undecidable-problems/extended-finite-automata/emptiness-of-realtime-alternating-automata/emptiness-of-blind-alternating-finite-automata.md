@@ -15,7 +15,7 @@ The input alphabet is part of the instance; the reduction uses inputs over $\{0,
 
 ## Proof depends on
 
-- [Acceptance is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
+- [Acceptance is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
 
 ## Expansion
 

@@ -10,9 +10,9 @@ By the Pavelka-style completeness theorem of continuous logic, $\sup_{\mathcal N
 
 ## Remarks
 
-**The source's version.** Arulseelan and Manzoor, Section 1 (Introduction): "The Connes Embedding Problem (CEP), first posed as an offhand comment in [6], asked whether the hyperfinite tracial von Neumann algebra $\mathcal{R}$ is locally universal for tracial von Neumann algebras." (emphasis not reproduced).
+**The source's version.** Arulseelan and Manzoor, Section 1 (Introduction), recall that the Connes Embedding Problem (CEP), which began as a passing remark in [6], was the question of whether $\mathcal{R}$, the hyperfinite tracial von Neumann algebra, is locally universal within the class of tracial von Neumann algebras.
 
-Lin (STOC 2026) states in the abstract: "We show that the class MIPco, a complexity class defined similarly to MIP\*, except with provers sharing the commuting operator model of entanglement, is equal to the class coRE."
+In the abstract of his STOC 2026 paper, Lin announces that MIPco, the class defined like MIP\* but with provers whose entanglement follows the commuting operator model, coincides with coRE.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Lin (STOC 2026) states in the abstract: "We show that the class MIPco, a complex
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Deciding whether the commuting-operator value of a nonlocal game is 1 or at most 1/2 is coRE-complete](../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/commuting-operator-value-gap-problem-is-core-complete.md)
 
 ## Sources

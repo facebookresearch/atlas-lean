@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/rough-numbers/is-rough-iff-prime-factors-list.md"}], "id": "af_39ca2168e6bba131f1c58c26", "object": [{"location": {"declaration": "Nat.isRough_iff_primeFactorsList"}}]}

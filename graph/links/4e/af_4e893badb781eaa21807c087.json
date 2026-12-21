@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/composition-count-mod-icc-two.md"}], "id": "af_4e893badb781eaa21807c087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.compositionCountMod_Icc_two"}}]}

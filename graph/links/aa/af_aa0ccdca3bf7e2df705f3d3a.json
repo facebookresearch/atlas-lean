@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/pow-card-sub-one/pow-mul-card-sub-one-mul-card-sub-one-ad.md"}], "id": "af_aa0ccdca3bf7e2df705f3d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.pow_mul_card_sub_one_mul_card_sub_one_add_one"}}]}

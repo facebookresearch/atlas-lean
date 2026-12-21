@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/iff-clauses.md"}], "id": "af_6f5ecfb0a8a91cbbf83080a3", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.iffClauses"}}]}

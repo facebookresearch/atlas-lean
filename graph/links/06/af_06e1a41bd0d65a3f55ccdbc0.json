@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/is-liscell-max-above.md"}], "id": "af_06e1a41bd0d65a3f55ccdbc0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.isLISCell_maxAbove"}}]}

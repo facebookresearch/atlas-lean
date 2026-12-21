@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/composition-count-mod-two-generating-fun.md"}], "id": "af_59881bd5a2446275259f727e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.compositionCountMod_two_generatingFunctions"}}]}

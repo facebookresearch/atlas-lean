@@ -61,7 +61,7 @@ its own and counts toward no total.
 8. **Examples in geometry.** Descent for quasi-coherent sheaves and for morphisms of schemes
    (Vistoli §§4.2–4.3) and descent along torsors (§4.4) are algebraic-geometry material. Read them
    in [Grothendieck topologies and étale cohomology](../../../AlgebraicGeometry/grothendieck-topologies/README.md),
-   starting from [the fppf topology on schemes](../../../AlgebraicGeometry/grothendieck-topologies/fppf-topology-on-schemes.md).
+   starting from [the fppf topology on schemes](../../../AlgebraicGeometry/grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md).
 
 ## Examples and exercises
 

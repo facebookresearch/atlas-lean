@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/universal-mixed-sums/oeis-a270966/is-generalized-pentagonal.md"}], "id": "af_6ed6dd18a6d51141a9a4d451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA270966Wanted.is_generalized_pentagonal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/has-deriv-at-gaussian-mixture-density.md"}], "id": "af_2018863f59368f6a054269f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasDerivAt_gaussianMixtureDensity"}}]}

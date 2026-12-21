@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/branching-process-approximation-of-early-epidemi/contact-tracing-with-delay/noise-law.md"}], "id": "af_8ce3c8baffa99a18768eb3cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TracingDelayWanted.noiseLaw"}}]}
