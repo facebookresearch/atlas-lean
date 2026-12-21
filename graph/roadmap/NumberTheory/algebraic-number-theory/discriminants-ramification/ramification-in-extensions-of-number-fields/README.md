@@ -7,6 +7,7 @@
 - [The finite places of a finite extension and the size of an element](sum-log-max-one-adic-abv-lies-over.md)
 - [The finite places of a finite extension and the size of an element](finsum-log-max-one-adic-abv.md)
 - [Only finitely many primes ramify in a number field extension](finite-ramified-primes.md)
+- [A ramified rational prime in every number field of degree greater than one](exists-ramified-rational-prime.md)
 - [Unramifiedness descends to smaller intermediate fields](is-unramified-in-mono.md)
 - [Localizing the ring of integers at an unramified prime gives an étale algebra](etale-localization.md)
 - [Normalization commutes with base change along an unramified prime](tensor-product-localization-equiv-integr.md)
