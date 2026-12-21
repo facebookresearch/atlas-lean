@@ -133,10 +133,7 @@ topology for equality of the underlying sets, not generally of multisets.
 
 Source: The classical quotient construction is described by J. Mostovoy,
 [*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1, opening
-paragraph. Properness in this Vietoris model is derived here. O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy, §21, 21.9x, p. 116, treats closed partitions in general. -/
+paragraph. Properness in this Vietoris model is derived here. -/
 theorem proper_quotient [T2Space X] :
     IsProperMap (support (X := X) (n := n)) ∧ IsQuotientMap (support (X := X) (n := n)) :=
   ⟨isProperMap_iff_isClosedMap_and_compact_fibers.mpr
@@ -271,11 +268,7 @@ if $n\le 2$ or $X$ is discrete. In particular the support map on ordered triples
 numbers is not open.
 
 Source: Derived here for the classical finite subset space of J. Mostovoy,
-[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1.
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy, §21, 21.11x, p. 116, characterizes open partitions by open projections in
-general. -/
+[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1. -/
 theorem open_map_iff [T2Space X] : IsOpenMap (support (X := X) (n := n)) ↔
     n ≤ 2 ∨ DiscreteTopology X := by
   classical
