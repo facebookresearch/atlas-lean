@@ -92,11 +92,4 @@ def fibreMap (P : PullbackDifferential X f) {Z : Scheme.{0}} (x : Z ⟶ Y.left) 
   (((Scheme.Modules.pullbackComp x f.left).inv.app (forms k X 1) ≫
     (Scheme.Modules.pullback x).map P.map).val.app (op ⊤)).hom
 
-theorem fibreMap_zero (P : PullbackDifferential X f) {Z : Scheme.{0}} (x : Z ⟶ Y.left) :
-    fibreMap P x 0 = 0 := (fibreMap P x).map_zero
-
-theorem fibreMap_smul (P : PullbackDifferential X f) {Z : Scheme.{0}} (x : Z ⟶ Y.left)
-    (a : Γ(Z,⊤)) (v : CotangentFibre (X := X) (x ≫ f.left)) :
-    fibreMap P x (a • v) = a • fibreMap P x v := (fibreMap P x).map_smul a v
-
 end MathlibExt.AlgebraicGeometry.LocalDifferentialPullbacks
