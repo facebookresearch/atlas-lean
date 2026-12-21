@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/mem-csp-flooded-failures-iff.md"}], "id": "af_8c3a27d39c074765a1f8072d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.mem_csp_flooded_failures_iff"}}]}

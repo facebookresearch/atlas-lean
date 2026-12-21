@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/variance-stopped-sum-finite.md"}], "id": "af_b6765d00a79b06bb6f70f522", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FiniteCollectiveVariance.variance_stopped_sum_finite"}}]}

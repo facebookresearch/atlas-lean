@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/tendsto-brownian-approximating-form.md"}], "id": "af_08b45489f87e974d34370228", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletFormWanted.tendsto_brownian_approximatingForm"}}]}

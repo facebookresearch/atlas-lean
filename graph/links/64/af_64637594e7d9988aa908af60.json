@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/subword-histories/eval.md"}], "id": "af_64637594e7d9988aa908af60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SubwordHistoryWanted.eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-generator-equation-transport/condition-eq.md"}], "id": "af_51d99bf69901c91389251c90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendGeneratorTransport.condition_eq"}}]}

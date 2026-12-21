@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/kd45-satisfiability-feasible.md"}], "id": "af_c2a870d64d2b71a138d2545f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KD45Satisfiability.KD45SatisfiabilityFeasible"}}]}

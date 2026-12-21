@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/is-walk-cover.md"}], "id": "af_d77b92baa1e23904d4f76470", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsWalkCover"}}]}

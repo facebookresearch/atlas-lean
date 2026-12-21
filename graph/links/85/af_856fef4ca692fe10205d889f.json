@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-saturated-orbit-jordan/joc-cycle-nullity-one.md"}], "id": "af_856fef4ca692fe10205d889f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.joc_cycle_nullity_one"}}]}

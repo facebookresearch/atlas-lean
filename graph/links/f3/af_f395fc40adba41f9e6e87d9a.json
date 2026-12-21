@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/points-functor/map-points-apply.md"}], "id": "af_f395fc40adba41f9e6e87d9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.HopfAlgebra.mapPoints_apply"}}]}

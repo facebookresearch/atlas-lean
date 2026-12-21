@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/monoidal-bar-hom-comp.md"}], "id": "af_615d4c7edac126ea27df673a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monoidalBarHom_comp"}}]}

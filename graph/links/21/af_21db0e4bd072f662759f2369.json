@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/mem-restrict-step.md"}], "id": "af_21db0e4bd072f662759f2369", "object": [{"location": {"declaration": "Cslib.Automata.PDA.mem_restrict_step"}}]}

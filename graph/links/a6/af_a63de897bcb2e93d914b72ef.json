@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/rational-certificates-for-explicit-euler-cooling/trace-endpoint.md"}], "id": "af_a63de897bcb2e93d914b72ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalTraceCertificate.traceEndpoint"}}]}

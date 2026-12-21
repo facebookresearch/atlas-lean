@@ -14,14 +14,14 @@ $$\mathrm{pr}_{02}^* \varphi_{ik} = \mathrm{pr}_{12}^* \varphi_{jk} \circ \mathr
 ## Depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
-- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
+- [Stack In Groupoids](../fppf-stacks-atlases-and-small-sites/fppf-stacks/stack-in-groupoids.md)
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 - [The sheaf of morphisms between two sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-of-morphisms-of-sheaves.md)
 
 ## Proof depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
+- [Stack In Groupoids](../fppf-stacks-atlases-and-small-sites/fppf-stacks/stack-in-groupoids.md)
 - [The sheaf of morphisms between two sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-of-morphisms-of-sheaves.md)
 
 ## Sources

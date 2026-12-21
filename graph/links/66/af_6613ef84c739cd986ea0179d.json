@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-chain-order-reconstruction-nodes.md"}], "id": "af_6613ef84c739cd986ea0179d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.matrixChainOrder_reconstructionNodes"}}]}

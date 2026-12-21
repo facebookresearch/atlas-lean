@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/plane-crossings-finite.md"}], "id": "af_3507435514098256e27d2403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.IncidenceAlgebra.planeCrossings_finite"}}]}

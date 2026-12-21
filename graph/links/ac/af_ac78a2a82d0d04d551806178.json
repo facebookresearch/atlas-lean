@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/embedding-projection-pairs/lift.md"}], "id": "af_ac78a2a82d0d04d551806178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.EmbeddingProjectionPair.lift"}}]}

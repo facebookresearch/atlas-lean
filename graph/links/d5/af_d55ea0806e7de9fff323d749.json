@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/covolume-of-tau.md"}], "id": "af_d55ea0806e7de9fff323d749", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.covolume_ofTau"}}]}

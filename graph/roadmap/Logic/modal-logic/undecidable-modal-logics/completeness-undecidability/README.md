@@ -1,6 +1,6 @@
 # Completeness undecidability
 
-Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to study whether modal logics are complete for Boolean algebras with completely additive operators. The related [undecidability of Kripke completeness](../kripke-completeness-of-finitely-axiomatized.md) concerns a different semantics: Kripke frames correspond to complex algebras that are lattice-complete and atomic as well as completely additive.
+Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to study whether modal logics are complete for Boolean algebras with completely additive operators. The related [undecidability of Kripke completeness](../kripke-completeness-undecidability/README.md) concerns a different semantics: Kripke frames correspond to complex algebras that are lattice-complete and atomic as well as completely additive.
 
 ## Normal logics and fusions
 
@@ -17,18 +17,21 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 - [Modal validity in a Boolean algebra with operators](bao-validity.md)
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
 - [Completeness with respect to a class of modal algebras](bao-completeness.md)
+- [Every normal polymodal logic is complete with respect to Boolean algebras with operators](normal-polymodal-logics-are-algebraically-complete.md)
 - [Modal reduct of a Boolean algebra with operators](modal-reduct.md)
 - [Complete additivity is preserved by modal reducts](v-bao-modal-reduct.md)
 - [Van Benthem’s logic](van-benthem-logic.md)
 - [The logic of the van Benthem frame](van-benthem-frame-logic.md)
 - [Logics between vB and ID are incomplete for completely additive algebras](van-benthem-interval-v-incomplete.md)
+- [Logics between vB and ID are 𝒱-incomplete: the steps](van-benthem-interval-v-incomplete-proof/README.md)
 - [Complete-additivity completeness is finitely nontrivial](v-completeness-finitely-nontrivial.md)
 
 ## Undecidability and consequence
 
 - [Completeness for completely additive algebras is undecidable](undecidability-of-v-completeness.md)
 - [Complete additivity of modal operators is first-order definable](v-bao-first-order.md)
-- [Consequence over completely additive algebras is recursively axiomatizable](v-consequence-recursively-axiomatizable.md)
+- [Complete additivity is first-order definable: the steps](v-bao-first-order-proof/README.md)
+- [Consequence over completely additive algebras: theorem and proof steps](v-consequence-recursively-axiomatizable-proof/README.md)
 
 ## Unimodal simulation
 

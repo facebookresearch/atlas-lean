@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/factor-eq-append.md"}], "id": "af_98321f21cb8a5e06ed38c085", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.factor_eq_append"}}]}

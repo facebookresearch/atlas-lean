@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/accepts-from.md"}], "id": "af_3ffe619b526cf6cfefae5dc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BlindAlternatingFiniteAutomataWanted.acceptsFrom"}}]}

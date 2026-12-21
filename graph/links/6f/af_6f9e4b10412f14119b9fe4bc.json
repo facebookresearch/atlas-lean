@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/card-pairs.md"}], "id": "af_6f9e4b10412f14119b9fe4bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.card_pairs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/partial-bridge/to-densely-defined-to-partial.md"}], "id": "af_c3c668d2bd7d0785a5a0afc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.RegularOperator.toDenselyDefined_toPartial"}}]}

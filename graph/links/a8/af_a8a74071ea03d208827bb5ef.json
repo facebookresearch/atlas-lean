@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/to-bits-be-cast-of-bits-be.md"}], "id": "af_a8a74071ea03d208827bb5ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZMod.toBitsBE_cast_ofBitsBE"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/adelic-height/adelic-height.md"}], "id": "af_4dbf78529f5c2fc531e661b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicHeight.adelicHeight"}}]}

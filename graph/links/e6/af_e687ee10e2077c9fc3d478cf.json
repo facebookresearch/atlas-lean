@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose/moore-penrose-eq-inv-of-is-unit.md"}], "id": "af_e687ee10e2077c9fc3d478cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.moorePenrose_eq_inv_of_isUnit"}}]}

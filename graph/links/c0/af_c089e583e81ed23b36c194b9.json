@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/finite-and-is-dedekind-domain-of-is-disc.md"}], "id": "af_c089e583e81ed23b36c194b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegralClosure.finite_and_isDedekindDomain_of_isDiscreteValuationRing"}}]}

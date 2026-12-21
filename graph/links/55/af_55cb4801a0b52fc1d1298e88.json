@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/primal-dual-gvdistance/incidence.md"}], "id": "af_55cb4801a0b52fc1d1298e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PrimalDualGVDistance.incidence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/extractor-sampler-tradeoff/bad-lt.md"}], "id": "af_4d7a6bd0799ab7e1c88d7000", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.ExtractorSampler.bad_lt"}}]}

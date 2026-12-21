@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/radical-space-le-ker-balanced-model-map.md"}], "id": "af_ce961b6d71ef67c345958cd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalSpace_le_ker_balancedModelMap"}}]}

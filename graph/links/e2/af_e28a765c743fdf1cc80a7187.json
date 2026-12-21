@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/matching-pursuit/inner-residue-succ-eq-zero.md"}], "id": "af_e28a765c743fdf1cc80a7187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.MatchingPursuit.inner_residue_succ_eq_zero"}}]}

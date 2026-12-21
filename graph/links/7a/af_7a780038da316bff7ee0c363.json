@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/de-moivre-laplace-theorem/tendsto-char-fun-standardized-binomial.md"}], "id": "af_7a780038da316bff7ee0c363", "object": [{"location": {"declaration": "MathlibExt.Probability.CharFunStandardizedBinomial.tendsto_charFun_standardizedBinomial"}}]}

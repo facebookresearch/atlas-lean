@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/entropy-deficit.md"}], "id": "af_0f6d1315d61aa3b5abdde564", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CodonUsageEntropyDeficit.entropyDeficit"}}]}

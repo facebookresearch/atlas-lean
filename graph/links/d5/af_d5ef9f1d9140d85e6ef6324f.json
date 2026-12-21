@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/red-ok-insert.md"}], "id": "af_d5ef9f1d9140d85e6ef6324f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.redOk_insert"}}]}

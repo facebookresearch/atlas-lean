@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/image-jacobson-integral-at-primes-subrin.md"}], "id": "af_6660db6b50186bdba1a68cc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.image_jacobson_integralAtPrimesSubring"}}]}

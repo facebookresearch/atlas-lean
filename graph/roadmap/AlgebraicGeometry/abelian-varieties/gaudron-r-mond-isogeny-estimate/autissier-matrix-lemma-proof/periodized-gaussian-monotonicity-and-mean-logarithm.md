@@ -23,19 +23,8 @@ Y} \int_{\mathbb{R}^g} \exp\bigl(-\pi t \lVert x \rVert_Y^2\bigr) \, d\nu(x)\Big
 
 ## Remarks
 
-Autissier states the lemma in positive dimension. His §2 begins (arXiv:1104.5644v1, §2, p. 2):
-"Soit $g$ un entier $\ge 1$. On note $\mathbb{S}_g$ l’ensemble des matrices
-$Y \in \mathrm{M}_g(\mathbb{R})$ symétriques définies positives." Before the lemma he fixes
-(p. 3): "Dans la suite de cette section, on fixe un $Y \in \mathbb{S}_g$ et on note simplement
-$\lVert \; \rVert$ et $\psi$ au lieu de $\lVert \; \rVert_Y$ et $\psi_Y$. Désignons par $\nu$ la
-mesure de Lebesgue sur $\mathbb{R}^g$, et posons $F = [0; 1]^g$." and (p. 3): "Pour tout
-$(t; x) \in \mathbb{R}_+^* \times \mathbb{R}^g$, on pose
-$f_Y(t; x) = \sqrt{\det(Y)} \sum_{m \in \mathbb{Z}^g} \exp(-\pi t \lVert x - m \rVert^2)$."
-His Lemme 2.3 (p. 3) reads: "Lemme 2.3 : On a les propriétés suivantes. ($\alpha$) Soit
-$x \in \mathbb{R}^g$. L’application $\mathbb{R}_+^* \to \mathbb{R}$ qui à $t$ associe
-$f_Y(t; x) \exp(\pi t \psi(x)^2)$ est décroissante. ($\beta$) Soit $t \in \mathbb{R}_+^*$. On a
-l’estimation $\int_F \ln f_Y(t; x) \mathrm{d}\nu(x) \le -\frac{g}{2} \ln t$." (the definition of
-$f_Y$ is displayed in the source).
+Autissier states the lemma in positive dimension (arXiv:1104.5644v1, §2, p. 2).
+His Lemme 2.3 (p. 3).
 
 The statement above also covers $g = 0$: then $\mathbb{R}^0$ is a point, of measure $1$, so
 $\psi_Y = 0$ and $f_Y(t; x) = 1$; the function in 1 is constant, and 2 reads $0 \le 0$.

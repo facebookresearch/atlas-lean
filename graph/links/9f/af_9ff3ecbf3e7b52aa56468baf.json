@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/knuth-s-old-sum/interval-integrable-cos-half-cpow-mul-si.md"}], "id": "af_9ff3ecbf3e7b52aa56468baf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.intervalIntegrable_cos_half_cpow_mul_sin_half_cpow"}}]}

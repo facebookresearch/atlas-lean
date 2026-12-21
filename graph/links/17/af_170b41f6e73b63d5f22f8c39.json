@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/strict-anti-on-lobachevsky.md"}], "id": "af_170b41f6e73b63d5f22f8c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.strictAntiOn_lobachevsky"}}]}

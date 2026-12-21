@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/card-le-card-to-finset-queries-of-comput.md"}], "id": "af_0e3e228f0e98215776760aaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.card_le_card_toFinset_queries_of_computes"}}]}
