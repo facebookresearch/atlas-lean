@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Total-rate ambiguity of anonymous first and second alarms
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7 (2012),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent bounded observations. This exponential
 race and its inverse from a relative measurement are studied here.
 -/
@@ -30,6 +31,7 @@ multiplicities $m_q$, this is $z\mapsto\sum_{q\in S}\frac{m_q(L-q)q/L}{z+q}$. On
 arguments $z$ will be used.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7 (2012),
 §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent random choices. This partial-fraction
 family is defined here. -/
 noncomputable def ratio (L : ℝ) (S : Finset ℝ) (m : ℝ → ℕ) (z : ℝ) :=
@@ -70,6 +72,7 @@ and give the same value of `ratio` at every positive argument. The set of compat
 is finite exactly when $S$ has at least two elements.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7 (2012),
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies sums of independent random variables. The finiteness
 criterion is derived here. -/
 theorem finite_iff (L : ℝ) (S : Finset ℝ) (m : ℝ → ℕ) (total : 0 < L)

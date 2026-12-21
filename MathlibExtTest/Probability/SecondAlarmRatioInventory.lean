@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Total-rate ambiguity of anonymous first and second alarms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent bounded observations. This exponential race and its inverse from a relative measurement are studied here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7 (2012), §2.2.3, Theorem 2.21, p. 22. Vadhan
+discusses independent bounded observations. This exponential race and its inverse from a relative
+measurement are studied here. -/
 
 namespace SecondAlarmRatioInventoryTest
 open MathlibExt.Probability.SecondAlarmRatioInventory Finset
