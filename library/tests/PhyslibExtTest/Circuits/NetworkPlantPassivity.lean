@@ -41,16 +41,10 @@ private def capPlant : NetworkPlant 1 1 where
 private lemma capPlant_R : ∀ e ∈ capPlant.resistorSet, 0 ≤ capPlant.resistance e := by
   intro e he; simp [capPlant] at he
 
-private lemma capPlant_L : ∀ e ∈ capPlant.inductorSet, 0 < capPlant.inductance e := by
-  intro e he; simp [capPlant] at he
-
-private lemma capPlant_C : ∀ e ∈ capPlant.capacitorSet, 0 < capPlant.capacitance e := by
-  intro e he; fin_cases e; norm_num [capPlant]
-
 /-- The fixed capacitor plant is finite-horizon passive along all of its
 admissible trajectories. -/
 private lemma capPlant_passive : IsFiniteHorizonPassive capPlant :=
-  networkPlant_isFiniteHorizonPassive capPlant capPlant_R capPlant_L capPlant_C
+  networkPlant_isFiniteHorizonPassive capPlant capPlant_R
 
 /-- Constant trajectory of the capacitor plant: branch voltage `4`, zero
 branch current, node potential `4` and zero injection. Stored energy is
@@ -130,7 +124,7 @@ example : FiniteHorizonPassiveOn capPlant capTraj 0 1 := by
     norm_num [capPlant, capTraj, plantSupplyRate, plantLossRate, sourceAbsorbedPower,
       resistiveLoss, dotProduct, Fin.sum_univ_one, Finset.sum_empty]
   apply plant_finiteHorizonPassive capPlant capTraj capTraj_trajectory
-    capPlant_R capPlant_L capPlant_C 0 1 (by norm_num)
+    capPlant_R 0 1 (by norm_num)
   · rw [hsupply]
     exact continuousOn_const
   · rw [hbalance]
@@ -175,8 +169,8 @@ example : FiniteHorizonPassiveOn capPlant capTrajUntilTwo 0 1 := by
     funext s
     norm_num [capPlant, capTrajUntilTwo, plantSupplyRate, plantLossRate,
       sourceAbsorbedPower, resistiveLoss, dotProduct, Fin.sum_univ_one, Finset.sum_empty]
-  apply plant_finiteHorizonPassive_of_trajectoryOn capPlant capPlant_R capPlant_L
-    capPlant_C capTrajUntilTwo 0 1 (by norm_num) capTrajUntilTwo_trajectoryOn
+  apply plant_finiteHorizonPassive_of_trajectoryOn capPlant capPlant_R
+    capTrajUntilTwo 0 1 (by norm_num) capTrajUntilTwo_trajectoryOn
   · rw [hsupply]
     exact continuousOn_const
   · rw [hbalance]
@@ -199,8 +193,8 @@ example : plantStorage capPlant capTrajUntilTwo (1 / 2) =
     funext s
     norm_num [capPlant, capTrajUntilTwo, plantSupplyRate, plantLossRate,
       sourceAbsorbedPower, resistiveLoss, dotProduct, Fin.sum_univ_one, Finset.sum_empty]
-  refine plantStorage_constant_of_zero_supply_loss_of_trajectoryOn capPlant capPlant_R
-    capPlant_L capPlant_C capTrajUntilTwo 0 1 (by norm_num) capTrajUntilTwo_trajectoryOn
+  refine plantStorage_constant_of_zero_supply_loss_of_trajectoryOn capPlant
+    capTrajUntilTwo 0 1 (by norm_num) capTrajUntilTwo_trajectoryOn
     hsupply hloss ?_ (1 / 2) (by norm_num)
   rw [hbalance]
   exact intervalIntegrable_const
@@ -214,7 +208,7 @@ example : plantStorage capPlant capTraj (1 / 2) = plantStorage capPlant capTraj 
     norm_num [capPlant, capTraj, plantSupplyRate, plantLossRate, sourceAbsorbedPower,
       resistiveLoss, dotProduct, Fin.sum_univ_one, Finset.sum_empty]
   refine plantStorage_constant_of_zero_supply_loss capPlant capTraj capTraj_trajectory
-    capPlant_R capPlant_L capPlant_C 0 1 (by norm_num) ?_ ?_ ?_ (1 / 2) (by norm_num)
+    0 1 (by norm_num) ?_ ?_ ?_ (1 / 2) (by norm_num)
   · intro s _
     norm_num [capPlant, capTraj, plantSupplyRate, sourceAbsorbedPower,
       dotProduct, Fin.sum_univ_one, Finset.sum_empty]

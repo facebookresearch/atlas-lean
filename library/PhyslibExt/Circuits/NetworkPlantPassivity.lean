@@ -361,20 +361,16 @@ lemma plantLossRate_nonneg {nN nB : ℕ} (P : NetworkPlant nN nB)
     0 ≤ plantLossRate P x t :=
   Finset.sum_nonneg fun e he => mul_nonneg (hR e he) (sq_nonneg _)
 
-/-- Storage balance: on a network trajectory with nonnegative resistances
-and positive reactive values, the derivative of storage is the supply rate
-minus the resistive loss rate. -/
+/-- Storage balance: on any network trajectory (no sign assumptions on element values needed),
+the derivative of storage is the supply rate minus the resistive loss rate. -/
 lemma plantStorage_deriv_eq_supply_sub_loss {nN nB : ℕ} (P : NetworkPlant nN nB)
-    (x : NetworkTrajectory nN nB) (hP : IsNetworkTrajectory P x)
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e) (t : ℝ) :
+    (x : NetworkTrajectory nN nB) (hP : IsNetworkTrajectory P x) (t : ℝ) :
     deriv (fun s => plantStorage P x s) t =
       plantSupplyRate P x t - plantLossRate P x t := by
   obtain ⟨hV, hbal, hRlaw, hClaw, hLlaw, hCdiff, hLdiff⟩ := hP
   exact network_storage_deriv_eq_supplied_minus_losses nN nB P.incidence
     P.resistorSet P.inductorSet P.capacitorSet P.sourceSet P.isBranchPartition
-    P.resistance P.inductance P.capacitance hR hL hC
+    P.resistance P.inductance P.capacitance
     x.potential x.injection x.branchVoltage x.branchCurrent t
     (hV t) (hbal t) (hRlaw t) (hClaw t) (hLlaw t) (hCdiff t) (hLdiff t)
 
@@ -396,15 +392,13 @@ lemma IsNetworkTrajectoryOn.continuousOn_plantStorage {nN nB : ℕ}
       fun t ht => (hLdiff t ht e he).continuousWithinAt
     exact (continuousOn_const.mul (hi.pow 2)).div_const 2
 
-/-- Storage balance at interior times: for nonnegative resistances and positive inductances and
-capacitances, if the network laws hold on `[a, b]`, then at every time of `(a, b)` storage has
-derivative supply minus resistive loss, read off the canonical storage balance. -/
+/-- Storage balance at interior times: if the network laws hold on `[a, b]` (no sign assumptions
+on element values needed), then at every time of `(a, b)` storage has derivative supply minus
+resistive loss, read off the canonical storage balance. -/
 lemma IsNetworkTrajectoryOn.hasDerivAt_plantStorage {nN nB : ℕ}
     {P : NetworkPlant nN nB} {x : NetworkTrajectory nN nB} {a b : ℝ}
     (hP : IsNetworkTrajectoryOn P x (Set.Icc a b))
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e) {t : ℝ} (ht : t ∈ Set.Ioo a b) :
+    {t : ℝ} (ht : t ∈ Set.Ioo a b) :
     HasDerivAt (fun s => plantStorage P x s)
       (plantSupplyRate P x t - plantLossRate P x t) t := by
   obtain ⟨hV, hbal, hRlaw, hClaw, hLlaw, hCdiff, hLdiff⟩ := hP
@@ -429,20 +423,18 @@ lemma IsNetworkTrajectoryOn.hasDerivAt_plantStorage {nN nB : ℕ}
     hClaw' hLlaw' hCdiff' hLdiff'
   have hbalance := network_storage_deriv_eq_supplied_minus_losses nN nB P.incidence
     P.resistorSet P.inductorSet P.capacitorSet P.sourceSet P.isBranchPartition
-    P.resistance P.inductance P.capacitance hR hL hC
+    P.resistance P.inductance P.capacitance
     x.potential x.injection x.branchVoltage x.branchCurrent t
     (hV t htI) (hbal t htI) (hRlaw t htI) hClaw' hLlaw' hCdiff' hLdiff'
   rw [hE.deriv] at hbalance
   exact hE.congr_deriv hbalance
 
 /-- Finite-horizon passivity under interval-scoped trajectory hypotheses: for a plant with
-nonnegative resistances and positive inductances and capacitances, if `a ≤ b` and the network laws
-hold on `[a, b]`, with continuous supply rate and integrable balance rate there, the increase of
-storage is at most the integral of the supply rate. -/
+nonnegative resistances (arbitrary real inductances and capacitances), if `a ≤ b` and the network
+laws hold on `[a, b]`, with continuous supply rate and integrable balance rate there, the increase
+of storage is at most the integral of the supply rate. -/
 lemma plant_finiteHorizonPassive_of_trajectoryOn {nN nB : ℕ} (P : NetworkPlant nN nB)
     (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e)
     (x : NetworkTrajectory nN nB) (a b : ℝ) (hab : a ≤ b)
     (hP : IsNetworkTrajectoryOn P x (Set.Icc a b))
     (hsupply_cont : ContinuousOn (fun s => plantSupplyRate P x s) (Set.Icc a b))
@@ -450,7 +442,7 @@ lemma plant_finiteHorizonPassive_of_trajectoryOn {nN nB : ℕ} (P : NetworkPlant
       MeasureTheory.volume a b) :
     FiniteHorizonPassiveOn P x a b := by
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab
-    hP.continuousOn_plantStorage (fun t ht => hP.hasDerivAt_plantStorage hR hL hC ht)
+    hP.continuousOn_plantStorage (fun t ht => hP.hasDerivAt_plantStorage ht)
     hderiv_int
   have hsupplied_int : IntervalIntegrable (fun s => plantSupplyRate P x s)
       MeasureTheory.volume a b :=
@@ -462,16 +454,13 @@ lemma plant_finiteHorizonPassive_of_trajectoryOn {nN nB : ℕ} (P : NetworkPlant
   rw [← hFTC]
   exact intervalIntegral.integral_mono_on hab hderiv_int hsupplied_int hle
 
-/-- Plant passivity: a plant with nonnegative resistances and positive
-reactive values is finite-horizon passive along every admissible
-trajectory on every interval. -/
+/-- Plant passivity: a plant with nonnegative resistances (and arbitrary real reactive values)
+is finite-horizon passive along every admissible trajectory on every interval. -/
 lemma networkPlant_isFiniteHorizonPassive {nN nB : ℕ} (P : NetworkPlant nN nB)
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e) :
+    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e) :
     IsFiniteHorizonPassive P :=
   fun x a b hab hP hcont hint =>
-    plant_finiteHorizonPassive_of_trajectoryOn P hR hL hC x a b hab hP hcont hint
+    plant_finiteHorizonPassive_of_trajectoryOn P hR x a b hab hP hcont hint
 
 /-- Zero-length interval: passivity on a degenerate interval is the
 statement that zero storage increase is at most zero supplied energy. -/
@@ -480,21 +469,19 @@ lemma finiteHorizonPassive_zeroLength {nN nB : ℕ} (P : NetworkPlant nN nB)
     plantStorage P x a - plantStorage P x a ≤ ∫ s in a..a, plantSupplyRate P x s := by
   simp [intervalIntegral.integral_same]
 
-/-- Finite-horizon passivity: for a plant with nonnegative resistances and positive inductances and
-capacitances, on a network trajectory (the laws holding at every time) and for `a ≤ b`, with
-continuous supply rate and integrable balance rate on `[a, b]`, the increase of storage is at most
-the integral of the supply rate. -/
+/-- Finite-horizon passivity: for a plant with nonnegative resistances (arbitrary real
+inductances and capacitances), on a network trajectory (the laws holding at every time) and for
+`a ≤ b`, with continuous supply rate and integrable balance rate on `[a, b]`, the increase of
+storage is at most the integral of the supply rate. -/
 lemma plant_finiteHorizonPassive {nN nB : ℕ} (P : NetworkPlant nN nB)
     (x : NetworkTrajectory nN nB) (hP : IsNetworkTrajectory P x)
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e) (a b : ℝ) (hab : a ≤ b)
+    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e) (a b : ℝ) (hab : a ≤ b)
     (hsupply_cont : ContinuousOn (fun s => plantSupplyRate P x s) (Set.Icc a b))
     (hderiv_int : IntervalIntegrable (fun s => plantSupplyRate P x s - plantLossRate P x s)
       MeasureTheory.volume a b) :
     FiniteHorizonPassiveOn P x a b := by
   rcases hab.lt_or_eq with hlt | rfl
-  · exact plant_finiteHorizonPassive_of_trajectoryOn P hR hL hC x a b hab
+  · exact plant_finiteHorizonPassive_of_trajectoryOn P hR x a b hab
       (hP.isNetworkTrajectoryOn (uniqueDiffOn_Icc hlt)) hsupply_cont hderiv_int
   · exact finiteHorizonPassive_zeroLength P x _
 
@@ -511,24 +498,21 @@ lemma networkPlant_passivity {nN nB : ℕ} (P : NetworkPlant nN nB)
         deriv (fun s => plantStorage P x s) t =
           plantSupplyRate P x t - plantLossRate P x t) ∧
       IsFiniteHorizonPassive P := by
-  refine ⟨?_, ?_, networkPlant_isFiniteHorizonPassive P hR hL hC⟩
+  refine ⟨?_, ?_, networkPlant_isFiniteHorizonPassive P hR⟩
   · intro x t
     exact plantStorage_nonneg P (fun e he => le_of_lt (hC e he))
       (fun e he => le_of_lt (hL e he)) x t
   · intro x hP t
-    exact plantStorage_deriv_eq_supply_sub_loss P x hP hR hL hC t
+    exact plantStorage_deriv_eq_supply_sub_loss P x hP t
 
 /-! ### D. Validation cases -/
 
-/-- Undamped case under interval-scoped trajectory hypotheses: for nonnegative resistances and
-positive inductances and capacitances, if `a ≤ b`, the network laws hold on `[a, b]`, the supply and
-loss rates vanish there and the balance rate is integrable there, storage is constant on that
+/-- Undamped case under interval-scoped trajectory hypotheses: for any network plant (no sign
+assumptions on element values needed), if `a ≤ b`, the network laws hold on `[a, b]`, the supply
+and loss rates vanish there and the balance rate is integrable there, storage is constant on that
 interval, not decaying: at every time of `[a, b]` it equals its value at `a`. -/
 lemma plantStorage_constant_of_zero_supply_loss_of_trajectoryOn {nN nB : ℕ}
     (P : NetworkPlant nN nB)
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e)
     (x : NetworkTrajectory nN nB) (a b : ℝ) (hab : a ≤ b)
     (hP : IsNetworkTrajectoryOn P x (Set.Icc a b))
     (hsupply : ∀ s ∈ Set.Icc a b, plantSupplyRate P x s = 0)
@@ -540,7 +524,7 @@ lemma plantStorage_constant_of_zero_supply_loss_of_trajectoryOn {nN nB : ℕ}
   have hsub : Set.Icc a t ⊆ Set.Icc a b := Set.Icc_subset_Icc_right ht.2
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
     (hP.continuousOn_plantStorage.mono hsub)
-    (fun s hs => hP.hasDerivAt_plantStorage hR hL hC ⟨hs.1, hs.2.trans_le ht.2⟩)
+    (fun s hs => hP.hasDerivAt_plantStorage ⟨hs.1, hs.2.trans_le ht.2⟩)
     (hderiv_int.mono_set (by rw [Set.uIcc_of_le ht.1, Set.uIcc_of_le hab]; exact hsub))
   have hEqOn : Set.EqOn (fun s => plantSupplyRate P x s - plantLossRate P x s)
       (fun _ => (0 : ℝ)) (Set.uIcc a t) := by
@@ -551,22 +535,20 @@ lemma plantStorage_constant_of_zero_supply_loss_of_trajectoryOn {nN nB : ℕ}
   rw [intervalIntegral.integral_congr hEqOn, intervalIntegral.integral_zero] at hFTC
   exact (sub_eq_zero.mp hFTC.symm)
 
-/-- Undamped case: for nonnegative resistances and positive inductances and capacitances, on a
+/-- Undamped case: for any network plant (no sign assumptions on element values needed), on a
 network trajectory (the laws holding at every time), if `a ≤ b`, the supply and loss rates vanish on
 `[a, b]` and the balance rate is integrable there, storage is constant on that interval, not
 decaying: at every time of `[a, b]` it equals its value at `a`. -/
 lemma plantStorage_constant_of_zero_supply_loss {nN nB : ℕ} (P : NetworkPlant nN nB)
     (x : NetworkTrajectory nN nB) (hP : IsNetworkTrajectory P x)
-    (hR : ∀ e ∈ P.resistorSet, 0 ≤ P.resistance e)
-    (hL : ∀ e ∈ P.inductorSet, 0 < P.inductance e)
-    (hC : ∀ e ∈ P.capacitorSet, 0 < P.capacitance e) (a b : ℝ) (hab : a ≤ b)
+    (a b : ℝ) (hab : a ≤ b)
     (hsupply : ∀ s ∈ Set.Icc a b, plantSupplyRate P x s = 0)
     (hloss : ∀ s ∈ Set.Icc a b, plantLossRate P x s = 0)
     (hderiv_int : IntervalIntegrable (fun s => plantSupplyRate P x s - plantLossRate P x s)
       MeasureTheory.volume a b) :
     ∀ t ∈ Set.Icc a b, plantStorage P x t = plantStorage P x a := by
   rcases hab.lt_or_eq with hlt | rfl
-  · exact plantStorage_constant_of_zero_supply_loss_of_trajectoryOn P hR hL hC x a b hab
+  · exact plantStorage_constant_of_zero_supply_loss_of_trajectoryOn P x a b hab
       (hP.isNetworkTrajectoryOn (uniqueDiffOn_Icc hlt)) hsupply hloss hderiv_int
   · intro t ht
     rw [le_antisymm ht.2 ht.1]
