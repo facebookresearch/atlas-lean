@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/exists-is-least-fixed-point-of-chain-len.md"}], "id": "af_3bc351760882aec8de4e1abd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Monotone.exists_isLeast_fixedPoint_of_chain_length"}}]}

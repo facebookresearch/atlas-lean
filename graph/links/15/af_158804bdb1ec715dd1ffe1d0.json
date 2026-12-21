@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex/interval-component-is-colimit.md"}], "id": "af_158804bdb1ec715dd1ffe1d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.intervalComponentIsColimit"}}]}

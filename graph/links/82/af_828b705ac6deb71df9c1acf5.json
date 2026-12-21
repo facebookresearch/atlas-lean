@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/rate-eq-zero-iff.md"}], "id": "af_828b705ac6deb71df9c1acf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.rate_eq_zero_iff"}}]}

@@ -2,7 +2,7 @@
 
 A condensable (connected étale) algebra in a braided fusion category $\mathcal{B}$ is a commutative separable algebra $A \in \mathcal{B}$ with $\dim \operatorname{Hom}_{\mathcal{B}}(\mathbf{1}, A) = 1$; when $\mathcal{B}$ is modular, its local modules form a modular category of dimension $\operatorname{FPdim}(\mathcal{B}) / \operatorname{FPdim}(A)^2$.
 
-Let $\mathcal{B}$ be a braided [fusion category over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) with braiding $c_{X,Y}$. An associative unital algebra object $(A, m, u)$ in $\mathcal{B}$ is:
+Let $\mathcal{B}$ be a braided [fusion category over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) with braiding $c_{X,Y}$. An associative unital algebra object $(A, m, u)$ in $\mathcal{B}$ is:
 
 1. **commutative** if $m \circ c_{A,A} = m$;
 2. **separable** if $m : A \otimes A \to A$ admits a splitting as an $A$-bimodule morphism (equivalently, the category $\mathcal{B}_A$ of right $A$-modules in $\mathcal{B}$ is semisimple);
@@ -18,14 +18,14 @@ $$
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Ribbon fusion categories and topological twists](../fusion-and-modular-tensor-categories/ribbon-categories-and-topological-twists.md)
 - [Non-degenerate braiding and modular tensor categories](../fusion-and-modular-tensor-categories/modular-tensor-category-and-nondegeneracy.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Ribbon fusion categories and topological twists](../fusion-and-modular-tensor-categories/ribbon-categories-and-topological-twists.md)
 - [Non-degenerate braiding and modular tensor categories](../fusion-and-modular-tensor-categories/modular-tensor-category-and-nondegeneracy.md)

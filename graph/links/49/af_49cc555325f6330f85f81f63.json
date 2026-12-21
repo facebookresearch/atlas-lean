@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/tensor-product/tensor-product-augmentation-tmul.md"}], "id": "af_49cc555325f6330f85f81f63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.tensorProduct_augmentation_tmul"}}]}

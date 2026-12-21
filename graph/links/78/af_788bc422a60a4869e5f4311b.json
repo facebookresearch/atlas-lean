@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/entry-cost.md"}], "id": "af_788bc422a60a4869e5f4311b", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.entryCost"}}]}

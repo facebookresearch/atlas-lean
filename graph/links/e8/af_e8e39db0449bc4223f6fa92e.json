@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/quotient/norm-mk-le.md"}], "id": "af_e8e39db0449bc4223f6fa92e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalSubalgebra.Quotient.norm_mk_le"}}]}

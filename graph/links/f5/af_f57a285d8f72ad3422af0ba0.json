@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cocycle-boundary/mapped-shifted-hom-boundary.md"}], "id": "af_f57a285d8f72ad3422af0ba0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.Cocycle.mappedShiftedHom_boundary"}}]}

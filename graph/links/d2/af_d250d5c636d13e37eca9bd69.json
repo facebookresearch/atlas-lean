@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/tendsto-norm-coord.md"}], "id": "af_d250d5c636d13e37eca9bd69", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.tendsto_norm_coord"}}]}

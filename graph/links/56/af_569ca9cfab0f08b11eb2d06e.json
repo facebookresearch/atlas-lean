@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/omega-trace-mem-traces.md"}], "id": "af_569ca9cfab0f08b11eb2d06e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.omegaTrace_mem_traces"}}]}

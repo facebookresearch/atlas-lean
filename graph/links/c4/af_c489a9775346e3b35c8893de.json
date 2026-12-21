@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/vector-chromatic-number.md"}], "id": "af_c489a9775346e3b35c8893de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.vectorChromaticNumber"}}]}

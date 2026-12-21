@@ -14,12 +14,12 @@ Let $\xi \in \operatorname{Sel}^{(n)}(E/K)$ and let $v \notin S$. By definition 
 
 ## Depends on
 
-- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $n$-Selmer group $\operatorname{Sel}^{(n)}(E/K)$
+- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $n$-Selmer group $\operatorname{Sel}^{(n)}(E/K)$
 
 ## Proof depends on
 
-- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the local Kummer condition defining $\operatorname{Sel}^{(n)}(E/K)$
-- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md), for unramifiedness of $E[n]$ and injectivity of reduction on $n$-torsion outside $S$
+- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the local Kummer condition defining $\operatorname{Sel}^{(n)}(E/K)$
+- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/good-reduction-torsion-unramified.md), for unramifiedness of $E[n]$ and injectivity of reduction on $n$-torsion outside $S$
 
 ## Sources
 

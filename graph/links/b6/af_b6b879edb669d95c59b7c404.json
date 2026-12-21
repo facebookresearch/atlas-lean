@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/haar-regular-representation/haar-left-regular-ae-eq.md"}], "id": "af_b6b879edb669d95c59b7c404", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StronglyContinuousUnitaryRepresentation.haarLeftRegular_ae_eq"}}]}

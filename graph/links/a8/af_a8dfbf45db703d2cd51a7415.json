@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/permutation-operators/permutation-operator-tprod.md"}], "id": "af_a8dfbf45db703d2cd51a7415", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorPower.permutationOperator_tprod"}}]}

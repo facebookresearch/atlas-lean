@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-2.md"}], "id": "af_ac02edc1e017df56310d41f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.MultiallelicLD.linkageDiseq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar/comonad-pow-succ-obj-eq.md"}], "id": "af_7ff11cd521ff0afb6c93ef4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.comonadPow_succ_obj_eq"}}]}

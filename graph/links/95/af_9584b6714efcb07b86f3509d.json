@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/samuelson-condition-for-public-goods/is-nash-iff-marginal-eq.md"}], "id": "af_9584b6714efcb07b86f3509d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PublicGood.isNash_iff_marginal_eq"}}]}

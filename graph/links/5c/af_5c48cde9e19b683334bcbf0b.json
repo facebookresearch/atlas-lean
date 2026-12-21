@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descents-and-rotations/cyclic-descent-number-two-sided.md"}], "id": "af_5c48cde9e19b683334bcbf0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.cyclicDescentNumber_two_sided"}}]}

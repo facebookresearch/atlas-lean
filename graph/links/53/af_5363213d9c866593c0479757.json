@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/lasso-mem-language.md"}], "id": "af_5363213d9c866593c0479757", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.lasso_mem_language"}}]}

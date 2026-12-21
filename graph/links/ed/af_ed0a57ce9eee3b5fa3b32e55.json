@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/semiperfect-witt-pdenvelopes/pdalgebra.md"}], "id": "af_ed0a57ce9eee3b5fa3b32e55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.SemiperfectWittPDEnvelopes.PDAlgebra"}}]}
