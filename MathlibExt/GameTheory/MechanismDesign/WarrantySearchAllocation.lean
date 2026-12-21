@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
 
 /-! # Committing inspection counts when a claim can be filed at either desk -/
@@ -38,9 +39,11 @@ budget $k+1+j$; left counts $k,k+1$ straddle the crossing of the two miss risks,
 including equality. The displayed probability on $k$ equalizes the risks. No
 finite lottery of feasible counts has smaller worst risk, and positive mass at any
 other count makes it strictly worse. This treats policies with repeated menu entries
-as well. For two reads with miss rates one half and one quarter, the best common
-independent per-read site coin has miss risk $49/100$, versus $7/16$ using the
-coordinated count lottery. Both coins are chosen before learning the filing site.
+as well. For two reads with miss rates one half and one quarter, the lotteries with masses
+$(1-t)^2$, $2t(1-t)$ and $t^2$ on $0$, $1$ and $2$ left reads, for $t\in[0,1]$, have least
+worst risk `miss` equal to $49/100$, while the lottery with mass $3/4$ on one left read and
+$1/4$ on two has `miss` equal to $7/16$. Read as a plan, the first family is the left count
+of an independent per-read site coin that goes left with probability $t$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the draw
@@ -54,9 +57,11 @@ theorem warranty (u v : ℝ) (hu : u ∈ Set.Ioo 0 1) (hv : v ∈ Set.Ioo 0 1) (
       (∀ {I : Type*} [Fintype I],∀ (r : I → ℕ) (w : I → ℝ), (∀ i, r i≤N) →
         (∀ i, 0≤w i) → (∑ i, w i)=1 → V≤miss u v N r w ∧
           (miss u v N r w=V → ∀ i, 0 < w i → r i=k ∨ r i=k + 1)) ∧
-      let both := fun t : ℝ => max ((1 - t / 2) ^ 2) (((1 + 3 * t) / 4) ^ 2)
+      let both := fun t : ℝ => miss (I := Fin 3) (1 / 2) (1 / 4) 2 (fun i => (i : ℕ))
+        ![(1 - t) ^ 2, 2 * t * (1 - t), t ^ 2]
       IsLeast {z | ∃ t ∈ Set.Icc (0 : ℝ) 1, both t=z} (49 / 100) ∧
-        (3 / 4 : ℝ) * (1 / 2) + (1 - 3 / 4) * (1 / 2) ^ 2=7 / 16 ∧ (7 / 16 : ℝ)<49 / 100 := by
+        miss (I := Bool) (1 / 2) (1 / 4) 2 (fun b => if b then 1 else 2)
+          (fun b => if b then 3 / 4 else 1 / 4)=7 / 16 ∧ (7 / 16 : ℝ)<49 / 100 := by
   intro N X Y d e p V
   have anti (z : ℝ) (h : z ∈ Set.Ioo 0 1) : StrictAnti (fun i : ℕ => z ^ i) := by
     apply strictAnti_nat_of_succ_lt; intro i; rw [pow_succ]
@@ -135,8 +140,15 @@ theorem warranty (u v : ℝ) (hu : u ∈ Set.Ioo 0 1) (hv : v ∈ Set.Ioo 0 1) (
       by_contra ne; have gt := lt_of_le_of_ne (certificate _ (cap i)).1 (Ne.symm ne)
       nlinarith only [q, ref, limit, mul_pos wi (sub_pos.mpr gt)]
     exact (certificate _ (cap i)).2 exactF
-  · intro both; refine ⟨⟨⟨3 / 5, by norm_num, by norm_num [both]⟩, ?_⟩, by norm_num, by norm_num⟩
-    rintro _ ⟨t, ht, rfl⟩; dsimp [both]; rcases le_total t (3 / 5) with l|r
+  · intro both
+    have key (t : ℝ) : both t = max ((1 - t / 2) ^ 2) (((1 + 3 * t) / 4) ^ 2) := by
+      simp only [both, miss, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.val_zero, Fin.val_one,
+        Fin.val_two]
+      congr 1 <;> ring
+    refine ⟨⟨⟨3 / 5, by norm_num, by rw [key]; norm_num⟩, ?_⟩,
+      by norm_num [miss, Fintype.sum_bool], by norm_num⟩
+    rintro _ ⟨t, ht, rfl⟩; rw [key]; rcases le_total t (3 / 5) with l|r
     · have small : 7 / 10≤1 - t / 2 := by linarith
       apply le_trans _ (le_max_left ..)
       nlinarith only [mul_self_le_mul_self (by norm_num : (0 : ℝ)≤7 / 10) small]
