@@ -14,12 +14,12 @@ Thus $\sin(sB)/B$ denotes a bounded spectral multiplier, not multiplication by a
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the square root $\sqrt{-A}$ and bounded Borel functions of it.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the square root $\sqrt{-A}$ and bounded Borel functions of it.
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
-- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/projection-valued-measures.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources

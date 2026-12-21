@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cochain-homotopies/is-trivial-mono-fibration.md"}], "id": "af_c72ce7733782a86e7233e56d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCochainHomotopies.IsTrivialMonoFibration"}}]}

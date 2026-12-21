@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/mixed-loss-dirac-play.md"}], "id": "af_96631cb73eb50e01ac9d2662", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.mixedLoss_diracPlay"}}]}

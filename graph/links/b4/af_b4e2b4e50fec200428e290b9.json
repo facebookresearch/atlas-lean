@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/bead-models-of-chromosome-conformation/dist-eq-sqrt.md"}], "id": "af_b4e2b4e50fec200428e290b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.dist_eq_sqrt"}}]}

@@ -13,13 +13,13 @@ By Rockafellar's maximality theorem, the convex subdifferential $\partial f$ of 
 
 ## Depends on
 
-- [Convexity is monotonicity of the gradient](../../../first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Convexity is monotonicity of the gradient](../../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 
-- [Convexity is monotonicity of the gradient](../../../first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Convexity is monotonicity of the gradient](../../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/diffusion-and-molecular-motors/brownian-ratchets-and-molecular-motors/motor-generator.md"}], "id": "af_abee76d335acf8908d1e09bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TightlyCoupledPeriodicMotorWanted.motorGenerator"}}]}

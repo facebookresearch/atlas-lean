@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/is-regular-local-ring-stalk-of-is-regula.md"}], "id": "af_bf82d6d123396f45e2f497fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.IsAffineOpen.isRegularLocalRing_stalk_of_isRegularRing"}}]}

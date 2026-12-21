@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/ballistic-atmospheric-entry-velocity-heating-and/integral-exponential-density.md"}], "id": "af_9c684258d1973116e43442d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EntryPorts.integral_exponentialDensity"}}]}

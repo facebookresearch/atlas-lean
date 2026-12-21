@@ -20,7 +20,7 @@ A uniform reduction sends a finite list of word equations and a proposed equatio
 - [Word consequences over all monoids are undecidable](../dependencies-and-the-chase/implication-proofs/all-monoid-word-consequences-undecidable.md)
 - [Word consequences over finite monoids are undecidable](../dependencies-and-the-chase/implication-proofs/finite-monoid-word-consequences-undecidable.md)
 - [Reduction from monoid word consequences to mixed implication](../dependencies-and-the-chase/implication-proofs/monoid-to-mixed-implication.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

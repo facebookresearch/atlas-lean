@@ -35,4 +35,4 @@ Attach the positive-time termwise differentiation of the full Dirichlet sine ser
 
 ## Related topics
 
-- [Single-mode solution of the Dirichlet heat equation](../../../Analysis/partial-differential-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
+- [Single-mode solution of the Dirichlet heat equation](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)

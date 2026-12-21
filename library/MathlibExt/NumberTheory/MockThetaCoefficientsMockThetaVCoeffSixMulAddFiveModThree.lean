@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.MockThetaCoefficients
-import Mathlib.RingTheory.PowerSeries.Expand
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 
 /-!
 # The coefficients of `q^{6n+5}` in the mock theta function `v(q)` are divisible by 3
@@ -1429,6 +1429,50 @@ private theorem coeff_S_mod_three (n : ℕ) : coeff (6 * n + 4) (ssum Tp + ssum 
   rw [coeff_map] at hc
   have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp hc
   exact Int.modEq_zero_iff_dvd.mpr (by exact_mod_cast this)
+
+private theorem G_neg_diagonal {k : ℕ} (hk : 1 ≤ k) : G (-1) k k = qEulerProduct k := by
+  have hone : G (-1) 1 1 = pentagonalSeries ℤ := by
+    ext m
+    obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp (coeff_prod_one_sub_X_pow_eventually_eq ℤ m)
+    obtain ⟨N, hN⟩ := Finset.exists_nat_subset_range s
+    let r := N + m
+    have hp := hs (Finset.range r) (hN.trans (Finset.range_subset_range.mpr (by unfold r; omega)))
+    rw [← hp, G_prefix (-1) 1 le_rfl r]
+    simp only [map_neg, map_one, neg_mul, one_mul, ← sub_eq_add_neg, add_comm 1]
+    rw [← sub_eq_zero, ← map_sub]
+    apply X_pow_dvd_iff.mp _ m (show m < r + 1 by unfold r; omega)
+    rw [← mul_sub_one]
+    exact dvd_mul_of_dvd_right (X_pow_dvd_G_sub_one _ _ _) _
+  have h := G_expand (-1) (Nat.ne_of_gt hk) le_rfl 1 le_rfl
+  simpa only [mul_one, hone, qEulerProduct_eq_expand k (Nat.ne_of_gt hk)] using h
+
+/-- If an integer power series `F` satisfies `f₁ f₂ F = f₄³` for the Euler products `fₖ`,
+then its coefficient at `3n+2` is the coefficient of `v` at `6n+5`. -/
+public theorem coeff_six_mul_add_five_of_euler_product (F : ℤ⟦X⟧)
+    (hF : qEulerProduct 1 * qEulerProduct 2 * F = qEulerProduct 4 ^ 3) (n : ℕ) :
+    coeff (6 * n + 5) mockThetaV = coeff (3 * n + 2) F := by
+  have h2 := G_mul_neg (by decide : 1 ≤ 2) 2 (by decide)
+  have h4 := G_mul_neg (by decide : 1 ≤ 4) 4 (by decide)
+  have hex := congrArg (expand 2 two_ne_zero) hF
+  rw [map_mul, map_mul, map_pow, expand_qEulerProduct 2 1 two_ne_zero one_ne_zero,
+    expand_qEulerProduct 2 2 two_ne_zero two_ne_zero,
+    expand_qEulerProduct 2 4 two_ne_zero (by decide), ← G_neg_diagonal (by decide : 1 ≤ 2 * 1),
+    ← G_neg_diagonal (by decide : 1 ≤ 2 * 2), ← G_neg_diagonal (by decide : 1 ≤ 2 * 4)] at hex
+  have hS : ssum Tp + ssum Tm = 2 * expand 2 two_ne_zero F := by
+    rw [S_eq, psi_eq le_rfl]
+    apply mul_left_cancel₀ (mul_ne_zero (G_ne_zero (-1) (by decide : 1 ≤ 2) 2)
+      (G_ne_zero (-1) (by decide : 1 ≤ 4) 4))
+    change G 1 2 2 * G (-1) 2 2 = G (-1) 4 4 at h2
+    change G 1 4 4 * G (-1) 4 4 = G (-1) 8 8 at h4
+    change G (-1) 2 2 * G (-1) 4 4 * expand 2 two_ne_zero F = G (-1) 8 8 ^ 3 at hex
+    rw [mul_left_comm _ (2 : ℤ⟦X⟧) (expand _ _ F), hex, ← h4]
+    change G (-1) 2 2 * G (-1) 4 4 *
+      (G 1 4 4 ^ 3 * (2 * G 1 2 2 ^ 2 * G (-1) 2 2)) = _
+    rw [← h2]
+    ring
+  have hc := two_mul_coeff_odd (3 * n + 2)
+  rw [hS, coeff_ofNat_mul, coeff_expand_mul, show 2 * (3 * n + 2) + 1 = 6 * n + 5 by omega] at hc
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hc
 
 end mockThetaV_coeff_six_mul_add_five_mod_three
 

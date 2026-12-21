@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/exists-is-price-of-anarchy-chain-le.md"}], "id": "af_1319a77055a7e9cdb56e6ee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.exists_isPriceOfAnarchy_chain_le"}}]}

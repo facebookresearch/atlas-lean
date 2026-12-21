@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/is-dp-rr-mech-half.md"}], "id": "af_53c310fa71d43a7c5eae2307", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.isDP_rrMech_half"}}]}

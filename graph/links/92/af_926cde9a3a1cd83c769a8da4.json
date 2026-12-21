@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/tree-t-spanner/tree-tspanner-mem-np.md"}], "id": "af_926cde9a3a1cd83c769a8da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TreeTSpanner.treeTSpanner_mem_NP"}}]}

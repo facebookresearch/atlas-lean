@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/bead-models-of-chromosome-conformation/strict-anti-on-exp-log-rate.md"}], "id": "af_4d5267d39d3eb8915da8be5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.strictAntiOn_exp_logRate"}}]}

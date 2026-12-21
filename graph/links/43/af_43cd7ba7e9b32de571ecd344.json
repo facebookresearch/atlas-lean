@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/completions-of-dedekind-domains-at-primes/quotient-map-pow-bijective.md"}], "id": "af_43cd7ba7e9b32de571ecd344", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDedekindDomain.HeightOneSpectrum.quotientMap_pow_bijective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/cq.md"}], "id": "af_4ce8e120b8b00cd23ad41da0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.CQ"}}]}

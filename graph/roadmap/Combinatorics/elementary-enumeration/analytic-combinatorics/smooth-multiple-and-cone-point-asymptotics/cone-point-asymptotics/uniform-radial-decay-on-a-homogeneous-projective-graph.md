@@ -39,7 +39,7 @@ None.
 ## Proof depends on
 
 - [Polar factorization of a homogeneous projective graph](polar-factorization-of-a-homogeneous-projective-graph.md): separates the finite angular measure from the radial factor $t^{d-1}\,dt$
-- [Euler's gamma integral](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): evaluates the exponential radial majorant with $a=\beta+d$ and $r=cR$
+- [Euler's gamma integral](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): evaluates the exponential radial majorant with $a=\beta+d$ and $r=cR$
 
 ## Sources
 

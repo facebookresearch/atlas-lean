@@ -286,9 +286,6 @@ noncomputable def gStar (_T : α → α) (X : ℕ → α → ℝ) (x : α) : ERe
 noncomputable def gStarLow (_T : α → α) (X : ℕ → α → ℝ) (x : α) : EReal :=
   liminf (fun n => ((X n x / n : ℝ) : EReal)) atTop
 
-omit [MeasurableSpace α] [IsFiniteMeasure μ] in
-theorem gStarLow_le_gStar (x : α) : gStarLow T X x ≤ gStar T X x := liminf_le_limsup
-
 omit [IsFiniteMeasure μ] in
 /-- For a subadditive cocycle `X` over `T` with respect to `μ`, the inequality
 `X (n + 1) x ≤ X 1 x + X n (T x)` holds for all `n` simultaneously, for `μ`-almost every
@@ -374,7 +371,7 @@ theorem tendsto_div_kingmanLimit_ae (h : SubadditiveCocycle T μ X)
     ∀ᵐ x ∂μ, Tendsto (fun n => X n x / n) atTop (𝓝 (kingmanLimit T X x)) := by
   filter_upwards [heq, hbot, gStar_lt_top_ae h] with x hxeq hxbot hxtop
   set ℓ : EReal := gStar T X x with hℓ
-  have hlow_le : gStarLow T X x ≤ ℓ := gStarLow_le_gStar x
+  have hlow_le : gStarLow T X x ≤ ℓ := liminf_le_limsup
   have hloweq : liminf (fun n => ((X n x / n : ℝ) : EReal)) atTop = ℓ :=
     le_antisymm hlow_le hxeq
   have hsupeq : limsup (fun n => ((X n x / n : ℝ) : EReal)) atTop = ℓ := rfl

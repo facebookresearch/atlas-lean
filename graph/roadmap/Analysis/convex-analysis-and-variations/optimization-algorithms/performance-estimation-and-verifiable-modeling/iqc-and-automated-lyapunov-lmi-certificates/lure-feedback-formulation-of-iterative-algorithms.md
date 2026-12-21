@@ -12,12 +12,12 @@ For an unconstrained convex objective $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$
 
 ## Depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [The class of smooth strongly convex functions](../function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
 
 ## Proof depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [The class of smooth strongly convex functions](../function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
 
 ## Sources

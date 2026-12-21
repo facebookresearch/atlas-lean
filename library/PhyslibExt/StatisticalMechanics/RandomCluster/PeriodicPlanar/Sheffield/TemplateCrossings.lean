@@ -705,10 +705,7 @@ lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_o
   let template : Nat → Finset V := fun n =>
     P.fourShiftTemplate (P.orbitBox n) (zLeft n) (zRight n)
       (zBottom n) (zTop n)
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n =>
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by

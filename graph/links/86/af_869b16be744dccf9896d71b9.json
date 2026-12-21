@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/bead-models-of-chromosome-conformation/contact-rate.md"}], "id": "af_869b16be744dccf9896d71b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.contactRate"}}]}

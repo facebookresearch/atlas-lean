@@ -10,7 +10,7 @@ Then $1/q=1/p-1/n$, or equivalently $q=np/(n-p)$. Both norms use Lebesgue measur
 
 ## Depends on
 
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Gradient](../../real-functions/multivariable-calculus/gradient/README.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/realize-to-formula-2.md"}], "id": "af_bbc293d7d723b1f6b5fa69e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.ScalarPresburger.Prenex.realize_toFormula"}}]}

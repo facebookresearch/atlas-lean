@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/protein-folding-energy-landscapes/lower-support-edge.md"}], "id": "af_64612eaaa83059b4c94d920f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.RandomEnergyModel.lowerSupportEdge"}}]}

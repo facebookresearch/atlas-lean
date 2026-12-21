@@ -16,7 +16,7 @@ Related reading: [Perfect field](../perfect-field.md), [The purely inseparable e
 
 ## Statements
 
-- [The perfect closure as a quotient of Frobenius stages](frobenius-colimit.md)
+- [The perfect closure as a quotient of Frobenius stages](frobenius-colimit.md) — `PerfectClosure`.
 - [Equality in the perfect closure at a sufficiently late stage](equality-after-a-later-stage.md) — tests equality of representatives in the colimit.
 - [The equality test over a reduced base ring](equality-over-a-reduced-ring.md) — simplifies that criterion using reducedness.
 - [Addition of representatives at different Frobenius stages](adding-stage-representatives.md) — calculates the additive operation in representatives.

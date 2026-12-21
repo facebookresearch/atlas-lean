@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/erase-occurrence-list-sort.md"}], "id": "af_715d1fe235bfc24551fc68d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.eraseOccurrenceListSort"}}]}

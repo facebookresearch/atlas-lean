@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/mapping-cone-inclusion.md"}], "id": "af_cee1876b077a4fdaa4b2f4b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.mappingConeInclusion"}}]}

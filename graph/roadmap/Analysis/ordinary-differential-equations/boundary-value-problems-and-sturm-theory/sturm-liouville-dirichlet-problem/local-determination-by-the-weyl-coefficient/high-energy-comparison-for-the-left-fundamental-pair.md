@@ -14,7 +14,7 @@ The exponential bounds are additive errors; they are not relative error statemen
 ## Proof depends on
 
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): at fixed $z$ use the constant free first-order system for $(u,u')$, treating $qu$ as integrable forcing on $[a,d]$; take real and imaginary parts to use the real matrix formula.
-- [Gronwall inequality in integral form](../../../gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
+- [Gronwall inequality in integral form](../../../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
 
 ## Expansion
 

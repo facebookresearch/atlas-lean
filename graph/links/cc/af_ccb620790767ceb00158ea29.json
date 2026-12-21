@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/k-induction-for-labelled-transition-systems/k-induction-sound.md"}], "id": "af_ccb620790767ceb00158ea29", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.LTS.safe_of_k_induction"]}}, "object": [{"location": {"declaration": "Cslib.LTS.k_induction_sound"}}]}

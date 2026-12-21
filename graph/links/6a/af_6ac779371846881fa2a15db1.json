@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/bead-models-of-chromosome-conformation/log-rate-rescale-mul.md"}], "id": "af_6ac779371846881fa2a15db1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.logRate_rescale_mul"}}]}

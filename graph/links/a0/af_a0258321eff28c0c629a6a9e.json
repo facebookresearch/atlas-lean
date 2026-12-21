@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/macromolecular-physics/protein-folding-energy-landscapes/admissible-energy-law.md"}], "id": "af_a0258321eff28c0c629a6a9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.RandomEnergyModel.admissibleEnergyLaw"}}]}

@@ -1,4 +1,4 @@
-# The attenuation constant is nonnegative for ε, μ, ω > 0 and σ ≥ 0
+# The attenuation constant is nonnegative for ε, μ, ω > 0 and σ ∈ ℝ
 
-Let `ε > 0`, `μ > 0`, `ω > 0` and `σ ≥ 0`. Then the [attenuation constant](attenuation-constant.md)
+Let `ε > 0`, `μ > 0`, `ω > 0` and `σ ∈ ℝ`. Then the [attenuation constant](attenuation-constant.md)
 `α` satisfies `α ≥ 0`.

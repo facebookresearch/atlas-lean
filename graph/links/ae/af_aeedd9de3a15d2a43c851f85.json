@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/birational-resolution/resolution-model.md"}], "id": "af_aeedd9de3a15d2a43c851f85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BirationalResolution.ResolutionModel"}}]}
