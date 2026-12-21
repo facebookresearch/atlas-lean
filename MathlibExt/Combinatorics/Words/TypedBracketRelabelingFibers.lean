@@ -53,7 +53,7 @@ def loss {A : Type*} [DecidableEq A] : (t : Forest A) → Repair t → Nat
   | .pair a b l r,(c,x,y) => (decide (c≠a)).toNat+(decide (c≠b)).toNat+loss l x+loss r y
 
 /-- **The disagreement count is the number of matched pairs with unequal observed labels.**
-The empty forest has zero disagreements and one empty repair.
+The empty forest has zero disagreements.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 bracket grammar, p. 8; Lecture 1, Exercise 27, p. 16,
