@@ -10,13 +10,9 @@ Then every 2FA $A$ can be transformed, in exponential time, into an FA $B$ with 
 
 The convention differs from that of [finite two-way nondeterministic automata accept regular languages](language-is-regular-2.md), where the tape carries no end-markers and a step may also leave the head in place. Here the head reads the two end-markers, every step moves it, and a run is accepting as soon as it ends on the right end-marker in a final state: the run is not required to halt there.
 
-## Depends on
+For a precise time convention, number the letters and states from zero, allowing even an empty alphabet. A table starts with the alphabet and state counts in unary, each terminated by a zero, and the initial and final state indicator vectors. Transition bits follow in order of source state, symbol, direction (left then right, omitted for the one-way machine) and destination state, with the markers bracketing the ordinary symbols only in the two-way table.
 
-None.
-
-## Proof depends on
-
-None.
+A single deterministic one-tape machine computes a function on bit strings within $2^{C(s+1)^d}$ steps on inputs of length $s$. On each valid table its output is a table of such an equivalent one-way automaton; other outputs are unrestricted. For $n=|Q|$ with $n\ge n_0$, the output has at most $2^{K n \lfloor\log_2 n\rfloor}$ states. The natural numbers $C,d,K,n_0$ are fixed independently of the input. Below the threshold the conversion and language equality still apply.
 
 ## Sources
 
