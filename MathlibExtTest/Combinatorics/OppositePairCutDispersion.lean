@@ -17,7 +17,22 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 
 open MathlibExt.Combinatorics.OppositePairCutDispersion
 namespace OppositePairCutDispersionTest
--- With one paired block, its internal weight is always cut and there are no cross-block edges.
+-- With no pairs (`n = 0`) there are no cross-pair terms, and the score is the weight `d` alone.
 example (x : BooleanCube.BoolCube 0) : score 4 (fun _ ↦ 0) (fun _ ↦ 0) x=4 := by
   simp [score]
+
+private theorem only_pair : ∀ S : Finset (Fin 2), S.card = 2 → S = {0, 1} := by decide
+
+-- Two pairs: equal representative signs cut `a {0, 1}`, opposite signs cut `b {0, 1}`.
+example (d : ℝ) (a b : Finset (Fin 2) → ℝ) : score d a b (fun _ ↦ true) = d + a {0, 1} := by
+  rw [score, Finset.sum_eq_single ({0, 1} : Finset (Fin 2))]
+  · simp [BooleanCube.cubeChi, BooleanCube.cubeVal]; ring
+  · intro S _ hS; exact ite_eq_right_iff.mpr fun h => absurd (only_pair S h) hS
+  · simp
+
+example (d : ℝ) (a b : Finset (Fin 2) → ℝ) : score d a b ![true, false] = d + b {0, 1} := by
+  rw [score, Finset.sum_eq_single ({0, 1} : Finset (Fin 2))]
+  · simp [BooleanCube.cubeChi, BooleanCube.cubeVal]; ring
+  · intro S _ hS; exact ite_eq_right_iff.mpr fun h => absurd (only_pair S h) hS
+  · simp
 end OppositePairCutDispersionTest
