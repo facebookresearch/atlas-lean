@@ -55,8 +55,9 @@ K. Banaszek, *Fidelity balance in quantum operations*, Phys. Rev. Lett. 86 (2001
 [DOI](https://doi.org/10.1103/PhysRevLett.86.1366), read in
 [arXiv:quant-ph/0003123v2](https://arxiv.org/pdf/quant-ph/0003123v2): (1)–(3), p. 1;
 (4)–(15), p. 2; (16)–(26), p. 3. The paper uses the unitarily invariant mean and credits
-its moment identity (7) to [6] (as attributed, not read). The finite weighted two-design
-formulation and the inequality for arbitrary guesses are derived here.
+its moment identity (7) to its reference [6], K. Banaszek, arXiv:quant-ph/0002088 (2000),
+cited there as to appear in Phys. Rev. A (not read; unverified). The finite weighted
+two-design formulation and the inequality for arbitrary guesses are derived here.
 -/
 
 @[expose] public section
@@ -129,8 +130,9 @@ $(\operatorname{tr}X\operatorname{tr}Y+\operatorname{tr}(XY))/(d(d+1))$.
 Source: K. Banaszek, *Fidelity balance in quantum operations*, Phys. Rev. Lett. 86 (2001), 1366,
 [DOI](https://doi.org/10.1103/PhysRevLett.86.1366), read in
 [arXiv:quant-ph/0003123v2](https://arxiv.org/pdf/quant-ph/0003123v2#page=2), (6)–(7), p. 2.
-The invariant-measure identity (7) is credited to [6] as attributed (not read);
-the weighted-ensemble contraction is derived here. -/
+The paper credits the invariant-measure identity (7) to its reference [6], K. Banaszek,
+arXiv:quant-ph/0002088 (2000), cited there as to appear in Phys. Rev. A
+(not read; unverified); the weighted-ensemble contraction is derived here. -/
 lemma moment_contraction {n : ℕ} {s : Type*} [Fintype s] (p : ProbDistribution s)
     (x : s → Ket (Fin n)) (h : HasSwapMoment p x) (X Y : Matrix (Fin n) (Fin n) ℂ) :
     (∑ i, ((p i : ℝ) : ℂ) * ((X * (MState.pure (x i)).m).trace *
