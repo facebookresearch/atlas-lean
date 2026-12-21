@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-structures-on-ringed-grothendieck-sites/is-exact.md"}], "id": "af_343604a886b381dda7582a9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogStructures.ZariskiLogScheme.IsExact"}}]}

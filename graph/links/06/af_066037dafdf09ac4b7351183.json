@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/multi-item-revenue-and-lotteries/separate-pay.md"}], "id": "af_066037dafdf09ac4b7351183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.LotteryRevenueGap.separatePay"}}]}

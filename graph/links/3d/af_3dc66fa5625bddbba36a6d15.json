@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/integral-realize.md"}], "id": "af_3dc66fa5625bddbba36a6d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.integral_realize"}}]}

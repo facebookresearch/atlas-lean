@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/local-ham-yes.md"}], "id": "af_b841d9b9517b5cf6821962a4", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.LocalHamYes"}}]}

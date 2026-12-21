@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/beta-weight.md"}], "id": "af_821b51e96b0a66a21f01b83a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.betaWeight"}}]}

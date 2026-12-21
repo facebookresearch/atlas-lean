@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/ell-adic-cohomology/rational-cohomology.md"}], "id": "af_cb922c5ac14a6346ef10c7e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllAdicCohomology.RationalCohomology"}}]}

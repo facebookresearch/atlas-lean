@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-reedy-morphism-property-transport/reedy-left-inverse-image.md"}], "id": "af_852a2ae30e448edd98740503", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.CoefficientReedyTransport.reedyLeft_inverseImage"}}]}

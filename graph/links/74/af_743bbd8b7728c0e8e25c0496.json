@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/passive-pipe-networks-on-an-arc-incidence-matrix/pipe-flow-equations-parallel-iff.md"}], "id": "af_743bbd8b7728c0e8e25c0496", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.pipeFlowEquations_parallel_iff"}}]}

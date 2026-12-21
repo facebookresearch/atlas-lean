@@ -11,6 +11,10 @@ $$|G_\ell| \le A \qquad \text{for every } \ell \in L.$$
 
 This is Lemme 8.4 of Deligne–Serre, which they derive from Lemme 8.3 and Proposition 7.2.
 
+[The abstract form of Lemmes 8.3–8.4](exists-card-range-le.md) states the bound for any family of semisimple
+representations $\rho_\ell$ whose Frobenius polynomials are the reductions of polynomials $1 - a_p T + e_p T^2$, and
+assumes as hypotheses the Chebotarev density theorem and the finiteness of the $a_p$ outside sets of small upper density.
+
 Proof. Lemme 8.3: for every $\eta > 0$ there is a constant $M$ such that $G_\ell$ satisfies the condition $C(\eta, M)$ of
 [the bound on semisimple subgroups](bounded-semisimple-subgroups-of-gl2-with-few-characteristic-polynomials.md) for every
 $\ell \in L$. Indeed, take $X_\eta$ as in

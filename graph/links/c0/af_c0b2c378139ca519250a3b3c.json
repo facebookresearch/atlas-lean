@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/valuation-eq-exp-minimal-scale-ord.md"}], "id": "af_c0b2c378139ca519250a3b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.valuation_Δ_eq_exp_minimalScaleOrd"}}]}

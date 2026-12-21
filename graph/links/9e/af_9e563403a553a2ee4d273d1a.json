@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/summable-card-mul-exp.md"}], "id": "af_9e563403a553a2ee4d273d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.summable_card_mul_exp"}}]}

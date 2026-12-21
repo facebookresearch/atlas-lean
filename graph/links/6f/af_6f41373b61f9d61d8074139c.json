@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/char-p-residue-field-of-lies-over-prime.md"}], "id": "af_6f41373b61f9d61d8074139c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.charP_residueField_of_liesOverPrime"}}]}

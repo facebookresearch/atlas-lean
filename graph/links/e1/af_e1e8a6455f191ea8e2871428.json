@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/kron-reduction-and-thevenin-norton-equivalents/thevenin-resistance.md"}], "id": "af_e1e8a6455f191ea8e2871428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.TheveninNortonPort.theveninResistance"}}]}

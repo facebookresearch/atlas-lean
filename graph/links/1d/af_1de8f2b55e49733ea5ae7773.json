@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/homogeneous-entire-functions/eval-mem-homogeneous-entire.md"}], "id": "af_1de8f2b55e49733ea5ae7773", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.IsHomogeneous.eval_mem_homogeneousEntire"}}]}

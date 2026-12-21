@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/allele-weight.md"}], "id": "af_3970eeda178dbcc63632dd99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.alleleWeight"}}]}

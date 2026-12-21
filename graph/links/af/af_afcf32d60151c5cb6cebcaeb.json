@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functor/map-functor-cycles-iso-hom-i-cycles.md"}], "id": "af_afcf32d60151c5cb6cebcaeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.mapFunctorCyclesIso_hom_iCycles"}}]}

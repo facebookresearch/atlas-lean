@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/signal-prob-mul-one-sub-posterior.md"}], "id": "af_01bbcadd26452f0b51b0cb70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.signalProb_mul_one_sub_posterior"}}]}

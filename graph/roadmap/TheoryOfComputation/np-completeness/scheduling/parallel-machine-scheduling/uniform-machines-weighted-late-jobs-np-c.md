@@ -15,8 +15,8 @@ The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING, weigh
 
 - [UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](uniform-machines-weighted-late-jobs-mem.md)
 - [PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-uniform.md)
-- [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../../number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

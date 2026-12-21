@@ -1,6 +1,6 @@
 # Multidimensional Itô formula and covariation
 
-Let $(\Omega,\mathcal F,(\mathcal F_t)_{t\ge0},\mathbb P)$ be a filtered probability space, $B=(B^1,\ldots,B^m)$ an $m$-dimensional $(\mathcal F_t)$-[Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md), and $X=(X^1,\ldots,X^d)$ a $d$-dimensional Itô process
+Let $(\Omega,\mathcal F,(\mathcal F_t)_{t\ge0},\mathbb P)$ be a filtered probability space, $B=(B^1,\ldots,B^m)$ an $m$-dimensional $(\mathcal F_t)$-[Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md), and $X=(X^1,\ldots,X^d)$ a $d$-dimensional Itô process
 
 $$X^i_t=X^i_0+\int_0^tb^i_s\,ds+\sum_{k=1}^m\int_0^t\sigma^{ik}_s\,dB^k_s,\qquad i=1,\ldots,d,$$
 
@@ -20,7 +20,7 @@ Example: if $X$ takes values in the simplex and $\sigma\sigma^{\mathsf T}(X_s)=\
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Itô processes and their quadratic variation](ito-processes-and-their-quadratic-variation.md)
 
 ## Proof depends on

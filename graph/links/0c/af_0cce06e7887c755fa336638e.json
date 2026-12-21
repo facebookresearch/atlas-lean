@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/lipschitz-with-service.md"}], "id": "af_0cce06e7887c755fa336638e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule.lipschitzWith_service"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/decision-tree-reindex/reindex.md"}], "id": "af_d57dc85fd9f21c76597bf613", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.DecisionTree.reindex"}}]}

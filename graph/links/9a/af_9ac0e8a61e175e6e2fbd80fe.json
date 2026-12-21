@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/min-weight-base/exists-insert-is-base-of-mem-sdiff.md"}], "id": "af_9ac0e8a61e175e6e2fbd80fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.IsBase.exists_insert_isBase_of_mem_sdiff"}}]}

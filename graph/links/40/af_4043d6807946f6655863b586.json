@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/mordell-weil-rank/mordell-weil-rank-eq-finrank-int.md"}], "id": "af_4043d6807946f6655863b586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.mordellWeilRank_eq_finrank_int"}}]}

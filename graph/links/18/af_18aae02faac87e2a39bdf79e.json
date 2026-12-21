@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/eq-f.md"}], "id": "af_18aae02faac87e2a39bdf79e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.Presburger.eqF"}}]}

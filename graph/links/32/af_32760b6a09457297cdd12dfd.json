@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/orbit-face-count/gbe-orbit-faces-card-eq-period.md"}], "id": "af_32760b6a09457297cdd12dfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gbe_orbitFaces_card_eq_period"}}]}

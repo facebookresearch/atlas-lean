@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/graded-polynomiality-of-the-lazard-ring/graded-polynomiality.md"}], "id": "af_18473f8e74b8a88efcedd267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LazardRing.gradedPolynomiality"}}]}

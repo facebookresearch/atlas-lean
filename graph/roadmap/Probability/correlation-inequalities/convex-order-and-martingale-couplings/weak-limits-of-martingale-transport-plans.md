@@ -12,7 +12,7 @@
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 - [Lower semicontinuity of the total cost](../../../MeasureTheory/optimal-transport/monge-kantorovich-existence-theorem/lower-semicontinuous-lintegral.md)
 - [The set of couplings is closed](../../../MeasureTheory/optimal-transport/monge-kantorovich-existence-theorem/is-closed-set-of-is-coupling.md)
-- [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Proof
 

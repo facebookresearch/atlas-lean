@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/perfect-code-block-error/hamming74-block-error.md"}], "id": "af_fb7282bb92979271af45e1b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PerfectCodeBlockError.hamming74_block_error"}}]}

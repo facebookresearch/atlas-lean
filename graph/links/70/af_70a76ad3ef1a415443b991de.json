@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/linear-endpoint-typing-of-the-existing-syntax/finite-linear.md"}], "id": "af_70a76ad3ef1a415443b991de", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.HasType.finiteLinear"}}]}

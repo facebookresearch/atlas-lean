@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/reproduction-number-2.md"}], "id": "af_46bb24c6435197c1288ce516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TimeSinceImmunizationSIR.Model.reproductionNumber"}}]}

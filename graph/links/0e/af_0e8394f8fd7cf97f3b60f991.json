@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/eval.md"}], "id": "af_0e8394f8fd7cf97f3b60f991", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OwickiGries.AtomicBody.eval"}}]}

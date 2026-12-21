@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/survival-regression-and-large-sample-theory/accelerated-failure-time-models/score.md"}], "id": "af_bf1d361b625ba9cac4902fff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AFTEstimation.score"}}]}

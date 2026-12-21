@@ -5,15 +5,20 @@ assignment $x \xleftarrow{e'?} e$, $\mathbf{load}\ x, e$, $\mathbf{store}\ x, e$
 set of labelled instructions $n : i$ with distinct labels, one labelled $0$, and no branch $n : \mathbf{beqz}\ x, n + 1$; $p(n)$ is the instruction labelled $n$, or $\bot$. A
 configuration $\sigma = \langle m, a\rangle$ is a memory $m : \mathbb N \to \mathbb N \cup \{\bot\}$ and a register assignment $a$ ($\bot$ only in $\mathit{pc}$, signalling termination).
 
-The non-speculative evaluation relation $\sigma \xrightarrow{o} \sigma'$ executes $p(a(\mathit{pc}))$ and emits an observation exposing the program counter and memory addresses.
+Ordinary registers are indexed by an arbitrary, possibly empty set. Expressions are built from literals and registers by unary and binary operations on values. Write $[\![e]\!](a)$ for the value of $e$ under $a$.
+
+A non-speculative step $\sigma \xrightarrow{o} \sigma'$ looks up $p(a(\mathit{pc}))$ at a natural program counter. It reads the old state and is either silent or emits one observation $o$.
+There is no step if it would access memory at $\bot$ or write $\bot$ to an ordinary register. A branch or jump, however, can set $\mathit{pc}$ to $\bot$ and reveal that target.
 $\mathbf{skip}$ and $\mathbf{spbarr}$ only set $\mathit{pc}$ to $a(\mathit{pc}) + 1$. For a destination register $x \ne \mathit{pc}$ (there is no step otherwise): $x \leftarrow e$ sets $x$ to
 $[\![e]\!](a)$; $x \xleftarrow{e'?} e$ sets $x$ to $[\![e]\!](a)$ if $[\![e']\!](a) = 0$ and leaves it unchanged otherwise; and $\mathbf{load}\ x, e$ sets $x$ to $m(n)$ for $n = [\![e]\!](a)$ and
 emits $\mathbf{load}\ n$; each of these also sets $\mathit{pc}$ to $a(\mathit{pc}) + 1$, and only the load emits an observation. $\mathbf{store}\ x, e$ writes $a(x)$ at $n = [\![e]\!](a)$, sets
 $\mathit{pc}$ to $a(\mathit{pc}) + 1$ and emits $\mathbf{store}\ n$. $\mathbf{beqz}\ x, \ell$ sets $\mathit{pc}$ to $\ell$ and emits $\mathit{pc}\ \ell$ if $a(x) = 0$, and otherwise sets $\mathit{pc}$ to
 $a(\mathit{pc}) + 1$ and emits $\mathit{pc}\ (a(\mathit{pc}) + 1)$; $\mathbf{jmp}\ e$ sets $\mathit{pc}$ to $\ell = [\![e]\!](a)$ and emits $\mathit{pc}\ \ell$; and if $p(a(\mathit{pc})) = \bot$ the step sets
-$\mathit{pc}$ to $\bot$ silently. A configuration is *initial* if $a(\mathit{pc}) = 0$ and *final* if $a(\mathit{pc}) = \bot$. A *run* is a triple $\langle \sigma, \tau, \sigma'\rangle$ with $\sigma$ initial,
-$\sigma \xrightarrow{\tau}{}^* \sigma'$ and $\sigma'$ final; $(\!|p|\!)$ is the set of runs and, for an initial configuration $\sigma$, $(\!|p|\!)(\sigma)$ is the trace of the run from $\sigma$. Only terminating
-programs are considered.
+$\mathit{pc}$ to $\bot$ silently.
+
+A configuration is *initial* if $a(\mathit{pc}) = 0$ and *final* if $a(\mathit{pc}) = \bot$. Final configurations have no successor. A *run* is a triple $\langle \sigma, \tau, \sigma'\rangle$ with $\sigma$ initial,
+$\sigma \xrightarrow{\tau}{}^* \sigma'$ and $\sigma'$ final, where $\tau$ lists, in order, the observations emitted by the finite sequence of steps, omitting silent steps. Write $(\!|p|\!)$ for the set of runs.
+A program $p$ *terminates* if every initial configuration admits a run. For such a program and an initial configuration $\sigma$, the trace $(\!|p|\!)(\sigma)$ is the unique $\tau$ for which $\langle \sigma, \tau, \sigma'\rangle \in (\!|p|\!)$ for some $\sigma'$.
 
 ## Sources
 

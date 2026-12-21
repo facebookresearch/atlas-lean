@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/efxdonating-nash-welfare/exists-is-efx-nash-welfare-le.md"}], "id": "af_e52ef565ace651263b219604", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EFXDonatingNashWelfare.exists_isEFX_nashWelfare_le"}}]}

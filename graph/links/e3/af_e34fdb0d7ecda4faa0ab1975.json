@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/block-level-reductions-for-the-sylvester-schur-t/bertrand-base.md"}], "id": "af_e34fdb0d7ecda4faa0ab1975", "object": [{"location": {"declaration": "Nat.SylvesterSchur.Internal.bertrand_base"}}]}

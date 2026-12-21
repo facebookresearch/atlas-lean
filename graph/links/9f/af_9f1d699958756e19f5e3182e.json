@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/code-sentence-injective.md"}], "id": "af_9f1d699958756e19f5e3182e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MonadicOrder.codeSentence_injective"}}]}

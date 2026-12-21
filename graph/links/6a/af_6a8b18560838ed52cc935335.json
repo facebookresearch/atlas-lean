@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/deciding-the-winner-of-a-finite-game-is-undecidable.md"}], "id": "af_6a8b18560838ed52cc935335", "object": [{"location": {"declaration": "MathlibExt.GameTheory.no_partial_decider_firstWins"}}]}

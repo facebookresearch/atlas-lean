@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/face-cut-norm-le-iff.md"}], "id": "af_e42d9ba4326fb9b3c266e55c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.RelativeSimplexCounting.faceCutNorm_le_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/klarner-rado-sequences/klarner-set.md"}], "id": "af_83b13efa5df2880727308faa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.KlarnerClosureLowerDensityErdosProblem1134Wanted.klarnerSet"}}]}

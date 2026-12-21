@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-far-exit-dart-is-boundary-dart.md"}], "id": "af_8c665aafebe49b6b5f406fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_farExitDart_isBoundaryDart"}}]}

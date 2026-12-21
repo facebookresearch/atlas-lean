@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/regret-swap-internal/exists-external-regret-eq-zero-swap-regr.md"}], "id": "af_6fa613d2c01f94310570652b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.exists_externalRegret_eq_zero_swapRegret_eq"}}]}

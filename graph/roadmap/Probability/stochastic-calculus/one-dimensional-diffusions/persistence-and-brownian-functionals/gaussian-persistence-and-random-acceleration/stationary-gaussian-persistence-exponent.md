@@ -18,11 +18,11 @@ exists, $\theta$ is called the **persistence exponent** of $X$.
 
 ## Depends on
 
-- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
+- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
 
 ## Proof depends on
 
-- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
+- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
 
 ## Sources
 

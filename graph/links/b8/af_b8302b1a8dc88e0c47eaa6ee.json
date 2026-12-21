@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/monoidal-preadditive/zsmul-tensor-hom.md"}], "id": "af_b8302b1a8dc88e0c47eaa6ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.zsmul_tensorHom"}}]}

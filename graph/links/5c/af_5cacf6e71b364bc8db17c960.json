@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/genomic-control/type-i-eq.md"}], "id": "af_5cacf6e71b364bc8db17c960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl.CommonInflationModel.typeI_eq"}}]}

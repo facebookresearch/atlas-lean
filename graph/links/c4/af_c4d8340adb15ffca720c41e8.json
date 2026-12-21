@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/capture-recapture-and-species-richness/capture-recapture/hypergeometric-real-zero-pos-iff.md"}], "id": "af_c4d8340adb15ffca720c41e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hypergeometricReal_zero_pos_iff"}}]}

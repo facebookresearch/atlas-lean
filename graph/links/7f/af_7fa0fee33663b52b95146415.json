@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-ceilings/excess-demand-pos-of-strict-mono-on.md"}], "id": "af_7fa0fee33663b52b95146415", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PriceCeiling.excessDemand_pos_of_strictMonoOn"}}]}

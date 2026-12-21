@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/integration-in-several-variables/poincar-lemma-for-differential-forms/radial-homotopy-on.md"}], "id": "af_3b7e5f3fdae1e52680e56c9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DifferentialForm.radialHomotopyOn"}}]}

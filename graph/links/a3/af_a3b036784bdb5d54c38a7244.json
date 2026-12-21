@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/incentives-and-participation-in-contract-markets/find-eq-some-iff-idx-of.md"}], "id": "af_a3b036784bdb5d54c38a7244", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.find?_eq_some_iff_idxOf"}}]}
