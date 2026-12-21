@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/missed-dose-protocols-under-random-nonadherence/memory-transition.md"}], "id": "af_722f73fa788897df65f13771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonadherentBolusDosingWanted.memoryTransition"}}]}

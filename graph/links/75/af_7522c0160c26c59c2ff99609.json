@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/missed-dose-protocols-under-random-nonadherence/miss-step.md"}], "id": "af_7522c0160c26c59c2ff99609", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonadherentBolusDosingWanted.missStep"}}]}

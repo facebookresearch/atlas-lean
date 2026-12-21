@@ -168,10 +168,6 @@ and the **worst-case relative exposure** $\lambda = \sup_\xi Z_{\mathrm{ext}}(\x
 over all deterministic adherence sequences $\xi \in \{0, 1\}^{\mathbb{Z}}$; the statement above
 gives none of their values.
 
-## Proof sketch
-
-In the finite-memory chain, boundedness of $f$ on the finite state space $\{0, 1\}^{m+1}$ yields almost sure convergence of $A$ by the Weierstrass M-test; in the consecutive-miss chain, linear growth and Borel–Cantelli on $\pi$ yield almost sure convergence.
-
 ## Related topics
 
 - [Moments of relative exposure for Markov dosing protocols](moments-of-relative-exposure-for-markov-dosing-protocols.md) computes $\mathbb{E}[Z]$ and $\mathbb{E}[Z^2]$ for general protocols.
