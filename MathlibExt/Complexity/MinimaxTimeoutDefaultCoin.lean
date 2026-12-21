@@ -24,8 +24,9 @@ not to conditional error given timely termination.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.2, expected versus worst-case time, p. 124,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This refines the capped-machine
-discussion with a common randomized default. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The section motivates stopping a
+machine at a time cutoff; it does not contain the fallback-coin error model, the clipped
+equalizer or its optimality. -/
 def risk (a b s t p : ℚ) := max (a+s*p) (b+t*(1-p))
 
 /-- **Equalize the two errors where possible and otherwise choose the appropriate endpoint.**
@@ -35,8 +36,9 @@ provides the proposed bias. The coincident constant case is handled before divis
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.2, expected versus worst-case time, p. 124,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the minimax calculation for the
-local two-class cutoff model. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The section motivates stopping a
+machine at a time cutoff; it does not contain the fallback-coin error model, the clipped
+equalizer or its optimality. -/
 def bias (a b s t : ℚ) := if b+t≤a then 0 else if a+s≤b then 1 else (b+t-a)/(s+t)
 
 /-- **The clipped equalizer attains minimum worst-class error and tests every target risk.**
@@ -47,9 +49,9 @@ bias are at most $e$. This optimizes over fallback coins, not over cutoffs or in
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.2, expected versus worst-case time, p. 124,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source bounds how much a clock can
-change acceptance probability; this attained minimax value and feasibility test use the
-supplied class summaries. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The section motivates stopping a
+machine at a time cutoff; it does not contain the fallback-coin error model, the clipped
+equalizer or its optimality. -/
 theorem optimal (a b s t : ℚ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     let q := bias a b s t
     q ∈ Set.Icc (0:ℚ) 1 ∧ (∀ p ∈ Set.Icc (0:ℚ) 1, risk a b s t q≤risk a b s t p) ∧
