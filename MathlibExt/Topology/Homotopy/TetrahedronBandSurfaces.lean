@@ -97,8 +97,9 @@ additive circles of period one. The image of $(x,y)$ has first coordinate $x$ mo
 and second coordinate $y$ modulo one.
 
 Source: Derived here for the surface exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, square models on printed p. 102 and Exercise 2 on printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, square models on printed p. 102 and Exercise 2 on printed p. 131 (not
+read; unverified); the online edition's date could not be verified. -/
 lemma torus_point (q : Square) :
     torusModel (torus.surfacePt q) = ((q.1.val : T), (q.2.val : T)) := by
   unfold torusModel; exact identify_point ..
@@ -305,8 +306,9 @@ Klein bottle given by a rectangle with one pair of opposite sides glued periodic
 the other pair glued after reflecting the fiber coordinate.
 
 Source: Derived here for the surface exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, square models on printed p. 102 and Exercise 2 on printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, square models on printed p. 102 and Exercise 2 on printed p. 131 (not
+read; unverified); the online edition's date could not be verified. -/
 def kleinModel : klein.Surface ≃ₜ Klein where
   toFun := foldK
   invFun := unfoldK

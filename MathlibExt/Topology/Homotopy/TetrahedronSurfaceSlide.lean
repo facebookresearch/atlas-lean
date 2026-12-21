@@ -187,8 +187,9 @@ time one at least one of the first and third weights vanishes; any point already
 this condition stays fixed throughout.
 
 Source: Derived here for the surface construction posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 2, printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, Exercise 2, printed p. 131 (not read; unverified); the online
+edition's date could not be verified. -/
 lemma slide_delta (K : Pattern) (t : I) (x : Tetra) :
     let a := x.weights (K.cycleOrder 0)
     let b := x.weights (K.cycleOrder 1)

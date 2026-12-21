@@ -281,8 +281,9 @@ unit sphere in real Euclidean three-space. The two triangular halves of the squa
 correspond to the two halves of a triangular bipyramid before radial normalization.
 
 Source: Derived here for the surface construction posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 2, printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, Exercise 2, printed p. 131 (not read; unverified); the online
+edition's date could not be verified. -/
 def sphereModel : sphere.Surface ≃ₜ S2 :=
   sphere.identify toSphere sphere_factors sphere_surj sphere_kernel
 
@@ -468,8 +469,9 @@ the origin in real Euclidean three-space. Interior square points give representa
 positive height; opposite representatives are identified only on the boundary.
 
 Source: Derived here for the surface exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-Chapter 0, Example 0.4, printed p. 6, and §2.1, Exercise 2, printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, Chapter 0, Example 0.4, printed p. 6, and §2.1, Exercise 2, printed p. 131
+(not read; unverified); the online edition's date could not be verified. -/
 def planeModel : plane.Surface ≃ₜ RP2 :=
   plane.identify toPlane plane_seams plane_surj plane_kernel
 

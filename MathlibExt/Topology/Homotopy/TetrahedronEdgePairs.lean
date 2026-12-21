@@ -87,8 +87,9 @@ vertices in the chosen cyclic square order. Their image in the edge-pair quotien
 the image of the embedded surface.
 
 Source: Derived here for the surface construction posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 2, printed p. 131. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, Exercise 2, printed p. 131 (not read; unverified); the online
+edition's date could not be verified. -/
 lemma surface_image (K : Pattern) :
     range K.inclusion =
       K.bodyPt ''
@@ -111,8 +112,10 @@ the identity on the surface. The homotopy fixes its image and is given on tetrah
 representatives by the barycentric slide.
 
 Source: Posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 2, printed p. 131. The explicit slides and surface identifications are derived. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press
+(2002), online edition, §2.1, Exercise 2, printed p. 131 (not read; unverified); the online
+edition's date could not be verified. The explicit slides and surface identifications are derived.
+-/
 lemma strong_retract (K : Pattern) :
     IsEmbedding K.inclusion ∧
       LeftInverse K.projection K.inclusion ∧
