@@ -1090,8 +1090,7 @@ Source: C. de Seguins Pazzis, *Products of involutions in the stable general lin
 J. Algebra 530 (2019), 235–289, [DOI](https://doi.org/10.1016/j.jalgebra.2019.04.009), read in
 [arXiv:1808.01579v1, Theorem 1.2(ii), p. 6](https://arxiv.org/pdf/1808.01579v1#page=6).
 There it is recalled with a citation to J. D. Botha (2010), which was not read.
-The matrix criterion is stated there without assuming splitting; the declaration is that
-criterion for the matrix of $A$ in a given Jordan basis. -/
+The matrix criterion is stated there without assuming splitting. -/
 public theorem exists_mul_unipotents_iff_of_jordanBasis (A : (End K V)ˣ) {k : ℕ}
     (d : Fin k → ℕ) (a : Fin k → K) (b : Basis (Σ i, Fin (d i + 1)) K V)
     (h0 : ∀ i, (A : End K V) (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
@@ -1119,8 +1118,7 @@ Source: C. de Seguins Pazzis, *Products of involutions in the stable general lin
 J. Algebra 530 (2019), 235–289, [DOI](https://doi.org/10.1016/j.jalgebra.2019.04.009), read in
 [arXiv:1808.01579v1, Theorem 1.2(ii), p. 6](https://arxiv.org/pdf/1808.01579v1#page=6),
 for the matrix criterion without a splitting assumption, recalled there with a citation to
-J. D. Botha (2010), which was not read. The declaration is that criterion for an endomorphism of
-a finite-dimensional space whose characteristic polynomial splits. -/
+J. D. Botha (2010), which was not read. -/
 public theorem exists_mul_unipotents_iff_of_charpoly_splits [FiniteDimensional K V]
     (A : (End K V)ˣ) (hsplit : (A : End K V).charpoly.Splits) :
     (∃ N M : End K V, N ^ 2 = 0 ∧ M ^ 2 = 0 ∧ (1 + N) * (1 + M) = (A : End K V)) ↔
