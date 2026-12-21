@@ -23,8 +23,12 @@ repeated-draw channel and identifiability statement are derived here.
 namespace MathlibExt.Probability.SingleDuplicateProbeFidelities
 
 /-- **Pair reading for noisy signs when the underlying draw is sometimes reused.**
-Two different draws have product mean $m^2$, whereas a repeated sign has square one.
-Each of the two independent sign errors multiplies the product mean by its fidelity.
+For real $m$, $r$, $s$ and $w$ this is the real polynomial $rs\,(m^2+w(1-m^2))$, where $w$ is
+the reuse weight. Read probabilistically, with $m$ a sign mean, $w\in[0,1]$ the chance that the
+two probes reuse one draw, and $r$, $s$ the fidelities of two independent sign errors: two
+different draws have product mean $m^2$, a repeated sign has square one, and each sign error
+multiplies the product mean by its fidelity. The definition is the polynomial; it does not
+assume this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Algorithm 2.24, p. 24. Vadhan samples oracle values to estimate a mean. This paired
@@ -32,12 +36,14 @@ readout with possible reuse is defined here. -/
 def pair (m r s w : ℝ) := r*s*(m^2+w*(1-m^2))
 
 /-- **A single hidden duplication calibrates three independently noisy probes.**
-Suppose one of the three pairs, named cyclically, shares its draw with chances that
-sum to one; all draws not shared are independent with a common sign mean. The six
-observations are the three individual means and the three distinct pair moments.
-With positive fidelities and a nonzero, nonextreme reference mean, all parameters
-are identified. Only positivity of the candidate fidelities and normalization of
-both pair laws are needed beyond the reference hypotheses.
+Take real parameters with $m\ne0$ and $m^2\ne1$, both fidelity triples $(r,s,t)$ and $(R,S,T)$
+positive, and both weight triples $(x,y,z)$ and $(X,Y,Z)$ summing to one. Then the six readings
+$mr$, $ms$, $mt$, `pair m r s x`, `pair m s t y` and `pair m t r z` agree with the corresponding
+readings of the second list exactly when all seven parameters agree. Read probabilistically: one
+of the three pairs, named cyclically, shares its draw with chances $x$, $y$, $z$, all draws not
+shared are independent with common sign mean $m$, and the six readings are the three individual
+means and the three distinct pair moments. The theorem proves the algebraic equivalence, not
+this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Algorithm 2.24, p. 24. Vadhan estimates a population mean from sampled values. The
