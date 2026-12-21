@@ -251,7 +251,8 @@ private lemma cuts_count (D : Digraph V) [DecidableRel D.Adj] (l : List V) (nd :
 number of directed spanning paths following a relation has the same parity as the number
 using only absent arcs. Loops do not affect the count. Both sides count the empty list once.
 
-Source: Schweser–Stiebitz–Toft, [Thm. 1.2, p. 2; §§2–4, pp. 3–5](https://arxiv.org/pdf/2510.10659v2#page=2); arcwise complement: reverse oriented pairs and exchange bidirected and missing pairs. -/
+Source: C. Berge, *Graphes et hypergraphes*, Dunod, 1970 (not read; unverified), as Berge's Stronger
+Theorem; Schweser–Stiebitz–Toft, [Thm. 1.2, p. 2; §§2–4, pp. 3–5](https://arxiv.org/pdf/2510.10659v2#page=2); arcwise complement: reverse oriented pairs and exchange bidirected and missing pairs. -/
 public theorem complement_parity (D : Digraph V) [DecidableRel D.Adj] (l : List V) (nd :
     l.Nodup) : (paths D l).card ≡ (paths (⟨fun x y => ¬D.Adj x y⟩ : Digraph V) l).card [MOD 2] := by
   classical
@@ -499,7 +500,7 @@ the number of directed Hamilton paths of the induced tournament is odd. In parti
 is positive; neither strong connectivity nor an orientation outside the tournament axiom
 is needed. A singleton contributes one listing; the empty inventory has the empty listing.
 
-Source: L. Rédei (1934; not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem odd_paths (D : Digraph V) [DecidableRel D.Adj] (t : IsTournament D) (l : List V)
     (nd : l.Nodup) : Odd (paths D l).card := by
   let E := reference D l; have h := tournament_parity_invariant D E t (reference_tourn t l) l nd
@@ -521,7 +522,7 @@ public theorem exists_path (D : Digraph V) (t : IsTournament D) (l : List V) (nd
 on `Fin n` implies odd cardinality for actual directed Hamilton paths; the statement counts
 orders and does not depend on choosing or fixing a list of score values.
 
-Source: Rédei (not read; unverified); Schweser–Stiebitz–Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser–Stiebitz–Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem boolean_tournament {n : ℕ} (T : Fin n → Fin n → Bool) (h :
     MathlibExt.GraphTheory.TournamentScoreSequenceWanted.IsTournament T) : Odd (paths
       (Digraph.mk' T) (List.finRange n)).card := by
@@ -658,7 +659,7 @@ omit [DecidableEq V] in
 vertex lists that visit every vertex exactly once, with no inventory, endpoints, ordering
 or decidability instances supplied by the caller. The empty vertex type has one empty path.
 
-Source: L. Rédei (not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem odd_hamilton_paths [Finite V] (D : Digraph V) (t : IsTournament D) :
     Odd (Nat.card {w : List V // w.Nodup ∧ (∀ v, v ∈ w) ∧ w.IsChain D.Adj}) := by
   classical
