@@ -942,16 +942,17 @@ public theorem_wanted mallowsRep_ae_factorComplexity :
 
 /-- **Words without bounded gaps in almost every Mallows representation.** For Lebesgue-almost
 every $\alpha \in (0, 1)$, if $\alpha$ is irrational, then there is a finite word $w$ over
-$\{L, M, R\}$ that does not occur relatively densely in the Mallows representation
-$M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$: there is no $\ell > 0$ such that, for every
-$i \ge 0$, the window $M_{i+1}(\alpha) \cdots M_{i+\ell}(\alpha)$ contains an occurrence of $w$.
+$\{L, M, R\}$ that occurs in the Mallows representation $M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$
+but does not occur relatively densely in it: there is no $\ell > 0$ such that, for every $i \ge 0$,
+the window $M_{i+1}(\alpha) \cdots M_{i+\ell}(\alpha)$ contains an occurrence of $w$.
 
 Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
 (2025), Article A78, Corollary 6 (`integers-2025-A78-cor-6`). -/
 public theorem_wanted mallowsRep_ae_not_relativelyDense :
     ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∃ w : List MallowsLetter, ¬ ∃ ℓ, 0 < ℓ ∧ ∀ i, ∃ j, i ≤ j ∧ j + w.length ≤ i + ℓ ∧
-        InfiniteWord.factorList (mallowsRep α) w.length j = w
+      ∃ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α) ∧
+        ¬ ∃ ℓ, 0 < ℓ ∧ ∀ i, ∃ j, i ≤ j ∧ j + w.length ≤ i + ℓ ∧
+          InfiniteWord.factorList (mallowsRep α) w.length j = w
 
 /-- **Words of frequency zero in almost every Mallows representation.** Let $w$ be a finite word
 over $\{L, M, R\}$ that contains the letter $M$ or contains both $L$ and $R$. Then for almost
