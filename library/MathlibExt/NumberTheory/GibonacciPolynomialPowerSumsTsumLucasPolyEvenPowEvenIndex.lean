@@ -130,9 +130,8 @@ public theorem tsum_lucasPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) {k m : 
       have hm' : 0 < 2 * m := Nat.mul_pos (by decide) hm
       by_cases ho : Odd k
       · simpa only [d, ite_eq_left ho, L] using
-          tsum_inv_pow_gibonacciPoly_sub_odd (g := 𝔩) hx (Or.inr rfl) ho hm'
+          tsum_inv_pow_gibonacciPoly_sub_odd (g := 𝔩) hx (Or.inr rfl) hm'
       · simpa only [d, ite_eq_right ho, L] using
-          tsum_inv_pow_gibonacciPoly_sub_even (g := 𝔩) hx (Or.inr rfl)
-            (Nat.not_odd_iff_even.mp ho) hm'
+          tsum_inv_pow_gibonacciPoly_sub_even (g := 𝔩) hx (Or.inr rfl) hm'
 
 end MetaMathlibExt

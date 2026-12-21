@@ -129,7 +129,7 @@ public theorem tsum_lucasPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ
         simp only [ho.neg_one_pow, neg_one_mul, ← sub_eq_add_neg] at hq
         simpa only [L, F, hlo, hhi, hnum] using hq
       _ = _ := by
-        rw [tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inr rfl) ho hpow]
+        rw [tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inr rfl) hpow]
   · intro he
     have hstart : 2 * 𝔏[k] = k + 2 := by
       rw [ite_eq_right (Nat.not_odd_iff_even.mpr he)]
@@ -155,6 +155,6 @@ public theorem tsum_lucasPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ
         rw [hnum] at hq
         rw [← hq, ← mul_div_assoc, ← mul_assoc, one_div_mul_cancel hC0, one_mul]
       _ = _ := by
-        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inr rfl) he hpow]
+        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inr rfl) hpow]
 
 end MetaMathlibExt
