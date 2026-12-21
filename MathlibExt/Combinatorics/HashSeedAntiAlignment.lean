@@ -40,8 +40,7 @@ def collisions (x y : I → B) (s : Perm I) := #{i | x i=y (s i)}
 /-- **Swap-optimal seed alignment is globally optimal.** For finite seed and bucket
 alphabets, let $L_b,R_b$ count the occurrences of bucket $b$ in the two tables. The least
 collision count over permutations is $\max_b(L_b+R_b-N)_+$ for $N$ seed slots. Every
-permutation without a strictly improving two-slot swap already achieves that value. If
-it has any collision, one bucket must occupy at least one side of every slot. The claim
+permutation without a strictly improving two-slot swap already achieves that value. The claim
 concerns one pair of keys; it does not optimize all keys in a hash family simultaneously.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
