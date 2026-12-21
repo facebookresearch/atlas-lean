@@ -19,8 +19,8 @@ The source's claims beyond the statement above. For two variables ($n=1$), the a
 ## Depends on
 
 - The coefficient [Field](../../../rings-and-fields/field.md) has characteristic zero. The parameters $a_i,b_i$ belong to the single-variable ring described by [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md); the ring $R$ itself is described by [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), with variables $X,Y_1,\ldots,Y_n$.
-- A derivation is a [Linear map](../../../modules/linear-map.md) over $K$ satisfying $d(fg)=d(f)g+f d(g)$, the first-iterate case of [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md).
-- Simplicity is a condition on every [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md) in $R$, not just its principal ideals.
+- A derivation is a [Linear map](../../../modules/linear-map.md) over $K$ satisfying $d(fg)=d(f)g+f d(g)$, the first-iterate case of [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md).
+- Simplicity is a condition on every [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md) in $R$, not just its principal ideals.
 - A $K$-algebra automorphism of $R$ is an invertible substitution for the indeterminates fixing every scalar; [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) gives the coordinate substitution rule. In [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md), the point is $d$ and the action is $\rho\cdot d=\rho\circ d\circ\rho^{-1}$.
 
 ## Proof depends on
