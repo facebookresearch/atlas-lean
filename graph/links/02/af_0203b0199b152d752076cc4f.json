@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/mixing/ergodic-prod-map-shift.md"}], "id": "af_0203b0199b152d752076cc4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliShift.ergodic_prodMap_shift"}}]}

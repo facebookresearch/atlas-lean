@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/half-diag.md"}], "id": "af_2513bd8eeb17d28d7bf4be54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SBayesRWanted.halfDiag"}}]}

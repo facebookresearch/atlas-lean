@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/markov-decision-processes/expectimax-and-the-finite-horizon-mdp-value/expectimax.md"}], "id": "af_e849ed7d3190c8995d1b08f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GameTree.expectimax"}}]}

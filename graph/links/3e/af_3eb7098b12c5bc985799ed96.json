@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/foldr-imp.md"}], "id": "af_3eb7098b12c5bc985799ed96", "object": [{"location": {"declaration": "Cslib.Modal.Deduces.foldr_imp"}}]}

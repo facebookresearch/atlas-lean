@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/finite-binary-sessions/multiparty/multiparty-session-types-guarded-recursive-globa/obs-2.md"}], "id": "af_73758794504633b350c4ffce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.RecGlobalType.Obs"}}]}

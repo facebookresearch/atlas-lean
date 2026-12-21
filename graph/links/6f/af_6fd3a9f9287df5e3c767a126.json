@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/endpoint-mem.md"}], "id": "af_6fd3a9f9287df5e3c767a126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.Hybrid.ClosedInvariantAutomaton.TimeStep.endpoint_mem"}}]}

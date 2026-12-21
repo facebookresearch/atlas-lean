@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-stage.md"}], "id": "af_895dc8b54a74a123213d88cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.qftStage"}}]}

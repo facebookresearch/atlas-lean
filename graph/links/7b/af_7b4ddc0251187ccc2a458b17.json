@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/inclusions-between-lp-spaces/integral-abs-le-norm.md"}], "id": "af_7b4ddc0251187ccc2a458b17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.LpProbability.integral_abs_le_norm"}}]}

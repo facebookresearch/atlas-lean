@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/heat-rate-convective-tip.md"}], "id": "af_01b1c84043acfbbe038a74ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.IsFinSteadyState.heatRate_convectiveTip"}}]}

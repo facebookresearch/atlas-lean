@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/interior-lcp.md"}], "id": "af_5893a1ae3f6b623f2e11e03c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.GapMerge.interiorLCP"}}]}

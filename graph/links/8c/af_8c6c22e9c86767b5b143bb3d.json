@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-function-evaluation/level-tensor-insertion.md"}], "id": "af_8c6c22e9c86767b5b143bb3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumFunctionEvaluation.levelTensorInsertion"}}]}

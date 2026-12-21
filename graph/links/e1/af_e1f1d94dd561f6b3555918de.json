@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/min-vertex-cover-weight.md"}], "id": "af_e1f1d94dd561f6b3555918de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.minVertexCoverWeight"}}]}

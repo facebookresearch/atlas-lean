@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md"}], "id": "af_3c5e8437b939eb170bc819d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.exists_isIntegralAt_valuation_u"}}]}

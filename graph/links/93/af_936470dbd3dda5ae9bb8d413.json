@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/get-is-some-iff.md"}], "id": "af_936470dbd3dda5ae9bb8d413", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.get?_isSome_iff"}}]}

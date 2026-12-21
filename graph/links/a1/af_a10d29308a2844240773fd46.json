@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/checked-replay-of-the-interleaved-powersort-poli/replay-boundary-power.md"}], "id": "af_a10d29308a2844240773fd46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.replayBoundaryPower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/polynomial-graph-design/binomial-moment.md"}], "id": "af_9c6e127ce827c0292bacb822", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.PolynomialGraphDesign.binomial_moment"}}]}

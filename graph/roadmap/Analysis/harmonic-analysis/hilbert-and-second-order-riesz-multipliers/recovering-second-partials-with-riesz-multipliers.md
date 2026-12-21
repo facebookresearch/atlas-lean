@@ -17,7 +17,7 @@ as an equality of square-integrable functions (up to almost-everywhere equality)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md)
 - [Multiplication operator on $L^2$](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Weak derivative of order `m` on a set](../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [Weak Laplacian on a set](../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md)
 

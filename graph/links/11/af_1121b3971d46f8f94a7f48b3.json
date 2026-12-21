@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/has-law-t-statistic.md"}], "id": "af_1121b3971d46f8f94a7f48b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LinearModel.hasLaw_tStatistic"}}]}

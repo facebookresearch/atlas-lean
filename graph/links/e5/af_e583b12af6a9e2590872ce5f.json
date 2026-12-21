@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/directed-cycle-in-iff.md"}], "id": "af_e583b12af6a9e2590872ce5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.directedCycleIn_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/is-miss-eq-of-tr.md"}], "id": "af_f3f61e20c3744dfbb839de88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.PagingMissAPI.isMiss_eq_of_tr"}}]}

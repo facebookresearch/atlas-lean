@@ -9,3 +9,4 @@ This folder covers the reduced half-line Coulomb operator, its regular power ser
 - [Termination and square integrability at infinity](termination-and-square-integrability-at-infinity.md)
 - [Radial Coulomb eigenvalues at fixed orbital index](eigenvalues-at-fixed-orbital-index.md)
 - [Normalized Coulomb radial eigenfunctions](normalized-radial-coulomb-eigenfunctions.md)
+- [Radial Coulomb residual under the negative-energy substitution](negative-energy-radial-residual.md)

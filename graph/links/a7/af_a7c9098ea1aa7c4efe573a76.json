@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/round-work-eq-card.md"}], "id": "af_a7c9098ea1aa7c4efe573a76", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.roundWork_eq_card"}}]}

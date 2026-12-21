@@ -9,7 +9,7 @@ Encode the constraint by a system of quadratic equations over $\mathbb{F}_2$ in 
 ## Depends on
 
 - [Assignment testers](../pcp-constructions/assignment-testers.md)
-- [Long code and folded tables](../long-code-and-hastad-tests/long-code-and-folded-tables.md)
+- [Long code and folded tables](../property-testing-linearity-and-dictator-tests/long-code-and-hastad-tests/long-code-and-folded-tables.md)
 
 ## Proof depends on
 

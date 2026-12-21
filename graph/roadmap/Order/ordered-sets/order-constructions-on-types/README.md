@@ -1,0 +1,27 @@
+# Order constructions on types
+
+Orders built from others: products, sums and sigma types, lexicographic orders, duals, quotients and antisymmetrizations, orders on Fin and on tuples, type synonyms and lifts, and adjoined top and bottom elements.
+
+- [A lower bound for a function on a disjoint sum](a-lower-bound-for-a-function-on-a-disjoint-sum/README.md)
+- [Separating finite sets in a dense linear order](separating-finite-sets-in-a-dense-linear-order/README.md)
+- [Mutual comparison for antisymmetrization](mutual-comparison-for-antisymmetrization/README.md)
+- [Coordinates of an infimum in a lexicographic function space](coordinates-of-an-infimum-in-a-lexicographic-fun/README.md)
+- [Finite indices as an ordered initial interval](finite-indices-as-an-ordered-initial-interval/README.md)
+- [Prepending a lower value to a monotone tuple](prepending-a-lower-value-to-a-monotone-tuple/README.md)
+- [Lexicographic comparison of tuples by head and tail](lexicographic-comparison-of-tuples-by-head-and-t/README.md)
+- [The lexicographic type tag](the-lexicographic-type-tag/README.md)
+- [Order duality on a type](order-duality-on-a-type/README.md)
+- [Lexicographic order on dependent pairs](lexicographic-order-on-dependent-pairs/README.md)
+- [A maximal member of a finite set](a-maximal-member-of-a-finite-set/README.md)
+- [Weak lexicographic comparison of pairs](weak-lexicographic-comparison-of-pairs/README.md)
+- [Comparing representatives in a quotient preorder](comparing-representatives-in-a-quotient-preorder/README.md)
+- [Restriction of a section to a lower interval](restriction-of-a-section-to-a-lower-interval/README.md)
+- [Order comparison on a chosen small copy](order-comparison-on-a-chosen-small-copy/README.md)
+- [Disjoint weak comparison on dependent pairs](disjoint-weak-comparison-on-dependent-pairs/README.md)
+- [Lexicographic sums of dependent relations](lexicographic-sums-of-dependent-relations/README.md)
+- [The order successor at a finite index](the-order-successor-at-a-finite-index/README.md)
+- [Reflexivity of relations on a disjoint sum](reflexivity-of-relations-on-a-disjoint-sum/README.md)
+- [Adding a bottom element as an optional value](adding-a-bottom-element-as-an-optional-value/README.md)
+- [Weak comparisons after a universe lift](weak-comparisons-after-a-universe-lift/README.md)
+- [Removing an added bottom with a default](removing-an-added-bottom-with-a-default/README.md)
+- [Adjoining both endpoints to a type](adjoining-both-endpoints-to-a-type/README.md)

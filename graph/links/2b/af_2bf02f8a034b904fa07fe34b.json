@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/lookup-var.md"}], "id": "af_2bf02f8a034b904fa07fe34b", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.lookupVar"}}]}

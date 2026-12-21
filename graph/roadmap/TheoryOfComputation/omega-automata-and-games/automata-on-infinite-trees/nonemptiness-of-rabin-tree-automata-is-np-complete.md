@@ -1,12 +1,12 @@
 # Nonemptiness of Rabin tree automata is NP-complete
 
-Deciding whether a given Rabin tree automaton, in the sense of [tree automata on infinite trees](tree-automata-on-infinite-trees.md), accepts some
+Deciding whether a given [Rabin tree automaton](infinite-tree-automata-model/rabin-tree-automata/rabin-tree-automaton.md) accepts some
 infinite tree is NP-complete, and for automata with $m$ states and $n$ accepting pairs it is solvable in time $O((m n)^{3n})$ (Emerson and
 Jutla). Hardness is by a polynomial-time reduction from 3-SAT.
 
 ## Depends on
 
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Rabin accepted language](infinite-tree-automata-model/rabin-tree-automata/language.md)
 
 ## Proof depends on
 

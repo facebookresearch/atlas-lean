@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/zero-aut.md"}], "id": "af_2473c51c8497207038580fe2", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.zeroAut"}}]}

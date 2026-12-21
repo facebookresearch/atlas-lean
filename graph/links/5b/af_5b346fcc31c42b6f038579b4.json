@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/bias-of-the-f4-ratio-estimator/f4-sub-f4-eq-sum.md"}], "id": "af_5b346fcc31c42b6f038579b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel.f4_sub_f4_eq_sum"}}]}

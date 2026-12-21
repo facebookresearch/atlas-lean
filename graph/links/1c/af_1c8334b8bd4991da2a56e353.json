@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/domain-independent-of-safe-range.md"}], "id": "af_1c8334b8bd4991da2a56e353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Query.domainIndependent_of_safeRange"}}]}

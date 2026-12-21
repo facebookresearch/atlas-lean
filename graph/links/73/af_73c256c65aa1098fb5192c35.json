@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/unit-evaluation/unit-nat-iso-hom-uncurry.md"}], "id": "af_73c256c65aa1098fb5192c35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedAdjunctionHom.UnitValue.unitNatIso_hom_uncurry"}}]}

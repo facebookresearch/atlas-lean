@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/structure-map/uncurry-smash-pow-adjoint-structure-map.md"}], "id": "af_679b487e151aba7bd3905d2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.uncurry_smashPowAdjointStructureMap"}}]}

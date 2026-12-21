@@ -533,3 +533,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Based CWComplex](based-cwcomplex/README.md)
 - [Circle Product](circle-product/README.md)
 - [Sigma](sigma/README.md)
+- [Positive-degree homology of the two-petal wedge is a direct sum](petal-sum.md)
+- [Nondegenerate simplex counts give the alternating homology rank](alternating-non-degenerate-eq-homology-e.md)
+- [Chart Collapse](chart-collapse/README.md)
+- [Figure Eight Product Classes](figure-eight-product-classes/README.md)

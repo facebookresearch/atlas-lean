@@ -9,7 +9,7 @@ At depth $x$ the temperature oscillation has amplitude $A_0e^{-\beta x}$ and lag
 ## Depends on
 
 - [Half-line heat problem with sinusoidal surface temperature](sinusoidal-surface-temperature.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

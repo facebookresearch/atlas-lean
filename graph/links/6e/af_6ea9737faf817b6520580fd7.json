@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/residue-unit-part-mod-eight-two-pow-mul.md"}], "id": "af_6ea9737faf817b6520580fd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.residueUnitPartModEight_two_pow_mul_intCast"}}]}
