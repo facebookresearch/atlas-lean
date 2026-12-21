@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Computability.CommunicationComplexity.ProtocolActiveMassCost
-public meta import MathlibExt.Computability.CommunicationComplexity.ProtocolActiveMassCost
+public import CSLibExt.Computability.CommunicationComplexity.ProtocolActiveMassCost
+public meta import CSLibExt.Computability.CommunicationComplexity.ProtocolActiveMassCost
 
 open ActiveMass MathlibExt.Computability.CommunicationComplexity
 private def proto : Protocol Bool Bool :=
