@@ -39,8 +39,9 @@ generated batch. -/
 noncomputable def selected (v : A → Y) (pick : (Fin (r + 1) → A) → Fin (r + 1)) (E : Finset Y) :=
   #{u : Fin (r + 1) → A | v (u (pick u)) ∈ E}
 
-/-- **Exact worst distortion under postselection.** For a finite ticket space of size $N$ and
-$r+1$ tickets, let $m(E)$ be the number of tickets whose value lies in an event $E$. Every
+/-- **Exact worst distortion under postselection.** For a finite ticket space of size $N$, a finite
+type of values, and $r+1$ tickets, let $m(E)$ be the number of tickets whose value lies in an
+event $E$. Every
 selector gives at most $M(E)=N^{r+1}-(N-m(E))^{r+1}$ selected hits, and some selector attains
 this count. Moreover, some event $E$ and some selector attain $M(E)$, and for every event $U$ and
 every selector, the selected hit count for $U$ minus $m(U)N^r$ is at most $M(E)-m(E)N^r$.
