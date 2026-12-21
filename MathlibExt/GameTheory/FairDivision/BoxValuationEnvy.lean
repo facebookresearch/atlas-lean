@@ -75,7 +75,8 @@ theorem envelope {I J K : Type*} [Fintype I] [Fintype J] [Fintype K]
     let c := ∑ k, lc k; let C := ∑ k, hc k
     a + b + c ≤ 1 → 1 ≤ A + B + C → let x := max a (1 - B - C); let y := min B (1 - a - c)
     let fit := fun u v : ℝ => Possible la ha u ∧ Possible lb hb v ∧ Possible lc hc (1 - u - v)
-    fit x y ∧ IsGreatest {z : ℝ | ∃ u v, fit u v ∧ z=v - u} (y - x) ∧
+    fit x y ∧ IsLeast {u : ℝ | ∃ v, fit u v} x ∧ IsGreatest {v : ℝ | ∃ u, fit u v} y ∧
+      IsGreatest {z : ℝ | ∃ u v, fit u v ∧ z=v - u} (y - x) ∧
       ∀ ε : ℝ, (∀ u v, fit u v → v - u ≤ ε) ↔ y - x ≤ ε := by
   intro a A b B c C low high x y fit
   have ordA : a ≤ A := sum_le_sum fun i _ => oa i
@@ -87,11 +88,13 @@ theorem envelope {I J K : Type*} [Fintype I] [Fintype J] [Fintype K]
   have feasible : fit x y := by
     apply (bounds ..).2; dsimp [x, y]; simp only [max_def, min_def]; split_ifs <;> exact
       ⟨⟨by linarith, by linarith⟩,⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-  have worst (u v : ℝ) (f : fit u v) : v - u ≤ y - x := by
+  have extreme (u v : ℝ) (f : fit u v) : x ≤ u ∧ v ≤ y := by
     obtain ⟨⟨h, i⟩,⟨j, k⟩, l, m⟩ := (bounds ..).1 f
-    have own : x ≤ u := max_le h (by linarith)
-    have rival : v ≤ y := le_min k (by linarith); linarith
-  refine ⟨feasible,⟨⟨x, y, feasible, rfl⟩, ?_⟩, ?_⟩
+    exact ⟨max_le h (by linarith), le_min k (by linarith)⟩
+  have worst (u v : ℝ) (f : fit u v) : v - u ≤ y - x := by
+    have e := extreme u v f; linarith [e.1, e.2]
+  refine ⟨feasible, ⟨⟨y, feasible⟩, fun u ⟨v, f⟩ => (extreme u v f).1⟩,
+    ⟨⟨x, feasible⟩, fun v ⟨u, f⟩ => (extreme u v f).2⟩, ⟨⟨x, y, feasible, rfl⟩, ?_⟩, ?_⟩
   · rintro _ ⟨u, v, h, rfl⟩; exact worst u v h
   · intro ε; exact ⟨fun all => all x y feasible, fun cap u v f => (worst u v f).trans cap⟩
 
