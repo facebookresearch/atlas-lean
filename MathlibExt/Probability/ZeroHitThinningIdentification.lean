@@ -36,8 +36,6 @@ different means. The displayed product here uses independent thinning at a chose
 -/
 noncomputable def miss (p : Multiset ℝ) (t : ℝ) := (p.map (fun a ↦ 1-t*a)).prod
 
-private noncomputable def poly (p : Multiset ℝ) : ℝ[X] := (p.map (fun a ↦ X-C a)).prod
-
 /-- **A finite grid of zero-hit probabilities identifies all trial rates.** Two
 lists of the same known length are treated as multisets. For each of more than that many
 distinct real values $z\ge1$, independently retain each success with probability $1/z$.
@@ -54,31 +52,25 @@ theorem identify (p q : Multiset ℝ) (grid : Finset ℝ) (same : p.card = q.car
     (enough : p.card < grid.card) (valid : ∀ z ∈ grid, 1 ≤ z) :
     (∀ z ∈ grid,miss p (1/z)=miss q (1/z)) ↔ p=q := by
   classical
-  have pc (a : ℝ) (v : Multiset ℝ) : poly (a ::ₘ v)=(X-C a)*poly v := by simp [poly]
+  have pc (a : ℝ) (v : Multiset ℝ) : ofMultiset (a ::ₘ v)=(X-C a)*ofMultiset v := by
+    simp [ofMultiset_apply]
   have mc (a z : ℝ) (v : Multiset ℝ) : miss (a ::ₘ v) z=(1-z*a)*miss v z := by simp [miss]
-  have mon (v : Multiset ℝ) : (poly v).Monic := by
+  have deg (v : Multiset ℝ) : (ofMultiset v).natDegree=v.card := by
+    rw [ofMultiset_apply]; exact natDegree_multiset_prod_X_sub_C_eq_card v
+  have evalP (v : Multiset ℝ) (z : ℝ) (hz : z ≠ 0) :
+      (ofMultiset v).eval z=z^v.card*miss v (1/z) := by
     induction v using Multiset.induction_on with
-    | empty => simp [poly]
-    | cons a v ih => rw [pc]; exact (monic_X_sub_C a).mul ih
-  have deg (v : Multiset ℝ) : (poly v).natDegree=v.card := by
-    induction v using Multiset.induction_on with
-    | empty => simp [poly]
-    | cons a v ih =>
-      rw [pc,natDegree_mul (X_sub_C_ne_zero _) (mon v).ne_zero,natDegree_X_sub_C,ih]
-      simp [Nat.add_comm]
-  have evalP (v : Multiset ℝ) (z : ℝ) (hz : z ≠ 0) : (poly v).eval z=z^v.card*miss v (1/z) := by
-    induction v using Multiset.induction_on with
-    | empty => simp [poly,miss]
+    | empty => simp [miss]
     | cons a v ih => rw [pc,eval_mul,eval_sub,eval_X,eval_C,ih,Multiset.card_cons,pow_succ,mc]
                      field_simp
   constructor
   · intro obs
-    have atGrid (z : ℝ) (hz : z ∈ grid) : (poly p).eval z=(poly q).eval z := by
+    have atGrid (z : ℝ) (hz : z ∈ grid) : (ofMultiset p).eval z=(ofMultiset q).eval z := by
       have nz : z ≠ 0 := by linarith [valid z hz]
       rw [evalP p z nz,evalP q z nz,same,obs z hz]
-    have eq : poly p=poly q := eq_of_natDegree_lt_card_of_eval_eq' _ _ grid atGrid
+    have eq : ofMultiset p=ofMultiset q := eq_of_natDegree_lt_card_of_eval_eq' _ _ grid atGrid
       (by simp only [deg,← same,max_self]; exact enough)
-    simpa only [poly,roots_multiset_prod_X_sub_C] using congrArg roots eq
+    exact ofMultiset_injective ℝ eq
   · rintro rfl z _; rfl
 
 end MathlibExt.Probability.ZeroHitThinningIdentification
