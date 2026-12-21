@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Erasure price for distinct representatives in time windows
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan treats corruption at indexed word positions. The assignment window and the interval-local price for erasures are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
+§5.1, Definition 5.2, p. 133. Vadhan treats corruption at indexed word positions. The assignment
+window and the interval-local price for erasures are local. -/
 
 namespace WindowAssignmentErasurePriceTest
 open MathlibExt.InformationTheory.WindowAssignmentErasurePrice Finset

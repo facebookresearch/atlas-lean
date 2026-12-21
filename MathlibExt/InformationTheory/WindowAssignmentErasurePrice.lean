@@ -18,7 +18,8 @@ import Mathlib.Tactic
 /-!
 # Erasure price for distinct representatives in time windows
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan treats corruption at indexed word positions. The assignment
 window and the interval-local price for erasures are local.
 -/
@@ -33,7 +34,8 @@ Report $i$ may use any integer tick in its closed window $[l_i,h_i]$. No erased 
 may be used, and two reports cannot use the same tick. The assignment is chosen after
 the erased set is revealed. The reports need not have distinct endpoints or lengths.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan discusses worst-case damage to indexed symbols. This
 ordered-slot recovery model is defined here. -/
 def recover {I : Type*} (l h : I → ℕ) (E : Finset ℕ) :=
@@ -107,7 +109,8 @@ size exactly its original slack plus one. Here slack is its number of ticks minu
 number of report windows wholly inside it. No deletion outside that interval is needed,
 even if the unions of all damaged windows and all affordable ticks are disconnected.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan discusses worst-case corruption of indexed positions. The
 local price certificate for loss of distinct representatives is proved here. -/
 theorem obstruction {I : Type*} [Fintype I] (l h : I → ℕ) (proper : ∀ i, l i ≤ h i)
