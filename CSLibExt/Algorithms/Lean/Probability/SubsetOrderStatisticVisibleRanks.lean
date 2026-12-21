@@ -30,11 +30,13 @@ def Reports {n : Nat} (l r : Nat) (S : Finset (Fin n)) (j : Fin n) :=
 
 open scoped Classical in
 /-- **The value law recovers exactly the ranks that a sampled order statistic can occupy.**
-A uniform draw of $l+r+1$ positions reports the element with $l$ sampled predecessors.
-The number of draws reporting an index is the product of the two binomial choices on
-either side. Consequently equality of cumulative reported counts at every threshold
-is equivalent to equality of the two sorted populations on the visible middle slice.
-Unseen extremes cannot be inferred; ties inside the visible part cause no exception.
+Each set of $l+r+1$ positions reports the element with $l$ sampled predecessors. The number of
+such sets reporting an index is the product of the two binomial choices on either side. For two
+sorted populations $x,y$ of size $n$, the cumulative reported counts agree at every threshold
+if and only if $x_j=y_j$ for every zero-based index $j$ with $l\le j$ and $j+r<n$; changes
+elsewhere that preserve sortedness do not affect the counts. Ties inside the visible part cause
+no exception. Read as a uniform draw of $l+r+1$ positions, this needs $l+r+1\le n$; otherwise
+there are no draws and all counts are zero.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, finite probabilistic computation paths, p. 116,
