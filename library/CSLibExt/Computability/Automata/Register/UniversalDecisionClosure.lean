@@ -90,9 +90,6 @@ variable {X : Type*}
 def Reach (succ : X → Finset X) (x₀ : X) : Set X :=
   {y | Relation.ReflTransGen (fun a b => b ∈ succ a) x₀ y}
 
-theorem mem_reach_self (succ : X → Finset X) (x₀ : X) : x₀ ∈ Reach succ x₀ :=
-  Relation.ReflTransGen.refl
-
 variable [DecidableEq X]
 
 theorem reach_union_subset {succ : X → Finset X} {x₀ : X} {R : Finset X}
@@ -129,7 +126,8 @@ decreasing_by assumption
 /-- The finite set of states reachable from `x₀` along `succ`, computed by saturation given a
 proof that `Reach succ x₀` is finite. -/
 def finClosure (succ : X → Finset X) (x₀ : X) (hfin : (Reach succ x₀).Finite) : Finset X :=
-  finClosureLoop succ x₀ hfin {x₀} (by simpa using mem_reach_self succ x₀)
+  finClosureLoop succ x₀ hfin {x₀}
+    (by rw [Finset.coe_singleton, Set.singleton_subset_iff]; exact Relation.ReflTransGen.refl)
 
 theorem finClosureLoop_spec (succ : X → Finset X) (x₀ : X) (hfin : (Reach succ x₀).Finite)
     (R : Finset X) (hR : (R : Set X) ⊆ Reach succ x₀) :
@@ -150,7 +148,7 @@ decreasing_by exact card_lt_ncard_sub hfin hR h
 theorem coe_finClosure (succ : X → Finset X) (x₀ : X) (hfin : (Reach succ x₀).Finite) :
     ((finClosure succ x₀ hfin : Finset X) : Set X) = Reach succ x₀ := by
   obtain ⟨h1, h2, h3⟩ := finClosureLoop_spec succ x₀ hfin {x₀}
-    (by simpa using mem_reach_self succ x₀)
+    (by rw [Finset.coe_singleton, Set.singleton_subset_iff]; exact Relation.ReflTransGen.refl)
   refine Set.Subset.antisymm h3 fun y hy => ?_
   induction hy with
   | refl => exact Finset.mem_coe.mpr (h1 (Finset.mem_singleton_self x₀))
@@ -214,7 +212,7 @@ state reachable through restricted successors. -/
 theorem exists_smul_mem_rreach {x₀ y : X} (h : T.Reaches x₀ y) :
     ∃ π : Equiv.Perm ℕ, π • y ∈ Reach T.rsucc x₀ := by
   induction h with
-  | refl => exact ⟨1, by rw [one_smul]; exact mem_reach_self _ _⟩
+  | refl => exact ⟨1, by rw [one_smul]; exact Relation.ReflTransGen.refl⟩
   | @tail y z _ hyz ih =>
     obtain ⟨π, hπ⟩ := ih
     obtain ⟨⟨s, a⟩, hz⟩ := hyz
