@@ -38,4 +38,4 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.26 and its proof, printed pp. 125–126, for the setting: the Borel transform of a measure, read along a vertical line and compared with the masses of symmetric intervals. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.26 and its proof, printed pp. 125–126, for the setting: the Borel transform of a measure, read along a vertical line and compared with the masses of symmetric intervals. Theorem 3.26 and Appendix A.10, (A.72)–(A.73), printed p. 334, also give the forward implication at $\alpha=1$: a symmetric mass asymptotic $Cr$ gives the Poisson limit $\pi C/2$. The general exponent, its constant $k_\alpha$ and the converse are derived here.
