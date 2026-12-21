@@ -760,8 +760,10 @@ If three is excluded, the maxima are $11,12,15,16,16$. The optimal sets then con
 $2,5,7$ and one further prime: $11$ or $17$ at height 50; $11$ or $13$ at height 100;
 only $11$ at the other three heights. This compares all 330 possible supports.
 
-Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow](https://math.stanford.edu/~ksound/TransNotes.pdf#page=43),
-Stanford Math 249A, §11, p. 43, Conjecture 3 and Example 1 on the choice of the prime set.
+Source: K. Soundararajan,
+[*Transcendental Number Theory*](https://math.stanford.edu/~ksound/TransNotes.pdf#page=43),
+Stanford Math 249A (Fall 2010), notes by I. Petrow dated September 19, 2011, §11, p. 43,
+Conjecture 3 and Example 1 on the choice of the prime set.
 The finite-height counts and maximizing supports are derived here. -/
 public theorem
   extremal_four_prime_supports_for_primitive_unit_equations_through_height_six_hundred :
