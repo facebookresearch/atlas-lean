@@ -17,13 +17,13 @@ Let $P_\psi$ be the orthogonal projection onto the initial line $\mathbb C\psi$.
 
 ## Depends on
 
-- [Spectral integration against a projection-valued measure](../../../../Analysis/operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Infinitesimal generator of a one-parameter unitary group](../../../../Analysis/operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/generator-of-a-one-parameter-unitary-group.md)
 - [Orthogonal projection onto the line of a unit vector](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
 
 ## Proof depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Fatou's lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 - [Orthogonal projection onto the line of a unit vector](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
