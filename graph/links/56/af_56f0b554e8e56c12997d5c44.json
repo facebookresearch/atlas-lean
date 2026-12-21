@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-distribution-product-dist.md"}], "id": "af_56f0b554e8e56c12997d5c44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.isDistribution_productDist"}}]}

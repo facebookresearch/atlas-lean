@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-mode-coeff.md"}], "id": "af_3132874462a200ee565d3dd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.hasDerivAt_modeCoeff"}}]}

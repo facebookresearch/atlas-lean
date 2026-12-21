@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/restrict-bilin.md"}], "id": "af_7f8091c1f2e9964af329cc68", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.restrictBilin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/projective-clifford.md"}], "id": "af_a4bf39f6130688c2d3773087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.ProjectiveClifford"}}]}

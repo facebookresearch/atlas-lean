@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/integral-exp-neg-mul-sub.md"}], "id": "af_be152f12e6908a6325462ab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.integral_exp_neg_mul_sub"}}]}

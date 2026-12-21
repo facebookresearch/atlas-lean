@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-base-nat-trans.md"}], "id": "af_25a0fbb97e2d0ea25274bff7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneBaseNatTrans"}}]}

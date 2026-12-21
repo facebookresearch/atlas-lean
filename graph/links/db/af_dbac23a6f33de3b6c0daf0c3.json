@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/bergman-value-lt.md"}], "id": "af_dbac23a6f33de3b6c0daf0c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiRepresentations.bergman_value_lt"}}]}

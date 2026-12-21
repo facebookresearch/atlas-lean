@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/rel-entropy-pos.md"}], "id": "af_21d85372a40783e1e91aada5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.relEntropy_pos"}}]}

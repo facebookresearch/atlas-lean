@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/instantiate-mem-of-equal.md"}], "id": "af_1ec4b1de603c45140c20af46", "object": [{"location": {"declaration": "Cslib.Logic.FOL.MaximalConsistent.instantiate_mem_of_equal"}}]}

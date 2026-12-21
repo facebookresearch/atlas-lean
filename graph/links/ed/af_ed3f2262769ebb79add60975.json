@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/ferrers-boundary/ferrers-prefix-count.md"}], "id": "af_ed3f2262769ebb79add60975", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrersPrefixCount"}}]}

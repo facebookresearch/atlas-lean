@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/the-o-linear-dual-of-a-module-over-an-o-algebra/hom-equiv.md"}], "id": "af_23a408452ad7a8a6762d3562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.ODual.homEquiv"}}]}

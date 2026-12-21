@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/finite-metric-weightings/weighting.md"}], "id": "af_716c9bd90ce287403264b638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.weighting"}}]}

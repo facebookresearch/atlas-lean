@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-comparison/homology-injective-resolution-hom.md"}], "id": "af_42d01c9c28ef84a0a49aec02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.homologyInjectiveResolutionHom"}}]}

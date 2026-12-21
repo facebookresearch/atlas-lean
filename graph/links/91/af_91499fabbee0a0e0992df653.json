@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/molecular-biophysics/semi-markov-jump-process/forward-probability.md"}], "id": "af_91499fabbee0a0e0992df653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.SemiMarkovJumpProcess.forwardProbability"}}]}

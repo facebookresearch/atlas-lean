@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/collapse-moments-static-certificate.md"}], "id": "af_2545432c5ffb94cc6b182800", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.collapseMoments_staticCertificate"}}]}

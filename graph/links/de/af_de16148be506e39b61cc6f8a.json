@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/module-lattice-encryption/centered-binomial-apply.md"}], "id": "af_de16148be506e39b61cc6f8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.centeredBinomial_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/has-carrangement-representation.md"}], "id": "af_93e6f8b5e12c74d940a4692b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.HasCArrangementRepresentation"}}]}

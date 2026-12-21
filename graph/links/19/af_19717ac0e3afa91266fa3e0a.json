@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/elim-const.md"}], "id": "af_19717ac0e3afa91266fa3e0a", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.elimConst"}}]}

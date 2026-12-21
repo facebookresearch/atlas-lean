@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/finite-horizon-optimal-stopping-on-a-binomial-tree/snell-rule.md"}], "id": "af_50d2fe3bf5a1cd58dd1827cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.BinomialOptimalStopping.snellRule"}}]}
