@@ -28,7 +28,7 @@ Jiang and Leyton-Brown (§2, p. 7 of the authors' copy) assume nonnegative integ
 - [Graphical games](../nash-s-theorem/graphical-games/README.md): a succinct representation.
 - [Polymatrix games](../nash-s-theorem/polymatrix-games/README.md): a succinct representation.
 - [Congestion game](../potential-games/congestion-game.md): a succinct representation.
-- [CE polytope and linear-programming computation](../correlated-equilibria/ce-polytope-and-linear-programming-computation.md): correlated equilibria of games given explicitly.
+- [Exact linear optimization over correlated equilibria](../correlated-equilibria/exact-linear-optimization-over-correlated-equilibria.md): correlated equilibria of games given explicitly.
 
 ## Sources
 
