@@ -27,8 +27,7 @@ Sources:
   as a successful scan does here.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
-  as context: the universal machine scans a stored transition table to find the next move.
-  The cost of a miss is defined here. -/
+  as context: the universal machine scans a stored transition table to find the next move. -/
 def probes {A : Type*} [DecidableEq A] (key : A) : List A → Nat
   | [] => 0 | h::t => if key=h then 1 else probes key t+1
 
@@ -134,8 +133,7 @@ theorem cost_le_of_perm {A : Type*} (f : A → Nat) {s t : List A}
 Sources:
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
-  as context: the universal machine scans a stored transition table to find the next move.
-  This is derived here. -/
+  as context: the universal machine scans a stored transition table to find the next move. -/
 theorem probes_eq_length {A : Type*} [DecidableEq A] {k : A} {s : List A} (h : k ∉ s) :
     probes k s = s.length := by
   induction s with
