@@ -15,12 +15,38 @@ import Mathlib.LinearAlgebra.Matrix.IsDiag
 /-!
 # Local qubit channels preserving classicality
 
-## i. Classical states on Bob
+A qubit channel acting on Bob preserves every bipartite state classical on Bob exactly when it
+is unital or all its outputs are diagonal in one orthonormal basis.
+
+## i. Overview
+
+The module defines states classical on Bob's qubit and classifies the qubit channels on Bob that
+map every such state to another one. When neither alternative holds, a flagged input with a
+two-valued classical flag on Alice witnesses the failure.
+
+## ii. Key results
+
+- `ClassicalOnBob`: the joint state is classical on Bob's qubit.
+- `preserves_classical_iff`: the classification of classicality-preserving qubit channels.
+- `flaggedInput`: the equal mixture of two orthogonal flagged inputs.
+- `exists_flagged_failure`: a flagged input whose output is not classical on Bob.
+
+## iii. Table of contents
+
+- A. Classical states on Bob
+- B. Classifying the channel
+
+## iv. References
+
+- X. Hu, H. Fan, D. L. Zhou and W.-M. Liu, *Necessary and sufficient conditions for local
+  creation of quantum correlation*, Phys. Rev. A 85 (2012), 032102, read in arXiv:1112.3141v2.
+
+## A. Classical states on Bob
 
 For a qubit on Bob's side, being classical means that one orthonormal basis on Bob makes
 the joint state a sum of positive Alice blocks tensored with Bob's two basis projectors.
 
-## ii. Classifying the channel
+## B. Classifying the channel
 
 The images of complementary basis projectors sum to the image of the identity. If that
 sum is not scalar, its two eigenspaces determine the only possible common output basis.
