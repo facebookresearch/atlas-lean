@@ -14,6 +14,7 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 
 ## Adjunctions and dualizability
 
+- [Prerequisites for object duality](duality-data/README.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Duals predicates on higher categorical cells](target-duals-predicate.md)
