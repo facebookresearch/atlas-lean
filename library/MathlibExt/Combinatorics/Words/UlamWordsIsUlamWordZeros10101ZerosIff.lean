@@ -74,15 +74,6 @@ private theorem pad_right_cut (m : List Bool) (hm : 2 ≤ m.length) (a b k : ℕ
     have hlen := length_eq_one_of_replicate (hd ▸ ((cut_iff _ _).mp h).2.2)
     omega
 
-private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
-    cut (spaced a b) k ↔ k = 0 ∧ IsUlamWord (spaced (a - 1) b) :=
-  pad_left_cut [true, false, true] (by simp) a b k hk
-
-private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a + b + 2) :
-    cut (spaced a b) k ↔ k = a + b + 1 ∧ IsUlamWord (spaced a (b - 1)) := by
-  rw [pad_right_cut [true, false, true] (by simp) a b k (by simp; omega) (by simp; omega)]
-  exact and_congr_left' (by simp; omega)
-
 private theorem single_left (a : ℕ) : IsUlamWord (pad a [true] 0) := by
   exact (isUlamWord_zeros_one_zeros_iff a 0).2 (by simp)
 
@@ -101,95 +92,10 @@ private theorem single_one_left (b : ℕ) :
   rw [isUlamWord_zeros_one_zeros_iff, Nat.choose_one_right, Nat.odd_iff]
   omega
 
-private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
-    (cut (spaced a b) a ↔ b % 2 = 0) ∧
-      (cut (spaced a b) (a + 1) ↔ a % 2 = 0) := by
-  constructor
-  · let u := List.replicate a false ++ [true]
-    let v := false :: true :: List.replicate b false
-    have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
-    have hne : u ≠ v := by
-      intro he
-      have ha := eq_padding_of_eq Bool.false_ne_true (b := 1) (u := [])
-        (v := List.replicate b false) he
-      have hl := congrArg List.length he
-      simp [u, v] at hl
-      omega
-    have hu : IsUlamWord u := by simpa [u] using single_left a
-    have hv : IsUlamWord v ↔ b % 2 = 0 := single_one_left b
-    rw [cut_append hw (by simp [u]), and_iff_right hne, and_iff_right hu, hv]
-  · let u := List.replicate a false ++ [true, false]
-    let v := true :: List.replicate b false
-    have hw : spaced a b = u ++ v := by simp [u, v, List.append_assoc]
-    have hne : u ≠ v := by
-      intro he
-      have ha := eq_padding_of_eq Bool.false_ne_true (b := 0) (u := [false])
-        (v := List.replicate b false) he
-      have hl := congrArg List.length he
-      simp [u, v] at hl
-      omega
-    have hv : IsUlamWord v := single_right b
-    have hu : IsUlamWord u ↔ a % 2 = 0 := by
-      rw [show u = pad a [true] 1 by simp [u, List.append_assoc]]
-      exact single_one_right a
-    rw [cut_append (k := a + 1) hw (by simp [u]), and_iff_right hne,
-      and_iff_left hv, hu]
-
-private theorem spaced_iff (a b : ℕ) (hab : 2 ≤ a + b) :
-    IsUlamWord (spaced a b) ↔ (a + b) % 2 = 1 := by
-  by_cases hsmall : a + b = 2
-  · rcases (show a = 0 ∨ a = 1 ∨ a = 2 by omega) with rfl | rfl | rfl
-    · have hb : b = 2 := by omega
-      subst b
-      decide
-    · have hb : b = 1 := by omega
-      subst b
-      decide
-    · have hb : b = 0 := by omega
-      subst b
-      decide
-  have hlen : (spaced a b).length - 1 = a + b + 2 := by simp; omega
-  rw [isUlamWord_iff_existsUnique_cut (by omega), hlen]
-  have hl (ha : 0 < a) : IsUlamWord (spaced (a - 1) b) ↔ (a + b) % 2 = 0 :=
-    (spaced_iff (a - 1) b (by omega)).trans (by omega)
-  have hr (hb : 0 < b) : IsUlamWord (spaced a (b - 1)) ↔ (a + b) % 2 = 0 :=
-    (spaced_iff a (b - 1) (by omega)).trans (by omega)
-  have hc := spaced_inner_cuts a b hab
-  by_cases hodd : (a + b) % 2 = 1
-  · simp only [hodd, iff_true]
-    have unique (j : ℕ) (hj : j < a + b + 2) (h : cut (spaced a b) j) :
-        (j = a ∧ b % 2 = 0) ∨ (j = a + 1 ∧ a % 2 = 0) := by
-      by_cases hleft : j < a
-      · have hbad := (hl (by omega)).mp ((spaced_left_cut a b j hleft).mp h).2
-        omega
-      by_cases hright : a + 2 ≤ j
-      · have hbad := (hr (by omega)).mp ((spaced_right_cut a b j hright hj).mp h).2
-        omega
-      rcases (show j = a ∨ j = a + 1 by omega) with rfl | rfl
-      · exact Or.inl ⟨rfl, hc.1.mp h⟩
-      · exact Or.inr ⟨rfl, hc.2.mp h⟩
-    by_cases hb : b % 2 = 0
-    · exact ⟨a, ⟨by omega, hc.1.mpr hb⟩, fun j hj h => by have := unique j hj h; omega⟩
-    · exact ⟨a + 1, ⟨by omega, hc.2.mpr (by omega)⟩,
-        fun j hj h => by have := unique j hj h; omega⟩
-  · simp only [hodd, iff_false]
-    rintro ⟨k, -, hu⟩
-    by_cases hb : b % 2 = 0
-    · have h₁ := hu a (by omega) (hc.1.mpr hb)
-      have h₂ := hu (a + 1) (by omega) (hc.2.mpr (by omega))
-      omega
-    · have h₁ := hu 0 (by omega) ((spaced_left_cut a b 0 (by omega)).mpr
-        ⟨rfl, (hl (by omega)).mpr (by omega)⟩)
-      have h₂ := hu (a + b + 1) (by omega)
-        ((spaced_right_cut a b _ (by omega) (by omega)).mpr
-          ⟨rfl, (hr (by omega)).mpr (by omega)⟩)
-      omega
-termination_by a + b
-
 private theorem spaced_all_iff (a b : ℕ) :
     IsUlamWord (spaced a b) ↔ 2 ≤ a + b ∧ (a + b) % 2 = 1 := by
   by_cases hab : 2 ≤ a + b
-  · simpa only [hab, true_and] using spaced_iff a b hab
+  · simpa only [hab, true_and] using isUlamWord_zeros_one_zero_one_zeros_iff a b hab
   · rcases (show a = 0 ∨ a = 1 by omega) with rfl | rfl
     · rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> decide
     · have hb : b = 0 := by omega
