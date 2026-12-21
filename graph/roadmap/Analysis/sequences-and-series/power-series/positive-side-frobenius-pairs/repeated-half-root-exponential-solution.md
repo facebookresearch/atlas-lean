@@ -10,15 +10,15 @@ $$y_1(x)=\sqrt{x}\sum_{k=0}^{\infty}\frac{x^k}{k!}=\sqrt{x}\,e^x.$$
 
 ## Depends on
 
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 - [Frobenius solutions on the positive side of a singular point](positive-side-frobenius-solution.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): differentiate the terms $x^{k+r}$ for positive $x$.
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): identify the series left after extracting the factor $\sqrt{x}$.
-- [Termwise differentiation of locally normally convergent holomorphic series](../../convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): this applies to the ordinary power-series factor on smaller complex discs under local normal convergence; the fractional power is differentiated separately on $x>0$.
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): identify the series left after extracting the factor $\sqrt{x}$.
+- [Termwise differentiation of locally normally convergent holomorphic series](../../convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): this applies to the ordinary power-series factor on smaller complex discs under local normal convergence; the fractional power is differentiated separately on $x>0$.
 
 ## Expansion
 

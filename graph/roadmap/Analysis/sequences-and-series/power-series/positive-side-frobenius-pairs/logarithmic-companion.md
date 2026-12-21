@@ -12,16 +12,16 @@ The general real solution on an interval $0<x<\varepsilon$ where both solutions 
 
 ## Depends on
 
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 - [Frobenius solutions on the positive side of a singular point](positive-side-frobenius-solution.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
 ## Proof depends on
 
 - [A repeated half-root with an exponential series factor](repeated-half-root-exponential-solution.md): the logarithmic term multiplies the normalized first solution, not the new power series.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): restricted to $x>0$ this gives the derivative $1/x$ of the real logarithm in the logarithmic term.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): restricted to $x>0$ this gives the derivative $1/x$ of the real logarithm in the logarithmic term.
 
 ## Expansion
 
