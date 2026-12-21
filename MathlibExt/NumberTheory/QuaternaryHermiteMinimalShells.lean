@@ -95,20 +95,28 @@ private lemma shell {n : ℕ} {P : (Fin n → ℤ) → Prop} (b : Bool)
   exact Nat.card_congr (E.trans (encoded _ (fun _ h ↦ h.2)))
 
 /-- **Two quaternary forms with minimum one have respectively twenty and twenty-four minimizers.**
-Let $f_1=x^2+y^2+z^2+w^2+xy+xz+xw+yz+yw+zw$ and $f_2=x^2+y^2+z^2+w^2+xz-yz-zw$. Twice the forms are
-squared lengths on the sum-zero lattice in five coordinates and the parity lattice in four. The
-determinant and minimum identify the fourth powers of the Hermite invariants as 16/5 and 4,
-respectively.
+Let $f_1=x^2+y^2+z^2+w^2+xy+xz+xw+yz+yw+zw$ and $f_2=x^2+y^2+z^2+w^2+xz-yz-zw$. Both have
+minimum one on nonzero integer vectors, with twenty and twenty-four minimizers respectively.
+Their Gram matrices are the two displayed rational matrices, of determinants $5/16$ and $1/4$.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §9.4,
-worked dimension-four comparison, p. 46 (not read; unverified). The complete shells and
-coordinate identifications are derived from the two printed forms. -/
+worked dimension-four comparison, p. 46 (not read; unverified). The complete shells are derived
+from the two printed forms. -/
 public theorem quaternary_hermite_minimal_shells :
     (∀ b v, v ≠ 0 → 1 ≤ clarkFourForm b v) ∧
     Nat.card {v // clarkFourForm false v=1} = 20 ∧ Nat.card {v // clarkFourForm true v=1} = 24 ∧
+    (∀ v : Fin 4 → ℤ, (clarkFourForm false v : ℚ) = ∑ i, ∑ j,
+      (!![1,1/2,1/2,1/2;1/2,1,1/2,1/2;1/2,1/2,1,1/2;1/2,1/2,1/2,1] : Matrix (Fin 4) (Fin 4) ℚ) i j *
+        v i * v j) ∧
+    (∀ v : Fin 4 → ℤ, (clarkFourForm true v : ℚ) = ∑ i, ∑ j,
+      (!![1,0,1/2,0;0,1,-1/2,0;1/2,-1/2,1,-1/2;0,0,-1/2,1] : Matrix (Fin 4) (Fin 4) ℚ) i j *
+        v i * v j) ∧
     (det (!![1,1/2,1/2,1/2;1/2,1,1/2,1/2;1/2,1/2,1,1/2;1/2,1/2,1/2,1] : Matrix _ _ ℚ))=5/16 ∧
     (det (!![1,0,1/2,0;0,1,-1/2,0;1/2,-1/2,1,-1/2;0,0,-1/2,1] : Matrix _ _ ℚ))=1/4 := by
-  refine ⟨?_,?_,?_,by decide +kernel,by decide +kernel⟩
+  refine ⟨?_,?_,?_,?_,?_,by decide +kernel,by decide +kernel⟩
+  rotate_left 3
+  · intro v; simp [clarkFourForm, Fin.sum_univ_four]; ring
+  · intro v; simp [clarkFourForm, Fin.sum_univ_four]; ring
   · rintro (_|_) v hv
     · exact minimum _ _ (Subtype.val_injective.comp aEquiv.injective) (by decide +kernel) normA v hv
     · exact minimum _ _ (Subtype.val_injective.comp dEquiv.injective) (by decide +kernel) normD v hv
