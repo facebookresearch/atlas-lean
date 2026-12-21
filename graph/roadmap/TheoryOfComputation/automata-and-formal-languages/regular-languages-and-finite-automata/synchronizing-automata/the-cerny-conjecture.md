@@ -6,6 +6,8 @@ $C(n)$ equal to $(n - 1)^2$? The [Černý automata](the-cerny-automata.md) show 
 ## Depends on
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
+- [Reset threshold](reset-threshold.md)
+- [The Černý function](cerny-function.md)
 - [The Černý automata reach reset threshold $(n-1)^2$](the-cerny-automata.md)
 
 ## What would settle it
