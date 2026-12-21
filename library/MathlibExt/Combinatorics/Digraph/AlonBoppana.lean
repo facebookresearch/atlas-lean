@@ -25,7 +25,8 @@ with at most one arc for each ordered pair. Weak connectivity is connectivity of
 `Digraph.toSimpleGraphInclusive`.
 
 Promoted from an earlier FormalizedPapers formalization of O. Parzanchevski,
-*Ramanujan graphs and digraphs*, arXiv:1804.08028v4, Theorem 4.3.
+*Ramanujan graphs and digraphs*, arXiv:1804.08028v4, Theorem 4.3, which is stated for `k ≥ 2`;
+the degrees `k = 0` and `k = 1` are derived here.
 -/
 
 @[expose] public section
@@ -534,15 +535,26 @@ private lemma order_bound_of_trace {n k m r p : ℕ} (hk : 0 < k)
 universe u
 
 /-- A uniform upper bound on the order of weakly connected, `k`-regular, `r`-normal
-digraphs of period `m` and nontrivial spectral radius at most `√k - ε`, where `k > 0`,
-`m > 0`, and `ε` is a fixed positive gap (`0 < ε`).
-This is the bounded-order form of Parzanchevski's Alon–Boppana theorem. -/
-theorem exists_card_le_of_isRNormal {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
+digraphs of period `m` and nontrivial spectral radius at most `√k - ε`, where `m > 0` and `ε`
+is a fixed positive gap (`0 < ε`). For `k = 0` the bound `√k - ε` is negative while the radius is
+not, so no such digraph exists; hence `k > 0` need not be assumed.
+This is the bounded-order form of Parzanchevski's Alon–Boppana theorem. Parzanchevski states the
+theorem for `k ≥ 2` (arXiv:1804.08028v4, Theorem 4.3); the cases `k = 0`, where no such digraph
+exists, and `k = 1` are derived here. -/
+theorem exists_card_le_of_isRNormal {k m : ℕ} (hm : 0 < m)
     (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, ∀ {U : Type u} [Fintype U] (G : Digraph U)
       [DecidableRel G.Adj], G.toSimpleGraphInclusive.Connected → G.IsRegularOfDegree k →
       G.HasPeriod m → G.IsRNormal r → G.nontrivialSpectralRadius k ≤ Real.sqrt k - ε →
       Fintype.card U ≤ N := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · -- Degree zero: the radius is nonnegative, so it cannot be at most `√0 - ε < 0`.
+    refine ⟨0, ?_⟩
+    intro U _ G _ _ _ _ _ hradius
+    exfalso
+    have h0 : 0 ≤ G.nontrivialSpectralRadius 0 := ENNReal.toReal_nonneg
+    simp only [Nat.cast_zero, Real.sqrt_zero, zero_sub] at hradius
+    linarith
   have ht : 0 < Real.sqrt (k : ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hk)
   let a : ℝ := max 0 ((Real.sqrt k - ε) / Real.sqrt k)
   have ha1 : a < 1 := by
@@ -561,7 +573,7 @@ theorem exists_card_le_of_isRNormal {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
 /-- A family of weakly connected, `k`-regular, uniformly `r`-normal digraphs of period
 `m` with a uniform positive gap below `√k` in nontrivial spectral radius cannot have
 unbounded order. -/
-theorem no_unbounded_isRNormal_family {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
+theorem no_unbounded_isRNormal_family {k m : ℕ} (hm : 0 < m)
     (r : ℕ) {ε : ℝ} (hε : 0 < ε) {ι : Type*} {U : ι → Type u}
     [∀ i, Fintype (U i)]
     (G : ∀ i, Digraph (U i)) [∀ i, DecidableRel (G i).Adj]
@@ -570,7 +582,7 @@ theorem no_unbounded_isRNormal_family {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
     (hnormal : ∀ i, (G i).IsRNormal r)
     (hradius : ∀ i, (G i).nontrivialSpectralRadius k ≤ Real.sqrt k - ε) :
     ¬ ∀ N : ℕ, ∃ i, N < Fintype.card (U i) := by
-  obtain ⟨N, hN⟩ := exists_card_le_of_isRNormal hk hm r hε
+  obtain ⟨N, hN⟩ := exists_card_le_of_isRNormal hm r hε
   intro hunbounded
   obtain ⟨i, hi⟩ := hunbounded N
   exact (not_lt_of_ge (hN (G i) (hconn i) (hreg i) (hperiod i) (hnormal i) (hradius i))) hi
