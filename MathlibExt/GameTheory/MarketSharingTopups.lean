@@ -27,7 +27,7 @@ Empty markets have no departing team but remain possible destinations.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §8.3 and Proposition 8.3.1, p. 158, give the
-market sharing model and potential result. The occupancy test is defined here. -/
+market sharing model and potential result. -/
 def Stable {I : Type*} (n : I → ℕ) (v : I → ℝ) :=
   ∀ i j, 0 < n i → v j / ((n j : ℝ) + 1) ≤ v i / (n i : ℝ)
 
