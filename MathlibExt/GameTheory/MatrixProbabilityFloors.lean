@@ -20,7 +20,7 @@ namespace MathlibExt.GameTheory.MatrixProbabilityFloors
 open Finset
 
 /-- **Unconstrained coordinates for probability floors.** Prescribe nonnegative minimum
-probabilities $l_i$ on a finite action set with total $L<1$. A distribution $p$ exceeds
+probabilities $l_i$ on a finite action set with total $L<1$. A distribution $p$ is at least
 those floors coordinatewise exactly when it has the unique form $p_i=l_i+(1-L)x_i$ for
 an ordinary probability distribution $x$. No division by individual floor weights is needed;
 some or all floors may be zero.
@@ -52,8 +52,7 @@ private theorem scaleSum {Z : Type*} [Fintype Z] (h g : Z → ℝ) (k : ℝ) :
 and column floor vectors and $a,b$ the residual masses left to choose freely. Under residual
 strategies $x,y$, the actual probabilities are $l+ax$ and $m+by$. The ordinary reduced
 matrix at $(i,j)$ has payoff $l^TAm+a(Am)_i+b(l^TA)_j+abA_{ij}$. Its expected payoff is
-identical to that in the constrained game for every pair of residual strategies. Together
-with unique residual coordinates this preserves all unilateral comparisons, including ties.
+identical to that in the constrained game for every pair of residual strategies.
 The identity also holds algebraically for signed inputs of the indicated unit residual sums.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
