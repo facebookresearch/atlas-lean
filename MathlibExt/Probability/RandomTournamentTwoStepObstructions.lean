@@ -47,11 +47,9 @@ most six labels; for each further label a six-bit column check gives at most 36 
 64 choices. This smaller exponential scale makes second-order inclusion-exclusion
 sharp even though overlapping pairs are correlated.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[Exercise 11.3.4, printed p. 257](https://www.math.cmu.edu/~af1p/Book.pdf#page=267),
-for the independent fair orientations only. The counts, expansion and conditional
-shape law are derived here.
--/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2016, Exercise 11.3.4, printed p. 257 (not read; unverified), for the independent fair orientations
+only. The counts, expansion and conditional shape law are derived here. -/
 
 open Finset Function Filter Topology Equiv
 namespace MathlibExt.Probability.RandomTournamentTwoStepObstructions
@@ -59,7 +57,8 @@ namespace MathlibExt.Probability.RandomTournamentTwoStepObstructions
 /-- **Labeled tournament.** Loops are absent and exactly one orientation is present
 on every pair of distinct labels.
 
-Source: Frieze–Karoński [Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2016, Exercise 11.3.4 (not read; unverified). -/
 public structure Tournament (V : Type*) where
   /-- The directed comparison bit. -/
   edge : V → V → Bool
@@ -80,8 +79,8 @@ private abbrev Bits (n : ℕ) := ((j : Fin n) × Fin j.val) → Bool
 /-- **Independent-pair encoding.** The bit indexed by the larger label $j$ and the
 smaller $i$ records the arc from $i$ to $j$.
 
-Source: the fair independent orientations of
-[Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: the fair independent orientations of A. Frieze and M. Karoński, *Introduction to Random
+Graphs*, Cambridge University Press, 2016, Exercise 11.3.4 (not read; unverified). -/
 @[expose] public def ofBits {n} (w : ((j : Fin n) × Fin j.val) → Bool) : Tournament (Fin n) where
   edge i j := if h : i.val < j.val then w ⟨j, ⟨i.val, h⟩⟩ else if h :
       j.val < i.val then !(w ⟨i, ⟨j.val, h⟩⟩) else false
@@ -134,8 +133,8 @@ private def revEq (V : Type*) : Tournament V ≃ Tournament V :=
 /-- **Missing ordered pair.** On distinct labels neither the direct arc from $a$ to $b$
 nor any directed path $a\to x\to b$ exists. Longer paths are not excluded.
 
-Source: defined here for the tournament model of
-[Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: defined here for the tournament model of A. Frieze and M. Karoński, *Introduction to Random
+Graphs*, Cambridge University Press, 2016, Exercise 11.3.4 (not read; unverified). -/
 @[expose] public def Missing {V} (t : Tournament V) (a b : V) :=
   a ≠ b ∧ t.edge a b = false ∧ ∀ x, t.edge a x = true → t.edge x b = false
 
@@ -1108,14 +1107,15 @@ private lemma one_way : Tendsto (fun n ↦ shapeP n / many n) atTop (𝓝 (1 / 2
 /-- **Uniform labeled tournament probability.** The argument is evaluated on all equally
 likely tournament orientations, not on isomorphism classes.
 
-Source: Frieze–Karoński [Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267),
-for the fair model only. -/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2016, Exercise 11.3.4 (not read; unverified), for the fair model only. -/
 public def probability (n : ℕ) (p : Tournament (Fin n) → Prop) : ℝ := P p
 
 /-- **The bit model agrees with the uniform tournament law.** One fair bit per unordered
 pair suffices, with no multiplicity from relabeling or redundant diagonal coordinates.
 
-Source: [Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267), for the model only. -/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2016, Exercise 11.3.4 (not read; unverified), for the model only. -/
 public theorem probability_bits (n : ℕ) (p : Tournament (Fin n) → Prop) :
     probability n p = (Nat.card {w : ((j : Fin n) × Fin j.val) → Bool // p (ofBits w)} : ℝ) /
       Nat.card (((j : Fin n) × Fin j.val) → Bool) := by
@@ -1125,8 +1125,9 @@ public theorem probability_bits (n : ℕ) (p : Tournament (Fin n) → Prop) :
 /-- **A missing pair is a covering comparison.** The target beats both the source and
 every out-neighbor of the source; conversely this excludes all paths of length at most two.
 
-Source: the direct path interpretation of the obstruction in the model of
-[Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: the direct path interpretation of the obstruction in the model of A. Frieze and M. Karoński,
+*Introduction to Random Graphs*, Cambridge University Press, 2016, Exercise 11.3.4
+(not read; unverified). -/
 public theorem missing_iff {V} (t : Tournament V) (a b : V) :
     Missing t a b ↔ t.edge b a = true ∧ ∀ x, t.edge a x = true → t.edge b x = true := cover t a b
 
@@ -1159,7 +1160,8 @@ public theorem pattern_probability {n k : ℕ} (e : Fin k ↪ Fin n) (s : Finset
 /-- **One fixed missing ordered pair.** The comparison is forced and each outside
 vertex allows exactly three of its four possible orientation patterns.
 
-Source: derived here for the [fair tournament](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: derived here for the fair tournament of A. Frieze and M. Karoński, *Introduction to Random
+Graphs*, Cambridge University Press, 2016, Exercise 11.3.4 (not read; unverified). -/
 public theorem single_pair {n} (a b : Fin n) (h : a ≠ b) :
     probability n (fun t ↦ Missing t a b) = (1 / 2 : ℝ) * (3 / 4 : ℝ) ^ (n - 2) := by
   let e := Function.Embedding.embFinTwo h
@@ -1210,7 +1212,8 @@ Source: derived here by classifying overlaps. -/
 /-- **First moment under independent orientations.** The average is over all bit tables,
 with one bit per unordered pair and with both directions of an obstruction distinguished.
 
-Source: derived here for the [uniform model](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). -/
+Source: derived here for the uniform model of A. Frieze and M. Karoński, *Introduction to Random
+Graphs*, Cambridge University Press, 2016, Exercise 11.3.4 (not read; unverified). -/
 public theorem first_moment (n : ℕ) :
     (∑ w : ((j : Fin n) × Fin j.val) → Bool, ((obstructions (ofBits w)).card : ℝ)) /
       Fintype.card (((j : Fin n) × Fin j.val) → Bool) = expectedCount n := by
@@ -1245,9 +1248,9 @@ witnesses is asymptotic to the fork term. Given this rare event, exactly two wit
 one shared endpoint has probability tending to one. Each direction has limiting
 conditional probability one half; their probabilities agree even at finite order.
 
-Source: derived here using the uniform tournament of Frieze–Karoński,
-[Exercise 11.3.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=267). The error bound
-counts triples of distinct obstructions, not triples allowing repetitions. -/
+Source: derived here using the uniform tournament of A. Frieze and M. Karoński, *Introduction to
+Random Graphs*, Cambridge University Press, 2016, Exercise 11.3.4 (not read; unverified). The error
+bound counts triples of distinct obstructions, not triples allowing repetitions. -/
 public theorem multiple_obstructions :
     let m (n : ℕ) := probability n (fun t ↦ 2 ≤ (obstructions t).card)
     let s (n : ℕ) (b : Bool) := probability n (fun t ↦ exactFork t b)
