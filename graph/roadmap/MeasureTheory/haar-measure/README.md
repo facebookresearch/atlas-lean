@@ -21,3 +21,5 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Translation-invariant probability measures on a torus](unit-add-torus-volume/README.md)
 - [Modular Character Continuity](continuous-modular-character.md)
 - [Inversion and right translation of Haar integrals with the modular character](haar-weighted-inversion/README.md)
+- [Almost everywhere stabilizers of sets](almost-everywhere-stabilizers-of-sets/README.md)
+- [Følner families along a filter](f-lner-families-along-a-filter/README.md)
