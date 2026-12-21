@@ -8,6 +8,16 @@ A π-calculus term is hierarchical if its restrictions can be labeled by the nod
 
 **Hierarchical terms.** Fix a finite forest $(\mathcal T, \prec)$ of *base types*, with $<$ the strict ancestor order. An *annotated* term writes restrictions as $\nu(x : t)$ with $t \in \mathcal T$. An annotated term is *$\mathcal T$-compatible* if one of its forest representations has every root-to-leaf trace $(x_1, t_1) \cdots (x_k, t_k)\, A$ with $t_1 < t_2 < \cdots < t_k$. A term $P$ is *hierarchical* as Definition 7 defines it ([Hierarchical terms](hierarchical.md)): there are a finite forest $\mathcal T$, an annotated term $A_0$ whose erasure is $P$, and a consistent annotation of the semantics, with each transition read up to structural congruence (active restrictions keep their annotations, newly activated ones get some annotation), such that every annotated term reachable from $A_0$ is $\mathcal T$-compatible.
 
+## Depends on
+
+- [Hierarchical terms](hierarchical.md)
+- [Depth-bounded terms](depth-bounded.md)
+
+## Proof depends on
+
+- [`𝒯`-compatibility](tcompatible.md)
+- [Depth](depth.md)
+
 ## Expansion
 
 The *reachability problem* asks, given terms $P$ and $Q$, whether a term structurally congruent to $Q$ is in $\mathrm{reach}(P)$.
