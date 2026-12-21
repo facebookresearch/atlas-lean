@@ -37,7 +37,7 @@ collisions under hashing. Here the collision pairs are fixed and resident keys a
 subsampled. -/
 def observed (P : Finset (Finset I)) (S : Finset I) := #(P.filter (· ⊆ S))
 
-/-- **Noise of the thinned collision count.** Suppose every endpoint set of up to
+/-- **Noise of the thinned collision count.** Suppose every set of up to
 four keys survives jointly with probability $t$ to the power of its size, as for independent
 retention at rate $t$. Let $M$ be the number of collision pairs and $W$ the number of ordered
 distinct collision pairs sharing a key. The mean count is $Mt^2$ and the variance is
