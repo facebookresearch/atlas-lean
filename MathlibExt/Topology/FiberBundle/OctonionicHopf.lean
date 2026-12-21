@@ -628,15 +628,12 @@ private lemma left_cancel_unit (u : UnitO) (y : O) :
   · have h := congrArg conj H.2
     simpa only [star_times, star_star', unit_norm, one_pow, one_smul] using h
 
-/-- **The orthogonal clutching maps of the octonionic Hopf bundle.** Left multiplication
+/-- **Left multiplication by a unit octonion is a linear isometry.** Left multiplication
 by a unit octonion is an orthogonal transformation of the real eight-dimensional
-coordinate space. Its inverse is left multiplication by the conjugate. Thus each
-individual change of fiber phase in the Hopf overlap is an isometry; this does not
-assert that octonion multiplication is associative.
+coordinate space. Its inverse is left multiplication by the conjugate.
 
-Source: This orthogonal form of the chart change is derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Example 4.47, pp. 378–379. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.47, p. 379, identities (3) and (5). -/
 def leftIsometry (u : UnitO) : O ≃ₗᵢ[ℝ] O where
   toFun := times u.val
   invFun := times (conj u.val)
