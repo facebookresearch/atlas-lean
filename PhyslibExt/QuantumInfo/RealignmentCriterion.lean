@@ -271,9 +271,7 @@ the converse is not asserted.
 Source: K. Chen and L.-A. Wu, *A matrix realignment method for recognizing entanglement*,
 Quantum Information and Computation 3 (2003), no. 3, 193–202
 ([DOI](https://doi.org/10.26421/QIC3.3-1)), read in
-[arXiv:quant-ph/0205017v5, main theorem, pp. 3–4](https://arxiv.org/pdf/quant-ph/0205017v5#page=3).
-The proof in the source refines to pure product factors. Here the vectorized norm of
-each possibly mixed local factor equals the square root of its purity and is at most one. -/
+[arXiv:quant-ph/0205017v5, main theorem, pp. 3–4](https://arxiv.org/pdf/quant-ph/0205017v5#page=3). -/
 public theorem traceNorm_realign_le_one (ρ : MState (a × b)) (h : ρ.IsSeparable) :
     (realign ρ.m).traceNorm ≤ 1 := by
   obtain ⟨k, p, A, B, hp, ht, hρ⟩ := exists_fin_decomposition_of_isSeparable ρ h
