@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/part-01/join-data.md"}], "id": "af_9c0dd389fa75667dbb8739ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.JoinableBinarySearchTree.JoinData"}}]}

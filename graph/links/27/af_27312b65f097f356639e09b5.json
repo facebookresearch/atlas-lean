@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/frac-linear-match-le-iff-of-support-subs.md"}], "id": "af_27312b65f097f356639e09b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.fracLinearMatch_le_iff_of_support_subset"}}]}

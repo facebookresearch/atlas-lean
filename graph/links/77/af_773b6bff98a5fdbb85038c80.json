@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-structures-on-ringed-grothendieck-sites/alpha-space.md"}], "id": "af_773b6bff98a5fdbb85038c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogStructures.alphaSpace"}}]}

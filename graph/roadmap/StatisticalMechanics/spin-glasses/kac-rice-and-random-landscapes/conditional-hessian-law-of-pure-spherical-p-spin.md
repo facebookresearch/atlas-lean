@@ -23,7 +23,7 @@ $$
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](pure-spherical-p-spin-hamiltonian.md): pure spherical $p$-spin Hamiltonian $H_{N,p}$ on $S^{N-1}(\sqrt{N})$
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): Euler spherical Hessian identity $\nabla_{\mathbb{S}}^2 H = P_\sigma \nabla^2 H P_\sigma - \frac{p}{N} H I_{N-1}$
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): Gaussian Orthogonal Ensemble (GOE) definition and joint eigenvalue density
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): Gaussian Orthogonal Ensemble (GOE) definition and joint eigenvalue density
 
 ## Proof depends on
 

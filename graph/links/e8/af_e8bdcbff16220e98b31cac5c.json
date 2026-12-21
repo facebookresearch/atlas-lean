@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/geometric-view-of-bst-access/touch-trace.md"}], "id": "af_e8bdcbff16220e98b31cac5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.TouchTrace"}}]}

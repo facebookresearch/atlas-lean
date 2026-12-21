@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/mem-invariant.md"}], "id": "af_e954b9fdcc361e01f9a01874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.RefinementMapping.mem_invariant"}}]}

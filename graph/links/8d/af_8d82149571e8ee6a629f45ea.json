@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/word-ram-integer-algorithms/merge-sort-comparison-bound.md"}], "id": "af_8d82149571e8ee6a629f45ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.mergeSortComparisonBound"}}]}

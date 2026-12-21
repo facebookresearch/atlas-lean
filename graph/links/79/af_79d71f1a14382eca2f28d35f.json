@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/excess-mutation-tests-for-regulatory-elements/coe-fitted-mean.md"}], "id": "af_79d71f1a14382eca2f28d35f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonExcessMutation.coe_fittedMean"}}]}

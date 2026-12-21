@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/hochschild-presentation/boundary-two-tmul.md"}], "id": "af_94823e70f5a9ffe9252e9ff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.Hochschild.boundaryTwo_tmul"}}]}

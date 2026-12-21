@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/distributional-reinforcement-learning/reward-moment.md"}], "id": "af_3f5b626a66e92de56e2f1b9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.RewardTransitionKernel.rewardMoment"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-coordinates/pullback-edges-mul.md"}], "id": "af_97d7c97b17a7cc535db52390", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.Shuffle.pullbackEdges_mul"}}]}

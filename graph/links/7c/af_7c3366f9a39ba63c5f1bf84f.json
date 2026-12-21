@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-best-response-true-iff.md"}], "id": "af_7c3366f9a39ba63c5f1bf84f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkCoordination.isBestResponse_true_iff"}}]}

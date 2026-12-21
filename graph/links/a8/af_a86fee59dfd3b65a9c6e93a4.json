@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/binet-formulas-for-linear-recurrences/exists-unique-eq-sum-pow-of-injective.md"}], "id": "af_a86fee59dfd3b65a9c6e93a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearRecurrence.exists_unique_eq_sum_pow_of_injective"}}]}

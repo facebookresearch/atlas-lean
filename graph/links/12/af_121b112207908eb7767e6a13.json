@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/exists-belief-payoff-lt-of-is-strictly-d.md"}], "id": "af_121b112207908eb7767e6a13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.exists_beliefPayoff_lt_of_isStrictlyDominatedByMixed"}}]}

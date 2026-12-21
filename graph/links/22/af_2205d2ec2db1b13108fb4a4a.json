@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/gallai-milgram/exists-path-cover-independent-representa.md"}], "id": "af_2205d2ec2db1b13108fb4a4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.exists_pathCover_independent_representatives"}}]}

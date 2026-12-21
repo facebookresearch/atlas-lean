@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/alc-description-logic/models-abox.md"}], "id": "af_99122d5997cf401bf49f36fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Interpretation.ModelsABox"}}]}

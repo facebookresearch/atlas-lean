@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/shift-sym.md"}], "id": "af_ca184c4dcf94a4f68f988a16", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.shiftSym"}}]}

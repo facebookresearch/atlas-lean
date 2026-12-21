@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/finite-laws-from-real-point-masses/weight-law-inj-on-nonneg.md"}], "id": "af_c9a921c00ecd5b8e8370877d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.weightLaw_injOn_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/capacity-two-chordal-loewner-trace-and-hausdorff/is-capacity-two-trace-iff.md"}], "id": "af_084ff28e26136011722d3e3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.isCapacityTwoTrace_iff"}}]}

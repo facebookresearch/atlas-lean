@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/solid-earth-geophysics/conductive-geotherms/geotherm-second-deriv.md"}], "id": "af_e80c411b7f841f31cecf8664", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["HeatTransfer.slabGradient_hasDerivAt"]}}, "object": [{"location": {"declaration": "EarthScience.geotherm_second_deriv"}}]}

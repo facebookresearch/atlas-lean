@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/cond-regret-diagonal-play-two-one.md"}], "id": "af_946df75975f90a8719dfcfb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CyclicRecommendation.condRegret_diagonalPlay_two_one"}}]}

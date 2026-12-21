@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/flatten-length-delete.md"}], "id": "af_f8754e622d4a8de50308fb98", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.flatten_length_delete"}}]}
