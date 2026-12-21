@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/prod-equal-revenue-le.md"}], "id": "af_51ae98766d2867a3e9a084bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.prod_equalRevenue_le"}}]}

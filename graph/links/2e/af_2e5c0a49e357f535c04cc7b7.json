@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/is-cactus.md"}], "id": "af_2e5c0a49e357f535c04cc7b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedCactus.IsCactus"}}]}

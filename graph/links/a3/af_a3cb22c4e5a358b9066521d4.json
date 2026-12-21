@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/mem-lp-linear-limit.md"}], "id": "af_a3cb22c4e5a358b9066521d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.memLp_linearLimit"}}]}

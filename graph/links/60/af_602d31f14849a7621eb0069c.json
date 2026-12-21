@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md"}], "id": "af_602d31f14849a7621eb0069c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula.tendsto_trotter_product"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/is-closed-map-cone-base.md"}], "id": "af_d05213e905b112d65d02bdf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isClosedMap_coneBase"}}]}

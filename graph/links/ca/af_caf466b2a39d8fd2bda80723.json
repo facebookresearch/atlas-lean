@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/gain-mem-path-costs.md"}], "id": "af_caf466b2a39d8fd2bda80723", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.gain_mem_pathCosts"}}]}

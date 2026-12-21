@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/roulette-path-law/path-pmf.md"}], "id": "af_8be7df4c27b9daa50a9803d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RussianRoulette.pathPMF"}}]}

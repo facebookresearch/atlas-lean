@@ -1,9 +1,7 @@
 # Part 2 of 4
 
-- [Bravais lattices and lattice relabeling](bravais-lattices-and-lattice-relabeling/README.md)
 - [Metric tensors, Miller indices and interplanar spacing](metric-tensors-miller-indices-and-interplanar-sp/README.md)
 - [Reciprocal lattices and Brillouin zones](reciprocal-lattices-and-brillouin-zones/README.md)
-- [Unit cells and Bravais types](unit-cells-and-bravais-types/README.md)
 - [Center](center.md)
 - [Center zero](center-zero.md)
 - [Center one](center-one.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf-sat-to-cnf-bot-iff.md"}], "id": "af_2191db3be585a9b4caa48d88", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.cnfSat_toCNF_bot_iff"}}]}

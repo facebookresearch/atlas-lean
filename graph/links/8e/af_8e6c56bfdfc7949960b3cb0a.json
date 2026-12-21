@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/is-special.md"}], "id": "af_8e6c56bfdfc7949960b3cb0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.InverseSemigroupPresentation.IsSpecial"}}]}

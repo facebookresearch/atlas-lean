@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/sweeps-in-structured-populations/reach-set.md"}], "id": "af_571aaa2503592c3c781ae325", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.StructuredSweep.reachSet"}}]}

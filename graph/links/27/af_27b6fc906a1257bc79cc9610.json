@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/weighted-backward-lin-map.md"}], "id": "af_27b6fc906a1257bc79cc9610", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.weightedBackwardLinMap"}}]}

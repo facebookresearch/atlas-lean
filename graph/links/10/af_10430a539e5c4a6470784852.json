@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/tanh-half-eq.md"}], "id": "af_10430a539e5c4a6470784852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tanh_half_eq"}}]}

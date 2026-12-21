@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/parallel-plate-power-self.md"}], "id": "af_969b052cb5d40e64a0558abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.parallelPlatePower_self"}}]}

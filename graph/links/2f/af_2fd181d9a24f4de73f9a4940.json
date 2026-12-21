@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/second-residual-mid-prime-counting-lt-st.md"}], "id": "af_2fd181d9a24f4de73f9a4940", "object": [{"location": {"declaration": "Nat.SylvesterSchur.Internal.second_residual_mid_primeCounting_lt_start_pow"}}]}

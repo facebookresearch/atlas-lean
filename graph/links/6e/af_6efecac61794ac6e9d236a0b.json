@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/window-sum.md"}], "id": "af_6efecac61794ac6e9d236a0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.ResamplingGenealogy.windowSum"}}]}

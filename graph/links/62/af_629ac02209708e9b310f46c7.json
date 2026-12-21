@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-and-circular-wait/not-circular-wait-of-ordered.md"}], "id": "af_629ac02209708e9b310f46c7", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Deadlock.AllocState.not_circularWait_of_ordered"}}]}

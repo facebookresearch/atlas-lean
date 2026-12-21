@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/kl-regularized-preference-learning/optimal-policy-of-kl-regularized-rewards.md"}], "id": "af_22fceceaacaa709eb3250203", "object": [{"location": {"declaration": "Cslib.MachineLearning.KLRegularizedReward.optimalPolicy_spec"}}]}

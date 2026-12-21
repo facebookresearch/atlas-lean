@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-generator-equation-transport/target-generator.md"}], "id": "af_ff2ff685b6482c01acf460af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendGeneratorTransport.TargetGenerator"}}]}

@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Burris and Sankappanavar state, 
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [Principal congruences](principal-congruences.md)
 - [The congruences of a quotient algebra correspond to the congruences above its kernel](correspondence-theorem-for-congruences.md)
 - [The natural map into the product of the quotients by congruences with trivial intersection is a subdirect embedding](natural-map-into-a-product-of-quotients.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mapping-cone-cokernel-connecting/comp-triangle-to-cokernel-cone-desc.md"}], "id": "af_7cacdf88e65d836bb0cd3bc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.compTriangleToCokernelCone_desc"}}]}

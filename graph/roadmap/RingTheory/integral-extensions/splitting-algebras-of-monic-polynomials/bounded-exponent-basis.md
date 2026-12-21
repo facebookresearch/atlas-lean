@@ -17,7 +17,7 @@ The bound depends on the label of the root. The first root has no positive expon
 
 - [The splitting algebra by successive adjunction of roots](successive-adjunction.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 

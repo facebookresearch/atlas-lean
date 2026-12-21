@@ -14,8 +14,8 @@ $$s-\frac{\|r\|^2}{b-s}\;\le\;e\;\le\;s+\frac{\|r\|^2}{s-a}.$$
 
 ## Proof depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Expansion
 
@@ -23,7 +23,7 @@ Attach the concentration of the spectral measure on the spectrum (Teschl, §3.1,
 
 ## Related topics
 
-- [Kato–Temple inequality](../../../numerical-analysis/eigenvalue-error-bounds/kato-temple-inequality.md) — the Hermitian matrix case.
+- [Kato–Temple inequality](../../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/kato-temple-inequality.md) — the Hermitian matrix case.
 - [Rayleigh form of an operator](../courant-fischer-min-max-theorem/rayleigh-form.md) — the corresponding expectation for an everywhere-defined operator.
 
 ## Sources

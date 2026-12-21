@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/down-up-composition-count-append-peak.md"}], "id": "af_8d2a37d1dcf4f03353637bee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.downUpCompositionCount_append_peak"}}]}

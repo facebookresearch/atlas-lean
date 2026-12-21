@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/sum-powerset-nonempty-eq-sum-singleton.md"}], "id": "af_9c2965bf6c1d67acdbf8d268", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_powerset_nonempty_eq_sum_singleton"}}]}

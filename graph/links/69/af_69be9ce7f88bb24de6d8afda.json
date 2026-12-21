@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/potential-vorticity.md"}], "id": "af_69be9ce7f88bb24de6d8afda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.QGChannel.potentialVorticity"}}]}

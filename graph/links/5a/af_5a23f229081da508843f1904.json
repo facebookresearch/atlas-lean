@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-paradox-a-majority-cycle/condorcet-maj01.md"}], "id": "af_5a23f229081da508843f1904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.CondorcetCycle.condorcet_maj01"}}]}

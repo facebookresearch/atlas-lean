@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtcountable-swindle-models/square-evaluation.md"}], "id": "af_0a22f2204c0ce3111c2ccb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTCountableSwindleModels.squareEvaluation"}}]}

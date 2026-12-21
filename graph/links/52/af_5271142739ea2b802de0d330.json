@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/arrival-departure-balance/integral-queue-epoch-counts-eq.md"}], "id": "af_5271142739ea2b802de0d330", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Queueing.integral_queue_epoch_counts_eq"}}]}

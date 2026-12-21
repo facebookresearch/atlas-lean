@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/enriched-adjunction-full/tensor-point-ext.md"}], "id": "af_34eedfbe9b5d2765e8022f95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.UnitGeneratedEnrichment.tensor_point_ext"}}]}

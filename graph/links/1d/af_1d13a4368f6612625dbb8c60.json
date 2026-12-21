@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/cong-closure-least.md"}], "id": "af_1d13a4368f6612625dbb8c60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.congClosure_least"}}]}

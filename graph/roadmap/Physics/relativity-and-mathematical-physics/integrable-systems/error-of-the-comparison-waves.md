@@ -18,8 +18,8 @@ $$
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Iterated derivatives of complex powers at nonzero reals](../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md): use the first derivative with exponent $1/2$ at the positive argument $\lambda-q_2(x)$, at points where $q_2$ is differentiable.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Iterated derivatives of complex powers at nonzero reals](../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-series-and-integrals/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md): use the first derivative with exponent $1/2$ at the positive argument $\lambda-q_2(x)$, at points where $q_2$ is differentiable.
 
 ## Sources
 

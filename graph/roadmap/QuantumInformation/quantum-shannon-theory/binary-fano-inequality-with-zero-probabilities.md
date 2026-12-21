@@ -24,12 +24,12 @@ $$
 I(X:Y)\ge 1-h_2(\lambda).
 $$
 
-Here $I(X:Y)$ is [mutual information](../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md) in bits and $h_2(\lambda)=H(\lambda,1-\lambda)$ is [binary entropy](../../InformationTheory/error-correcting-codes/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md), with $H$ the [Shannon entropy](../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md). The state $q$ may have zero entries, and the interval for $\lambda$ includes both endpoints.
+Here $I(X:Y)$ is [mutual information](../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md) in bits and $h_2(\lambda)=H(\lambda,1-\lambda)$ is [binary entropy](../../InformationTheory/error-correcting-codes/hamming-space-bounds/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md), with $H$ the [Shannon entropy](../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md). The state $q$ may have zero entries, and the interval for $\lambda$ includes both endpoints.
 
 ## Depends on
 
 - [Shannon entropy](../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-- [Binary entropy in bits](../../InformationTheory/error-correcting-codes/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md)
+- [Binary entropy in bits](../../InformationTheory/error-correcting-codes/hamming-space-bounds/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md)
 - [Mutual information of a finite joint law](../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
 
 ## Proof depends on

@@ -16,7 +16,7 @@ The proof has two independent parts: [CONNECTED EDGE-SUBGRAPH belongs to NP on g
 - [CONNECTED EDGE-SUBGRAPH belongs to NP on graphs of maximum degree 3](connected-edge-subgraph-max-degree-three-2-2.md)
 - [SAT reduces to CONNECTED EDGE-SUBGRAPH on graphs of maximum degree 3](sat-dec-poly-many-one-red-connected-edge.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shock-ordering/shock-speed-strict-between-of-strict-con.md"}], "id": "af_eabd18dc221a2a0cc853f508", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ShockOrdering.shockSpeed_strict_between_of_strictConcave"}}]}

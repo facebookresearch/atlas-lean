@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/is-square-of-is-square-real-of-forall-is.md"}], "id": "af_f4be35d3a218d5c978b6a5d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.isSquare_of_isSquare_real_of_forall_isSquare_padic"}}]}

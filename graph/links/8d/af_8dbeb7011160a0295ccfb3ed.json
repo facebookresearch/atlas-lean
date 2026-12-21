@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/full-extraction-not-incentive-compatible.md"}], "id": "af_8dbeb7011160a0295ccfb3ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyer.fullExtraction_not_incentiveCompatible"}}]}

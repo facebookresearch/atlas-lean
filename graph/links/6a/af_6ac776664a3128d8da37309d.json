@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-inactivation-kinetics/f-value.md"}], "id": "af_6ac776664a3128d8da37309d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.ThermalInactivation.fValue"}}]}

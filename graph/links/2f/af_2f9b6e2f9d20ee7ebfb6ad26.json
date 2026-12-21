@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/growth-balance-analysis/feasible-flux-fractions.md"}], "id": "af_2f9b6e2f9d20ee7ebfb6ad26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxFractionGrowthBalanceWanted.feasibleFluxFractions"}}]}

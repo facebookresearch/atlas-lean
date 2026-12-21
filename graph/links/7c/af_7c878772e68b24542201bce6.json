@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/lipschitz-maps/mul-of-abs-le.md"}], "id": "af_7c878772e68b24542201bce6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LipschitzOnWith.mul_of_abs_le"}}]}

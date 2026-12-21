@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/trans.md"}], "id": "af_d8fe515e5a5136125fb2e242", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SameResult.trans"}}]}

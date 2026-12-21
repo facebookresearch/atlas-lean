@@ -14,12 +14,12 @@ Let $S = (e_1, \dots, e_T)$ be a chronological right-censored event stream of $n
 ## Depends on
 
 - [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
-- [Kaplan–Meier survival estimator](../../../nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Kaplan–Meier survival estimator](../../../nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-survival.md)
 
 ## Proof depends on
 
 - [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
-- [Kaplan–Meier survival estimator](../../../nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Kaplan–Meier survival estimator](../../../nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-survival.md)
 
 ## Expansion
 

@@ -31,5 +31,5 @@ Attach the edge-incidence argument identifying the edges belonging to just one t
 
 ## Related topics
 
-- [Boundary integral is additive under a coordinate cut](../../../../not-yet-classified/admissible-grid/part-01/boundary-integral-rectangle-of-box-split.md): a split of an axis-aligned box gives a rectangular cancellation formula.
-- [Discrete Stokes equality for a finite grid filling](../../../../not-yet-classified/admissible-grid/part-10/to-cycle-integral-eq-reduced-integral.md): the sum of selected square-cell boundary integrals equals the reduced edge integral after internal edges cancel; it does not cover arbitrary triangles.
+- [Boundary integral is additive under a coordinate cut](../../admissible-grid/part-01/boundary-integral-rectangle-of-box-split.md): a split of an axis-aligned box gives a rectangular cancellation formula.
+- [Discrete Stokes equality for a finite grid filling](../../admissible-grid/part-10/to-cycle-integral-eq-reduced-integral.md): the sum of selected square-cell boundary integrals equals the reduced edge integral after internal edges cancel; it does not cover arbitrary triangles.

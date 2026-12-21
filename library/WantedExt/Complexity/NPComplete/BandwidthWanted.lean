@@ -18,9 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Nat.Dist
+public import CSLibExt.Complexity.NPComplete.BandwidthDefs
 
 @[expose] public section
 
@@ -41,18 +39,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **BANDWIDTH instances.** An instance of BANDWIDTH is a triple $(n, E, K)$ of a natural number
-$n$ (the number of vertices), a list $E$ of ordered pairs of natural numbers (the edges) and a
-natural number $K$ (the bound). -/
-abbrev BandwidthInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- **Well-formed BANDWIDTH instances.** A BANDWIDTH instance $(n, E, K)$ is well formed when the
-list $E$ has no repeated entries and every pair $(u, v)$ in $E$ satisfies $u < n$, $v < n$ and
-$u \ne v$, and its reverse $(v, u)$ does not occur in $E$. Thus $E$ lists the edges of a loopless
-undirected graph on the vertices $0, \dots, n-1$, each edge exactly once. -/
-def WellFormed (i : BandwidthInstance) : Prop :=
-  i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1
 
 /-- **BANDWIDTH feasibility.** A BANDWIDTH instance $(n, E, K)$ is feasible when there is an
 ordering of the numbers $0, \dots, n-1$ such that $|p(u) - p(v)| \le K$ for every pair $(u, v)$

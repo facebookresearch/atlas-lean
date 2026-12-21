@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/on-bounded-formula-instantiate.md"}], "id": "af_fa8ae42b371c08423ebab276", "object": [{"location": {"declaration": "Cslib.Logic.FOL.onBoundedFormula_instantiate"}}]}
