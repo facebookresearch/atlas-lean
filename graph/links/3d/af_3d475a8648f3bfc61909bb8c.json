@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/expected-count.md"}], "id": "af_3d475a8648f3bfc61909bb8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.SecondMomentMethod.expectedCount"}}]}

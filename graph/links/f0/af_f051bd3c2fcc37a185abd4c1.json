@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pseudofunctors-and-their-coherence/both-directions-of-the-actual-native-unitor-imag/left-unitor-image.md"}], "id": "af_f051bd3c2fcc37a185abd4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.leftUnitorImage"}}]}

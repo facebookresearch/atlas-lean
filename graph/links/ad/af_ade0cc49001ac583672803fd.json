@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/arrivals-gate-cast-succ.md"}], "id": "af_ade0cc49001ac583672803fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Program.arrivals_gate_castSucc"}}]}

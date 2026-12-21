@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/lindelof-hypothesis/critical-line-point.md"}], "id": "af_fc4e2f075ff8b4416bb74420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LindelofHypothesisWanted.criticalLinePoint"}}]}

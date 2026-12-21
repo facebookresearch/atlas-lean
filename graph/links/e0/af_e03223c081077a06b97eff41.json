@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/direct-sum-left-linear-equiv-symm-apply.md"}], "id": "af_e03223c081077a06b97eff41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.directSumLeftLinearEquiv_symm_apply"}}]}

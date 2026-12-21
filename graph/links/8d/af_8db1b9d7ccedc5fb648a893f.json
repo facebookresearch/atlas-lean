@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/triangular-integer-signs/triangular-sign-succ.md"}], "id": "af_8db1b9d7ccedc5fb648a893f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.triangularSign_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-softmax-normalizer/scan.md"}], "id": "af_386cc068fd38c343d66adbe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineNormalizer.scan"}}]}

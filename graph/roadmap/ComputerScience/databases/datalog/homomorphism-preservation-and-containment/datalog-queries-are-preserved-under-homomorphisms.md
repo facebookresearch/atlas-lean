@@ -13,7 +13,7 @@ condition on $C$ is vacuous; for programs with constants it cannot be dropped.
 ## Proof depends on
 
 - [Datalog queries are equivalent to infinitary unions of conjunctive queries](datalog-queries-are-equivalent-to-infinitary-ucqs.md)
-- [Unions of conjunctive queries are preserved under homomorphisms](../../conjunctive-queries/cores-and-minimization/unions-of-conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Unions of conjunctive queries are preserved under homomorphisms](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/unions-of-conjunctive-queries-are-preserved-under-homomorphisms.md)
 
 ## Sources
 

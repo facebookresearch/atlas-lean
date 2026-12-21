@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/erdos-szekeres-game/safe.md"}], "id": "af_2c05f4d1b7555f6fe9c6cc3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ErdosSzekeresGame.Safe"}}]}

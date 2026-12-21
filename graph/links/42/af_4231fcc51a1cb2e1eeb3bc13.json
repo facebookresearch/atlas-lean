@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/reference-transcript-abundance/is-compact-fiber.md"}], "id": "af_4231fcc51a1cb2e1eeb3bc13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.ReferenceAbundanceFiber.isCompact_fiber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/monoidal-structure-on-the-homotopy-category/triangle-nat-trans.md"}], "id": "af_2f7007232ea004a7cef2b121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.MonoidalHo.triangle_natTrans"}}]}

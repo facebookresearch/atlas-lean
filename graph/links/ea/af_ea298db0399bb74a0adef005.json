@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/monomial-model-retractions/extended-discrepancy.md"}], "id": "af_ea298db0399bb74a0adef005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MonomialModelRetractions.extendedDiscrepancy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matchings-with-singles/is-ir-of-is-complete-list.md"}], "id": "af_b068539b37fcc3d21a5ef2e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.PartialAssignment.isIR_of_isCompleteList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/toeplitz-operators-on-the-fock-space/heat-transform.md"}], "id": "af_7231be7c377c99c72ffefc0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BergerCoburnHeatFlowWanted.heatTransform"}}]}

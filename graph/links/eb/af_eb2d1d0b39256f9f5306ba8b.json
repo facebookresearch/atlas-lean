@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md"}], "id": "af_eb2d1d0b39256f9f5306ba8b", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.poissonProbMeasure"}}]}

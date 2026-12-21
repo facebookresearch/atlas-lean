@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/two-to-two-games-and-grassmann-tests/satisfied-fraction.md"}], "id": "af_a8005055edd42ca63a75c63e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.DToDGames.satisfiedFraction"}}]}

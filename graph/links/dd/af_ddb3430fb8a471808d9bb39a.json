@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/boussinesq-point-load-on-an-elastic-half-space/has-deriv-at-boussinesq-antiderivative.md"}], "id": "af_ddb3430fb8a471808d9bb39a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.hasDerivAt_boussinesq_antiderivative"}}]}
