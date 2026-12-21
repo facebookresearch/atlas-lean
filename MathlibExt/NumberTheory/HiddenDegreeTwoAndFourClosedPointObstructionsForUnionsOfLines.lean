@@ -68,17 +68,20 @@ private theorem bounds (a b c : ℕ) (h : pass a b c = true) : limits a b c := b
 
 /-- **Hidden degree-two and degree-four closed-point obstructions for unions of lines**
 
-Compare a disjoint union of projective lines over the field of two elements with projective
-three-space. There are $a,b,c$ components with constant fields of sizes $2,4,16$,
-respectively. The point count over the extension of degree $r$ is
-$(a+2b[2\mid r]+4c[4\mid r])(2^r+1)$. Checking degrees $1,2,4,8$ gives precisely
-$a\le5$, $a+2b\le17$, and $a+2b+4c\le257$.
+For natural numbers $a,b,c$ and $r$ put $N_r(a,b,c)=(a+2b[2\mid r]+4c[4\mid r])(2^r+1)$ and
+$T_r=1+2^r+2^{2r}+2^{3r}$, and for a sequence $v$ put $C_1(v)=v_1$ and $C_r(v)=(v_r-v_{r/2})/r$ for
+$r>1$ (natural-number division). Then $N_r(a,b,c)\le T_r$ for $r=1,2,4,8$ holds precisely when
+$a\le5$, $a+2b\le17$ and $a+2b+4c\le257$, and $C_r(T)=15,35,1071,2104830$ at $r=1,2,4,8$.
 
-Of the 3002 triples, 2666 also pass all four exact-degree tests. Exactly 305 fail at degree
-two only, and 31 fail at degree four only. The largest excesses are 6 and 20 respectively;
-$(0,8,0)$ and $(0,0,64)$ witness the two kinds of failure. Projective three-space has
-$15,35,1071,2104830$ closed points of these respective degrees. These four tests do not
-suffice to conclude that an embedding exists.
+Of the 3002 triples satisfying these inequalities, 2666 also satisfy $C_r(N(a,b,c))\le C_r(T)$ at
+all four degrees. Exactly 305 fail this only at degree two, and 31 only at degree four. The largest
+excesses are 6 and 20 respectively; $(0,8,0)$ and $(0,0,64)$ witness the two kinds of failure.
+
+Read geometrically: $N_r$ is intended as the point count over the field with $2^r$ elements of a
+disjoint union of $a,b,c$ projective lines with constant fields of sizes $2,4,16$, $T_r$ as that of
+projective three-space over the field of two elements, and $C_r$ as the number of closed points of
+degree $r$; these identifications are not proved here, and the theorem concerns the formulas. The
+four tests do not suffice to conclude that an embedding exists.
 
 Source: Bjorn Poonen, [Sieve methods for varieties over finite fields and arithmetic schemes](https://math.mit.edu/~poonen/papers/sieve.pdf#page=6),
 author's version dated 7 January 2006, §8, pp. 5–6, for the closed-point obstruction. The disjoint
