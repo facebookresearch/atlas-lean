@@ -11,6 +11,7 @@ For an atomic domain, distinguish these two conditions:
 
 ## Depends on
 
+- [Association by a unit](../../../../Algebra/divisibility-and-gcd/association-by-a-unit/statement.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md): $R$ is commutative with identity, so factorizations are compared up to reordering.
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies cancellation; here the multiplication is commutative and the ring has an identity.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factor condition: if an irreducible is written as a product of two elements, at least one of the two is a unit.
