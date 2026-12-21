@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Packing distinguishable levels of a repeated binary tag
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical distance and relates it
-to the half-norm. The optimization over a common binary tag calibration is local.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical
+distance and relates it to the half-norm. The optimization over a common binary tag calibration is
+local.
 -/
 
 @[expose] public section
@@ -29,9 +31,10 @@ At level $p$ the two reads are independent Bernoulli trials of rate $p$. Add the
 absolute differences of the four ordered outcome probabilities at levels $p,q$ and
 divide by two. For probabilities in the unit interval this is their statistical distance.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan gives the half-norm formula for statistical
-distance. The binary two-read law is defined here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan gives the
+half-norm formula for statistical distance. The binary two-read law is defined here. -/
 noncomputable def distance (p q : ℝ) :=
   (|(1-p)^2-(1-q)^2| + 2*|p*(1-p)-q*(1-q)| + |p^2-q^2|)/2
 
@@ -103,9 +106,11 @@ variation distance at least $s$ has the first $m+1$ levels $1-\sqrt{1-is}$ for
 $i=0,\ldots,m$; its other half is their reversed complement. All its adjacent distances
 equal $s>0$, so the spacing is sharp. Values outside the displayed ranks are immaterial.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan characterizes statistical distance. This
-optimal two-read packing and the central spacing are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan
+characterizes statistical distance. This optimal two-read packing and the central spacing are
+proved here. -/
 theorem packing (m : ℕ) (hm : 1 ≤ m) :
     let N := 2*m+1
     let s := Real.sqrt ((2*(m:ℝ)+1)^2+3) - (2*m+1)
