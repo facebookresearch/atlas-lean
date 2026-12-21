@@ -48,15 +48,15 @@ $$R=Y_C+Y_EH^{-1}EY_C=(I-Y_EE)^{-1}Y_C=(C^*C)^{-1}C^*.$$
 In particular $RC=I$. Filling the erased synthesis columns with zero gives a dual for the
 original frame, so reconstruction does not require the erased coefficients.
 
-Source: L. Arambašić and D. Bakić, *Dual frames compensating for erasures*, Glasnik
-Matematički, Serija III, 52 (2017), no. 1, 131–146,
-[DOI](https://doi.org/10.3336/gm.52.1.10), read in
-[arXiv:1602.01656v1](https://arxiv.org/pdf/1602.01656v1#page=10) under the title
-*Expansions from frame coefficients with erasures*, Lemma 2.5, pp. 8–9, Theorem 2.6
-(23)–(24), pp. 9–10, (26)–(27), p. 13, and Lemma 3.1 and Theorem 3.2 (28), pp. 14–15.
-Remark 2.7(c), p. 10, credits the finite-frame case of Lemma 2.5 to D. Han and W. Sun
-[17, Lemma 2.3] (as attributed, not read). This is the finite matrix form; the identity
-with the surviving canonical synthesis and the empty-block cases are proved here. -/
+Source: L. Arambašić and D. Bakić, *Expansions from frame coefficients with erasures*,
+[arXiv:1602.01656v1](https://arxiv.org/pdf/1602.01656v1#page=10) (2016), Lemma 2.5, pp. 8–9;
+Theorem 2.6 (23)–(24), pp. 9–10; (26)–(27), p. 13; Lemma 3.1 and Theorem 3.2 (28), pp. 14–15;
+published as *Dual frames compensating for erasures*, Glas. Mat. Ser. III 52 (2017), no. 1,
+131–146, [DOI](https://doi.org/10.3336/gm.52.1.10). Remark 2.7(c), p. 10, credits the
+finite-frame case of Lemma 2.5 to D. Han and W. Sun, *Reconstruction of signals from frame
+coefficients with erasures at unknown locations*, IEEE Trans. Inform. Theory 60 (2014), no. 7,
+4013–4025, Lemma 2.3 (not read; unverified). This is the finite matrix form; the identity with
+the surviving canonical synthesis and the empty-block cases are proved here. -/
 public theorem survives_iff_and_compensating_dual {n e c : ℕ} (E : Matrix (Fin e) (Fin n) ℂ)
     (C : Matrix (Fin c) (Fin n) ℂ) (hu : Function.Injective (fromRows E C).mulVec) :
     let G := Eᴴ * E + Cᴴ * C
