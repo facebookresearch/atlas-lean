@@ -28,7 +28,7 @@ private theorem trace_eq (d : ℕ) : Tree.depthTour d branching = visits d := by
 -- outside the interval. Reversing the query does not change the answer.
 private def minimizes (a b k : Fin 11) : Prop :=
   a ≤ k ∧ k ≤ b ∧ ∀ h : Fin 11, a ≤ h → h ≤ b → ((visits 9).get k).2 ≤ ((visits 9).get h).2
-private instance (a b k : Fin 11) : Decidable (minimizes a b k) := by
+private instance instDecidableMinimizes (a b k : Fin 11) : Decidable (minimizes a b k) := by
   unfold minimizes; infer_instance
 
 example : ∀ k : Fin 11, minimizes 2 6 k ↔ k = 3 ∨ k = 5 := by decide
