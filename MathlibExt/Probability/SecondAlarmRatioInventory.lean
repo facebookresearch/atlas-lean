@@ -25,17 +25,13 @@ race and its inverse from a relative measurement are studied here.
 namespace MathlibExt.Probability.SecondAlarmRatioInventory
 open Finset Polynomial
 
-/-- **Ratio of second-alarm to first-alarm Laplace readings in a finite exponential race.**
-At total rate $L$, let $q$ range over the distinct rates left after the winner exits;
-$m_q$ clocks each have individual rate $L-q$. Their combined chance of winning is
-$m_q(L-q)/L$. The subsequent wait has exponential rate $q$, independent of the first
-wait given the winning clock. A common independent reporting delay multiplies both
-Laplace readings by the same factor, so it disappears from this ratio. Only positive
-transform arguments will be used.
+/-- **A finite partial-fraction family.** For a total $L$, a finite set $S$ of rates and
+multiplicities $m_q$, this is $z\mapsto\sum_{q\in S}\frac{m_q(L-q)q/L}{z+q}$. Only positive
+arguments $z$ will be used.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan treats independent random choices. The two-alarm relative
-transform is the local observation model. -/
+§2.2.3, Theorem 2.21, p. 22. Vadhan treats independent random choices. This partial-fraction
+family is defined here. -/
 noncomputable def ratio (L : ℝ) (S : Finset ℝ) (m : ℝ → ℕ) (z : ℝ) :=
   ∑ q ∈ S, ((m q : ℝ)*(L-q)/L*q)/(z+q)
 
@@ -67,17 +63,15 @@ private theorem residue (S T : Finset ℝ) (a b : ℝ → ℝ) (pos : ∀ i ∈ 
     have nj := (mem_erase.mp hj).1; exact fun e ↦ nj (by linarith))
   simpa [w,hp] using sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right nz)
 
-/-- **Anonymous alarm ratios allow infinitely many total rates exactly for one rate class.**
-Take any finite roster of independent exponential clocks with positive rates and at least
-two clocks. Read only the ratio of second-alarm to first-alarm transforms at all positive
-arguments. A rival can change every multiplicity, including the total number of clocks.
-The set of compatible total rates is finite exactly when the original roster has two or
-more distinct individual rates. With only one rate class even the aggregate rate has
-infinitely many alternatives. Neither alarm reports the winning names.
+/-- **Finitely many compatible totals exactly for at least two rates.** Let $L>0$, let each
+$q\in S$ satisfy $0<q<L$ with $m_q>0$, and let $\sum_{q\in S}m_q(L-q)=L$. Call $K$
+compatible when some finite $T$ and multiplicities $n$ satisfy the same conditions at $K$
+and give the same value of `ratio` at every positive argument. The set of compatible $K$
+is finite exactly when $S$ has at least two elements.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies sums of independent random variables. The finiteness
-criterion with an unknown clock count and only a relative survey is proved here. -/
+criterion is derived here. -/
 theorem finite_iff (L : ℝ) (S : Finset ℝ) (m : ℝ → ℕ) (total : 0 < L)
     (rates : ∀ q ∈ S, 0 < q ∧ q < L ∧ 0 < m q) (mass : (∑ q ∈ S, (m q : ℝ) * (L - q)) = L) :
     let fits := {K : ℝ | ∃ T : Finset ℝ, ∃ n : ℝ → ℕ, 0<K ∧
