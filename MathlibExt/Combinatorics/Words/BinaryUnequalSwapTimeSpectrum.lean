@@ -50,7 +50,7 @@ specifies the sorted binary word. Defined here. -/
 def Steps : Nat → List Bool → List Bool → Prop
   | 0,s,t => s=t | n+1,s,t => ∃ u, Move s u ∧ Steps n u t
 
-/-- **The inversion count gives the first sorting time and parity gives every later one.**
+/-- **The inversion count gives the first sorting time.**
 For a word containing both bits, the possible exact move counts are the inversion count
 plus any even number. A word missing one bit, including the empty word, permits only zero
 moves. The target is the word with all false letters before all true letters.
