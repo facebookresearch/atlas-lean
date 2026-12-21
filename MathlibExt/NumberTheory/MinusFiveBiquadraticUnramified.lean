@@ -41,8 +41,7 @@ minus-five field. Its relative different is the unit ideal; every finite ramific
 is one. This does not assert maximality among unramified abelian extensions.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
-v3.08, Remark 4.11 and footnote 2, p. 72. The discriminant calculation using the coprime
-quadratic discriminants and the tower formula is derived here. -/
+v3.08, Remark 4.11 and footnote 2, p. 72; Lemma 6.5 and Remark 6.6(c), pp. 100–101. -/
 public theorem minus_five_biquadratic_unramified_extension (L : Type*) [Field L] [NumberField L]
     (i s : L) (hi : i ^ 2 = -1) (hs : s ^ 2 = 5) (gen : ℚ⟮i⟯ ⊔ ℚ⟮s⟯ = ⊤) :
     let K := ℚ⟮i*s⟯
