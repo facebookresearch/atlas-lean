@@ -19,6 +19,7 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Intertwining maps of representations](intertwining-maps-of-representations/README.md)
 - [Coinvariants of a representation](coinvariants-of-a-representation/README.md)
 - [Invariant vectors of a representation](invariant-vectors-of-a-representation/README.md)
+- [Intertwining maps as fixed vectors in a space of linear maps](intertwining-maps-as-fixed-vectors.md)
 - [Schur's lemma for intertwining maps](schur-s-lemma-for-intertwining-maps/README.md)
 - [Representations as modules over monoid algebras](representations-as-modules-over-monoid-algebras/README.md)
 - [Stabilizers of vectors in representations](stabilizers-of-vectors-in-representations/README.md)
