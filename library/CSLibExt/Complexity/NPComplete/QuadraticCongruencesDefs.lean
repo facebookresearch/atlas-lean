@@ -15,10 +15,8 @@ public import Mathlib.Data.Nat.ModEq
 /-!
 # QUADRATIC CONGRUENCES: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.QuadraticCongruencesWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `QuadraticCongruencesFactoredDefs` builds on
-them.
+These definitions are used by `QuadraticCongruencesMemNP`, `QuadraticCongruencesHardness`, and
+`QuadraticCongruencesFactoredDefs`.
 
 INSTANCE: positive integers `a`, `b` and `c`. QUESTION: is there a positive integer `x < c`
 such that `x² ≡ a (mod b)`?
