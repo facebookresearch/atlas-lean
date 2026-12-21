@@ -18,13 +18,13 @@ Over a number field $K$, the obstruction to the existence of a global minimal We
 
 Statement prerequisites:
 
-- [A minimal equation with its scaling](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md), for local minimal Weierstrass equations at each finite place
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant ideal
+- [A minimal equation with its scaling](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md), for local minimal Weierstrass equations at each finite place
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant ideal
 
 Proof prerequisites:
 
-- [An equation attaining the minimal discriminant order everywhere generates the minimal lattice](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/minimal-lattice-eq-span-singleton.md), connecting a globally minimal equation to principality of the minimal differential lattice
-- [Uniqueness of minimal Weierstrass equations](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/exists-base-change-eq-of-is-minimal.md), for local uniqueness of minimal models up to unit scaling
+- [An equation attaining the minimal discriminant order everywhere generates the minimal lattice](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/minimal-lattice-eq-span-singleton.md), connecting a globally minimal equation to principality of the minimal differential lattice
+- [Uniqueness of minimal Weierstrass equations](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/exists-base-change-eq-of-is-minimal.md), for local uniqueness of minimal models up to unit scaling
 
 ## Sources
 

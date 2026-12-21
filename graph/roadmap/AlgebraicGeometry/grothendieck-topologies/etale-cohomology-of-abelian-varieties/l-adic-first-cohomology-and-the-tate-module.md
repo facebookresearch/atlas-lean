@@ -46,7 +46,7 @@ count through the Picard group follows his Lemma III.9.2.
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the étale cohomology groups $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$ and their
   identification with $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), \mathbb{Z}/\ell^m\mathbb{Z})$
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the

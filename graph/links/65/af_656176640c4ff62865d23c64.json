@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/acyclic-sets-in-planar-oriented-graphs/conjecture.md"}], "id": "af_656176640c4ff62865d23c64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted.conjecture"}}]}

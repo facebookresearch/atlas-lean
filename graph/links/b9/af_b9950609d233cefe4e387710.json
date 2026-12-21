@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/augmentation-ideal-filtration-mul-le.md"}], "id": "af_b9950609d233cefe4e387710", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.augmentationIdealFiltration_mul_le"}}]}

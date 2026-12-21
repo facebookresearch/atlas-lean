@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/dimension-compatible.md"}], "id": "af_f44a81ae92bbc327d53c04dc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.Parenthesization.DimensionCompatible"}}]}

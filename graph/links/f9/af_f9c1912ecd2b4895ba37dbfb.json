@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-gamma-core-facility-cost-four-two-two.md"}], "id": "af_f9c1912ecd2b4895ba37dbfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityCostShapley.isGammaCore_facilityCost_four_two_two"}}]}

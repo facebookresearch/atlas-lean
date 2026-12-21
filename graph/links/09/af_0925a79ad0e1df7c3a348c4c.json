@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/affine-of-mixed-order.md"}], "id": "af_0925a79ad0e1df7c3a348c4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrictCompetition.affine_of_mixed_order"}}]}

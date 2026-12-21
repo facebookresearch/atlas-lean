@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-a-bijection/weierstrass-param-of-mem.md"}], "id": "af_50a4bdcd27fb6256df514fec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.weierstrassParam_of_mem"}}]}

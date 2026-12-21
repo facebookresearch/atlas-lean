@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonicalization-of-the-concrete-binary-list-nat/normalized-nat-blocks-length-le.md"}], "id": "af_ade39acc8ec693accf472525", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.normalized_nat_blocks_length_le"}}]}

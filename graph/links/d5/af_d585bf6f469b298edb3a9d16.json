@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/minimum-degree-matching/exists-round.md"}], "id": "af_d585bf6f469b298edb3a9d16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.Round.exists_round"}}]}

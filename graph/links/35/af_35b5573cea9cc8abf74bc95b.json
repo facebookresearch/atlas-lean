@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/two-grid-iteration.md"}], "id": "af_35b5573cea9cc8abf74bc95b", "object": [{"location": {"declaration": "Matrix.TwoGridLevel.step"}}]}

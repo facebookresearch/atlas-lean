@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/polarized-test-configurations/given-generic-line-map.md"}], "id": "af_d35687d3bf0c27dce645844f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedTestConfigurations.givenGenericLineMap"}}]}

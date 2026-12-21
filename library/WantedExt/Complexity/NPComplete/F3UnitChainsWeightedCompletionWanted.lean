@@ -1,0 +1,69 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i` is NP-complete
+
+Source:
+V. S. Tanaev, Y. N. Sotskov and V. A. Strusevich, *Scheduling Theory. Multi-Stage Systems*,
+Mathematics and its Applications 285, Kluwer Academic Publishers, Dordrecht (1994),
+doi:10.1007/978-94-011-1192-8; recorded as strongly NP-hard (a minimal NP-hard problem) in
+P. Brucker and S. Knust, *Complexity results for scheduling problems*, class "Flow-shop problems
+without preemption" (University of Osnabrück,
+http://www2.informatik.uni-osnabrueck.de/knust/class/), problem `F3|p_ij=1;chains|Σw_iC_i`,
+credited to Tanaev et al. (1994).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletion
+
+open F3UnitChainsLateJobs (ChainsWellFormed IsSchedule)
+
+/-!
+# FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i` is NP-complete
+
+There are three machines `M₁, M₂, M₃` in a flow shop and `n` jobs. Each job `i` consists of three
+operations `O_i1, O_i2, O_i3` with unit processing times (`p_ij = 1`); `O_ij` is processed on
+`M_j`, and `O_i,j+1` cannot start before `O_ij` is completed. Each machine processes at most one
+operation at a time. The jobs are subject to precedence constraints forming chains (every job
+has at most one immediate predecessor and at most one immediate successor): if `i` precedes `j`,
+then `j` cannot start before `i` is completed. `C_i` is the completion time of the last operation
+of job `i`. Each job has a weight `w_i`. Given an integer `K`, the question is whether some
+feasible schedule has total weighted completion time `Σw_iC_i ≤ K`.
+
+The chain conditions and the schedule predicate are those of `F3UnitChainsLateJobsDefs`
+(`F3|p_ij=1;chains|ΣU_i`). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionMemNP`. This module states the
+remaining polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SAT reduces to FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: per the Brucker–Knust classification (*Complexity results for
+scheduling problems*, class "Flow-shop problems without preemption", minimal NP-hard),
+$F3|p_{ij} = 1; \mathrm{chains}|\sum w_i C_i$ is NP-hard in the strong sense (citing Tanaev, Sotskov
+and Strusevich (1994)). -/
+public theorem_wanted satDec_polyManyOneRed_f3UnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec f3UnitChainsWeightedCompletionDec
+
+end MetaMathlibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletion
