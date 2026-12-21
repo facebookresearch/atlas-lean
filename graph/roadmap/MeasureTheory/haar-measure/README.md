@@ -24,3 +24,4 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Inversion and right translation of Haar integrals with the modular character](haar-weighted-inversion/README.md)
 - [Multiplicative convolution of measures](multiplicative-convolution-of-measures/README.md)
 - [The distributive Haar character](the-distributive-haar-character/README.md)
+- [Real-line integral under scalar dilation](real-line-integral-under-scalar-dilation.md)

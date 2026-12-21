@@ -15,3 +15,4 @@
 - [Real powers with a nonpositive exponent reverse the order](rpow-le-rpow-of-nonpos.md)
 - [Real powers of a base at least one are nondecreasing in the exponent](rpow-le-rpow-of-exponent-le.md)
 - [Real powers of a base at most one decrease with the exponent](rpow-le-rpow-of-exponent-ge.md)
+- [Real part of a principal complex power with real exponent](real-part-of-a-principal-power.md)
