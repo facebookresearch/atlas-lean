@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/exact-solutions/chain-energy.md"}], "id": "af_b1fc60b75a45a58e5227a466", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainEnergy"}}]}

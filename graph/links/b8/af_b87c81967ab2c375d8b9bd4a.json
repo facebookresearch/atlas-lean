@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/static-stability-of-a-dry-atmosphere/buoyancy-deriv-rewrite.md"}], "id": "af_b87c81967ab2c375d8b9bd4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.buoyancy_deriv_rewrite"}}]}

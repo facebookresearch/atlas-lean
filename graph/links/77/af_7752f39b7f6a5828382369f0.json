@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/projections-onto-spiked-column-spaces/is-unit-transpose-mul-self-of-le-sorted.md"}], "id": "af_7752f39b7f6a5828382369f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isUnit_transpose_mul_self_of_le_sortedEigenvalue"}}]}

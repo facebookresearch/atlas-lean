@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/tendsto-binomial-real-singleton-poisson.md"}], "id": "af_065cfcadca7128ce53cca484", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_binomial_real_singleton_poisson"}}]}

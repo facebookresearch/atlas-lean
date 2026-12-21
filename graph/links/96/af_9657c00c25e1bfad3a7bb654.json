@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/regularity-of-sets-of-reals-from-determinacy/baire-measurable-set-of-determined.md"}], "id": "af_9657c00c25e1bfad3a7bb654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.DeterminacyWanted.baireMeasurableSet_of_determined"}}]}

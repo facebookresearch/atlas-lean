@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/gauss-zero-diffusivity.md"}], "id": "af_659977eb21d78f0808817820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.gauss_zero_diffusivity"}}]}

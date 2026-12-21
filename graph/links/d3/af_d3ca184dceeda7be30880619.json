@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/exists-eq-comp-finrank-range-eq-of-ker-l.md"}], "id": "af_d3ca184dceeda7be30880619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.exists_eq_comp_finrank_range_eq_of_ker_le"}}]}

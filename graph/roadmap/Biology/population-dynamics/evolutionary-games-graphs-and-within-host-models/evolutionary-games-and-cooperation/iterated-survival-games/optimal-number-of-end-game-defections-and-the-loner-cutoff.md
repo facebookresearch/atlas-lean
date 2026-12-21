@@ -24,7 +24,7 @@ a weighted average lying strictly between $a^2$ and $a$. If $a_0 < a_0^{*}$, a f
 
 ## Remarks
 
-The source gives the gain, its Eq. (19), without excluding $a_0 = a^2$ and $a_0 = bc$, where the formula divides by zero (Sect. 3.2). It treats $a_0 = a^2$ separately, with its Eqs. (21) and (22), and finds a finite optimum there too (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the gain there. Of $j_{\mathrm{opt}}$, its Eq. (15), the source says that it "exists when the argument of the logarithm in the numerator is positive" (Sect. 3); the formula is also undefined at $a_0 = a^2$, $a_0 = bc$ and $a_0 = c$.
+The source gives the gain, its Eq. (19), without excluding $a_0 = a^2$ and $a_0 = bc$, where the formula divides by zero (Sect. 3.2). It treats $a_0 = a^2$ separately, with its Eqs. (21) and (22), and finds a finite optimum there too (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the gain there. Of $j_{\mathrm{opt}}$, its Eq. (15), the source says that it exists as soon as the logarithm in its numerator has a positive argument (Sect. 3); the formula is also undefined at $a_0 = a^2$, $a_0 = bc$ and $a_0 = c$.
 
 ## Depends on
 

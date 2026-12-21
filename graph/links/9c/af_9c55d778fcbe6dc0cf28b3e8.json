@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/is-edt0-l-iff-rational.md"}], "id": "af_9c55d778fcbe6dc0cf28b3e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.isEDT0L_iff_rational"}}]}

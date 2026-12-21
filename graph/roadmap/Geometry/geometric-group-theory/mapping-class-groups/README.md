@@ -1,6 +1,6 @@
 # Mapping class groups and surfaces
 
-Mapping class groups of orientable surfaces, geometric and algebraic intersection numbers, the bigon criterion for minimal position, $\mathrm{Mod}(T^2) \cong \mathrm{SL}_2(\mathbb{Z})$, Dehn twists and their conjugation, commutativity, braid, and lantern relations, the Alexander method, the Birman exact sequence, Dehn–Lickorish and Humphries twist generation, the Dehn–Nielsen–Baer theorem, the symplectic representation and Torelli group, Harvey's curve complex, the Nielsen–Thurston classification, and Masur–Minsky hyperbolicity of the curve complex.
+The pages introduce mapping classes, intersection numbers, Dehn twists and their relations. They also discuss generation and the curve complex, as well as the action of mapping classes on first homology and their outer action on the surface fundamental group.
 
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
 - [Geometric and algebraic intersection numbers on a surface](geometric-and-algebraic-intersection-numbers.md)
@@ -16,5 +16,9 @@ Mapping class groups of orientable surfaces, geometric and algebraic intersectio
 - [Dehn–Nielsen–Baer theorem](dehn-nielsen-baer-theorem.md)
 - [Symplectic representation and the Torelli group](symplectic-representation-and-torelli-group.md)
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
-- [Nielsen–Thurston classification of surface homeomorphisms](nielsen-thurston-classification.md)
+- [Teichmüller displacement of a mapping class](teichmuller-displacement-of-a-mapping-class.md)
+- [Short curves along a minimizing sequence for an unattained displacement](short-curves-along-minimizing-sequences.md)
+- [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
+- [An invariant Teichmüller line at a positive displacement minimum](invariant-line-at-minimal-displacement.md)
+- [Nielsen–Thurston classification of surface homeomorphisms](classification-of-mapping-classes.md)
 - [Masur–Minsky theorem: hyperbolicity of the curve complex](masur-minsky-hyperbolicity-of-curve-complex.md)

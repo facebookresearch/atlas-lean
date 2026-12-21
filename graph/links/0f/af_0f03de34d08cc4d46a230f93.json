@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/cotensor-ordinary-comparison/map.md"}], "id": "af_0f03de34d08cc4d46a230f93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.CotensorOrdinaryComparison.map"}}]}

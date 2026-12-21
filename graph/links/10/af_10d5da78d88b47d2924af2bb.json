@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/scalar-invariants/fixed-equiv.md"}], "id": "af_10d5da78d88b47d2924af2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.LensInvariants.fixedEquiv"}}]}

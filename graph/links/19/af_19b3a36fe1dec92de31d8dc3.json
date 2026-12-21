@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/troll-traveler/value-eq-resistance.md"}], "id": "af_19b3a36fe1dec92de31d8dc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TrollTraveler.Network.value_eq_resistance"}}]}

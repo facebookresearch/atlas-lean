@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/operon-dynamics-with-state-dependent-delays/has-goodwin-dynamics.md"}], "id": "af_6af6d4d496a0d709170f5720", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GoodwinOperonWanted.HasGoodwinDynamics"}}]}

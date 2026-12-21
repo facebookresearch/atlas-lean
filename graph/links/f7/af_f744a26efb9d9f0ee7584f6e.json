@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/harmonic-tail-le-log-sub-log.md"}], "id": "af_f744a26efb9d9f0ee7584f6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.harmonicTail_le_log_sub_log"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/split-extension-iso-hom-snd.md"}], "id": "af_1205c4c33953f8dace8fbeac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.splitExtensionIso_hom_snd"}}]}

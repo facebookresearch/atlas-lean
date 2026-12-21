@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/persistent-whole-entry-input-snapshot/entry-snapshot-permutation.md"}], "id": "af_b1ef5f7e4472f40808d3f3d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.EntrySnapshotPermutation"}}]}

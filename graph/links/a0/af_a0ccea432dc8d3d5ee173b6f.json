@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-iff.md"}], "id": "af_a0ccea432dc8d3d5ee173b6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.MoebiusInversion.moebius_inversion_iff"}}]}

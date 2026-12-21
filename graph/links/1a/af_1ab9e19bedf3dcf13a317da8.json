@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/normed-space-of-eventually-bounded.md"}], "id": "af_1ab9e19bedf3dcf13a317da8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.normedSpaceOfEventuallyBounded"}}]}

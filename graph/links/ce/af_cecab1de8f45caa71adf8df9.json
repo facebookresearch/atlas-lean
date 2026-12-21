@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/coordinate-plane-is-midpoint-iff.md"}], "id": "af_cecab1de8f45caa71adf8df9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.coordinatePlane_isMidpoint_iff"}}]}

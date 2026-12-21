@@ -12,7 +12,7 @@ There is a voltage `V*` with `0 < V* < 15` mV such that
   other eigenvalue has negative real part; in particular `0` is not an eigenvalue;
 - for every `W` with `0 ≤ W < V*`, the Jacobian at the branch point over `W`, an equilibrium for the
   current `I∞(W)`, is
-  [Hurwitz](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
+  [Hurwitz](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
 
 So, going up the branch from rest, `V*` is the first voltage at which the Jacobian stops being
 Hurwitz. This is the [conditional form](exists-spectral-hopf-candidate-of-deriv.md) with its

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/is-perron-number-3.md"}], "id": "af_5b9ffdf3c54f743c7a145a45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsSalemNumber.isPerronNumber"}}]}
