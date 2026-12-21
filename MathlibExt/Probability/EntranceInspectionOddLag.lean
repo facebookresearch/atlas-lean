@@ -28,8 +28,7 @@ open Matrix Finset
 /-- **Unnormalized survival total at an inspection inside a finite block.**
 For a symmetric substochastic transition matrix $K$ restricted to the block, sum all
 entries of $K^k$. Dividing by the number of block states gives survival for $k$ more
-steps when the inspected state is uniform. In a symmetric ambient walk the stationary
-entrance weight of a site is proportional to one minus its within-block row sum.
+steps when the inspected state is uniform.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
@@ -39,13 +38,42 @@ entrance and inspection samplers is local. -/
 noncomputable def total {I : Type*} [Fintype I] [DecidableEq I] (K : Matrix I I ℝ) (k : ℕ) :=
   ∑ i,∑ j,(K^k) i j
 
+/-- **Survival total from the row-deficit starting weights.**
+For a symmetric real matrix $K$ on a finite block and every $k$, weighting each site $i$ by its
+row deficit $1-\sum_j K_{ij}$ and summing the entries of row $i$ of $K^k$ gives
+`total K k - total K (k + 1)`.
+
+Source: derived here. -/
+theorem deficit_total {I : Type*} [Fintype I] [DecidableEq I] (K : Matrix I I ℝ)
+    (sym : K.IsHermitian) (k : ℕ) :
+    (∑ i, (1 - ∑ j, K i j) * ∑ j, (K ^ k) i j) = total K k - total K (k + 1) := by
+  have symm (i l : I) : K i l = K l i := by
+    have h := congrFun (congrFun sym l) i
+    simpa [Matrix.conjTranspose_apply] using h
+  have swap (g : I → I → I → ℝ) : ∑ x, ∑ y, ∑ z, g x y z = ∑ z, ∑ y, ∑ x, g x y z := by
+    calc ∑ x, ∑ y, ∑ z, g x y z = ∑ x, ∑ z, ∑ y, g x y z :=
+          sum_congr rfl fun x _ => sum_comm
+      _ = ∑ z, ∑ x, ∑ y, g x y z := sum_comm
+      _ = ∑ z, ∑ y, ∑ x, g x y z := sum_congr rfl fun z _ => sum_comm
+  simp only [sub_mul, one_mul, sum_sub_distrib, total]
+  congr 1
+  rw [pow_succ']
+  simp only [Matrix.mul_apply, sum_mul, mul_sum]
+  rw [swap (fun x y z => K x z * (K ^ k) x y)]
+  apply sum_congr rfl; intro z _
+  apply sum_congr rfl; intro y _
+  apply sum_congr rfl; intro x _
+  rw [symm]
+
 /-- **Coincidence of entrance and inspection survival at one odd lag forces equal escape rates.**
 Take a nonempty finite block with symmetric nonnegative internal transition weights
-and row sums at most one, at least one strictly less than one. At any odd lag $2m+3$,
-compare a uniform inspection with a stationary block entrance, whose starting weights
-are the row deficits. The two survival chances agree exactly when all sites have the
-same within-block survival probability. The equality is cross-multiplied using the
-block size and total entrance mass. No positivity of the matrix eigenvalues is needed.
+and row sums at most one, at least one strictly less than one. At any odd lag $k=2m+3$,
+compare a uniform start with the start whose weights are the row deficits
+$1-\sum_j K_{ij}$, with total $E$. Survival for $k$ steps is `total K k` divided by the block
+size $N$ for the uniform start, and `total K k - total K (k + 1)` divided by $E$ for the
+row-deficit start (`deficit_total`). The two agree exactly when all sites have the same
+within-block survival probability. The equality is cross-multiplied using $N$ and $E$. No
+positivity of the matrix eigenvalues is needed.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
