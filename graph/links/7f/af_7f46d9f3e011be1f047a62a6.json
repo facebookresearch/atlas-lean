@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/finite-binary-sessions/multiparty/multiparty-session-types-guarded-recursive-globa/raw-nodes.md"}], "id": "af_7f46d9f3e011be1f047a62a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.RecType.rawNodes"}}]}

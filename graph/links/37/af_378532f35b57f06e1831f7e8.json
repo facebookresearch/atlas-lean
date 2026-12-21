@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-model/balance-eq-mul.md"}], "id": "af_378532f35b57f06e1831f7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsImmigration.balance_eq_mul"}}]}

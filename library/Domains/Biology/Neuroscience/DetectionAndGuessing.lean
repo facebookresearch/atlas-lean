@@ -42,20 +42,21 @@ answering “old” to a new item, the branch equations are `H = D + (1 - D) * g
 
 namespace Domains.Biology.DetectionAndGuessing
 
-set_option linter.unusedVariables false in
 /-- Detection and guessing in the symmetric two-high-threshold model of old–new recognition.
-The same detection probability `D ∈ [0, 1]` applies to studied and unstudied items. Detection
-always gives the correct response; otherwise an observer answers “old” with probability
-`g ∈ [0, 1]`, independent of item status. The branch equations `hH` and `hF` specify the model,
-rather than a general recognition process. They imply `D = H - F` and, for `D < 1`,
-`g = F / (1 - D)`. At `D = 1`, the rates are `(1, 0)` for every admissible guessing probability,
-so guessing is not identifiable. Population rates with `H < F` cannot satisfy this model.
+Let `D ∈ [0, 1]` and let `g, H, F : ℝ` satisfy the branch equations `H = D + (1 - D) * g` and
+`F = (1 - D) * g`. These algebraic equations imply `D = H - F`, `¬ H < F`, `g = F / (1 - D)`
+when `D < 1`, and at `D = 1` that `(H, F) = (1, 0)` and the same branch equations hold for every
+admissible guessing probability `g' ∈ [0, 1]`, so guessing is not identifiable. When `g ∈ [0, 1]`,
+`D`, `g`, `H`, and `F` carry their probabilistic interpretation as detection, guessing, hit, and
+false-alarm probabilities in the symmetric two-high-threshold model.
 
 Source: H. Hill and S. Windmann, “Examining Event-Related Potential (ERP) Correlates of Decision
 Bias in Recognition Memory Judgments”, PLoS ONE 9(9) (2014), e106411, Fig. 1, two-high-threshold
-branch equations [1]–[2] and their inversion, https://doi.org/10.1371/journal.pone.0106411. -/
+branch equations [1]–[2] and their inversion, https://doi.org/10.1371/journal.pone.0106411.
+The source assumes `g ∈ [0, 1]` as a conditional guessing probability; the real-valued algebraic
+extension for arbitrary real `g` is derived here. -/
 public theorem detection_and_guessing (D g H F : ℝ)
-    (hD : D ∈ Set.Icc (0 : ℝ) 1) (hg : g ∈ Set.Icc (0 : ℝ) 1)
+    (hD : D ∈ Set.Icc (0 : ℝ) 1)
     (hH : H = D + (1 - D) * g) (hF : F = (1 - D) * g) :
     D = H - F ∧
       (D < 1 → g = F / (1 - D)) ∧

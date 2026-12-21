@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-model/eq-of-initial.md"}], "id": "af_e652700424b744f292023ed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsMetapopulation.IsSolution.eq_of_initial"}}]}

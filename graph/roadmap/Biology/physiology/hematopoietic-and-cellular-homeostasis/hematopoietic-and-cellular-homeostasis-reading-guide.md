@@ -6,8 +6,8 @@ Renewal models make the consequence visible: the characteristic equation samples
 
 ## Depends on
 
-- [Leslie matrix](../../population-dynamics/age-and-stage-structured-populations/leslie-matrix-model/leslie-matrix.md)
-- [Survivorship](../../population-dynamics/age-and-stage-structured-populations/leslie-matrix-model/survivorship.md)
+- [Leslie matrix](../../population-dynamics/structured-population-models-and-demography/leslie-matrix-model/leslie-matrix.md)
+- [Survivorship](../../population-dynamics/structured-population-models-and-demography/leslie-matrix-model/survivorship.md)
 
 ## Sources
 

@@ -12,7 +12,7 @@ The quantity subtracted per unit time is $h$, independent of the current state. 
 
 ## Related topics
 
-- [Harvested logistic trajectory](../../../../../../Biology/population-dynamics/single-species-growth-and-delays/logistic-growth-equation/harvest-traj.md): the removal term there is proportional to the state, not constant.
+- [Harvested logistic trajectory](../../../../../../Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/harvest-traj.md): the removal term there is proportional to the state, not constant.
 
 ## Sources
 

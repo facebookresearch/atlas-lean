@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/integrating-a-noise-stability-bound-over-the-noi/roe-log-gain-four.md"}], "id": "af_5397350f5155f7d1324878ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.roe_logGain_four"}}]}

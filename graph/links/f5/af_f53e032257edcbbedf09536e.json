@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/plane-poiseuille-flow-witness.md"}], "id": "af_f53e032257edcbbedf09536e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.planePoiseuilleFlow_witness"}}]}

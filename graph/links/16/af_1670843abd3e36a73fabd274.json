@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-model/one-sub-immigration-eq-mul.md"}], "id": "af_1670843abd3e36a73fabd274", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsImmigration.one_sub_immigrationEq_mul"}}]}

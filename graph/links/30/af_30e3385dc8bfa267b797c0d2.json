@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/chemostat/birth-activity.md"}], "id": "af_30e3385dc8bfa267b797c0d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AgeStructuredChemostatStabilizationWanted.birthActivity"}}]}

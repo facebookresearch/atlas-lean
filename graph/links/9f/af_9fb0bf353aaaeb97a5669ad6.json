@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/mk-sum-monomial-eq-iff.md"}], "id": "af_9fb0bf353aaaeb97a5669ad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NegacyclicRing.mk_sum_monomial_eq_iff"}}]}

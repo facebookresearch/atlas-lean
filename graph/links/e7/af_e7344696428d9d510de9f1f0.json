@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/df-to-corpus.md"}], "id": "af_e7344696428d9d510de9f1f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.TermListCollection.df_toCorpus"}}]}

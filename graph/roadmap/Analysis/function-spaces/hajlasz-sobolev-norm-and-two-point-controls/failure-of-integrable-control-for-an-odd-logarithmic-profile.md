@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [Change of variables in the Lebesgue integral on the line](../../real-functions/integration/change-of-variables-on-an-interval.md): reflection preserves null sets, so almost every $0<x<1/2$ and its negative both lie outside $N$. The two values differ by $2/|\log x|$ and their distance is $2x$. Integrate the resulting lower bound on $g(x)+g(-x)$ on the positive half-interval; by reflection its integral equals that of $g$ on all of $I$.
-- [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): after substituting $t=-\log x$, the lower bound has integral $\int_{\log 2}^{\infty}dt/t$, which diverges.
+- [Integral affine reciprocal](../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): after substituting $t=-\log x$, the lower bound has integral $\int_{\log 2}^{\infty}dt/t$, which diverges.
 
 ## Sources
 

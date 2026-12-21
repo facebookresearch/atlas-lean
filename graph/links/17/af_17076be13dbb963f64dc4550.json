@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/network.md"}], "id": "af_17076be13dbb963f64dc4550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ComplexBalancedGLV.EGraph.network"}}]}

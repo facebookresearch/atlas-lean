@@ -9,7 +9,7 @@ Take $F = \mathrm{SINK} \circ \mathrm{XOR}^n$, where $\mathrm{SINK}$ reads the $
 ## Depends on
 
 - [Approximate rank and the log-approximate-rank conjecture](approximate-rank.md)
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
 
 ## Proof depends on
 

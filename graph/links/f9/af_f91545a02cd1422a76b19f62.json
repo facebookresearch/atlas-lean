@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/chemostat/feed-activity.md"}], "id": "af_f91545a02cd1422a76b19f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AgeStructuredChemostatStabilizationWanted.feedActivity"}}]}

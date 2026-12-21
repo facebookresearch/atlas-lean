@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-model/is-lyapunov-stable-2.md"}], "id": "af_f8ddda49546f0d757a347963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsMetapopulation.IsLyapunovStable"}}]}

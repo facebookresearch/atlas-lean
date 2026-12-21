@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/derived-quiver-stability/slicing-laws.md"}], "id": "af_bd30c982116b6d13dbc5559c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DerivedQuiverStability.SlicingLaws"}}]}

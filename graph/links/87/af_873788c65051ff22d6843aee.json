@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/partial-bridge/maximal-adjoint-eq-adjoint.md"}], "id": "af_873788c65051ff22d6843aee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.DenselyDefinedRightPartialOperator.maximalAdjoint_eq_adjoint"}}]}

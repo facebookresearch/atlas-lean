@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/chemostat/state-space.md"}], "id": "af_adf2e909d21e1454bcdef109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ChemostatFeedbackStabilizationWanted.stateSpace"}}]}

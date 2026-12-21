@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/left-exact-reflective-modalities/of-idempotent-monad-to-monad.md"}], "id": "af_16c03914ed40c90eabda19ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.LeftExactModality.ofIdempotentMonad_toMonad"}}]}

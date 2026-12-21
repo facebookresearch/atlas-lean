@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-model/abs-sub-le-exp-of-eq.md"}], "id": "af_3511d97e684b1161eae6a999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsImmigration.IsSolution.abs_sub_le_exp_of_eq"}}]}

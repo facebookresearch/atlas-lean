@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/incomplete-lt-depth.md"}], "id": "af_5b1dbedb9c306e6828970491", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.Schedule.incomplete_lt_depth"}}]}

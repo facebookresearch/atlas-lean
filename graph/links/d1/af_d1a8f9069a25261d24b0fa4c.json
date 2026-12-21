@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/generalized-reed-solomon/dual-code.md"}], "id": "af_d1a8f9069a25261d24b0fa4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GeneralizedReedSolomon.dual_code"}}]}

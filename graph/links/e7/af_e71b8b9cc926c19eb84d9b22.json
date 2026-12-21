@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/chemostat/continuum-biofilm-models/lifespan.md"}], "id": "af_e71b8b9cc926c19eb84d9b22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FreeBoundaryBiofilmWanted.lifespan"}}]}

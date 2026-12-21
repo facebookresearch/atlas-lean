@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/species-interactions-and-chemostats/chemostat/continuum-biofilm-models/state-2.md"}], "id": "af_b2319ec54afcac43d906eb05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FreeBoundaryBiofilmWanted.State"}}]}

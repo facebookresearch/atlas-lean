@@ -19,7 +19,7 @@ For $x'=kx(M-x)-h$ with $k,M>0$ and $h\ge0$, let $h_*=kM^2/4$. The real equilibr
 
 ## Related topics
 
-- [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](../../../../../../Biology/population-dynamics/single-species-growth-and-delays/logistic-growth-equation/schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md): that model varies fishing effort and maximizes an equilibrium yield; here the removal rate is fixed independently of the stock.
+- [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](../../../../../../Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md): that model varies fishing effort and maximizes an equilibrium yield; here the removal rate is fixed independently of the stock.
 
 ## Sources
 

@@ -34,7 +34,7 @@ With $M_S=\boldsymbol\kappa(t)M$, the female equation reads $\dot F=(1-r)\rho\bi
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

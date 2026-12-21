@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/cond-exp-ae-eq-of-affine-add-gaussian-re.md"}], "id": "af_d6038276d168fc972656fbb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.condExp_ae_eq_of_affine_add_gaussianReal"}}]}

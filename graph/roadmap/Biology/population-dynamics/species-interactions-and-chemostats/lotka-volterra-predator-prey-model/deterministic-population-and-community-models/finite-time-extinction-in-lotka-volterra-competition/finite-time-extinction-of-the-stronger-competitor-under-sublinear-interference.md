@@ -34,7 +34,7 @@ Then there is $q^*\in(0,1)$ such that for every $0<q<q^*$ there are two interior
 
 ## Depends on
 
-- [Explicit solution of the logistic equation](../../../../single-species-growth-and-delays/logistic-growth-equation/logistic.md)
+- [Explicit solution of the logistic equation](../../../../logistic-and-delayed-growth/logistic-growth-equation/logistic.md)
 
 ## Expansion
 

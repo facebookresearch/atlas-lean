@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-bounds-on-boxes/eval-mem-icc-bernstein-coeff.md"}], "id": "af_4e5068e89fe3de9a6d8dedc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_mem_Icc_bernsteinCoeff"}}]}

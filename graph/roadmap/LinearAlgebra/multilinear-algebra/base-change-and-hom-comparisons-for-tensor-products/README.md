@@ -15,3 +15,11 @@ Tensor products under extension and change of scalars, balanced tensor products 
 - [Quotient tensor injectivity](ker-le-ideal-smul-top-iff-base-change-qu.md)
 - [Compatible scalar tensor comparisons](equiv-of-compatible-smul-naturality.md)
 - [Algebra Tensor Hom](algebra-tensor-hom-equiv.md)
+
+- [Tensor products of modules](tensor-products-of-modules/README.md)
+- [Indexed tensor products of direct sums](indexed-tensor-products-of-direct-sums/README.md)
+- [Extending a basis by scalar extension](extending-a-basis-by-scalar-extension/README.md)
+- [Tensoring commutes with module direct limits](tensoring-commutes-with-module-direct-limits/README.md)
+- [An equational test for a vanishing tensor sum](an-equational-test-for-a-vanishing-tensor-sum/README.md)
+- [Tensor products of opposite algebras](tensor-products-of-opposite-algebras/README.md)
+- [Multiplication of two submodule tensors](multiplication-of-two-submodule-tensors/README.md)

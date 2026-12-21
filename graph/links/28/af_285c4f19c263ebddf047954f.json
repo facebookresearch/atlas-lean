@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-on-a-patch-network/mem-icc.md"}], "id": "af_285c4f19c263ebddf047954f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsNetwork.IsSolution.mem_Icc"}}]}

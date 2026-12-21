@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/exterior-pos-def.md"}], "id": "af_5fd1d46508853fb9f4031e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.SchurStrictPositivity.exterior_posDef"}}]}

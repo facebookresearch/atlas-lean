@@ -59,19 +59,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`strongConnectivityAugmentationWeightsOneTwo_mem_NP`) and a
-polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
-(`Cslib.CookLevin.satDec`), in `satDec_polyManyOneRed_strongConnectivityAugmentationWeightsOneTwo`.
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_strongConnectivityAugmentationWeightsOneTwo`. Membership in
+`Cslib.Complexity.NP` is proved by `strongConnectivityAugmentationWeightsOneTwo_mem_NP` in
+`CSLibExt.Complexity.NPComplete.StrongConnectivityAugmentationWeightsOneTwoMemNP`.
 `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
 `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
-
-/-- **STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted strongConnectivityAugmentationWeightsOneTwo_mem_NP :
-    strongConnectivityAugmentationWeightsOneTwoDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs.** The
 reduction is polynomial-time and preserves the decision on every bit string.

@@ -1,15 +1,11 @@
-# Population and evolutionary dynamics
+# Population dynamics
 
-Differential-equation and matrix models of population growth, structure, species interaction and evolutionary change, such as logistic growth, predator–prey systems, metapopulations, replicator dynamics, quasispecies and Leslie matrices, and the life tables and direct standardization of demography.
+Mathematical models of population growth, age and stage structure, ecological interactions, spatial metapopulations, evolutionary game theory, adaptive dynamics and within-host evolution.
 
-## Reading order
-
-The subfields run in course order: single-species growth and delays, then age- and stage-structured populations, species interactions and chemostats, metapopulations, replicator dynamics and evolutionary stability, and adaptive dynamics; stochastic and graph-based evolutionary models come last.
-
-- [Single-species growth and delays](single-species-growth-and-delays/README.md): logistic growth, the Hutchinson delayed logistic equation and its Hopf bifurcation.
-- [Age- and stage-structured populations](age-and-stage-structured-populations/README.md): life tables and standardization, the Leslie matrix and matrix population models.
-- [Species interactions and chemostats](species-interactions-and-chemostats/README.md): Lotka–Volterra predator–prey dynamics and the chemostat.
-- [Metapopulations](metapopulations/README.md): the Levins model and metapopulations on a patch network.
-- [Replicator dynamics and evolutionary stability](replicator-dynamics-and-evolutionary-stability/README.md): replicator dynamics, the folk theorem, evolutionarily stable states, zero-determinant strategies and the isothermal theorem.
-- [Adaptive dynamics, selection–mutation and tumour growth](adaptive-dynamics-and-selection-mutation-models/README.md): quasispecies, adaptive-dynamics singular strategies, phenotype-structured selection–mutation models and tumour growth.
-- [Evolutionary games, graph dynamics and within-host models](evolutionary-games-graphs-and-within-host-models/README.md): Moran processes and games on graphs, repeated games, and within-host, microbial and prebiotic models.
+- [Logistic and delayed growth](logistic-and-delayed-growth/README.md): logistic growth, delayed logistic equations, Hopf bifurcations and piecewise-constant growth models.
+- [Structured population models and demography](structured-population-models-and-demography/README.md): Leslie and matrix population models, life tables, demography, moment recursions and phenotype-structured models.
+- [Species interactions and chemostats](species-interactions-and-chemostats/README.md): Lotka–Volterra predator–prey and competition systems, harvesting and microbial chemostat models.
+- [Metapopulations](metapopulations/README.md): Levins metapopulation models and patch-network occupancy dynamics.
+- [Replicator dynamics and evolutionary stability](replicator-dynamics-and-evolutionary-stability/README.md): replicator equations, Lotka–Volterra equivalence, evolutionarily stable states, evolutionary graphs and iterated games.
+- [Adaptive dynamics and selection–mutation models](adaptive-dynamics-and-selection-mutation-models/README.md): adaptive dynamics singular strategies, invasion, quasispecies error thresholds, nonlocal selection–mutation equations and tumour growth.
+- [Evolutionary games, graphs and within-host models](evolutionary-games-graphs-and-within-host-models/README.md): evolutionary games on graphs, social dilemmas and within-host evolutionary models.

@@ -126,34 +126,6 @@ theorem hasSum_pow_of_rowSum_lt_one {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem inv_one_sub_nonneg_of_rowSum_lt_one {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA0 : ∀ i j, 0 ≤ A i j) (hrow : ∀ i, ∑ j, A i j < 1) (i j : ι) :
     0 ≤ (1 - A)⁻¹ i j := by
-  let _ : NormedRing (Matrix ι ι ℝ) := Matrix.linftyOpNormedRing
-  let _ : NormedAlgebra ℝ (Matrix ι ι ℝ) := Matrix.linftyOpNormedAlgebra
-  let _ : CompleteSpace (Matrix ι ι ℝ) := FiniteDimensional.completeSpace ℝ (Matrix ι ι ℝ)
-  have hnorm : ‖A‖ < 1 := by
-    have hnorm_eq : ‖A‖ = ↑((Finset.univ : Finset ι).sup fun i => ∑ j, ‖A i j‖₊) :=
-      Matrix.linfty_opNorm_def A
-    rw [hnorm_eq, ← NNReal.coe_one, NNReal.coe_lt_coe]
-    rw [Finset.sup_lt_iff (by simp : (⊥ : NNReal) < 1)]
-    intro i _
-    rw [← NNReal.coe_lt_coe, NNReal.coe_sum, NNReal.coe_one]
-    simp_rw [coe_nnNorm, show ∀ j, ‖A i j‖ = A i j from fun j => Real.norm_of_nonneg (hA0 i j)]
-    exact hrow i
-  have hsum_mat : HasSum (fun n : ℕ => A ^ n) (∑' n : ℕ, A ^ n) :=
-    (summable_geometric_of_norm_lt_one hnorm).hasSum
-  have hinv : (1 - A)⁻¹ = ∑' n : ℕ, A ^ n :=
-    Matrix.inv_eq_left_inv (geom_series_mul_neg A hnorm)
-  have hbound : ∀ (M : Matrix ι ι ℝ) (i j : ι), ‖M i j‖ ≤ 1 * ‖M‖ := by
-    intro M i j
-    rw [one_mul]
-    have hnorm_eq : ‖M‖ = ↑((Finset.univ : Finset ι).sup fun i => ∑ j, ‖M i j‖₊) :=
-      Matrix.linfty_opNorm_def M
-    rw [hnorm_eq, ← coe_nnNorm]
-    norm_cast
-    calc ‖M i j‖₊ ≤ ∑ j', ‖M i j'‖₊ :=
-            Finset.single_le_sum (f := fun j' => ‖M i j'‖₊) (fun j' _ => zero_le)
-              (Finset.mem_univ j)
-      _ ≤ (Finset.univ : Finset ι).sup fun i => ∑ j, ‖M i j‖₊ :=
-            Finset.le_sup (f := fun i => ∑ j, ‖M i j‖₊) (Finset.mem_univ i)
   have hpow : ∀ (n : ℕ) (i j : ι), 0 ≤ (A ^ n) i j := by
     intro n
     induction n with
@@ -162,14 +134,8 @@ theorem inv_one_sub_nonneg_of_rowSum_lt_one {ι : Type*} [Fintype ι] [Decidable
         intro i j
         rw [pow_succ', Matrix.mul_apply]
         exact Finset.sum_nonneg fun k _ => mul_nonneg (hA0 i k) (ih k j)
-  have hentry : HasSum (fun n : ℕ => (A ^ n) i j) ((1 - A)⁻¹ i j) := by
-    rw [hinv]
-    let hφ := LinearMap.mkContinuous
-      ({ toFun := fun M : Matrix ι ι ℝ => M i j
-         map_add' := fun _ _ => rfl
-         map_smul' := fun _ _ => rfl } : (Matrix ι ι ℝ) →ₗ[ℝ] ℝ)
-      1 (fun M => hbound M i j)
-    exact hφ.hasSum hsum_mat
+  have hentry : HasSum (fun n : ℕ => (A ^ n) i j) ((1 - A)⁻¹ i j) :=
+    Pi.hasSum.mp (Pi.hasSum.mp (hasSum_pow_of_rowSum_lt_one hA0 hrow) i) j
   rw [← hentry.tsum_eq]
   exact tsum_nonneg (fun n => hpow n i j)
 

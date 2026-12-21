@@ -46,7 +46,7 @@ example {δ : ℝ → ℝ} (hδ : Measurable δ) :
     1 / 2 ≤ (Measure.dirac (0 : ℝ)).real {x | 0 < |δ x - 0|} ∨
       1 / 2 ≤ (Measure.dirac (0 : ℝ)).real {x | 0 < |δ x - 1|} := by
   exact exists_measureReal_failure_ge_half (fun _ : Bool => Measure.dirac (0 : ℝ))
-    (fun b => if b then (1 : ℝ) else 0) (θ := false) (θ' := true) rfl hδ le_rfl (by norm_num)
+    (fun b => if b then (1 : ℝ) else 0) (θ := false) (θ' := true) rfl hδ (by norm_num)
 
 /-- A fair coin on `Bool`. -/
 noncomputable def fairCoin : Measure Bool :=
@@ -69,7 +69,6 @@ example :
   intro P τ
   have hP : P true = P false := rfl
   have hδ : Measurable coinSign := Measurable.of_discrete
-  have hε : (0 : ℝ) ≤ 1 / 4 := by norm_num
   have hsep : 2 * (1 / 4 : ℝ) < |τ true - τ false| := by
     show 2 * (1 / 4 : ℝ) < |(0 : ℝ) - 1|
     norm_num
@@ -77,7 +76,7 @@ example :
     show IsProbabilityMeasure fairCoin
     infer_instance
   exact MathlibExt.Probability.Statistics.exists_measureReal_failure_ge_half
-    (δ := coinSign) (ε := 1 / 4) P τ hP hδ hε hsep
+    (δ := coinSign) (ε := 1 / 4) P τ hP hδ hsep
 
 /-- Boundary: at `2ε = |Δτ|` the success sets overlap (`1 / 2` lies in both). -/
 example : ¬ Disjoint ({x : ℝ | |x - (0 : ℝ)| ≤ 1 / 2} : Set ℝ)
@@ -95,7 +94,7 @@ example : ¬ Disjoint ({x : ℝ | |x - (0 : ℝ)| ≤ (0 : ℝ)} : Set ℝ)
   intro h
   exact (Set.disjoint_left.mp h h0) h0
 
-/-- Vacuity: with equal estimands the separation hypothesis is impossible. -/
+/-- Vacuity: with equal estimands the separation hypothesis is impossible for nonnegative `ε`. -/
 example (τ : Bool → ℝ) (h : τ true = τ false) :
     ¬ ∃ ε : ℝ, 0 ≤ ε ∧ 2 * ε < |τ true - τ false| := by
   intro ⟨ε, hε, hsep⟩
@@ -125,12 +124,11 @@ example :
   have hI : IsProbabilityMeasure (P true) := by
     show IsProbabilityMeasure fairCoin
     exact inferInstance
-  have hε : (0 : ℝ) ≤ 1 / 4 := by norm_num
   have hsep : 2 * (1 / 4 : ℝ) < |τ true - τ false| := by
     show 2 * (1 / 4 : ℝ) < |(0 : ℝ) - 1|
     norm_num
   exact MathlibExt.Probability.Statistics.exists_measureReal_failure_ge_half_kernel
-    P τ hP hε hsep
+    P τ hP hsep
 
 /-- Deterministic-kernel use: `Kernel.deterministic` recovers the deterministic bound as a
 corollary of the kernel bound. -/
@@ -147,12 +145,11 @@ example :
   have hI : IsProbabilityMeasure (P true) := by
     show IsProbabilityMeasure fairCoin
     exact inferInstance
-  have hε : (0 : ℝ) ≤ 1 / 4 := by norm_num
   have hsep : 2 * (1 / 4 : ℝ) < |τ true - τ false| := by
     show 2 * (1 / 4 : ℝ) < |(0 : ℝ) - 1|
     norm_num
   exact MathlibExt.Probability.Statistics.exists_measureReal_failure_ge_half_of_deterministic
-    P τ hP hδ hε hsep
+    P τ hP hδ hsep
 
 /-- Negative: when the outcome drives treatment, conditional independence fails, so no
 `StronglyIgnorable` hypothesis is available and the per-setting equation does not apply.

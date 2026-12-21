@@ -54,13 +54,13 @@ example : (Formula.neg (.ex (.neg (.pred 0 0)))).eval predModel rho = false := b
 
 -- The always-true *open* equality is not a member of the language of valid sentences.
 example : (taut 0).code ∉ finiteValidCodes := by
-  rw [code_mem_finiteValidCodes]
+  rw [finiteValidCodes, Formula.code_injective.mem_set_image]
   intro h
   exact (Nat.not_lt_zero 0) h.1.1
 example : topF.code ∈ finiteValidCodes := by
-  exact (code_mem_finiteValidCodes _).mpr ⟨trivial, fun _ _ _ ↦ rfl⟩
+  exact Formula.code_injective.mem_set_image.mpr ⟨trivial, fun _ _ _ ↦ rfl⟩
 example : Formula.bot.code ∉ finiteValidCodes := by
-  rw [code_mem_finiteValidCodes]
+  rw [finiteValidCodes, Formula.code_injective.mem_set_image]
   intro h
   exact Bool.noConfusion (h.2 0 (fun _ _ ↦ false) (fun _ ↦ 0))
 
@@ -76,10 +76,10 @@ example : (Formula.ge 2 same 2 split).eval predModel (fun _ ↦ 0) = true := by 
 example : (Formula.ge 2 split 2 same).eval predModel (fun _ ↦ 0) = false := by decide
 
 example : (Formula.ex (taut 0)).code ∈ finiteSatCodes := by
-  apply (code_mem_finiteSatCodes _).mpr
+  apply Formula.code_injective.mem_set_image.mpr
   exact ⟨0, fun _ _ ↦ false, fun _ ↦ 0, by decide⟩
 
 example : Formula.bot.code ∉ finiteSatCodes := by
-  rw [code_mem_finiteSatCodes]
+  rw [finiteSatCodes, Formula.code_injective.mem_set_image]
   rintro ⟨_, _, _, h⟩
   cases h

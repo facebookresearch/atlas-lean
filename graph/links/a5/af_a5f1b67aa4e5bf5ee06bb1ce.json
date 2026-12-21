@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/metapopulations/levins-metapopulation-on-a-patch-network/not-tendsto-zero-of-one-lt.md"}], "id": "af_a5f1b67aa4e5bf5ee06bb1ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsNetwork.not_tendsto_zero_of_one_lt"}}]}

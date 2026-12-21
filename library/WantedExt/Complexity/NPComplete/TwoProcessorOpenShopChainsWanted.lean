@@ -57,21 +57,16 @@ conditions (`m ≥ 1`, `m` tasks per job, `K ≥ 1`), adds `m = 2`, and requires
 chains on the jobs (`F3UnitChainsLateJobs.ChainsWellFormed`: distinct arcs naming jobs, no job
 with two immediate successors or two immediate predecessors, no cycle). Requiring every arc
 `(i, j)` to be respected makes every pair in the generated order respected. Binary encoding of
-all numbers. Membership in NP: the start times are a certificate, each below `K`.
+all numbers. The certificate records start and finish times, each at most `K`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopChainsMemNP`. This module asks for the
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **OPEN SHOP `O2|chains|C_max` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted twoProcessorOpenShopChains_mem_NP :
-    twoProcessorOpenShopChainsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to OPEN SHOP `O2|chains|C_max`.** The reduction is polynomial-time and preserves
 the decision on every bit string.

@@ -19,7 +19,7 @@ for all $t \ge 0$.
 Proof prerequisites:
 
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md), for $Z$
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md), for global existence
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md), for global existence
 
 ## Sources
 

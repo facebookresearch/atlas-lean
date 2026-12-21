@@ -44,9 +44,9 @@ every dimension are stated as well.
   sub-mean-value property, the setting in which the maximum principle extends beyond $C^2$.
 - [Fundamental solutions of the Laplacian](../fundamental-solutions-of-the-laplacian/README.md):
   the explicit harmonic functions behind Green's representation and the mean-value formulas.
-- [Heat equation](../../partial-differential-equations/heat-equation/README.md): the parabolic
+- [Heat equation](../../partial-differential-equations/parabolic-equations/heat-equation/README.md): the parabolic
   maximum principle on space-time cylinders, proved by the same perturbation argument.
-- [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):
+- [Weak solutions of elliptic equations](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/README.md):
   existence for the Dirichlet problem in $H^1_0(U)$, complementing the uniqueness of classical
   solutions above.
 - [Viscosity solutions of Hamilton–Jacobi equations](../../partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/README.md):

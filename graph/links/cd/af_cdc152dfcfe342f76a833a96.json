@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks/mathematical-programming-bounds-for-the-cme/stoich-vec.md"}], "id": "af_cdc152dfcfe342f76a833a96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.stoichVec"}}]}

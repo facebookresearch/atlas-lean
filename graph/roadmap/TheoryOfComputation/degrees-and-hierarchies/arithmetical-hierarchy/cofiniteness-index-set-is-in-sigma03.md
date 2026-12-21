@@ -2,7 +2,7 @@
 
 A computably enumerable set is cofinite exactly when some bound $n$ has the property that every larger number is eventually enumerated. This makes cofiniteness of $W_e$ a $\Sigma^0_3$ condition on the index $e$.
 
-Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked [definition page](../../computability/finiteness-problem-for-programs/finite-code.md), and write $W_e=\mathrm{dom}(\varphi_e)$. For $s\in\mathbb N$ let $W_{e,s}\subseteq W_e$ be a stage-$s$ approximation of $W_e$: the relation "$m\in W_{e,s}$" is computable in $(e,m,s)$, is nondecreasing in $s$, and $m\in W_e$ if and only if $m\in W_{e,s}$ for some $s$.
+Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked [definition page](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md), and write $W_e=\mathrm{dom}(\varphi_e)$. For $s\in\mathbb N$ let $W_{e,s}\subseteq W_e$ be a stage-$s$ approximation of $W_e$: the relation "$m\in W_{e,s}$" is computable in $(e,m,s)$, is nondecreasing in $s$, and $m\in W_e$ if and only if $m\in W_{e,s}$ for some $s$.
 
 **Theorem.** The set
 
@@ -21,7 +21,7 @@ $$
 ## Depends on
 
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
-- [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
+- [Codes with finite domain](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md)
 
 ## Proof depends on
 

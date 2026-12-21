@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/star-degree-reduction/prescribed-star-iff-inequalities.md"}], "id": "af_e2c4ba6db3de5d57ba7b14b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.prescribed_star_iff_inequalities"}}]}

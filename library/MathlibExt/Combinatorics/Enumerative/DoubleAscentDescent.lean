@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.PatternContainment
 public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
-import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -24,7 +24,10 @@ import Mathlib.Tactic.Ring
 # Double ascents and double descents of pattern-avoiding permutations
 
 `dascDdesGF_231_312` computes the joint generating function by splitting the avoiders
-according to the direction of their first comparison.
+according to the direction of their first comparison. The lemmas
+`isDoubleAscentAt_decomposeFin'Symm_succ`, `isDoubleDescentAt_decomposeFin'Symm_succ`,
+`isDoubleAscentAt_decomposeFin'Symm_zero` and `isDoubleDescentAt_decomposeFin'Symm_zero` say how
+putting a value in front of a permutation changes its double ascents and double descents.
 -/
 
 namespace MetaMathlibExt
@@ -90,6 +93,67 @@ public noncomputable def dascDdesGF (τ ρ : Equiv.Perm (Fin 3)) :
   PowerSeries.mk fun n => ∑ σ ∈ (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
     ¬ HasPattern σ τ ∧ ¬ HasPattern σ ρ),
       MvPolynomial.X 0 ^ permDoubleAscents σ * MvPolynomial.X 1 ^ permDoubleDescents σ
+
+/-- **Entries after prepending a value.** Let $\sigma$ be a permutation of $\{0, \dots, n\}$, let
+$p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ` be the permutation of
+$\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of $\sigma$ shifted up by
+one from $p$ on. For every natural number $k$ with $k + 1 < n + 2$, its entry at position $k + 1$
+is `p.succAbove (σ k)`.
+
+This is `Equiv.Perm.decomposeFin'Symm_succ` specialized to the position $j = k$, with the position
+$k + 1$ written as `⟨k + 1, hk⟩`. -/
+public theorem decomposeFin'Symm_mk_succ {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) (k : ℕ) (hk : k + 1 < n + 2) :
+    Equiv.Perm.decomposeFin'Symm p σ ⟨k + 1, hk⟩ = p.succAbove (σ ⟨k, by omega⟩) :=
+  Equiv.Perm.decomposeFin'Symm_succ p σ ⟨k, _⟩
+
+/-- **Double ascents after the first entry of a prepended permutation.** Let $\sigma$ be a
+permutation of $\{0, \dots, n\}$, let $p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ`
+be the permutation of $\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of
+$\sigma$ shifted up by one from $p$ on. For every position $i$ of $\sigma$, position $i + 1$ is a
+double ascent of `decomposeFin'Symm p σ` if and only if position $i$ is a double ascent of
+$\sigma$. -/
+public theorem isDoubleAscentAt_decomposeFin'Symm_succ {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
+    IsDoubleAscentAt (Equiv.Perm.decomposeFin'Symm p σ) i.succ ↔ IsDoubleAscentAt σ i := by
+  simp [IsDoubleAscentAt, decomposeFin'Symm_mk_succ, Nat.add_one_le_iff]
+
+/-- **Double descents after the first entry of a prepended permutation.** Let $\sigma$ be a
+permutation of $\{0, \dots, n\}$, let $p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ`
+be the permutation of $\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of
+$\sigma$ shifted up by one from $p$ on. For every position $i$ of $\sigma$, position $i + 1$ is a
+double descent of `decomposeFin'Symm p σ` if and only if position $i$ is a double descent of
+$\sigma$. -/
+public theorem isDoubleDescentAt_decomposeFin'Symm_succ {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
+    IsDoubleDescentAt (Equiv.Perm.decomposeFin'Symm p σ) i.succ ↔ IsDoubleDescentAt σ i := by
+  simp [IsDoubleDescentAt, decomposeFin'Symm_mk_succ, Nat.add_one_le_iff]
+
+/-- **Double ascent at the prepended entry.** Let $\sigma$ be a permutation of
+$\{0, \dots, n + 1\}$, let $p \in \{0, \dots, n + 2\}$, and let `decomposeFin'Symm p σ` be the
+permutation of $\{0, \dots, n + 2\}$ whose first entry is $p$, followed by the entries of $\sigma$
+shifted up by one from $p$ on. Position $0$ is a double ascent of `decomposeFin'Symm p σ` if and
+only if $p \le \sigma(0)$ and $\sigma(0) < \sigma(1)$. -/
+public theorem isDoubleAscentAt_decomposeFin'Symm_zero {n : ℕ} (p : Fin (n + 3))
+    (σ : Equiv.Perm (Fin (n + 2))) :
+    IsDoubleAscentAt (Equiv.Perm.decomposeFin'Symm p σ) 0 ↔
+      p ≤ (σ 0).castSucc ∧ σ 0 < σ (Fin.succ 0) := by
+  change (∃ _ : 0 + 2 < n + 3, p < p.succAbove (σ 0) ∧
+    p.succAbove (σ 0) < p.succAbove (σ (Fin.succ 0))) ↔ _
+  simp [Fin.lt_succAbove_iff_le_castSucc, show 0 + 2 < n + 3 by omega]
+
+/-- **Double descent at the prepended entry.** Let $\sigma$ be a permutation of
+$\{0, \dots, n + 1\}$, let $p \in \{0, \dots, n + 2\}$, and let `decomposeFin'Symm p σ` be the
+permutation of $\{0, \dots, n + 2\}$ whose first entry is $p$, followed by the entries of $\sigma$
+shifted up by one from $p$ on. Position $0$ is a double descent of `decomposeFin'Symm p σ` if and
+only if $\sigma(0) < p$ and $\sigma(1) < \sigma(0)$. -/
+public theorem isDoubleDescentAt_decomposeFin'Symm_zero {n : ℕ} (p : Fin (n + 3))
+    (σ : Equiv.Perm (Fin (n + 2))) :
+    IsDoubleDescentAt (Equiv.Perm.decomposeFin'Symm p σ) 0 ↔
+      (σ 0).castSucc < p ∧ σ (Fin.succ 0) < σ 0 := by
+  change (∃ _ : 0 + 2 < n + 3, p.succAbove (σ 0) < p ∧
+    p.succAbove (σ (Fin.succ 0)) < p.succAbove (σ 0)) ↔ _
+  simp [show 0 + 2 < n + 3 by omega]
 
 namespace dascDdesGF_231_312
 
@@ -218,44 +282,18 @@ private theorem total_insert {n : ℕ} (f : Perm (n + 2) → R) :
       _ = _ := by simp [Finset.sum_add_distrib]
   · simp [h]
 
-/-- For `p : Fin (n + 2)`, a permutation `σ` of `Fin (n + 1)`, and a natural number `k` with
-`k + 1 < n + 2`, the value of `insert p σ` at position $k + 1$ is `p.succAbove` applied to the
-value of `σ` at position $k$. -/
-private theorem insert_mk_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (k : ℕ)
-    (hk : k + 1 < n + 2) : insert p σ ⟨k + 1, hk⟩ = p.succAbove (σ ⟨k, by omega⟩) :=
-  decomposeFin'Symm_succ p σ ⟨k, _⟩
-
-private theorem ascent_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (i : Fin (n + 1)) :
-    IsDoubleAscentAt (insert p σ) i.succ ↔ IsDoubleAscentAt σ i := by
-  simp [IsDoubleAscentAt, insert_mk_succ, Nat.add_one_le_iff]
-
-private theorem descent_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (i : Fin (n + 1)) :
-    IsDoubleDescentAt (insert p σ) i.succ ↔ IsDoubleDescentAt σ i := by
-  simp [IsDoubleDescentAt, insert_mk_succ, Nat.add_one_le_iff]
-
 private theorem weight_insert {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
     weight (insert p σ) =
       (if IsDoubleAscentAt (insert p σ) 0 then Y else 1) *
       (if IsDoubleDescentAt (insert p σ) 0 then Z else 1) * weight σ := by
   simp only [weight, permDoubleAscents, permDoubleDescents, Finset.card_filter,
-    Fin.sum_univ_succ (n := n + 1), ascent_succ, descent_succ, pow_add]
+    Fin.sum_univ_succ (n := n + 1), isDoubleAscentAt_decomposeFin'Symm_succ,
+    isDoubleDescentAt_decomposeFin'Symm_succ, pow_add]
   split_ifs <;> simp_all <;> ring
 
 -- The two possible insertions start respectively with an ascent and a descent.
 private noncomputable abbrev up {n : ℕ} (σ : Perm (n + 1)) := insert 0 σ
 private noncomputable abbrev down {n : ℕ} (σ : Perm (n + 1)) := insert (σ 0).succ σ
-
-private theorem ascent_zero {n : ℕ} (p : Fin (n + 3)) (σ : Perm (n + 2)) :
-    IsDoubleAscentAt (insert p σ) 0 ↔ p ≤ (σ 0).castSucc ∧ σ 0 < σ (Fin.succ 0) := by
-  change (∃ _ : 0 + 2 < n + 3, p < p.succAbove (σ 0) ∧
-    p.succAbove (σ 0) < p.succAbove (σ (Fin.succ 0))) ↔ _
-  simp [Fin.lt_succAbove_iff_le_castSucc, show 0 + 2 < n + 3 by omega]
-
-private theorem descent_zero {n : ℕ} (p : Fin (n + 3)) (σ : Perm (n + 2)) :
-    IsDoubleDescentAt (insert p σ) 0 ↔ (σ 0).castSucc < p ∧ σ (Fin.succ 0) < σ 0 := by
-  change (∃ _ : 0 + 2 < n + 3, p.succAbove (σ 0) < p ∧
-    p.succAbove (σ (Fin.succ 0)) < p.succAbove (σ 0)) ↔ _
-  simp [show 0 + 2 < n + 3 by omega]
 
 private theorem weights {n : ℕ} (σ : Perm (n + 1)) :
     weight (up (up σ)) = Y * weight (up σ) ∧
@@ -263,7 +301,8 @@ private theorem weights {n : ℕ} (σ : Perm (n + 1)) :
     weight (down (up σ)) = weight (up σ) ∧
     weight (down (down σ)) = Z * weight (down σ) := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [weight_insert] <;>
-    simp only [ascent_zero, descent_zero, up, down, insert, decomposeFin'Symm_succ,
+    simp only [isDoubleAscentAt_decomposeFin'Symm_zero, isDoubleDescentAt_decomposeFin'Symm_zero,
+      up, down, insert, decomposeFin'Symm_succ,
       decomposeFin'Symm_zero, Fin.zero_succAbove, Fin.succAbove_succ_self] <;>
     simp [(σ 0).castSucc_lt_succ.not_gt]
 
