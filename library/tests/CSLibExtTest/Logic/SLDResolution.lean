@@ -36,4 +36,16 @@ example : Successful P [] ([] : List (Step L)) := ⟨.nil, rfl⟩
 /-- The computed instance of the empty derivation is the query itself. -/
 example : computedInstance Q₀ ([] : List (Step L)) = Q₀.map fun a ↦ a.subst FirstOrder.Language.Term.var := rfl
 
+/-- Every finite prefix of an infinite derivation is an SLD derivation. -/
+example (d : ℕ → Step L) (h : InfiniteDerivation P Q₀ d) (n : ℕ) :
+    Derivation P Q₀ ((List.range n).map d) := h n
+
+/-- A failed derivation is an SLD derivation. -/
+example (d : List (Step L)) (i : Fin (terminal Q₀ d).length) (h : Failed P Q₀ d i) :
+    Derivation P Q₀ d := h.1
+
+/-- The rule that always selects the first occurrence is the leftmost selection rule. -/
+example : Leftmost P Q₀ fun _ _ hne ↦ ⟨0, List.length_pos_of_ne_nil hne⟩ :=
+  fun _ _ _ ↦ rfl
+
 end CSLibExtTest.Logic.SLDResolution

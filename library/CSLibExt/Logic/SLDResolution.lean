@@ -16,8 +16,10 @@ public import Mathlib.ModelTheory.Syntax
 
 Atoms, definite clauses and substitutions over a first-order language, the encoding of atoms
 for unification, valid SLD steps with fresh clause variants and most general unifiers,
-standardized-apart finite SLD derivations, successful derivations, and the composed substitution
-and computed instance of a derivation.
+standardized-apart finite SLD derivations, successful derivations, the composed substitution,
+computed instance and computed answer substitution of a derivation, selection rules,
+derivations via a selection rule, infinite and failed derivations, and the leftmost selection
+rule.
 
 ## References
 
@@ -152,5 +154,45 @@ def composedSubstitution {L : FirstOrder.Language.{u, v}} (d : List (Step L)) :
 def computedInstance {L : FirstOrder.Language.{u, v}} (Q₀ : Query L) (d : List (Step L)) :
     Query L :=
   Q₀.map fun a ↦ a.subst (composedSubstitution d)
+
+/-- **The computed answer substitution.** The composition restricted exactly to variables of the
+initial query. -/
+def computedAnswer {L : FirstOrder.Language.{u, v}} (Q₀ : Query L) (d : List (Step L)) :
+    (↑(queryVars Q₀)) → L.Term ℕ :=
+  fun x ↦ composedSubstitution d x.val
+
+/-- **Selection rules.** A selection rule chooses, for every SLD derivation of `Q₀` from `P` whose
+last query is nonempty, a position in that last query; it may depend on the whole derivation. -/
+abbrev SelectionRule {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L) :=
+  ∀ (d : List (Step L)), Derivation P Q₀ d →
+    terminal Q₀ d ≠ [] → Fin (terminal Q₀ d).length
+
+-- Derivations via a selection rule: an auxiliary relation used in the statement of the proved
+-- theorem on successful derivations.
+@[nolint docBlame]
+def Via {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
+    (R : SelectionRule P Q₀) (d : List (Step L)) : Prop :=
+  ∀ (i : Fin d.length) (hp : Derivation P Q₀ (d.take i.val))
+    (hne : terminal Q₀ (d.take i.val) ≠ []),
+    (R (d.take i.val) hp hne).val = d[i].selected.val
+
+/-- **Infinite SLD derivations.** A sequence of steps is an infinite SLD derivation of `Q₀` when
+every finite prefix of it is an SLD derivation of `Q₀`. -/
+def InfiniteDerivation {L : FirstOrder.Language.{u, v}} (P : Set (Clause L))
+    (Q₀ : Query L) (d : ℕ → Step L) : Prop :=
+  ∀ n, Derivation P Q₀ ((List.range n).map d)
+
+/-- **Failed SLD derivations.** Failure at a selected occurrence means that no applicable fresh
+input clause permits another SLD step at that occurrence. -/
+def Failed {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
+    (d : List (Step L)) (selected : Fin (terminal Q₀ d).length) : Prop :=
+  Derivation P Q₀ d ∧
+    ¬ ∃ s : Step L, s.selected.val = selected.val ∧ Derivation P Q₀ (d ++ [s])
+
+/-- **The leftmost selection rule.** Prolog's rule chooses the leftmost occurrence independently of
+the preceding history. -/
+def Leftmost {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
+    (R : SelectionRule P Q₀) : Prop :=
+  ∀ d hd hne, (R d hd hne).val = 0
 
 end Cslib.LogicProgramming.SLD
