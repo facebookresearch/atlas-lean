@@ -1249,14 +1249,6 @@ private lemma group (i : H) :
   change split i (label i x) = 0 ↔ _; rw [← map_zero (split i), inj.eq_iff]
   exact (exactness i).2 x
 
-private noncomputable def changeBasis {R : Type*} [CommRing R] (M N : Matrix F F R)
-    (a : M * N = 1) (b : N * M = 1) : (F → R) ≃ (F → R)
-    where
-  toFun := M.mulVec
-  invFun := N.mulVec
-  left_inv v := by rw [Matrix.mulVec_mulVec, b, Matrix.one_mulVec]
-  right_inv v := by rw [Matrix.mulVec_mulVec, a, Matrix.one_mulVec]
-
 private lemma kerSmith (i : H) (q : ℕ) [NeZero q] :
     let f := Int.castRingHom (ZMod q)
     let B := f.mapMatrix (mat i 0)
@@ -1268,12 +1260,10 @@ private lemma kerSmith (i : H) (q : ℕ) [NeZero q] :
   have mul (x y : Matrix F F ℤ) : lift (x * y) = lift x * lift y := by
     exact map_mul f.mapMatrix x y
   have one : lift 1 = 1 := by exact map_one f.mapMatrix
-  let u :=
-    changeBasis (lift (mat i 1)) (lift (mat i 2)) (by rw [← mul, a, one])
-      (by rw [← mul, b, one])
-  let v :=
-    changeBasis (lift (mat i 3)) (lift (mat i 4)) (by rw [← mul, c, one])
-      (by rw [← mul, d, one])
+  let u := (Matrix.toLinearEquiv' (lift (mat i 1))
+    ⟨lift (mat i 2), by rw [← mul, b, one], by rw [← mul, a, one]⟩).toEquiv
+  let v := (Matrix.toLinearEquiv' (lift (mat i 3))
+    ⟨lift (mat i 4), by rw [← mul, d, one], by rw [← mul, c, one]⟩).toEquiv
   have eq : D = lift (mat i 1) * B * lift (mat i 3) := by
     change _ = lift _ * lift _ * lift _; rw [← mul, ← mul, e]; ext j k
     change Matrix.diagonal _ j k = f (Matrix.diagonal _ j k)
