@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Realizing stochastic-order spectra of uniform noise widths
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3),
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares probabilities of events under finite
 laws. The construction prescribing all passing noise widths is local.
 -/
@@ -32,6 +33,7 @@ by $w$ and by the common total number of tickets does not change their order. Wi
 is included as a vacuous test. The same noise law is applied to both populations.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3),
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan uses event probabilities to compare finite
 laws. The width-indexed order test is defined here. -/
 def passes (P Q : ℤ → ℤ) (w : ℕ) := ∀ t : ℤ,(∑ i∈range w,P (t+i))≤∑ i∈range w,Q (t+i)
@@ -46,6 +48,7 @@ are equal constants. In particular, smaller isolated passing widths need not pro
 any monotone threshold before the eventual range.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3),
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares finite distributions through
 events. The realization of a prescribed family of convolution widths is proved here. -/
 theorem realize (A : Set ℕ) (eventual : ∃ C, ∀ n : ℕ, C ≤ n → n ∈ A) :

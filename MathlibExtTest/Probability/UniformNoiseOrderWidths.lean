@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Realizing stochastic-order spectra of uniform noise widths
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares probabilities of events under finite laws. The construction prescribing all passing noise widths is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Foundations and Trends in Theoretical Computer Science 7(1–3), §6.1.1, Definition 6.2 and Lemma 6.3,
+p. 169. Vadhan compares probabilities of events under finite laws. The construction prescribing all
+passing noise widths is local. -/
 
 namespace UniformNoiseOrderWidthsTest
 open MathlibExt.Probability.UniformNoiseOrderWidths
