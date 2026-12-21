@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
+public import Mathlib.Algebra.Polynomial.OfFn
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Fin.VecNotation
@@ -25,8 +26,6 @@ import Mathlib
 namespace MetaMathlibExt
 open Finset
 set_option maxRecDepth 32768
-private noncomputable def dense (n : ℕ) (c : Fin n → ℚ) : Polynomial ℚ :=
-  ∑ i : Fin n, Polynomial.C (c i) * Polynomial.X ^ i.val
 
 private def fc : Fin 11 → ℚ :=
   ![1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1]
@@ -133,28 +132,31 @@ open Polynomial
 private def co {n : ℕ} (c : Fin n → ℚ) (k : ℕ) : ℚ :=
   if h : k < n then c ⟨k, h⟩ else 0
 
-private theorem denseCo {n : ℕ} (c : Fin n → ℚ) (k : ℕ) : (dense n c).coeff k = co c k := by
-  simp only [dense, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]; unfold co;
+private theorem ofFn_eq_sum (n : ℕ) (c : Fin n → ℚ) :
+    Polynomial.ofFn n c = ∑ i : Fin n, Polynomial.C (c i) * Polynomial.X ^ i.val := by
+  rw [Polynomial.ofFn_eq_sum_monomial]
+  simp [Polynomial.C_mul_X_pow_eq_monomial]
+
+private theorem denseCo {n : ℕ} (c : Fin n → ℚ) (k : ℕ) :
+    (Polynomial.ofFn n c).coeff k = co c k := by
+  unfold co
   split_ifs with h
-  · rw [sum_eq_single (⟨k, h⟩ : Fin n)]
-    · simp
-    · intro b _ ne; have q : k ≠ b.val := fun e ↦ ne (Fin.ext e.symm); simp [q]
-    · simp
-  · apply sum_eq_zero; intro b _; have q : k ≠ b.val := by omega
-    simp [q]
+  · exact Polynomial.ofFn_coeff_eq_val_of_lt c h
+  · exact Polynomial.ofFn_coeff_eq_zero_of_ge c (by omega)
 
 private def ev {n : ℕ} (c : Fin n → ℚ) (t : ℚ) :=
   ∑ i : Fin n, c i * t ^ i.val
 
-private theorem denseEv {n : ℕ} (c : Fin n → ℚ) (t : ℚ) : (dense n c).eval t = ev c t := by
-  simp [dense, ev, Polynomial.eval_finsetSum]
+private theorem denseEv {n : ℕ} (c : Fin n → ℚ) (t : ℚ) :
+    (Polynomial.ofFn n c).eval t = ev c t := by
+  simp [ofFn_eq_sum, ev, Polynomial.eval_finsetSum]
 
-private theorem degBound (n : ℕ) (c : Fin (n + 1) → ℚ) : (dense (n + 1) c).natDegree ≤ n := by
-  apply Polynomial.natDegree_sum_le_of_forall_le; intro i _;
-  exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+private theorem degBound (n : ℕ) (c : Fin (n + 1) → ℚ) :
+    (Polynomial.ofFn (n + 1) c).natDegree ≤ n :=
+  Nat.lt_succ_iff.mp (Polynomial.ofFn_natDegree_lt (by omega) c)
 
 private theorem degOK (n : ℕ) (c : Fin (n + 1) → ℚ) (hc : c (Fin.last n) ≠ 0) :
-    (dense (n + 1) c).natDegree = n := by
+    (Polynomial.ofFn (n + 1) c).natDegree = n := by
   apply le_antisymm (degBound n c)
   apply Polynomial.le_natDegree_of_ne_zero; rw [denseCo]; unfold co;
   simp only [show n < n + 1 by omega, ↓reduceDIte];
@@ -166,7 +168,7 @@ private def numSyl (m n : ℕ) (f : Fin (m + 1) → ℚ) (g : Fin (n + 1) → �
     (fun j ↦ if j.val ≤ i.val ∧ i.val ≤ j.val + m then co f (i.val - j.val) else 0)
 
 private theorem sylEq (m n : ℕ) (f : Fin (m + 1) → ℚ) (g : Fin (n + 1) → ℚ) :
-    Polynomial.sylvester (dense _ f) (dense _ g) m n = numSyl m n f g := by
+    Polynomial.sylvester (Polynomial.ofFn _ f) (Polynomial.ofFn _ g) m n = numSyl m n f g := by
   ext i j
   unfold Polynomial.sylvester numSyl; simp_rw [denseCo]; rfl
 
@@ -435,7 +437,7 @@ private theorem cp7 : ∀ j : Fin 11, testCP 7 j := by unfold testCP; decide +ke
 
 private theorem cp8 : ∀ j : Fin 11, testCP 8 j := by unfold testCP; decide +kernel
 
-private theorem allCP (k : Fin 9) : (powers (exps k)).charpoly = dense 11 (coeffs k) := by
+private theorem allCP (k : Fin 9) : (powers (exps k)).charpoly = Polynomial.ofFn 11 (coeffs k) := by
   have c : ∀ j : Fin 11, testCP k j := by
     fin_cases k
     · exact cp0
@@ -452,13 +454,13 @@ private theorem allCP (k : Fin 9) : (powers (exps k)).charpoly = dense 11 (coeff
   · intro a b e; apply Fin.ext; exact_mod_cast add_right_cancel e
   · intro j; rw [Matrix.eval_charpoly, denseEv]; exact preOK _ _ _ (c j)
   · rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin, Fintype.card_fin];
-    have h : (dense 11 (coeffs k)).natDegree ≤ 10 := degBound 10 (coeffs k); omega
+    have h : (Polynomial.ofFn 11 (coeffs k)).natDegree ≤ 10 := degBound 10 (coeffs k); omega
 
-private theorem cpId : comp.charpoly = dense 11 fc := by
+private theorem cpId : comp.charpoly = Polynomial.ofFn 11 fc := by
   have e : comp = powers (exps 0) := by decide +kernel
   exact (congrArg Matrix.charpoly e).trans (allCP 0)
 
-private theorem cpP (k : Fin 8) : (comp ^ pr k).charpoly = dense 11 (coeffs k.succ) := by
+private theorem cpP (k : Fin 8) : (comp ^ pr k).charpoly = Polynomial.ofFn 11 (coeffs k.succ) := by
   have h : (exps k.succ).val = pr k :=
     (by
   decide +kernel : ∀ i : Fin 8, (exps i.succ).val = pr i) k
@@ -510,7 +512,7 @@ private theorem s7 : testS 7 := by unfold testS; decide +kernel
 private theorem b7 : testB 7 := by unfold testB; decide +kernel
 
 private theorem resultS (i : Fin 8) :
-    (dense 6 hc).resultant (dense 5 (gc i)) = (signed i : ℚ) := by
+    (Polynomial.ofFn 6 hc).resultant (Polynomial.ofFn 5 (gc i)) = (signed i : ℚ) := by
   have test : testS i := by
     fin_cases i
     · exact s0
@@ -527,7 +529,8 @@ private theorem resultS (i : Fin 8) :
   exact preOK _ _ _ test
 
 private theorem resultB (i : Fin 8) :
-    (dense 11 fc).resultant (comp ^ pr i).charpoly = (pr i : ℚ) ^ 10 * (signed i : ℚ) ^ 2 := by
+    (Polynomial.ofFn 11 fc).resultant (comp ^ pr i).charpoly =
+      (pr i : ℚ) ^ 10 * (signed i : ℚ) ^ 2 := by
   have test : testB i := by
     fin_cases i
     · exact b0
@@ -544,14 +547,14 @@ private theorem resultB (i : Fin 8) :
     Polynomial.resultant, sylEq];
   exact preOK _ _ _ test
 
-private theorem reciprocal : dense 11 fc = recip 6 hc := by
-  simp [dense, recip, fc, hc, Fin.sum_univ_succ, Polynomial.C_ofNat]; ring
+private theorem reciprocal : Polynomial.ofFn 11 fc = recip 6 hc := by
+  simp [ofFn_eq_sum, recip, fc, hc, Fin.sum_univ_succ, Polynomial.C_ofNat]; ring
 
 private theorem diff (i : Fin 8) :
-    (comp ^ pr i).charpoly - dense 11 fc = Polynomial.C (pr i : ℚ) * recip 5 (gc i) := by
+    (comp ^ pr i).charpoly - Polynomial.ofFn 11 fc = Polynomial.C (pr i : ℚ) * recip 5 (gc i) := by
   rw [cpP];
   fin_cases i <;>
-      simp [dense, recip, fc, coeffs, pr, gc, Fin.sum_univ_succ, Polynomial.C_ofNat] <;>
+      simp [ofFn_eq_sum, recip, fc, coeffs, pr, gc, Fin.sum_univ_succ, Polynomial.C_ofNat] <;>
     ring
 
 /-- **Eight power resultants of Lehmer’s polynomial via a reciprocal quintic**
@@ -569,8 +572,6 @@ Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow
 Stanford Math 249A, §§19–20, pp. 72–73 and the proof of Lemma 7 on p. 77. The normalized
 quartics and the eight exact resultants are derived here. -/
 public theorem eight_power_resultants_of_lehmers_polynomial_via_a_reciprocal_quintic :
-    let dense (n : ℕ) (c : Fin n → ℚ) : Polynomial ℚ :=
-      ∑ i : Fin n, Polynomial.C (c i) * Polynomial.X ^ i.val
     let fc : Fin 11 → ℚ := ![1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1]
     let hc : Fin 6 → ℚ := ![3, 4, -5, -5, 1, 1]
     let pr : Fin 8 → ℕ := ![2, 3, 5, 7, 11, 13, 17, 19]
@@ -583,16 +584,17 @@ public theorem eight_power_resultants_of_lehmers_polynomial_via_a_reciprocal_qui
     let recip (n : ℕ) (c : Fin n → ℚ) : Polynomial ℚ :=
       ∑ j : Fin n,
         Polynomial.C (c j) * Polynomial.X ^ (5 - j.val) * (Polynomial.X ^ 2 + 1) ^ j.val
-    comp.charpoly = dense 11 fc ∧
-      dense 11 fc = recip 6 hc ∧
+    comp.charpoly = Polynomial.ofFn 11 fc ∧
+      Polynomial.ofFn 11 fc = recip 6 hc ∧
         (∀ i : Fin 8,
-            (comp ^ pr i).charpoly - dense 11 fc = Polynomial.C (pr i : ℚ) * recip 5 (gc i) ∧
-              (dense 6 hc).resultant (dense 5 (gc i)) = (signed i : ℚ) ∧
-                (dense 11 fc).resultant (comp ^ pr i).charpoly =
+            (comp ^ pr i).charpoly - Polynomial.ofFn 11 fc =
+                Polynomial.C (pr i : ℚ) * recip 5 (gc i) ∧
+              (Polynomial.ofFn 6 hc).resultant (Polynomial.ofFn 5 (gc i)) = (signed i : ℚ) ∧
+                (Polynomial.ofFn 11 fc).resultant (comp ^ pr i).charpoly =
                     (pr i : ℚ) ^ 10 * (signed i : ℚ) ^ 2 ∧
                   ¬(pr i : ℤ) ∣ (signed i) ^ 2) ∧
           gc 4 = gc 5 := by
-  intro dense fc hc pr gc signed comp recip
+  intro fc hc pr gc signed comp recip
   refine ⟨cpId, reciprocal, ?_, by decide +kernel⟩; intro i;
   exact
     ⟨diff i, resultS i, resultB i,
