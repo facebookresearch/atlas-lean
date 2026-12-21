@@ -32,15 +32,20 @@ Quester credits the following antecedents to Theorem 11:
 
 namespace MetaMathlibExt
 
-/-- **Integral quotients of an accessible set.** Let $d \ge 1$ and $r$ be natural numbers and let
-$A$ be a set of natural numbers. If $A$ is $rd$-accessible, then the set $\{n \ge 1 : nd \in A\}$,
-that is, the positive integers of the form $a/d$ with $a \in A$, is $r$-accessible.
+/-- **Integral quotients of an accessible set.** Let $d$ and $r$ be natural numbers and let $A$ be
+a set of natural numbers. If $A$ is $rd$-accessible, then the set $\{n \ge 1 : nd \in A\}$, that
+is, the positive integers of the form $a/d$ with $a \in A$, is $r$-accessible. Accessibility
+requires $rd \ge 1$, so $d \ge 1$ follows.
 
 Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
         Theorem 11(i). -/
 public theorem accessible_integral_quotients (A : Set ℕ) (d r : ℕ)
-    (hd : 0 < d) (hA : IsRAccessible (r * d) A) :
+    (hA : IsRAccessible (r * d) A) :
     IsRAccessible r {n : ℕ | 0 < n ∧ ∃ a ∈ A, a = n * d} := by
+  -- An `rd`-accessible set has `1 ≤ r * d`, so `d ≠ 0`.
+  have hd : 0 < d := Nat.pos_of_ne_zero fun h => by
+    subst h
+    simpa using hA.2.1
   obtain ⟨hpos, hr, hseq⟩ := accessible_divisible_subset A d r hd hA
   refine ⟨fun _ h ↦ h.1, hr, ?_⟩
   intro c k hk
