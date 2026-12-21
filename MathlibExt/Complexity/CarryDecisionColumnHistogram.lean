@@ -21,10 +21,11 @@ Equal bits decide the outgoing carry, while unequal bits transmit the carry from
 None means that the entire block propagates the external carry. Report both the number
 of skipped unequal columns and the decision when one exists.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 4, Exercise 4.5, binary addition, p. 154,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This identifies which
-aligned bits determine the carry in binary addition. -/
+Source: T. G. Draper, S. A. Kutin, E. M. Rains and K. M. Svore, *A logarithmic-depth quantum
+carry-lookahead adder*, arXiv:quant-ph/0406142 (2004), §2.2 and Figures 1–2, pp. 3–4, for the
+classical carry-lookahead rule: equal bits generate or kill the carry, unequal bits pass the
+incoming carry on. This scan applies the rule to a block read from its most significant
+column. -/
 def find : List (Bool × Bool) → Nat × Option Bool
   | [] => (0,none)
   | (a,b)::w => if a=b then (0,some a) else let (k,d) := find w; (k+1,d)
@@ -45,10 +46,7 @@ def value : List Bool → Nat
 The four first-column possibilities each admit the same set of remaining blocks. Thus
 the uniform measure on this list represents two independent uniform operands.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 4, Exercise 4.5, binary addition, p. 154,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This supplies the
-counting model for the additional carry-position calculation. -/
+This enumeration is defined here. -/
 def blocks : Nat → List (List (Bool × Bool))
   | 0 => [[]] | n+1 => [(false,false),(false,true),(true,false),(true,true)].flatMap
       (fun p => (blocks n).map (p::·))
