@@ -29,7 +29,6 @@ prefixes and binary values. Defined here. -/
 def pre (n d x : Nat) := x/2^(n-d)
 
 /-- **A key is isolated when no other dictionary entry has its observed prefix.**
-Indices, not numerical gaps, identify the immediate neighbors in the sorted dictionary.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, word positions and prefixes, pp. 6–7; Exercise 20, binary value, p. 13,
