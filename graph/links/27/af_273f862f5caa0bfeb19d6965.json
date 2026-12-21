@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/the-riemann-stieltjes-integral/psi-fun.md"}], "id": "af_273f862f5caa0bfeb19d6965", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.StieltjesRSIntegralGeneral.psiFun"}}]}

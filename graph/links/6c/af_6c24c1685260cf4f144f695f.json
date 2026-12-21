@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/erd-s-faudree-triangle-conjecture/degree-inl.md"}], "id": "af_6c24c1685260cf4f144f695f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1034Wanted.CliqueJoin.degree_inl"}}]}

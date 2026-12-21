@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/power-law-nusselt-pos.md"}], "id": "af_b934817ffdb5d5962e972a64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CorrelationDomains.powerLaw_nusselt_pos"}}]}

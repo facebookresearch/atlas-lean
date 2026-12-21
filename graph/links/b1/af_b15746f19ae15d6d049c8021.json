@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/count-posterior.md"}], "id": "af_b15746f19ae15d6d049c8021", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PosteriorCausalVariantCountWanted.countPosterior"}}]}

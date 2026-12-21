@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/take-grant-protection-model/de-jure-tr-iff.md"}], "id": "af_60084a1437492f83ec3fc6db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.TakeGrant.deJure_tr_iff"}}]}

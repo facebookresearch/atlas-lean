@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/right-coaction-pow-counit-last.md"}], "id": "af_a1060a375656b14c3d345d61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.rightCoactionPow_counit_last"}}]}

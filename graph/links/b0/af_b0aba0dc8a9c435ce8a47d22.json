@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/cond-lexp-indicator.md"}], "id": "af_b0aba0dc8a9c435ce8a47d22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.condLExp_indicator"}}]}

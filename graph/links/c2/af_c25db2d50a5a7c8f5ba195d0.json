@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/le-mul-of-chord.md"}], "id": "af_c25db2d50a5a7c8f5ba195d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.le_mul_of_chord"}}]}

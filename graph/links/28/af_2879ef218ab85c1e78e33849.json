@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/catalan-numbers/fibocatalan-numbers/lucas-poly-prod-quotient-iff.md"}], "id": "af_2879ef218ab85c1e78e33849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SuperFibocatalanWanted.lucasPoly_prod_quotient_iff"}}]}

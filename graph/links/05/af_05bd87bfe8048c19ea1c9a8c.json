@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/generation-data-i-rlp.md"}], "id": "af_05bd87bfe8048c19ea1c9a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.CofibrantGenerationData.Equivalence.generationData_I_rlp"}}]}

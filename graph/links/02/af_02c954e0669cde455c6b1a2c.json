@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/two-squares-via-convergent.md"}], "id": "af_02c954e0669cde455c6b1a2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.two_squares_via_convergent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/relu-neuron.md"}], "id": "af_96c71bd678cd7089ee0a3d5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.reluNeuron"}}]}

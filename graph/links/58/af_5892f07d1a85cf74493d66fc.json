@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/bin-search-eq-none-iff-not-mem.md"}], "id": "af_5892f07d1a85cf74493d66fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.binSearch_eq_none_iff_not_mem"}}]}

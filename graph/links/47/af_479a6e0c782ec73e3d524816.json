@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-bounds/marginal-mass-pos.md"}], "id": "af_479a6e0c782ec73e3d524816", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.FiniteRiskModel.marginalMass_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/price-simplex-nonempty.md"}], "id": "af_c9a5b7ac0e4983f2d4fe89d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex_nonempty"}}]}

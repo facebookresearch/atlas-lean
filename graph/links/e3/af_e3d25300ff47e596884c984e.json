@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/optimistic-hedge-run.md"}], "id": "af_e3d25300ff47e596884c984e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedgeSmoothness.optimisticHedgeRun"}}]}

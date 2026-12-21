@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-exponential-growth/growth-time.md"}], "id": "af_f61ace08e5838941c636b23d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth.growthTime"}}]}

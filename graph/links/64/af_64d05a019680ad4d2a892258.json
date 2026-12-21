@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/josephus-problem/is-high-extremal-iff-lt-add.md"}], "id": "af_64d05a019680ad4d2a892258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.JosephusWanted.isHighExtremal_iff_lt_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/modules-over-monoid-objects/is-mod-hom-map.md"}], "id": "af_b9c5510cfbf4057a1ea91389", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isModHom_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-equilibrium-iff-satisfies-equilibrium-2.md"}], "id": "af_a3583ebe23f5fdc7ea723541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions"}}]}

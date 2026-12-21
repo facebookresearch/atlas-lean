@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/donoho-stark-uncertainty-principle/sum-norm-sq-dft-fun.md"}], "id": "af_a7ead5d30348e08f3c7cb65c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.sum_norm_sq_dftFun"}}]}

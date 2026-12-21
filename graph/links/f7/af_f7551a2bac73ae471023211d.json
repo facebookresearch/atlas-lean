@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/computability-of-channel-capacity/block-from-succ-apply.md"}], "id": "af_f7551a2bac73ae471023211d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.FiniteStateChannel.blockFrom_succ_apply"}}]}

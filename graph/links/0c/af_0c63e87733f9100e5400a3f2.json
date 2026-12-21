@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/diophantine-tuples-egyptian/erdos-straus-of-mod-840.md"}], "id": "af_0c63e87733f9100e5400a3f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.erdosStraus_of_mod_840"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-01/length-lt-of-read-unary-length.md"}], "id": "af_43c50d056ba27dca383f9ed6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.length_lt_of_readUnaryLength"}}]}
