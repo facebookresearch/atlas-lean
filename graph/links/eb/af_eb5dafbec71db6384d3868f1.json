@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/pole-placement/exists-charpoly-add-comp-eq.md"}], "id": "af_eb5dafbec71db6384d3868f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.exists_charpoly_add_comp_eq"}}]}

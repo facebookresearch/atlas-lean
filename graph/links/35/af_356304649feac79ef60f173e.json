@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/bochner-riesz-critical-exponent3-d/conjectural-value.md"}], "id": "af_356304649feac79ef60f173e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BochnerRieszCriticalExponent3DWanted.conjecturalValue"}}]}

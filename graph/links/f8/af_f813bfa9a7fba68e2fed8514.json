@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/le-integral-closure.md"}], "id": "af_f813bfa9a7fba68e2fed8514", "object": [{"location": {"declaration": "NumberField.IsOrder.le_integralClosure"}}]}

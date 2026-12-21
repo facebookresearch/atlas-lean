@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/homology-zero-class.md"}], "id": "af_028f7be191165631692df6cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.homologyZeroClass"}}]}

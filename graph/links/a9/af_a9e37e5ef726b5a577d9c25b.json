@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-dynamics-and-control/momentum-field.md"}], "id": "af_a9e37e5ef726b5a577d9c25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.Poinsot.momentumField"}}]}

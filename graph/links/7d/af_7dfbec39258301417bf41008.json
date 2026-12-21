@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-trace-models/trace-mixed-map.md"}], "id": "af_7dfbec39258301417bf41008", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryTraceModels.traceMixedMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/protein-folding-energy-landscapes/expected-spectrum.md"}], "id": "af_1571d04e04d5a6e769495762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.RandomEnergyModel.expectedSpectrum"}}]}

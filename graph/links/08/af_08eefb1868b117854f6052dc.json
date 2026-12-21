@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/pure-quartic-two-trace/pure-quartic-two-trace.md"}], "id": "af_08eefb1868b117854f6052dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pure_quartic_two_trace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/swap-mem-calkin-wilf-row-iff.md"}], "id": "af_27e6087c04bb7172e88ba30a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.swap_mem_calkinWilfRow_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/treatment-resistance-and-immune-escape/stochastic-optimal-treatment-in-the-sir-model/terminal-loss.md"}], "id": "af_a8ede0061d4b4c41e7f17f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanRevertingTreatmentWanted.terminalLoss"}}]}

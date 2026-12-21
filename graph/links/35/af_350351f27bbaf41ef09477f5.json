@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/exists-model-of-consistent-finset.md"}], "id": "af_350351f27bbaf41ef09477f5", "object": [{"location": {"declaration": "Cslib.Logic.FOL.exists_model_of_consistent_finset"}}]}

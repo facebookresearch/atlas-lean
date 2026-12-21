@@ -13,16 +13,16 @@ over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$.
 ## Depends on
 
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](quotient-stack-of-a-groupoid-and-two-coequalizer.md)
-- [Algebraic Space Over](../../not-yet-classified/general-stack-geometry/algebraic-space-over.md)
-- [Torsor](../../not-yet-classified/group-torsor-geometry/torsor.md)
-- [Quotient Object](../../not-yet-classified/group-torsor-geometry/quotient-object.md)
+- [Algebraic Space Over](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/algebraic-space-over.md)
+- [Torsor](../../group-schemes/torsors-and-quotients/group-torsor-geometry/torsor.md)
+- [Quotient Object](../../group-schemes/torsors-and-quotients/group-torsor-geometry/quotient-object.md)
 
 ## Proof depends on
 
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](quotient-stack-of-a-groupoid-and-two-coequalizer.md)
 - [Stackification of categories fibered in groupoids](stackification-of-categories-fibered-in-groupoids.md)
-- [Torsor](../../not-yet-classified/group-torsor-geometry/torsor.md)
-- [Associated Bundle](../../not-yet-classified/group-torsor-geometry/associated-bundle.md)
+- [Torsor](../../group-schemes/torsors-and-quotients/group-torsor-geometry/torsor.md)
+- [Associated Bundle](../../group-schemes/torsors-and-quotients/group-torsor-geometry/associated-bundle.md)
 
 ## Sources
 

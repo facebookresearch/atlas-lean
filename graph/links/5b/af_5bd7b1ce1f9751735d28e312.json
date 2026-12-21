@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-first-contraction/homotopy-const-first-id.md"}], "id": "af_5bd7b1ce1f9751735d28e312", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.homotopyConstFirstId"}}]}

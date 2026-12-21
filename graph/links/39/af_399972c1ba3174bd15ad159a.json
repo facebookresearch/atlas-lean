@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/triangular-integer-signs/triangular-sign-succ-mul-neg-one-pow.md"}], "id": "af_399972c1ba3174bd15ad159a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.triangularSign_succ_mul_negOnePow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/exists-satisfies-iff-erase-vars.md"}], "id": "af_1f31c095d47ed4666259c049", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.exists_satisfies_iff_eraseVars"}}]}
