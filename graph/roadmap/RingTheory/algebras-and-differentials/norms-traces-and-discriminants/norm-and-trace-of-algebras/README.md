@@ -29,3 +29,4 @@ Multiplication by an element gives a linear endomorphism of the algebra. Its tra
 - [Composition of norms in a free algebra tower](norm-in-a-tower.md)
 - [The trace pairing of a commutative algebra](algebra-trace-pairing.md)
 - [Separability, a nonzero trace and nondegeneracy of the trace pairing](separability-and-the-trace-pairing.md)
+- [Self-dual normal bases of finite fields](self-dual-normal-bases-of-finite-fields/README.md)

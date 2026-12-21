@@ -11,13 +11,13 @@ Every solution $v$ is a unit. In coordinates the right-hand side is the Gram mat
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [The trace Gram element of a normal generator](trace-gram-element.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Unit: an element with a two-sided inverse](../../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [The trace Gram element of a normal generator](trace-gram-element.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Unit: an element with a two-sided inverse](../../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Expansion
 

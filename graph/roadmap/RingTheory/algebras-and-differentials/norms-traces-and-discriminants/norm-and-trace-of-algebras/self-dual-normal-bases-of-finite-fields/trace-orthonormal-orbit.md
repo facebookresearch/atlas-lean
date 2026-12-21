@@ -8,11 +8,11 @@ Thus the dual vector to each $b_i$ is that same $b_i$, not merely another elemen
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Normal basis theorem for finite fields](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
-- [Normal basis coordinates turn Frobenius into rotation](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
+- [The Galois field with pⁿ elements](../../../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [Normal basis theorem for finite fields](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
+- [Normal basis coordinates turn Frobenius into rotation](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
 - [The trace form is invariant under algebra isomorphisms](../../tale-algebras-and-the-trace-form/trace-form-apply-of-alg-equiv.md)
-- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis.md)
+- [Dual basis with respect to a perfect pairing](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis.md)
 
 ## Proof depends on
 

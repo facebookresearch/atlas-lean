@@ -9,12 +9,12 @@ In particular it identifies group-algebra units with invertible circulant matric
 ## Depends on
 
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Unit: an element with a two-sided inverse](../../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
-- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
+- [Cyclic group](../../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Expansion
 

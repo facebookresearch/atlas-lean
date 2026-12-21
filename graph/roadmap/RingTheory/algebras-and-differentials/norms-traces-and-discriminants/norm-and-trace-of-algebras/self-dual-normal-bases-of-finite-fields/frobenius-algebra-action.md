@@ -8,12 +8,12 @@ The bar fixes the coefficients in $k$. It reverses the group exponents modulo $n
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Four equivalent characterizations of finite Galois extensions](../../../../FieldTheory/galois-theory/galois-extension-characterization.md)
-- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
-- [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
-- [Inversion on a group ring](../../../../GroupTheory/group-rings/inversion-on-commutative-group-rings/inversion.md)
-- [Normal basis coordinates turn Frobenius into rotation](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
+- [The Galois field with pⁿ elements](../../../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [Four equivalent characterizations of finite Galois extensions](../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
+- [Cyclic group](../../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
+- [Action of a monoid or a group on a set](../../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
+- [Inversion on a group ring](../../../../../GroupTheory/group-rings/inversion-on-commutative-group-rings/inversion.md)
+- [Normal basis coordinates turn Frobenius into rotation](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
 
 ## Proof depends on
 
@@ -21,7 +21,7 @@ None; this is a definition.
 
 ## Expansion
 
-Extend the action of the cyclic group linearly to the extension field. That the bar is an involution of $k[G]$ is already [Group-ring inversion is an involution](../../../../GroupTheory/group-rings/inversion-on-commutative-group-rings/inversion-involution.md).
+Extend the action of the cyclic group linearly to the extension field. That the bar is an involution of $k[G]$ is already [Group-ring inversion is an involution](../../../../../GroupTheory/group-rings/inversion-on-commutative-group-rings/inversion-involution.md).
 
 ## Sources
 

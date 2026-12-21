@@ -11,15 +11,15 @@ is a bijection from the solutions of $v\bar v=R_\alpha$ in $k[G]$ to the element
 - [Self-duality of a Frobenius normal basis](trace-orthonormal-orbit.md)
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
 - [The trace Gram element of a normal generator](trace-gram-element.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Unit: an element with a two-sided inverse](../../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [The circulant factorization of the trace Gram matrix](matrix-equation.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
-- [Normal basis coordinates turn Frobenius into rotation](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
-- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md)
-- [Uniqueness of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/eq-dual-basis-of.md)
+- [Normal basis coordinates turn Frobenius into rotation](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
+- [Evaluation of the dual basis](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis-apply.md)
+- [Uniqueness of the dual basis](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/eq-dual-basis-of.md)
 
 ## Expansion
 

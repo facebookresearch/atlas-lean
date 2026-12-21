@@ -9,13 +9,13 @@ Self-duality is for the field trace pairing, in a basis given by the conjugates 
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [The Galois field with pⁿ elements](../../../../../FieldTheory/finite-fields/finite-field-existence.md)
 - [Self-duality of a Frobenius normal basis](trace-orthonormal-orbit.md)
-- [Normal basis theorem for finite fields](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
+- [Normal basis theorem for finite fields](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
 
 ## Proof depends on
 
-- [Normal basis theorem for finite fields](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
+- [Normal basis theorem for finite fields](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
 - [Self-dual generators from the group-algebra equation](normalizing-the-generator.md)
 - [The trace Gram element of a normal generator](trace-gram-element.md)
 

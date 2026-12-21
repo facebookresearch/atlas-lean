@@ -8,18 +8,18 @@ Then $C_{R_\alpha}$ is the Gram matrix with entry $\operatorname{Tr}_{L/k}(\phi^
 
 ## Depends on
 
-- [Normal basis theorem for finite fields](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
+- [Normal basis theorem for finite fields](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/exists-normal-basis-finite-field.md)
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [The trace form is invariant under algebra isomorphisms](../../tale-algebras-and-the-trace-form/trace-form-apply-of-alg-equiv.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Unit: an element with a two-sided inverse](../../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [The trace form is invariant under algebra isomorphisms](../../tale-algebras-and-the-trace-form/trace-form-apply-of-alg-equiv.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [Discriminant and nondegeneracy of the trace form](../../tale-algebras-and-the-trace-form/discr-ne-zero-iff-trace-form-nondegenera.md), for the relation between the trace Gram determinant and nondegeneracy of the trace form.
-- [Four equivalent characterizations of finite Galois extensions](../../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Four equivalent characterizations of finite Galois extensions](../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 
 ## Expansion
 
