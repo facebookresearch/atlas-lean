@@ -37,6 +37,130 @@ termination_by i+x+y
 decreasing_by
   all_goals first | omega | have pos : 0<(root i).1+(root i).2 := (by decide : ∀ j:Fin 6,
     0<(roots j).1+(roots j).2) _; omega
+/-
+Tables. `t1_<i>Part<x>` and `t1024_<i>Part<x>` list, for $y=0,\dots,9$, the values at $X=1$ and at
+$X=1024$ of `part i x y` ($0\le i\le6$, $0\le x\le15$); `tab1` and `tab1024` read them, and since
+every coefficient of `part 6` on the box is below $1024$ the coefficients are the base-1024 digits
+of the second table (`coefficient`). `codesPart<r>` lists the 345 comparable pairs
+$((x,y),(u,v))$ as the numbers $160(10x+y)+10u+v$ in increasing order, decoded by `pairAt`.
+`packPart<r>` stores, for the pair with the same index, the coefficients of $q^j$ ($j\le24$) of
+`kato` as base-8 digits, read by `check`. The kernel re-checks every entry (`table`, `checked`,
+`bound`, `unit` and the theorem), so correctness does not depend on how the tables were made. The
+Python 3 program below, saved to a file and run with no arguments, prints exactly these
+definitions; run with `--check <this file>` it compares them with the file and prints `OK`.
+
+#!/usr/bin/env python3
+"""Regenerate the tables of KatoPolynomialsForTwentySixGTwoWeights.lean.
+
+* `t1_<i>Part<x>` and `t1024_<i>Part<x>`: entry y is the value at X = 1 and at X = 1024 of
+  `part i x y`, the polynomial counting, by number of summands, the ways to write (x, y) as a
+  sum of coroots taken from the first i entries of `roots` (0 <= i <= 6, 0 <= x <= 15,
+  0 <= y <= 9). At X = 1024 the coefficients of `part 6` are its base-1024 digits.
+* `codesPart<r>` (24 entries each): the 345 comparable pairs ((x, y), (u, v)) of dominant
+  weights in the box, as the numbers 160 (10 x + y) + 10 u + v, in increasing order; `pairAt`
+  decodes them.
+* `packPart<r>` (24 entries each): for the pair with the same index, the coefficients of q^j
+  (j <= 24) of the alternating Weyl sum `kato`, packed as base-8 digits.
+
+Usage: python3 <this program> [--check FILE]
+Without --check it prints the Lean definitions; with --check it compares them with FILE and
+prints OK.
+"""
+import re
+import sys
+
+ROOTS = [(1, 0), (0, 1), (1, 1), (2, 1), (3, 1), (3, 2)]
+WORDS = [(-2, 3, -1, 1), (-2, 3, -1, 2), (-1, 0, -1, 1), (-1, 0, 0, -1), (-1, 3, -1, 2),
+         (-1, 3, 0, 1), (1, -3, 0, -1), (1, -3, 1, -2), (1, 0, 0, 1), (1, 0, 1, -1),
+         (2, -3, 1, -2), (2, -3, 1, -1)]
+MEMO = {}
+
+
+def part(i, x, y):
+    """Coefficient list of `part i x y`."""
+    key = (i, x, y)
+    if key in MEMO:
+        return MEMO[key]
+    if i == 0:
+        res = [1] if x == 0 and y == 0 else []
+    else:
+        res = list(part(i - 1, x, y))
+        a, b = ROOTS[i - 1]
+        if a <= x and b <= y:
+            sub = [0] + part(i, x - a, y - b)
+            res += [0] * (len(sub) - len(res))
+            for k, c in enumerate(sub):
+                res[k] += c
+    MEMO[key] = res
+    return res
+
+
+def ev(poly, t):
+    return sum(c * t ** k for k, c in enumerate(poly))
+
+
+def kato(pair, j):
+    (x, y), (u, v) = pair
+    h = u + v - x - y
+    if j > h:
+        return 0
+    total = 0
+    for a, b, c, d in WORDS:
+        s = a * (u + 5) + b * (v + 3) - 5 - x
+        t = c * (u + 5) + d * (v + 3) - 3 - y
+        if s >= 0 and t >= 0:
+            poly = part(6, s, t)
+            k = h - j
+            total += (a * d - b * c) * (poly[k] if k < len(poly) else 0)
+    return total
+
+
+def tables():
+    out = {}
+    for i in range(7):
+        for x in range(16):
+            out[f"t1_{i}Part{x}"] = [ev(part(i, x, y), 1) for y in range(10)]
+            out[f"t1024_{i}Part{x}"] = [ev(part(i, x, y), 1024) for y in range(10)]
+    dom = [(x, y) for x in range(16) for y in range(10) if 3 * y <= 2 * x and x <= 2 * y]
+    pairs = sorted(((m, l) for m in dom for l in dom if m[0] <= l[0] and m[1] <= l[1]),
+                   key=lambda p: 160 * (10 * p[0][0] + p[0][1]) + 10 * p[1][0] + p[1][1])
+    codes = [160 * (10 * m[0] + m[1]) + 10 * l[0] + l[1] for m, l in pairs]
+    packs = []
+    for pr in pairs:
+        cs = [kato(pr, j) for j in range(25)]
+        assert all(0 <= c < 8 for c in cs)
+        packs.append(sum(c * 8 ** j for j, c in enumerate(cs)))
+    for r in range(0, len(codes), 24):
+        out[f"codesPart{r // 24}"] = codes[r:r + 24]
+        out[f"packPart{r // 24}"] = packs[r:r + 24]
+    return out
+
+
+def parse(path):
+    text = open(path).read()
+    got = {}
+    for name, body in re.findall(r"\nprivate def (\w+Part\d+) : Array ℕ := #\[([^\]]*)\]", text):
+        got[name] = [int(t) for t in re.findall(r"\d+", body)]
+    return got
+
+
+def main():
+    want = tables()
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        got = parse(sys.argv[2])
+        bad = [n for n in want if got.get(n) != want[n]] + [n for n in got if n not in want]
+        for n in bad:
+            print("mismatch", n)
+        print(len(want), "tables")
+        print("OK" if not bad else f"{len(bad)} mismatches")
+        sys.exit(1 if bad else 0)
+    for name, data in want.items():
+        print(f"private def {name} : Array ℕ := #[{','.join(map(str, data))}]")
+
+
+if __name__ == "__main__":
+    main()
+-/
 private def radix : ℕ := 1024
 private def t1_0Part0 : Array ℕ := #[1,0,0,0,0,0,0,0,0,0]
 private def t1_0Part1 : Array ℕ := #[0,0,0,0,0,0,0,0,0,0]
