@@ -41,12 +41,13 @@ the map's data folder that the graph's render writes at X (`dependencies/map/dat
 `Std/`). The scripts fetch nothing; the only
 programs they run are git, to read a checkout's commit, and optionally the toolchain's lean, for its
 `--print-prefix`, both by absolute path (`--git`, default `/usr/bin/git`; `--lean`) and with an empty environment.
-They write into a static folder, STATIC, which is copied into `static/` before `npm run build`; refresh in this order:
+They write into a static folder, STATIC, which is copied into `static/` before `npm run build`. From the repository
+root, refresh the data in this order:
 
-    scripts/refresh-graph-map.py --public --static STATIC --data DATA \
+    python3 web/scripts/refresh-graph-map.py --public --static STATIC --data DATA \
         --commit X --commit-date <ISO date of X> --pages-root graph/roadmap
-    scripts/refresh-wiki.py --public --static STATIC --map-data DATA --repo <atlas-lean at X>
-    scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
+    python3 web/scripts/refresh-wiki.py --public --static STATIC --map-data DATA --repo <atlas-lean at X>
+    python3 web/scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
         --lean-src LEAN_SRC        # or --lean <toolchain>/bin/lean (the toolchain's binary, not elan's shim)
 
 Every input must come from X: `build_search_index.py --public` stops when the map's pin, the wiki and the checkout
