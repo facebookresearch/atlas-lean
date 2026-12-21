@@ -880,7 +880,7 @@ $k:\pi_1(X,x)\to A$ factors uniquely as $\ell\circ h_x$, where $h_x$ sends loops
 integral homology classes and $\ell:H_1(X;\mathbb Z)\to A$ is a homomorphism.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.A, Theorem 2A.1, pp. 166–168. The factorization form is derived here. -/
+online edition, §2.A, Theorem 2A.1, pp. 166–168. -/
 public theorem loopHurewicz_existsUnique_lift [PathConnectedSpace X] (x : X) {A : Type*}
     [AddCommGroup A] (k : FundamentalGroup X x →* Multiplicative A) :
     ∃! l : (IntegralHomology 1 X : Type) →+ A, ∀ g, l (loopHurewicz x g).toAdd = (k g).toAdd := by
