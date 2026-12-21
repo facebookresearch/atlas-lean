@@ -58,7 +58,8 @@ hence exchanges the two points in every fiber.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for the nontrivial deck
-transformation. The formulation using preconnectedness is derived here. -/
+transformation, and §1.3, p. 70, with the unique lifting property of Proposition 1.34, p. 62,
+for the fact that a deck transformation fixing a point is the identity. -/
 def ofConnected [PreconnectedSpace E] (hp : IsCoveringMap p)
     (two : ∀ x : X, Nat.card (p ⁻¹' {x}) = 2) (g : deck p) (hg : g ≠ 1) : Exchange p :=
   ⟨hp, two, g, fun e he => hg (hp.deck_eq_of_smul_eq (g' := 1) (he.trans (one_smul _ e).symm))⟩
