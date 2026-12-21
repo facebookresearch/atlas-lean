@@ -28,8 +28,8 @@ example with two licenses. The arbitrary-value deletion formula is defined here.
 def revenue (a b c : ℝ) := b + c + max a c + max a b - 2 * max a (b + c)
 
 /-- **Entry and the revenue peak.** For nonnegative bids, while the package weakly wins, pivot
-revenue equals the sum of both unit bids. When the two single-unit buyers weakly win instead,
-their total payment is $(a-b)_++(a-c)_+$, where $x_+=\max(0,x)$. At an efficient tie the
+revenue equals the sum of both unit bids. When $a\le b+c$, pivot revenue is
+$(a-b)_++(a-c)_+$, where $x_+=\max(0,x)$. At an efficient tie the
 two formulas agree. Holding $a,b$ fixed, the maximum entry revenue is $a$, attained at
 $c=(a-b)_+$. Entry with zero value gives $\min(a,b)$ and every entrant bidding at least $a$
 gives the same revenue $(a-b)_+$.
@@ -57,8 +57,8 @@ theorem entry_curve (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 /-- **When a strong entrant lowers receipts.** With a nonnegative package value $a$, incumbent
 unit value $b≥0$ and entrant value $c≥a$, seller receipts are strictly less than without
-entry exactly when $a>0$ and $2b>a$. Relative to the best possible entrant bid, the revenue
-loss for such a strong entrant equals $\min(a,b)$. These statements include zero values.
+entry exactly when $a>0$ and $2b>a$, and $a$ minus the revenue equals $\min(a,b)$ (that $a$ is
+the largest entry revenue is proved in `entry_curve`). These statements include zero values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 16.2.8, p. 292, gives one participation
