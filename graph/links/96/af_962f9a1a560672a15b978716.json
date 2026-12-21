@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/map-lcompletion-comp.md"}], "id": "af_962f9a1a560672a15b978716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.mapLCompletion_comp"}}]}

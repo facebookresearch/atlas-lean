@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/transfinite-completion/top-prefix-equiv.md"}], "id": "af_d65c24de0d30d20216791310", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.GenericCompletion.topPrefixEquiv"}}]}

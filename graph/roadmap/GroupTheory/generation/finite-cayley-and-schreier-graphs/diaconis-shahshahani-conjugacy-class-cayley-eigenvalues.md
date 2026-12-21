@@ -25,7 +25,7 @@ with multiplicity $d_\rho^2$ (where the second sum runs over the conjugacy class
 
 ## Remarks
 
-The theorem does not require $S$ to generate $G$; when $\langle S \rangle \subsetneq G$, the top eigenvalue $|S|$ occurs with multiplicity equal to the index $[G : \langle S \rangle]$. When $S$ consists of involutions, all character values $\chi_\rho(s)$ are integers and the spectrum is integral, as recorded at [Cayley graphs on normal sets of involutions are integral](../../../GraphTheory/algebraic-graph-theory/part-01/integral-cayley-graphs/has-integral-spectrum-adj-matrix-mul-cay.md).
+The theorem does not require $S$ to generate $G$; when $\langle S \rangle \subsetneq G$, the top eigenvalue $|S|$ occurs with multiplicity equal to the index $[G : \langle S \rangle]$. When $S$ consists of involutions, all character values $\chi_\rho(s)$ are integers and the spectrum is integral, as recorded at [Cayley graphs on normal sets of involutions are integral](../../../GraphTheory/algebraic-graph-theory/cayley-graphs-and-graph-symmetry/integral-cayley-graphs/has-integral-spectrum-adj-matrix-mul-cay.md).
 
 ## Sources
 

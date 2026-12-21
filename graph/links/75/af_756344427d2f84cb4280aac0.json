@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/expected-number-of-trapezoids-created-by-an-insertion.md"}], "id": "af_756344427d2f84cb4280aac0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.expected_insertion_new_trapezoids_le"}}]}

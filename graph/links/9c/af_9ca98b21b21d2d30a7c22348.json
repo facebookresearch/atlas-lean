@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/0-cfa-control-flow-analysis/lookup-label-mem.md"}], "id": "af_9ca98b21b21d2d30a7c22348", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ZeroCFA.Reachable.lookup_label_mem"}}]}

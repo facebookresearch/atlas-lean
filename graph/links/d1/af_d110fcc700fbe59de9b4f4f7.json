@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/generalized-eigenspaces-of-ab-and-ba/finite-gen-eigenspace-mul-iff-2.md"}], "id": "af_d110fcc700fbe59de9b4f4f7", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Eigenspace.MulComm.End.finite_genEigenspace_mul_iff"}}]}

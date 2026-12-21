@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/facility-location-without-money/is-group-strategyproof-const.md"}], "id": "af_919855e9869f0d2d67106285", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MetricFacilityLocation.isGroupStrategyproof_const"}}]}

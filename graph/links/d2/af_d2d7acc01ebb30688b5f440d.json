@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/two-word-support-pencil/equality-iff.md"}], "id": "af_d2d7acc01ebb30688b5f440d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.TwoWordSupportPencil.equality_iff"}}]}

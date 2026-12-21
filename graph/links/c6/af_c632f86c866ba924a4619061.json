@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/norm-pos-part-eq-inf-dist.md"}], "id": "af_c632f86c866ba924a4619061", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnconditionalRegretMatching.norm_posPart_eq_infDist"}}]}

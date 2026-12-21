@@ -1,0 +1,357 @@
+name: Website
+
+# Publishes the website in web/ to GitHub Pages, on demand, from main.
+#
+# The site is built from one commit of main: web/ gives the site's code, and a
+# data bundle made from the same commit gives everything that needs the Lean
+# build (the map's data, the dependency catalog, the task lists and the site's
+# generated data). That build does not fit on a hosted runner, so the bundle is
+# made elsewhere, attached to a release as site-data.tar.gz and named here with
+# its SHA-256. This workflow checks the bundle, builds the site, adds the files
+# published at fixed addresses (tasks.json, graph-tasks.json,
+# dependencies/index.json.gz and the map's data in dependencies/map/data/) and
+# publishes the result.
+#
+# The bundle (site-data/ in the archive):
+#   manifest.json  {"schema": "atlas-site-data/v1", "commit": <the commit>, "files": {<path>: <SHA-256>, ...}}
+#   static/        copied into web/static/ before the build: what web/README.md's
+#                  data scripts write (dependencies/map/pin.json and the map's derived
+#                  files, wiki/, search/)
+#   root/          copied into the built site afterwards: tasks.json, graph-tasks.json,
+#                  dependencies/index.json.gz and dependencies/map/data/ as the graph's
+#                  render writes it
+#
+# Publishing needs the repository variable WEBSITE_PAGES set to "true".
+# Route "pages" deploys with GitHub Pages' deployment action (Pages source:
+# GitHub Actions). Route "branch" replaces the gh-pages branch with the site
+# (Pages source: the gh-pages branch).
+# The repository variable WEBSITE_UNRELEASED, if set, lists paths of the built
+# site that must not exist yet (sections not released), separated by spaces;
+# each may be a file or a folder. Without the Research section:
+#   open-problems.html publications.html publications search/goals.json.gz search-preview
+#
+# The build job runs third-party npm packages: it holds only a read token, and
+# uses no cache.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of the commit of main the site and its data are built from
+        required: true
+        type: string
+      release:
+        description: Tag of the release whose asset site-data.tar.gz is the data bundle
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of site-data.tar.gz
+        required: true
+        type: string
+      route:
+        description: How to publish
+        required: true
+        type: choice
+        options:
+          - pages
+          - branch
+        default: pages
+
+permissions: {}
+
+concurrency:
+  group: website-publish
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://facebookresearch.github.io/atlas-lean/
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      COMMIT: ${{ inputs.commit }}
+      RELEASE: ${{ inputs.release }}
+      BUNDLE_SHA256: ${{ inputs.sha256 }}
+      UNRELEASED: ${{ vars.WEBSITE_UNRELEASED }}
+    steps:
+      - name: Check the inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Bash compares the ref exactly; an expression's == ignores case.
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::Run this workflow from main."; exit 1; }
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit is not a full commit SHA."; exit 1; }
+          [[ "$RELEASE" == "website-data-$COMMIT" ]] || { echo "::error::release is not website-data-<commit>."; exit 1; }
+          [[ "$BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::sha256 is not a SHA-256."; exit 1; }
+          [[ "$RELEASE" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::release is not a plain tag name."; exit 1; }
+          # The commit must be on main: main, as this run sees it, is that commit or a descendant.
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$GITHUB_SHA" --jq .status)"
+          [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::$COMMIT is not on main ($status)."; exit 1; }
+
+      # Never publish over a site built from a later commit: the published
+      # tasks.json names the commit its site was built from.
+      - name: Check the commit of the published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --location --output "$RUNNER_TEMP/live-tasks.json" --write-out '%{http_code}' "${SITE_URL}tasks.json")"
+          case "$code" in
+            404)
+              echo "No published tasks.json: nothing to compare with."
+              ;;
+            200)
+              live="$(jq -r '.commit // empty' "$RUNNER_TEMP/live-tasks.json")"
+              [[ "$live" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::The published tasks.json names no commit."; exit 1; }
+              # Ancestry is decided with git (commits only; anonymous https, no credentials), not with the compare API,
+              # whose diff times out (HTTP 422) when the published site is far behind. $COMMIT was checked to be on main
+              # (40 hex) in "Check the inputs". A published commit this repository does not hold is the site from before
+              # this workflow and is replaced; a later or diverged published site stays.
+              history="$RUNNER_TEMP/history.git"
+              repo_url="https://github.com/$GITHUB_REPOSITORY.git"
+              git init --quiet --bare "$history"
+              GIT_TERMINAL_PROMPT=0 git -c credential.helper= -C "$history" fetch --quiet --no-tags --filter=tree:0 "$repo_url" "$COMMIT" ||
+                { echo "::error::Fetching the history of $COMMIT failed."; exit 1; }
+              if GIT_TERMINAL_PROMPT=0 git -c credential.helper= -C "$history" fetch --quiet --no-tags --filter=tree:0 "$repo_url" "$live" 2> "$RUNNER_TEMP/fetch-live.err"; then
+                git -C "$history" merge-base --is-ancestor "$live" "$COMMIT" ||
+                  { echo "::error::The published site is of $live, which is not an ancestor of $COMMIT: it stays."; exit 1; }
+                echo "The published site is of $live, an ancestor of $COMMIT."
+              elif grep -q -E 'not our ref' "$RUNNER_TEMP/fetch-live.err"; then
+                echo "The published site names $live, which this repository does not hold: it is the earlier site and is replaced by the site of $COMMIT."
+              else
+                cat "$RUNNER_TEMP/fetch-live.err" >&2
+                echo "::error::Fetching the published site's commit $live (to compare with $COMMIT) failed."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::Reading the published tasks.json returned HTTP $code."
+              exit 1
+              ;;
+          esac
+
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Fetch and check the data bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/bundle"
+          tarball="$dir/site-data.tar.gz"
+          mkdir -p "$dir"
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --pattern site-data.tar.gz --dir "$dir"
+          echo "$BUNDLE_SHA256  $tarball" | sha256sum --check --strict
+          # Only directories and regular files, all under site-data/, none with a .. component.
+          listing="$(tar --list --verbose --gzip --file "$tarball")"
+          names="$(tar --list --gzip --file "$tarball")"
+          [[ -z "$(grep -v -E '^[-d]' <<< "$listing" || true)" ]] || { echo "::error::The bundle holds an entry that is neither a file nor a directory."; exit 1; }
+          [[ -z "$(grep -v -E '^site-data/' <<< "$names" || true)" ]] || { echo "::error::The bundle holds an entry outside site-data/."; exit 1; }
+          [[ -z "$(grep -E '(^|/)\.\.(/|$)' <<< "$names" || true)" ]] || { echo "::error::The bundle holds a path with a .. component."; exit 1; }
+          tar --extract --gzip --file "$tarball" --directory "$dir" --no-same-owner --no-same-permissions
+          data="$dir/site-data"
+          jq -e --arg c "$COMMIT" '.schema == "atlas-site-data/v1" and .commit == $c and (.files | type) == "object"' "$data/manifest.json" > /dev/null ||
+            { echo "::error::manifest.json is not an atlas-site-data/v1 manifest of $COMMIT."; exit 1; }
+          # Every file is listed with its SHA-256, and no other file is there.
+          jq -r '.files | to_entries[] | "\(.value)  \(.key)"' "$data/manifest.json" > "$dir/sums"
+          (cd "$data" && sha256sum --check --strict --quiet "$dir/sums")
+          diff <(jq -r '.files | keys[]' "$data/manifest.json" | LC_ALL=C sort) \
+               <(cd "$data" && find . -type f ! -path ./manifest.json | sed 's|^\./||' | LC_ALL=C sort)
+          echo "DATA=$data" >> "$GITHUB_ENV"
+
+      # The control board at board.html, reading the work data live (docs/infra/work-in-progress.md#the-control-board);
+      # a commit from before it has none. The site's build alone makes that page: a bundle that brings one, in static/
+      # or root/, is refused whatever the commit.
+      - name: Add the control board
+        run: |
+          set -euo pipefail
+          for f in static/board.html root/board.html; do
+            if [[ -e "$DATA/$f" || -L "$DATA/$f" ]]; then
+              echo "::error::The bundle brings $f, which the site's build makes."
+              exit 1
+            fi
+          done
+          if [[ -f scripts/graph/control_board.py ]]; then
+            python3 -I scripts/graph/control_board.py --no-snapshot --out web/static/board.html
+          fi
+
+      # The bundle's static/ holds the data the site reads at build time;
+      # web/ ships none of it.
+      - name: Add the data to the site's sources
+        run: |
+          set -euo pipefail
+          [[ -d "$DATA/static" ]] || { echo "::error::The bundle has no static/."; exit 1; }
+          clash="$(cd "$DATA/static" && find . -type f -print | while IFS= read -r f; do [[ ! -e "$GITHUB_WORKSPACE/web/static/$f" ]] || printf '%s\n' "$f"; done)"
+          [[ -z "$clash" ]] || { echo "::error::web/static/ already has files the bundle brings:"; printf '%s\n' "$clash" | head -n 20; exit 1; }
+          mkdir -p web/static
+          cp -R "$DATA/static/." web/static/
+
+      # The map's pin, the wiki snapshot and the search index must all name the
+      # commit built: the pin's commit and data folder, the wiki's source commit,
+      # and the search index's map, wiki and Atlas-Lean library commits.
+      - name: Check the site's data
+        run: |
+          set -euo pipefail
+          s=web/static
+          for f in dependencies/map/pin.json wiki/manifest.json wiki/index.json search/manifest.json; do
+            test -s "$s/$f" || { echo "::error::The site's data has no $f."; exit 1; }
+          done
+          jq -e --arg c "$COMMIT" '.commit == $c and .data == "dependencies/map/data/"' "$s/dependencies/map/pin.json" > /dev/null ||
+            { echo "::error::dependencies/map/pin.json is not the public map pin of $COMMIT."; exit 1; }
+          jq -e --arg c "$COMMIT" '.source.commit == $c' "$s/wiki/manifest.json" > /dev/null ||
+            { echo "::error::The wiki snapshot is not of $COMMIT."; exit 1; }
+          jq -e --arg c "$COMMIT" '.graph_map.commit == $c and .wiki.commit == $c' "$s/search/manifest.json" > /dev/null ||
+            { echo "::error::The search index's map or wiki is not of $COMMIT."; exit 1; }
+          jq -e --arg c "$COMMIT" '[.libraries[]? | select(.id == "atlas") | .commit] == [$c]' "$s/search/manifest.json" > /dev/null ||
+            { echo "::error::The search index's Atlas-Lean library is not of $COMMIT."; exit 1; }
+
+      - name: Build the site
+        env:
+          ATLAS_BUILD: public
+        run: |
+          set -euo pipefail
+          major="$(node -p 'process.versions.node.split(".")[0]')"
+          echo "Node $(node --version), npm $(npm --version)"
+          (( major >= 18 )) || { echo "::error::The site needs Node 18 or later."; exit 1; }
+          # No package's install script runs.
+          npm --prefix web ci --ignore-scripts --no-audit --no-fund
+          # For the record only: known advisories in what the site ships.
+          npm --prefix web audit --omit=dev || true
+          npm --prefix web run build
+          test -s web/build/index.html
+
+      - name: Add the files published at fixed addresses
+        run: |
+          set -euo pipefail
+          root="$DATA/root"
+          for f in tasks.json graph-tasks.json dependencies/index.json.gz dependencies/map/data/index.json; do
+            test -s "$root/$f" || { echo "::error::The bundle has no root/$f."; exit 1; }
+          done
+          jq -e --arg c "$COMMIT" '.schema == "autoform-work/v2" and .commit == $c and (.items | length) > 0' "$root/tasks.json" > /dev/null ||
+            { echo "::error::tasks.json is not an autoform-work/v2 list of $COMMIT."; exit 1; }
+          jq -e --arg c "$COMMIT" '.schema == "atlas-graph-tasks/v1" and .commit == $c' "$root/graph-tasks.json" > /dev/null ||
+            { echo "::error::graph-tasks.json is not an atlas-graph-tasks/v1 list of $COMMIT."; exit 1; }
+          jq -e '.schema == "autoform-project-map/v1"' "$root/dependencies/map/data/index.json" > /dev/null ||
+            { echo "::error::dependencies/map/data/index.json is not autoform-project-map/v1."; exit 1; }
+          gzip --test "$root/dependencies/index.json.gz"
+          clash="$(cd "$root" && find . -type f -print | while IFS= read -r f; do [[ ! -e "$GITHUB_WORKSPACE/web/build/$f" ]] || printf '%s\n' "$f"; done)"
+          [[ -z "$clash" ]] || { echo "::error::The built site already has files the bundle publishes:"; printf '%s\n' "$clash" | head -n 20; exit 1; }
+          cp -R "$root/." web/build/
+          touch web/build/.nojekyll
+
+      - name: Check the site
+        run: |
+          set -euo pipefail
+          test -s web/build/404.html || { echo "::error::The site has no 404.html."; exit 1; }
+          [[ -s web/build/notices.html || -s web/build/notices/index.html ]] || { echo "::error::The site has no notices page."; exit 1; }
+          # The site is the npm build's output: it must hold no Git metadata, at any depth.
+          gitmeta="$(find web/build -name .git -print -quit)"
+          [[ -z "$gitmeta" ]] || { echo "::error::The built site holds Git metadata: $gitmeta"; exit 1; }
+          # A section not released yet must have left nothing behind, file or folder.
+          set -f
+          for p in $UNRELEASED; do
+            if [[ -e "web/build/$p" || -L "web/build/$p" ]]; then
+              kind="file"
+              [[ ! -d "web/build/$p" ]] || kind=folder
+              echo "::error::web/build/$p exists ($kind), but its section is not released."
+              exit 1
+            fi
+          done
+          set +f
+          bytes="$(du --summarize --bytes web/build | cut -f1)"
+          echo "The site has $(find web/build -type f | wc -l) files, $bytes bytes."
+          # GitHub Pages publishes at most 1 GB.
+          (( bytes <= 950000000 )) || { echo "::error::The site is over 950 MB."; exit 1; }
+
+      - name: Upload the site for GitHub Pages
+        if: inputs.route == 'pages'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: web/build
+
+      - name: Upload the site for the gh-pages branch
+        if: inputs.route == 'branch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: |
+            web/build
+            !web/build/**/.git
+            !web/build/**/.git/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: publish with GitHub Pages
+    needs: build
+    if: inputs.route == 'pages' && vars.WEBSITE_PAGES == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
+
+  branch:
+    name: publish on the gh-pages branch
+    needs: build
+    if: inputs.route == 'branch' && vars.WEBSITE_PAGES == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    env:
+      COMMIT: ${{ inputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the built site
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name site --dir "$site"
+          test -s "$site/index.html"
+          # The site is the npm build's output: refuse any Git metadata in it, at any depth.
+          gitmeta="$(find "$site" -name .git -print -quit)"
+          [[ -z "$gitmeta" ]] || { echo "::error::The built site holds Git metadata: $gitmeta"; exit 1; }
+          touch "$site/.nojekyll"
+
+      # One commit holding the site and nothing else, so the branch never grows.
+      # Git keeps its own files outside the site, reads no system or user
+      # configuration, and runs no hook or file-system monitor.
+      - name: Replace gh-pages with the site
+        env:
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_CONFIG_GLOBAL: /dev/null
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          gitdir="$RUNNER_TEMP/gh-pages.git"
+          g() { git --git-dir="$gitdir" --work-tree="$site" -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+          git init --quiet --bare --initial-branch=gh-pages "$gitdir"
+          g config core.bare false
+          g add --all --force
+          g -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message "Publish the website built from $COMMIT"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          echo "::add-mask::$auth"
+          g -c http.extraheader="AUTHORIZATION: basic $auth" \
+            push --force "https://github.com/$GITHUB_REPOSITORY.git" gh-pages:gh-pages

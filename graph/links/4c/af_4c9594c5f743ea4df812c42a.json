@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/conv-zero.md"}], "id": "af_4c9594c5f743ea4df812c42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.ExtendedCurve.conv_zero"}}]}

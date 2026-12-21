@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/mem-preorder-iff-reachable.md"}], "id": "af_9912665b26e1cf2405e1f10d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.mem_preorder_iff_reachable"}}]}

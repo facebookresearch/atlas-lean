@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/elasticity-boundary-value-problems/compliance-sensitivity-of-an-end-loaded-bar/tip-displacement.md"}], "id": "af_76f39b002cc4967d23036bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.DesignSensitivity.tipDisplacement"}}]}

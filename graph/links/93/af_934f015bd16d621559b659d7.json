@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/stiffness-map-coercive.md"}], "id": "af_934f015bd16d621559b659d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.stiffnessMap_coercive"}}]}

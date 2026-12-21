@@ -6,7 +6,7 @@ Use the [context graph](context-graph.md), with older-to-younger arrows. Let the
 
 ## Testing a pair
 
-A path certifies a forced comparison: every step moves forward in every compatible list. Conversely, if there is no path from $u$ to $v$, adjoining the arrow $v\to u$ cannot create a cycle: any new cycle would have to return along an old path from $u$ to $v$. The augmented graph therefore has a [topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/exists-is-topological-order.md). It respects every original arrow and places $v$ first **of the pair**. If neither context reaches the other, run this construction twice on separate copies, once for each arrow direction. The two orders witness ambiguity about that pair, not necessarily about every incomparable pair at once. The extra arrows are tests, never new field observations.
+A path certifies a forced comparison: every step moves forward in every compatible list. Conversely, if there is no path from $u$ to $v$, adjoining the arrow $v\to u$ cannot create a cycle: any new cycle would have to return along an old path from $u$ to $v$. The augmented graph therefore has a [topological order](../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/exists-is-topological-order.md). It respects every original arrow and places $v$ first **of the pair**. If neither context reaches the other, run this construction twice on separate copies, once for each arrow direction. The two orders witness ambiguity about that pair, not necessarily about every incomparable pair at once. The extra arrows are tests, never new field observations.
 
 ## A published observation table
 

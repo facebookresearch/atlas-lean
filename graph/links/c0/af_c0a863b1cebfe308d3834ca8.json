@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allele-specific-reporter-assays/log-mean.md"}], "id": "af_c0a863b1cebfe308d3834ca8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.AlleleSpecificReporter.Design.log_mean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-marked-curve/is-stable-marked-curve.md"}], "id": "af_e2b70369b14dee204ead0162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMarkedCurve.IsStableMarkedCurve"}}]}

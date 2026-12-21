@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/dirichlet-1d-exists.md"}], "id": "af_7711ca5b44fb2b23a3a017a7", "object": [{"location": {"declaration": "MathlibExt.Analysis.Distribution.Dirichlet1DWanted.dirichlet_1d_exists"}}]}

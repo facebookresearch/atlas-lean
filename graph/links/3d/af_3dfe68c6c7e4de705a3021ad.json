@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/state-sat-forall-unit-iff.md"}], "id": "af_3dfe68c6c7e4de705a3021ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_forall_unit_iff"}}]}

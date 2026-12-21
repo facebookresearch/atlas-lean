@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/frey-curves/is-peu-ramifiee-at.md"}], "id": "af_d720fccd964b28a3d23f7f16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsPeuRamifieeAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md"}], "id": "af_ebd8f57055ba45aa5f5c4385", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.eventually_windingNumber_eq_zero"}}]}
