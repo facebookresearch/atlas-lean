@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/singleton-word.md"}], "id": "af_679030fd1dd14c2915dfa915", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.singleton_word"}}]}

@@ -4,7 +4,7 @@ Consider a public-coin four-message interactive argument $(P,V)$ for a language 
 
 ## Depends on
 
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
 - [Somewhere extractable (somewhere statistically binding) hash functions](somewhere-extractable-hash.md)
 
 ## Sources

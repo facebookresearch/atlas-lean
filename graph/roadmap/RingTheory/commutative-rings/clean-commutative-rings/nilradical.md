@@ -4,20 +4,20 @@ For a commutative ring $R$ with identity, let $N$ denote its nilradical, the ide
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../prime-ideals-and-radicals/maximal-ideal.md)
-- [Nilradical of a commutative ring](../prime-ideals-and-radicals/nilradical.md)
+- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
+- [Nilradical of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Clean decompositions relative to an ideal](relative.md)
-- [Ideal of a ring](../ideal.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
+- [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 
-- [The nilradical of a commutative ring is the intersection of its prime ideals](../prime-ideals-and-radicals/nilradical-intersection-of-primes.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
-- [Ideal of a ring](../ideal.md)
+- [The nilradical of a commutative ring is the intersection of its prime ideals](../ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md)
+- [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

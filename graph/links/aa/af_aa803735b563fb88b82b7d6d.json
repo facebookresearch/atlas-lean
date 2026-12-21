@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/multi-target-rna-sequence-design/norm-home.md"}], "id": "af_aa803735b563fb88b82b7d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.MultiTargetDesign.TreeDecomposition.normHome"}}]}

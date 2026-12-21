@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/tendsto-cocompact-zero-of-integrable.md"}], "id": "af_f14f990cfd3a6a590dfc6d8d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.UniformlyContinuousIntegrableTendstoZeroWanted.UniformContinuous.tendsto_cocompact_zero_of_integrable"}}]}

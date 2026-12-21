@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/sheaf-torsor-groupoids/group-sets.md"}], "id": "af_3b45bf9e1f997cef9b4c6c21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafTorsorGroupoids.groupSets"}}]}

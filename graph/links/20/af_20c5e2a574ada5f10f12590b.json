@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md"}], "id": "af_20c5e2a574ada5f10f12590b", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.NyquistShannon.nyquist_shannon_sampling"}}]}

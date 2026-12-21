@@ -193,7 +193,8 @@ private lemma oddSeries_coeff_nine (n : ℕ) : (9 : ℤ) ∣ coeff (4 * n + 2) o
     rw [hE, coeff_expand_of_not_dvd _ _ _ hdiv, mul_zero]
     exact dvd_zero _
 
-private lemma oddSeries_coeff_three (n : ℕ) (hn : ¬ 4 ∣ n) : (3 : ℤ) ∣ coeff n oddSeries := by
+private lemma oddSeries_mod_three (n : ℕ) : coeff n oddSeries ≡
+    coeff n (expand 4 (by decide) (𝔣 1 * 𝔣 3)) [ZMOD 3] := by
   obtain ⟨G, hG⟩ := cubicRatio_lift
   have hE : 𝔣 4 * 𝔣 12 = expand 4 (by decide) (𝔣 1 * 𝔣 3) := by
     simp only [map_mul, expand_qEulerProduct 4 1 (by decide) (by decide),
@@ -202,8 +203,14 @@ private lemma oddSeries_coeff_three (n : ℕ) (hn : ¬ 4 ∣ n) : (3 : ℤ) ∣ 
     unfold oddSeries
     rw [hG]
     ring
-  rw [h, map_add, hE, coeff_expand_of_not_dvd _ _ _ hn, zero_add, coeff_ofNat_mul]
-  exact dvd_mul_right _ _
+  rw [h, map_add, hE, coeff_ofNat_mul]
+  unfold Int.ModEq
+  omega
+
+private lemma oddSeries_coeff_three (n : ℕ) (hn : ¬ 4 ∣ n) : (3 : ℤ) ∣ coeff n oddSeries := by
+  have h := oddSeries_mod_three n
+  rw [coeff_expand_of_not_dvd _ _ _ hn, Int.modEq_zero_iff_dvd] at h
+  exact h
 
 private lemma odd_coefficient (n : ℕ) : regularCubicOverlinedCount 3 (2 * n + 1) =
     2 * coeff n oddSeries := by
@@ -250,6 +257,17 @@ private lemma odd_coefficient (n : ℕ) : regularCubicOverlinedCount 3 (2 * n + 
   have hn : ¬ 2 ∣ 2 * n + 1 := by omega
   simpa [regularCubicOverlinedCount, coeff_expand_of_not_dvd _ _ _ hn,
     mul_assoc, coeff_ofNat_mul, coeff_succ_X_mul, coeff_expand_mul] using h
+
+/-- For every natural number `n`, the number of 3-regular cubic partitions of `8n + 1`
+with odd parts overlined is congruent modulo six to twice the coefficient of `qⁿ` in the
+product of the Euler products `f₁ f₃`. -/
+public theorem regularCubicOverlinedCount_three_eight_mul_add_one (n : ℕ) :
+    regularCubicOverlinedCount 3 (8 * n + 1) ≡ 2 * coeff n (𝔣 1 * 𝔣 3) [ZMOD 6] := by
+  have h := oddSeries_mod_three (4 * n)
+  rw [coeff_expand_mul] at h
+  rw [show 8 * n + 1 = 2 * (4 * n) + 1 by omega, odd_coefficient]
+  unfold Int.ModEq at *
+  omega
 
 private noncomputable def auxiliarySeries : ℤ⟦X⟧ := 𝔣 3 ^ 3 * 𝔣 12 * inverseEuler 1
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/variable-change.md"}], "id": "af_b43414ee93de81e04de2ead0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.UniformizationDatum.variableChange"}}]}

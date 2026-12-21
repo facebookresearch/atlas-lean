@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/exists-forall-eisenberg-gale-product-le.md"}], "id": "af_f77d7d73946cce267983b052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.exists_forall_eisenbergGaleProduct_le"}}]}

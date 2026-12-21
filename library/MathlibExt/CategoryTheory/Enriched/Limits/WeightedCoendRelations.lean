@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Enriched.Limits.WeightedCoend
+import MathlibExt.CategoryTheory.Enriched.GradedYoneda
 
 /-!
 # Weighted-coend relations with arbitrary Hom parameters
@@ -17,6 +18,8 @@ A morphism into a Hom object pulls back the balancing relation. Balancing
 for two successive Hom parameters implies balancing for their enriched
 composite. These statements keep the full parameter objects.
 -/
+
+open CategoryTheory.MonoidalClosed (uncurry_eComp)
 
 @[expose] public section
 
@@ -33,32 +36,6 @@ namespace CategoryTheory.Enriched.weightedCoend
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
   [BraidedCategory V] [MonoidalClosed V]
-
-omit [BraidedCategory V] in
-private theorem uncurry_comp
-    {P Q R H K : V}
-    (p : H ⟶ (ihom P).obj Q) (q : K ⟶ (ihom Q).obj R) :
-    MonoidalClosed.uncurry ((p ⊗ₘ q) ≫ eComp V P Q R) =
-      (α_ P H K).inv ≫ (MonoidalClosed.uncurry p ▷ K) ≫
-        MonoidalClosed.uncurry q := by
-  simp only [MonoidalClosed.uncurry_natural_left,
-    MonoidalClosed.enrichedCategorySelf_comp,
-    MonoidalClosed.comp_eq, MonoidalClosed.uncurry_curry,
-    MonoidalClosed.compTranspose_eq]
-  have hTensor :
-      P ◁ (p ⊗ₘ q) ≫
-          (α_ P ((ihom P).obj Q) ((ihom Q).obj R)).inv =
-        (α_ P H K).inv ≫ ((P ◁ p) ▷ K) ≫
-          (P ⊗ (ihom P).obj Q) ◁ q := by
-    simpa only [id_tensorHom, tensorHom_def,
-      MonoidalCategory.id_whiskerRight, Category.id_comp,
-      comp_whiskerRight] using associator_inv_naturality (𝟙 P) p q
-  rw [← Category.assoc, hTensor]
-  simp only [Category.assoc]
-  rw [whisker_exchange_assoc, ← comp_whiskerRight_assoc,
-    ← MonoidalClosed.uncurry_eq]
-  dsimp
-  rw [← MonoidalClosed.uncurry_eq]
 
 variable {C : Type uC} [EnrichedCategory V C]
 
@@ -151,7 +128,7 @@ theorem actionAlong_comp (F : EnrichedFunctor V C V)
         eComp V (F.obj x) (F.obj y) (F.obj z) := by
     rw [Category.assoc, F.map_comp, ← tensorHom_comp_tensorHom_assoc]
   dsimp only [actionAlong]
-  rw [hc, uncurry_comp]
+  rw [hc, uncurry_eComp]
   calc
     _ = (relationShuffle K L (F.obj x) ≫ (β_ (K ⊗ L) (F.obj x)).hom ≫
           (α_ (F.obj x) K L).inv) ≫
@@ -182,7 +159,7 @@ theorem weightAlong_comp (W : EnrichedFunctor V Cᵒᵖ V)
     rw [← tensorHom_eComp_op_eq_assoc V k h]
     rw [W.map_comp, tensorHom_comp_tensorHom_assoc]
   have hu := congrArg MonoidalClosed.uncurry hc
-  rw [MonoidalClosed.uncurry_natural_left, uncurry_comp] at hu
+  rw [MonoidalClosed.uncurry_natural_left, uncurry_eComp] at hu
   simpa only [Category.assoc] using hu
 
 omit [BraidedCategory V] [MonoidalClosed V] [EnrichedCategory V C] in

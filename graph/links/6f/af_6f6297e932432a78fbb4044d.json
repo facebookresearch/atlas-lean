@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification/unifiable-atom-iff.md"}], "id": "af_6f6297e932432a78fbb4044d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.unifiable_atom_iff"}}]}

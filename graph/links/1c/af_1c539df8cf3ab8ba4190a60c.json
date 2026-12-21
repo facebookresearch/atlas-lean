@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-3-sat-threshold/sat-prob-eq-card-ratio-signs.md"}], "id": "af_1c539df8cf3ab8ba4190a60c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Combinatorics.RandomThreeSat.satProb_eq_card_ratio_signs"}}]}

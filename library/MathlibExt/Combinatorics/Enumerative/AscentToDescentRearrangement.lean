@@ -450,7 +450,9 @@ private lemma matches_aux (fuel : ℕ) (x : List ℕ) (hlen : x.length ≤ fuel)
         omega
       | crossing hl hr _ _ => simp only [edge, hl, hr]; omega
 
-private lemma perm_aux (fuel : ℕ) (x : List ℕ) :
+/-- For every fuel bound, the ascent-to-descent rearrangement of a word over $\mathbb{N}$
+is a permutation of its letters, even if the fuel runs out. -/
+public lemma perm_aux (fuel : ℕ) (x : List ℕ) :
     x.Perm (ascentToDescentRearrangementAux fuel x) := by
   induction fuel generalizing x with
   | zero => exact .refl _

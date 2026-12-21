@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p-subset-pspace.md"}], "id": "af_463f19fbb9f39bc36c3527d5", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Classes.P_subset_PSPACE"}}]}

@@ -4,7 +4,7 @@ Assume a Frey package has irreducible $p$-torsion. If some specified $N$ is an a
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 - [Trace matching and levels](../trace-modularity-and-lifting/trace-matching-modularity-and-levels.md)
 
 ## Proof depends on

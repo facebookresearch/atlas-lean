@@ -36,6 +36,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ErdosProblem1048
+public import MathlibExt.Analysis.ErdosProblem1048.SmallDiameter
 
 @[expose] public section
 
@@ -51,7 +52,8 @@ same repository) is inlined. Erdős Problems, Problem #1048, records that
 that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
 positive large-diameter claim is preserved as `conjecture`; its negation is
 the unregistered companion `disprovedConjecture`. The examples and bounds that
-source attributes to Pommerenke are the targets below. -/
+source attributes to Pommerenke are the targets below. `smallDiameter_holds` is
+proved in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter`, which this module imports. -/
 
 /-- The strict sublevel set `{z : |f(z)| < 1}`. -/
 def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
@@ -79,21 +81,6 @@ def componentCount : Prop :=
   ∀ (r : ℝ) (_hr : 1 < r) (n : ℕ) (_hn : 1 ≤ n)
     (f : ℂ[X]) (_hf : f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)),
     {C : Set ℂ | ∃ z ∈ levelSet f, C = connectedComponentIn (levelSet f) z}.ncard = n
-
-/-- **Components of sublevel sets of zⁿ - rⁿ shrink.**
-The statement that, for every real $r > 1$ and every $\varepsilon > 0$, for all sufficiently large
-natural numbers $n$, every connected component of $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has
-diameter less than $\varepsilon$. Diameters are taken in $[0, \infty]$.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
-the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
-as $n \to \infty$. -/
-def smallDiameter : Prop :=
-  ∀ (r : ℝ) (_hr : 1 < r) (ε : ℝ) (_hε : 0 < ε),
-    ∀ᶠ n : ℕ in atTop, ∀ f : ℂ[X], f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n) →
-      ∀ z ∈ levelSet f,
-        Metric.ediam (connectedComponentIn (levelSet f) z) < ENNReal.ofReal ε
 
 /-- **Large sublevel component when all roots lie in a disc of radius at most 1.**
 The statement that, for every real $r$ with $0 < r \le 1$ and every monic polynomial
@@ -155,17 +142,6 @@ read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z)
 the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
 as $n \to \infty$. -/
 public theorem_wanted componentCount_holds : componentCount
-
-/-- **Diameters of sublevel components of zⁿ - rⁿ tend to zero.**
-For every real $r > 1$ and every $\varepsilon > 0$, for all sufficiently large natural numbers $n$,
-every connected component of $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has diameter less than
-$\varepsilon$. Diameters are taken in $[0, \infty]$.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
-the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
-as $n \to \infty$. -/
-public theorem_wanted smallDiameter_holds : smallDiameter
 
 /-- **Some sublevel component has diameter above 2 - r when r ≤ 1.**
 For every real $r$ with $0 < r \le 1$ and every monic polynomial $f \in \mathbb{C}[X]$ of degree at

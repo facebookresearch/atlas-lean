@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/normalization/outer-pinfty.md"}], "id": "af_5fb9dc96ae1432d9e0dfe589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialNormalization.outerPInfty"}}]}

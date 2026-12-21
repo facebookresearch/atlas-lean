@@ -9,26 +9,26 @@ homomorphism onto a smooth group scheme over $k$ is flat.
 
 **Proof sketch.** An open subset of $H$ meeting only one irreducible component of $H$ is integral, as $H$ is
 reduced, and by
-[generic flatness](../../../RingTheory/not-yet-classified/exists-ne-zero-flat-localization-tensor.md)
+[generic flatness](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/exists-ne-zero-flat-localization-tensor.md)
 $f$ is flat over a nonempty open subset of it; as $f$ is surjective this gives a point of $G$ at
 which $f$ is flat, and translations make $f$ flat everywhere.
 
 ## Depends on
 
 - [Group schemes over a base](group-schemes-over-a-base.md), for homomorphisms of group schemes
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for smooth targets
 
 ## Proof depends on
 
-- [Generic flatness](../../../RingTheory/not-yet-classified/exists-ne-zero-flat-localization-tensor.md),
+- [Generic flatness](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/exists-ne-zero-flat-localization-tensor.md),
   for a point of flatness
-- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+- [Openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md),
   the affine Noetherian case of the openness of the flat locus, for the translation step
-- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
+- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
   for the translation step
-- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
+- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for smooth targets
 
 Its other inputs are listed under Expansion.
@@ -39,10 +39,10 @@ A good expansion has a page for the translation step of the proof sketch: a homo
 schemes of finite type over a field that is flat at one point is flat, cited to a source that states
 this form. Its proof uses the openness of the flat locus of a morphism of schemes locally of finite
 type over a field, from the affine Noetherian case,
-[openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md);
+[openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md);
 the translations of a group scheme over a field by its points, and their compatibility with a
 homomorphism; and the
-[density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
+[density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
 in the closed subsets of a scheme locally of finite type.
 
 ## Sources

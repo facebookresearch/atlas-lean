@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/renyi-chi-square-and-hockey-stick-divergences/hockey-stick-mem-icc.md"}], "id": "af_4d2d1fb4f82369dad8f63a16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.HockeyStickDivergence.hockeyStick_mem_Icc"}}]}

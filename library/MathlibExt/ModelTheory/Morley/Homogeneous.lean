@@ -162,10 +162,6 @@ def formulaType (a : α → M) : Set (L.Formula α) :=
 theorem mem_formulaType {a : α → M} {φ : L.Formula α} : φ ∈ L.formulaType a ↔ φ.Realize a :=
   Iff.rfl
 
-theorem formulaType_eq_formulaType_iff {a : α → M} {b : α → N} :
-    L.formulaType a = L.formulaType b ↔ L.SameType a b :=
-  Set.ext_iff
-
 variable (L M) in
 /-- The types of `n`-tuples realized in `M`. This is the image of Mathlib's
 `FirstOrder.Language.Theory.realizedTypes` under the identification of complete types with
@@ -179,10 +175,10 @@ theorem realizedFormulaTypes_subset_iff {n : ℕ} :
   constructor
   · intro h a
     obtain ⟨b, hb⟩ := h ⟨a, rfl⟩
-    exact ⟨b, formulaType_eq_formulaType_iff.1 hb.symm⟩
+    exact ⟨b, Set.ext_iff.1 hb.symm⟩
   · rintro h _ ⟨a, rfl⟩
     obtain ⟨b, hb⟩ := h a
-    exact ⟨b, formulaType_eq_formulaType_iff.2 hb.symm⟩
+    exact ⟨b, Set.ext_iff.2 hb.symm⟩
 
 theorem exists_sameType_of_realizedFormulaTypes_subset {n : ℕ}
     (h : L.realizedFormulaTypes M n ⊆ L.realizedFormulaTypes N n) (a : Fin n → M) :

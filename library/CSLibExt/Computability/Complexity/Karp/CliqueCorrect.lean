@@ -28,7 +28,7 @@ The three reductions of `CSLibExt.Computability.Complexity.Karp.Clique` preserve
 * `indSetDec_eq_vertexCoverDec_isToVc`: a set is independent iff its complement is a vertex cover,
   and the complement of a `k`-set of `Fin n` has `n - k` elements.
 
-Supporting API: the instance codec (`decodeKG_encodeKG`, `decodeKG_eq_some_iff`, `encodeKG_inj`),
+Supporting API: the instance codec (`decodeKG_encodeKG`, `decodeKG_eq_some_iff`),
 the pair list (`mem_pairs`, `length_pairs`), the pair bits (`adjBits_eq_getElem`, `adjBits_comm`),
 and `noKG` as a no-instance of all three languages.
 -/
@@ -57,10 +57,6 @@ theorem decodeKG_eq_some_iff {x : List Bool} {k n : ℕ} {bits : List Bool} :
   rw [h1, h2]
   rfl
 
-theorem encodeKG_inj {k n k' n' : ℕ} {bits bits' : List Bool}
-    (h : encodeKG k n bits = encodeKG k' n' bits') : k = k' ∧ n = n' ∧ bits = bits' := by
-  simpa using congrArg decodeKG h
-
 theorem kgDec_encodeKG_eq_true {P : ∀ n : ℕ, ℕ → SimpleGraph (Fin n) → Prop} {k n : ℕ}
     {bits : List Bool} :
     kgDec P (encodeKG k n bits) = true ↔
@@ -68,7 +64,9 @@ theorem kgDec_encodeKG_eq_true {P : ∀ n : ℕ, ℕ → SimpleGraph (Fin n) →
   simp only [kgDec, decide_eq_true_eq]
   constructor
   · rintro ⟨k', n', bits', h, hlen, hP⟩
-    obtain ⟨rfl, rfl, rfl⟩ := encodeKG_inj h
+    have hdec := congrArg decodeKG h
+    simp only [decodeKG_encodeKG, Option.some.injEq, Prod.mk.injEq] at hdec
+    obtain ⟨rfl, rfl, rfl⟩ := hdec
     exact ⟨hlen, hP⟩
   · rintro ⟨hlen, hP⟩
     exact ⟨k, n, bits, rfl, hlen, hP⟩

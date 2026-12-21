@@ -19,7 +19,7 @@ Prerequisites for the weighted version of Flajolet–Sedgewick, Appendix A.4, pp
 - [Inheritance of a parameter under unlabelled constructions](inherited-parameter.md)
 - [Ordinary generating function of a marked class](ordinary-marked-series.md)
 - [Cycle construction for unlabelled classes](../ordinary-symbolic-method/cycle-construction.md)
-- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 

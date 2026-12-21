@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/vsep.md"}], "id": "af_3272be3cf8c50304eb77ca25", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.vsep"}}]}

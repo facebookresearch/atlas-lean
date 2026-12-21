@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/universal-functors/is-universal-of-iso.md"}], "id": "af_4a32fd2bd9d3e8797979a0fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HomologicalDeltaFunctor.isUniversal_of_iso"}}]}

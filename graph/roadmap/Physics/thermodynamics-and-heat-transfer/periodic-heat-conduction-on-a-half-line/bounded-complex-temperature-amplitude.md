@@ -15,14 +15,16 @@ $$X(x)=A_0 e^{-(1+i)\beta x}.$$
 
 ## Proof depends on
 
+
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): substitution of the time factor gives the equation for $X$.
 - [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): the modulus of the decaying depth factor tends to zero, while that of its reciprocal is unbounded.
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar case separates the real and imaginary exponents of each depth mode.
 - [Identities of planar rotation matrices](../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the factor $e^{\pm i\beta x}$ is a rotation and has modulus one.
+- [Exponential solutions of the complex heat depth equation](complex-depth-exponential-solutions.md)
 
 ## Expansion
 
-Attach the general solution of the complex depth equation as a linear combination of the two characteristic exponentials in Lebl, §5.3.2, pp. 290–291.
+Establish the converse to the exponential-solutions lemma: every solution of $kX''=i\omega X$ on $(0,\infty)$ is a complex linear combination of the two characteristic exponentials in Lebl, §5.3.2, pp. 290–291. This requires the solution-space theorem for a second-order constant-coefficient linear equation allowing complex coefficients and distinct complex characteristic roots. For a solution continuous on $[0,\infty)$, extend the representation to $x=0$ by continuity.
 
 ## Sources
 

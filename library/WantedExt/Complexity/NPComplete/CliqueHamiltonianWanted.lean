@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CliqueHamiltonianDefs
+public import CSLibExt.Complexity.NPComplete.CliqueHamiltonianMemNP
 
 @[expose] public section
 
@@ -64,15 +65,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from CLIQUE (`Cslib.Complexity.Karp.cliqueDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, this module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from CLIQUE
+(`Cslib.Complexity.Karp.cliqueDec`). The membership theorem `cliqueHamiltonian_mem_NP` is proved
+in `CSLibExt.Complexity.NPComplete.CliqueHamiltonianMemNP`.
 -/
-
-/-- **CLIQUE on Hamiltonian graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted cliqueHamiltonian_mem_NP :
-    cliqueHamiltonianDec ∈ Cslib.Complexity.NP
 
 /-- **CLIQUE reduces to CLIQUE on Hamiltonian graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
