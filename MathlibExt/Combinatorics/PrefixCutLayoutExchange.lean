@@ -53,10 +53,8 @@ gains its weight if its other endpoint is outside the current prefix and loses t
 weight otherwise. A loop is deliberately excluded even if it has the chosen endpoint twice.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31, and §3.4.2, pp. 60–61, which
-computes, for unweighted graphs without loops, how the cut grows when one more vertex is placed:
-its edges to the other side minus its edges to its own side. The signed weights, repeated
-endpoint pairs and loops are this module's setting. -/
+§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31, and §3.4.2, pp. 60–61. The signed
+weights, repeated endpoint pairs and loops are this module's setting. -/
 noncomputable def step (u v : E → V) (w : E → ℝ) (S : Finset V) (a : V) := ∑ e,
   if u e=v e then 0 else if u e=a then (if v e ∈ S then -w e else w e)
     else if v e=a then (if u e ∈ S then -w e else w e) else 0
