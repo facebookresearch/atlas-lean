@@ -38,7 +38,7 @@ example : ∃ s, IsLetterAdmissibleSequence letterMap false s 1 ∧
   have h₀ : (s 0).1.length = 0 := hdigit 0 (by decide)
   have h₁ : (s 1).1.length = 1 := hdigit 1 (by decide)
   have hrun := substitutionAutomaton_admissibleSequence
-    letterMap letterMap_isSubstitution 2 (by decide) false s hs
+    letterMap 2 (by decide) false s hs
   have ha₀ := hrun 0 (by decide)
   have ha₁ := hrun 1 (by decide)
   change substitutionAutomaton letterMap false [(s 1).1.length, (s 0).1.length] = _ at ha₀

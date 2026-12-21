@@ -87,7 +87,7 @@ public theorem tsum_div_sq_mul_centralBinom_mul_eq_multisection {m : ℕ} (hm : 
       (m : ℂ) * (∑ j ∈ Finset.range m, (w ^ j * z) ^ (n + 1) /
         (((n + 1 : ℕ) : ℂ) ^ 2 * Nat.centralBinom (n + 1))) = f n := by
     simp_rw [mul_pow, pow_right_comm w _ (n + 1), mul_div_assoc]
-    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hm hw.pow_eq_one]
+    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hw.pow_eq_one]
     simp only [hw.pow_eq_one_iff_dvd, f]
     split <;> simp [pow_two, mul_assoc]
   -- Since the series starts at degree one, reindex by k ↦ m * (k + 1) - 1.

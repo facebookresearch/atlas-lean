@@ -18,7 +18,7 @@ example : 16 ∈ chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1 ∧
     17 ∈ chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1 ∧
     15 ∈ chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1 ∧
     3 ∈ chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1 := by
-  have h := chuFamilyKLT_mem_sub (k := 1) (l := 1) (t := 1) (by decide) (by decide) (by decide)
+  have h := chuFamilyKLT_mem_sub (k := 1) (l := 1) (t := 1)
   have h₄ := h.1 4 (by decide) (by decide)
   exact ⟨h₄.1, h₄.2, h.2 3 (by decide), h.2 0 (by decide)⟩
 
@@ -26,14 +26,13 @@ example : 16 ∈ chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1 ∧
 example : 33 ∈ chuFamilyKLT 1 1 1 + chuFamilyKLT 1 1 1 ∧
     34 ∈ chuFamilyKLT 1 1 1 + chuFamilyKLT 1 1 1 ∧
     31 ∈ chuFamilyKLT 1 1 1 + chuFamilyKLT 1 1 1 := by
-  have h := chuFamilyKLT_mem_add (k := 1) (l := 1) (t := 1) (by decide) (by decide) (by decide)
+  have h := chuFamilyKLT_mem_add (k := 1) (l := 1) (t := 1)
   have h₈ := h.1 8 (by decide)
   exact ⟨h₈.1, h₈.2, h.2 7 (by decide)⟩
 
 -- The same proposition is visible at its zero index.
 example : 1 ∈ chuFamilyKLT 1 1 1 + chuFamilyKLT 1 1 1 :=
-  ((chuFamilyKLT_mem_add (k := 1) (l := 1) (t := 1) (by decide) (by decide)
-    (by decide)).1 0 (by decide)).1
+  ((chuFamilyKLT_mem_add (k := 1) (l := 1) (t := 1)).1 0 (by decide)).1
 
 -- A zero gap repeats the previous partial sum, even when the start is negative.
 example : setOfConsecutiveDifferences (-1) [0, 2] = {-1, 1} := by decide
@@ -52,17 +51,15 @@ example :
 
 -- The first and last indexed starts in the last outer block.
 example : (32 : ℤ) ∈ chuFamilyKLT 2 2 2 := by
-  simpa using chuFamilyKLT_mem_block_starts (k := 2) (l := 2) (t := 2)
-    (by decide) (by decide) (by decide) 0 1 (by decide) (by decide)
+  simpa using chuFamilyKLT_mem_block_starts (k := 2) (l := 2) (t := 2) 0 1 (by decide) (by decide)
 
 example : (56 : ℤ) ∈ chuFamilyKLT 2 2 2 := by
-  simpa using chuFamilyKLT_mem_block_starts (k := 2) (l := 2) (t := 2)
-    (by decide) (by decide) (by decide) 2 1 (by decide) (by decide)
+  simpa using chuFamilyKLT_mem_block_starts (k := 2) (l := 2) (t := 2) 2 1 (by decide) (by decide)
 
 /-- At $k = l = t = 1$ the difference set of the Kumar–Mohan–Pandey set has
 $11 + 6 + 8 + 8 = 33$ elements. -/
 example : (chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1).card = 33 :=
-  chuFamilyKLT_card_sub (by decide) (by decide) (by decide)
+  chuFamilyKLT_card_sub (k := 1) (by decide) (by decide)
 
 /-- The same count, computed directly from the elements of $A_{1,1,1}$. -/
 example : (chuFamilyKLT 1 1 1 - chuFamilyKLT 1 1 1).card = 33 := by
