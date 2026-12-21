@@ -17,16 +17,20 @@ namespace MathlibExt.Probability
 open Finset
 
 /-- **One more fair bit can preserve the entire count signal of a hidden parity triple.**
-In a panel of $2k$ fair binary answers, with $k\ge2$, three designated answers have
-uniform odd parity under one model and uniform even parity under the other. All other
-bits are independent and fair, and only the total yes count is released. Compare the
-optimal distinguishing advantage before and after adding one independent fair answer.
-It never increases, and there is no loss exactly when $3k=2j^2+1$ for some integer
-$j\ge0$. Otherwise even the best count-only test strictly loses advantage. In the
-formula, $a,b$ count the yes and no tickets. The two tallies count ordered choices of
-three distinct designated tickets with odd or even yes count. By complement symmetry
-only the upper half of the count bins is needed. The absolute sums below omit the same
-positive normalizing factor, including the extra fair bit's two possible outcomes.
+For $k\ge2$ and $0\le j\le k$ put $a=k+j$, $b=k-j$,
+$\mathrm{odd}(a,b)=a(a-1)(a-2)+3ab(b-1)$, $\mathrm{even}(a,b)=b(b-1)(b-2)+3ba(a-1)$ and
+$d_j=\binom{2k}{k+j}(\mathrm{odd}(a,b)-\mathrm{even}(a,b))$. Let
+$\mathrm{old}=2\sum_{j\le k}|d_j|$ and $\mathrm{new}=|d_k|+\sum_{j<k}|d_j+d_{j+1}|$. Then
+$\mathrm{new}\le\mathrm{old}$, with equality exactly when $3k=2j^2+1$ for some natural $j$,
+and strict inequality otherwise.
+
+Reading, not proved here: in a panel of $2k$ fair binary answers, three designated answers
+have odd joint parity under one model and even parity under the other, the other answers are
+independent and fair, and only the total yes count is released. Then $d_j$ is read as a
+positive multiple of the difference of the two count laws at count $k+j$, and $\mathrm{old}$
+and $\mathrm{new}$ as the same positive multiple of the optimal count-only distinguishing
+advantage before and after adding one independent fair answer. Neither the count law, the
+folding by complement symmetry, nor the optimality of the test is formalized here.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent finite samples. The
