@@ -9,14 +9,15 @@ module
 
 public import MathlibExt.Topology.Homotopy.CompactStageClasses
 public import MathlibExt.Topology.Category.TopCat.Subspace
+public import MathlibExt.AlgebraicTopology.SingularHomology.DirectedUnion
 public import MathlibExt.Topology.Category.TopCat.ZerothHomotopy
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import Mathlib.Tactic
 
 /-! # Canonical direct limits of homotopy groups
 
-The unpointed subspace diagram underlying the path-component system agrees with ATLAS #31394,
-`AlgebraicTopology/SingularHomology/DirectedUnion.lean`.
+The path-component system is `TopCat.subspaceDiagram` followed by `zerothHomotopyFunctor`, with
+legs from `TopCat.subspaceCocone` (both in `AlgebraicTopology/SingularHomology/DirectedUnion.lean`).
 -/
 noncomputable section
 universe u v
@@ -33,16 +34,12 @@ Source: Derived here for the degree-zero case of J. P. May,
 author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
 @[expose]
 public def componentDiagram : ι ⥤ Type (max u v) :=
-  let spaces : ι ⥤ TopCat.{max u v} := {
-    obj i := TopCat.of (S i)
-    map h := subspaceInclOfSubset (X := TopCat.of X) (S.monotone (leOfHom h))
-    map_id _ := rfl
-    map_comp _ _ := rfl }
-  spaces ⋙ zerothHomotopyFunctor
+  TopCat.subspaceDiagram (X := TopCat.of X) S ⋙ zerothHomotopyFunctor
 
 private def componentLeg : Cocone (componentDiagram S) where
   pt := ZerothHomotopy X
-  ι := {app := fun i ↦ TypeCat.ofHom (zerothHomotopyMap (subspaceIncl (X := TopCat.of X) (S i))),
+  ι := {app := fun i ↦ TypeCat.ofHom
+          (zerothHomotopyMap ((TopCat.subspaceCocone (X := TopCat.of X) S).ι.app i)),
         naturality := by intro i j f; ext a; induction a using ZerothHomotopy.rec; rfl}
 variable (x : X) (hx : ∀ i, x ∈ S i)
 
